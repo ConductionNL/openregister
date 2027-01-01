@@ -343,3 +343,5 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 2027-01-01T01:59:48Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-01T02:10:33Z cb-4 run-end 11m reason:other: review post of openregister#22147 refused by auto mode classifier (Undermining Oversight), claim released; larpinq#1758 approved; review-queue list took ~6 minutes stories:none
 2027-01-01T02:58:23Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T03:09:20Z cb-4 end ConductionNL/learniq#4157 step 1 (limitations in evidence) pushed f1d4a047; reviewed openregister#23458 and #23459 (APPROVE)
+- 2027-01-01T03:09:20Z cb-4 run-end 25m reason:other: review-queue.py hung often; two reviews posted, one story slice pushed stories:ConductionNL/learniq#4157

@@ -1990,3 +1990,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2026-12-31T22:05:34Z bb-4 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2026-12-31T22:36:43Z bb-4 end ConductionNL/portaliq#5264 reproduced the Alles/Contracten count gap on the sandbox stack, cause and recommendation posted, claim kept; PR #6078 on auto-merge; reviewed dossiq#11176 and openregister#23284 (approve)
 - 2026-12-31T22:36:43Z bb-4 run-end 33m reason:other: review queue emptied (openregister#23283 held by another worker), story slice handed on with findings stories:ConductionNL/portaliq#5264
+2027-01-01T03:05:58Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
