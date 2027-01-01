@@ -135,7 +135,6 @@ class CascadeRestoreService {
 	 * What restoring this object with its cascade would do, written by nothing.
 	 *
 	 * @param ObjectEntity           $root The soft-deleted object.
-	 * @param DateTimeImmutable|null $now  The moment windows are judged at (now when null).
 	 *
 	 * @return CascadeRestorePlan Every object the delete acted on, classified.
 	 *
@@ -167,7 +166,6 @@ class CascadeRestoreService {
 	 *
 	 * @param ObjectEntity           $root    The soft-deleted object; the caller has checked `update` on it.
 	 * @param bool                   $cascade False restores the object alone, as before this change.
-	 * @param DateTimeImmutable|null $now     The moment the recovery window is judged at; null is now.
 	 *
 	 * @return CascadeRestoreResult The dependants brought back and the references put back.
 	 *
@@ -176,12 +174,12 @@ class CascadeRestoreService {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
-	public function restore(ObjectEntity $root, bool $cascade, ?DateTimeImmutable $now=null): CascadeRestoreResult {
+	public function restore(ObjectEntity $root, bool $cascade): CascadeRestoreResult {
 		if ($cascade === false) {
 			return $this->writer->restoreRoot(root: $root);
 		}
 
-		return $this->restorePlan(root: $root, plan: $this->preview(root: $root, now: $now));
+		return $this->restorePlan(root: $root, plan: $this->preview(root: $root));
 	}//end restore()
 
 	/**
@@ -197,7 +195,7 @@ class CascadeRestoreService {
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
-	private function restorePlan(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
+	public function restorePlan(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
 		if ($plan->isForbidden() === true) {
 			throw CascadeRestoreRefusedException::forbidden(plan: $plan);
 		}
