@@ -371,6 +371,24 @@ class DeclaredDateCalendarsTest extends TestCase {
 		$this->assertSame([], $calendar->search('', [], ['types' => []]));
 	}
 
+	public function testASchemaCalendarIsNamedAndColouredFromItsConfigurationOrTheSchema(): void {
+		$schema = $this->deadlineSchema();
+
+		$configured = $this->calendars->schemaCalendar(
+			definition: new CalendarDefinition(schema: $schema, config: ['displayName' => '  Termijnen  ', 'color' => '#AA0000']),
+			principalUri: 'principals/users/alice'
+		);
+		$this->assertSame('Termijnen', $configured->getDisplayName());
+		$this->assertSame('#AA0000', $configured->getDisplayColor());
+
+		$fallback = $this->calendars->schemaCalendar(
+			definition: new CalendarDefinition(schema: $schema, config: []),
+			principalUri: 'principals/users/alice'
+		);
+		$this->assertSame('Bezwaren', $fallback->getDisplayName());
+		$this->assertSame(DeclaredDateCalendars::DEFAULT_COLOR, $fallback->getDisplayColor());
+	}
+
 	public function testAnUnknownOrNonUserPrincipalNeverReachesTheObjects(): void {
 		$this->listable['alice'] = [$this->object('zaak-a', 'Van Alice', '2026-10-17')];
 
