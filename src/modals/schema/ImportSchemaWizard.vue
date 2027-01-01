@@ -1090,6 +1090,7 @@ export default {
 		 * Ask the store for the preview of the own file or the picked reference.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		fetchPreview() {
 			if (this.providerId === UPLOAD_SOURCE) {
@@ -1103,6 +1104,7 @@ export default {
 
 		/**
 		 * Seed the include list, the reference plan, the slug and the title from the preview.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		startFromPreview() {
 			this.include = initialInclude(this.preview)
@@ -1150,6 +1152,7 @@ export default {
 		 * Clear the error and, on the find step of a relink, relink instead of moving on.
 		 *
 		 * @return {boolean} Whether the step relinked.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		relinkInstead() {
 			this.error = ''
@@ -1164,6 +1167,7 @@ export default {
 		 * The work of leaving the current step: search, preview or import.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		async leaveStep() {
 			const work = {
@@ -1180,6 +1184,7 @@ export default {
 		 * Search a provider the first time its step is left; the own file needs no search.
 		 *
 		 * @return {Promise<void>|undefined}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		searchOnce() {
 			if (this.providerId !== UPLOAD_SOURCE && !this.searched) {
@@ -1192,6 +1197,7 @@ export default {
 		 * Show a failed step: under the own-file picker on its find step, else as the wizard's error.
 		 *
 		 * @param {Error} error The error.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		showStepError(error) {
 			if (this.step === 'find' && this.providerId === UPLOAD_SOURCE) {
