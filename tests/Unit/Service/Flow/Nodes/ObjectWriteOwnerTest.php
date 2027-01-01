@@ -27,27 +27,27 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItemOwner
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSync
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwnerPort
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItemOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSync::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwnerPort::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner::class)]
 final class ObjectWriteOwnerTest extends TestCase {
 
 	/** @var IUserManager&MockObject */
@@ -153,12 +153,12 @@ final class ObjectWriteOwnerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testNamed(): void {
+	public function testOnlyANonEmptyOwnerNamesOne(): void {
 		$this->assertFalse(ObjectWriteOwner::named([]));
 		$this->assertFalse(ObjectWriteOwner::named(['owner' => '']));
 		$this->assertTrue(ObjectWriteOwner::named(['owner' => 'alice']));
 		$this->assertTrue(ObjectWriteOwner::named(['owner' => ['{{ a }}']]));
-	}//end testNamed()
+	}//end testOnlyANonEmptyOwnerNamesOne()
 
 	/**
 	 * A step that names an owner is refused where owner assignment is not available.

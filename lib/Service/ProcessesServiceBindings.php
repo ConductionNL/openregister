@@ -123,7 +123,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraphInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
@@ -551,6 +551,7 @@ final class ProcessesServiceBindings {
 		UserTaskNodeInterface::class                     => UserTaskNode::class,
 		ZaaktypeCaseSkeletonMapperInterface::class       => ZaaktypeCaseSkeletonMapper::class,
 		CalculationEvaluatorInterface::class             => CalculationEvaluator::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TemporalValuesInterface::class => \OCA\OpenRegister\Service\Calculation\TemporalReadValues::class,
 		TaskServiceInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,
 		\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => \OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class,
 		\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => \OCA\OpenRegister\Service\Task\TaskCalendarProjector::class,

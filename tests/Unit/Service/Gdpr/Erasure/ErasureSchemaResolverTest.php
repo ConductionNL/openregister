@@ -24,14 +24,14 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The object's schema id is looked up; no id or a failed lookup gives no schema.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver::class)]
 final class ErasureSchemaResolverTest extends TestCase {
 
 	/**

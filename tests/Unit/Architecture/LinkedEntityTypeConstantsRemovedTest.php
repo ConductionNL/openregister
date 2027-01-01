@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -26,8 +27,8 @@ use RecursiveIteratorIterator;
  * integration registry, so neither `TYPE_COLUMN_MAP` nor
  * `VALID_LINKED_TYPES` may come back in the backend or the frontend.
  *
- * @coversNothing
  */
+#[CoversNothing]
 class LinkedEntityTypeConstantsRemovedTest extends TestCase {
 
 	/**

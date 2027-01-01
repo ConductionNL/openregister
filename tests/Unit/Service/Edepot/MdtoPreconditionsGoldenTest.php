@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\AppSettingsAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoInputReaders::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MdtoPreconditionsGoldenTest extends TestCase {
 
 	/**

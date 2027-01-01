@@ -25,22 +25,17 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Migration;
 
-use OCA\OpenRegister\Migration\TableBlueprint;
 use OCA\OpenRegister\Migration\Version1Date20261112000000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The binding table gets exactly its columns, its primary key and its three
  * indexes, and an existing table is left alone.
  */
-#[CoversClass(Version1Date20261112000000::class)]
-#[UsesClass(TableBlueprint::class)]
 class Version1Date20261112000000Test extends TestCase {
 	use SchemaTableMockTrait;
 

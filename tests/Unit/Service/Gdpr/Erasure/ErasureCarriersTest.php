@@ -28,14 +28,14 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestructionSteps;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter;
 use OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Both carriers hand back exactly the collaborators they were built with.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestructionSteps
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureCounters
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureDestructionSteps::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureCounters::class)]
 final class ErasureCarriersTest extends TestCase {
 
 	/**
@@ -56,7 +56,7 @@ final class ErasureCarriersTest extends TestCase {
 	}//end testTheDestructionStepsCarryTheirCollaborators()
 
 	/**
-	 * The counters carry the co-subject probe, the scope counter and the party counter.
+	 * The counters carry the co-subject probe and the scope counter, and build their own party counter.
 	 *
 	 * @return void
 	 */

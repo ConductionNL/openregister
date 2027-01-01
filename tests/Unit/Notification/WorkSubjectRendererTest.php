@@ -28,12 +28,12 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notification\WorkSubjectRenderer
- * @uses   \OCA\OpenRegister\Notification\SubjectRenderer
- */
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Notification\WorkSubjectRenderer::class)]
 final class WorkSubjectRendererTest extends TestCase {
 
 	/**

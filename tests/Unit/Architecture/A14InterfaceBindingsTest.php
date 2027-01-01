@@ -35,18 +35,17 @@ use OCA\OpenRegister\Service\Integration\Providers\MessageDispatchProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesProvider;
 use OCA\OpenRegister\Service\Integration\Providers\OpenCorporatesSearchInterface;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
-use OCA\OpenRegister\Service\ObjectSource\TablesCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesCatalogueInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaRetirementInterface;
-use OCA\OpenRegister\Service\ObjectSource\TablesSchemaReconcilerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface;
 use OCA\OpenRegister\Service\ObjectSource\TablesSchemaSyncService;
 use OCA\OpenRegister\Service\ObjectSource\TablesTableReader;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class A14InterfaceBindingsTest extends TestCase {
 
 	/**

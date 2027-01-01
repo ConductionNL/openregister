@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
  * A relinked or recomputed object is re-saved whole, so its stored
  * `YYYY-MM-DD HH:MM:SS` date-times go back as ISO-8601; nothing else changes.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#3.2
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 #[CoversClass(MergeService::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Merge\RoundTripDates::class)]

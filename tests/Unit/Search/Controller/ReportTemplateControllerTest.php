@@ -77,6 +77,10 @@ class ReportTemplateControllerTest extends TestCase {
 		'sections' => [
 			['key' => 'total', 'title' => 'Total', 'period' => '2026', 'type' => 'total', 'groups' => [['key' => 'Total', 'value' => 5]]],
 			['key' => 'cases', 'title' => 'Cases', 'period' => '2026', 'type' => 'grouped', 'groups' => [['key' => 'open', 'value' => 3]]],
+			[
+				'key' => 'cases', 'title' => 'Cases', 'period' => '2025', 'type' => 'grouped',
+				'groups' => [['key' => 'open', 'value' => 2]], 'comparison' => 'previous-year',
+			],
 		],
 	];
 
@@ -182,6 +186,21 @@ class ReportTemplateControllerTest extends TestCase {
 
 		$this->assertSame(404, $response->getStatus());
 	}//end testASectionTheReportDoesNotHaveIsNotFound()
+
+	public function testAWidgetReadsTheComparisonBlockThePeriodNames(): void {
+		$params   = ['templateId' => 'abc', 'year' => '2026', 'format' => 'json', 'section' => 'cases', 'period' => 'previous-year'];
+		$response = $this->controller($params)->generate();
+
+		$this->assertSame(self::JSON_REPORT['sections'][2], $response->getData());
+	}//end testAWidgetReadsTheComparisonBlockThePeriodNames()
+
+	public function testAPeriodTheSectionDoesNotHaveIsNotFoundAndNamed(): void {
+		$params   = ['templateId' => 'abc', 'year' => '2026', 'format' => 'json', 'section' => 'total', 'period' => 'previous-year'];
+		$response = $this->controller($params)->generate();
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'The report has no section total for the period previous-year'], $response->getData());
+	}//end testAPeriodTheSectionDoesNotHaveIsNotFoundAndNamed()
 
 	public function testASecondReadWithinTheCacheLifetimeIsServedFromTheReportCache(): void {
 		$params = ['templateId' => 'abc', 'year' => '2026', 'format' => 'json', 'section' => 'cases'];

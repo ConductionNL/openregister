@@ -38,6 +38,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Formats\BsnFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\IdentifierFormats::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\LicensePlateNlFormat::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class PolicyLayersTest extends TestCase {
 
 	private function layers(array $rules, array $patterns): PolicyLayers {

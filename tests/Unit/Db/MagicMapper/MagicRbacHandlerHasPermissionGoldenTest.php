@@ -72,6 +72,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class MagicRbacHandlerHasPermissionGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/rbac-has-permission-golden.json';

@@ -22,7 +22,6 @@ namespace OCA\OpenRegister\Tests\Unit\Db\WebhookLog;
 
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLog\WebhookLogFieldTypes;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -32,7 +31,6 @@ use ReflectionProperty;
  * The webhook log's column types name exactly the entity's columns, with types the
  * entity layer understands, and the entity registers them as given.
  */
-#[CoversClass(WebhookLogFieldTypes::class)]
 #[UsesClass(WebhookLog::class)]
 class WebhookLogFieldTypesTest extends TestCase {
 

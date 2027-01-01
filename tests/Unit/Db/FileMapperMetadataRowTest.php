@@ -38,6 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\FileMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\File::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FileMapperMetadataRowTest extends TestCase {
 	use RecordsQueries;
 

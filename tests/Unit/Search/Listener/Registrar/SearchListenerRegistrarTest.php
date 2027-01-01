@@ -18,6 +18,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
 use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceMoveListener;
 use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar;
 use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
@@ -68,7 +69,7 @@ final class SearchListenerRegistrarTest extends TestCase {
 	}//end testTheThresholdsSlotRegistersItsLines()
 
 	/**
-	 * The geo-fences slot registers the geo-fence listener on create only.
+	 * The geo-fences slot registers the create listener and the move listener.
 	 *
 	 * @return void
 	 */
@@ -77,7 +78,10 @@ final class SearchListenerRegistrarTest extends TestCase {
 		SearchListenerRegistrar::geoFences(context: $context);
 
 		$this->assertSame(
-			[['event' => ObjectCreatedEvent::class, 'listener' => GeoFenceCreateListener::class]],
+			[
+				['event' => ObjectCreatedEvent::class, 'listener' => GeoFenceCreateListener::class],
+				['event' => ObjectUpdatedEvent::class, 'listener' => GeoFenceMoveListener::class],
+			],
 			$context->listeners
 		);
 	}//end testTheGeoFencesSlotRegistersItsLine()

@@ -39,14 +39,13 @@ use OCA\OpenRegister\Service\Hinge\HingeAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaAnnotationValidators;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator;
 use OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidatorInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F02InterfaceBindingsTest extends TestCase {
 
 	/**

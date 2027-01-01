@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Flow;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A trigger lookup narrows the flows by the register and schema it names, and by nothing it leaves out or empty.
- *
- * @covers \OCA\OpenRegister\Db\Flow\TriggerLookup
  */
+#[CoversClass(\OCA\OpenRegister\Db\Flow\TriggerLookup::class)]
 class TriggerLookupTest extends TestCase {
 
 	public function testARegisterAndSchemaAreBothSubjectColumns(): void {

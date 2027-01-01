@@ -28,7 +28,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
 final class WebhookLogMapperDurationStatsTest extends TestCase {
 
 	/**

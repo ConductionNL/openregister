@@ -29,7 +29,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * A delivery reads its headers from the request and checks the body's HMAC-SHA256 signature.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookDelivery::class)]
 final class FlowWebhookDeliveryTest extends TestCase {

@@ -13,11 +13,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesCheck;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMovesCheck::class)]
 class LifecycleGraphMovesCheckTest extends TestCase {
 
 	private LifecycleGraphMovesCheck $check;

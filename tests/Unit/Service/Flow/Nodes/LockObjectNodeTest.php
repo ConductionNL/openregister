@@ -58,8 +58,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockHold::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LockStepRun::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 final class LockObjectNodeTest extends TestCase {
 
 	private const RUN = 'run-aaaaaaaa-0000-0000-0000-000000000001';

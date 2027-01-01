@@ -64,6 +64,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation\OrganisationJson::class)]
 final class OrganisationPublicReadTest extends TestCase {
 
 	/**

@@ -29,11 +29,10 @@ use OCA\OpenRegister\Service\Flow\FlowToken;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun;
 use OCA\OpenRegister\Service\Flow\Nodes\SubFlowTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun::class)]
 final class SubFlowRunTest extends TestCase {
 
 	/**

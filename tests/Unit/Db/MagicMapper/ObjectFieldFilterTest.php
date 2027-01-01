@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An object-field filter refers to its column under the `t.` alias, and is not translatable unless told so.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter::class)]
 class ObjectFieldFilterTest extends TestCase {
 
 	public function testTheColumnIsReferencedUnderTheTableAlias(): void {

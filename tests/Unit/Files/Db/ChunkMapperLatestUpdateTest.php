@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Files\Db\ChunkMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\ChunkKeywordSearch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Db\ChunkSourceRef::class)]
 final class ChunkMapperLatestUpdateTest extends TestCase {
 	use RecordsQueries;
 

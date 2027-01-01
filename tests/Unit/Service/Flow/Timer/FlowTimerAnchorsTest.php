@@ -25,11 +25,10 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaAddition;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculatorInterface;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\FlowTimerAnchors::class)]
 final class FlowTimerAnchorsTest extends TestCase {
 
 	/**

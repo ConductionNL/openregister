@@ -34,7 +34,7 @@ use RuntimeException;
 class LockedExceptionTest extends TestCase {
 
 	private function lockedObject(string $holder, ?string $user, ?string $run): ObjectEntity&MockObject {
-		$object = $this->createMock(originalClassName: ObjectEntity::class);
+		$object = $this->createMock(type: ObjectEntity::class);
 		$object->method('describeLockHolder')->willReturn(value: $holder);
 		$object->method('getLockedBy')->willReturn(value: $user);
 		$object->method('getLockedByRun')->willReturn(value: $run);

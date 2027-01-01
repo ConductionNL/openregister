@@ -12,6 +12,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -21,15 +23,15 @@ use Psr\Log\LoggerInterface;
  * carries, under their sanitised column name, in their stored form; a property
  * named like a metadata column is not written and is warned about once.
  *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
  *
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
- * @uses \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
- * @uses \OCA\OpenRegister\Db\Schema
  *
  * @spec openspec/specs/magic-table-reads/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
 class MagicPropertyColumnsTest extends TestCase {
 
 	/**
@@ -56,16 +58,16 @@ class MagicPropertyColumnsTest extends TestCase {
 	 * @return MagicPropertyColumns
 	 */
 	private function columns(?LoggerInterface $logger=null): MagicPropertyColumns {
-		$normalizer = $this->createMock(originalClassName: DateTimeNormalizerInterface::class);
+		$normalizer = $this->createMock(type: DateTimeNormalizerInterface::class);
 		$normalizer->method('formatDateForDatabase')->willReturnCallback(static fn (mixed $value): string => 'date:'.$value);
 		$normalizer->method('formatForDatabase')->willReturnCallback(static fn (mixed $value): string => 'moment:'.$value);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(DateTimeNormalizerInterface::class)->willReturn($normalizer);
 
 		return new MagicPropertyColumns(
 			container: $container,
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end columns()
 
@@ -175,7 +177,7 @@ class MagicPropertyColumnsTest extends TestCase {
 	public function testAMetadataNamedPropertyIsSkippedAndWarnedAboutOnce(): void {
 		$schema = $this->schema(id: 9106, properties: ['_uuid' => ['type' => 'string'], 'title' => ['type' => 'string']]);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'named like a metadata column'),
 			['propertyName' => '_uuid', 'schema' => 9106]

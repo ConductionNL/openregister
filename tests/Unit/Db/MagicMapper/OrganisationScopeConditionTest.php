@@ -27,15 +27,15 @@ use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The organisation scope of a read becomes one condition on the query: nothing for every organisation, a false
  * condition for none, organisationless rows only, the caller's organisations, or those plus organisationless rows;
  * a given alternative is OR-ed in.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeCondition::class)]
 class OrganisationScopeConditionTest extends TestCase {
 
 	/**

@@ -51,21 +51,63 @@ final class LifecycleGraphMovesValidator {
 			$properties = [];
 		}
 
-		$check  = new LifecycleGraphMovesCheck(properties: $properties, field: $field);
-		$errors = [];
-		if (array_key_exists('form', $graph) === true) {
-			$errors = $check->formErrors(form: $graph['form'], where: 'graph.form');
-			$errors = array_merge($errors, $check->formOnErrors(form: $graph['form']));
-		}
+		$check = new LifecycleGraphMovesCheck(properties: $properties, field: $field);
 
-		if (array_key_exists('sideMoves', $graph) === true) {
-			$errors = array_merge($errors, $check->sideMoveErrors(sideMoves: $graph['sideMoves']));
-		}
-
-		if (array_key_exists('reopen', $graph) === true) {
-			$errors = array_merge($errors, $check->reopenErrors(reopen: $graph['reopen']));
-		}
-
-		return $errors;
+		return array_merge(
+			$this->formErrors(check: $check, graph: $graph),
+			$this->sideMoveErrors(check: $check, graph: $graph),
+			$this->reopenErrors(check: $check, graph: $graph)
+		);
 	}//end validate()
+
+	/**
+	 * The errors of the graph block's `form`: none when the key is absent.
+	 *
+	 * @param LifecycleGraphMovesCheck $check The check over the schema's properties.
+	 * @param array<string, mixed>     $graph The `graph` block.
+	 *
+	 * @return list<array{code: string, message: string}> The errors (empty = valid).
+	 */
+	private function formErrors(LifecycleGraphMovesCheck $check, array $graph): array {
+		if (array_key_exists('form', $graph) === false) {
+			return [];
+		}
+
+		return array_merge(
+			$check->formErrors(form: $graph['form'], where: 'graph.form'),
+			$check->formOnErrors(form: $graph['form'])
+		);
+	}//end formErrors()
+
+	/**
+	 * The errors of the graph block's `sideMoves`: none when the key is absent.
+	 *
+	 * @param LifecycleGraphMovesCheck $check The check over the schema's properties.
+	 * @param array<string, mixed>     $graph The `graph` block.
+	 *
+	 * @return list<array{code: string, message: string}> The errors (empty = valid).
+	 */
+	private function sideMoveErrors(LifecycleGraphMovesCheck $check, array $graph): array {
+		if (array_key_exists('sideMoves', $graph) === false) {
+			return [];
+		}
+
+		return $check->sideMoveErrors(sideMoves: $graph['sideMoves']);
+	}//end sideMoveErrors()
+
+	/**
+	 * The errors of the graph block's `reopen`: none when the key is absent.
+	 *
+	 * @param LifecycleGraphMovesCheck $check The check over the schema's properties.
+	 * @param array<string, mixed>     $graph The `graph` block.
+	 *
+	 * @return list<array{code: string, message: string}> The errors (empty = valid).
+	 */
+	private function reopenErrors(LifecycleGraphMovesCheck $check, array $graph): array {
+		if (array_key_exists('reopen', $graph) === false) {
+			return [];
+		}
+
+		return $check->reopenErrors(reopen: $graph['reopen']);
+	}//end reopenErrors()
 }//end class

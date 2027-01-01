@@ -33,6 +33,13 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 final class ScanAccess {
 
 	/**
+	 * The rows the caller's `crossOrganisation` rules admit, ORed into the boundary as the list does.
+	 *
+	 * @var string|null
+	 */
+	private ?string $branch = null;
+
+	/**
 	 * Record the caller's access.
 	 *
 	 * @param array{mode: string, uuids: array<int, string>} $organisationScope The organisation scope
@@ -43,4 +50,27 @@ final class ScanAccess {
 		public readonly ?string $rowPredicate = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same access with the cross-organisation branch the list ORs into the organisation boundary.
+	 *
+	 * @param string $branch The rows the caller's `crossOrganisation` rules admit, as SQL
+	 *
+	 * @return self
+	 */
+	public function withBranch(string $branch): self {
+		$copy         = new self(organisationScope: $this->organisationScope, rowPredicate: $this->rowPredicate);
+		$copy->branch = $branch;
+
+		return $copy;
+	}//end withBranch()
+
+	/**
+	 * The cross-organisation branch, null when the boundary has none.
+	 *
+	 * @return string|null
+	 */
+	public function organisationBranch(): ?string {
+		return $this->branch;
+	}//end organisationBranch()
 }//end class

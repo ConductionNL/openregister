@@ -144,6 +144,13 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 #[UsesClass(\OCA\OpenRegister\Command\ExampleSetAdminBusy::class)]
 #[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallExtras::class)]
 #[UsesClass(\OCA\OpenRegister\Command\ExampleSetInstallServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetLetGo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeoplePlan::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class ExampleSetDailyRefreshTest extends ExampleSetTestCase {
 	/** @var array<string, string> OpenRegister's own app config for the marks. */
 	private array $marks = [];
@@ -244,6 +251,23 @@ class ExampleSetDailyRefreshTest extends ExampleSetTestCase {
 		$this->assertSame(['demo' => ['ok' => false, 'skipped' => 'not installed']], $daily->run(today: $this->today()));
 		$this->assertSame([], $this->store->ids(register: 'cases', schema: 'case'));
 	}//end testAMarkedSetThatIsNotInstalledIsSkipped()
+
+	/**
+	 * A marked set whose record holds only prerequisites (an imported register and a created organisation, left by a
+	 * refused install) is skipped as not installed, the answer example-set:list gives, and is never installed by the job.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/example-set-refused-install-not-installed/specs/example-sets/spec.md#requirement-only-a-set-that-wrote-its-own-data-reads-as-installed
+	 */
+	public function testAMarkedSetHoldingOnlyPrerequisitesIsSkippedAsNotInstalled(): void {
+		$this->record->write(set: 'demo', record: ['registers' => ['cases' => ['job-1']], 'organisations' => ['org-1']]);
+		$daily = $this->daily();
+		$daily->mark(set: 'demo', daily: true);
+
+		$this->assertSame(['demo' => ['ok' => false, 'skipped' => 'not installed']], $daily->run(today: $this->today()));
+		$this->assertSame([], $this->store->ids(register: 'cases', schema: 'case'));
+	}//end testAMarkedSetHoldingOnlyPrerequisitesIsSkippedAsNotInstalled()
 
 	/**
 	 * `--daily` marks the set while it installs; `--no-daily` takes the mark away.

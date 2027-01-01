@@ -25,15 +25,15 @@ use OCA\OpenRegister\Controller\Support\ArchivalRepliesTrait;
 use OCA\OpenRegister\Controller\Support\AuditRepliesTrait;
 use OCA\OpenRegister\Controller\Support\WebhookRepliesTrait;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each reply carries its own status code and body.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalRepliesTrait
- * @covers \OCA\OpenRegister\Controller\Support\AuditRepliesTrait
- * @covers \OCA\OpenRegister\Controller\Support\WebhookRepliesTrait
  */
+#[CoversTrait(\OCA\OpenRegister\Controller\Support\ArchivalRepliesTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Controller\Support\AuditRepliesTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Controller\Support\WebhookRepliesTrait::class)]
 final class ControllerRepliesTraitsTest extends TestCase {
 
 	/**

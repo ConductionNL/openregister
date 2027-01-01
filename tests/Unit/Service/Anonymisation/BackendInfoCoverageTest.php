@@ -29,11 +29,10 @@ use OCA\OpenRegister\Kernel\Contracts\BackendStatement;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\DetectorVersion;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\BackendInfo
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\BackendInfo::class)]
 class BackendInfoCoverageTest extends TestCase {
 
 	/**

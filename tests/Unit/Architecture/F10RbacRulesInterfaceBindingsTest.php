@@ -37,14 +37,13 @@ use OCA\OpenRegister\Service\Rbac\GrantChangeAuditorInterface;
 use OCA\OpenRegister\Service\Rbac\OrphanCleanupFlag;
 use OCA\OpenRegister\Service\Rbac\OrphanCleanupFlagInterface;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F10RbacRulesInterfaceBindingsTest extends TestCase {
 
 	/**

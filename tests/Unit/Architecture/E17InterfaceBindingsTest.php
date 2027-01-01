@@ -25,13 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\TranslationSourceLanguageBackfill;
-use OCA\OpenRegister\Db\TranslationSourceLanguageBackfillInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class E17InterfaceBindingsTest extends TestCase {
 
 	/**

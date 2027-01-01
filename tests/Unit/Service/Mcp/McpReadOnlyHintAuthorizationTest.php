@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Mcp;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService::class)]
 final class McpReadOnlyHintAuthorizationTest extends TestCase {
 
 	/**

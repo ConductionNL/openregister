@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\ProbeResult
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\ProbeResult::class)]
 class ProbeResultTest extends TestCase {
 
 	public function testItSerialisesItsFourFields(): void {

@@ -26,18 +26,19 @@ use OCA\OpenRegister\Kernel\Contracts\Core\FieldRulesSourceInterface;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\PropertyRbacRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The bundled collaborators, and the write-only rules built and cached per logger.
- *
- * @covers \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses   \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
 final class PropertyRbacRulesTest extends TestCase {
 
 	/**
@@ -46,8 +47,8 @@ final class PropertyRbacRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testConstructorExposesCollaborators(): void {
-		$matcher = $this->createMock(originalClassName: ConditionMatcher::class);
-		$states  = $this->createMock(originalClassName: FieldRulesSourceInterface::class);
+		$matcher = $this->createMock(type: ConditionMatcher::class);
+		$states  = $this->createMock(type: FieldRulesSourceInterface::class);
 
 		$rules = new PropertyRbacRules(conditionMatcher: $matcher, stateFieldRules: $states);
 
@@ -63,7 +64,7 @@ final class PropertyRbacRulesTest extends TestCase {
 	 */
 	public function testWriteOnlyIsCachedForTheSameLogger(): void {
 		$rules  = $this->rules();
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 
 		$this->assertSame(expected: $rules->writeOnly(logger: $logger), actual: $rules->writeOnly(logger: $logger));
 	}
@@ -75,8 +76,8 @@ final class PropertyRbacRulesTest extends TestCase {
 	 */
 	public function testWriteOnlyIsRebuiltForAnotherLogger(): void {
 		$rules  = $this->rules();
-		$first  = $this->createMock(originalClassName: LoggerInterface::class);
-		$second = $this->createMock(originalClassName: LoggerInterface::class);
+		$first  = $this->createMock(type: LoggerInterface::class);
+		$second = $this->createMock(type: LoggerInterface::class);
 
 		$forFirst  = $rules->writeOnly(logger: $first);
 		$forSecond = $rules->writeOnly(logger: $second);
@@ -102,7 +103,7 @@ final class PropertyRbacRulesTest extends TestCase {
 		);
 		$schema->setConfiguration([Schema::WRITEONLY_PATHS_ANNOTATION => ['cfg.secret']]);
 
-		$stripped = $this->rules()->writeOnly(logger: $this->createMock(originalClassName: LoggerInterface::class))->strip(
+		$stripped = $this->rules()->writeOnly(logger: $this->createMock(type: LoggerInterface::class))->strip(
 			schema: $schema,
 			object: ['name' => 'Ada', 'token' => 'abc', 'cfg' => ['secret' => 's3', 'keep' => 1]]
 		);
@@ -117,8 +118,8 @@ final class PropertyRbacRulesTest extends TestCase {
 	 */
 	private function rules(): PropertyRbacRules {
 		return new PropertyRbacRules(
-			conditionMatcher: $this->createMock(originalClassName: ConditionMatcher::class),
-			stateFieldRules: $this->createMock(originalClassName: FieldRulesSourceInterface::class)
+			conditionMatcher: $this->createMock(type: ConditionMatcher::class),
+			stateFieldRules: $this->createMock(type: FieldRulesSourceInterface::class)
 		);
 	}
 }

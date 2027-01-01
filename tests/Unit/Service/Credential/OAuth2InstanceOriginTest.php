@@ -24,12 +24,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
 class OAuth2InstanceOriginTest extends TestCase {
 
 	/**

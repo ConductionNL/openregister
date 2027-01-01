@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ExportRowCount;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\ExportRowCount
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportRowCount::class)]
 class ExportRowCountTest extends TestCase {
 
 	/**

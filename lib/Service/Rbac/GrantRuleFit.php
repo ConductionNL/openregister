@@ -212,6 +212,27 @@ class GrantRuleFit {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function principalOf(string $principal, mixed $entry): array {
+		$named = self::namedPrincipal(principal: $principal, entry: $entry);
+		if ($named !== null) {
+			return $named;
+		}
+
+		if (in_array($principal, self::PSEUDO_PRINCIPALS, true) === true) {
+			return [$principal, $principal];
+		}
+
+		return ['group', $principal];
+	}//end principalOf()
+
+	/**
+	 * The user or app a principal names, or null when it is a pseudo principal or a group.
+	 *
+	 * @param string $principal The principal as the rule reader reports it.
+	 * @param mixed  $entry     The entry as written, or a role's holder list.
+	 *
+	 * @return array{0: string, 1: string}|null The type and id.
+	 */
+	private static function namedPrincipal(string $principal, mixed $entry): ?array {
 		if (str_starts_with($principal, 'user:') === true) {
 			return ['user', substr($principal, strlen('user:'))];
 		}
@@ -228,12 +249,8 @@ class GrantRuleFit {
 			return ['user', $principal];
 		}
 
-		if (in_array($principal, self::PSEUDO_PRINCIPALS, true) === true) {
-			return [$principal, $principal];
-		}
-
-		return ['group', $principal];
-	}//end principalOf()
+		return null;
+	}//end namedPrincipal()
 
 	/**
 	 * The app id of an app principal (`app:<appId>`), or null for any other principal.

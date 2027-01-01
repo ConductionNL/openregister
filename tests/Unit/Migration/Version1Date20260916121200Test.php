@@ -11,14 +11,12 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The bulk job reversal migration adds only the job columns and index the table lacks.
  */
-#[CoversClass(Version1Date20260916121200::class)]
 class Version1Date20260916121200Test extends TestCase {
 	use SchemaTableMockTrait;
 

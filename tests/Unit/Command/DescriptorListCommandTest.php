@@ -281,4 +281,19 @@ class DescriptorListCommandTest extends TestCase {
 		$this->assertSame(1, $this->tester->execute(['--import' => 'flows']));
 		$this->assertStringContainsString('--app', $this->tester->getDisplay());
 	}
+
+	public function testAnIncompleteRegisterNamesItsMissingSchemasAndIsCounted(): void {
+		$incomplete                   = $this->row('pipelinq', 'pipelinq', RegisterDescriptorService::STATE_INCOMPLETE, '1.3.0');
+		$incomplete['missingSchemas'] = ['lead', 'ticket'];
+		$this->descriptors->method('inventory')->willReturn(
+			[$this->row('openregister', 'flows', RegisterDescriptorService::STATE_CURRENT, '1.3.0'), $incomplete]
+		);
+
+		$this->assertSame(0, $this->tester->execute(['--problems-only' => true]));
+		$output = $this->tester->getDisplay();
+
+		$this->assertStringContainsString('missing schemas: lead, ticket', $output);
+		$this->assertStringNotContainsString('flows', $output);
+		$this->assertStringContainsString('2 declared · 1 current · 0 behind · 0 ABSENT · 1 INCOMPLETE', $output);
+	}
 }

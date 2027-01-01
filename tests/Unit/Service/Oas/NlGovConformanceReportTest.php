@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(NlGovFindings::class)]
 #[UsesClass(OasValidationReport::class)]
 #[UsesClass(OasIssue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NlGovConformanceReportTest extends TestCase {
 
 	/**

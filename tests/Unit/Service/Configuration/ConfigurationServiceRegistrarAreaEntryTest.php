@@ -85,7 +85,7 @@ final class ConfigurationServiceRegistrarAreaEntryTest extends TestCase {
 			'ConfigurationServiceRegistrar::mappers(',
 			'ComplianceMapperRegistrar::register(',
 			'MapperRegistrar::register(context: $context);' . "\n\t\tConfigurationServiceRegistrar::register(",
-			'IntegrationRegistrar::register(',
+			'IntegrationsBootstrap::register(',
 		];
 		$positions = array_map(
 			function (string $call) use ($code): int {

@@ -26,13 +26,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowEntityReadRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An entity read is asked for only with a resolved reference, on behalf of the run's actor.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowEntityReadRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowEntityReadRequest::class)]
 class FlowEntityReadRequestTest extends TestCase {
 
 	public function testTheTemplateIsRenderedTrimmedAndReadAsTheRunAsUser(): void {
