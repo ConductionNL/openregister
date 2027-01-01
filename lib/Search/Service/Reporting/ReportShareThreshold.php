@@ -77,12 +77,7 @@ class ReportShareThreshold {
 			throw new InvalidArgumentException(sprintf('Section "%s": threshold needs conditionalShare', $name));
 		}
 
-		$valid = is_array($threshold) === true
-			&& is_string($threshold['app'] ?? null) === true && $threshold['app'] !== ''
-			&& is_string($threshold['key'] ?? null) === true && $threshold['key'] !== ''
-			&& is_numeric($threshold['default'] ?? null) === true
-			&& (float)$threshold['default'] >= 0.0 && (float)$threshold['default'] <= 1.0;
-		if ($valid === false) {
+		if (self::isWellFormed(threshold: $threshold) === false) {
 			throw new InvalidArgumentException(sprintf('Section "%s": threshold is {app, key, default} with a default between 0 and 1', $name));
 		}
 
@@ -90,6 +85,27 @@ class ReportShareThreshold {
 			throw new InvalidArgumentException(sprintf('Section "%s": the setting %s.%s is not readable for reports', $name, $threshold['app'], $threshold['key']));
 		}
 	}//end assertConfig()
+
+	/**
+	 * Whether a threshold is `{app, key, default}` with a default between 0 and 1.
+	 *
+	 * @param mixed $threshold The declared threshold.
+	 *
+	 * @return boolean
+	 */
+	private static function isWellFormed(mixed $threshold): bool {
+		if (is_array($threshold) === false) {
+			return false;
+		}
+
+		foreach (['app', 'key'] as $part) {
+			if (is_string($threshold[$part] ?? null) === false || $threshold[$part] === '') {
+				return false;
+			}
+		}
+
+		return is_numeric($threshold['default'] ?? null) === true && (float)$threshold['default'] >= 0.0 && (float)$threshold['default'] <= 1.0;
+	}//end isWellFormed()
 
 	/**
 	 * Flag each group and name the threshold used.
