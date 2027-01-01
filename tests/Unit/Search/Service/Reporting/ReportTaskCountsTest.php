@@ -60,7 +60,7 @@ class ReportTaskCountsTest extends TestCase {
 	 *
 	 * @return ReportSectionRun
 	 */
-	private function run(array $section, string $dateField = 'none'): ReportSectionRun {
+	private function sectionRun(array $section, string $dateField = 'none'): ReportSectionRun {
 		$template = ['dataSource' => ['type' => 'tasks', 'register' => 'dossiq', 'schema' => 'consultation'], 'dateField' => $dateField];
 		$source   = new ReportSectionSource(template: $template, section: $section);
 
@@ -75,10 +75,10 @@ class ReportTaskCountsTest extends TestCase {
 	public function testTasksAreRowsOfADataSource(): void {
 		$counts = new ReportTaskCounts(tasks: $this->reader());
 
-		$total = $counts->data(run: $this->run(section: ['type' => 'total', 'title' => 'Tasks']));
+		$total = $counts->data(run: $this->sectionRun(section: ['type' => 'total', 'title' => 'Tasks']));
 		$this->assertSame([['key' => 'Tasks', 'value' => 3]], $total['groups']);
 
-		$grouped = $counts->data(run: $this->run(section: ['type' => 'grouped', 'groupBy' => 'status']));
+		$grouped = $counts->data(run: $this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'status']));
 		$values  = array_column($grouped['groups'], 'value', 'key');
 		$this->assertSame(2, $values['NEEDS-ACTION']);
 		$this->assertSame(1, $values['COMPLETED']);
@@ -92,7 +92,7 @@ class ReportTaskCountsTest extends TestCase {
 	public function testTheDateWindowNarrowsTheTasks(): void {
 		$counts = new ReportTaskCounts(tasks: $this->reader());
 
-		$total = $counts->data(run: $this->run(section: ['type' => 'total', 'title' => 'Due'], dateField: 'due'));
+		$total = $counts->data(run: $this->sectionRun(section: ['type' => 'total', 'title' => 'Due'], dateField: 'due'));
 
 		$this->assertSame(2, $total['groups'][0]['value']);
 	}
@@ -103,7 +103,7 @@ class ReportTaskCountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTaskStoreIsAnEmptyResultWithAReason(): void {
-		$data = (new ReportTaskCounts(tasks: $this->reader(available: false)))->data(run: $this->run(section: ['type' => 'total']));
+		$data = (new ReportTaskCounts(tasks: $this->reader(available: false)))->data(run: $this->sectionRun(section: ['type' => 'total']));
 
 		$this->assertSame([], $data['groups']);
 		$this->assertSame(ReportTaskCounts::NO_TASK_STORE, $data['note']);
@@ -117,6 +117,6 @@ class ReportTaskCountsTest extends TestCase {
 	public function testAnUnknownGroupFieldIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		(new ReportTaskCounts(tasks: $this->reader()))->data(run: $this->run(section: ['type' => 'grouped', 'groupBy' => 'summary']));
+		(new ReportTaskCounts(tasks: $this->reader()))->data(run: $this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'summary']));
 	}
 }
