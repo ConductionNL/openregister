@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 79351,
+	'jsonSize' => 79553,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -439,5 +439,6 @@ return [
 		'OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\SettingsServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SettingsServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface', 'eager' => false, 'service' => true],
 	],
 ];

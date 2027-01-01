@@ -116,6 +116,11 @@ namespace OCA\OpenRegister\Service\Integration\Providers {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Interaction {
+	interface ReadStateServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface LanguageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface {
 	}
