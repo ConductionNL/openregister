@@ -1153,3 +1153,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T00:57:50Z rc-4 run-end 10m reason:other: auto mode refused a review post (hand-written marker line), stopped stories:ConductionNL/decidiq#3657
 2027-01-01T01:51:31Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T01:56:29Z rc-4 run-end 12m reason:other: auto mode refused review-queue post APPROVE on pipelinq#6373 (unclaimed); no story built stories:ConductionNL/pipelinq#6373
+2027-01-01T05:50:18Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
