@@ -155,7 +155,7 @@ class ReportSectionQuery {
 			return $this->pivotData(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
 		}
 
-		$listed = $this->metricListData(source: $source, section: $section, filter: $filter);
+		$listed = $this->metricListData(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
 		if ($listed !== null) {
 			return $listed;
 		}
@@ -192,21 +192,21 @@ class ReportSectionQuery {
 	/**
 	 * A grouped or total section that lists metrics, with its table; null for any other section.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $section The section.
-	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 * @param array{source: ReportSectionSource, section: array<string, mixed>, filter: array<string, mixed>} $request Where it counts, the
+	 *                                                                                                                 section and the source
+	 *                                                                                                                 filter, narrowed to the period.
 	 *
 	 * @return array<string, mixed>|null
 	 */
-	private function metricListData(ReportSectionSource $source, array $section, array $filter): ?array {
-		$grouped = $this->groupedSection(source: $source);
-		if ($grouped->applies(section: $section) === true) {
-			return $grouped->data(section: $section, filter: $filter);
+	private function metricListData(array $request): ?array {
+		$grouped = $this->groupedSection(source: $request['source']);
+		if ($grouped->applies(section: $request['section']) === true) {
+			return $grouped->data(section: $request['section'], filter: $request['filter']);
 		}
 
-		$total = $this->totalSection(source: $source);
-		if ($total->applies(section: $section) === true) {
-			return $total->data(section: $section, filter: $filter);
+		$total = $this->totalSection(source: $request['source']);
+		if ($total->applies(section: $request['section']) === true) {
+			return $total->data(section: $request['section'], filter: $request['filter']);
 		}
 
 		return null;
