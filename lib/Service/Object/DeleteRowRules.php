@@ -98,13 +98,28 @@ final class DeleteRowRules {
 			$this->assertNotConsumed(table: $table);
 		}
 
+		$this->assertMayDelete(row: $row, table: $table, caller: $caller);
+	}//end assertDeletable()
+
+	/**
+	 * Refuse the delete when the caller's role does not allow it on this row.
+	 *
+	 * @param ObjectEntity   $row    The row.
+	 * @param RegisterSchema $table  The row's register and schema.
+	 * @param DeleteCaller   $caller The caller and how the delete is scoped.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When the caller may not delete the row.
+	 */
+	private function assertMayDelete(ObjectEntity $row, RegisterSchema $table, DeleteCaller $caller): void {
 		$this->permissionHandler->checkPermission(
 			schema: $table->schema,
 			action: 'delete',
 			options: new PermissionCheckOptions(userId: $caller->userId, objectOwner: $row->getOwner(), object: $row),
 			_rbac: $caller->rbac
 		);
-	}//end assertDeletable()
+	}//end assertMayDelete()
 
 	/**
 	 * Whether an object has been transferred to the e-Depot.
