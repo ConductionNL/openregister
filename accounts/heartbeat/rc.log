@@ -2503,3 +2503,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T12:43:06Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T12:51:06Z rc-4 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:01:27Z rc-4 end ConductionNL/dossiq#11013 no buildable slice found; fixed openregister#21634 label (in-review, PR #23555)
+- 2027-01-01T13:01:27Z rc-4 run-end 25m reason:other: review queue items settled or held by siblings, coverage slice candidates not built in code stories:ConductionNL/dossiq#11013,ConductionNL/openregister#21634
