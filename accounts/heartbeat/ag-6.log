@@ -358,3 +358,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T19:17:03Z ag-6 end ConductionNL/filinq#3515 PR #3549 opened (5 of 9 scenarios; beta-alignment left)
 2027-01-01T19:22:54Z ag-6 end ConductionNL/filinq#3519 PR #3553 opened (3 of 10 scenarios)
 - 2027-01-01T19:27:11Z ag-6 run-end 35m reason:other: review queue empty after 4 approvals; two coverage slices built (PRs filinq#3549, #3553); picker kept returning filinq#3519 whose remaining scenarios are not buildable; openregister#18584 (superseded by #18775, changes requested) left for its owner stories:ConductionNL/filinq#3515,ConductionNL/filinq#3519
+2027-01-01T19:57:15Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T20:07:45Z ag-6 note review learniq#4651 CHANGES (data-matrix widget type missing in nextcloud-vue)
+2027-01-01T20:10:05Z ag-6 end ConductionNL/portaliq#6203 PR #6246 opened; review learniq#4651 CHANGES
+- 2027-01-01T20:26:23Z ag-6 run-end 35m reason:other: picked stories left are gated on library features, review queue only held a 5,000-line change request stories:ConductionNL/portaliq#6203,ConductionNL/shillinq#5500,ConductionNL/shillinq#5501,ConductionNL/shillinq#5502,ConductionNL/shillinq#5503,ConductionNL/shillinq#5504
