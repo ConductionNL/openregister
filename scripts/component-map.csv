@@ -5040,7 +5040,7 @@ Listener/ObjectStateDeleteGuardListener.php,,Listener,,,,,Core
 Listener/PartyAddressUnionRun.php,,Listener,,,,,Processes
 Listener/Support/PartyMergeMemos.php,,Listener,,,,,Processes
 Listener/Support/PartyMergeReversal.php,,Listener,,,,,Processes
-Listener/PresencePushInterface.php,,Listener,,,,,Core
+Kernel/Contracts/Core/PresencePushInterface.php,,Kernel,,,,,Core
 Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Kernel
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
