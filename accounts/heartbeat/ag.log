@@ -1,0 +1,3 @@
+2027-01-01T01:37:56Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T01:50:52Z ag-3 end ConductionNL/openregister#19984,#23185 approved two PRs (test slice, promotion by parts)
+- 2027-01-01T01:50:52Z ag-3 run-end 20m reason:other: session interrupted by the harness after two reviews; the review queue still had items stories:none
