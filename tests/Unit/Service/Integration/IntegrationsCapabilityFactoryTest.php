@@ -24,19 +24,29 @@ use OCA\OpenRegister\Capabilities\IntegrationsCapability;
 use OCA\OpenRegister\Capabilities\IntegrationsCapabilityServices;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
 use OCA\OpenRegister\Kernel\Contracts\SemanticProvidersInterface;
-use OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-/**
- * @covers \OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory
- */
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\IntegrationControllersWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationMailSeams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationSeamFactories::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationWiring::class)]
 final class IntegrationsCapabilityFactoryTest extends TestCase {
 
 	/**
@@ -50,8 +60,8 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 		});
 
 		$this->assertSame(expected: [IntegrationsCapability::class], actual: array_keys($factories));
-		$container = $this->createMock(originalClassName: IAppContainer::class);
-		$container->method('get')->willReturnCallback(fn (string $id) => $this->createMock(originalClassName: $id));
+		$container = $this->createMock(type: IAppContainer::class);
+		$container->method('get')->willReturnCallback(fn (string $id) => $this->createMock(type: $id));
 		$this->assertInstanceOf(expected: IntegrationsCapability::class, actual: $factories[IntegrationsCapability::class]($container));
 	}//end testRegistersTheCapabilityFactory()
 
@@ -72,16 +82,16 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 	 * The capability is built with the container's semantic provider port (the Core catalogue),
 	 * so `semanticProviders` advertises the cached list rather than always [].
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *
 	 * @return void
 	 */
 	public function testTheCapabilityReadsTheSemanticProviderCatalogue(): void {
-		$catalogue = $this->createMock(originalClassName: SemanticProvidersInterface::class);
-		$registry = $this->createMock(originalClassName: IntegrationCatalogueInterface::class);
-		$leaves = $this->createMock(originalClassName: LeafRegistryInterface::class);
-		$cache = $this->createMock(originalClassName: ICache::class);
-		$caches = $this->createMock(originalClassName: ICacheFactory::class);
+		$catalogue = $this->createMock(type: SemanticProvidersInterface::class);
+		$registry = $this->createMock(type: IntegrationCatalogueInterface::class);
+		$leaves = $this->createMock(type: LeafRegistryInterface::class);
+		$cache = $this->createMock(type: ICache::class);
+		$caches = $this->createMock(type: ICacheFactory::class);
 		$caches->expects($this->once())->method('createDistributed')
 			->with(IntegrationsCapability::CACHE_PREFIX)->willReturn($cache);
 		$given = [
@@ -90,9 +100,9 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 			LeafRegistryInterface::class => $leaves,
 			'OCP\ICacheFactory' => $caches,
 		];
-		$container = $this->createMock(originalClassName: IAppContainer::class);
+		$container = $this->createMock(type: IAppContainer::class);
 		$container->method('get')->willReturnCallback(
-			fn (string $id) => $given[$id] ?? $this->createMock(originalClassName: $id)
+			fn (string $id) => $given[$id] ?? $this->createMock(type: $id)
 		);
 
 		$capability = IntegrationsCapabilityFactory::build(container: $container);
@@ -114,7 +124,7 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 	 */
 	private function factoriesOf(callable $register): array {
 		$factories = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(type: IRegistrationContext::class);
 		$context->method('registerService')->willReturnCallback(
 			static function (string $name, callable $factory) use (&$factories): void {
 				$factories[$name] = $factory;

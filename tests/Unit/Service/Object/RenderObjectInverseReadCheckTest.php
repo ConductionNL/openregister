@@ -24,6 +24,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\TranslationStatusService;
@@ -100,6 +102,13 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
 class RenderObjectInverseReadCheckTest extends TestCase {
 	private const PARENT = '11111111-1111-4111-8111-111111111111';
 	private const OPEN = '22222222-2222-4222-8222-222222222222';
@@ -247,7 +256,7 @@ class RenderObjectInverseReadCheckTest extends TestCase {
 	 */
 	private function renderedChildren(RenderObject $renderer, bool $rbac = true): array {
 		$entity = $this->object(self::PARENT, '1', ['name' => 'parent']);
-		$rendered = $renderer->renderEntity(entity: $entity, _extend: ['children'], _rbac: $rbac)->getObject();
+		$rendered = $renderer->render(entity: $entity, request: RenderRequest::nested(extend: ['children'], path: new RenderPath(depth: 0, visitedIds: [])), _rbac: $rbac)->getObject();
 
 		return array_map(static fn (array $child): string => $child['@self']['id'] ?? $child['id'], $rendered['children'] ?? []);
 	}

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-talk/tasks.md
+ * @spec openspec/specs/integration-talk/spec.md
  */
 
 declare(strict_types=1);
@@ -328,6 +328,32 @@ class TalkLinkServiceTest extends TestCase {
 		$this->expectExceptionMessage('Talk link not found');
 
 		$this->service->invite(new ExternalInvitation(new LinkedRoom('abc-123', 'room-tok'), new TalkInvitee('guardian@example.test')));
+	}
+
+	/**
+	 * An unlinked room is refused with 404 before Talk's participant API is
+	 * reached, even when Talk is installed and the room exists.
+	 *
+	 * @spec openspec/specs/guardian-participant-messaging-leaf/spec.md#scenario-an-unlinked-room-is-refused
+	 *
+	 * @return void
+	 */
+	public function testAnUnlinkedRoomIsRefusedWithoutContactingTalk(): void {
+		$this->mapper->method('findByObjectAndRoom')->willReturn(null);
+		$this->setupUser();
+		$manager = new TalkLinkServiceTestManagerStub();
+		$manager->room = $this->opaqueRoom();
+		$participantService = new TalkLinkServiceTestParticipantServiceStub();
+		$this->talkAvailable(manager: $manager, participantService: $participantService);
+
+		try {
+			$this->service->invite(new ExternalInvitation(new LinkedRoom('learner-record-7', 'room-xyz'), new TalkInvitee('guardian@example.test')));
+			$this->fail('an invite into an unlinked room must be refused');
+		} catch (Exception $e) {
+			$this->assertSame(404, $e->getCode());
+		}
+
+		$this->assertSame([], $participantService->calls, 'Talk\'s participant API must not be contacted');
 	}
 
 	/**

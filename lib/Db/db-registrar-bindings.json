@@ -96,5 +96,5 @@
     "OCA\\OpenRegister\\Db\\TenantUsageMapperInterface": "OCA\\OpenRegister\\Db\\TenantUsageMapper",
     "OCA\\OpenRegister\\Db\\TranslationMapperInterface": "OCA\\OpenRegister\\Db\\TranslationMapper",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationRowStatusInterface": "OCA\\OpenRegister\\Db\\TranslationMapper",
-    "OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface": "OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfill"
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface": "OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfill"
 }

@@ -71,6 +71,20 @@ class CredentialHmacVerifier implements CredentialBrokerHmacInterface {
 			matches: static fn (#[\SensitiveParameter] string $stored): bool => (new HmacSecretMatch())->matches(signature: $signature, stored: $stored)
 		);
 
+		$this->audit(check: $check, result: $result);
+
+		return $result === 'valid';
+	}//end verifyHmac()
+
+	/**
+	 * Write the one audit line of a check: the credential, the app, the acting user and the result, never the secret.
+	 *
+	 * @param HmacCheck $check  The check that ran.
+	 * @param string    $result The broker's verdict.
+	 *
+	 * @return void
+	 */
+	private function audit(HmacCheck $check, string $result): void {
 		$this->logger->info(
 			'[CredentialBroker] hmac verification',
 			[
@@ -80,7 +94,5 @@ class CredentialHmacVerifier implements CredentialBrokerHmacInterface {
 				'result'     => $result,
 			]
 		);
-
-		return $result === 'valid';
-	}//end verifyHmac()
+	}//end audit()
 }//end class

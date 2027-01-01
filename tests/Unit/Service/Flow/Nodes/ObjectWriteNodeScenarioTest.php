@@ -402,4 +402,70 @@ class ObjectWriteNodeScenarioTest extends TestCase {
 		$this->assertTrue($out[0]['json']['deleted']);
 
 	}//end testHardDeleteAndRetentionSweepKeysLeaveTheDeleteSoft()
+
+	/**
+	 * A step with a register and an operation but no schema is refused, naming the schema.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-step-with-no-schema-is-refused
+	 */
+	public function testAStepWithNoSchemaIsRefusedNamingTheSchema(): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('An object-write step needs a schema.');
+		$this->node->validateConfig(
+			['register' => 'example-hydra-cache', 'operation' => ObjectWriteNode::OP_CREATE, 'fields' => ['a' => 1]]
+		);
+
+	}//end testAStepWithNoSchemaIsRefusedNamingTheSchema()
+
+	/**
+	 * An upsert without a match block is refused, naming the missing match and the operation.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-upsert-with-no-match-key-is-refused
+	 */
+	public function testAnUpsertWithNoMatchIsRefusedNamingTheMatch(): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('An object-write step with operation "upsert" needs at least one match property and value.');
+		$this->node->validateConfig(
+			[
+				'register' => 'example-hydra-cache',
+				'schema' => 'example-cache-entry',
+				'operation' => ObjectWriteNode::OP_UPSERT,
+				'fields' => ['a' => 1],
+			]
+		);
+
+	}//end testAnUpsertWithNoMatchIsRefusedNamingTheMatch()
+
+	/**
+	 * An operation outside the four is refused, naming the operation it was given.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-an-unknown-operation-is-refused
+	 */
+	public function testAnUnknownOperationIsRefusedNamingIt(): void {
+		$this->expectException(UnexpectedValueException::class);
+		$this->expectExceptionMessage('Unknown operation "purge"');
+		$this->node->validateConfig(
+			['register' => 'example-hydra-cache', 'schema' => 'example-cache-entry', 'operation' => 'purge', 'fields' => ['a' => 1]]
+		);
+
+	}//end testAnUnknownOperationIsRefusedNamingIt()
+
+	/**
+	 * The text "true" is not the boolean acknowledgement a delete needs, nor are 1 or "yes".
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-non-boolean-acknowledgement-does-not-count
+	 */
+	public function testANonBooleanAcknowledgementDoesNotCount(): void {
+		$this->node->validateConfig($this->deleteConfig());
+
+		foreach (['true', 1, 'yes'] as $acknowledgement) {
+			try {
+				$this->node->validateConfig($this->deleteConfig(['confirmDelete' => $acknowledgement]));
+				$this->fail('confirmDelete ' . var_export($acknowledgement, true) . ' was accepted as an acknowledgement');
+			} catch (UnexpectedValueException $e) {
+				$this->assertStringContainsString('"confirmDelete": true, as a boolean', $e->getMessage());
+			}
+		}
+
+	}//end testANonBooleanAcknowledgementDoesNotCount()
 }//end class

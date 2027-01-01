@@ -146,7 +146,7 @@ class ShaclConfigurationRuleTest extends TestCase
 	 * @return void
 	 */
 	public function testAnOversizedSliceIsNotParsed(): void {
-		$bodies = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class);
+		$bodies = $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class);
 		$bodies->expects($this->never())->method('refuseUnparseable');
 		$slice = array_merge(ConfigurationEntryRulesTest::slice(), ['body' => str_repeat('#', ShaclConfigurationRule::SLICE_BYTES + 1)]);
 

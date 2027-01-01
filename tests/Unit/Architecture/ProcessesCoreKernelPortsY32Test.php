@@ -35,14 +35,13 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\Calculation\ReferencedCalculationRefresher;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\OrganisationService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionNamedType;
 use ReflectionProperty;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class ProcessesCoreKernelPortsY32Test extends TestCase {
 
 	/**

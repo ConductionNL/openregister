@@ -25,13 +25,14 @@ use OCA\OpenRegister\Event\ObjectUpdatingEvent;
 use OCA\OpenRegister\Listener\IdentityGuardListener;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 use PHPUnit\Framework\Attributes\UsesClass;
 #[CoversClass(IdentityGuardListener::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\IdentityRewriteScope::class)]
 #[UsesClass(UniqueConstraintEvaluator::class)]
 final class IdentityGuardListenerTailTest extends TestCase {
