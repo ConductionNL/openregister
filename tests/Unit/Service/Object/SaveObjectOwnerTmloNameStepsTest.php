@@ -122,7 +122,7 @@ final class SaveObjectOwnerTmloNameStepsTest extends TestCase {
 		$tmlo->method('populateDefaults')->willReturnCallback(fn (ObjectEntity $o): ObjectEntity => $this->track('populateDefaults', $o->getUuid(), $o));
 		$reflection->getProperty('records')->setValue($handler, new SaveObjectRecords(
 			auditTrailMapper: $this->createMock(type: \OCA\OpenRegister\Db\AuditTrailMapperInterface::class),
-			settingsService: $this->createMock(type: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
 			tmloService: $tmlo
 		));
 

@@ -24,13 +24,11 @@ use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\LanguageService;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @coversNothing
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversNothing]
 class LanguageServiceContractTest extends TestCase {
 
 	/**
