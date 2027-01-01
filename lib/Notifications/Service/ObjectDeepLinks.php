@@ -22,9 +22,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
-use OCP\App\IAppManager;
-use OCP\ICache;
-use OCP\ICacheFactory;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteUrlsInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -43,38 +41,14 @@ final class ObjectDeepLinks {
 	 *                                                  null only where the container cannot build one.
 	 * @param MagicObjectFinderInterface|null $objects  Reads the object (as the current user) when the owning
 	 *                                                  app's route names a property beyond uuid and id.
-	 * @param ICacheFactory|null              $cacheFactory Gives the cache shared between processes that keeps
-	 *                                                  Open Register's own route URLs; null in hand-built tests.
-	 * @param IAppManager|null                $appManager   Gives Open Register's version, part of that cache's key.
+	 * @param RouteUrlsInterface|null         $routes   Core's Open Register route URLs, kept in the shared route
+	 *                                                  cache; null in hand-built tests.
 	 */
 	public function __construct(
 		public readonly IURLGenerator $urls,
 		public readonly ?AppDeepLinksInterface $resolver = null,
 		public readonly ?MagicObjectFinderInterface $objects = null,
-		private readonly ?ICacheFactory $cacheFactory = null,
-		private readonly ?IAppManager $appManager = null,
+		public readonly ?RouteUrlsInterface $routes = null,
 	) {
 	}//end __construct()
-
-	/**
-	 * The cache shared between processes for Open Register's route URLs, or null.
-	 *
-	 * @return ICache|null
-	 *
-	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
-	 */
-	public function routeCache(): ?ICache {
-		return $this->cacheFactory?->createDistributed('openregister-route-templates');
-	}//end routeCache()
-
-	/**
-	 * What the cached route URLs depend on besides the route: Open Register's version.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/specs/upgrade-performance/spec.md#requirement-a-save-builds-the-objects-uri-without-loading-the-route-table
-	 */
-	public function routeScope(): string {
-		return (string) ($this->appManager?->getAppVersion('openregister') ?? '');
-	}//end routeScope()
 }//end class

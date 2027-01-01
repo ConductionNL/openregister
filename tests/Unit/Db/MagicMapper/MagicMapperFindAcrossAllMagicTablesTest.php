@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexProbe;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -1263,6 +1264,39 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	}//end testACompleteIndexProbesOnlyTheTableItNames()
 
 	/**
+	 * The index is asked with one probe that carries the lookup's identifier, deleted flag and register scope.
+	 *
+	 * @return void
+	 */
+	public function testTheIndexIsAskedWithTheLookupsProbe(): void {
+		$uuid = '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d';
+		$this->givenLiveTable(registerId: 1, schemaId: 3, rows: []);
+		$mapper = $this->makeMapper();
+		$probes = [];
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: []);
+		$index->method('locate')->willReturnCallback(
+			static function (ObjectIndexProbe $probe, bool $uuidOnly=false) use (&$probes): array {
+				$probes[] = $probe;
+				return [];
+			}
+		);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+		} catch (DoesNotExistException) {
+			// A complete index that knows nothing of the uuid ends the lookup; only the probes matter here.
+		}
+
+		$this->assertNotSame([], $probes, 'the index is asked');
+		foreach ($probes as $probe) {
+			$this->assertSame($uuid, $probe->identifier);
+			$this->assertFalse($probe->includeDeleted);
+			$this->assertNull($probe->registerIdScope);
+			$this->assertSame($probes[0], $probe, 'every pass reuses the one probe');
+		}
+	}//end testTheIndexIsAskedWithTheLookupsProbe()
+
+	/**
 	 * The register a caller named is the scope the object index is asked in.
 	 *
 	 * @return void
@@ -1273,7 +1307,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$mapper = $this->makeMapper();
 		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_3']);
-		$index->expects($this->atLeastOnce())->method('locate')->with($uuid, false, 1, $this->anything());
+		$index->expects($this->atLeastOnce())->method('locate')->with(
+			$this->callback(static fn (ObjectIndexProbe $probe): bool => $probe->identifier === $uuid && $probe->includeDeleted === false && $probe->registerIdScope === 1),
+			$this->anything()
+		);
 
 		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid, registerIdScope: 1));
 

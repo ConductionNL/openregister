@@ -115,6 +115,21 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	}//end testAClassifyAndARowsSectionAreAdmitted()
 
 	/**
+	 * The schema lists every section type the engine renders, so a template with one saves and imports.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testEverySectionTypeTheEngineRendersIsAdmitted(): void {
+		$types = $this->sectionProperties()['type']['enum'];
+
+		$this->assertContains('histogram', $types);
+		$this->assertSame([], array_values(array_diff(ReportTemplateGenerator::SECTION_TYPES, $types)));
+
+	}//end testEverySectionTypeTheEngineRendersIsAdmitted()
+
+	/**
 	 * The keys of a classify section are described, in the shape the classifier reads.
 	 *
 	 * @return void
