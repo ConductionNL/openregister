@@ -3286,3 +3286,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T02:28:01Z bb-6 end ConductionNL/openregister#22842 approved; thematiq#4422 conflict resolved and pushed (730c146) but FIXED review refused by auto mode, claim released; coverage slice found stale, progress comment refused
 - 2027-01-01T02:28:01Z bb-6 run-end 15m reason:other: auto mode refused a FIXED review post and a story comment stories:ConductionNL/openregister#22278
 2027-01-01T02:26:39Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T02:34:05Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
