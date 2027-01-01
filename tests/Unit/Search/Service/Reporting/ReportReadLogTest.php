@@ -94,7 +94,7 @@ class ReportReadLogTest extends TestCase {
 	 * @return ReportRowReader
 	 */
 	private function rows(array $objects): ReportRowReader {
-		$rows = $this->createMock(ReportRowReader::class);
+		$rows = $this->createMock(type: ReportRowReader::class);
 		$rows->method('pair')->willReturn([new Register(), new Schema()]);
 		$rows->method('entities')->willReturnCallback(
 			static function () use ($objects): \Generator {
@@ -110,7 +110,7 @@ class ReportReadLogTest extends TestCase {
 	 * @return ReadRecorderInterface
 	 */
 	private function recorder(): ReadRecorderInterface {
-		$reads = $this->createMock(ReadRecorderInterface::class);
+		$reads = $this->createMock(type: ReadRecorderInterface::class);
 		$reads->expects($this->never())->method('recordRead');
 		$reads->method('deferRead')->willReturnCallback(
 			function (ObjectEntity $object): AuditTrail {
@@ -132,22 +132,22 @@ class ReportReadLogTest extends TestCase {
 	 * @return ReportTemplateGenerator
 	 */
 	private function generator(ReportReadLog $log): ReportTemplateGenerator {
-		$query = $this->createMock(ReportSectionQuery::class);
+		$query = $this->createMock(type: ReportSectionQuery::class);
 		$query->method('data')->willReturn(['groups' => []]);
-		$render = $this->createMock(ReportRenderService::class);
+		$render = $this->createMock(type: ReportRenderService::class);
 		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'r.csv', 'bytes' => '']);
-		return new ReportTemplateGenerator(new ReportRowSections($query), $render, trail: new ReportAuditTrailUse(reads: $log));
+		return new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: $query), renderService: $render, trail: new ReportAuditTrailUse(reads: $log));
 	}//end generator()
 
 	public function testReadsAreLoggedPerCountedObjectNamingTheTemplate(): void {
-		$log = new ReportReadLog($this->rows([$this->object('a'), $this->object('b')]), $this->recorder());
+		$log = new ReportReadLog(rows: $this->rows(objects: [$this->object(uuid: 'a'), $this->object(uuid: 'b')]), reads: $this->recorder());
 
-		$this->generator($log)->generate($this->template(['logReads' => true]), new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+		$this->generator(log: $log)->generate(template: $this->template(extra: ['logReads' => true]), period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: 'csv');
 
-		$this->assertSame(['a', 'b'], array_map(static fn (AuditTrail $e): ?string => $e->getObjectUuid(), $this->entries));
+		$this->assertSame(expected: ['a', 'b'], actual: array_map(callback: static fn (AuditTrail $e): ?string => $e->getObjectUuid(), array: $this->entries));
 		foreach ($this->entries as $entry) {
-			$this->assertSame('read', $entry->getAction());
-			$this->assertSame(['reportTemplate' => 'tpl-1'], $entry->getResultSummary());
+			$this->assertSame(expected: 'read', actual: $entry->getAction());
+			$this->assertSame(expected: ['reportTemplate' => 'tpl-1'], actual: $entry->getResultSummary());
 		}
 	}//end testReadsAreLoggedPerCountedObjectNamingTheTemplate()
 
@@ -158,7 +158,7 @@ class ReportReadLogTest extends TestCase {
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testTheTemplateNameKeepsTheSealedAttributions(): void {
-		$reads = $this->createMock(ReadRecorderInterface::class);
+		$reads = $this->createMock(type: ReadRecorderInterface::class);
 		$reads->method('deferRead')->willReturnCallback(
 			function (ObjectEntity $object): AuditTrail {
 				$entry = new AuditTrail();
@@ -168,44 +168,44 @@ class ReportReadLogTest extends TestCase {
 				return $entry;
 			}
 		);
-		$log = new ReportReadLog($this->rows([$this->object('a')]), $reads);
+		$log = new ReportReadLog(rows: $this->rows(objects: [$this->object(uuid: 'a')]), reads: $reads);
 
-		$this->generator($log)->generate($this->template(['logReads' => true]), new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+		$this->generator(log: $log)->generate(template: $this->template(extra: ['logReads' => true]), period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: 'csv');
 
-		$this->assertCount(1, $this->entries);
+		$this->assertCount(expectedCount: 1, haystack: $this->entries);
 		$this->assertSame(
-			['purpose' => 'case-handling', 'token' => ['consumer' => 'koppeling-1'], 'reportTemplate' => 'tpl-1'],
-			$this->entries[0]->getResultSummary()
+			expected: ['purpose' => 'case-handling', 'token' => ['consumer' => 'koppeling-1'], 'reportTemplate' => 'tpl-1'],
+			actual: $this->entries[0]->getResultSummary()
 		);
 	}//end testTheTemplateNameKeepsTheSealedAttributions()
 
 	public function testATemplateWithoutTheOptionWritesNoReadEntries(): void {
-		$rows = $this->createMock(ReportRowReader::class);
+		$rows = $this->createMock(type: ReportRowReader::class);
 		$rows->expects($this->never())->method('entities');
-		$reads = $this->createMock(ReadRecorderInterface::class);
+		$reads = $this->createMock(type: ReadRecorderInterface::class);
 		$reads->expects($this->never())->method('deferRead');
 
-		$this->generator(new ReportReadLog($rows, $reads))->generate($this->template(), new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
-		$this->generator(new ReportReadLog($rows, $reads))->generate($this->template(['logReads' => false]), new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+		$this->generator(log: new ReportReadLog(rows: $rows, reads: $reads))->generate(template: $this->template(), period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: 'csv');
+		$this->generator(log: new ReportReadLog(rows: $rows, reads: $reads))->generate(template: $this->template(extra: ['logReads' => false]), period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: 'csv');
 	}//end testATemplateWithoutTheOptionWritesNoReadEntries()
 
 	public function testAnObjectTwoSectionsCountIsLoggedOncePerRender(): void {
-		$shared = $this->object('a');
-		$log = new ReportReadLog($this->rows([$shared, $this->object('b')]), $this->recorder());
-		$period = new ReportPeriod('2026-01-01', '2026-12-31');
-		$template = $this->template(['logReads' => true]);
+		$shared = $this->object(uuid: 'a');
+		$log = new ReportReadLog(rows: $this->rows(objects: [$shared, $this->object(uuid: 'b')]), reads: $this->recorder());
+		$period = new ReportPeriod(from: '2026-01-01', to: '2026-12-31');
+		$template = $this->template(extra: ['logReads' => true]);
 		$counted = [];
 		foreach ($template['sections'] as $section) {
-			$counted[] = [new ReportSectionSource($template, $section), $period];
+			$counted[] = [new ReportSectionSource(template: $template, section: $section), $period];
 		}
 
-		$this->assertSame(2, $log->record($template, $counted));
-		$this->assertCount(2, $this->entries);
+		$this->assertSame(expected: 2, actual: $log->record(template: $template, counted: $counted));
+		$this->assertCount(expectedCount: 2, haystack: $this->entries);
 	}//end testAnObjectTwoSectionsCountIsLoggedOncePerRender()
 
 	public function testAComparedYearCountsAsWellAndNarrowsItsOwnPeriod(): void {
 		$filters = [];
-		$rows = $this->createMock(ReportRowReader::class);
+		$rows = $this->createMock(type: ReportRowReader::class);
 		$rows->method('pair')->willReturn([new Register(), new Schema()]);
 		$rows->method('entities')->willReturnCallback(
 			static function (array $pair, array $filter) use (&$filters): \Generator {
@@ -213,18 +213,18 @@ class ReportReadLogTest extends TestCase {
 				yield from [];
 			}
 		);
-		$template = $this->template(['logReads' => true]);
+		$template = $this->template(extra: ['logReads' => true]);
 		$template['sections'] = [['key' => 'total', 'type' => 'total', 'compareWithPreviousYear' => true]];
 
-		$this->generator(new ReportReadLog($rows, $this->recorder()))->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+		$this->generator(log: new ReportReadLog(rows: $rows, reads: $this->recorder()))->generate(template: $template, period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: 'csv');
 
-		$this->assertCount(2, $filters);
-		$this->assertNotEquals($filters[0], $filters[1]);
+		$this->assertCount(expectedCount: 2, haystack: $filters);
+		$this->assertNotEquals(expected: $filters[0], actual: $filters[1]);
 	}//end testAComparedYearCountsAsWellAndNarrowsItsOwnPeriod()
 
 	public function testEveryPeriodBlockOfASectionCountsOnceEach(): void {
 		$filters = [];
-		$rows = $this->createMock(ReportRowReader::class);
+		$rows = $this->createMock(type: ReportRowReader::class);
 		$rows->method('pair')->willReturn([new Register(), new Schema()]);
 		$rows->method('entities')->willReturnCallback(
 			static function (array $pair, array $filter) use (&$filters): \Generator {
@@ -232,26 +232,26 @@ class ReportReadLogTest extends TestCase {
 				yield from [];
 			}
 		);
-		$template = $this->template(['logReads' => true]);
+		$template = $this->template(extra: ['logReads' => true]);
 		$template['sections'] = [['key' => 'total', 'type' => 'total', 'years' => 3, 'compareWithPreviousPeriod' => true]];
 
-		$this->generator(new ReportReadLog($rows, $this->recorder()))->generate($template, new ReportPeriod('2026-01-01', '2026-06-30'), 'csv');
+		$this->generator(log: new ReportReadLog(rows: $rows, reads: $this->recorder()))->generate(template: $template, period: new ReportPeriod(from: '2026-01-01', to: '2026-06-30'), format: 'csv');
 
 		// Two earlier years, the requested half year and the half year before it: four reads, each over its own period.
-		$this->assertCount(4, $filters);
-		$this->assertCount(4, array_unique(array_map('serialize', $filters)));
+		$this->assertCount(expectedCount: 4, haystack: $filters);
+		$this->assertCount(expectedCount: 4, haystack: array_unique(array: array_map(callback: 'serialize', array: $filters)));
 	}//end testEveryPeriodBlockOfASectionCountsOnceEach()
 
 	public function testANonBooleanOptionIsRefusedBeforeAnythingIsRead(): void {
-		$query = $this->createMock(ReportSectionQuery::class);
+		$query = $this->createMock(type: ReportSectionQuery::class);
 		$query->expects($this->never())->method('data');
-		$rows  = $this->createMock(ReportRowReader::class);
+		$rows  = $this->createMock(type: ReportRowReader::class);
 		$rows->expects($this->never())->method('entities');
-		$generator = new ReportTemplateGenerator(new ReportRowSections($query), $this->createMock(ReportRenderService::class), trail: new ReportAuditTrailUse(reads: new ReportReadLog($rows, $this->recorder())));
+		$generator = new ReportTemplateGenerator(sectionQuery: new ReportRowSections(sections: $query), renderService: $this->createMock(type: ReportRenderService::class), trail: new ReportAuditTrailUse(reads: new ReportReadLog(rows: $rows, reads: $this->recorder())));
 
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('`logReads` MUST be true or false');
-		$generator->generate($this->template(['logReads' => 'yes']), new ReportPeriod('2026-01-01', '2026-12-31'), 'csv');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: '`logReads` MUST be true or false');
+		$generator->generate(template: $this->template(extra: ['logReads' => 'yes']), period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: 'csv');
 	}//end testANonBooleanOptionIsRefusedBeforeAnythingIsRead()
 
 	/**
@@ -261,24 +261,24 @@ class ReportReadLogTest extends TestCase {
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testAnAuditTrailSectionLogsNoObjectReads(): void {
-		$rows = $this->createMock(ReportRowReader::class);
+		$rows = $this->createMock(type: ReportRowReader::class);
 		$rows->expects($this->never())->method('pair');
 		$rows->expects($this->never())->method('entities');
-		$trail = $this->createMock(ReportAuditTrailCounts::class);
+		$trail = $this->createMock(type: ReportAuditTrailCounts::class);
 		$trail->expects($this->once())->method('data')->willReturn(['groups' => []]);
-		$render = $this->createMock(ReportRenderService::class);
+		$render = $this->createMock(type: ReportRenderService::class);
 		$render->method('renderContent')->willReturn(['mime' => 'text/csv', 'filename' => 'r.csv', 'bytes' => '']);
 		$generator = new ReportTemplateGenerator(
-			new ReportRowSections($this->createMock(ReportSectionQuery::class)),
-			$render,
+			sectionQuery: new ReportRowSections(sections: $this->createMock(type: ReportSectionQuery::class)),
+			renderService: $render,
 			trails: new ReportTrailSources(auditTrail: $trail),
-			trail: new ReportAuditTrailUse(reads: new ReportReadLog($rows, $this->recorder()))
+			trail: new ReportAuditTrailUse(reads: new ReportReadLog(rows: $rows, reads: $this->recorder()))
 		);
 
 		$template = ['id' => 'tpl-trail', 'logReads' => true, 'dataSource' => ['type' => 'auditTrail'], 'sections' => [['type' => 'grouped', 'groupBy' => 'action']]];
-		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		$generator->generate(template: $template, period: new ReportPeriod(from: '2026-01-01', to: '2026-03-31'), format: 'csv');
 
-		$this->assertSame([], $this->entries);
+		$this->assertSame(expected: [], actual: $this->entries);
 	}//end testAnAuditTrailSectionLogsNoObjectReads()
 
 	/**
