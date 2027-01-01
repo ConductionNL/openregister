@@ -395,7 +395,7 @@ class ReportStatusHistory {
 		if ($plan['metric'] === 'bottleneck') {
 			$hours = self::secondsOf(durations: $durations, metric: 'median') / self::BOTTLENECK_UNIT;
 
-			return round($hours * count($durations), 4);
+			return round($hours * (float)count($durations), 4);
 		}
 
 		return round(self::secondsOf(durations: $durations, metric: $plan['metric']) / (float)$plan['unit'], 4);
