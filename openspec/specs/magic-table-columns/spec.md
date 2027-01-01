@@ -161,7 +161,7 @@ An empty string SHALL be stored as NULL on both save paths. Only a column marked
 
 Required forms: "required" counts the same way it does for an `array` column, so a property listed in the schema's `required` list gets a NOT NULL column, where the earlier text column of an untyped property did not. A table that already holds NULL in such a column can fail that NOT NULL change on sync; the column then stays nullable and the sync logs the refusal (MagicColumnNullability), as for any other property made required later.
 
-Filtering and faceting on an untyped property still read it as a `string` (ConductionNL/openregister#22635). Free-text `_search` does not include an untyped property, because only `string` properties take part.
+Filtering and faceting on an untyped property SHALL compare and group its column as the JSON text it holds, so `lts=true` finds the value `true` and a facet counts `true`, `false` and `"2024-11-01"` once each (ConductionNL/openregister#22635). Free-text `_search` does not include an untyped property, because only `string` properties take part.
 
 #### Scenario: an untyped property gets a JSON column
 
