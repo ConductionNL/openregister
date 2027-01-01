@@ -713,6 +713,8 @@ class ReportSectionQuery {
 	 * @return int|float
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportTotalSection::scalarOf() is the one stateless reading of a runner's single value.
 	 */
 	private function scalar(array $result): int|float {
 		return ReportTotalSection::scalarOf(result: $result);

@@ -82,6 +82,8 @@ class ReportRowSections {
 	 * @throws InvalidArgumentException When one of them is malformed.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricLevel and ReportTotalSection::assertSection() are stateless static checks.
 	 */
 	public function assertConfig(array $section): void {
 		if (is_string($section['condition'] ?? null) === true) {
