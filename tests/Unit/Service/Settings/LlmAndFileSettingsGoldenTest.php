@@ -47,6 +47,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LlmAndFileSettingsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/llm-and-file-settings-golden.json';

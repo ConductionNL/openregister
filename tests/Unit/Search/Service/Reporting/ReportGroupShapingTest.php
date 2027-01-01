@@ -29,7 +29,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportMultiValueGroups;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRollUpSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportVocabularyRows;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;

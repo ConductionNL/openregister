@@ -84,9 +84,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\PortalPartyNotFoundException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskMatchAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\TaskOutcomeFields::class)]
 class PortalTaskNodeTest extends TestCase {
 
 	/**

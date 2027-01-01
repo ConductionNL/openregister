@@ -115,7 +115,8 @@ class FilePublishingHandler {
 		$object   = $this->objectOf(object: $object);
 		$fileNode = $parts->guard()->publishableFileNode(object: $object, file: $file);
 
-		$this->publishSealed(object: $object, fileNode: $fileNode, open: static fn () => $shares->open(fileNode: $fileNode, window: $window));
+		$open     = static fn () => $shares->open(fileNode: $fileNode, window: $window);
+		$this->publishSealed(object: $object, publication: ['file' => $fileNode, 'open' => $open]);
 		$this->debug(message: '[FilePublishingHandler] publishFile: Successfully published file: ' . $fileNode->getName());
 		$parts->custody()->scheduleOnPublication(fileNode: $fileNode, object: $object);
 		return $fileNode;
@@ -124,13 +125,15 @@ class FilePublishingHandler {
 	/**
 	 * Record the file's digest and audit row, then open the share as the last step of that unit of work.
 	 *
-	 * @param ObjectEntity $object   The object the file belongs to.
-	 * @param File         $fileNode The file to publish.
-	 * @param callable     $open     Creates the public share.
+	 * @param ObjectEntity         $object      The object the file belongs to.
+	 * @param array<string, mixed> $publication The file to publish (`file`) and what creates its public share (`open`).
+	 *
+	 * @psalm-param array{file: File, open: callable} $publication
 	 *
 	 * @return void
 	 */
-	private function publishSealed(ObjectEntity $object, File $fileNode, callable $open): void {
+	private function publishSealed(ObjectEntity $object, array $publication): void {
+		$open = $publication['open'];
 		// NO SEAL, NO PUBLICATION. The window and the share are written inside the
 		// unit of work that records the file's digest and the `file.published`
 		// audit row, as its last step: when the digest or the audit row cannot be
@@ -138,7 +141,7 @@ class FilePublishingHandler {
 		// created the digest and the audit row are rolled back with it.
 		$this->publishedDigests->publishSealed(
 			object: $object,
-			file: $fileNode,
+			file: $publication['file'],
 			makePublic: static function () use ($open): void {
 				$open();
 			}

@@ -50,6 +50,7 @@ use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 
 /**
  * Runs one app's forced register import, through the app where it can.

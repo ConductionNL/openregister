@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable policy match to the entity relations table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261130100000
  */
 final class Version1Date20261130100000Test extends TestCase {
 	use SchemaTableMockTrait;

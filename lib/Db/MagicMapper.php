@@ -4646,17 +4646,85 @@ class MagicMapper extends AbstractObjectMapper implements
 		$write->uuid = $write->row[self::METADATA_PREFIX . 'uuid'];
 
 		try {
-			$stored = $this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName);
-			if ($stored === null) {
-				return $this->insertClaimedRow(write: $write);
+			if ($this->updatedHeldRow(write: $write) === true) {
+				return $write->uuid;
 			}
 
-			return $this->updateFoundRow(write: $this->overTombstone(write: $write, stored: $stored));
+			return $this->writeAfterLookup(write: $write);
 		} catch (Exception $e) {
 			$this->logFailedSave(error: $e, where: ['uuid' => $write->uuid, 'tableName' => $write->tableName]);
 			throw $e;
 		}
 	}//end saveObjectToRegisterSchemaTable()
+
+	/**
+	 * Look the row up by uuid, then insert it when absent or update it when stored.
+	 *
+	 * @param MagicRowWrite $write The write; its row and uuid are prepared.
+	 *
+	 * @return string The uuid written.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function writeAfterLookup(MagicRowWrite $write): string {
+		$stored = $this->findObjectInRegisterSchemaTable(uuid: $write->uuid, tableName: $write->tableName);
+		if ($stored === null) {
+			return $this->insertClaimedRow(write: $write);
+		}
+
+		return $this->updateFoundRow(write: $this->overTombstone(write: $write, stored: $stored));
+	}//end writeAfterLookup()
+
+	/**
+	 * Update the live row the caller already read, without reading it again.
+	 *
+	 * Only a plain update takes this route: a claim on the identifier, a claim on an empty
+	 * property and a write that leaves draft keep the read, since each answers differently
+	 * when the row is gone. The UPDATE matches only a live row, so a row deleted or
+	 * soft-deleted since the caller read it changes nothing here and the write falls back
+	 * to the read, which inserts or writes over the tombstone as before.
+	 *
+	 * @param MagicRowWrite $write The write; its row and uuid are prepared.
+	 *
+	 * @return bool True when the row was updated.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function updatedHeldRow(MagicRowWrite $write): bool {
+		if ($this->mayUpdateHeldRow(write: $write) === false) {
+			return false;
+		}
+
+		$qb = $this->rowUpdateQuery(write: $write, onlyFromStatus: null);
+		$qb->andWhere($qb->expr()->isNull(self::METADATA_PREFIX . 'deleted'));
+		if ((int)$qb->executeStatement() === 0) {
+			return false;
+		}
+
+		$this->objectIndex()?->record(tableName: $write->tableName, row: array_merge($write->row, [self::METADATA_PREFIX . 'uuid' => $write->uuid]));
+		$this->writeState()->lastWriteAction = 'update';
+		$this->logWrite(message: '[MagicMapper] Updated object in register+schema table', write: $write);
+		return true;
+	}//end updatedHeldRow()
+
+	/**
+	 * Whether a write may update the held row directly: a plain update of the row the caller read.
+	 *
+	 * @param MagicRowWrite $write The write; its uuid is prepared.
+	 *
+	 * @return bool True for a plain update of a held live row.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) The claim and the draft promotion are request-wide state, by design.
+	 *
+	 * @spec openspec/specs/magic-table-reads/spec.md
+	 */
+	private function mayUpdateHeldRow(MagicRowWrite $write): bool {
+		if ($write->storedLiveUuid === '' || $write->storedLiveUuid !== $write->uuid || $write->failIfExists === true) {
+			return false;
+		}
+
+		return EmptyPropertyClaim::isHeld(uuid: $write->uuid) === false && DraftStatusPolicy::isLeaving(uuid: $write->uuid) === false;
+	}//end mayUpdateHeldRow()
 
 	/**
 	 * Set the prepared row of a write: the table columns, the columns the object did not supply,
@@ -10809,8 +10877,9 @@ class MagicMapper extends AbstractObjectMapper implements
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
 
-		$this->dispatchUpdatingEvent(entity: $entity, oldObject: $this->storedObjectForUpdate(table: $table, change: $change));
-		$this->writeUpdatedRow(table: $table, entity: $entity);
+		$stored = $this->storedObjectForUpdate(table: $table, change: $change);
+		$this->dispatchUpdatingEvent(entity: $entity, oldObject: $stored);
+		$this->writeUpdatedRow(table: $table, change: new MagicObjectChange(entity: $entity, oldEntity: $stored));
 
 		// The re-read that used to sit here is gone, and nothing is lost with it.
 		//
@@ -10897,8 +10966,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	/**
 	 * Write the entity's row to its register+schema table.
 	 *
-	 * @param RegisterSchema $table  The register and schema whose table holds the object.
-	 * @param ObjectEntity   $entity The object to write.
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectChange $change The object to write and the object as the caller read it, so the write need not read it again.
 	 *
 	 * @return void
 	 *
@@ -10906,7 +10975,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function writeUpdatedRow(RegisterSchema $table, ObjectEntity $entity): void {
+	private function writeUpdatedRow(RegisterSchema $table, MagicObjectChange $change): void {
+		$entity = $change->entity;
 		// Ensure table has all required columns before updating (e.g. _tmlo added after table was created).
 		$this->ensureTableForRegisterSchema(register: $table->register, schema: $table->schema);
 
@@ -10917,13 +10987,52 @@ class MagicMapper extends AbstractObjectMapper implements
 
 		$this->logUpdatingRow(entity: $entity, tableName: $tableName);
 
-		$this->saveObjectToRegisterSchemaTable(
-			write: new MagicRowWrite(
-				objectData: $this->withStoredExpiry(entity: $entity), register: $table->register,
-				schema: $table->schema, tableName: $tableName
-			)
+		$write = new MagicRowWrite(
+			objectData: $this->withStoredExpiry(entity: $entity), register: $table->register,
+			schema: $table->schema, tableName: $tableName
 		);
+		$write->storedLiveUuid = $this->liveStoredUuid(table: $table, change: $change);
+		$this->saveObjectToRegisterSchemaTable(write: $write);
 	}//end writeUpdatedRow()
+
+	/**
+	 * The uuid of the stored object when it is the live row of the entity in this table, else ''.
+	 *
+	 * @param RegisterSchema    $table  The register and schema whose table holds the object.
+	 * @param MagicObjectChange $change The object to write and the object as the caller read it.
+	 *
+	 * @return string The uuid, or '' when the stored object cannot stand for the row.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function liveStoredUuid(RegisterSchema $table, MagicObjectChange $change): string {
+		$stored = $change->oldEntity;
+		if ($stored === null || $stored->getUuid() === null || $stored->getUuid() !== $change->entity->getUuid()) {
+			return '';
+		}
+
+		if ($this->isLiveInTable(table: $table, stored: $stored) === false) {
+			return '';
+		}
+
+		return (string)$stored->getUuid();
+	}//end liveStoredUuid()
+
+	/**
+	 * Whether a stored object is live and belongs to this register and schema.
+	 *
+	 * @param RegisterSchema $table  The register and schema whose table holds the object.
+	 * @param ObjectEntity   $stored The object as the caller read it.
+	 *
+	 * @return bool True when it is live and in this table.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function isLiveInTable(RegisterSchema $table, ObjectEntity $stored): bool {
+		return empty($stored->getDeleted()) === true
+			&& (string)$stored->getRegister() === (string)$table->register->getId()
+			&& (string)$stored->getSchema() === (string)$table->schema->getId();
+	}//end isLiveInTable()
 
 	/**
 	 * Log that an object's row is about to be updated.

@@ -108,8 +108,10 @@ class ListenerRegistrationOrderGoldenTest extends TestCase {
 	 * ObjectCreatedEvent and ObjectUpdatedEvent (cancels a deleted object's lifecycle timers; 302 -> 303).
 	 * Then one ObjectNotificationDismissListener registration on ObjectDeletedEvent, right after the
 	 * dedupe prune (a deleted object's notifications leave the bell, #20290; 303 -> 304).
+	 * Then the unique-constraints binding names the contract by its Kernel Core name
+	 * (UniqueConstraintListenerInterface moved to Kernel/Contracts/Core, #17011; count unchanged).
 	 */
-	private const SEQUENCE_SHA256 = 'bea82a1a07643d70e3d08428a0df72dd9aa40b39bf40463a6ce1d94e8fd0198b';
+	private const SEQUENCE_SHA256 = 'c3fd58558662615763f8b316a2bd88cca485d132f8f59dfd09170e25faceda8a';
 
 	/**
 	 * The registration calls, in call order, with every argument.

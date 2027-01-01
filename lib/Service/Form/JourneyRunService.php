@@ -274,14 +274,10 @@ class JourneyRunService {
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-run-must-be-resumable-without-becoming-an-oracle
 	 */
 	public function resume(JourneyRunLookup $run, FormSubmitter $submitter): array {
-		$journey     = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
-		$destination = $journey->firstWrite();
-		$runner      = $this->runSubmitter(run: $run, submitter: $submitter);
-		if ($destination === null) {
-			throw $this->noSuchRun();
-		}
+		$journey = $this->resolveForRun(journeyId: $run->journeyId, submitter: $submitter);
+		$runner  = $this->runSubmitter(run: $run, submitter: $submitter);
 
-		return $this->resume->run(journey: $journey, destination: $destination, runner: $runner);
+		return $this->resume->run(journey: $journey, runner: $runner);
 	}//end resume()
 
 	/**
@@ -317,15 +313,7 @@ class JourneyRunService {
 	 * @throws FormSubmitRefusedException 404 no such run; 401 or 403 as resolve().
 	 */
 	private function resolveForRun(string $journeyId, FormSubmitter $submitter): JourneyDefinition {
-		try {
-			return $this->resolve(journeyId: $journeyId, submitter: $submitter);
-		} catch (FormSubmitRefusedException $refused) {
-			if ($refused->getStatus() === 404) {
-				throw $this->noSuchRun();
-			}
-
-			throw $refused;
-		}
+		return $this->resume->missIsNoSuchRun(call: fn (): JourneyDefinition => $this->resolve(journeyId: $journeyId, submitter: $submitter));
 	}//end resolveForRun()
 
 	/**
