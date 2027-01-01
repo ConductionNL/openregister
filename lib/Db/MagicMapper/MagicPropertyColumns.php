@@ -141,7 +141,7 @@ final class MagicPropertyColumns {
 	 */
 	private function storedValue(array $property, mixed $value): mixed {
 		if (UntypedProperty::applies(config: $property['config']) === true) {
-			return UntypedProperty::stored(value: $value);
+			return UntypedProperty::stored(value: $value, notNull: ($property['config']['required'] ?? false) === true);
 		}
 
 		$value = (new MagicUnprocessedUploads(logger: $this->logger))->without(property: $property, value: $value);

@@ -136,6 +136,7 @@ class ReportConditionCount {
 	 */
 	public function groupCounts(ReportReadScope $scope, ReportCondition $condition): array {
 		$condition = $condition->forReader(reader: $this->readerId());
+		$condition = $condition->withLinked(linked: $this->linkedIds(scope: $scope, condition: $condition));
 		$counts    = [];
 		foreach ($this->rowsOf(scope: $scope, fields: $condition->fields()) as $row) {
 			if ($condition->matches(row: $row, today: $scope->today()) === false) {
@@ -161,6 +162,7 @@ class ReportConditionCount {
 	 */
 	public function matchingIds(ReportReadScope $scope, ReportCondition $condition): array {
 		$condition = $condition->forReader(reader: $this->readerId());
+		$condition = $condition->withLinked(linked: $this->linkedIds(scope: $scope, condition: $condition));
 		$ids       = [];
 		foreach ($this->rowsOf(scope: $scope->groupedBy(groupBy: null), fields: array_merge($condition->fields(), ['@self.uuid'])) as $row) {
 			$uuid = ReportRowFields::valueOf(row: $row, field: '@self.uuid');
@@ -171,6 +173,30 @@ class ReportConditionCount {
 
 		return $ids;
 	}//end matchingIds()
+
+	/**
+	 * For each `NOT EXISTS` test of the condition, the ids a readable related object points at.
+	 *
+	 * @param ReportReadScope $scope     Where and when to read.
+	 * @param ReportCondition $condition The condition, for the reader.
+	 *
+	 * @return array<int, array<string, true>>
+	 */
+	private function linkedIds(ReportReadScope $scope, ReportCondition $condition): array {
+		$relations = $condition->absentRelations();
+		if ($relations === []) {
+			return [];
+		}
+
+		[$register] = $this->reader->pair(registerRef: $scope->source->register, schemaRef: $scope->source->schema);
+		$context    = new ReportAbsentContext(rows: $this->reader, register: $register, today: $scope->today(), reader: $this->readerId());
+		$linked     = [];
+		foreach ($relations as $index => $relation) {
+			$linked[$index] = $relation->linkedIds(context: $context);
+		}
+
+		return $linked;
+	}//end linkedIds()
 
 	/**
 	 * The number of objects per group and per label of a classifier.
