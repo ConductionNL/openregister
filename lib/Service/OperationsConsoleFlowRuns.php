@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use DateTimeInterface;
 use OCA\OpenRegister\Db\FlowRun;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FailedFlowRunsInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -35,7 +36,7 @@ use OCP\IDBConnection;
  *
  * @spec openspec/specs/operations-console/spec.md
  */
-class OperationsConsoleFlowRuns {
+class OperationsConsoleFlowRuns implements FailedFlowRunsInterface {
 	/**
 	 * Constructor.
 	 *
@@ -55,6 +56,7 @@ class OperationsConsoleFlowRuns {
 	 *
 	 * @spec openspec/specs/operations-console/spec.md
 	 */
+	#[\Override]
 	public function failedSince(DateTimeInterface $since): int {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select($qb->createFunction('COUNT(*) AS `total`'))
