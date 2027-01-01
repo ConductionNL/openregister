@@ -1368,6 +1368,8 @@ deptrac:
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUnionBatch[.]php$'
         - type: directory
+          value: 'lib/Db/MagicMapper/MagicUnionBatchMode[.]php$'
+        - type: directory
           value: 'lib/Db/MagicMapper/MagicUnionOrder[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/MagicUnionPage[.]php$'
@@ -1399,6 +1401,8 @@ deptrac:
           value: 'lib/Db/MagicMapper/NullFilter[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ObjectEventDeferral[.]php$'
+        - type: directory
+          value: 'lib/Db/MagicMapper/ObjectFieldColumn[.]php$'
         - type: directory
           value: 'lib/Db/MagicMapper/ObjectFieldFilter[.]php$'
         - type: directory
