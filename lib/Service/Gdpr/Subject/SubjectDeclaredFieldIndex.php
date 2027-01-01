@@ -130,8 +130,11 @@ class SubjectDeclaredFieldIndex {
 
 		$grouped = [];
 		foreach ($this->targets(type: $query->type) as [$table, $type, $field]) {
-			$found   = $this->search(table: $table, needle: compact('field', 'subjectId', 'rbac', 'multitenancy'));
-			$grouped = self::groupFound(grouped: $grouped, found: $found, reason: ['type' => (string)$type, 'field' => $field]);
+			$found  = $this->search(table: $table, needle: compact('field', 'subjectId', 'rbac', 'multitenancy'));
+			$reason = ['type' => (string)$type, 'field' => $field];
+			foreach (self::keyedObjects(found: $found) as $key => $object) {
+				$grouped[$key] = self::withReason(entry: ($grouped[$key] ?? self::entryOf(object: $object)), reason: $reason);
+			}
 		}
 
 		return $grouped;
@@ -139,26 +142,23 @@ class SubjectDeclaredFieldIndex {
 	}//end discover()
 
 	/**
-	 * The grouped entries with the objects one field search found added.
+	 * The objects one field search found, keyed by their group key; objects without one are left out.
 	 *
-	 * @param array<string, array<string, mixed>> $grouped The entries so far.
-	 * @param iterable<ObjectEntity>              $found   The objects the search returned.
-	 * @param array{type: string, field: string}  $reason  The id type and field searched.
+	 * @param iterable<ObjectEntity> $found The objects the search returned.
 	 *
-	 * @return array<string, array{object_id: int, object_uuid: string, subjectFields: list<array{type: string, field: string}>}>
+	 * @return array<string, ObjectEntity> The objects by group key.
 	 */
-	private static function groupFound(array $grouped, iterable $found, array $reason): array {
+	private static function keyedObjects(iterable $found): array {
+		$keyed = [];
 		foreach ($found as $object) {
 			$key = self::groupKey(object: $object);
-			if ($key === null) {
-				continue;
+			if ($key !== null) {
+				$keyed[$key] ??= $object;
 			}
-
-			$grouped[$key] = self::withReason(entry: ($grouped[$key] ?? self::entryOf(object: $object)), reason: $reason);
 		}
 
-		return $grouped;
-	}//end groupFound()
+		return $keyed;
+	}//end keyedObjects()
 
 	/**
 	 * Every table and declared field to search, schema by schema, register by register.
