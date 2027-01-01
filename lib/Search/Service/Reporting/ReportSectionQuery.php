@@ -390,19 +390,71 @@ class ReportSectionQuery {
 	private function metricValue(ReportSectionSource $source, array $section, array $filter, array $sets=[]): ?float {
 		$expression = new ReportMetricExpression(expression: (string)($section['expression'] ?? ''));
 		return $expression->evaluate(
-			aggregate: function (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null) use ($source, $filter, $sets): int|float|null {
-				$value = ['field' => $field, 'dates' => $dates];
-				$call = ['metric' => $metric, 'filter' => $filter, 'args' => $dates, 'value' => $value, 'rank' => $rank, 'period' => $source->period];
-				return match (true) {
-					in_array($metric, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) => ($sets[(string)$field][$metric] ?? null),
-					in_array($metric, self::OBJECT_METRICS, true) => $this->objectMetric(source: $source, call: $call),
-					default => $this->scalar(
-						result: $this->run(source: $source, query: $this->query(metric: $metric, field: $field, filter: array_merge($filter, $extra), groupBy: null))
-					),
-				};
-			}
+			aggregate: fn (string $metric, ?string $field, array $extra, array $dates, ?int $rank = null): int|float|null => $this->termValue(
+				source: $source,
+				filter: $filter,
+				sets: $sets,
+				term: ['metric' => $metric, 'field' => $field, 'extra' => $extra, 'dates' => $dates, 'rank' => $rank]
+			)
 		);
 	}//end metricValue()
+
+	/**
+	 * The value of one aggregate term of a calculated metric: a count of a rendered
+	 * section, a per-object metric, or a scalar query over the source.
+	 *
+	 * @param ReportSectionSource                             $source Where the section counts.
+	 * @param array<string, mixed>                            $filter The source filter, narrowed to the period.
+	 * @param array<string, array{within: int, groups: int}>  $sets   The rendered sections, by key.
+	 * @param array{metric: string, field: ?string, extra: array<string, mixed>, dates: array<int, mixed>, rank: ?int} $term The term.
+	 *
+	 * @return int|float|null The value, or null when there is none.
+	 */
+	private function termValue(ReportSectionSource $source, array $filter, array $sets, array $term): int|float|null {
+		['metric' => $metric, 'field' => $field] = $term;
+		return match (true) {
+			in_array($metric, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) => ($sets[(string)$field][$metric] ?? null),
+			in_array($metric, self::OBJECT_METRICS, true) => $this->objectMetric(
+				source: $source,
+				call: self::termCall(source: $source, filter: $filter, term: $term)
+			),
+			default => $this->scalarTerm(source: $source, filter: $filter, term: $term),
+		};
+	}//end termValue()
+
+	/**
+	 * The value of a scalar aggregate term: one query over the source.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
+	 * @param array{metric: string, field: ?string, extra: array<string, mixed>, dates: array<int, mixed>, rank: ?int} $term The term.
+	 *
+	 * @return int|float|null The value, or null when there is none.
+	 */
+	private function scalarTerm(ReportSectionSource $source, array $filter, array $term): int|float|null {
+		$query = $this->query(metric: $term['metric'], field: $term['field'], filter: array_merge($filter, $term['extra']), groupBy: null);
+		return $this->scalar(result: $this->run(source: $source, query: $query));
+	}//end scalarTerm()
+
+	/**
+	 * The call a per-object metric reads for one aggregate term.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts, for its period.
+	 * @param array<string, mixed> $filter The source filter, narrowed to the period.
+	 * @param array{metric: string, field: ?string, extra: array<string, mixed>, dates: array<int, mixed>, rank: ?int} $term The term.
+	 *
+	 * @return array<string, mixed> The call.
+	 */
+	private static function termCall(ReportSectionSource $source, array $filter, array $term): array {
+		return [
+			'metric' => $term['metric'],
+			'filter' => $filter,
+			'args'   => $term['dates'],
+			'value'  => ['field' => $term['field'], 'dates' => $term['dates']],
+			'rank'   => $term['rank'],
+			'period' => $source->period,
+		];
+	}//end termCall()
 
 	/**
 	 * The per-object reader for histograms.
