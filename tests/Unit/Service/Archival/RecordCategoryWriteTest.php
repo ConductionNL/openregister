@@ -74,8 +74,8 @@ class RecordCategoryWriteTest extends TestCase {
 	 * @return RecordCategoryWrite
 	 */
 	private function writer(?array $record, RecordRetentionStampsInterface $retention, EventRecorderInterface $audit, MagicTableResaveInterface $store): RecordCategoryWrite {
-		$reader  = $this->createMock(originalClassName: ObjectReaderInterface::class);
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$reader  = $this->createMock(type: ObjectReaderInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		if ($record === null) {
 			$reader->method('find')->willThrowException(new RuntimeException('gone'));
 		} else {
@@ -92,7 +92,7 @@ class RecordCategoryWriteTest extends TestCase {
 
 	public function testAnAcceptedWriteStoresTheNewCategoryAndRecordsTheOldOne(): void {
 		$record    = $this->record(archive: ['enabled' => true, 'classificationProperty' => 'category']);
-		$retention = $this->createMock(originalClassName: RecordRetentionStampsInterface::class);
+		$retention = $this->createMock(type: RecordRetentionStampsInterface::class);
 		$retention->expects($this->once())->method('applyClassification')->willReturnCallback(
 			function (RecordUpdate $update): ObjectEntity {
 				$this->assertSame(expected: ['id' => 'rec-1'] + self::BEFORE, actual: $update->previousData);
@@ -101,14 +101,14 @@ class RecordCategoryWriteTest extends TestCase {
 				return $update->object;
 			}
 		);
-		$store = $this->createMock(originalClassName: MagicTableResaveInterface::class);
+		$store = $this->createMock(type: MagicTableResaveInterface::class);
 		$store->expects($this->once())->method('update')->willReturnArgument(0);
 		$context = null;
-		$audit   = $this->createMock(originalClassName: EventRecorderInterface::class);
+		$audit   = $this->createMock(type: EventRecorderInterface::class);
 		$audit->expects($this->once())->method('recordObjectEvent')->willReturnCallback(
 			function (ObjectAuditEvent $event) use (&$context) {
 				$context = $event->context;
-				return $this->createMock(originalClassName: AuditTrail::class);
+				return $this->createMock(type: AuditTrail::class);
 			}
 		);
 
@@ -122,22 +122,22 @@ class RecordCategoryWriteTest extends TestCase {
 	public function testAMissingRecordIsNotFound(): void {
 		$answer = $this->writer(
 			record: null,
-			retention: $this->createMock(originalClassName: RecordRetentionStampsInterface::class),
-			audit: $this->createMock(originalClassName: EventRecorderInterface::class),
-			store: $this->createMock(originalClassName: MagicTableResaveInterface::class)
+			retention: $this->createMock(type: RecordRetentionStampsInterface::class),
+			audit: $this->createMock(type: EventRecorderInterface::class),
+			store: $this->createMock(type: MagicTableResaveInterface::class)
 		)->set(id: 'nope', category: '2.3', reason: 'r');
 
 		$this->assertSame(expected: 404, actual: $answer->status);
 	}
 
 	public function testASchemaWithoutAnOverridePropertyRefusesAndStoresNothing(): void {
-		$store = $this->createMock(originalClassName: MagicTableResaveInterface::class);
+		$store = $this->createMock(type: MagicTableResaveInterface::class);
 		$store->expects($this->never())->method('update');
 
 		$answer = $this->writer(
 			record: $this->record(archive: ['enabled' => true]),
-			retention: $this->createMock(originalClassName: RecordRetentionStampsInterface::class),
-			audit: $this->createMock(originalClassName: EventRecorderInterface::class),
+			retention: $this->createMock(type: RecordRetentionStampsInterface::class),
+			audit: $this->createMock(type: EventRecorderInterface::class),
 			store: $store
 		)->set(id: 'rec-1', category: '2.3', reason: 'r');
 
