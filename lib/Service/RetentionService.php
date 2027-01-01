@@ -241,8 +241,7 @@ class RetentionService implements RetentionServiceInterface {
 	private static function effectiveCategory(ObjectEntity $object, array $archiveConfig): ?string {
 		return (new ClassificationOverride())->effectiveForRecord(
 			declaration: new CategoryDeclaration(archive: $archiveConfig),
-			data: $object->getObject(),
-			retention: $object->getRetention()
+			record: $object
 		);
 	}//end effectiveCategory()
 
@@ -353,8 +352,10 @@ class RetentionService implements RetentionServiceInterface {
 	public function guardClassificationOverride(Schema $schema, array $data): void {
 		$override = new ClassificationOverride();
 		$override->guard(
-			property: $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
-			data: $data,
+			record: [
+				'property' => $override->propertyOf(archive: $schema->getArchive(), configuration: ($schema->getConfiguration() ?? [])),
+				'data' => $data,
+			],
 			resolver: $this->rules->listResolver
 		);
 	}//end guardClassificationOverride()
