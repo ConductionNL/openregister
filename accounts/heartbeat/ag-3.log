@@ -1902,3 +1902,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T12:06:40Z ag-3 run-end 30m reason:other: review queue empty, two coverage slices opened (PR #11228, #11230) stories:ConductionNL/dossiq#11016
 - 2027-01-01T12:38:03Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T17:38:34Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T17:42:19Z ag-3 run-end 12m reason:other: auto mode refused a git fetch in a shillinq clone (token was in the clone URL); own red PR shillinq#5055 (gate 53, manifest findings blocking because the register JSON changed) not fixed stories:none
