@@ -496,6 +496,7 @@ During data import, computed field values in the import payload MUST be ignored 
 - **AND** ComputedFieldHandler MUST compute the value from `voornaam` and `achternaam`
 
 #### Scenario: Export includes computed field values
+@e2e exclude covered in part by tests/Unit/Service/ExportServiceTest.php::testAComputedFieldIsExportedWithItsComputedValue (phpunit): a CSV export carries the computed field's column with its stored computed value. Not asserted: export metadata naming the computed fields, which the export does not write (a SHOULD)
 - **GIVEN** a schema with computed field `bedrag_incl_btw` with `evaluateOn: save`
 - **WHEN** objects are exported via the API
 - **THEN** the export MUST include `bedrag_incl_btw` with its computed value
