@@ -2474,3 +2474,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T08:45:03Z cb-1 run-end 25m reason:other: resolved conflict on filinq#3492 (blocks story 3433), pushed, auto-merge on; review queue script slow stories:filinq#3433
 2027-01-01T08:45:56Z cb-2 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T08:52:03Z cb-3 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T09:04:06Z cb-3 run-end 25m reason:other: auto mode refused review post on shillinq#5490 (Undermining Oversight); approved pipelinq#6814 earlier stories:none
