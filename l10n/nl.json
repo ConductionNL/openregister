@@ -4099,6 +4099,7 @@
         "Send the group id under 'group'; an empty string clears it.": "Stuur het groeps-id onder 'group'; een lege string wist het.",
         "\"groups\" must be an object of action to group ids.": "\"groups\" moet een object van actie naar groeps-id's zijn.",
         "No such object": "Dit object bestaat niet",
+        "No access": "Geen toegang",
         "Send a \"versions\" list of version declarations.": "Stuur een lijst \"versions\" met versiedeclaraties.",
         "This declaration cannot be served, so it was not stored.": "Deze declaratie kan niet worden bediend en is daarom niet opgeslagen.",
         "Reading who calls this instance, and editing the version declaration, are administrator actions.": "Inzien wie deze instantie aanroept en de versiedeclaratie bewerken zijn beheerdershandelingen.",

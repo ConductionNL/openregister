@@ -4606,7 +4606,8 @@
         "The Baserow export holds %s databases (%s); export the one base to import.": "The Baserow export holds %s databases (%s); export the one base to import.",
         "Unknown source format \"%s\". Use one of: %s.": "Unknown source format \"%s\". Use one of: %s.",
         "The source file could not be read: %s": "The source file could not be read: %s",
-        "View in OpenRegister": "View in OpenRegister"
+        "View in OpenRegister": "View in OpenRegister",
+        "No access": "No access"
     },
     "pluralForm": "nplurals=2; plural=(n != 1);",
     "plurals": {
