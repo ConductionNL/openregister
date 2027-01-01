@@ -1,9 +1,9 @@
 <?php
 
 /**
- * FileMapperShareTokenTest
+ * FilePublicSharesTokenTest
  *
- * Characterises FileMapper's share-token generation: a 15-character token of
+ * Characterises FilePublicShares' share-token generation: a 15-character token of
  * letters and digits, drawn again while a share already carries it.
  *
  * @category Tests
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
-use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Files\Db\FilePublicShares;
 use OCA\OpenRegister\Files\Service\File\ShareUrlBuilder;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -29,7 +29,7 @@ use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-class FileMapperShareTokenTest extends TestCase {
+class FilePublicSharesTokenTest extends TestCase {
 
 	/**
 	 * A token no share uses is taken at once: 15 letters and digits, one lookup.
@@ -88,9 +88,9 @@ class FileMapperShareTokenTest extends TestCase {
 		$db = $this->createMock(originalClassName: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$mapper = new FileMapper(db: $db, shareUrls: $this->createMock(originalClassName: ShareUrlBuilder::class));
-		$method = new ReflectionMethod(objectOrMethod: $mapper, method: 'generateShareToken');
+		$shares = new FilePublicShares(db: $db, shareUrls: $this->createMock(originalClassName: ShareUrlBuilder::class));
+		$method = new ReflectionMethod(objectOrMethod: $shares, method: 'generateShareToken');
 
-		return $method->invoke($mapper);
+		return $method->invoke($shares);
 	}//end generate()
 }//end class
