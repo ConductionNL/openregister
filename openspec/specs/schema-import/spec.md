@@ -47,6 +47,7 @@ producing a register schema where:
 - WHEN an object of that schema is requested with `Accept: application/ld+json`
 - THEN the serialized `@type` resolves to `https://schema.org/Person`
 - AND the imported properties resolve to `https://schema.org/...` terms via the pre-filled mapping
+- @e2e exclude {a JSON-LD response with no screen of its own; asserted by SchemaOrgImportJsonLdOutputTest::testJsonLdOutputOfAnImportedTypeIsSchemaOrgConformant (phpunit)}
 
 #### Scenario: Ancestor properties are opt-in
 - GIVEN `Person` is a subtype of `Thing`

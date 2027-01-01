@@ -29,8 +29,10 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReads;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The read runs as the acting identity, is audited as a lookup, and a missing object is an error.
@@ -38,6 +40,7 @@ use RuntimeException;
  * @spec openspec/specs/flow-rule-parity/spec.md
  */
 #[CoversClass(ExtendReferenceReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ExtendReferenceReadsTest extends TestCase {
 
 	/**

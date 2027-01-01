@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\IriResolver::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\IriTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
