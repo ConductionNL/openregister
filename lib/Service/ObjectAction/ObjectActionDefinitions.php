@@ -85,11 +85,7 @@ class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 	 * @spec openspec/specs/declared-actions/spec.md#requirement-a-register-may-declare-actions-its-schemas-inherit
 	 */
 	public static function resolve(array $schemaConfig, array $registerConfig): array {
-		$lifecycle = ($schemaConfig['x-openregister-lifecycle'] ?? []);
-		if (is_array($lifecycle) === false) {
-			$lifecycle = [];
-		}
-
+		$lifecycle = self::lifecycleOf(schemaConfig: $schemaConfig);
 		$own = ObjectActionDefinition::parse(configuration: $schemaConfig, lifecycle: $lifecycle);
 		$declaredByName = ObjectActionDefinition::declarations(configuration: $schemaConfig);
 
@@ -104,6 +100,22 @@ class ObjectActionDefinitions implements ObjectActionDefinitionsInterface {
 
 		return array_merge($resolved, $own);
 	}//end resolve()
+
+	/**
+	 * The schema's declared lifecycle, or [] when it declares none or not as an object.
+	 *
+	 * @param array<string, mixed> $schemaConfig The schema's configuration.
+	 *
+	 * @return array<mixed> The lifecycle declaration.
+	 */
+	private static function lifecycleOf(array $schemaConfig): array {
+		$lifecycle = ($schemaConfig['x-openregister-lifecycle'] ?? []);
+		if (is_array($lifecycle) === false) {
+			return [];
+		}
+
+		return $lifecycle;
+	}//end lifecycleOf()
 
 	/**
 	 * The register's configuration, or [] when there is none to read.
