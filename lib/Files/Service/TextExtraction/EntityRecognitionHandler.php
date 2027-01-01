@@ -293,7 +293,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @psalm-return array{chunks_processed: int<0, max>, entities_found: int<0, max>, relations_created: int<0, max>}
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function processSourceChunks(string $sourceType, int $sourceId, array $options = []): array {
 		return $this->extractEntities(request: new EntityExtractionRequest(sourceType: $sourceType, sourceId: $sourceId, options: $options));
@@ -310,7 +310,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @psalm-return array{chunks_processed: int<0, max>, entities_found: int<0, max>, relations_created: int<0, max>}
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function extractEntities(EntityExtractionRequest $request): array {
 		$this->logExtractionStart(request: $request);
@@ -450,7 +450,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @throws Exception When extraction fails.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function extractFromChunk(Chunk $chunk, array $options = []): array {
 		$this->logChunkStart(chunk: $chunk);

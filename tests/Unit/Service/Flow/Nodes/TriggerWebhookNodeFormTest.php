@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
  * Pins the incoming-webhook trigger's config form and the naming of a non-scalar
  * authentication method in its refusal.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\TriggerWebhookNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]

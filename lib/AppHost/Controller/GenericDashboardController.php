@@ -57,7 +57,7 @@ use Throwable;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-1.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Canonical Route Table
  */
 class GenericDashboardController extends Controller {

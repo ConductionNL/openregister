@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Organisation;
 
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use Psr\Log\LoggerInterface;

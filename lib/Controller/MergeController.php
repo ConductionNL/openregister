@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 
 declare(strict_types=1);
@@ -68,7 +68,7 @@ class MergeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function preview(): JSONResponse {
 		$from = (string)$this->request->getParam('from', '');
@@ -92,7 +92,7 @@ class MergeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function execute(): JSONResponse {
 		$decisions = $this->decisionsParam();
@@ -171,7 +171,7 @@ class MergeController extends Controller {
 	 *
 	 * @NoAdminRequired
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#5.1
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function reverse(string $id): JSONResponse {
 		$reversedBy = ((string)($this->services->userSession->getUser()?->getUID() ?? ''));

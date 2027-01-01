@@ -109,6 +109,9 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 	/** @var MockObject&PermissionHandler */
 	private PermissionHandler&MockObject $permissionHandler;
 
+	/** @var MockObject&SaveObject */
+	private SaveObject&MockObject $saveHandler;
+
 	/** @var MockObject&OrganisationMapper */
 	private OrganisationMapper&MockObject $organisationMapper;
 
@@ -128,6 +131,7 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 
 		$this->objectMapper = $this->createMock(MagicMapper::class);
 		$this->permissionHandler = $this->createMock(PermissionHandler::class);
+		$this->saveHandler = $this->createMock(SaveObject::class);
 		$this->organisationMapper = $this->createMock(OrganisationMapper::class);
 		$this->registry = new ObjectSourceRegistry($this->createMock(LoggerInterface::class));
 
@@ -162,7 +166,7 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 			$this->createMock(GetObject::class),
 			$this->permissionHandler,
 			$this->createMock(RenderObject::class),
-			$this->createMock(SaveObject::class),
+			$this->saveHandler,
 			$this->createMock(SaveObjects::class),
 			$this->createMock(SearchQueryHandler::class),
 			$this->createMock(ValidateObject::class),
@@ -359,6 +363,33 @@ class ObjectServiceDeleteOnObjectSourceTest extends TestCase {
 
 		$this->assertSame([], $removed, 'the external row was removed for a caller without delete rights');
 	}//end testSchemaDeleteRbacRunsBeforeTheSourceIsConsulted()
+
+	/**
+	 * A create refused by schema RBAC stops before the save reaches the object source, so the external database is not asked.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-denied-create-never-reaches-the-external-database
+	 *
+	 * @return void
+	 */
+	public function testADeniedCreateNeverReachesTheObjectSource(): void {
+		$removed = [];
+		$this->registry->addProvider($this->recordingProvider($removed));
+		[$register, $schema] = $this->scope(['provider' => 'dbal-source', 'readOnly' => false]);
+		$this->service->setRegister($register);
+		$this->service->setSchema($schema);
+
+		$this->permissionHandler->expects($this->atLeastOnce())
+			->method('checkPermission')
+			->willThrowException(new \Exception('User does not have permission to create'));
+		$this->saveHandler->expects($this->never())->method('saveObject');
+
+		try {
+			$this->service->saveObject(object: ['name' => 'Permit']);
+			$this->fail('a refused caller reached the save');
+		} catch (\Exception $e) {
+			$this->assertSame('User does not have permission to create', $e->getMessage());
+		}
+	}//end testADeniedCreateNeverReachesTheObjectSource()
 
 	/**
 	 * Control: a scoped delete of an absent native object is still "not found".

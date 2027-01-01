@@ -45,6 +45,7 @@ use Psr\Log\NullLogger;
  * `assertReadable()` on reveal-only and unknown properties.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFieldCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\AliasedRows::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]

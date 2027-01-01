@@ -78,6 +78,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AcceptLanguageHeader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyTitles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class SchemasControllerSemanticRolesTest extends TestCase {
 
 	/**

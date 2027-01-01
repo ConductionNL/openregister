@@ -54,6 +54,9 @@ use ReflectionMethod;
 #[UsesClass(JobRunStart::class)]
 #[UsesClass(JobRunContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedFileEntry::class)]
 class SeedDirectoryJobTest extends TestCase {
 
 	private string $dir;

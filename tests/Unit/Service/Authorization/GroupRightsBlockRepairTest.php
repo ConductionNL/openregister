@@ -54,6 +54,33 @@ final class GroupRightsBlockRepairTest extends TestCase {
 	}//end testABlockIsRepairedPerActionAndTheChangesDescribed()
 
 	/**
+	 * Per action, every restored rule is described before every removed one, each in its own order.
+	 *
+	 * @return void
+	 */
+	public function testChangesListRestoredBeforeRemovedPerAction(): void {
+		$out = self::repair()->repairBlock(
+			live: ['read' => ['woo-extra', 'public', 'woo-old'], 'update' => ['woo-old']],
+			want: [
+				'declared' => ['read' => ['public', 'woo-redactie', 'woo-beheer'], 'update' => ['woo-beheer']],
+				'groups'   => ['woo-redactie', 'woo-beheer', 'woo-extra', 'woo-old'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				['group' => 'woo-redactie', 'action' => 'read', 'direction' => GroupRightsReconciler::RESTORED],
+				['group' => 'woo-beheer', 'action' => 'read', 'direction' => GroupRightsReconciler::RESTORED],
+				['group' => 'woo-extra', 'action' => 'read', 'direction' => GroupRightsReconciler::REMOVED],
+				['group' => 'woo-old', 'action' => 'read', 'direction' => GroupRightsReconciler::REMOVED],
+				['group' => 'woo-beheer', 'action' => 'update', 'direction' => GroupRightsReconciler::RESTORED],
+				['group' => 'woo-old', 'action' => 'update', 'direction' => GroupRightsReconciler::REMOVED],
+			],
+			$out['changes']
+		);
+	}//end testChangesListRestoredBeforeRemovedPerAction()
+
+	/**
 	 * An undeclared action that empties goes back to absent; a block that empties entirely keeps its actions as empty lists.
 	 *
 	 * @return void

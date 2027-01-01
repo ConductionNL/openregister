@@ -42,6 +42,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
+use OCA\OpenRegister\Notifications\Service\Notification\SmsRequest;
 use OCA\OpenRegister\Notifications\Service\Notification\SmsSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCP\Activity\IManager as IActivityManager;
@@ -56,9 +57,7 @@ use ReflectionMethod;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher
- */
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
 class AnnotationNotificationDispatcherSmsChannelTest extends TestCase {
 	/**
@@ -81,9 +80,9 @@ class AnnotationNotificationDispatcherSmsChannelTest extends TestCase {
 
 		$sms = $this->createMock(SmsSender::class);
 		$sms->method('send')->willReturnCallback(
-			function (string $source, string $phone, string $text) use ($smsOutcome): string {
-				$this->smsSent[] = [$source, $phone, $text];
-				if ($phone === '') {
+			function (SmsRequest $sms) use ($smsOutcome): string {
+				$this->smsSent[] = [$sms->source, $sms->phone, $sms->text];
+				if ($sms->phone === '') {
 					return SmsSender::OUTCOME_SKIPPED;
 				}
 

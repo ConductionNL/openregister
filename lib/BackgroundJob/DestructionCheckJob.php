@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use Closure;
 use DateTime;
 use Exception;
@@ -534,7 +535,7 @@ class DestructionCheckJob extends TimedJob {
 	private function archivists(): iterable {
 		$groupManager = $this->container->get(IGroupManager::class);
 
-		$group = $groupManager->get('archivaris');
+		$group = $groupManager->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

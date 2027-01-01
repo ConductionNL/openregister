@@ -33,12 +33,11 @@ use OCA\OpenRegister\WorkflowEngine\RegisterObjectEntity;
 use OCA\OpenRegister\WorkflowEngine\RegisterObjectEntityInterface;
 use OCP\WorkflowEngine\Events\RegisterEntitiesEvent;
 use OCP\WorkflowEngine\IEntity;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class K24InterfaceBindingsTest extends TestCase {
 
 	/**

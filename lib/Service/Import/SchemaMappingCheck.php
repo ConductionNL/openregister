@@ -28,7 +28,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Db\Schema;
 /**
  * Names the mapping targets a schema does not have.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class SchemaMappingCheck {
 
@@ -60,7 +60,7 @@ final class SchemaMappingCheck {
 	 *
 	 * @return array<int, string> The unknown property names, in the order found.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public static function unknownTargets(array $definition, Schema $schema): array {
 		$properties = $schema->getProperties();

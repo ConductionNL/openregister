@@ -50,7 +50,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
@@ -65,6 +64,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTierResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survivorship\SourceSchemaIds::class)]
 final class MergeServiceHelpersTest extends TestCase {
 
 	private ObjectService&MockObject $objectService;

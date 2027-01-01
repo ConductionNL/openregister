@@ -2530,7 +2530,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */
@@ -2550,7 +2550,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */
@@ -2568,7 +2568,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */

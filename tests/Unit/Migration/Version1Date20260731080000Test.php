@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The flow state table is created once, with one row per flow.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260731080000
  */
 class Version1Date20260731080000Test extends TestCase {
 	use SchemaTableMockTrait;

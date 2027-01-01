@@ -35,16 +35,16 @@ use OCP\Files\File;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Both holders are registered, built from the container, and leave FileService unresolved until used.
- *
- * @uses   \OCA\OpenRegister\Service\Object\DeferredFileAccess
- * @uses   \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses   \OCA\OpenRegister\Service\Object\RenderFileSources
  */
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeferredFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderFileSources::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar::class)]
 final class DeferredFileAccessRegistrarTest extends TestCase {
 

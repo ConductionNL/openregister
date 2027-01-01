@@ -46,6 +46,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Mcp\McpDiscoveryRun::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\McpLeafApp::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\McpSchemaOwnership::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDescriptors::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolInvocation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs::class)]
 class McpProviderDiscoveryCollectionTest extends TestCase {
 
 	/**

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DetectionPolicy::class)]
 #[UsesClass(PolicyIndex::class)]
 #[UsesClass(TermDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyLookup::class)]
 final class DetectionPolicyIdentifiersTest extends TestCase {
 
 	public function testADetectedBsnWithoutDigitsHandsNoIdentifier(): void {

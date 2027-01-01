@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The draft overlay behind `?version=<key>` (records-draft-versions 2.1).
  *
- * @spec openspec/changes/archive/2026-11-30-records-draft-versions/design.md
+ * @spec openspec/specs/content-versioning/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\DraftVersionRead::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]

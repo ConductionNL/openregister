@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Service\Object\DeletionRun;
 use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCA\OpenRegister\Service\Object\RefusedDeletion;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;

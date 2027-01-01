@@ -204,7 +204,7 @@ final class OrganisationHierarchyTest extends TestCase {
 	public function testParentChainGoesThroughTheSharedReadCache(): void {
 		$reads = $this->createMock(type: OrganisationReadCache::class);
 		$reads->expects($this->once())->method('remember')
-			->with('parents org', $this->isType(type: 'callable'))
+			->with('parents org', $this->isCallable())
 			->willReturnCallback(static fn (string $question, callable $read): array => $read());
 		$this->db->method('prepare')->willReturnCallback(fn (): IPreparedStatement => $this->statement(uuids: ['p9'], uuid: 'org'));
 

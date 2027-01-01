@@ -27,9 +27,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
+use OCA\OpenRegister\Event\AbstractGeoFenceMoveEvent;
 use OCA\OpenRegister\Event\AppWebhookEvents;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -398,20 +401,57 @@ class WebhookEventListener implements IEventListener, AppEventWebhookListenerInt
 	 */
 	private function geoFencePayload(Event $event): ?array {
 		if (($event instanceof ObjectCreatedInGeoFenceEvent) === false) {
+			return $this->geoFenceMovePayload(event: $event);
+		}
+
+		return $this->fencePayload(event: $event, action: 'createdInGeoFence');
+	}//end geoFencePayload()
+
+	/**
+	 * Build the payload of an updated object entering or leaving a geo-fence.
+	 *
+	 * @param Event $event The event
+	 *
+	 * @return array<string, mixed>|null The created-style payload plus `occurredAt`; null for any other event
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 */
+	private function geoFenceMovePayload(Event $event): ?array {
+		if (($event instanceof AbstractGeoFenceMoveEvent) === false) {
 			return null;
 		}
 
+		$action = 'exitedGeoFence';
+		if ($event instanceof ObjectEnteredGeoFenceEvent) {
+			$action = 'enteredGeoFence';
+		}
+
+		return $this->fencePayload(event: $event, action: $action)
+			+ ['occurredAt' => $event->getOccurredAt()->format(\DateTimeInterface::ATOM)];
+	}//end geoFenceMovePayload()
+
+	/**
+	 * The payload every geo-fence event shares: the object, its register and schema, and the geo-fence.
+	 *
+	 * @param ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event The geo-fence event
+	 * @param string $action The webhook action name
+	 *
+	 * @return array<string, mixed> The payload
+	 *
+	 * @spec openspec/changes/geo-fence-enter-exit-events/specs/geo-metadata-kaart/spec.md#scenario-trigger-event-on-object-entering-a-geo-fence
+	 */
+	private function fencePayload(ObjectCreatedInGeoFenceEvent|AbstractGeoFenceMoveEvent $event, string $action): array {
 		$object = $event->getObject();
 		return [
 			'objectType' => 'object',
-			'action' => 'createdInGeoFence',
+			'action' => $action,
 			'object' => $object->jsonSerialize(),
 			'objectUuid' => $object->getUuid(),
 			'register' => $object->getRegister(),
 			'schema' => $object->getSchema(),
 			'geoFence' => ['name' => $event->getGeoFenceName(), 'boundaryId' => $event->getBoundaryId()],
 		];
-	}//end geoFencePayload()
+	}//end fencePayload()
 
 	/**
 	 * Build the payload of a saved or deleted object.

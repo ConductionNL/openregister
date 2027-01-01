@@ -30,6 +30,7 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,9 +38,8 @@ use RuntimeException;
 /**
  * An object event is queued as a background job after the transaction commits, carrying the acting user; without a
  * job list, or when queueing fails, it is dispatched inline instead, and a failure is logged.
- *
- * @uses \OCA\OpenRegister\Db\AfterCommitQueue
  */
+#[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventQueue::class)]
 class DeferredEventQueueTest extends TestCase {
 

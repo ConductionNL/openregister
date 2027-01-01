@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The validated query of one GitHub issue list read: which repository, state, sort and page size.
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-5
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 final class GitHubIssueListing {
 	/**
@@ -36,7 +36,7 @@ final class GitHubIssueListing {
 	 * @param string $sort The sort key.
 	 * @param int $perPage The page size.
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-5
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function __construct(
 		public readonly string $repo,

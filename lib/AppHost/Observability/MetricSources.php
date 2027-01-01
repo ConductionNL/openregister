@@ -32,7 +32,7 @@ use OCA\OpenRegister\AppHost\Observability\Source\TableMetricSource;
 /**
  * The closed set of metric sources, one per declarative metric kind.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.1
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final readonly class MetricSources {
 	/**

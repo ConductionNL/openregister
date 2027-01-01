@@ -256,7 +256,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-run-scoped-object-locking/tasks.md#3-1
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md
 	 */
 	public function testARunUuidIsForwardedIntoTheLock(): void {
 		[$register, $schema] = $this->table();
@@ -275,7 +275,7 @@ class MagicMapperLockAndBatchDeleteGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-run-scoped-object-locking/tasks.md#3-1
+	 * @spec openspec/specs/run-scoped-object-locking/spec.md
 	 */
 	public function testARunLockIsReleasedOnlyByItsOwnRun(): void {
 		[$register, $schema] = $this->table();

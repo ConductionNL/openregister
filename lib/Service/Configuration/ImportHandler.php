@@ -21,11 +21,7 @@
  * @link https://www.OpenRegister.app
  *
  * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/workflow-in-import/spec.md#requirement-an-import-does-not-deploy-workflows
- * @spec openspec/specs/data-import-export/spec.md
  * @spec openspec/specs/data-import-export/spec.md
  */
 
@@ -51,8 +47,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Exception\HookStoppedException;
@@ -386,9 +381,9 @@ class ImportHandler {
 	 * writes the changelog, as an edit through the schema API does (#4102).
 	 * Null where it could not be resolved; the import then runs unchanged.
 	 *
-	 * @var (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null
+	 * @var ?SchemaVersioningInterface
 	 */
-	private (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning = null;
+	private ?SchemaVersioningInterface $schemaVersioning = null;
 
 	/**
 	 * Writes the selectielijst categories an app ships; optional, set by the factory.
@@ -502,7 +497,7 @@ class ImportHandler {
 	 *
 	 * @var FirstPassWrites
 	 */
-	private readonly FirstPassWrites $firstPass;
+	private FirstPassWrites $firstPass;
 
 	/**
 	 * Finds the app's own schema that no register lists yet, made on first use.
@@ -589,9 +584,6 @@ class ImportHandler {
 	private function wireImportSteps(ImportHandlerServices $services): void {
 		$logger      = $services->logger;
 		$schemaSteps = $services->schemaSteps;
-		$this->shippedContent = new ShippedSeedContent();
-		$this->administratorOwned = new AdministratorOwnedFields();
-		$this->relatedItems = new SeedRelatedItems(logger: $logger);
 		$this->duplicates = new ImportDuplicates(registerMapper: $this->registerMapper, schemaMapper: $this->schemaMapper, logger: $logger);
 		$this->shippedBaseline = new ShippedSchemaBaseline(guard: $schemaSteps->shippedGuard, logger: $logger);
 		$this->registerBaseline = new ShippedRegisterBaseline(guard: $schemaSteps->shippedGuard);
@@ -601,10 +593,24 @@ class ImportHandler {
 			configurationMapper: $this->configurationMapper,
 			logger: $logger
 		);
-		$this->schemaShape = new ImportedSchemaShape(validator: $schemaSteps->shapeValidator, logger: $logger);
-		$this->rejectedSchemas = new RejectedSchemaReport(logger: $logger);
-		$this->firstPass = new FirstPassWrites();
+		$this->wireContentSteps(services: $services);
 	}//end wireImportSteps()
+
+	/**
+	 * Build the steps that read or check the content an import brings, which need no mapper.
+	 *
+	 * @param ImportHandlerServices $services The schema steps and logger.
+	 *
+	 * @return void
+	 */
+	private function wireContentSteps(ImportHandlerServices $services): void {
+		$this->shippedContent = new ShippedSeedContent();
+		$this->administratorOwned = new AdministratorOwnedFields();
+		$this->relatedItems = new SeedRelatedItems(logger: $services->logger);
+		$this->schemaShape = new ImportedSchemaShape(validator: $services->schemaSteps->shapeValidator, logger: $services->logger);
+		$this->rejectedSchemas = new RejectedSchemaReport(logger: $services->logger);
+		$this->firstPass = new FirstPassWrites();
+	}//end wireContentSteps()
 
 	/**
 	 * The OwnUnlinkedSchemas, made on first use.
@@ -862,13 +868,13 @@ class ImportHandler {
 	 * Optional: when null, imported schema changes are written unclassified,
 	 * as they were before #4102.
 	 *
-	 * @param (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning Optional versioning service.
+	 * @param ?SchemaVersioningInterface $schemaVersioning Optional versioning service.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md
 	 */
-	public function setSchemaVersioning((SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $schemaVersioning): void {
+	public function setSchemaVersioning(?SchemaVersioningInterface $schemaVersioning): void {
 		$this->schemaVersioning = $schemaVersioning;
 	}//end setSchemaVersioning()
 
@@ -4766,7 +4772,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	private function storeSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$object->identifier = ($object->data['uuid']
@@ -4776,9 +4782,9 @@ class ImportHandler {
 			return;
 		}
 
-		$existingObject = $this->orSuffixedSeed(found: $existingObject, object: $object);
-		if ($existingObject !== null) {
-			$this->keepStoredSeed(seed: $seed, object: $object, existingObject: $existingObject);
+		$object->stored = $this->orSuffixedSeed(found: $existingObject, object: $object);
+		if ($object->stored !== null) {
+			$this->keepStoredSeed(seed: $seed, object: $object);
 			return;
 		}
 
@@ -4788,15 +4794,15 @@ class ImportHandler {
 	/**
 	 * Keep the stored object a seed object matches: log the skip, list it in the result and note its uuid.
 	 *
-	 * @param SeedImport     $seed           The seed pass, positioned on the schema.
-	 * @param SeedDataObject $object         The seed object.
-	 * @param ObjectEntity   $existingObject The stored object it matches.
+	 * @param SeedImport     $seed   The seed pass, positioned on the schema.
+	 * @param SeedDataObject $object The seed object, with the stored object it matches.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function keepStoredSeed(SeedImport $seed, SeedDataObject $object, ObjectEntity $existingObject): void {
+	private function keepStoredSeed(SeedImport $seed, SeedDataObject $object): void {
+		$existingObject = $object->stored;
 		$this->logger->debug(
 			message: '[ImportHandler] Seed object already exists - skipping',
 			context: [
@@ -4901,7 +4907,7 @@ class ImportHandler {
 	 * @return void
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
-	 * @spec openspec/changes/archive/2026-11-30-a-configuration-import-500s-on-a-descriptor-with-objects/tasks.md#3.1
+	 * @spec openspec/specs/configuration-import/spec.md
 	 */
 	private function insertSeedObject(SeedImport $seed, SeedDataObject $object): void {
 		$createdObject = ($this->routingMapper ?? $this->objectEntityMapper)->insert($this->newSeedEntity(object: $object));
