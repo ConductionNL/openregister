@@ -76,7 +76,6 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
-#[UsesClass(\OCA\OpenRegister\Migration\Version1Date20261114230015::class)]
 final class AuditCategoryBackfillTest extends TestCase {
 
 	/**

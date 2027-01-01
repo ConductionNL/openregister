@@ -112,8 +112,6 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 #[UsesClass(\OCA\OpenRegister\Service\SearchMeasurement::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ObjectServiceSearchPaginatedGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/object-service-search-paginated-golden.json';

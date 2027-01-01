@@ -58,7 +58,6 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportFilters::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
 final class ExportServiceAnonymousPagingTest extends TestCase {
 
 	/**
