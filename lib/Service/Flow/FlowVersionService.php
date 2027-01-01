@@ -35,14 +35,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Flow;
 
-use Closure;
 use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
 use OCA\OpenRegister\Db\FlowVersionMapperInterface;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -119,18 +116,11 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	private readonly ?FlowTriggerFieldsCheck $fields;
 
 	/**
-	 * Wraps each transition in one transaction.
+	 * Runs each transition in one transaction, logging a failure.
 	 *
-	 * @var IDBConnection
+	 * @var FlowVersionTransaction
 	 */
-	private readonly IDBConnection $db;
-
-	/**
-	 * Diagnostics.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
+	private readonly FlowVersionTransaction $transaction;
 
 	/**
 	 * Reads the published graph and decides whether a shipped update is held.
@@ -148,14 +138,13 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	public function __construct(FlowVersionRows $rows, FlowVersionGraphs $graphs) {
 		$this->versions  = $rows->versions;
 		$this->flows     = $rows->flows;
-		$this->db        = $rows->db;
-		$this->logger    = $rows->logger;
+		$this->transaction = new FlowVersionTransaction(db: $rows->db, logger: $rows->logger);
 		$this->pin       = $graphs->pin;
 		$this->guard     = $graphs->guard;
 		$this->triggers  = $graphs->triggers;
 		$this->semver    = $graphs->semver;
 		$this->fields    = $graphs->fields;
-		$this->published = new FlowPublishedState(pin: $this->pin, logger: $this->logger);
+		$this->published = new FlowPublishedState(pin: $this->pin, logger: $rows->logger);
 	}//end __construct()
 
 	/**
@@ -249,55 +238,56 @@ class FlowVersionService implements FlowVersionServiceInterface {
 		string|null $bump = null,
 		string|null $publishedBy = null,
 	): FlowVersion {
-		$publishedBy ??= $this->positionalPublisher(options: $options);
-		if (($options instanceof FlowPublishOptions) === false || $bump !== null || $publishedBy !== null) {
-			$options = new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
-		}
+		$options = $this->publishOptions(options: $options, separate: ['bump' => $bump, 'publishedBy' => $publishedBy]);
+		$run     = $this->preparedRun(flow: $flow, options: $options);
+		$flowId  = (string)$flow->getUuid();
 
-		$run = new FlowPublishRun(flow: $flow, options: $options);
-		$run->graph = $this->graphOf(flow: $flow);
-		$run->hash = $this->pinPublishable(flow: $flow, graph: $run->graph);
-
-		return $this->commitPublish(run: $run);
+		return $this->transaction->run(
+			work: fn (): FlowVersion => $this->publishRun(run: $run),
+			flowId: $flowId,
+			failure: 'Publish failed for flow "' . $flowId . '"'
+		);
 	}//end publish()
 
 	/**
-	 * The release's positional `$publishedBy`: what was passed in the options slot when it is not options.
+	 * The options a publish runs with: the given options, unless separate arguments or a positional publisher replace them.
 	 *
-	 * @param FlowPublishOptions|string|null $options The second argument of publish().
+	 * @param FlowPublishOptions|string|null                   $options  The options slot as the caller filled it.
+	 * @param array{bump: string|null, publishedBy: string|null} $separate The separate `$bump` and `$publishedBy` arguments.
 	 *
-	 * @return string|null The publisher given by position, or null.
+	 * @return FlowPublishOptions
 	 */
-	private function positionalPublisher(FlowPublishOptions|string|null $options): ?string {
-		if ($options instanceof FlowPublishOptions) {
-			return null;
+	private function publishOptions(FlowPublishOptions|string|null $options, array $separate): FlowPublishOptions {
+		['bump' => $bump, 'publishedBy' => $publishedBy] = $separate;
+		if (($options instanceof FlowPublishOptions) === false) {
+			// The release's positional `$publishedBy`: a string or null in the options slot.
+			return new FlowPublishOptions(publishedBy: $publishedBy ?? $options, bump: $bump);
 		}
 
-		return $options;
-	}//end positionalPublisher()
+		if ($bump === null && $publishedBy === null) {
+			return $options;
+		}
+
+		return new FlowPublishOptions(publishedBy: $publishedBy, bump: $bump);
+	}//end publishOptions()
 
 	/**
-	 * Run a publish in one transaction, rolling it back and logging when it fails.
+	 * A publish run for the flow, with its head graph read and pinned as publishable.
 	 *
-	 * @param FlowPublishRun $run The publish.
+	 * @param Flow               $flow    The flow whose head is being published.
+	 * @param FlowPublishOptions $options Who publishes and the bump asked for.
 	 *
-	 * @throws Throwable When the transaction could not be committed.
+	 * @throws FlowLifecycleRefused When the head is not a draft, or has a dead end.
 	 *
-	 * @return FlowVersion The now-published version.
+	 * @return FlowPublishRun
 	 */
-	private function commitPublish(FlowPublishRun $run): FlowVersion {
-		$this->db->beginTransaction();
+	private function preparedRun(Flow $flow, FlowPublishOptions $options): FlowPublishRun {
+		$run        = new FlowPublishRun(flow: $flow, options: $options);
+		$run->graph = $this->graphOf(flow: $flow);
+		$run->hash  = $this->pinPublishable(flow: $flow, graph: $run->graph);
 
-		try {
-			$stored = $this->publishRun(run: $run);
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->rollBackPublish(flow: $run->flow, failure: $e);
-			throw $e;
-		}
-
-		return $stored;
-	}//end commitPublish()
+		return $run;
+	}//end preparedRun()
 
 	/**
 	 * Inside the transaction: deprecate the old published version and store the head as published.
@@ -355,25 +345,6 @@ class FlowVersionService implements FlowVersionServiceInterface {
 
 		return $version;
 	}//end publishedHead()
-
-	/**
-	 * Roll a failed publish back and say why.
-	 *
-	 * @param Flow      $flow    The flow whose publish failed.
-	 * @param Throwable $failure What went wrong.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/flow-definition-versioning/spec.md
-	 */
-	private function rollBackPublish(Flow $flow, Throwable $failure): void {
-		$flowId = (string)$flow->getUuid();
-		$this->db->rollBack();
-		$this->logger->error(
-			message: '[FlowVersionService] Publish failed for flow "' . $flowId . '": ' . $failure->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $flowId]
-		);
-	}//end rollBackPublish()
 
 	/**
 	 * Publish an app's changed flow declaration as the next version.
@@ -441,9 +412,12 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 */
 	#[\Override]
 	public function createDraft(Flow $flow): FlowVersion {
-		return $this->transactional(
+		$flowId = (string)$flow->getUuid();
+
+		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDraft(flow: $flow),
-			failure: ['action' => 'create a draft of', 'flow' => (string)$flow->getUuid()]
+			flowId: $flowId,
+			failure: 'Could not create a draft of flow "' . $flowId . '"'
 		);
 
 	}//end createDraft()
@@ -480,46 +454,10 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 * @return FlowVersion
 	 */
 	private function draftRow(Flow $flow, int $version): FlowVersion {
-		$flowId = (string)$flow->getUuid();
-		$draft  = new FlowVersion();
-		$draft->setFlowUuid($flowId);
-		$draft->setVersion($version);
-		$draft->setStatus(FlowVersion::STATUS_DRAFT);
-		$draft->setDefinitionHash((string)$this->pin->pin(flow: $this->graphOf(flow: $flow), flowId: $flowId));
-		$draft->setOwner($flow->getOwner());
-		$draft->setOrganisation($flow->getOrganisation());
-		$draft->setCreated(new DateTime());
+		$hash = (string)$this->pin->pin(flow: $this->graphOf(flow: $flow), flowId: (string)$flow->getUuid());
 
-		return $draft;
+		return self::versionRow(flow: $flow, at: ['version' => $version, 'hash' => $hash]);
 	}//end draftRow()
-
-	/**
-	 * Run one version change in a transaction; a failure is rolled back, logged naming the flow, and rethrown.
-	 *
-	 * @param Closure                              $work    The change, returning the stored version row.
-	 * @param array{action: string, flow: string}  $failure What the change does to which flow, for the log.
-	 *
-	 * @return FlowVersion The stored version row.
-	 *
-	 * @throws Throwable When the transaction could not be committed.
-	 */
-	private function transactional(Closure $work, array $failure): FlowVersion {
-		$this->db->beginTransaction();
-
-		try {
-			$stored = $work();
-			$this->db->commit();
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			$this->logger->error(
-				message: '[FlowVersionService] Could not ' . $failure['action'] . ' flow "' . $failure['flow'] . '": ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__, 'flow' => $failure['flow']]
-			);
-			throw $e;
-		}//end try
-
-		return $stored;
-	}//end transactional()
 
 	/**
 	 * Retire the published version, leaving the flow backing no new runs.
@@ -546,9 +484,10 @@ class FlowVersionService implements FlowVersionServiceInterface {
 			state: $published?->getStatus()
 		);
 
-		return $this->transactional(
+		return $this->transaction->run(
 			work: fn (): FlowVersion => $this->storeDeprecation(flow: $flow, published: $published),
-			failure: ['action' => 'deprecate', 'flow' => $flowId]
+			flowId: $flowId,
+			failure: 'Could not deprecate flow "' . $flowId . '"'
 		);
 
 	}//end deprecate()
@@ -748,26 +687,35 @@ class FlowVersionService implements FlowVersionServiceInterface {
 	 * @spec openspec/specs/flow-definition-versioning/spec.md
 	 */
 	private function headVersionRow(Flow $flow, string $hash): FlowVersion {
-		$flowId = (string)$flow->getUuid();
-		$number = (int)($flow->getVersion() ?? 1);
-
-		$existing = $this->versions->find(flowUuid: $flowId, version: $number);
+		$number   = (int)($flow->getVersion() ?? 1);
+		$existing = $this->versions->find(flowUuid: (string)$flow->getUuid(), version: $number);
 		if ($existing !== null) {
 			return $existing;
 		}
 
+		return self::versionRow(flow: $flow, at: ['version' => $number, 'hash' => $hash]);
+	}//end headVersionRow()
+
+	/**
+	 * A new, unsaved draft row of the flow at a version number and graph hash.
+	 *
+	 * @param Flow                               $flow The flow.
+	 * @param array{version: int, hash: string} $at   The row's version number and the hash of its graph.
+	 *
+	 * @return FlowVersion
+	 */
+	private static function versionRow(Flow $flow, array $at): FlowVersion {
 		$version = new FlowVersion();
-		$version->setFlowUuid($flowId);
-		$version->setVersion($number);
+		$version->setFlowUuid((string)$flow->getUuid());
+		$version->setVersion($at['version']);
 		$version->setStatus(FlowVersion::STATUS_DRAFT);
-		$version->setDefinitionHash($hash);
+		$version->setDefinitionHash($at['hash']);
 		$version->setOwner($flow->getOwner());
 		$version->setOrganisation($flow->getOrganisation());
 		$version->setCreated(new DateTime());
 
 		return $version;
-
-	}//end headVersionRow()
+	}//end versionRow()
 
 	/**
 	 * Insert or update, depending on whether the row has been stored yet.

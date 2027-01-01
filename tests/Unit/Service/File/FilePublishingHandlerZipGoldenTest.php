@@ -54,6 +54,8 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ObjectFilesZip::class)]
 class FilePublishingHandlerZipGoldenTest extends TestCase {
 	use PassThroughDigestsTrait;
 

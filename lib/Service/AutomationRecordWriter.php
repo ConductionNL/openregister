@@ -32,6 +32,7 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -107,7 +108,6 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	#[\Override]
 	public function recordNotificationRun(NotificationRun $run): void {
 		$subject = $run->subject;
-		$result  = $run->result;
 		$record  = AutomationRecordDraft::of(
 			kind: AutomationRecord::KIND_NOTIFICATION,
 			key: $subject->key,
@@ -115,6 +115,19 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 			object: $subject->object
 		);
 		$record->setEventId($subject->eventId);
+		self::applyResult(record: $record, result: $run->result);
+		$this->write(record: $record);
+	}//end recordNotificationRun()
+
+	/**
+	 * Copy a rule's outcome, reason, message and channels onto its record.
+	 *
+	 * @param AutomationRecord      $record The record.
+	 * @param NotificationRunResult $result The evaluated rule's result.
+	 *
+	 * @return void
+	 */
+	private static function applyResult(AutomationRecord $record, NotificationRunResult $result): void {
 		$record->setOutcome($result->outcome);
 		$record->setReason($result->reason);
 		if ($result->message !== null) {
@@ -122,6 +135,5 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 		}
 
 		$record->setChannels($result->channels);
-		$this->write(record: $record);
-	}//end recordNotificationRun()
+	}//end applyResult()
 }//end class

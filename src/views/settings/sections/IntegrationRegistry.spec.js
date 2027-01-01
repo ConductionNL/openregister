@@ -1,4 +1,4 @@
-/**
+/*!
  * The integration registry section on the Integrations tab: every registered
  * provider with its storage, required app and status, the Configure and Test
  * connection links of an external one, and a failed read said as such.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import IntegrationRegistry from './IntegrationRegistry.vue'

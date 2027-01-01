@@ -43,11 +43,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
 use OCA\OpenRegister\Service\Notification\UpdatedDataChanges;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -62,25 +62,44 @@ use Psr\Log\LoggerInterface;
  */
 class AnnotationNotificationDispatchJob extends QueuedJob {
 	/**
+	 * Runs the entries as the actor captured with them, each with its current object.
+	 *
+	 * @var DeferredEntryObjects
+	 */
+	private readonly DeferredEntryObjects $entries;
+
+	/**
+	 * Logs an entry whose dispatch failed.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Notification dispatcher doing the real work.
+	 *
+	 * @var NotificationRulesInterface
+	 */
+	private readonly NotificationRulesInterface $dispatcher;
+
+	/**
 	 * Wire the dispatcher.
 	 *
-	 * @param ITimeFactory                         $time       Time factory for the parent job class.
-	 * @param DeferredEntryObjects                 $entries    Runs the entries as the actor captured with them, each with
-	 *                                                         its current object (a gone object is skipped).
-	 * @param LoggerInterface                      $logger     Logs an entry whose dispatch failed.
-	 * @param NotificationRulesInterface           $dispatcher Notification dispatcher doing the real work.
+	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
+	 * @param AnnotationDispatchWork $work    The deferred entries with their objects, and the notification dispatcher.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly DeferredEntryObjects $entries,
-		private readonly LoggerInterface $logger,
-		private readonly NotificationRulesInterface $dispatcher,
+		JobRuntime $runtime,
+		AnnotationDispatchWork $work,
 	) {
-		parent::__construct(time: $time);
+		$this->entries = $work->entries;
+		$this->logger = $runtime->logger;
+		$this->dispatcher = $work->dispatcher;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

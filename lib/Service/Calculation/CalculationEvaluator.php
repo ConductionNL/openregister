@@ -1650,7 +1650,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @return string|null The 64-character hex SHA-256 digest, or null when the operand is null.
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-3
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function sha256Of(array $object, mixed $args): ?string {
 		$value = $this->evaluateNode(object: $object, expression: $this->firstOperand(args: $args));

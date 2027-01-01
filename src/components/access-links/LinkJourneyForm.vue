@@ -93,7 +93,7 @@ export default {
 		t,
 
 		/**
-		 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+		 * @spec openspec/specs/form-and-journey-registry/spec.md
 		 * @return {Promise<void>}
 		 */
 		async load() {
@@ -123,7 +123,7 @@ export default {
 		},
 
 		/**
-		 * @spec openspec/changes/or-form-and-journey-registry/tasks.md#task-6-3
+		 * @spec openspec/specs/form-and-journey-registry/spec.md
 		 * @return {Promise<void>}
 		 */
 		async save() {

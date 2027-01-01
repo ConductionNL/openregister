@@ -183,11 +183,23 @@ final class NlGovErrorRules {
 		}
 
 		$ref = ($response['$ref'] ?? null);
-		$prefix = '#/components/responses/';
 		if (is_string($ref) === false) {
 			return $response;
 		}
 
+		return self::componentResponse(oas: $oas, ref: $ref);
+	}//end resolve()
+
+	/**
+	 * The response a `#/components/responses/...` reference names.
+	 *
+	 * @param array<string, mixed> $oas The OpenAPI document.
+	 * @param string               $ref The reference.
+	 *
+	 * @return array<string, mixed> The response, or an empty array for another reference or one that does not resolve.
+	 */
+	private static function componentResponse(array $oas, string $ref): array {
+		$prefix = '#/components/responses/';
 		if (str_starts_with($ref, $prefix) === false) {
 			return [];
 		}
@@ -198,7 +210,7 @@ final class NlGovErrorRules {
 		}
 
 		return $resolved;
-	}//end resolve()
+	}//end componentResponse()
 
 	/**
 	 * Whether a response declares a problem details body.

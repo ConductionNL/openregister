@@ -417,23 +417,46 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private function scanSchemaTable(Schema $schema, LinkedEntityLookup $lookup): array {
 		$results = [];
 		try {
-			$objects = $this->readableObjects(
-				schema: $schema,
-				objects: $this->magicMapper->findByLinkedEntity($schema, $lookup->magicColumn(), $lookup->entityId),
-				lookup: $lookup
-			);
-			foreach ($objects as $object) {
+			foreach ($this->linkedObjects(schema: $schema, lookup: $lookup) as $object) {
 				$results[] = $this->objectResult(schema: $schema, object: $object);
 			}
 		} catch (Exception $e) {
-			$this->logger->warning(
-				'[LinkedEntityService] Error scanning magic table',
-				['schema' => $schema->getId(), 'error' => $e->getMessage()]
-			);
+			$this->logScanFailure(schema: $schema, error: $e);
 		}
 
 		return $results;
 	}//end scanSchemaTable()
+
+	/**
+	 * The objects of one schema linked to the entity that the caller may read.
+	 *
+	 * @param Schema             $schema The schema declaring the linked type
+	 * @param LinkedEntityLookup $lookup The type and entity id looked for
+	 *
+	 * @return array The readable linked objects
+	 */
+	private function linkedObjects(Schema $schema, LinkedEntityLookup $lookup): array {
+		return $this->readableObjects(
+			schema: $schema,
+			objects: $this->magicMapper->findByLinkedEntity($schema, $lookup->magicColumn(), $lookup->entityId),
+			lookup: $lookup
+		);
+	}//end linkedObjects()
+
+	/**
+	 * Log a magic table that could not be scanned.
+	 *
+	 * @param Schema    $schema The schema whose table failed
+	 * @param Exception $error  The failure
+	 *
+	 * @return void
+	 */
+	private function logScanFailure(Schema $schema, Exception $error): void {
+		$this->logger->warning(
+			'[LinkedEntityService] Error scanning magic table',
+			['schema' => $schema->getId(), 'error' => $error->getMessage()]
+		);
+	}//end logScanFailure()
 
 	/**
 	 * The linked objects the caller may read, asked of the object read path per register table.
@@ -513,9 +536,6 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * @return array The result row
 	 */
 	private function objectResult(Schema $schema, ObjectEntity $object): array {
-		$registerId = (int)$object->getRegister();
-		$schemaId = (int)$schema->getId();
-
 		return [
 			'entityType' => 'object',
 			'uuid' => $object->getUuid(),
@@ -524,13 +544,29 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			'description' => $this->objectDescription(schema: $schema, object: $object),
 			'status' => $this->firstPlainValue(object: $object, fields: ['statusLabel', 'statusPublicLabel', 'statusName']),
 			'assignee' => $this->firstPlainValue(object: $object, fields: ['assignee', 'handler']),
+			...$this->schemaPlacement(schema: $schema, object: $object),
+		];
+	}//end objectResult()
+
+	/**
+	 * Where a linked object lives: its schema, register and detail link.
+	 *
+	 * @param Schema       $schema The object's schema
+	 * @param ObjectEntity $object The linked object
+	 *
+	 * @return array The schema, register and url entries of a result row
+	 */
+	private function schemaPlacement(Schema $schema, ObjectEntity $object): array {
+		$schemaId = (int)$schema->getId();
+
+		return [
 			'schema' => $schema->getTitle(),
 			'schemaId' => $schemaId,
 			'schemaIcon' => $schema->getIcon(),
-			'register' => $registerId,
+			'register' => (int)$object->getRegister(),
 			'url' => $this->deepLink(object: $object, schemaId: $schemaId),
 		];
-	}//end objectResult()
+	}//end schemaPlacement()
 
 	/**
 	 * The object's description: its own, else the field the schema names as its

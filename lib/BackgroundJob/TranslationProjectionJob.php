@@ -36,9 +36,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\BackgroundJob\Support\DeferredEntryObjects;
+use OCA\OpenRegister\BackgroundJob\Support\TranslationProjectionWork;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 
@@ -53,24 +53,44 @@ use Psr\Log\LoggerInterface;
  */
 class TranslationProjectionJob extends QueuedJob {
 	/**
+	 * Runs the entries as the actor captured with them, each with its current object.
+	 *
+	 * @var DeferredEntryObjects
+	 */
+	private readonly DeferredEntryObjects $entries;
+
+	/**
+	 * Logs an entry whose projection failed.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * The Core projection port (Kernel contract), bound by Core.
+	 *
+	 * @var TranslationProjectionInterface
+	 */
+	private readonly TranslationProjectionInterface $projection;
+
+	/**
 	 * Wire the projection collaborators.
 	 *
-	 * @param ITimeFactory                   $time       Time factory for the parent job class.
-	 * @param DeferredEntryObjects           $entries    Runs the entries as the actor captured with them, each with its current object.
-	 * @param LoggerInterface                $logger     Logs an entry whose projection failed.
-	 * @param TranslationProjectionInterface $projection The Core projection port (Kernel contract), bound by Core.
+	 * @param JobRuntime                $runtime The job runtime: scheduler clock and run log.
+	 * @param TranslationProjectionWork $work    The deferred entries with their objects, and the projection port.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly DeferredEntryObjects $entries,
-		private readonly LoggerInterface $logger,
-		private readonly TranslationProjectionInterface $projection,
+		JobRuntime $runtime,
+		TranslationProjectionWork $work,
 	) {
-		parent::__construct(time: $time);
+		$this->entries = $work->entries;
+		$this->logger = $runtime->logger;
+		$this->projection = $work->projection;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

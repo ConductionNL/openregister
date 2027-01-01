@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\GeneratedIdentifierException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\PropertyVocabularyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SequenceDraw::class)]
 final class GeneratedIdentifierDeclarationReaderTest extends TestCase {
 
 	/**

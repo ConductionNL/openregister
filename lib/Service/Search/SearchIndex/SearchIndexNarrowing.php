@@ -157,15 +157,7 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 		}
 
 		try {
-			$dictionary = $this->dictionary->forLanguage();
-			if ($dictionary->isEmpty() === true) {
-				return false;
-			}
-
-			return $dictionary->expand(
-				term: $term,
-				caps: new SynonymCaps(perGroup: $this->dictionary->perGroupCap(), perQuery: $this->dictionary->perQueryCap())
-			)->changed();
+			return $this->synonymsWiden(provider: $this->dictionary, term: $term);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[SearchIndex] The dictionary could not be read; unified search opens every searchable schema: {error}',
@@ -175,4 +167,24 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 			return true;
 		}
 	}//end expandsTerm()
+
+	/**
+	 * Whether the dictionary of the current language widens the term.
+	 *
+	 * @param SearchDictionaryProvider $provider The dictionary provider.
+	 * @param string                   $term     The trimmed, operator-free term.
+	 *
+	 * @return bool
+	 */
+	private function synonymsWiden(SearchDictionaryProvider $provider, string $term): bool {
+		$dictionary = $provider->forLanguage();
+		if ($dictionary->isEmpty() === true) {
+			return false;
+		}
+
+		return $dictionary->expand(
+			term: $term,
+			caps: new SynonymCaps(perGroup: $provider->perGroupCap(), perQuery: $provider->perQueryCap())
+		)->changed();
+	}//end synonymsWiden()
 }//end class

@@ -61,7 +61,7 @@ use Psr\Log\LoggerInterface;
  * decision on it is refused for separation of duties.
  *
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+ * @spec openspec/specs/approval-workflow/spec.md
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Listener\Support\HeldChange::class)]
 #[CoversClass(\OCA\OpenRegister\Listener\ChangeGateListener::class)]
@@ -89,6 +89,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Listener\Support\ChangeGateRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\Support\GatedWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\DraftLiveData::class)]
 class ChangeGateListenerDecisionTest extends TestCase {
 
 	/**

@@ -98,9 +98,7 @@ class ObjectPermissionsResolver {
 			}
 
 			$run = new HoldersRun(level: $level, roleDefinitions: $roleDefinitions);
-			foreach ($this->grantsIn(block: $block, run: $run) as $grant) {
-				$holders = $this->fold(into: $holders, entry: $grant);
-			}
+			$holders = $this->foldGrants(holders: $holders, block: $block, run: $run);
 
 			$deny   = $this->denyResolver->denyBlock(authorization: $block);
 			$denied = [...$denied, ...$this->grantsIn(block: $deny, run: $run)];
@@ -108,6 +106,23 @@ class ObjectPermissionsResolver {
 
 		return ['holders' => array_values($holders), 'denied' => $denied];
 	}//end holders()
+
+	/**
+	 * The holders with every grant one block writes folded in.
+	 *
+	 * @param array<string, mixed>                $holders The holders so far.
+	 * @param array<mixed>                            $block   The block written at the level.
+	 * @param HoldersRun                              $run     The level and the register's role definitions.
+	 *
+	 * @return array<string, mixed> The holders.
+	 */
+	private function foldGrants(array $holders, array $block, HoldersRun $run): array {
+		foreach ($this->grantsIn(block: $block, run: $run) as $grant) {
+			$holders = $this->fold(into: $holders, entry: $grant);
+		}
+
+		return $holders;
+	}//end foldGrants()
 
 	/**
 	 * Every grant one block writes, as one entry per principal and verb.

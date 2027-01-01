@@ -30,12 +30,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Bpmn;
 use DOMDocument;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- * @uses   \OCA\OpenRegister\Tests\Support\FunctionShadow
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Tests\Support\FunctionShadow::class)]
 class BpmnSchemaValidatorPre84LoaderTest extends TestCase {
 
 	/**

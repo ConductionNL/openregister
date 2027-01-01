@@ -38,38 +38,45 @@ use OCA\OpenRegister\Service\Exchange\BrokeredKeys;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
 use OCA\OpenRegister\Service\Exchange\JobKeyRequest;
 use OCA\OpenRegister\Service\Exchange\OneUseJobKey;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use OCA\OpenRegister\Tests\Unit\Support\BrokerOverCredentialObjects;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Exchange\OneUseJobKey
- * @covers \OCA\OpenRegister\Service\Exchange\BrokeredKeys
- * @uses   \OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord
- * @uses   \OCA\OpenRegister\Service\Exchange\ExportKeyException
- * @uses   \OCA\OpenRegister\Service\Exchange\JobKeyRequest
- * @uses   \OCA\OpenRegister\Service\Exchange\EncryptedSetHeader
- * @uses   \OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Contract\ObjectDeletion
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Contract\ObjectFindTarget
- * @uses \OCA\OpenRegister\Db\LockTerms
- * @uses \OCA\OpenRegister\Db\SoftDeletion
- * @uses \OCA\OpenRegister\Service\Credential\CredentialBrokerService
- * @uses \OCA\OpenRegister\Service\Credential\CredentialOutbound
- * @uses \OCA\OpenRegister\Service\Credential\CredentialPrincipals
- * @uses \OCA\OpenRegister\Service\Credential\CredentialSources
- */
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\OneUseJobKey::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Exchange\BrokeredKeys::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\BrokeredKeyRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\ExportKeyException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\JobKeyRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Exchange\EncryptedSetHeader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CredentialObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\CredentialMintOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SoftDeletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialPrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class OneUseJobKeyTest extends TestCase {
 	use BrokerOverCredentialObjects;
 

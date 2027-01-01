@@ -120,7 +120,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-sub-flow-keep-items/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
+	 * @spec openspec/specs/flow-sub-flow/spec.md#scenario-a-fanned-out-upsert-hands-on-one-item-per-record
 	 */
 	public function testKeepItemsCarriesOnWithTheStepsOwnItems(): void {
 		$this->resolvers->method('resolveFlow')->with('child')->willReturn(['id' => 'child', 'edges' => []]);
@@ -288,7 +288,7 @@ class SubFlowNodeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
+	 * @spec openspec/specs/flow-portability/spec.md#requirement-a-flow-reference-may-be-a-slug
 	 */
 	public function testASlugNamesTheSubFlowOfTheCallingFlowsOrganisation(): void {
 		$this->resolvers->expects($this->once())->method('resolveFlowReference')

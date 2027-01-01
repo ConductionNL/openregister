@@ -78,11 +78,6 @@ class ArchivalTransferOverview {
 	 */
 	private function transferRow(array $list): array {
 		$status = (string) ($list['status'] ?? '');
-		$result = ($list['transferResult'] ?? null);
-		$completedAt = null;
-		if (is_array($result) === true) {
-			$completedAt = ($result['completedAt'] ?? null);
-		}
 
 		return [
 			'uuid' => ($list['uuid'] ?? ($list['id'] ?? null)),
@@ -91,10 +86,26 @@ class ArchivalTransferOverview {
 			'recordCount' => (int) ($list['objectCount'] ?? count(($list['objectReferences'] ?? []))),
 			'packageFormat' => ($list['packageFormat'] ?? null),
 			'createdAt' => ($list['createdAt'] ?? null),
-			'completedAt' => $completedAt,
+			'completedAt' => $this->completedAt(list: $list),
 			'lastAttempt' => $this->lastAttempt(list: $list),
 		];
 	}//end transferRow()
+
+	/**
+	 * When the transfer of a list completed, as its transfer result records it.
+	 *
+	 * @param array<string, mixed> $list The stored transfer list.
+	 *
+	 * @return mixed The completion time, or null when the list has no transfer result.
+	 */
+	private function completedAt(array $list): mixed {
+		$result = ($list['transferResult'] ?? null);
+		if (is_array($result) === false) {
+			return null;
+		}
+
+		return ($result['completedAt'] ?? null);
+	}//end completedAt()
 
 	/**
 	 * The last transfer attempt a transfer list records.

@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowStateHandle;
 use OCA\OpenRegister\Service\Flow\FlowStoredContext;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,15 +44,16 @@ use Psr\Log\LoggerInterface;
  * Flow state goes to its own table (except on a dry run), live entries and the
  * consumed signal are dropped, resume slots survive only while the run is live,
  * and copies of a held secret are redacted.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowStoredContext
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateBinding
- * @uses   \OCA\OpenRegister\Service\Flow\FlowStateHandle
- * @uses   \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunMode
- * @uses   \OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets
- * @uses   \OCA\OpenRegister\Db\FlowRun
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowStoredContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateHandle::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectAction\ObjectActionSecrets::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowState::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ObjectAction\SecretCopies::class)]
 final class FlowStoredContextTest extends TestCase {
 
 	/**

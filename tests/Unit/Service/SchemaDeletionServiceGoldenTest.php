@@ -47,40 +47,42 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionProperty;
 use RuntimeException;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaDeletionService
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @covers \OCA\OpenRegister\Service\WholeTableRowLock
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Exception\LockedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\Object\FileWriteGuard
- * @uses \OCA\OpenRegister\Service\SchemaCascade
- * @uses \OCA\OpenRegister\Service\SchemaDeletionStores
- * @uses \OCA\OpenRegister\Service\SchemaTeardownGuard
- * @uses \OCA\OpenRegister\Service\SchemaTeardownOverride
- * @uses \OCA\OpenRegister\Service\TableDeletionOptions
- * @uses \OCA\OpenRegister\Service\TableDeletionRun
- * @uses \OCA\OpenRegister\Service\WholeTableRows
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Exception\ArchivalImmutableException
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaDeletionService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\WholeTableRowLock::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\LockedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\FileWriteGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDeletionStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaTeardownGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaTeardownOverride::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TableDeletionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WholeTableRows::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ArchivalImmutableException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 final class SchemaDeletionServiceGoldenTest extends TestCase {
 
 	/**

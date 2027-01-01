@@ -28,14 +28,14 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\EmptyJsonHydration
- * @uses \OCA\OpenRegister\Db\HydrationKey
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EmptyJsonHydration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class DeferredEventSnapshotsTest extends TestCase {
 
 	protected function tearDown(): void {

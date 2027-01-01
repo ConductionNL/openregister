@@ -20,13 +20,15 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\FlowRun\FlowRunConditions
- *
  * @spec openspec/specs/flow-runs/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRun\FlowRunConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
 class FlowRunConditionsTest extends TestCase {
 
 	public function testAnUnscopedViewerAddsNoCondition(): void {

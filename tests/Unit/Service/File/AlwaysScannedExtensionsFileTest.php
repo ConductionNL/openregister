@@ -13,15 +13,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\ExecutableContentDetector;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The always-scanned extensions ExecutableContentDetector reads from
  * always-scanned-extensions.json: the list is the one the constant held, and
  * every name in it makes a file get the full embedded-PHP scan.
- *
- * @covers \OCA\OpenRegister\Service\File\ExecutableContentDetector
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ExecutableContentDetector::class)]
 class AlwaysScannedExtensionsFileTest extends TestCase {
 
 	private const EXPECTED = [

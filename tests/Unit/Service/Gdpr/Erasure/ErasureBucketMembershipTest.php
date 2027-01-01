@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Erasure;
 
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Only the three named buckets are members; case, null and kinds do not count.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket::class)]
 final class ErasureBucketMembershipTest extends TestCase {
 
 	/**

@@ -126,7 +126,7 @@ class ConnectionHealthReportBuilder {
 
 		return $this->writer->report(
 			parts: new ConnectionHealthParts(
-				attention: $this->attention->rows(connections: $connections, sources: $sources, window: $window),
+				attention: [...$this->attention->connectionRows(connections: $connections), ...$this->attention->runRows(sources: $sources, window: $window)],
 				sources: $sources,
 				all: $this->connectionRows(connections: $connections),
 				notes: $this->capNotes(connectionCount: count($connections), runCount: count($runs))

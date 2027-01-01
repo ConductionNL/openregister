@@ -217,27 +217,8 @@ class ComputedFieldHandler {
 	 */
 	public function evaluateComputedFields(array $data, ComputedPass $pass): array {
 		$schema = $pass->schema;
-		$cyclic = $this->cyclicFields(schema: $schema);
-
 		$expressions = $this->expressionsFor(schema: $schema, evaluateOn: $pass->evaluateOn);
-
-		// Evaluate a field after the computed fields it reads, whatever the declaration order.
-		$work = $data;
-		$ordered = (array_flip($this->dependencyOrder(schema: $schema)) + $expressions);
-		foreach (array_keys($ordered) as $propertyName) {
-			if (isset($expressions[$propertyName]) === false) {
-				continue;
-			}
-
-			// A field in a cycle is not evaluated.
-			$value = null;
-			if (isset($cyclic[$propertyName]) === false) {
-				$computed = new ComputedExpression(schema: $schema, propertyName: $propertyName, expression: $expressions[$propertyName]);
-				$value = $this->evaluateExpression(computed: $computed, data: $work);
-			}
-
-			$work[$propertyName] = $value;
-		}
+		$work = $this->evaluateInDependencyOrder(data: $data, schema: $schema, expressions: $expressions);
 
 		// Written back in declaration order, so the object's key order does not depend on the graph.
 		foreach (array_keys($expressions) as $propertyName) {
@@ -246,6 +227,38 @@ class ComputedFieldHandler {
 
 		return $this->applyConceptScores(data: $data, schema: $schema);
 	}//end evaluateComputedFields()
+
+	/**
+	 * The object data with each computed field evaluated after the computed fields it reads.
+	 *
+	 * The order follows the dependency graph, whatever the declaration order. A
+	 * field in a dependency cycle is not evaluated and is set to null.
+	 *
+	 * @param array                 $data        The object data (used as Twig context).
+	 * @param Schema                $schema      The schema.
+	 * @param array<string, string> $expressions The computed expressions of this pass, by property name.
+	 *
+	 * @return array The data with every computed field of this pass set.
+	 *
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-circular-dependency-detection
+	 */
+	private function evaluateInDependencyOrder(array $data, Schema $schema, array $expressions): array {
+		$cyclic = $this->cyclicFields(schema: $schema);
+		// The dependency order, kept to the fields this pass evaluates.
+		$ordered = array_intersect_key((array_flip($this->dependencyOrder(schema: $schema)) + $expressions), $expressions);
+		foreach (array_keys($ordered) as $propertyName) {
+			// A field in a cycle is not evaluated.
+			$value = null;
+			if (isset($cyclic[$propertyName]) === false) {
+				$computed = new ComputedExpression(schema: $schema, propertyName: $propertyName, expression: $expressions[$propertyName]);
+				$value = $this->evaluateExpression(computed: $computed, data: $data);
+			}
+
+			$data[$propertyName] = $value;
+		}
+
+		return $data;
+	}//end evaluateInDependencyOrder()
 
 	/**
 	 * The computed fields of a schema, each after the computed fields it references.

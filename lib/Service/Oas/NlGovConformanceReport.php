@@ -145,6 +145,27 @@ final class NlGovConformanceReport {
 	 * @return array<string, mixed>
 	 */
 	private function ruleResult(array $rule, array $evidence): array {
+		$outcome = $this->outcomeOf(rule: $rule, evidence: $evidence);
+		$entry   = [
+			'id' => $rule['id'],
+			'title' => $rule['title'],
+			'kind' => $rule['kind'],
+			'result' => $outcome['result'],
+			'findings' => self::publicFindings(findings: $outcome['findings']),
+		];
+
+		return $entry + self::deviationField(rule: $rule);
+	}//end ruleResult()
+
+	/**
+	 * A rule's result and findings once the probe, when it ran, is taken into account.
+	 *
+	 * @param array{id: string, title: string, kind: string, deviation: string|null} $rule     The catalogue entry.
+	 * @param array{findings: list<array<string, mixed>>, probed: mixed}             $evidence What the document checks and the probe found.
+	 *
+	 * @return array{result: string, findings: list<array<string, mixed>>} The result and every finding.
+	 */
+	private function outcomeOf(array $rule, array $evidence): array {
 		$findings = $evidence['findings'];
 		$probed   = $evidence['probed'];
 		$result   = $this->documentResult(rule: $rule, findings: $findings);
@@ -153,16 +174,8 @@ final class NlGovConformanceReport {
 			$findings = array_merge($findings, self::probeFindings(probed: $probed));
 		}
 
-		$entry = [
-			'id' => $rule['id'],
-			'title' => $rule['title'],
-			'kind' => $rule['kind'],
-			'result' => $result,
-			'findings' => self::publicFindings(findings: $findings),
-		];
-
-		return $entry + self::deviationField(rule: $rule);
-	}//end ruleResult()
+		return ['result' => $result, 'findings' => $findings];
+	}//end outcomeOf()
 
 	/**
 	 * Findings as the report shows them: path and message.

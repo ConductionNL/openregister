@@ -393,11 +393,8 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 	private function buildVersions(array $declarations, array &$rejected): array {
 		$versions = [];
 		foreach ($declarations as $index => $declaration) {
-			try {
-				$version = ApiVersion::fromArray(declaration: $declaration);
-			} catch (InvalidArgumentException $e) {
-				$claimed = (string)($declaration['id'] ?? ('#' . $index));
-				$rejected[$claimed] = $e->getMessage();
+			$version = $this->parseDeclaration(declaration: $declaration, index: $index, rejected: $rejected);
+			if ($version === null) {
 				continue;
 			}
 
@@ -414,6 +411,25 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 		return $versions;
 
 	}//end buildVersions()
+
+	/**
+	 * One declaration as a version, or null after recording why it was refused.
+	 *
+	 * @param array<string, mixed>  $declaration The raw declaration.
+	 * @param int|string            $index       Its position, naming it when it carries no id.
+	 * @param array<string, string> $rejected    Refusals collected so far, added to in place.
+	 *
+	 * @return ApiVersion|null The version, null when the declaration is refused.
+	 */
+	private function parseDeclaration(array $declaration, int|string $index, array &$rejected): ?ApiVersion {
+		try {
+			return ApiVersion::fromArray(declaration: $declaration);
+		} catch (InvalidArgumentException $e) {
+			$claimed = (string)($declaration['id'] ?? ('#' . $index));
+			$rejected[$claimed] = $e->getMessage();
+			return null;
+		}
+	}//end parseDeclaration()
 
 	/**
 	 * Whether a candidate set can be served.

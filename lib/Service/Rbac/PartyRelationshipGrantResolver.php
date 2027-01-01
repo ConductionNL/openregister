@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -167,11 +168,7 @@ class PartyRelationshipGrantResolver {
 	 * @return array<string, mixed>|null The relationship's provenance.
 	 */
 	private function firstGrant(RelationshipGrantAsk $ask): ?array {
-		$verb     = $ask->verb;
-		$declared = array_filter(
-			$this->declaredSchemas(),
-			static fn (array $entry): bool => $entry['declaration']->typesGranting(verb: $verb) !== []
-		);
+		$declared = $this->declaredGranting(verb: $ask->verb);
 		if ($declared === []) {
 			return null;
 		}
@@ -185,6 +182,20 @@ class PartyRelationshipGrantResolver {
 
 		return null;
 	}//end firstGrant()
+
+	/**
+	 * The declared schemas whose relationship types grant the verb.
+	 *
+	 * @param string $verb The verb asked for.
+	 *
+	 * @return array The declared schema entries that grant it.
+	 */
+	private function declaredGranting(string $verb): array {
+		return array_filter(
+			$this->declaredSchemas(),
+			static fn (array $entry): bool => $entry['declaration']->typesGranting(verb: $verb) !== []
+		);
+	}//end declaredGranting()
 
 	/**
 	 * The record's parties under each declaring schema, in declaration order, read as they are asked for.
@@ -239,26 +250,48 @@ class PartyRelationshipGrantResolver {
 	 */
 	private function currentRelationships(string $verb, array $candidate): array {
 		[$party, $entry] = $candidate;
-		$declaration     = $entry['declaration'];
-		$types = $declaration->typesGranting(verb: $verb);
-		$now = $this->clock->getDateTime();
-		$records = $this->sources->relationships->recordsNaming(
-			schemaId: (int)$entry['schema']->getId(),
-			property: $declaration->fields['to'],
-			partyUuid: $party
-		);
-		$current = [];
-		foreach ($records as $uuid => $data) {
-			$relationship = PartyRelationship::fromData(uuid: (string)$uuid, data: $data, declaration: $declaration);
-			if (self::isGrantingTo(relationship: $relationship, grant: [$party, $types]) === true
-				&& $relationship->isCurrentOn(now: $now) === true
-			) {
+		$declaration = $entry['declaration'];
+		$grant       = [$party, $declaration->typesGranting(verb: $verb)];
+		$now         = $this->clock->getDateTime();
+		$current     = [];
+		foreach ($this->recordsNamingParty(party: $party, entry: $entry) as $uuid => $data) {
+			$relationship = PartyRelationship::fromData(record: ['uuid' => (string)$uuid, 'data' => $data], declaration: $declaration);
+			if ($this->isCurrentGrant(relationship: $relationship, grant: $grant, now: $now) === true) {
 				$current[] = $relationship;
 			}
 		}
 
 		return $current;
 	}//end currentRelationships()
+
+	/**
+	 * The relationship records of a schema that name the party.
+	 *
+	 * @param string               $party The party's uuid.
+	 * @param array<string, mixed> $entry The declared schema and its declaration.
+	 *
+	 * @return array<string, array<string, mixed>> The records by uuid.
+	 */
+	private function recordsNamingParty(string $party, array $entry): array {
+		return $this->sources->relationships->recordsNaming(
+			schemaId: (int)$entry['schema']->getId(),
+			property: $entry['declaration']->fields['to'],
+			partyUuid: $party
+		);
+	}//end recordsNamingParty()
+
+	/**
+	 * Whether a relationship grants to the party and is current on the given day.
+	 *
+	 * @param PartyRelationship|null                  $relationship The relationship, null when the record is malformed.
+	 * @param array{0: string, 1: array<int, string>} $grant        The party and the relationship types granting the verb.
+	 * @param DateTimeInterface                       $now          The day to check.
+	 *
+	 * @return bool True when it grants and is current.
+	 */
+	private function isCurrentGrant(?PartyRelationship $relationship, array $grant, DateTimeInterface $now): bool {
+		return self::isGrantingTo(relationship: $relationship, grant: $grant) === true && $relationship->isCurrentOn(now: $now) === true;
+	}//end isCurrentGrant()
 
 	/**
 	 * Whether a relationship record reads, names the party at its `to` end and is of a granting type.

@@ -146,21 +146,43 @@ final class RefusedRowNumbers {
 	 * @return bool
 	 */
 	private function carries(array $refused, array $parsed): bool {
-		$compared = 0;
-		foreach ($parsed as $key => $value) {
-			if (self::isSkipped(key: $key, value: $value) === true) {
-				continue;
-			}
-
-			if (array_key_exists($key, $refused) === false || $this->sameValue(stored: $refused[$key], parsed: $value) === false) {
+		$compared = self::compared(parsed: $parsed);
+		foreach ($compared as $key => $value) {
+			if ($this->holds(refused: $refused, key: $key, value: $value) === false) {
 				return false;
 			}
-
-			$compared++;
 		}
 
-		return $compared > 0;
+		return $compared !== [];
 	}//end carries()
+
+	/**
+	 * The parsed values the comparison looks at: every value that is not skipped.
+	 *
+	 * @param array<string, mixed> $parsed A parsed object.
+	 *
+	 * @return array<string, mixed> The parsed object without its skipped values.
+	 */
+	private static function compared(array $parsed): array {
+		return array_filter(
+			$parsed,
+			static fn (mixed $value, int|string $key): bool => self::isSkipped(key: $key, value: $value) === false,
+			ARRAY_FILTER_USE_BOTH
+		);
+	}//end compared()
+
+	/**
+	 * Whether the refused object holds the parsed value under the same key.
+	 *
+	 * @param array<string, mixed> $refused The refused object.
+	 * @param int|string           $key     The parsed object's key.
+	 * @param mixed                $value   Its value.
+	 *
+	 * @return bool
+	 */
+	private function holds(array $refused, int|string $key, mixed $value): bool {
+		return array_key_exists($key, $refused) === true && $this->sameValue(stored: $refused[$key], parsed: $value) === true;
+	}//end holds()
 
 	/**
 	 * Whether a parsed value is left out of the comparison: empty, or under a metadata key.

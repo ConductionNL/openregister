@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Import;
 /**
  * Writes the history tables onto the audit trail and saves the base's record views once the tables are in.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 class BaseImportPostSteps {
 
@@ -46,7 +46,7 @@ class BaseImportPostSteps {
 	 *
 	 * @return array<string, mixed> `['history' => ...]`, or nothing when there is no history to write.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function historyReport(BaseSet $read, BaseImportPass $pass): array {
 		$outcomes = $this->writeHistory(read: $read, pass: $pass);
@@ -65,7 +65,7 @@ class BaseImportPostSteps {
 	 *
 	 * @return array<string, mixed> `['views' => ...]`, or nothing.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function views(BaseStagedImport $staged, BaseImportPass $pass): array {
 		if ((($staged->job['parameters']['views'] ?? false) !== true) || $this->views === null) {
@@ -98,16 +98,33 @@ class BaseImportPostSteps {
 		}
 
 		$outcomes = [];
-		foreach ($history as $name => $entry) {
-			$table = $read->table(name: (string) $name);
-			if ($table !== null) {
-				$outcomes[] = $this->history->write(
-					write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
-					pass: $pass
-				);
-			}
+		foreach ($this->presentTables(read: $read, history: $history) as [$table, $entry]) {
+			$outcomes[] = $this->history->write(
+				write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
+				pass: $pass
+			);
 		}
 
 		return $outcomes;
 	}//end writeHistory()
+
+	/**
+	 * The detected history tables the base holds, each with its entry, in detection order.
+	 *
+	 * @param BaseSet                                                $read    The base as read.
+	 * @param array<string, array{parent: string, column: string}> $history The detected history tables, by name.
+	 *
+	 * @return list<array{0: BaseTable, 1: array{parent: string, column: string}}>
+	 */
+	private function presentTables(BaseSet $read, array $history): array {
+		$present = [];
+		foreach ($history as $name => $entry) {
+			$table = $read->table(name: (string) $name);
+			if ($table !== null) {
+				$present[] = [$table, $entry];
+			}
+		}
+
+		return $present;
+	}//end presentTables()
 }//end class

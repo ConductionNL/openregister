@@ -78,7 +78,7 @@ use OCA\OpenRegister\Service\File\FileOverwrite;
 use OCA\OpenRegister\Service\File\FileContentHandlers;
 use OCA\OpenRegister\Service\File\FileFormattingHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileLifecycleHandlers;
@@ -569,18 +569,29 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			// Access denials must propagate to the controller for HTTP 403 with structured body.
 			throw $e;
 		} catch (exception $e) {
-			$this->logger->error(
-				message: '[FileService] Failed to create folder for entity: {message}',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'message' => $e->getMessage(),
-					'exception' => $e,
-				]
-			);
-			return null;
+			return $this->entityFolderFailed(failure: $e);
 		}//end try
 	}//end createEntityFolder()
+
+	/**
+	 * Log a failed entity folder creation and answer null for it.
+	 *
+	 * @param Exception $failure What the creation failed with
+	 *
+	 * @return null Always null: there is no folder
+	 */
+	private function entityFolderFailed(Exception $failure): null {
+		$this->logger->error(
+			message: '[FileService] Failed to create folder for entity: {message}',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'message' => $failure->getMessage(),
+				'exception' => $failure,
+			]
+		);
+		return null;
+	}//end entityFolderFailed()
 
 	/**
 	 * Creates a folder for a Register and stores the folder ID.
@@ -1512,13 +1523,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			$target = self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
 		}
 
-		if (($upload instanceof FileUpload) === false) {
-			$upload = self::namedUpload(
-				name: $fileName ?? $upload,
-				unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-			);
-		}
-
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
 		if ($target === null || $upload === null) {
 			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
 		}
@@ -1541,6 +1546,31 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 		return new FileTarget(object: $object, registerId: $registerId);
 	}//end fileTargetFor()
+
+	/**
+	 * The FileUpload of an addFile() or saveFile() call: a FileUpload wins; otherwise the file name
+	 * passed by name wins over the positional one.
+	 *
+	 * @param FileUpload|string|null $upload   The FileUpload, or the positional file name.
+	 * @param string|null            $fileName The file name passed by name.
+	 * @param mixed                  $content  The content of the published contract.
+	 * @param bool                   $share    The share toggle of the published contract.
+	 * @param array                  $tags     The tags of the published contract.
+	 *
+	 * @return FileUpload|null Null when no file name was given.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The published contract's share flag.
+	 */
+	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, mixed $content, bool $share, array $tags): ?FileUpload {
+		if ($upload instanceof FileUpload) {
+			return $upload;
+		}
+
+		return self::namedUpload(
+			name: $fileName ?? $upload,
+			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+		);
+	}//end uploadFor()
 
 	/**
 	 * The FileUpload of an addFile() or saveFile() call given without one: the file name with the
@@ -1594,14 +1624,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		// A FileUpload wins; otherwise the file name passed by name wins over the positional one.
-		if (($upload instanceof FileUpload) === false) {
-			$upload = self::namedUpload(
-				name: $fileName ?? $upload,
-				unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-			);
-		}
-
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}
@@ -2007,17 +2030,15 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		?bool $preserveStructure = null,
 		?array $entities = null,
 	): Node {
-		if ($anonymization instanceof DocumentAnonymization) {
-			return $this->anonymize(node: $node, anonymization: $anonymization);
+		if ($anonymization instanceof DocumentAnonymization === false) {
+			// The release's positional `$entities` sit in the second slot; named $entities win.
+			$anonymization = new DocumentAnonymization(
+				entities: $this->requiredEntities(entities: $entities ?? $anonymization),
+				scope: $scope,
+				fileKey: $fileKey,
+				preserveStructure: $preserveStructure
+			);
 		}
-
-		// The release's positional `$entities` sit in the second slot; named $entities win.
-		$anonymization = new DocumentAnonymization(
-			entities: $this->requiredEntities(entities: $entities ?? $anonymization),
-			scope: $scope,
-			fileKey: $fileKey,
-			preserveStructure: $preserveStructure
-		);
 
 		return $this->anonymize(node: $node, anonymization: $anonymization);
 	}//end anonymizeDocument()
@@ -2077,7 +2098,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 */
 	private static function profileMaskForms(?array $profile): ?array {
 		// A missing profile has no method, so it is no `mask` profile either.
@@ -2289,6 +2310,24 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	}//end copyFile()
 
 	/**
+	 * The source file of a transfer.
+	 *
+	 * @param FileTransfer $transfer The copy or move.
+	 *
+	 * @return File The source file.
+	 *
+	 * @throws FileActionRefusedException When the source file does not exist.
+	 */
+	private function sourceFileOf(FileTransfer $transfer): File {
+		$sourceFile = $this->readFileHandler->getFile(object: $transfer->source, file: $transfer->fileId);
+		if ($sourceFile === null) {
+			throw new FileActionRefusedException(message: 'Source file not found', httpStatus: FileActionRefusedException::NOT_FOUND);
+		}
+
+		return $sourceFile;
+	}//end sourceFileOf()
+
+	/**
 	 * Copy a file to another object, as one transfer.
 	 *
 	 * @param FileTransfer $transfer The source object, the file id and the target object.
@@ -2307,10 +2346,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		// Reject when the source is locked by someone else (no half-written state).
 		$this->fileLockHandler->assertCanModify($transfer->fileId);
 
-		$sourceFile = $this->readFileHandler->getFile(object: $transfer->source, file: $transfer->fileId);
-		if ($sourceFile === null) {
-			throw new FileActionRefusedException(message: 'Source file not found', httpStatus: FileActionRefusedException::NOT_FOUND);
-		}
+		$sourceFile = $this->sourceFileOf(transfer: $transfer);
 
 		// Resolve the target folder up front so name conflicts get a numeric suffix (file-actions item 44).
 		$targetFolder = $this->folderManagementHandler->getObjectFolder(objectEntity: $transfer->target);
@@ -2416,15 +2452,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		// report) makes this a copy, not a move: the copy is taken back and the
 		// caller told, instead of leaving the file in two objects.
 		if ($this->deleteFile(file: $transfer->fileId, object: $transfer->source) === false) {
-			try {
-				$this->deleteFile(file: $newFile, object: $transfer->target);
-			} catch (Exception $e) {
-				$this->logger->warning(
-					message: "[FileService] Could not take back the copy of file {$transfer->fileId} after the source could not be deleted: " . $e->getMessage(),
-					context: ['file' => __FILE__, 'line' => __LINE__]
-				);
-			}
-
+			$this->takeBackCopy(transfer: $transfer, copy: $newFile);
 			throw new Exception('The file could not be moved: it could not be removed from the source object');
 		}
 
@@ -2437,4 +2465,23 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 		return $newFile;
 	}//end moveAttachedFile()
+
+	/**
+	 * Delete the copy a move made in the target object, after its source could not be deleted.
+	 *
+	 * @param FileTransfer $transfer The move being rolled back.
+	 * @param File         $copy     The copy in the target object.
+	 *
+	 * @return void
+	 */
+	private function takeBackCopy(FileTransfer $transfer, File $copy): void {
+		try {
+			$this->deleteFile(file: $copy, object: $transfer->target);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				message: "[FileService] Could not take back the copy of file {$transfer->fileId} after the source could not be deleted: " . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__]
+			);
+		}
+	}//end takeBackCopy()
 }//end class

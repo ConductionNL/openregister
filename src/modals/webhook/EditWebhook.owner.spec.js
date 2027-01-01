@@ -1,4 +1,4 @@
-/**
+/*!
  * The webhook modal for a person who owns their webhooks (webhooks-for-owners,
  * D-7): only object events, a required register and schemas, and no
  * interception or private-target toggles. An administrator keeps the full form.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { getCurrentUser } from '@nextcloud/auth'
 import axios from '@nextcloud/axios'
 import EditWebhook, {

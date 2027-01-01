@@ -1247,7 +1247,7 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An object of another schema that did not move from here is not at this address.
 	 *
-	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */
@@ -1264,7 +1264,7 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * An object of another register that did not move from here is not at this address.
 	 *
-	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */
@@ -1279,7 +1279,7 @@ class ObjectsControllerTest extends TestCase {
 	/**
 	 * The object's own address keeps answering.
 	 *
-	 * @spec openspec/changes/show-refuses-an-object-of-another-schema/specs/objects-crud/spec.md
+	 * @spec openspec/specs/objects-crud/spec.md
 	 *
 	 * @return void
 	 */

@@ -40,32 +40,41 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroup
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionLeaf
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\FieldComparison
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TypedColumnRef
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\ConditionGroupException
- * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses   \OCA\OpenRegister\Support\FilterParams
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NullFilter
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionGroupParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionLeaf::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionSqlRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldComparison::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TypedColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ConditionGroupException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Support\FilterParams::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NullFilter::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ComparableFilterValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ConditionNodePosition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
 class MagicSearchHandlerConditionGroupTest extends TestCase {
 
 	private const PROPERTIES = [

@@ -38,21 +38,22 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\CodedValueRules;
 use OCA\OpenRegister\Service\Vocabulary\ConceptRepository;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The concept read and the stored-value resolve of the concept repository, pinned.
- *
- * @covers \OCA\OpenRegister\Service\Vocabulary\ConceptRepository
- * @uses \OCA\OpenRegister\Service\Vocabulary\ConceptResults
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedNarrowing
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration
- * @uses \OCA\OpenRegister\Service\Vocabulary\CodedValueRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Vocabulary\ConceptRepository::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\ConceptResults::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Vocabulary\CodedValueRules::class)]
 final class ConceptRepositoryConceptsGoldenTest extends TestCase {
 
 	private const SCHEME = 'https://x/s';

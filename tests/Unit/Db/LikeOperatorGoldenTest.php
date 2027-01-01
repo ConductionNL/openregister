@@ -29,12 +29,11 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Doctrine\DBAL\Platforms\SqlitePlatform;
 use OCA\OpenRegister\Db\LikeOperator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Db\LikeOperator
- */
+#[CoversClass(\OCA\OpenRegister\Db\LikeOperator::class)]
 class LikeOperatorGoldenTest extends TestCase {
 
 	public function testTermsMatchGolden(): void {

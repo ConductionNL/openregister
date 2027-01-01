@@ -53,8 +53,8 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 		);
 
 		$this->job = new AnnotationNotificationDispatchJob(
-			time: $this->createMock(ITimeFactory::class),
-			entries: new DeferredEntryObjects(
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork(entries: new DeferredEntryObjects(
 				forwarded: new ForwardedJobRunner(
 					time: $this->createMock(ITimeFactory::class),
 					actor: new ActorForwardingServices(
@@ -65,9 +65,7 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 					)
 				),
 				resolver: $this->resolver
-			),
-			logger: $this->createMock(LoggerInterface::class),
-			dispatcher: $this->dispatcher,
+			), dispatcher: $this->dispatcher)
 		);
 	}
 
@@ -285,8 +283,8 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 			fn (array $entry): ObjectEntity => $this->liveObject((string) $entry['uuid'])
 		);
 		$this->job = new AnnotationNotificationDispatchJob(
-			time: $this->createMock(ITimeFactory::class),
-			entries: new DeferredEntryObjects(
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\AnnotationDispatchWork(entries: new DeferredEntryObjects(
 				forwarded: new ForwardedJobRunner(
 					time: $this->createMock(ITimeFactory::class),
 					actor: new ActorForwardingServices(
@@ -297,9 +295,7 @@ class AnnotationNotificationDispatchJobTest extends TestCase {
 					)
 				),
 				resolver: $this->resolver
-			),
-			logger: $logger,
-			dispatcher: $dispatcher,
+			), dispatcher: $dispatcher)
 		);
 
 		$this->runJob([

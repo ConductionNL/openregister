@@ -23,14 +23,15 @@ use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRunMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * findByUuid(), findDueForSweep() and findOpenForFile(); the actor listing has its own tests.
- *
- * @covers \OCA\OpenRegister\Db\ExportRunMapper
- * @uses   \OCA\OpenRegister\Db\ExportRun
  */
+#[CoversClass(\OCA\OpenRegister\Db\ExportRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
 final class ExportRunMapperSweepAndFileReadsTest extends TestCase {
 	use RecordsQueries;
 

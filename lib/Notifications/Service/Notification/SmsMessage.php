@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 
 /**
  * Builds the request one SMS source expects from a number and a text.
@@ -71,11 +71,11 @@ final class SmsMessage {
 	 *
 	 * @spec openspec/changes/notification-sms-channel/specs/notificatie-engine/spec.md
 	 */
-	public static function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
+	public function build(string $source, array $configuration, string $phone, string $text): ?OutboundMessage {
 		$phone  = trim($phone);
 		$path   = self::configured(configuration: $configuration, key: self::PATH_KEY);
 		$sender = self::configured(configuration: $configuration, key: self::SENDER_KEY);
-		if ($phone === '' || trim($text) === '' || $path === null || $sender === null) {
+		if (self::anyMissing(values: [$phone, trim($text), $path, $sender]) === true) {
 			return null;
 		}
 
@@ -86,6 +86,17 @@ final class SmsMessage {
 
 		return new OutboundMessage(path: $path, body: $body);
 	}//end build()
+
+	/**
+	 * Whether any value is absent (null) or an empty string.
+	 *
+	 * @param array<int, string|null> $values The values to check.
+	 *
+	 * @return bool True when at least one value is null or empty.
+	 */
+	private static function anyMissing(array $values): bool {
+		return in_array('', $values, true) === true || in_array(null, $values, true) === true;
+	}//end anyMissing()
 
 	/**
 	 * The body shape of one source.

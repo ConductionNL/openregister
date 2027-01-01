@@ -103,17 +103,15 @@ class MandateEvidence implements MandateEvidenceInterface {
 			return null;
 		}
 
-		$registerId = $task->getRegisterId();
-		$schemaId   = $task->getSchemaId();
-		$object     = $this->subjectOf(task: $task);
-		$schema     = $this->schemaOf(schemaId: $schemaId, object: $object);
+		$object = $this->subjectOf(task: $task);
+		$schema = $this->schemaOf(schemaId: $task->getSchemaId(), object: $object);
 		if ($schema === null) {
 			return null;
 		}
 
 		$ask = (new PermissionAsk(schema: $schema, action: $verb))
 			->askedBy(userId: $uid, objectOwner: null)
-			->about(object: $object, register: $this->registerOf(object: $object, registerId: $registerId));
+			->about(object: $object, register: $this->registerOf(object: $object, registerId: $task->getRegisterId()));
 
 		return $this->evidenceFor(ask: $ask);
 	}//end evidence()
@@ -248,17 +246,10 @@ class MandateEvidence implements MandateEvidenceInterface {
 	 */
 	private function provenance(PermissionAsk $ask): array {
 		$verb   = $ask->action;
-		$record = ($this->permissions?->provenanceFor(
-			request: new ProvenanceRequest(schema: $ask->schema, actions: [$verb], userId: (string)$ask->userId, object: $ask->object)
-		)[$verb] ?? []);
+		$record = $this->provenanceRecord(ask: $ask);
 
 		if (($record['granted'] ?? false) === true) {
-			return [
-				'verb' => $verb,
-				'source' => (string)($record['source'] ?? 'none'),
-				'rule' => ($record['role'] ?? null) ?? ($record['rule'] ?? null),
-				'until' => $this->untilOf(rule: ($record['rule'] ?? null)),
-			];
+			return $this->ruleEvidence(verb: $verb, record: $record);
 		}
 
 		// Granted by hasPermission yet named by no rule in the cascade: an
@@ -270,6 +261,36 @@ class MandateEvidence implements MandateEvidenceInterface {
 			'until' => null,
 		];
 	}//end provenance()
+
+	/**
+	 * The permission cascade's provenance record for the asked verb.
+	 *
+	 * @param PermissionAsk $ask The ask the permission check granted.
+	 *
+	 * @return array<string, mixed> The record, empty when the cascade names none.
+	 */
+	private function provenanceRecord(PermissionAsk $ask): array {
+		$request = new ProvenanceRequest(schema: $ask->schema, actions: [$ask->action], userId: (string)$ask->userId, object: $ask->object);
+
+		return ($this->permissions?->provenanceFor(request: $request)[$ask->action] ?? []);
+	}//end provenanceRecord()
+
+	/**
+	 * The evidence of a verb a rule in the cascade granted.
+	 *
+	 * @param string               $verb   The verb.
+	 * @param array<string, mixed> $record The granted provenance record.
+	 *
+	 * @return array{verb: string, source: string, rule: mixed, until: string|null} The evidence.
+	 */
+	private function ruleEvidence(string $verb, array $record): array {
+		return [
+			'verb' => $verb,
+			'source' => (string)($record['source'] ?? 'none'),
+			'rule' => ($record['role'] ?? null) ?? ($record['rule'] ?? null),
+			'until' => $this->untilOf(rule: ($record['rule'] ?? null)),
+		];
+	}//end ruleEvidence()
 
 	/**
 	 * The evidence of a verb an app declared and decided through its own

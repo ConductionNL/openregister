@@ -26,7 +26,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-deck/tasks.md
+ * @spec openspec/specs/integration-deck/spec.md
  */
 
 declare(strict_types=1);
@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\Integration\Providers\DeckProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -52,8 +53,8 @@ use RuntimeException;
  * Unit tests for DeckProvider.
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Many small AAA tests, one per behaviour.
- * @uses \OCA\OpenRegister\Service\LinkTarget
  */
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class DeckProviderTest extends TestCase {
 
 	private function buildL10n(): IL10N {

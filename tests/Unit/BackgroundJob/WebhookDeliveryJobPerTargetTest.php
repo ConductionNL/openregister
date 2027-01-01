@@ -103,7 +103,16 @@ class WebhookDeliveryJobPerTargetTest extends TestCase {
 	 * @return void
 	 */
 	private function runWith(array $argument): void {
-		$job = new WebhookDeliveryJob($this->createMock(ITimeFactory::class), $this->webhooks, $this->service, $this->logger);
+		$job = new WebhookDeliveryJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryServices(
+				webhookMapper: $this->webhooks,
+				webhookService: $this->service
+			)
+		);
 		(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 	}//end runWith()
 

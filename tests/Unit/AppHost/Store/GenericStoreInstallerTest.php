@@ -69,6 +69,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallChoice::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallPlan::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GenericStoreInstallerTest extends TestCase {
 	/** @var ObjectService&MockObject */

@@ -41,7 +41,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationRematerialiser::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]

@@ -141,9 +141,14 @@ final class CredentialBrokerTypedFormTest extends TestCase {
 
 		return new CredentialBrokerService(
 			sources: new CredentialSources(objectService: $objects, credentialStore: $store, catalogue: $catalogue),
-			principals: new CredentialPrincipals(userSession: $session, organisationService: $organisations, groupManager: null, userManager: null),
-			outbound: new CredentialOutbound(clientService: $clients, logger: $logger),
-			objectGrants: $grants
+			principals: new CredentialPrincipals(
+				userSession: $session,
+				organisationService: $organisations,
+				groupManager: null,
+				userManager: null,
+				objectGrants: $grants
+			),
+			outbound: new CredentialOutbound(clientService: $clients, logger: $logger)
 		);
 	}//end broker()
 

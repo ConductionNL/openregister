@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
 
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTableLifecycleInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -50,13 +50,13 @@ final class ImportedSchemaTables
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterMapperInterface $registerMapper Finds the registers that own a schema.
-	 * @param MagicMapperInterface    $magicMapper    Creates or syncs the magic tables.
-	 * @param LoggerInterface         $logger         The logger.
+	 * @param RegisterMapperInterface       $registerMapper Finds the registers that own a schema.
+	 * @param ObjectTableLifecycleInterface $magicMapper    Creates or syncs the magic tables.
+	 * @param LoggerInterface               $logger         The logger.
 	 */
 	public function __construct(
 		private readonly RegisterMapperInterface $registerMapper,
-		private readonly MagicMapperInterface $magicMapper,
+		private readonly ObjectTableLifecycleInterface $magicMapper,
 		private readonly LoggerInterface $logger
 	) {
 	}//end __construct()
@@ -107,14 +107,11 @@ final class ImportedSchemaTables
 		try {
 			return $this->registerMapper->getAllRegisterIdsWithSchema(schemaId: $schemaId);
 		} catch (\Exception $e) {
-			$this->logger->warning(
+			$this->warn(
 				message: '[ImportHandler] Could not resolve registers for imported schema; magic table not reconciled',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => $schemaId,
-					'error' => $e->getMessage(),
-				]
+				line: __LINE__,
+				context: ['schema_id' => $schemaId],
+				error: $e
 			);
 			return null;
 		}
@@ -132,24 +129,48 @@ final class ImportedSchemaTables
 	 */
 	private function reconcileTable(Schema $schema, mixed $registerId): void {
 		try {
-			$register = $this->registerMapper->find(
-				id: (int)$registerId,
-				_rbac: false,
-				_multitenancy: false
-			);
+			$register = $this->registerMapper->find(id: (int)$registerId, _rbac: false, _multitenancy: false);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
 		} catch (\Exception $e) {
-			$this->logger->warning(
+			$this->warn(
 				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => (int)$schema->getId(),
-					'schema_slug' => $schema->getSlug(),
-					'register_id' => $registerId,
-					'error' => $e->getMessage(),
-				]
+				line: __LINE__,
+				context: $this->tableContext(schema: $schema, registerId: $registerId),
+				error: $e
 			);
 		}
 	}//end reconcileTable()
+
+	/**
+	 * The log context naming the schema and register a failed reconcile was for.
+	 *
+	 * @param Schema $schema     The imported schema.
+	 * @param mixed  $registerId The owning register's id.
+	 *
+	 * @return array{schema_id: int, schema_slug: ?string, register_id: mixed} The context.
+	 */
+	private function tableContext(Schema $schema, mixed $registerId): array {
+		return [
+			'schema_id' => (int)$schema->getId(),
+			'schema_slug' => $schema->getSlug(),
+			'register_id' => $registerId,
+		];
+	}//end tableContext()
+
+	/**
+	 * Log a warning with this file, the calling line and the error's message around the given context.
+	 *
+	 * @param string     $message The warning.
+	 * @param int        $line    The line the warning is raised on.
+	 * @param array      $context What the warning is about.
+	 * @param \Exception $error   The error that was caught.
+	 *
+	 * @return void
+	 */
+	private function warn(string $message, int $line, array $context, \Exception $error): void {
+		$this->logger->warning(
+			message: $message,
+			context: ['file' => __FILE__, 'line' => $line] + $context + ['error' => $error->getMessage()]
+		);
+	}//end warn()
 }//end class

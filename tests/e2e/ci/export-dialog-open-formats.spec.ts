@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,6 +10,7 @@
  * registers page, picks the format in the dialog and reads the file the
  * browser saves. The register, schema and objects are removed in afterAll.
  */
+
 import type { Page } from '@playwright/test'
 import type { SeededTarget } from '../_fixtures.ts'
 

@@ -703,17 +703,12 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		try {
 			return $this->recordRemoteVersion(configuration: $configuration, sourceUrl: $sourceUrl);
 		} catch (GuzzleException $e) {
-			$configId = $configuration->getId();
-			$this->logger->error(
-				message: "[ConfigurationService] Failed to check remote version for configuration {$configId}: {$e->getMessage()}",
-				context: $this->logContext()
-			);
+			$message = "[ConfigurationService] Failed to check remote version for configuration {$configuration->getId()}: {$e->getMessage()}";
+			$this->logger->error(message: $message, context: $this->logContext());
 			throw $e;
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage(),
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage();
+			$this->logger->error(message: $message, context: $this->logContext());
 			return null;
 		}//end try
 	}//end checkVersionAt()
@@ -768,19 +763,15 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	private function remoteSourceUrl(Configuration $configuration): ?string {
 		if ($configuration->isRemoteSource() === false) {
-			$this->logger->info(
-				message: '[ConfigurationService] Configuration is not from a remote source, skipping version check',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration is not from a remote source, skipping version check';
+			$this->logger->info(message: $message, context: $this->logContext());
 			return null;
 		}
 
 		$sourceUrl = $configuration->getSourceUrl();
 		if (empty($sourceUrl) === true) {
-			$this->logger->warning(
-				message: '[ConfigurationService] Configuration has no source URL, cannot check remote version',
-				context: $this->logContext()
-			);
+			$message = '[ConfigurationService] Configuration has no source URL, cannot check remote version';
+			$this->logger->warning(message: $message, context: $this->logContext());
 			return null;
 		}
 
@@ -1164,15 +1155,29 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		}
 
 		$result = $this->importSelectedPart(configuration: $configuration, data: $data);
-		$remoteVersion = $this->versionOf(document: $remoteData);
-		if ($whole === true && $remoteVersion !== null) {
-			$configuration->setLocalVersion((string)$remoteVersion);
+		if ($whole === true) {
+			$this->storeRemoteVersion(configuration: $configuration, remoteData: $remoteData);
 		}
 
 		$this->trackImported(configuration: $configuration, result: $result);
 		$this->logImported(configuration: $configuration, context: (['whole' => $whole] + $this->importCounts(result: $result)));
 		return $result;
 	}//end importConfigurationWithSelection()
+
+	/**
+	 * Record the remote document's version as the configuration's local version, when it names one.
+	 *
+	 * @param Configuration $configuration Configuration that was imported
+	 * @param array         $remoteData    The remote document the import read
+	 *
+	 * @return void
+	 */
+	private function storeRemoteVersion(Configuration $configuration, array $remoteData): void {
+		$remoteVersion = $this->versionOf(document: $remoteData);
+		if ($remoteVersion !== null) {
+			$configuration->setLocalVersion((string)$remoteVersion);
+		}
+	}//end storeRemoteVersion()
 
 	/**
 	 * Import a configuration document under the configuration's app, with the schemas whose local edits were kept.

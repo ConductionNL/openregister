@@ -354,7 +354,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse The JSON response containing the list of registers
 	 *
-	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -721,7 +721,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @PublicPage
 	 *
-	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -2607,7 +2607,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$register = $this->registerService->find($id);
 		$mergedSchemaArray = array_merge($register->getSchemas(), $createdSchemas);
 		$register->setSchemas(array_keys(array_flip($mergedSchemaArray)));
-		$this->registerService->updateFromArray(id: $id, data: $register->jsonSerialize());
+		$this->registerService->updateFromArray(id: (int) $register->getId(), data: $register->jsonSerialize());
 	}//end addCreatedSchemasToRegister()
 
 	/**

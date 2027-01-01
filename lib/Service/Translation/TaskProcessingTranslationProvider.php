@@ -251,28 +251,36 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 	 * @return list<string>
 	 */
 	private static function termInstructions(array $entries): array {
-		$use  = [];
-		$keep = [];
-		foreach ($entries as $entry) {
-			if ($entry['doNotTranslate'] === true) {
-				$keep[] = sprintf('"%s"', $entry['term']);
-				continue;
-			}
+		$kept = array_filter($entries, static fn (array $entry): bool => $entry['doNotTranslate'] === true);
+		$used = array_filter($entries, static fn (array $entry): bool => $entry['doNotTranslate'] !== true);
 
-			$use[] = sprintf('"%s" -> "%s"', $entry['term'], $entry['translation']);
-		}
-
-		$lines = [];
-		if ($use !== []) {
-			$lines[] = 'Use exactly these translations for these terms: '.implode(', ', $use).'.';
-		}
-
-		if ($keep !== []) {
-			$lines[] = 'Leave these terms untranslated: '.implode(', ', $keep).'.';
-		}
-
-		return $lines;
+		return [
+			...self::termLine(
+				lead: 'Use exactly these translations for these terms: ',
+				terms: array_map(static fn (array $entry): string => sprintf('"%s" -> "%s"', $entry['term'], $entry['translation']), $used)
+			),
+			...self::termLine(
+				lead: 'Leave these terms untranslated: ',
+				terms: array_map(static fn (array $entry): string => sprintf('"%s"', $entry['term']), $kept)
+			),
+		];
 	}//end termInstructions()
+
+	/**
+	 * One prompt line that lists terms after a lead, or no line when there are none.
+	 *
+	 * @param string       $lead  The sentence the list follows.
+	 * @param array<string> $terms The terms, already quoted.
+	 *
+	 * @return list<string> The line, or an empty list.
+	 */
+	private static function termLine(string $lead, array $terms): array {
+		if ($terms === []) {
+			return [];
+		}
+
+		return [$lead.implode(', ', $terms).'.'];
+	}//end termLine()
 
 	/**
 	 * The matched terms whose required text is not in the translation: the
@@ -319,11 +327,22 @@ class TaskProcessingTranslationProvider implements DetailedTranslationProviderIn
 			return null;
 		}
 
-		$output = trim((string) ($done->getOutput()['output'] ?? ''));
+		return $this->textOf(task: $done);
+	}//end run()
+
+	/**
+	 * The trimmed text output of a finished task, or null when it has none.
+	 *
+	 * @param Task $task The finished task.
+	 *
+	 * @return string|null
+	 */
+	private function textOf(Task $task): ?string {
+		$output = trim((string) ($task->getOutput()['output'] ?? ''));
 		if ($output === '') {
 			return null;
 		}
 
 		return $output;
-	}//end run()
+	}//end textOf()
 }//end class

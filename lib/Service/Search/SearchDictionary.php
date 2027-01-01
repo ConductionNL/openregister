@@ -159,6 +159,20 @@ final class SearchDictionary {
 
 		[$kept, $removed] = $this->partitionStopwords(words: $words);
 
+		return $this->expansionOf(term: $term, kept: $kept, removed: $removed, caps: $caps);
+	}//end expand()
+
+	/**
+	 * What a term became once its stopwords were split off.
+	 *
+	 * @param string       $term    The raw term.
+	 * @param list<string> $kept    The words that are not stopwords.
+	 * @param list<string> $removed The stopwords removed.
+	 * @param SynonymCaps  $caps    Most synonyms added per word and across the whole term.
+	 *
+	 * @return DictionaryExpansion The original term when every word was a stopword, else the expanded one.
+	 */
+	private function expansionOf(string $term, array $kept, array $removed, SynonymCaps $caps): DictionaryExpansion {
 		if ($kept === []) {
 			// Every word was a stopword. The original term stands.
 			return DictionaryExpansion::stopwordsWouldEmptyIt(term: $term, removed: $removed);
@@ -172,7 +186,7 @@ final class SearchDictionary {
 			added: $added,
 			removed: $removed
 		);
-	}//end expand()
+	}//end expansionOf()
 
 	/**
 	 * Split words into the ones kept and the stopwords removed, in order.

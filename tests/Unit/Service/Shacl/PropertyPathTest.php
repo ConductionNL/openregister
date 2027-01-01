@@ -193,4 +193,20 @@ TTL;
 			}
 		}
 	}//end testAnOverlongCyclicOrOpenListIsRefused()
+
+	/**
+	 * A path nested deeper than the cap is refused; one at the cap compiles.
+	 *
+	 * @return void
+	 */
+	public function testAPathNestedDeeperThanTheCapIsRefused(): void {
+		$nested = static fn (int $levels): string => str_repeat('[ sh:inversePath ', $levels).'ex:child'.str_repeat(' ]', $levels);
+		$shapes = $this->graph(self::PREFIXES.'ex:shape sh:path '.$nested(32).' .');
+		$path   = (new PropertyPath())->compile($shapes, $shapes->get('http://example.org/shape', '<http://www.w3.org/ns/shacl#path>'));
+		$this->assertArrayHasKey('inverse', $path, 'a path nested exactly to the cap compiles');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A property path nests deeper than 32 levels.');
+		$this->reach($nested(33), 'a');
+	}//end testAPathNestedDeeperThanTheCapIsRefused()
 }//end class

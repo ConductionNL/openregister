@@ -61,7 +61,8 @@ final class H20JobHandlesTest extends TestCase {
 
 	/**
 	 * The job's constructor parameter types, and those of the BackgroundJob\Support
-	 * bundles it takes (such as DeferredEntryObjects, which takes the port itself).
+	 * bundles it takes, at any depth (such as DeferredEntryObjects inside a job's
+	 * bundle, which takes the port itself).
 	 *
 	 * @param string $class The job class.
 	 *
@@ -73,9 +74,7 @@ final class H20JobHandlesTest extends TestCase {
 			$type    = (string) $parameter->getType();
 			$types[] = $type;
 			if (str_starts_with($type, 'OCA\\OpenRegister\\BackgroundJob\\Support\\') === true && method_exists($type, '__construct') === true) {
-				foreach ((new \ReflectionMethod($type, '__construct'))->getParameters() as $inner) {
-					$types[] = (string) $inner->getType();
-				}
+				$types = array_merge($types, self::constructorTypes(class: $type));
 			}
 		}
 

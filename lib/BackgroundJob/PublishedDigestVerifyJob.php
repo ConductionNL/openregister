@@ -22,11 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\File;
 use Psr\Log\LoggerInterface;
@@ -58,20 +58,40 @@ class PublishedDigestVerifyJob extends TimedJob {
 	private const PAGE_SIZE = 200;
 
 	/**
+	 * The open records and the file and object each one names.
+	 *
+	 * @var PublishedDigestRecords
+	 */
+	private readonly PublishedDigestRecords $records;
+
+	/**
+	 * Verifies a file and records a mismatch.
+	 *
+	 * @var PublishedDigestService
+	 */
+	private readonly PublishedDigestService $service;
+
+	/**
+	 * Raises the mismatch for operations.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory           $time    The clock.
-	 * @param PublishedDigestRecords $records The open records and the file and object each one names.
-	 * @param PublishedDigestService $service Verifies a file and records a mismatch.
-	 * @param LoggerInterface        $logger  Raises the mismatch for operations.
+	 * @param JobRuntime          $runtime The job runtime: scheduler clock and run log.
+	 * @param PublishedDigestWork $work    The open digest records and the verifying service.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly PublishedDigestRecords $records,
-		private readonly PublishedDigestService $service,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		PublishedDigestWork $work,
 	) {
-		parent::__construct(time: $time);
+		$this->records = $work->records;
+		$this->service = $work->service;
+		$this->logger  = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 	}//end __construct()
 

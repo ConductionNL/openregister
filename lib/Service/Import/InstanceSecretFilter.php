@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Import;
  * instance carries them so the absence of a value is not read as there
  * having been none. A path never carries the value itself.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+ * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
  */
 class InstanceSecretFilter {
 
@@ -63,7 +63,7 @@ class InstanceSecretFilter {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function isSecretKey(string|int $key): bool {
 		if (is_int($key) === true) {
@@ -88,7 +88,7 @@ class InstanceSecretFilter {
 	 *
 	 * @return array{0: array<array-key, mixed>, 1: list<string>} The cleaned array and the excluded paths.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-instance-serialises-and-loads-without-secrets-req-ipc-005
 	 */
 	public function strip(array $node, string $path=''): array {
 		$clean    = [];

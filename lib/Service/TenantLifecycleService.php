@@ -313,15 +313,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 		$organisation->setStatus(self::STATUS_SUSPENDED);
 		$organisation->setSuspendedAt(new DateTime());
 
-		$result = $this->organisationMapper->update($organisation);
-		$this->auditor?->recordStatus(organisation: $result, before: $currentStatus);
-
-		$this->logger->info(
-			'[TenantLifecycleService] Organisation suspended',
-			['uuid' => $organisation->getUuid()]
-		);
-
-		return $result;
+		return $this->persistTransition(organisation: $organisation, before: $currentStatus, message: 'Organisation suspended');
 	}//end suspend()
 
 	/**
@@ -343,15 +335,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 		$organisation->setStatus(self::STATUS_ACTIVE);
 		$organisation->setSuspendedAt(null);
 
-		$result = $this->organisationMapper->update($organisation);
-		$this->auditor?->recordStatus(organisation: $result, before: $currentStatus);
-
-		$this->logger->info(
-			'[TenantLifecycleService] Organisation reactivated',
-			['uuid' => $organisation->getUuid()]
-		);
-
-		return $result;
+		return $this->persistTransition(organisation: $organisation, before: $currentStatus, message: 'Organisation reactivated');
 	}//end reactivate()
 
 	/**
@@ -373,15 +357,7 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 		$organisation->setStatus(self::STATUS_DEPROVISIONING);
 		$organisation->setDeprovisionedAt(new DateTime());
 
-		$result = $this->organisationMapper->update($organisation);
-		$this->auditor?->recordStatus(organisation: $result, before: $currentStatus);
-
-		$this->logger->info(
-			'[TenantLifecycleService] Organisation deprovisioning started',
-			['uuid' => $organisation->getUuid()]
-		);
-
-		return $result;
+		return $this->persistTransition(organisation: $organisation, before: $currentStatus, message: 'Organisation deprovisioning started');
 	}//end deprovision()
 
 	/**
@@ -438,16 +414,26 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 
 		$organisation->setStatus(self::STATUS_ARCHIVED);
 
-		$result = $this->organisationMapper->update($organisation);
-		$this->auditor?->recordStatus(organisation: $result, before: $currentStatus);
+		return $this->persistTransition(organisation: $organisation, before: $currentStatus, message: 'Organisation archived');
+	}//end archive()
 
-		$this->logger->info(
-			'[TenantLifecycleService] Organisation archived',
-			['uuid' => $organisation->getUuid()]
-		);
+	/**
+	 * Save a status change, record it in the audit trail and log it.
+	 *
+	 * @param Organisation $organisation The organisation with its new status set
+	 * @param string       $before       The status it had before the change
+	 * @param string       $message      The log message
+	 *
+	 * @return Organisation The saved organisation
+	 */
+	private function persistTransition(Organisation $organisation, string $before, string $message): Organisation {
+		$result = $this->organisationMapper->update($organisation);
+		$this->auditor?->recordStatus(organisation: $result, before: $before);
+
+		$this->logger->info('[TenantLifecycleService] '.$message, ['uuid' => $organisation->getUuid()]);
 
 		return $result;
-	}//end archive()
+	}//end persistTransition()
 
 	/**
 	 * Validate an environment value.

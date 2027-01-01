@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
+use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurns;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
@@ -58,7 +59,9 @@ final class ImageBurnsTest extends TestCase {
 	}
 
 	public function testAPdfIsBurnedPageByPage(): void {
-		$this->burner->expects($this->once())->method('burnPdfPages')->with('pdf', [], 'a.pdf')->willReturn('burned');
+		$this->burner->expects($this->once())->method('burnPdfPages')
+			->with('pdf', $this->callback(static fn (FileRegions $regions): bool => $regions->regions === [] && $regions->fileName === 'a.pdf'))
+			->willReturn('burned');
 
 		$this->assertSame('burned', $this->burns()->burnEmbeddedImages(bytes: 'pdf', mimeType: 'application/pdf', regions: [], fileName: 'a.pdf'));
 	}

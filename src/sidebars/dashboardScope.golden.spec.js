@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the register statistics scope the dashboard and registers
  * sidebars share: which registers count, how many schemas they hold, and what
  * picking a register or schema does to the stores.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import DashboardSideBar from './dashboard/DashboardSideBar.vue'
 import RegistersSideBar from './register/RegistersSideBar.vue'
 import {

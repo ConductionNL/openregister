@@ -427,11 +427,7 @@ class FederationShareService implements FederationShareServiceInterface {
 	public function setStatus(int $id, string $status): FederatedShare {
 		$current = $this->shareMapper->find(id: $id);
 		$context = ['actor' => $this->actor(), 'share' => $id, 'status' => $status];
-		$refusal = $this->grantor->changeRefusal(share: $current);
-		if ($refusal !== null) {
-			$this->runtime->logger->warning('[Federation] Refused to change a share: ' . $refusal, $context);
-			throw new NotAuthorizedException(message: $refusal);
-		}
+		$this->assertMayChange(share: $current, context: $context);
 
 		$previous = $current->getStatus();
 		$updated  = $this->shareMapper->updateFromArray(id: $id, data: ['status' => $status]);
@@ -443,6 +439,26 @@ class FederationShareService implements FederationShareServiceInterface {
 
 		return $updated;
 	}//end setStatus()
+
+	/**
+	 * Refuse a change to a share whose rights the caller does not hold, logging the refusal.
+	 *
+	 * @param FederatedShare       $share   The share about to change.
+	 * @param array<string, mixed> $context The log context: actor, share and requested status.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller does not hold the rights the share grants.
+	 */
+	private function assertMayChange(FederatedShare $share, array $context): void {
+		$refusal = $this->grantor->changeRefusal(share: $share);
+		if ($refusal === null) {
+			return;
+		}
+
+		$this->runtime->logger->warning('[Federation] Refused to change a share: ' . $refusal, $context);
+		throw new NotAuthorizedException(message: $refusal);
+	}//end assertMayChange()
 
 	/**
 	 * Accept or decline a share another instance sent here, and answer its sender.

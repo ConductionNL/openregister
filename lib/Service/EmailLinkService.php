@@ -467,15 +467,26 @@ class EmailLinkService implements EmailLinkServiceInterface {
 
 		$this->assertAccountOwnership(accountId: $accountId);
 
+		$rows = $this->mailboxRows(accountId: $accountId);
+
+		return array_values(array_filter(array_map(fn (array $row): ?array => $this->mailboxItem(row: $row), $rows)));
+	}//end getMailboxesForAccount()
+
+	/**
+	 * The mailbox rows of a mail account; an empty list when the query fails.
+	 *
+	 * @param int $accountId The mail account id.
+	 *
+	 * @return array<int, array<string, mixed>> The rows.
+	 */
+	private function mailboxRows(int $accountId): array {
 		try {
-			$rows = $this->mailQueries->rowsOf(qb: $this->mailQueries->mailboxesQuery(accountId: $accountId));
+			return $this->mailQueries->rowsOf(qb: $this->mailQueries->mailboxesQuery(accountId: $accountId));
 		} catch (Throwable $e) {
 			$this->runtime->logger()->warning('[EmailLinkService] getMailboxesForAccount failed: ' . $e->getMessage());
 			return [];
 		}
-
-		return array_values(array_filter(array_map(fn (array $row): ?array => $this->mailboxItem(row: $row), $rows)));
-	}//end getMailboxesForAccount()
+	}//end mailboxRows()
 
 	/**
 	 * Return messages in a mailbox for the 3rd picker step.

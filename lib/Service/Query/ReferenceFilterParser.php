@@ -290,6 +290,28 @@ final class ReferenceFilterParser {
 	 */
 	private function referencedSchema(Schema $schema, array $named): Schema {
 		['property' => $property, 'path' => $path] = $named;
+		$target = self::targetOf(schema: $schema, named: $named);
+
+		$referenced = ($this->resolveSchema)(self::schemaReference(target: $target));
+		if ($referenced instanceof Schema === false) {
+			throw self::refused(format: self::UNRESOLVED_REFERENCE, args: [$path, $target, $property]);
+		}
+
+		return $referenced;
+	}//end referencedSchema()
+
+	/**
+	 * The schema reference a property points at.
+	 *
+	 * @param Schema                                $schema The schema holding the property.
+	 * @param array{property: string, path: string} $named  The property and the filter path naming it.
+	 *
+	 * @return string The reference the property declares.
+	 *
+	 * @throws InvalidArgumentException When the property is unknown or not a reference.
+	 */
+	private static function targetOf(Schema $schema, array $named): string {
+		['property' => $property, 'path' => $path] = $named;
 
 		$config = ($schema->getProperties()[$property] ?? null);
 		if (is_array($config) === false) {
@@ -301,13 +323,8 @@ final class ReferenceFilterParser {
 			throw self::refused(format: '%s: the property \'%s\' is not a reference to another schema.', args: [$path, $property]);
 		}
 
-		$referenced = ($this->resolveSchema)(self::schemaReference(target: $target));
-		if ($referenced instanceof Schema === false) {
-			throw self::refused(format: self::UNRESOLVED_REFERENCE, args: [$path, $target, $property]);
-		}
-
-		return $referenced;
-	}//end referencedSchema()
+		return $target;
+	}//end targetOf()
 
 	/**
 	 * The identifier a `$ref` names: the last path segment, without a query string.

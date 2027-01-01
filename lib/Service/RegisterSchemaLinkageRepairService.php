@@ -215,6 +215,21 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 		$merged = $this->mergeIds(current: $current, additions: $this->normaliseIds(candidates: $schemaIds));
 		$register->setSchemas($merged);
 		$this->registerMapper->update($register);
+		$this->logRepair(registerId: $registerId, current: $current, merged: $merged);
+
+		return $merged;
+	}//end apply()
+
+	/**
+	 * Log a register's schemas list before and after a repair.
+	 *
+	 * @param int   $registerId The repaired register.
+	 * @param int[] $current    The schema ids it had.
+	 * @param int[] $merged     The schema ids it has now.
+	 *
+	 * @return void
+	 */
+	private function logRepair(int $registerId, array $current, array $merged): void {
 		$this->logger->warning(
 			message: sprintf(
 				'[RegisterSchemaLinkageRepair] Register %d schemas list repaired: %s -> %s.',
@@ -224,9 +239,7 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 			),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'register' => $registerId]
 		);
-
-		return $merged;
-	}//end apply()
+	}//end logRepair()
 
 	/**
 	 * Merge additional ids into the current ones, keeping every current id, sorted.

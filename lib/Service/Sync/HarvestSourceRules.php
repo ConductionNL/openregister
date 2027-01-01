@@ -52,15 +52,16 @@ final class HarvestSourceRules {
 	/**
 	 * A payload with the source's protectedFields removed and its provenance set.
 	 *
-	 * @param Source               $source     The source.
-	 * @param array<string, mixed> $payload    The mapped payload.
-	 * @param string               $externalId The item's external id.
+	 * @param Source $source The source.
+	 * @param array{payload: array<string, mixed>, externalId: string} $item The mapped payload and the
+	 *        item's external id.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/data-sync-harvesting/spec.md#requirement-protected-fields-and-provenance-are-never-taken-from-the-source-req-haf-008
 	 */
-	public static function guarded(Source $source, array $payload, string $externalId): array {
+	public static function guarded(Source $source, array $item): array {
+		['payload' => $payload, 'externalId' => $externalId] = $item;
 		foreach (self::protectedFieldsOf(source: $source) as $field) {
 			unset($payload[$field]);
 		}

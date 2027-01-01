@@ -386,6 +386,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * The spec the schema declares under the run's name.
 	 *
+	 * A `schema` key naming another schema counts that schema, as `from` does; one naming this
+	 * schema stays intra-schema. The validator reads it the same way (aggregation-dialect-repair, Fix 1).
+	 *
 	 * @param NamedAggregationRun $run The run.
 	 *
 	 * @return array<string, mixed>
@@ -393,6 +396,24 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @throws RuntimeException When the schema/aggregation is missing.
 	 */
 	private function declaredSpec(NamedAggregationRun $run): array {
+		$annotation = $this->declaredAnnotation(run: $run);
+
+		return (new CrossSchemaTarget())->resolve(
+			spec: $annotation,
+			ownNames: [$run->schema->getSlug(), $run->schema->getTitle()]
+		);
+	}//end declaredSpec()
+
+	/**
+	 * The raw spec the schema declares under the run's name.
+	 *
+	 * @param NamedAggregationRun $run The run.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @throws RuntimeException When the schema/aggregation is missing.
+	 */
+	private function declaredAnnotation(NamedAggregationRun $run): array {
 		$annotation = $this->getAnnotation(schema: $run->schema);
 		if ($annotation === null) {
 			throw new RuntimeException(
@@ -404,14 +425,8 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			throw new RuntimeException(sprintf('Aggregation "%s" is not declared on this schema.', $run->name));
 		}
 
-		// A `schema` key naming another schema counts that schema, as `from`
-		// does; one naming this schema stays intra-schema. The validator reads
-		// it the same way (aggregation-dialect-repair, Fix 1).
-		return (new CrossSchemaTarget())->resolve(
-			spec: $annotation[$run->name],
-			ownNames: [$run->schema->getSlug(), $run->schema->getTitle()]
-		);
-	}//end declaredSpec()
+		return $annotation[$run->name];
+	}//end declaredAnnotation()
 
 	/**
 	 * Delegate a spec that declares `from` to runCrossSchema(), after the gates of run().
@@ -819,31 +834,62 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		AggregationQuery $query,
 		bool $bypassRbac=false,
 	): array {
-		$this->gateAdhoc(schema: $schema, bypassRbac: $bypassRbac);
-		$this->assertAdhocRevealsNothing(schema: $schema, query: $query);
-		if ($bypassRbac === false) {
-			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
-		}
+		$this->assertAdhocAllowed(schema: $schema, query: $query, bypassRbac: $bypassRbac);
 
 		$table = new RegisterSchema(register: $register, schema: $schema);
-		$run   = new AdhocAggregationRun(
-			table: $table,
-			query: $query,
-			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $schema),
-			bypassRbac: $bypassRbac
-		);
+		$run   = $this->newAdhocRun(table: $table, query: $query, bypassRbac: $bypassRbac);
 
 		// The cache stores RAW group keys (the cache key is language-
 		// agnostic), so translatable keys must be projected on every
 		// read, including cache hits.
 		return $this->projectTranslatableGroupKeys(
 			envelope: $this->adhocEnvelope(run: $run),
-			grouping: new ResultGrouping(
-				table: $table,
-				groupBy: $query->groupBy
-			)
+			grouping: new ResultGrouping(table: $table, groupBy: $query->groupBy)
 		);
 	}//end runAdhoc()
+
+	/**
+	 * Refuse an ad-hoc aggregation the caller may not run: the schema read gate, a
+	 * query that would reveal what the schema hides, and, outside internal mode,
+	 * a field the caller may not read.
+	 *
+	 * @param Schema           $schema     The schema aggregated over.
+	 * @param AggregationQuery $query      The ad-hoc query.
+	 * @param bool             $bypassRbac Internal-system mode, as run() has it: skip the read gates.
+	 *
+	 * @return void
+	 *
+	 * @throws NotAuthorizedException When the caller may not read the schema or a field.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Internal-mode toggle, as on runAdhoc().
+	 */
+	private function assertAdhocAllowed(Schema $schema, AggregationQuery $query, bool $bypassRbac): void {
+		$this->gateAdhoc(schema: $schema, bypassRbac: $bypassRbac);
+		$this->assertAdhocRevealsNothing(schema: $schema, query: $query);
+		if ($bypassRbac === false) {
+			$this->assertFieldsAreReadable(schema: $schema, fields: $this->adhocFields(query: $query));
+		}
+	}//end assertAdhocAllowed()
+
+	/**
+	 * The run of one ad-hoc aggregation, with its query resolved against the table's schema.
+	 *
+	 * @param RegisterSchema   $table      The register and schema aggregated over.
+	 * @param AggregationQuery $query      The ad-hoc query.
+	 * @param bool             $bypassRbac Internal-system mode, as run() has it.
+	 *
+	 * @return AdhocAggregationRun The run.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Internal-mode toggle, as on runAdhoc().
+	 */
+	private function newAdhocRun(RegisterSchema $table, AggregationQuery $query, bool $bypassRbac): AdhocAggregationRun {
+		return new AdhocAggregationRun(
+			table: $table,
+			query: $query,
+			resolvedQuery: $this->resolveAdhocQuery(query: $query, schema: $table->schema),
+			bypassRbac: $bypassRbac
+		);
+	}//end newAdhocRun()
 
 	/**
 	 * The raw envelope of an ad-hoc run: cached for a caller, computed afresh for the system.
@@ -1293,24 +1339,37 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function projectTranslatableGroupKeys(array $envelope, ResultGrouping $grouping): array {
-		if (isset($envelope['groups']) === false || is_array($envelope['groups']) === false) {
-			return $envelope;
-		}
-
-		$translatableGroups = $this->translatableGroupFields(schema: $grouping->table->schema, groupBy: $grouping->groupBy);
+		$translatableGroups = $this->groupsToProject(envelope: $envelope, grouping: $grouping);
 		if (count($translatableGroups) === 0) {
 			return $envelope;
 		}
 
-		// `?_translations=all` returns keys verbatim.
-		if ($this->languageService->shouldReturnAllTranslations() === true) {
-			return $envelope;
-		}
-
-		$projection = $this->translatableProjection(table: $grouping->table, translatableFields: $translatableGroups);
+		$projection         = $this->translatableProjection(table: $grouping->table, translatableFields: $translatableGroups);
 		$envelope['groups'] = $projection->projectGroups(groups: $envelope['groups']);
 		return $envelope;
 	}//end projectTranslatableGroupKeys()
+
+	/**
+	 * The translatable group fields to project, or none when the envelope needs no projection.
+	 *
+	 * @param array<string, mixed> $envelope The aggregation result envelope.
+	 * @param ResultGrouping       $grouping The register (language config), schema and group spec.
+	 *
+	 * @return array<int|string, mixed> The translatable group fields, empty when there is nothing to project.
+	 */
+	private function groupsToProject(array $envelope, ResultGrouping $grouping): array {
+		if (isset($envelope['groups']) === false || is_array($envelope['groups']) === false) {
+			return [];
+		}
+
+		$fields = $this->translatableGroupFields(schema: $grouping->table->schema, groupBy: $grouping->groupBy);
+		// `?_translations=all` returns keys verbatim.
+		if ($fields === [] || $this->languageService->shouldReturnAllTranslations() === true) {
+			return [];
+		}
+
+		return $fields;
+	}//end groupsToProject()
 
 	/**
 	 * The projection that rewrites a table's translatable group keys into the
@@ -2680,6 +2739,12 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @param mixed $criterion Scalar = eq, plain list = implicit `in`, assoc array = operator map,
 	 *                         or the list endpoint's `IS NULL` / `IS NOT NULL` / `{isnull: bool}`.
 	 *
+	 * `IS NULL` / `IS NOT NULL` / `{isnull: bool}` is the list endpoint's spelling of "empty"
+	 * and "filled"; as a scalar it would otherwise be compared as literal text. A bare list is
+	 * an implicit `in`. A scalar is equality: valueMatchesAnyOf() folds in the BUG-SVC-9
+	 * string-cast coercion (magic-table columns come back as strings while the criterion may
+	 * be int/bool/float) and the multi-value row-overlap test.
+	 *
 	 * @return bool True when the value matches.
 	 *
 	 * @spec openspec/specs/aggregation-api/spec.md
@@ -2688,26 +2753,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @SuppressWarnings(PHPMD.StaticAccess) NullFilter is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function criterionMatches(mixed $value, mixed $criterion): bool {
-		// `IS NULL` / `IS NOT NULL` / `{isnull: bool}`, the list endpoint's
-		// spelling of "empty" and "filled". As a scalar it would otherwise be
-		// compared as the literal text.
 		$wantsNull = NullFilter::nullCheck(criterion: $criterion);
 		if ($wantsNull !== null) {
 			return ($value === null) === $wantsNull;
 		}
 
-		// Bare array criterion (a plain, non-associative list) is an
-		// implicit `in` — any-of match against the candidate list.
-		if (is_array($criterion) === true && array_is_list($criterion) === true) {
-			return $this->valueMatchesAnyOf(rowValue: $value, candidates: $criterion);
-		}
-
-		if (is_array($criterion) === false) {
-			// Scalar equality. valueMatchesAnyOf() folds in the
-			// BUG-SVC-9 string-cast coercion (magic-table columns
-			// come back as strings while the criterion may be
-			// int/bool/float) AND the multi-value row-overlap test.
-			return $this->valueMatchesAnyOf(rowValue: $value, candidates: [$criterion]);
+		if (is_array($criterion) === false || array_is_list($criterion) === true) {
+			return $this->valueMatchesAnyOf(rowValue: $value, candidates: (is_array($criterion) === true) ? $criterion : [$criterion]);
 		}
 
 		return $this->operatorMapMatches(value: $value, operators: $criterion);
@@ -2743,6 +2795,25 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * `gt`/`gte`/`lt`/`lte` are unaffected — range comparisons over a
 	 * multi-value row aren't part of this fix's scope.
 	 *
+	 * AN UNRECOGNISED OPERATOR IS REFUSED, NOT IGNORED.
+	 *
+	 * This arm used to be `default => true`, which let an unknown operator
+	 * match EVERY row. The filter then silently widened instead of
+	 * narrowing, and the caller got a bigger answer rather than an error.
+	 *
+	 * Measured in shillinq: `"lifecycleState": {"not-in": ["paid",
+	 * "written-off"]}` — the implemented spelling is `notIn`, so `not-in`
+	 * fell through here and the AR-ageing figures silently INCLUDED settled
+	 * invoices. A wrong total in a finance report is far worse than a 500,
+	 * and it is the same failure family as a string `groupBy` quietly
+	 * collapsing a breakdown into a grand total.
+	 *
+	 * Refusing also makes the unimplemented operators visible rather than
+	 * inert: `equals`, `not`, `between`, `gteOrNull`, `notStartsWith` and
+	 * `not_in` all appear in declarations today and none of them do
+	 * anything. They should fail loudly until they are either implemented
+	 * or rewritten.
+	 *
 	 * @param string $op Operator name ('eq','ne','gt','gte','lt','lte','in','notIn','isnull').
 	 *
 	 * @return \Closure(mixed, mixed): bool True when the row value satisfies the operator against the operand.
@@ -2760,24 +2831,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return $check;
 		}
 
-		// AN UNRECOGNISED OPERATOR IS REFUSED, NOT IGNORED.
-		//
-		// This arm used to be `default => true`, which let an unknown operator
-		// match EVERY row. The filter then silently widened instead of
-		// narrowing, and the caller got a bigger answer rather than an error.
-		//
-		// Measured in shillinq: `"lifecycleState": {"not-in": ["paid",
-		// "written-off"]}` — the implemented spelling is `notIn`, so `not-in`
-		// fell through here and the AR-ageing figures silently INCLUDED settled
-		// invoices. A wrong total in a finance report is far worse than a 500,
-		// and it is the same failure family as a string `groupBy` quietly
-		// collapsing a breakdown into a grand total.
-		//
-		// Refusing also makes the unimplemented operators visible rather than
-		// inert: `equals`, `not`, `between`, `gteOrNull`, `notStartsWith` and
-		// `not_in` all appear in declarations today and none of them do
-		// anything. They should fail loudly until they are either implemented
-		// or rewritten.
 		throw new RuntimeException(
 			'Unsupported aggregation filter operator "' . $op . '". Supported: '
 			. 'eq, ne, gt, gte, lt, lte, in, notIn, isnull. An unknown operator used to match every '
@@ -2802,6 +2855,16 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 				($this->valueMatchesAnyOf(rowValue: $value, candidates: [$onValue]) === false),
 			'in' => fn (mixed $value, mixed $onValue): bool => $this->valueInList(value: $value, onValue: $onValue),
 			'notIn' => fn (mixed $value, mixed $onValue): bool => $this->valueNotInList(value: $value, onValue: $onValue),
+		] + $this->rangeChecks();
+	}//end operatorChecks()
+
+	/**
+	 * The range operators, each as a check of (row value, operand).
+	 *
+	 * @return array<string, \Closure(mixed, mixed): bool>
+	 */
+	private function rangeChecks(): array {
+		return [
 			'gt' => fn (mixed $value, mixed $onValue): bool =>
 				($pair = $this->normalisedPair(value: $value, onValue: $onValue)) !== null && $pair[0] > $pair[1],
 			'gte' => fn (mixed $value, mixed $onValue): bool =>
@@ -2811,7 +2874,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			'lte' => fn (mixed $value, mixed $onValue): bool =>
 				($pair = $this->normalisedPair(value: $value, onValue: $onValue)) !== null && $pair[0] <= $pair[1],
 		];
-	}//end operatorChecks()
+	}//end rangeChecks()
 
 	/**
 	 * Whether the operand is a list and the row value matches any of it (`in`).
@@ -3653,6 +3716,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * A failing statement (missing table or column) answers null, which sends
 	 * the caller to the PHP path.
 	 *
+	 * Inside a caller's transaction (an import saving objects) a failing
+	 * statement aborts that whole transaction on PostgreSQL, catch or not:
+	 * every later statement is refused with SQLSTATE 25P02. A savepoint
+	 * keeps the failure to this query, so the PHP path can take over and
+	 * the caller's transaction goes on. A schema whose table is not created
+	 * yet (a fresh install importing its first objects) is the usual case.
+	 *
 	 * @param NativeAggregationStatement $statement The built query, its aggregate expression and the running-total flag
 	 * @param array<string, mixed>       $spec      The native request's spec (its `dateBucket` and `groupBy`)
 	 *
@@ -3661,17 +3731,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeQuery(NativeAggregationStatement $statement, array $spec): ?array {
-		// Inside a caller's transaction (an import saving objects) a failing
-		// statement aborts that whole transaction on PostgreSQL, catch or not:
-		// every later statement is refused with SQLSTATE 25P02. A savepoint
-		// keeps the failure to this query, so the PHP path can take over and
-		// the caller's transaction goes on. A schema whose table is not created
-		// yet (a fresh install importing its first objects) is the usual case.
-		$savepoint = $this->db->inTransaction();
-		if ($savepoint === true) {
-			$this->db->beginTransaction();
-		}
-
+		$savepoint = $this->beginSavepoint();
 		try {
 			$result = $this->runNativeQueryForShape(statement: $statement, spec: $spec);
 			$this->commitSavepoint(open: $savepoint);
@@ -3683,6 +3743,20 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 	}//end runNativeQuery()
+
+	/**
+	 * Open a savepoint when the caller already holds a transaction.
+	 *
+	 * @return bool True when a savepoint was opened.
+	 */
+	private function beginSavepoint(): bool {
+		$open = $this->db->inTransaction();
+		if ($open === true) {
+			$this->db->beginTransaction();
+		}
+
+		return $open;
+	}//end beginSavepoint()
 
 	/**
 	 * Release the native query's savepoint, when one was opened.
@@ -3891,18 +3965,9 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/aggregation-api/spec.md
 	 */
 	private function runNativeGroupedQuery(NativeAggregationStatement $statement, array $groupFields): array {
-		$query       = $statement->query;
-		$selectParts = [];
-		$groupCols   = [];
-		foreach ($groupFields as $index => $groupField) {
-			$groupCol      = $query->quoted(column: $this->sanitizeColumnName(name: $groupField));
-			$groupCols[]   = $groupCol;
-			$selectParts[] = $groupCol.' AS g'.$index;
-		}
-
-		$selectSql = implode(', ', $selectParts);
-		$groupSql  = implode(', ', $groupCols);
-		$stmt      = $this->db->prepare(
+		$query = $statement->query;
+		[$selectSql, $groupSql] = $this->nativeGroupColumns(query: $query, groupFields: $groupFields);
+		$stmt = $this->db->prepare(
 			"SELECT {$selectSql}, {$statement->aggSql} AS agg
                              FROM {$query->table()}
                              WHERE {$query->whereSql()}
@@ -3918,6 +3983,26 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 
 		return ['groups' => $groups];
 	}//end runNativeGroupedQuery()
+
+	/**
+	 * The select list and the GROUP BY list of a grouped aggregate: each group field quoted, selected as `g<index>`.
+	 *
+	 * @param NativeAggregationQuery $query       The built query, which quotes for its platform
+	 * @param array                  $groupFields The ordered group fields
+	 *
+	 * @return array{0: string, 1: string} The select list and the GROUP BY list.
+	 */
+	private function nativeGroupColumns(NativeAggregationQuery $query, array $groupFields): array {
+		$selectParts = [];
+		$groupCols   = [];
+		foreach ($groupFields as $index => $groupField) {
+			$groupCol      = $query->quoted(column: $this->sanitizeColumnName(name: $groupField));
+			$groupCols[]   = $groupCol;
+			$selectParts[] = $groupCol.' AS g'.$index;
+		}
+
+		return [implode(', ', $selectParts), implode(', ', $groupCols)];
+	}//end nativeGroupColumns()
 
 	/**
 	 * The key of one group of a grouped aggregate: `{key}`, or `{keys}` for several group fields.
@@ -4252,6 +4337,13 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * settings AND across the PHP-fallback path on non-Postgres
 	 * databases.
 	 *
+	 * BUG-SVC-4: Postgres emits date/timestamp text WITHOUT a timezone
+	 * designator (e.g. "2026-06-01 00:00:00"). strtotime() parses such
+	 * offset-less text in the SERVER timezone, then gmdate() re-expresses
+	 * it as UTC, shifting every bucket label by the server's UTC offset
+	 * (e.g. CET buckets land an hour early). Parse offset-less shapes as
+	 * UTC explicitly; only fall back to strtotime for offset-bearing text.
+	 *
 	 * @param mixed $raw Raw bucket value from the DB row (typically a string).
 	 *
 	 * @return string ISO-8601-UTC `Y-m-d\TH:i:s\Z` bucket label, or the
@@ -4266,12 +4358,17 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return (string)$raw;
 		}
 
-		// BUG-SVC-4: Postgres emits date/timestamp text WITHOUT a timezone
-		// designator (e.g. "2026-06-01 00:00:00"). strtotime() parses such
-		// offset-less text in the SERVER timezone, then gmdate() re-expresses
-		// it as UTC, shifting every bucket label by the server's UTC offset
-		// (e.g. CET buckets land an hour early). Parse offset-less shapes as
-		// UTC explicitly; only fall back to strtotime for offset-bearing text.
+		return self::stringBucketKey(raw: $raw);
+	}//end coerceBucketKey()
+
+	/**
+	 * The bucket label of text from the database: offset-less shapes are read as UTC.
+	 *
+	 * @param string $raw The bucket text.
+	 *
+	 * @return string The ISO-8601-UTC bucket label, or the original string when it cannot be parsed.
+	 */
+	private static function stringBucketKey(string $raw): string {
 		if (self::hasTimezoneDesignator(raw: $raw) === false) {
 			$utcKey = self::offsetLessBucketKey(raw: $raw);
 			if ($utcKey !== null) {
@@ -4280,7 +4377,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		}
 
 		return self::offsetBucketKey(raw: $raw);
-	}//end coerceBucketKey()
+	}//end stringBucketKey()
 
 	/**
 	 * Whether bucket text ends in a timezone designator (`Z`, `+02:00`, `-0500`).
@@ -6028,6 +6125,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * caching.  In practice this method is called at most once per
 	 * cross-schema aggregation request.
 	 *
+	 * Metadata-read bypass per auth-system "Schema and register METADATA-READ lookups MUST
+	 * bypass multi-tenancy": this resolves which register contains a given schema definition,
+	 * a metadata read and not an object-data scan. Catalog-wide visibility is consistent with
+	 * loadSchema/loadRegister.
+	 *
 	 * @param Schema $schema The target schema to find a register for.
 	 *
 	 * @return Register|null The first matching register, or null.
@@ -6038,11 +6140,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 			return null;
 		}
 
-		// Metadata-read bypass per auth-system "Schema and register
-		// METADATA-READ lookups MUST bypass multi-tenancy". findRegisterForSchema
-		// resolves which register contains a given schema definition — a
-		// metadata read, not an object-data scan. Catalog-wide visibility
-		// is consistent with loadSchema/loadRegister.
 		$registers = $this->registerMapper->findAll(_multitenancy: false);
 		foreach ($registers as $register) {
 			if (self::registerListsSchema(register: $register, schemaId: (int)$schemaId) === true) {

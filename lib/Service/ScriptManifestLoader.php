@@ -230,13 +230,24 @@ class ScriptManifestLoader {
 			return null;
 		}
 
+		return $this->routeOf(rest: $rest);
+	}//end appRoute()
+
+	/**
+	 * The route that follows the app prefix, without its trailing slashes.
+	 *
+	 * @param string $rest What follows '/apps/<appId>' in the request path.
+	 *
+	 * @return string The route, or '/' for the app root.
+	 */
+	private function routeOf(string $rest): string {
 		$route = rtrim($rest, '/');
 		if ($route === '') {
 			return '/';
 		}
 
 		return $route;
-	}//end appRoute()
+	}//end routeOf()
 
 	/**
 	 * A manifest route as an anchored regular expression: ':param' matches one segment.

@@ -83,18 +83,29 @@ final class ReferenceCardDeclaration {
 			return null;
 		}
 
-		$declaration = new self(
-			titleProperty: self::property(value: ($block['titleProperty'] ?? null)),
-			summary: self::summaryProperties(value: ($block['summary'] ?? null)),
-			icon: self::property(value: ($block['icon'] ?? null)),
-			imageProperty: self::property(value: ($block['imageProperty'] ?? null))
-		);
+		$declaration = self::fromBlock(block: $block);
 		if ($declaration->declaresNothing() === true) {
 			return null;
 		}
 
 		return $declaration;
 	}//end of()
+
+	/**
+	 * The declaration a block reads as, with unusable members left empty.
+	 *
+	 * @param array<string, mixed> $block The declared block.
+	 *
+	 * @return self The declaration.
+	 */
+	private static function fromBlock(array $block): self {
+		return new self(
+			titleProperty: self::property(value: ($block['titleProperty'] ?? null)),
+			summary: self::summaryProperties(value: ($block['summary'] ?? null)),
+			icon: self::property(value: ($block['icon'] ?? null)),
+			imageProperty: self::property(value: ($block['imageProperty'] ?? null))
+		);
+	}//end fromBlock()
 
 	/**
 	 * The faults of a declared card: what it names and the schema does not have.
@@ -134,7 +145,7 @@ final class ReferenceCardDeclaration {
 		foreach (['titleProperty', 'imageProperty'] as $key) {
 			$named = ($block[$key] ?? null);
 			if ($named !== null && self::names(property: $named, properties: $properties) === false) {
-				$faults[] = self::ANNOTATION . '.' . $key . ' "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.' . $key . ' ' . (string)json_encode($named) . ' is not a property of this schema.';
 			}
 		}
 
@@ -178,7 +189,7 @@ final class ReferenceCardDeclaration {
 		$faults = [];
 		foreach ($summary as $named) {
 			if (self::names(property: $named, properties: $properties) === false) {
-				$faults[] = self::ANNOTATION . '.summary "' . (string)json_encode($named) . '" is not a property of this schema.';
+				$faults[] = self::ANNOTATION . '.summary ' . (string)json_encode($named) . ' is not a property of this schema.';
 			}
 		}
 

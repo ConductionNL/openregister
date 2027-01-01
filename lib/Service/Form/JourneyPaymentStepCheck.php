@@ -62,28 +62,49 @@ final class JourneyPaymentStepCheck {
 	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function findings(array $step, int $index, array $written): array {
-		$id = '#' . ($index + 1);
-		if (is_string($step['id'] ?? null) === true && $step['id'] !== '') {
-			$id = $step['id'];
-		}
+		$id = $this->stepId(step: $step, index: $index);
 
-		$messages = array_filter(
-			[
-				$this->providerProblem(step: $step, stepId: $id),
-				$this->subjectProblem(step: (['id' => $id] + $step), written: $written),
-				$this->amountProblem(step: $step, stepId: $id),
-				$this->gateProblem(step: $step, stepId: $id),
-			],
-			static fn (?string $message): bool => $message !== null
+		return array_map(
+			static fn (string $message): array => ['step' => $id, 'code' => self::PAYMENT_STEP, 'message' => $message],
+			$this->problems(step: $step, stepId: $id, written: $written)
 		);
+	}//end findings()
 
-		$findings = [];
-		foreach ($messages as $message) {
-			$findings[] = ['step' => $id, 'code' => self::PAYMENT_STEP, 'message' => $message];
+	/**
+	 * The messages of every rule the step breaks, in rule order.
+	 *
+	 * @param array<string, mixed> $step    The payment step.
+	 * @param string               $stepId  Its id or position.
+	 * @param list<string>         $written The write names of the steps before it.
+	 *
+	 * @return list<string> The messages.
+	 */
+	private function problems(array $step, string $stepId, array $written): array {
+		$messages = [
+			$this->providerProblem(step: $step, stepId: $stepId),
+			$this->subjectProblem(step: (['id' => $stepId] + $step), written: $written),
+			$this->amountProblem(step: $step, stepId: $stepId),
+			$this->gateProblem(step: $step, stepId: $stepId),
+		];
+
+		return array_values(array_filter($messages, static fn (?string $message): bool => $message !== null));
+	}//end problems()
+
+	/**
+	 * The step's id, or its one-based position when it has none.
+	 *
+	 * @param array<string, mixed> $step  The payment step.
+	 * @param int                  $index Its position.
+	 *
+	 * @return string The id, or `#<position>`.
+	 */
+	private function stepId(array $step, int $index): string {
+		if (is_string($step['id'] ?? null) === true && $step['id'] !== '') {
+			return $step['id'];
 		}
 
-		return $findings;
-	}//end findings()
+		return '#' . ($index + 1);
+	}//end stepId()
 
 	/**
 	 * The step names no provider.

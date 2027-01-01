@@ -27,15 +27,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTime;
-use OCA\OpenRegister\BackgroundJob\Support\WebhookDeliveryStores;
+use OCA\OpenRegister\BackgroundJob\Support\WebhookRetryServices;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Db\WebhookLog;
 use OCA\OpenRegister\Db\WebhookLogMapperInterface;
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookEvent;
-use OCA\OpenRegister\Service\WebhookService;
-use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\OpenRegister\Service\WebhookServiceInterface;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 
@@ -76,9 +75,9 @@ class WebhookRetryJob extends TimedJob {
 	/**
 	 * Webhook service
 	 *
-	 * @var WebhookService
+	 * @var WebhookServiceInterface
 	 */
-	private WebhookService $webhookService;
+	private WebhookServiceInterface $webhookService;
 
 	/**
 	 * Logger
@@ -90,25 +89,21 @@ class WebhookRetryJob extends TimedJob {
 	/**
 	 * Constructor
 	 *
-	 * @param ITimeFactory $time Time factory
-	 * @param WebhookDeliveryStores $stores The webhook and webhook log mappers
-	 * @param WebhookService $webhookService Webhook service
-	 * @param LoggerInterface $logger Logger
+	 * @param JobRuntime           $runtime  The job runtime: scheduler clock and run log.
+	 * @param WebhookRetryServices $services The webhook stores and the service a webhook retry redelivers through.
 	 *
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		WebhookDeliveryStores $stores,
-		WebhookService $webhookService,
-		LoggerInterface $logger,
+		JobRuntime $runtime,
+		WebhookRetryServices $services,
 	) {
-		parent::__construct(time: $time);
+		parent::__construct(time: $runtime->time);
 
-		$this->webhookMapper = $stores->webhookMapper;
-		$this->webhookLogMapper = $stores->webhookLogMapper;
-		$this->webhookService = $webhookService;
-		$this->logger = $logger;
+		$this->webhookMapper = $services->stores->webhookMapper;
+		$this->webhookLogMapper = $services->stores->webhookLogMapper;
+		$this->webhookService = $services->webhookService;
+		$this->logger = $runtime->logger;
 
 		// Set interval to 5 minutes.
 		$this->setInterval(seconds: self::DEFAULT_INTERVAL);

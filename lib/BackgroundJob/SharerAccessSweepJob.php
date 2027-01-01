@@ -22,9 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\SharerAccessSweepSources;
 use OCA\OpenRegister\BackgroundJob\Support\SharerViewSource;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Share\IShare;
 use Psr\Log\LoggerInterface;
@@ -50,20 +50,32 @@ class SharerAccessSweepJob extends TimedJob {
 	private const INTERVAL_SECONDS = 3600;
 
 	/**
+	 * The account that gives the views, and the object each one shows.
+	 *
+	 * @var SharerViewSource
+	 */
+	private readonly SharerViewSource $source;
+
+	/**
+	 * Diagnostics.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory               $time         Time factory for TimedJob.
 	 * @param SharerViewsEndingInterface $sharerAccess Reads and ends the sharer views.
-	 * @param SharerViewSource           $source       The account that gives the views, and the object each one shows.
-	 * @param LoggerInterface            $logger       Diagnostics.
+	 * @param SharerAccessSweepSources   $sources      The clock and log, and the account that gives the views and the object each one shows.
 	 */
 	public function __construct(
-		ITimeFactory $time,
 		private readonly SharerViewsEndingInterface $sharerAccess,
-		private readonly SharerViewSource $source,
-		private readonly LoggerInterface $logger,
+		SharerAccessSweepSources $sources,
 	) {
-		parent::__construct(time: $time);
+		$this->source = $sources->source;
+		$this->logger = $sources->runtime->logger;
+		parent::__construct(time: $sources->runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 		$this->setTimeSensitivity(sensitivity: self::TIME_SENSITIVE);
 	}//end __construct()

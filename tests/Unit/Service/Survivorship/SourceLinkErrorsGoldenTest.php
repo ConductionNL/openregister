@@ -18,7 +18,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#1.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 
 declare(strict_types=1);

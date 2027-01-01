@@ -36,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * FlowRunProgressReads builds the window queries and folds their rows.
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-progress-report/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
+ * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-flow-reports-its-progress-per-step
  */
 #[CoversClass(FlowRunProgressReads::class)]
 #[UsesClass(FlowRunMapperSupport::class)]

@@ -74,13 +74,28 @@ class ApprovalChainPositions {
 		}
 
 		$position = $this->withCarriedFields(position: ['role' => $role], tier: $tier);
-		$form     = ApprovalPositionForm::record(declared: ($tier['form'] ?? null), schemaId: $schemaId);
+
+		return $this->withForm(position: $position, tier: $tier, schemaId: $schemaId);
+	}//end position()
+
+	/**
+	 * Add the tier's declared form to its position, when it records one.
+	 *
+	 * @param array<string, mixed> $position The position.
+	 * @param array<string, mixed> $tier     The declared tier.
+	 * @param int                  $schemaId The owning schema id, the subject of the form.
+	 *
+	 * @return array<string, mixed> The position.
+	 */
+	private function withForm(array $position, array $tier, int $schemaId): array
+	{
+		$form = ApprovalPositionForm::record(declared: ($tier['form'] ?? null), schemaId: $schemaId);
 		if ($form !== null) {
 			$position['form'] = $form;
 		}
 
 		return $position;
-	}//end position()
+	}//end withForm()
 
 	/**
 	 * Carry the tier's threshold and status fields onto its position, when declared.

@@ -349,7 +349,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 	 */
 	private function tryFire(string $uuid, DateTimeInterface $now): bool {
 		try {
-			$this->fire(uuid: $uuid, now: $now);
+			return $this->fireUnlessUnrunnable(uuid: $uuid, now: $now);
 		} catch (FlowUnattributed $e) {
 			$this->reportUnattributed(uuid: $uuid, refusal: $e);
 			return false;
@@ -362,6 +362,22 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 			// to the wrong one every second time.
 			$this->reportRefusedDelegation(uuid: $uuid, refusal: $e);
 			return false;
+		}//end try
+	}//end tryFire()
+
+	/**
+	 * Fire one due flow; a flow with a dead end or no published version is reported and skipped.
+	 *
+	 * @param string            $uuid The flow id.
+	 * @param DateTimeInterface $now  The tick.
+	 *
+	 * @return bool True when it fired, false when it was reported and skipped.
+	 *
+	 * @spec openspec/specs/flow-scheduled-trigger/spec.md
+	 */
+	private function fireUnlessUnrunnable(string $uuid, DateTimeInterface $now): bool {
+		try {
+			$this->fire(uuid: $uuid, now: $now);
 		} catch (FlowDeadEnd $e) {
 			$this->reportDeadEnd(uuid: $uuid, refusal: $e);
 			return false;
@@ -373,7 +389,7 @@ class FlowScheduleService implements FlowScheduleServiceInterface {
 		}//end try
 
 		return true;
-	}//end tryFire()
+	}//end fireUnlessUnrunnable()
 
 	/**
 	 * Report a due flow with a node its token cannot leave.

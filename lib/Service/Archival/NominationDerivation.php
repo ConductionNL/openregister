@@ -78,8 +78,7 @@ class NominationDerivation {
 		$declaration = new CategoryDeclaration(archive: $archive);
 		$classification = (new ClassificationOverride())->effectiveForRecord(
 			declaration: $declaration,
-			data: $run->object->getObject(),
-			retention: $run->object->getRetention()
+			record: $run->object
 		);
 		$run->classification = $classification;
 

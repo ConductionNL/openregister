@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\MagicMapper\LifecycleColumns;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary;
+use OCA\OpenRegister\Db\MagicMapper\ObjectFieldColumn;
 use OCA\OpenRegister\Db\MagicMapper\RawObjectFieldFilter;
 use OCA\OpenRegister\Service\Calculation\CalculationWalk;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -74,7 +75,7 @@ final class WalkColumnsAndSelectionObjectsTest extends TestCase {
 				return "'" . str_replace("'", "''", $value) . "'";
 			}
 		};
-		$filter = new RawObjectFieldFilter(quotedCol: '"status"', propertyType: 'string', connection: $connection, isPostgres: true);
+		$filter = new RawObjectFieldFilter(column: new ObjectFieldColumn(name: '"status"', propertyType: 'string'), connection: $connection, isPostgres: true);
 
 		$this->assertSame("'O''Brien'", $filter->quote("O'Brien"));
 		$this->assertSame("'4'", $filter->quote(4));

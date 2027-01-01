@@ -152,7 +152,6 @@ use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
-use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\AppFramework\IAppContainer;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -2719,7 +2718,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $run->options['failIfExists'] = $this->guardWriteTarget(
             uuid: $run->uuid,
-            failIfExists: $run->options['failIfExists']
+            failIfExists: $run->options['failIfExists'],
+            stored: $run->stored
         );
 
         // A null identifier here is what tells a create from a user-provided UUID.
@@ -2763,7 +2763,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $run->object = $this->prepareObjectForSave(
             object: $run->object,
-            write: ['uuid' => $run->uuid, 'isCreate' => $run->isCreate]
+            write: ['uuid' => $run->uuid, 'isCreate' => $run->isCreate, 'stored' => $run->stored]
         );
 
         $this->settleSaveFolder(run: $run);
@@ -2788,7 +2788,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         (new WritePhaseProbe())->mark('folder.readonly');
         $this->ensureObjectFolder(
             uuid: $run->uuid,
-            currentUser: $run->options['currentUser']
+            currentUser: $run->options['currentUser'],
+            stored: $run->stored
         );
         (new WritePhaseProbe())->mark('folder.ensure');
 
@@ -2838,7 +2839,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function persistSave(ObjectSaveRun $run): ObjectEntity
     {
-        $savedObject = $this->persistObject(object: $run->object, options: ['uuid' => $run->uuid] + $run->options);
+        $savedObject = $this->persistObject(object: $run->object, options: ['uuid' => $run->uuid, 'stored' => $run->stored] + $run->options);
         $this->cacheInvalidator()->afterSave(
             saved: new SavedObjectScope(
                 object: $savedObject,
@@ -2895,6 +2896,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string|null $uuid         The uuid being written, or null for a create.
      * @param bool        $failIfExists Whether the caller asked for an insert-only write.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return bool Whether the write must insert only.
      *
@@ -2902,7 +2904,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function guardWriteTarget(?string $uuid, bool $failIfExists): bool
+    private function guardWriteTarget(?string $uuid, bool $failIfExists, ?ObjectEntity $stored=null): bool
     {
         if ($uuid === null) {
             $this->rejectIfViewBacked(operation: 'create');
@@ -2910,21 +2912,37 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $this->rejectIfViewBacked(operation: 'update');
-        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true));
+        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $stored);
         $appendOnly = $this->appendOnlySchema();
         if ($appendOnly === null) {
             return $failIfExists;
         }
 
-        if ($this->appendOnlyTargetExists(uuid: $uuid) === true) {
+        $this->rejectIfAppendOnlyTargetExists(appendOnly: $appendOnly, uuid: $uuid, stored: $stored);
+
+        return true;
+    }//end guardWriteTarget()
+
+    /**
+     * Refuse an update of an object that already exists in an append-only schema.
+     *
+     * @param Schema            $appendOnly The append-only schema the write targets
+     * @param string            $uuid       The object being written
+     * @param ObjectEntity|null $stored     The already loaded object, when the caller has it
+     *
+     * @return void
+     *
+     * @throws AppendOnlyException When the target already exists
+     */
+    private function rejectIfAppendOnlyTargetExists(Schema $appendOnly, string $uuid, ?ObjectEntity $stored=null): void
+    {
+        if ($this->appendOnlyTargetExists(uuid: $uuid, stored: $stored) === true) {
             throw new AppendOnlyException(
                 schemaIdentifier: ($appendOnly->getSlug() ?? (string) $appendOnly->getId()),
                 operation: 'update'
             );
         }
-
-        return true;
-    }//end guardWriteTarget()
+    }//end rejectIfAppendOnlyTargetExists()
 
     /**
      * The current schema when it is append-only, else null.
@@ -2979,7 +2997,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         (new WritePhaseProbe())->mark('prepare+cascade');
         if ($write['isCreate'] === false) {
-            $object = $this->restoreMaskedReveals(object: $object, uuid: $write['uuid']);
+            $object = $this->restoreMaskedReveals(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null));
         }
 
         $this->assertSaveIsValid(object: $object, write: $write);
@@ -3020,7 +3038,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $stored = null;
         if ($write['isCreate'] === false) {
-            $stored = ($this->writeRuleBaseline(object: $object, uuid: $write['uuid']) ?? []);
+            $stored = ($this->writeRuleBaseline(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null)) ?? []);
         }
 
         $violations = $owned->violations(schema: $this->currentSchema, payload: array_diff_key($object, ['@self' => true]), stored: $stored);
@@ -3091,10 +3109,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $updateUuid = null;
         }
 
-        $this->validateObjectIfRequired(object: $object, uuid: $updateUuid);
+        $this->validateObjectIfRequired(object: $object, uuid: $updateUuid, stored: ($write['stored'] ?? null));
         (new WritePhaseProbe())->mark('validate');
 
-        $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid']);
+        $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null));
         $this->enforceLensesAreReadOnly(object: $object);
     }//end assertSaveIsValid()
 
@@ -3102,7 +3120,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Hand the prepared object to the SaveObject handler.
      *
      * @param array $object  The prepared object data.
-     * @param array $options The save options with the uuid and the folder id.
+     * @param array $options The save options with the uuid, the folder id and the row the permission check found.
      *
      * @return ObjectEntity The saved object.
      *
@@ -3121,7 +3139,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 policy: self::savePolicyOf(options: $options),
                 actor: self::saveActorOf(options: $options)
             ),
-            guards: new ObjectSaveGuards(rbac: $options['_rbac'], multitenancy: $options['_multitenancy'])
+            guards: new ObjectSaveGuards(
+                rbac: $options['_rbac'],
+                multitenancy: $options['_multitenancy'],
+                stored: ($options['stored'] ?? null)
+            )
         );
     }//end persistObject()
 
@@ -3337,6 +3359,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // A create rule may carry a `match` on the object being created, so the
         // create question is asked about the incoming data (openregister#4094).
         return $this->authoriseSave(
+            run: $run,
             request: new SaveAccessRequest(
                 uuid: $run->uuid,
                 rbac: $run->options['_rbac'],
@@ -3350,6 +3373,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Ask the permission a save needs: create without a uuid, otherwise by what the uuid resolves to.
      *
      * @param SaveAccessRequest $request What the save asks for.
+     * @param ObjectSaveRun $run The save; keeps the stored row the check judged.
      *
      * @return string|null The uuid of the stored row the write lands on, null for a create.
      *
@@ -3357,7 +3381,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function authoriseSave(SaveAccessRequest $request): ?string
+    private function authoriseSave(SaveAccessRequest $request, ObjectSaveRun $run): ?string
     {
         // No UUID provided, this is a CREATE operation.
         if ($request->uuid === null) {
@@ -3375,7 +3399,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // check is made against. Not finding it here means the same thing it has
         // always meant — treat the write as a create with a caller-chosen UUID.
         try {
-            return $this->assertMayUpdateStored(request: $request);
+            $run->stored = $this->assertMayUpdateStored(request: $request);
+            return $run->stored->getUuid();
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
             $stored = $this->assertMayWriteUnseen(request: $request);
             if ($stored === null) {
@@ -3494,13 +3519,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param SaveAccessRequest $request What the save asks for.
      *
-     * @return string|null The stored row's uuid.
+     * @return ObjectEntity The stored row the caller may update.
      *
      * @throws \OCP\AppFramework\Db\DoesNotExistException When the caller does not see such a row.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function assertMayUpdateStored(SaveAccessRequest $request): ?string
+    private function assertMayUpdateStored(SaveAccessRequest $request): ObjectEntity
     {
         $existingObject = $this->objectMapper->find(
             identifier: $request->uuid,
@@ -3511,7 +3536,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->refuseACrossingUpdate(stored: $existingObject, request: $request);
         $this->assertMayUpdate(stored: $existingObject, _rbac: $request->rbac);
 
-        return $existingObject->getUuid();
+        return $existingObject;
     }//end assertMayUpdateStored()
 
     /**
@@ -3806,6 +3831,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param array       $object Object data to validate
      * @param string|null $uuid   The object's uuid on an update, null on a create
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -3813,25 +3839,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
      */
-    private function validateObjectIfRequired(array $object, ?string $uuid=null): void
+    private function validateObjectIfRequired(array $object, ?string $uuid=null, ?ObjectEntity $stored=null): void
     {
         $schema = $this->schemaToValidateAgainst();
 
         $draftPolicy = new DraftStatusPolicy();
-        $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $this->existingForDraftCheck(object: $object, uuid: $uuid));
+        $existing    = $this->existingForDraftCheck(object: $object, uuid: $uuid, stored: $stored);
+        $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $existing);
 
         if ($schema->getHardValidation() !== true && $isDraft === false) {
             return;
         }
 
-        // A property recorded as not supplied carries no value and is
-        // excused from the required rule, so the validator sees neither
-        // the record nor the properties it names. The record itself stays
-        // on the body that gets stored, which is how it reads back.
-        $notSupplied = $this->notSupplied()->declared(object: $object);
-        if ($isDraft === true) {
-            $notSupplied = array_merge($draftPolicy->requiredExcusals(schema: $schema), $notSupplied);
-        }
+        $notSupplied = $this->excusedFromValidation(object: $object, schema: $schema, draftPolicy: $draftPolicy, isDraft: $isDraft);
 
         $result = $this->validateHandler->validateObject(
             object: $this->notSupplied()->stripForValidation(object: $object),
@@ -3841,6 +3861,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseAnInvalidResult(result: $result);
     }//end validateObjectIfRequired()
+
+    /**
+     * The properties the validator excuses from the required rule.
+     *
+     * A property recorded as not supplied carries no value and is excused from
+     * the required rule, so the validator sees neither the record nor the
+     * properties it names. The record itself stays on the body that gets
+     * stored, which is how it reads back.
+     *
+     * @param array             $object      The object being written
+     * @param Schema            $schema      The schema validated against
+     * @param DraftStatusPolicy $draftPolicy The draft policy the write is judged by
+     * @param bool              $isDraft     Whether the write is a draft
+     *
+     * @return array The properties to excuse
+     */
+    private function excusedFromValidation(array $object, Schema $schema, DraftStatusPolicy $draftPolicy, bool $isDraft): array
+    {
+        $declared = $this->notSupplied()->declared(object: $object);
+        if ($isDraft === false) {
+            return $declared;
+        }
+
+        return array_merge($draftPolicy->requiredExcusals(schema: $schema), $declared);
+    }//end excusedFromValidation()
 
     /**
      * The current schema, which validation needs.
@@ -3890,28 +3935,49 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param array       $object The payload.
      * @param string|null $uuid   The uuid on an update.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return ObjectEntity|null The stored object, or null.
      */
-    private function existingForDraftCheck(array $object, ?string $uuid): ?ObjectEntity
+    private function existingForDraftCheck(array $object, ?string $uuid, ?ObjectEntity $stored=null): ObjectEntity|null
     {
-        if ($uuid === null || is_string($object['@self']['status'] ?? null) === true) {
+        if ($uuid === null || $this->carriesExplicitStatus(object: $object) === true) {
             return null;
         }
 
-        return $this->storedInContextOrNull(uuid: $uuid);
+        return $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
     }//end existingForDraftCheck()
+
+    /**
+     * Whether the payload names its own status, so the stored object need not be read.
+     *
+     * @param array $object The object being written
+     *
+     * @return bool True when `@self.status` is a string
+     */
+    private function carriesExplicitStatus(array $object): bool
+    {
+        return is_string($object['@self']['status'] ?? null);
+    }//end carriesExplicitStatus()
 
     /**
      * The stored object in the current register and schema, looked up without
      * access checks; null when the lookup fails.
      *
      * @param string $uuid The object's UUID.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return ObjectEntity|null The stored object.
      */
-    private function storedInContextOrNull(string $uuid): ?ObjectEntity
+    private function storedInContextOrNull(string $uuid, ?ObjectEntity $stored=null): ?ObjectEntity
     {
+        // The row this save's permission check found is the row this identifier
+        // names in the same register and schema (openregister#21028).
+        $known = $this->storedRowFor(uuid: $uuid, stored: $stored);
+        if ($known !== null) {
+            return $known;
+        }
+
         try {
             return $this->objectMapper->find(
                 $uuid,
@@ -3930,6 +3996,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param array       $object The update payload.
      * @param string|null $uuid   The object's uuid.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return array The payload.
      *
@@ -3937,26 +4004,39 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal is a stateless helper over its arguments; there is nothing to inject.
      */
-    private function restoreMaskedReveals(array $object, ?string $uuid): array
+    private function restoreMaskedReveals(array $object, ?string $uuid, ?ObjectEntity $stored=null): array
     {
         $schema = $this->explicitRevealSchema();
-        if ($uuid === null || $schema === null) {
+        if ($schema === null) {
             return $object;
         }
 
-        $existing = $this->storedInContextOrNull(uuid: $uuid);
+        $existing = $this->revealBaseline(uuid: $uuid, stored: $stored);
         if ($existing === null) {
             return $object;
         }
 
-        $write = new MaskedWrite(
-            schema: $schema,
-            incoming: $object,
-            stored: $existing->getObject()
-        );
+        $write = new MaskedWrite(schema: $schema, incoming: $object, stored: $existing->getObject());
 
         return ExplicitRevealRules::restoreMasked(write: $write);
     }//end restoreMaskedReveals()
+
+    /**
+     * The stored row a masked update is compared with, or null for a create.
+     *
+     * @param string|null       $uuid   The object's uuid, null on a create.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     *
+     * @return ObjectEntity|null The stored row.
+     */
+    private function revealBaseline(?string $uuid, ?ObjectEntity $stored): ?ObjectEntity
+    {
+        if ($uuid === null) {
+            return null;
+        }
+
+        return $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
+    }//end revealBaseline()
 
     /**
      * The current schema when it has explicit-reveal properties, else null.
@@ -4143,6 +4223,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param array       $object Incoming object payload (top-level keys = property names).
      * @param string|null $uuid   Object UUID — null indicates CREATE (no enforcement).
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -4150,9 +4231,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-operation-may-stamp-a-readonly-property
      */
-    private function enforceReadOnlyOnUpdate(array $object, ?string $uuid): void
+    private function enforceReadOnlyOnUpdate(array $object, ?string $uuid, ?ObjectEntity $stored=null): void
     {
-        $existingData = $this->writeRuleBaseline(object: $object, uuid: $uuid);
+        $existingData = $this->writeRuleBaseline(object: $object, uuid: $uuid, stored: $stored);
         if ($existingData === null) {
             return;
         }
@@ -4163,10 +4244,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $readOnly  = $this->readOnlyViolations(check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData), uuid: $uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
-        if ($readOnly === [] && $immutable === []) {
+        if (array_merge($readOnly, $immutable) === []) {
             return;
         }
 
+        $this->refuseWriteRuleViolations(uuid: $uuid, readOnly: $readOnly, immutable: $immutable);
+    }//end enforceReadOnlyOnUpdate()
+
+    /**
+     * Log and refuse a write that breaks a read-only or immutable rule.
+     *
+     * @param string|null $uuid      The object being written
+     * @param array       $readOnly  The read-only violations
+     * @param array       $immutable The immutable violations
+     *
+     * @return void
+     *
+     * @throws WriteRuleRefusedException Always
+     */
+    private function refuseWriteRuleViolations(?string $uuid, array $readOnly, array $immutable): void
+    {
         $this->logWriteRuleRefusal(uuid: $uuid, violations: array_merge($readOnly, $immutable));
 
         // ValidationException's `$errors` argument is typed `?ValidationError`
@@ -4179,25 +4276,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 self::ruleViolations(violations: $immutable, rule: WriteRuleRefusedException::RULE_IMMUTABLE)
             )
         );
-    }//end enforceReadOnlyOnUpdate()
+    }//end refuseWriteRuleViolations()
 
     /**
      * The stored data an update's write rules compare against, null when no rule applies.
      *
      * @param array       $object The incoming object.
      * @param string|null $uuid   The object uuid, null for a create.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return array|null The stored business properties.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function writeRuleBaseline(array $object, ?string $uuid): ?array
+    private function writeRuleBaseline(array $object, ?string $uuid, ?ObjectEntity $stored=null): array|null
     {
         if ($uuid === null || $this->currentSchema === null) {
             return null;
         }
 
-        return $this->storedDataForWriteRules(object: $object, uuid: $uuid);
+        return $this->storedDataForWriteRules(object: $object, uuid: $uuid, stored: $stored);
     }//end writeRuleBaseline()
 
     /**
@@ -4347,22 +4445,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param array       $object The incoming payload, read only for its `id` key.
      * @param string      $uuid   The object being updated.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return array|null The stored business data, or null when this is not an update.
      *
-     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function storedDataForWriteRules(array $object, string $uuid): ?array
+    private function storedDataForWriteRules(array $object, string $uuid, ?ObjectEntity $stored=null): array|null
     {
-        try {
-            $existing = $this->objectMapper->find(
-                $uuid,
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                _rbac: false,
-                _multitenancy: false
-            );
-        } catch (\Throwable $e) {
+        $existing = $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
+        if ($existing === null) {
             return null;
         }
 
@@ -4390,19 +4482,34 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return string The sentence.
      *
-     * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+     * @spec openspec/specs/object-lifecycle/spec.md
      */
     private function describeViolations(array $violations, string $verb): string
     {
         $properties = array_map(static fn (array $v): string => $v['property'], $violations);
 
+        return $this->describeRefusedProperties(properties: $properties, verb: $verb);
+    }//end describeViolations()
+
+    /**
+     * Build "Cannot <verb> property: a" or "Cannot <verb> properties: a, b".
+     *
+     * @param array<int,string> $properties The property names refused.
+     * @param string            $verb       What the caller tried to do, for the message.
+     *
+     * @return string The sentence.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private function describeRefusedProperties(array $properties, string $verb): string
+    {
         $suffix = 'ies';
-        if (count($violations) === 1) {
+        if (count($properties) === 1) {
             $suffix = 'y';
         }
 
         return 'Cannot '.$verb.' propert'.$suffix.': '.implode(', ', $properties);
-    }//end describeViolations()
+    }//end describeRefusedProperties()
 
     /**
      * Refuse a write that names a lens property.
@@ -4434,26 +4541,35 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        $suffix = 'ies';
-        if (count($named) === 1) {
-            $suffix = 'y';
-        }
+        $this->logRefusedLensWrite(named: $named);
 
-        $message = 'Cannot write lens propert'.$suffix.': '.implode(', ', $named)
-            .'. A lens reads a referenced record and is never stored.';
+        throw new ValidationException(
+            message: $this->describeRefusedProperties(properties: $named, verb: 'write lens')
+                .'. A lens reads a referenced record and is never stored.'
+        );
+    }//end enforceLensesAreReadOnly()
 
+    /**
+     * Log a refused lens write with the schema and the properties it named.
+     *
+     * @param array<int,string> $named The lens properties the payload named.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/linked-entity-types/spec.md
+     */
+    private function logRefusedLensWrite(array $named): void
+    {
         $this->logger->info(
             message: '[ObjectService] lens write refused',
             context: [
                 'file'       => __FILE__,
                 'line'       => __LINE__,
-                'schemaId'   => $this->currentSchema->getId(),
+                'schemaId'   => $this->currentSchema?->getId(),
                 'properties' => $named,
             ]
         );
-
-        throw new ValidationException(message: $message);
-    }//end enforceLensesAreReadOnly()
+    }//end logRefusedLensWrite()
 
     /**
      * Normalize date values in object data before validation.
@@ -4483,6 +4599,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string|null $uuid        Object UUID
      * @param IUser|null  $currentUser Explicit acting user forwarded to the
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *                                 defense-in-depth re-validation; falls
      *                                 back to `IUserSession::getUser()`.
      *                                 Non-HTTP callers (cron, import
@@ -4490,13 +4607,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @return void
      */
-    private function ensureObjectFolder(?string $uuid, ?IUser $currentUser=null): void
+    private function ensureObjectFolder(?string $uuid, ?IUser $currentUser=null, ?ObjectEntity $stored=null): void
     {
         if ($uuid === null) {
             return;
         }
 
-        $this->revalidateFolderBinding(uuid: $uuid, currentUser: $currentUser);
+        $this->revalidateFolderBinding(uuid: $uuid, currentUser: $currentUser, stored: $stored);
 
         // Lazy folder creation: do NOT create a Files folder for an
         // object that has none. Most objects never get a file attached,
@@ -4515,6 +4632,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string     $uuid        The object uuid.
      * @param IUser|null $currentUser The acting user, null to use the session.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -4522,37 +4640,58 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function revalidateFolderBinding(string $uuid, ?IUser $currentUser): void
+    private function revalidateFolderBinding(string $uuid, ?IUser $currentUser, ?ObjectEntity $stored=null): void
     {
         try {
-            $this->assertStoredFolderBinding(uuid: $uuid, currentUser: $currentUser);
-        } catch (FolderAccessDeniedException $e) {
+            $this->assertStoredFolderBinding(uuid: $uuid, currentUser: $currentUser, stored: $stored);
+        } catch (Exception $e) {
+            $this->handleFolderBindingFailure(failure: $e, uuid: $uuid);
+        }
+    }//end revalidateFolderBinding()
+
+    /**
+     * Decide what a failed folder-binding re-check means for the save.
+     *
+     * @param Exception $failure The exception the re-check raised
+     * @param string    $uuid    The object being saved
+     *
+     * @return void
+     *
+     * @throws FolderAccessDeniedException When access is denied or the binding could not be checked
+     */
+    private function handleFolderBindingFailure(Exception $failure, string $uuid): void
+    {
+        if ($failure instanceof FolderAccessDeniedException) {
             // Propagate folder-access denials up to the controller.
-            throw $e;
-        } catch (OcpDoesNotExistException $e) {
+            throw $failure;
+        }
+
+        if ($failure instanceof OcpDoesNotExistException) {
             // No stored object yet: let SaveObject handle the creation.
             $this->logger->debug(
                 message: '[ObjectService] Folder binding not re-validated, object not loadable',
                 context: [
                     'uuid' => $uuid,
-                    'exception' => $e->getMessage(),
+                    'exception' => $failure->getMessage(),
                 ]
             );
-        } catch (Exception $e) {
-            // The binding could not be checked, so the save is refused.
-            $this->logger->warning(
-                message: '[ObjectService] Folder binding re-check failed, save refused',
-                context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => $e]
-            );
-            throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $e);
-        }//end try
-    }//end revalidateFolderBinding()
+            return;
+        }
+
+        // The binding could not be checked, so the save is refused.
+        $this->logger->warning(
+            message: '[ObjectService] Folder binding re-check failed, save refused',
+            context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'exception' => $failure]
+        );
+        throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $failure);
+    }//end handleFolderBindingFailure()
 
     /**
      * Look up a stored object and check its folder binding, when it has one.
      *
      * @param string     $uuid        The object uuid.
      * @param IUser|null $currentUser The acting user, null to use the session.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -4561,14 +4700,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function assertStoredFolderBinding(string $uuid, ?IUser $currentUser): void
+    private function assertStoredFolderBinding(string $uuid, ?IUser $currentUser, ?ObjectEntity $stored=null): void
     {
         // Scoped for the same reason enforceReadOnlyOnUpdate() above is:
         // we are on the save path with both register and schema already
         // resolved, so there is no reason to fall back to the
         // cross-table search (openregister#1520). Unscoped, this was the
         // third full-instance UUID resolution in a single update.
-        $existingObject = $this->objectMapper->find(
+        // The permission check of this save already found this row with the same
+        // scope and filters; reuse it instead of a second lookup (openregister#21028).
+        $existingObject = $this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->objectMapper->find(
             $uuid,
             register: $this->currentRegister,
             schema: $this->currentSchema
@@ -4761,8 +4902,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
 
+        // Only a scoped delete hands its row on: the handler pairs it with the
+        // register in context, which an unscoped lookup may not have found it in.
+        $handedRow = null;
+        if ($request->scoped === true) {
+            $handedRow = $objectToDelete;
+        }
+
         return $this->removal->deleteHandler->deleteObject(
-            request: $this->deletionRequest(request: $request, permanent: $permanent),
+            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $handedRow),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
@@ -4787,10 +4935,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param ObjectDeleteRequest $request   The delete as the caller asked it.
      * @param bool                $permanent Whether the object is removed for good.
+     * @param ObjectEntity|null $row The row this delete found, handed to the handler so it does not find it again.
      *
      * @return DeletionRequest
      */
-    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent): DeletionRequest
+    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent, ?ObjectEntity $row=null): DeletionRequest
     {
         return new DeletionRequest(
             register: $this->currentRegister,
@@ -4798,6 +4947,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             uuid: $request->uuid,
             options: new DeletionOptions(
                 scoped: $request->scoped,
+                preResolved: $row,
                 permanent: $permanent,
                 actingUserId: $request->actingUserId(),
                 reach: $request->reach
@@ -4885,7 +5035,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         if ($sourced === false) {
-            $this->rejectIfTransferred(uuid: $request->uuid, access: new AccessFlags(rbac: $request->rbac, multitenancy: $request->multitenancy));
+            $this->rejectTransferredDelete(request: $request);
         }
 
         (new WritePhaseProbe())->stamp('del.transferred');
@@ -4969,7 +5119,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @throws SharedMasterDataWriteException When the caller's organisation only consumes either.
      *
-     * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+     * @spec openspec/specs/saas-multi-tenant/spec.md
      */
     private function rejectSharedMasterDataDelete(?int $registerId, ?int $schemaId): void
     {
@@ -5003,7 +5153,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @throws SharedMasterDataWriteException When the caller's organisation only consumes the row's register or schema.
      * @throws RuntimeException When the row's schema cannot be resolved, so no right can be asked of it.
      *
-     * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+     * @spec openspec/specs/saas-multi-tenant/spec.md
      */
     private function scopeUnscopedDeleteToRow(ObjectDeleteRequest $request, ObjectEntity $row): void
     {
@@ -5139,7 +5289,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function findDeleteTarget(ObjectDeleteRequest $request): ObjectEntity
     {
-        $objectToDelete = $this->objectMapper->find(
+        // A scoped delete looks in the register and schema in context, as the
+        // transfer and draft checks did: reuse their row (openregister#21028).
+        $known = null;
+        if ($request->scoped === true && $request->rowScope === $this->deleteRowScope()) {
+            $known = $request->row;
+        }
+
+        $objectToDelete = $known ?? $this->objectMapper->find(
             identifier: $request->uuid,
             register: $this->scopedDeleteRegister(request: $request),
             schema: $this->scopedDeleteSchema(request: $request),
@@ -5358,18 +5515,80 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            return $this->objectMapper->find(
+            return ($this->deleteRowInContext(request: $request)?->isDraft() ?? false);
+        } catch (\Throwable) {
+            return false;
+        }
+    }//end isDeletableDraft()
+
+    /**
+     * Refuse the delete of an object transferred to the e-Depot.
+     *
+     * @param ObjectDeleteRequest $request The delete call.
+     *
+     * @return void
+     *
+     * @throws OcpDoesNotExistException When the object was transferred.
+     *
+     * @spec exclude Performance: the transfer check of a delete reads the row the delete found (openregister#21028), no behaviour change.
+     */
+    private function rejectTransferredDelete(ObjectDeleteRequest $request): void
+    {
+        $row = $this->deleteRowInContext(request: $request);
+        if ($row !== null && $this->isTransferred(object: $row) === true) {
+            throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
+        }
+    }//end rejectTransferredDelete()
+
+    /**
+     * The row a delete names in the register and schema in context, found once per delete.
+     *
+     * Deleted rows count; the caller's RBAC and multitenancy flags apply. A miss
+     * is remembered as null.
+     *
+     * @param ObjectDeleteRequest $request The delete call.
+     *
+     * @return ObjectEntity|null The row, or null when the identifier names none.
+     *
+     * @spec exclude Performance: one lookup of the deleted object per delete (openregister#21028), no behaviour change.
+     */
+    private function deleteRowInContext(ObjectDeleteRequest $request): ?ObjectEntity
+    {
+        $scope = $this->deleteRowScope();
+        if ($request->rowScope === $scope) {
+            return $request->row;
+        }
+
+        try {
+            $row = $this->objectMapper->find(
                 identifier: $request->uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
                 includeDeleted: true,
                 _rbac: $request->rbac,
                 _multitenancy: $request->multitenancy
-            )->isDraft();
-        } catch (\Throwable) {
-            return false;
+            );
+        } catch (OcpDoesNotExistException) {
+            $row = null;
         }
-    }//end isDeletableDraft()
+
+        $request->row      = $row;
+        $request->rowScope = $scope;
+
+        return $row;
+    }//end deleteRowInContext()
+
+    /**
+     * The register and schema in context, as the key a delete's row was found under.
+     *
+     * @return string The ids, or `-` for one that is not set.
+     *
+     * @spec exclude Performance: one lookup of the deleted object per delete (openregister#21028), no behaviour change.
+     */
+    private function deleteRowScope(): string
+    {
+        return ($this->currentRegister?->getId() ?? '-').'/'.($this->currentSchema?->getId() ?? '-');
+    }//end deleteRowScope()
 
     /**
      * The caller as the draft rule sees them (DraftCallerRule::keptFromCaller(), the one rule of every draft guard).
@@ -5477,6 +5696,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @param string      $uuid   The object UUID to check.
      * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
      *
@@ -5485,14 +5705,34 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function rejectIfTransferred(string $uuid, AccessFlags $access): void
+    private function rejectIfTransferred(string $uuid, AccessFlags $access, ?ObjectEntity $stored=null): void
+    {
+        // The row the permission check found is this row: the identifier is unique
+        // within the register and schema, deleted or not (openregister#21028).
+        $known = ($this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->transferCandidate(uuid: $uuid, access: $access));
+        if ($known !== null && $this->isTransferred(object: $known) === true) {
+            throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
+        }
+    }//end rejectIfTransferred()
+
+    /**
+     * The object a transfer check reads when this save found no row of its own.
+     *
+     * Scoped to the register and schema currently in context: the only object whose
+     * transfer status can block this write is the one being written. Unscoped, this
+     * UNION-ed every magic table on the instance.
+     *
+     * @param string      $uuid   The identifier the check is about.
+     * @param AccessFlags $access The RBAC and multitenancy switches of the lookup.
+     *
+     * @return ObjectEntity|null The object, deleted or not, or null for a new object.
+     *
+     * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+     */
+    private function transferCandidate(string $uuid, AccessFlags $access): ?ObjectEntity
     {
         try {
-            // Scoped to the register and schema currently in context: the only
-            // object whose transfer status can block this write is the one being
-            // written. Unscoped, this UNION-ed every magic table on the instance
-            // — the second such lookup in the same phase, on the same UUID.
-            $object = $this->objectMapper->find(
+            return $this->objectMapper->find(
                 identifier: $uuid,
                 register: $this->currentRegister,
                 schema: $this->currentSchema,
@@ -5500,19 +5740,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 _rbac: $access->rbac,
                 _multitenancy: $access->multitenancy
             );
-
-            if ($this->isTransferred(object: $object) === true) {
-                throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
-            }
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            // Re-throw if it's our transfer exception.
-            if (str_starts_with($e->getMessage(), 'OBJECT_TRANSFERRED:') === true) {
-                throw $e;
-            }
-
-            // Object doesn't exist yet (new object), no check needed.
-        }//end try
-    }//end rejectIfTransferred()
+            return null;
+        }
+    }//end transferCandidate()
 
     /**
      * Whether an object has been transferred to the e-Depot.
@@ -5543,13 +5774,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * like the permission lookup.
      *
      * @param string $uuid The uuid the write carries.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return bool True when an object with this identifier is stored.
      *
      * @spec exclude bug fix: append-only refused every insert carrying a caller-chosen uuid
      */
-    private function appendOnlyTargetExists(string $uuid): bool
+    private function appendOnlyTargetExists(string $uuid, ?ObjectEntity $stored=null): bool
     {
+        if ($this->storedRowFor(uuid: $uuid, stored: $stored) !== null) {
+            return true;
+        }
+
         try {
             $this->objectMapper->find(
                 identifier: $uuid,
@@ -5565,6 +5801,58 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return true;
     }//end appendOnlyTargetExists()
+
+    /**
+     * The stored row this save already found, when it is the row the identifier names.
+     *
+     * @param string            $uuid   The identifier the check is about.
+     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     *
+     * @return ObjectEntity|null The row, or null when the check must look the identifier up itself.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function storedRowFor(string $uuid, ?ObjectEntity $stored): ?ObjectEntity
+    {
+        if ($stored === null || $this->isReusableRow(uuid: $uuid, stored: $stored) === false) {
+            return null;
+        }
+
+        return $stored;
+    }//end storedRowFor()
+
+    /**
+     * Whether a stored row is the one the identifier names, in the register and schema the later
+     * lookups of this save scope to.
+     *
+     * @param string       $uuid   The identifier the check is about.
+     * @param ObjectEntity $stored The row the permission check of this save found.
+     *
+     * @return bool True when the row has that identifier and lies in the register and schema in context.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function isReusableRow(string $uuid, ObjectEntity $stored): bool
+    {
+        return $stored->getUuid() === $uuid
+            && $this->sameIdAs(current: $this->currentRegister, id: $stored->getRegister()) === true
+            && $this->sameIdAs(current: $this->currentSchema, id: $stored->getSchema()) === true;
+    }//end isReusableRow()
+
+    /**
+     * Whether a stored id is the id of the register or schema in context; no context matches any id.
+     *
+     * @param Register|Schema|null $current The register or schema the later lookups scope to.
+     * @param mixed                $id      The id the stored row carries.
+     *
+     * @return bool True when there is no context or the ids are the same.
+     *
+     * @spec exclude Performance: one lookup of the written object per save (openregister#21028), no behaviour change.
+     */
+    private function sameIdAs(Register|Schema|null $current, mixed $id): bool
+    {
+        return $current === null || (string) $id === (string) $current->getId();
+    }//end sameIdAs()
 
     /**
      * Build a search query from request parameters for faceting-enabled methods
@@ -6144,12 +6432,11 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _multitenancy: $this->searchMultitenancy(multitenancy: $_multitenancy),
             selection: $options->selection
         );
-        // Preserve source from result (e.g., magic_mapper for multi-schema), only default to database if not set.
-        $result['@self']['source']  = $result['@self']['source'] ?? 'database';
-        $result['@self']['query']   = $query;
-        $result['@self']['rbac']    = $_rbac;
-        $result['@self']['multi']   = $_multitenancy;
-        $result['@self']['deleted'] = $options->deleted;
+        $result = $this->describeSearchResult(
+            result: $result,
+            query: $query,
+            flags: ['rbac' => $_rbac, 'multi' => $_multitenancy, 'deleted' => $options->deleted]
+        );
 
         $result = $this->attachSearchSnippets(
             result: $this->extendSearchResult(result: $result, query: $query),
@@ -6160,6 +6447,29 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $result;
     }//end searchObjectsPaginated()
+
+    /**
+     * Stamp a paginated search result's `@self` block with how the search ran.
+     *
+     * Keeps the source the backend reported (e.g. magic_mapper for a
+     * multi-schema search) and defaults it to database only when absent.
+     *
+     * @param array<string, mixed> $result The backend's paginated result.
+     * @param array<string, mixed> $query  The scoped query that ran.
+     * @param array{rbac: bool, multi: bool, deleted: bool} $flags The RBAC, multitenancy and deleted switches.
+     *
+     * @return array<string, mixed> The result with its `@self` block filled in.
+     */
+    private function describeSearchResult(array $result, array $query, array $flags): array
+    {
+        $result['@self']['source']  = $result['@self']['source'] ?? 'database';
+        $result['@self']['query']   = $query;
+        $result['@self']['rbac']    = $flags['rbac'];
+        $result['@self']['multi']   = $flags['multi'];
+        $result['@self']['deleted'] = $flags['deleted'];
+
+        return $result;
+    }//end describeSearchResult()
 
     /**
      * Add `@self.snippet` to each row when the query asks `_snippet=true`
@@ -6442,22 +6752,39 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            $result['@self']['names'] = (new ResultNameCollector(cacheHandler: $this->storage->cacheHandler))->namesFor(
-                results: $resultsToProcess
-            );
+            $collector = new ResultNameCollector(cacheHandler: $this->storage->cacheHandler);
+            $result['@self']['names'] = $collector->namesFor(results: $resultsToProcess);
         } catch (\Throwable $e) {
-            $errFile = $e->getFile();
-            $errLine = $e->getLine();
-            $this->logger->error(
-                message: '[ObjectService] _names extension failed: '.$e->getMessage()." at {$errFile}:{$errLine}",
-                context: ['file' => __FILE__, 'line' => __LINE__]
-            );
-            $result['@self']['names']       = [];
-            $result['@self']['names_error'] = $e->getMessage();
+            return $this->withNamesError(result: $result, error: $e);
         }
 
         return $result;
     }//end attachResultNames()
+
+    /**
+     * Log a failed `_names` lookup and record it on the result: an empty map in
+     * `@self.names` and the message in `@self.names_error`.
+     *
+     * @param array<string, mixed> $result The search result.
+     * @param \Throwable           $error  The failure.
+     *
+     * @return array<string, mixed> The result with the empty map and the error.
+     *
+     * @spec openspec/specs/zoeken-filteren/spec.md
+     */
+    private function withNamesError(array $result, \Throwable $error): array
+    {
+        $errFile = $error->getFile();
+        $errLine = $error->getLine();
+        $this->logger->error(
+            message: '[ObjectService] _names extension failed: '.$error->getMessage()." at {$errFile}:{$errLine}",
+            context: ['file' => __FILE__, 'line' => __LINE__]
+        );
+        $result['@self']['names']       = [];
+        $result['@self']['names_error'] = $error->getMessage();
+
+        return $result;
+    }//end withNamesError()
 
     /**
      * Build a paginated result from the current schema's object-source provider,
@@ -8321,7 +8648,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     #[\Override]
     public function deleteObjectsOfTable(RegisterSchemaRef $table): array
@@ -8342,7 +8669,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
      *
-     * @spec openspec/changes/schema-delete-cascade/specs/runtime-schema-api/spec.md
+     * @spec openspec/specs/runtime-schema-api/spec.md
      */
     #[\Override]
     public function hardDeleteObjectsOfTable(RegisterSchemaRef $table): array

@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ValidationException;
 
 /**
@@ -134,16 +135,15 @@ class ClassificationOverride {
 	/**
 	 * The category that applies to a stored record: an archivist's assignment, else effective().
 	 *
-	 * @param CategoryDeclaration  $declaration The schema's archive block and configuration.
-	 * @param array<string, mixed> $data        The record's data.
-	 * @param mixed                $retention   The record's retention block, as stored.
+	 * @param CategoryDeclaration $declaration The schema's archive block and configuration.
+	 * @param ObjectEntity        $record      The stored record: its retention block and its data.
 	 *
 	 * @return string|null The effective category, or null when nothing declares one.
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
-	public function effectiveForRecord(CategoryDeclaration $declaration, array $data, mixed $retention): ?string {
-		return ($this->assigned(retention: $retention) ?? $this->effective(declaration: $declaration, data: $data));
+	public function effectiveForRecord(CategoryDeclaration $declaration, ObjectEntity $record): ?string {
+		return ($this->assigned(retention: $record->getRetention()) ?? $this->effective(declaration: $declaration, data: $record->getObject()));
 	}//end effectiveForRecord()
 
 	/**
@@ -191,9 +191,9 @@ class ClassificationOverride {
 	 * defaults while it claims another category, so the save is refused and
 	 * the message names the value.
 	 *
-	 * @param string|null           $property The override property, or null when none is declared
-	 * @param array<string, mixed>  $data     The record's data as it will be stored
-	 * @param SelectielijstResolver $resolver Resolves a category to its row
+	 * @param array{property: ?string, data: array<string, mixed>} $record   The override property (null when none is
+	 *                                                                       declared) and the record's data as it will be stored
+	 * @param SelectielijstResolver                                $resolver Resolves a category to its row
 	 *
 	 * @return void
 	 *
@@ -201,8 +201,9 @@ class ClassificationOverride {
 	 *
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md
 	 */
-	public function guard(?string $property, array $data, SelectielijstResolver $resolver): void {
-		$override = new RequestedCategory(property: $property, value: $this->requested(property: $property, data: $data));
+	public function guard(array $record, SelectielijstResolver $resolver): void {
+		$property = $record['property'];
+		$override = new RequestedCategory(property: $property, value: $this->requested(property: $property, data: $record['data']));
 		$this->refuseUnresolvable(override: $override, resolver: $resolver);
 	}//end guard()
 

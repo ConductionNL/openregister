@@ -646,20 +646,30 @@ final class GitHubRepositoryReader
 		try {
 			$content = $this->getFileContent(location: $location);
 		} catch (Exception $e) {
-			$context = self::logContext(extra: ['path' => $path, 'error' => $e->getMessage()]);
-			$this->logger->debug(message: self::LOG_TAG.'Failed to parse configuration file', context: $context);
-			return null;
+			return $this->skipFile(message: 'Failed to parse configuration file', extra: ['path' => $path, 'error' => $e->getMessage()]);
 		}
 
 		// Validate that it's a valid OpenRegister configuration.
 		if (isset($content['openapi']) === false || isset($content['x-openregister']) === false) {
-			$message = 'File does not contain required OpenRegister structure';
-			$this->logger->debug(message: self::LOG_TAG.$message, context: self::logContext(extra: ['path' => $path]));
-			return null;
+			return $this->skipFile(message: 'File does not contain required OpenRegister structure', extra: ['path' => $path]);
 		}
 
 		return $content;
 	}//end parseConfigurationFile()
+
+	/**
+	 * Log why a configuration file was left out and answer that it was.
+	 *
+	 * @param string               $message The reason.
+	 * @param array<string, mixed> $extra   The file path, and the error when there was one.
+	 *
+	 * @return array|null Null: the answer for a file that is not used.
+	 */
+	private function skipFile(string $message, array $extra): ?array {
+		$this->logger->debug(message: self::LOG_TAG.$message, context: self::logContext(extra: $extra));
+
+		return null;
+	}//end skipFile()
 
 	/**
 	 * Get repositories that the authenticated user has access to

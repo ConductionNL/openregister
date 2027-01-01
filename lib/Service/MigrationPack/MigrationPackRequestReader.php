@@ -229,21 +229,8 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	 */
 	#[\Override]
 	public function uploadedDefinition(IRequest $request): array {
-		$uploadedFile = $request->getUploadedFile('file');
-		if (is_array($uploadedFile) === false || empty($uploadedFile['tmp_name']) === true) {
-			throw new MigrationPackRequestException(
-				errorCode: 'invalid-request',
-				userMessage: $this->l10n->t('No file uploaded')
-			);
-		}
-
-		$raw     = file_get_contents($uploadedFile['tmp_name']);
-		$decoded = null;
-		if ($raw !== false) {
-			$decoded = json_decode($raw, true);
-		}
-
-		if (is_array($decoded) === false) {
+		$decoded = $this->decodedUpload(path: $this->uploadedPath(request: $request));
+		if ($decoded === null) {
 			throw new MigrationPackRequestException(
 				errorCode: 'invalid-request',
 				userMessage: $this->l10n->t('Uploaded file is not a valid JSON object')
@@ -252,6 +239,41 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 
 		return $decoded;
 	}//end uploadedDefinition()
+
+	/**
+	 * The temporary path of the uploaded `file` of an import request.
+	 *
+	 * @param IRequest $request The request.
+	 *
+	 * @return string
+	 *
+	 * @throws MigrationPackRequestException When no file was uploaded.
+	 */
+	private function uploadedPath(IRequest $request): string {
+		$uploadedFile = $request->getUploadedFile('file');
+		if (is_array($uploadedFile) === false || empty($uploadedFile['tmp_name']) === true) {
+			throw new MigrationPackRequestException(
+				errorCode: 'invalid-request',
+				userMessage: $this->l10n->t('No file uploaded')
+			);
+		}
+
+		return $uploadedFile['tmp_name'];
+	}//end uploadedPath()
+
+	/**
+	 * The JSON object an uploaded file holds.
+	 *
+	 * @param string $path The uploaded file's temporary path.
+	 *
+	 * @return array<string, mixed>|null Null when the file cannot be read or is not a JSON object.
+	 */
+	private function decodedUpload(string $path): ?array {
+		$raw     = file_get_contents($path);
+		$decoded = ($raw === false) ? null : json_decode($raw, true);
+
+		return is_array($decoded) ? $decoded : null;
+	}//end decodedUpload()
 
 	/**
 	 * Read the definition and sample rows of a preview request.
@@ -271,24 +293,29 @@ class MigrationPackRequestReader implements MigrationPackRequestReaderInterface 
 	public function previewInput(IRequest $request): array {
 		$definition = $request->getParam('definition');
 		if (is_array($definition) === false) {
-			throw new MigrationPackRequestException(
-				errorCode: 'invalid-request',
-				userMessage: $this->l10n->t('The request must contain a pack definition object')
-			);
+			throw $this->invalidRequest(userMessage: $this->l10n->t('The request must contain a pack definition object'));
 		}
 
 		$rows = $this->sampleRows(rows: $request->getParam('rows', []));
 
 		$size = strlen((string)json_encode([$definition, $rows], JSON_PARTIAL_OUTPUT_ON_ERROR));
 		if ($size > self::MAX_PREVIEW_BYTES) {
-			throw new MigrationPackRequestException(
-				errorCode: 'invalid-request',
-				userMessage: $this->l10n->t('The preview request is too large')
-			);
+			throw $this->invalidRequest(userMessage: $this->l10n->t('The preview request is too large'));
 		}
 
 		return ['definition' => $definition, 'rows' => $rows];
 	}//end previewInput()
+
+	/**
+	 * The refusal of a malformed preview request.
+	 *
+	 * @param string $userMessage The translated message for the caller.
+	 *
+	 * @return MigrationPackRequestException
+	 */
+	private function invalidRequest(string $userMessage): MigrationPackRequestException {
+		return new MigrationPackRequestException(errorCode: 'invalid-request', userMessage: $userMessage);
+	}//end invalidRequest()
 
 	/**
 	 * Check that the sample rows are a list of at most MAX_PREVIEW_ROWS objects.

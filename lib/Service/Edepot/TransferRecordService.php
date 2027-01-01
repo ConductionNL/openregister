@@ -39,7 +39,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Edepot;
 
 use DateTime;
+use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\EventRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\WriteCause;
@@ -81,10 +83,12 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 	 *
 	 * @param ObjectOperationsInterface $objectService The RBAC/tenant-scoped, audited object store.
 	 * @param LoggerInterface $logger Structured logging.
+	 * @param EventRecorderInterface|null $auditRecorder Writes the named audit entries on a transfer list.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
 		private readonly LoggerInterface $logger,
+		private readonly ?EventRecorderInterface $auditRecorder=null,
 	) {
 
 	}//end __construct()
@@ -144,6 +148,37 @@ class TransferRecordService implements TransferRecordServiceInterface, TransferR
 
 		return self::rendered(object: $object);
 	}//end loadTransferList()
+
+	/**
+	 * Write the `archival.transfer_approved` audit entry on a stored transfer list.
+	 *
+	 * The entry is an extra line next to the ordinary update the save recorded,
+	 * so the act (for example `archival.transfer_approved`) can be found in the
+	 * audit trail by its name. A list that cannot be found, or a missing
+	 * recorder, is logged and leaves no entry; the act itself has happened.
+	 *
+	 * @param string               $uuid    The transfer list uuid.
+	 * @param array<string, mixed> $context What to record with it: the approver and the object count.
+	 *
+	 * @return bool Whether the entry was written.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-log-all-transfer-actions-in-the-audit-trail
+	 */
+	#[\Override]
+	public function recordApproval(string $uuid, array $context): bool {
+		$object = $this->lookup(uuid: $uuid);
+		if ($object === null || $this->auditRecorder === null) {
+			$this->logger->warning(
+				message: '[TransferRecordService] No audit entry written for transfer list',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'action' => self::AUDIT_APPROVED]
+			);
+			return false;
+		}
+
+		$this->auditRecorder->recordObjectEvent(event: new ObjectAuditEvent(object: $object, action: self::AUDIT_APPROVED, context: $context));
+
+		return true;
+	}//end recordApproval()
 
 	/**
 	 * List all durable transfer-list records (newest first), RBAC/tenant scoped.

@@ -138,23 +138,33 @@ class DeclaredDateCalendars {
 	 * @spec openspec/specs/calendar-provider/spec.md#requirement-declared-object-dates-appear-as-platform-calendars-req-pcb-001
 	 */
 	public function schemaCalendar(CalendarDefinition $definition, string $principalUri): ObjectDateCalendar {
-		$schema = $definition->schema;
-		$config = $definition->config;
-
 		return new ObjectDateCalendar(
 			scope: new ObjectDateCalendarScope(
-				label: new ObjectDateCalendarLabel(
-					displayName: $this->nameOr(candidate: ($config['displayName'] ?? $schema->getTitle())),
-					color: $this->colorOr(candidate: ($config['color'] ?? null))
-				),
+				label: $this->schemaLabel(definition: $definition),
 				listing: new ObjectDateCalendarListing(
-					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$schema->getId()),
+					target: new ObjectDateCalendarTarget(scopeType: ObjectDateEventsSourceInterface::SCOPE_SCHEMA, scopeId: (string)$definition->schema->getId()),
 					principalUri: $principalUri
 				)
 			),
 			source: $this
 		);
 	}//end schemaCalendar()
+
+	/**
+	 * The name and colour of a schema's calendar: the configured ones, else the schema title and the default colour.
+	 *
+	 * @param CalendarDefinition $definition The schema and its calendar provider configuration.
+	 *
+	 * @return ObjectDateCalendarLabel The label.
+	 */
+	private function schemaLabel(CalendarDefinition $definition): ObjectDateCalendarLabel {
+		$config = $definition->config;
+
+		return new ObjectDateCalendarLabel(
+			displayName: $this->nameOr(candidate: ($config['displayName'] ?? $definition->schema->getTitle())),
+			color: $this->colorOr(candidate: ($config['color'] ?? null))
+		);
+	}//end schemaLabel()
 
 	/**
 	 * The calendars of the saved views the principal may see that are presented as a calendar.

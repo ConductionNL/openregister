@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use OCP\IUser;
  * each source row became so far. Turns a table's rows into import rows keyed
  * by property, with every link written as the uuid of its target's object.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class BaseImportPass {
 
@@ -75,7 +75,7 @@ final class BaseImportPass {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function remember(string $table, array $rows): void {
 		$this->uuids[$table] = array_replace(($this->uuids[$table] ?? []), $rows);
@@ -100,7 +100,7 @@ final class BaseImportPass {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function pendingLinks(): array {
 		return array_map('strval', array_keys($this->pendingLinks));
@@ -117,7 +117,7 @@ final class BaseImportPass {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function rowsOf(string $table, bool $withDeferred): array {
 		$cells = $this->columnPlan(table: $table, withDeferred: $withDeferred);

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
+use OCA\OpenRegister\Service\Object\TransitionGate;
 use OCP\IUserSession;
 
 /**
@@ -71,4 +72,26 @@ final class LifecycleCallerPermission
 				->about(object: $object, register: null)
 		) !== false;
 	}//end may()
+
+	/**
+	 * Whether the caller satisfies a static move's `authorization` list, so the listing never offers a move the save would refuse.
+	 *
+	 * @param array<array-key, mixed> $spec   The static transition's declaration.
+	 * @param Schema                  $schema The schema the transition belongs to.
+	 *
+	 * @return bool True when the move declares no list or the caller satisfies it.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-declarative-per-transition-authorization-gate
+	 */
+	public function mayMove(array $spec, Schema $schema): bool {
+		$authorizationList = ($spec['authorization'] ?? null);
+		if (is_array($authorizationList) === false || $authorizationList === []) {
+			return true;
+		}
+
+		return $this->permissionHandler->isTransitionAuthorized(
+			gate: new TransitionGate(authorizationList: $authorizationList, schema: $schema),
+			userId: $this->userSession->getUser()?->getUID()
+		);
+	}//end mayMove()
 }//end class

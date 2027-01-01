@@ -100,12 +100,8 @@ class DraftExpiryJobTest extends TestCase {
 				continue;
 			}
 
-			$constructor = (new ReflectionClass($class))->getConstructor();
-			foreach (($constructor?->getParameters() ?? []) as $parameter) {
-				$type = $parameter->getType();
-				if ($type instanceof ReflectionNamedType && $type->getName() === DraftExpiryInterface::class) {
-					$found[] = $class;
-				}
+			if (in_array(DraftExpiryInterface::class, $this->wiredTypes(class: $class), true) === true) {
+				$found[] = $class;
 			}
 		}
 
@@ -125,12 +121,60 @@ class DraftExpiryJobTest extends TestCase {
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $parameter) {
 			$type = $parameter->getType();
 			$this->assertInstanceOf(ReflectionNamedType::class, $type, 'A constructor parameter without one named type cannot be autowired.');
-			$this->assertArrayHasKey($type->getName(), $services, 'The declared job asks for ' . $type->getName() . ', which this test does not provide.');
-			$arguments[$parameter->getName()] = $services[$type->getName()];
+			$arguments[$parameter->getName()] = $this->service(type: $type->getName(), services: $services);
 		}
 
 		return new $class(...$arguments);
 	}//end build()
+
+	/**
+	 * The service for one constructor type: a provided one, or a parameter bundle the container
+	 * autowires from the provided ones.
+	 *
+	 * @param array<class-string, object> $services The services to hand in.
+	 */
+	private function service(string $type, array $services): object {
+		if (array_key_exists($type, $services) === true) {
+			return $services[$type];
+		}
+
+		$this->assertTrue(class_exists($type), 'The declared job asks for ' . $type . ', which this test does not provide.');
+		$arguments = [];
+		foreach (((new ReflectionClass($type))->getConstructor()?->getParameters() ?? []) as $parameter) {
+			$inner = $parameter->getType();
+			$this->assertInstanceOf(ReflectionNamedType::class, $inner, 'A constructor parameter without one named type cannot be autowired.');
+			$arguments[$parameter->getName()] = $this->service(type: $inner->getName(), services: $services);
+		}
+
+		return new $type(...$arguments);
+	}//end service()
+
+	/**
+	 * The types a class's constructor asks for, looking one level into parameter bundles.
+	 *
+	 * @return list<string>
+	 */
+	private function wiredTypes(string $class): array {
+		$types = [];
+		foreach (((new ReflectionClass($class))->getConstructor()?->getParameters() ?? []) as $parameter) {
+			$type = $parameter->getType();
+			if ($type instanceof ReflectionNamedType === false) {
+				continue;
+			}
+
+			$types[] = $type->getName();
+			if (class_exists($type->getName()) === true && $type->isBuiltin() === false) {
+				foreach (((new ReflectionClass($type->getName()))->getConstructor()?->getParameters() ?? []) as $inner) {
+					$innerType = $inner->getType();
+					if ($innerType instanceof ReflectionNamedType === true) {
+						$types[] = $innerType->getName();
+					}
+				}
+			}
+		}
+
+		return $types;
+	}//end wiredTypes()
 
 	/**
 	 * A clock fixed at 12 October 2026, 03:00 UTC.

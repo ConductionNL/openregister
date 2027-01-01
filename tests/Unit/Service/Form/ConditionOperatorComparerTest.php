@@ -52,7 +52,7 @@ class ConditionOperatorComparerTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('cases')]
-	public function testOperators(?string $operator, mixed $actual, mixed $expected, bool $holds): void {
+	public function testEachOperatorHoldsOnlyForTheValuesItAccepts(?string $operator, mixed $actual, mixed $expected, bool $holds): void {
 		self::assertSame(expected: $holds, actual: $this->comparer->compare(condition: ['op' => $operator, 'value' => $expected], actual: $actual));
 	}
 

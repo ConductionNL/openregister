@@ -61,18 +61,35 @@ final class FileInputReader {
 				continue;
 			}
 
-			$dataUri = $this->uploadDataUri(fieldName: $fieldName, fileInfo: $fileInfo);
-			$list    = $this->listField(fieldName: $fieldName);
-			if ($list === null) {
-				$data[$fieldName] = $dataUri;
-				continue;
-			}
-
-			$data[$list][] = $dataUri;
+			$data = $this->placeUpload(
+				data: $data,
+				fieldName: $fieldName,
+				dataUri: $this->uploadDataUri(fieldName: $fieldName, fileInfo: $fileInfo)
+			);
 		}
 
 		return $data;
 	}//end injectUploads()
+
+	/**
+	 * Put one upload's data URI in its field, or append it to the list an array-notation name (`files[]`) points at.
+	 *
+	 * @param array<string, mixed> $data      The object data.
+	 * @param string               $fieldName The upload's field name.
+	 * @param string               $dataUri   The upload as a data URI.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function placeUpload(array $data, string $fieldName, string $dataUri): array {
+		$list = $this->listField(fieldName: $fieldName);
+		if ($list === null) {
+			$data[$fieldName] = $dataUri;
+			return $data;
+		}
+
+		$data[$list][] = $dataUri;
+		return $data;
+	}//end placeUpload()
 
 	/**
 	 * Whether a string is a valid http:// or https:// URL.

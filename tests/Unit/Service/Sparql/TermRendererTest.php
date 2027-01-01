@@ -28,16 +28,19 @@ use OCA\OpenRegister\Service\Sparql\RdfTerm;
 use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCA\OpenRegister\Service\Sparql\TermRenderer;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the literal typing of REQ-SEA-001: TermRenderer types a value from the JSON Schema type and format of its property.
- *
- * @covers \OCA\OpenRegister\Service\Sparql\TermRenderer
- * @covers \OCA\OpenRegister\Service\Sparql\RdfTerm
- * @covers \OCA\OpenRegister\Service\Sparql\PropertyShape
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sparql\TermRenderer::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sparql\RdfTerm::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sparql\PropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\IriResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
 final class TermRendererTest extends TestCase {
 
 	/**

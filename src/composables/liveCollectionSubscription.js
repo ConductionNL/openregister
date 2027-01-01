@@ -1,4 +1,4 @@
-/**
+/*!
  * The live collection subscription of a register+schema view
  * (adopt-live-updates-ui, dashboard-live-updates): the methods that follow
  * one or-collection-{register}-{schema} scope through the package object
@@ -15,6 +15,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { ensureTypeWithSlugs, slugsOfPair } from '../store/objectTypeSlugs.js'
 import { objectStore, registerStore, schemaStore } from '../store/store.js'
 

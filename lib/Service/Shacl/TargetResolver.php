@@ -64,22 +64,14 @@ final class TargetResolver {
 	 * @param Resource $shape  The shape.
 	 *
 	 * @return array<string, mixed> `class`, `node`, `subjectsOf`, `objectsOf`, `deactivated`, `severity`.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function targets(Graph $shapes, Resource $shape): array {
-		$classes = $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetClass>'));
-		if (in_array(self::RDFS.'Class', $this->uris(values: $shapes->all($shape->getUri(), '<'.self::RDF_TYPE.'>')), true) === true) {
-			$classes[] = $shape->getUri();
-		}
-
-		$severity = $shapes->get($shape->getUri(), '<'.self::SH.'severity>');
-		$off      = $shapes->get($shape->getUri(), '<'.self::SH.'deactivated>');
-		$level    = self::VIOLATION;
-		if ($severity instanceof Resource) {
-			$level = $severity->getUri();
-		}
+		$off = $shapes->get($shape->getUri(), '<'.self::SH.'deactivated>');
 
 		return [
-			'class'       => $this->withSubclasses(shapes: $shapes, classes: $classes),
+			'class'       => $this->withSubclasses(shapes: $shapes, classes: $this->declaredClasses(shapes: $shapes, shape: $shape)),
 			'node'        => array_map(
 				static fn (Resource|Literal $node): array => $node->toRdfPhp(),
 				$shapes->all($shape->getUri(), '<'.self::SH.'targetNode>')
@@ -87,9 +79,43 @@ final class TargetResolver {
 			'subjectsOf'  => $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetSubjectsOf>')),
 			'objectsOf'   => $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetObjectsOf>')),
 			'deactivated' => ($off instanceof Literal && $off->getValue() === true),
-			'severity'    => $level,
+			'severity'    => $this->severityOf(shapes: $shapes, shape: $shape),
 		];
 	}//end targets()
+
+	/**
+	 * The classes a shape targets: its sh:targetClass values, plus itself when it is also an rdfs:Class.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return array<int, string> The class IRIs.
+	 */
+	private function declaredClasses(Graph $shapes, Resource $shape): array {
+		$classes = $this->uris(values: $shapes->all($shape->getUri(), '<'.self::SH.'targetClass>'));
+		if (in_array(self::RDFS.'Class', $this->uris(values: $shapes->all($shape->getUri(), '<'.self::RDF_TYPE.'>')), true) === true) {
+			$classes[] = $shape->getUri();
+		}
+
+		return $classes;
+	}//end declaredClasses()
+
+	/**
+	 * The severity level a shape declares, violation when it names none.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return string The severity IRI.
+	 */
+	private function severityOf(Graph $shapes, Resource $shape): string {
+		$severity = $shapes->get($shape->getUri(), '<'.self::SH.'severity>');
+		if ($severity instanceof Resource) {
+			return $severity->getUri();
+		}
+
+		return self::VIOLATION;
+	}//end severityOf()
 
 	/**
 	 * The distinct focus nodes of compiled targets in a data graph.
@@ -98,12 +124,31 @@ final class TargetResolver {
 	 * @param array<string, mixed> $targets What targets() returned.
 	 *
 	 * @return array<int, Resource|Literal>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function focusNodes(Graph $data, array $targets): array {
 		if (($targets['deactivated'] ?? false) === true) {
 			return [];
 		}
 
+		$nodes = array_merge(
+			$this->classAndNodeTargets(data: $data, targets: $targets),
+			$this->predicateTargets(data: $data, targets: $targets)
+		);
+
+		return $this->distinct(nodes: $nodes);
+	}//end focusNodes()
+
+	/**
+	 * The focus nodes the class targets and the node targets name, in that order.
+	 *
+	 * @param Graph                $data    The data graph.
+	 * @param array<string, mixed> $targets What targets() returned.
+	 *
+	 * @return array<int, Resource|Literal>
+	 */
+	private function classAndNodeTargets(Graph $data, array $targets): array {
 		$nodes = [];
 		foreach ($targets['class'] ?? [] as $class) {
 			$nodes = array_merge($nodes, $data->allOfType($class));
@@ -113,6 +158,19 @@ final class TargetResolver {
 			$nodes[] = $this->term(data: $data, term: $term);
 		}
 
+		return $nodes;
+	}//end classAndNodeTargets()
+
+	/**
+	 * The focus nodes the subjects-of and objects-of targets reach, in that order.
+	 *
+	 * @param Graph                $data    The data graph.
+	 * @param array<string, mixed> $targets What targets() returned.
+	 *
+	 * @return array<int, Resource|Literal>
+	 */
+	private function predicateTargets(Graph $data, array $targets): array {
+		$nodes = [];
 		foreach ($targets['subjectsOf'] ?? [] as $predicate) {
 			$nodes = array_merge($nodes, $data->resourcesMatching($predicate));
 		}
@@ -121,8 +179,8 @@ final class TargetResolver {
 			$nodes = array_merge($nodes, $this->objectsOf(data: $data, predicate: $predicate));
 		}
 
-		return $this->distinct(nodes: $nodes);
-	}//end focusNodes()
+		return $nodes;
+	}//end predicateTargets()
 
 	/**
 	 * Every object of a predicate in the data graph.

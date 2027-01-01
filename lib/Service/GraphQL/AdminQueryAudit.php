@@ -96,31 +96,42 @@ class AdminQueryAudit {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `Uuid::v4()` is the standard Symfony UID pattern used across this codebase.
-	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function record(string $action, AdminQueryRequest $request, array $outcome): void {
-		$user = $this->userSession->getUser();
-
 		$this->auditEntries->writeAuditEntries(
-			[
-				new AuditEntry(
-					uuid: (string) Uuid::v4(),
-					change: new AuditChange(
-						action: $action,
-						changed: $this->changed(request: $request, outcome: $outcome),
-						created: new DateTimeImmutable(),
-					),
-					actor: new AuditActor(
-						user: (string) $user?->getUID(),
-						userName: (string) $user?->getDisplayName(),
-						organisationId: $this->activeOrganisationId(),
-					),
-				),
-			]
+			[$this->entryFor(action: $action, request: $request, outcome: $outcome)]
 		);
 	}//end record()
+
+	/**
+	 * The audit entry of one run or download, by the signed-in user and their active organisation.
+	 *
+	 * @param string               $action  `query.run` or `query.export`.
+	 * @param AdminQueryRequest    $request The document, its variables and the operation name.
+	 * @param array<string, mixed> $outcome The run's outcome.
+	 *
+	 * @return AuditEntry The entry to write.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `Uuid::v4()` is the standard Symfony UID pattern used across this codebase.
+	 */
+	private function entryFor(string $action, AdminQueryRequest $request, array $outcome): AuditEntry {
+		$user = $this->userSession->getUser();
+
+		return new AuditEntry(
+			uuid: (string) Uuid::v4(),
+			change: new AuditChange(
+				action: $action,
+				changed: $this->changed(request: $request, outcome: $outcome),
+				created: new DateTimeImmutable(),
+			),
+			actor: new AuditActor(
+				user: (string) $user?->getUID(),
+				userName: (string) $user?->getDisplayName(),
+				organisationId: $this->activeOrganisationId(),
+			),
+		);
+	}//end entryFor()
 
 	/**
 	 * The `changed` payload: the query and its hash, the operation, the

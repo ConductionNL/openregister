@@ -178,12 +178,11 @@ class OfficeMediaBurner {
 	private function burnParts(ZipArchive $archive, array $burn): void {
 		$fileName = $burn['fileName'];
 		foreach ($burn['byPart'] as $part => $partRegions) {
-			$burned = $this->burner->burn(
+			$image  = new TypedImage(
 				bytes: (string)$archive->getFromName($part),
-				mimeType: $this->imageTypeOf(part: ['name' => $part, 'region' => $partRegions[0]], fileName: $fileName),
-				regions: $partRegions,
-				fileName: $fileName
+				mimeType: $this->imageTypeOf(part: ['name' => $part, 'region' => $partRegions[0]], fileName: $fileName)
 			);
+			$burned = $this->burner->burn(image: $image, regions: new FileRegions(regions: $partRegions, fileName: $fileName));
 			$archive->addFromString($part, $burned);
 		}
 	}//end burnParts()

@@ -101,19 +101,11 @@ class TimeManagerRows {
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function projectNamed(TimeManagerOwnedRow $client, string $name): string|null {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('uuid', 'name', 'status')
-			->from(self::PROJECTS)
-			->where($qb->expr()->eq('client_uuid', $qb->createNamedParameter($client->uuid)))
-			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($client->uid)))
-			->orderBy('id', 'ASC');
-
-		$result = $qb->executeQuery();
+		$result = $this->projectsUnder(client: $client)->executeQuery();
 		$found = null;
 		$row = $result->fetch();
 		while ($row !== false && $found === null) {
-			// The name column is a text column, compared here so no database needs a text equality.
-			if (($row['status'] ?? null) !== self::DELETED && (string)($row['name'] ?? '') === $name) {
+			if ($this->isLiveProjectNamed(row: $row, name: $name) === true) {
 				$found = (string)$row['uuid'];
 			}
 
@@ -123,6 +115,36 @@ class TimeManagerRows {
 		$result->closeCursor();
 		return $found;
 	}//end projectNamed()
+
+	/**
+	 * The query for a user's projects under a client, oldest first.
+	 *
+	 * @param TimeManagerOwnedRow $client The client's uuid and the user.
+	 *
+	 * @return IQueryBuilder The query, not yet executed.
+	 */
+	private function projectsUnder(TimeManagerOwnedRow $client): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		return $qb->select('uuid', 'name', 'status')
+			->from(self::PROJECTS)
+			->where($qb->expr()->eq('client_uuid', $qb->createNamedParameter($client->uuid)))
+			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($client->uid)))
+			->orderBy('id', 'ASC');
+	}//end projectsUnder()
+
+	/**
+	 * Whether a project row is live and has this name.
+	 *
+	 * The name column is a text column, compared here so no database needs a text equality.
+	 *
+	 * @param array<string, mixed> $row  The project row.
+	 * @param string               $name The project name.
+	 *
+	 * @return bool True when the row is live and named so.
+	 */
+	private function isLiveProjectNamed(array $row, string $name): bool {
+		return ($row['status'] ?? null) !== self::DELETED && (string)($row['name'] ?? '') === $name;
+	}//end isLiveProjectNamed()
 
 	/**
 	 * Run the work in one transaction on TimeManager's connection: committed when it returns, rolled back when it throws.

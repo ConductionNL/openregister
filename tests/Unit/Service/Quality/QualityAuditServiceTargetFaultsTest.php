@@ -20,14 +20,14 @@ use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
 use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\QualityAuditService
- * @uses   \OCA\OpenRegister\Service\Quality\QualityAuditStores
- * @uses   \OCA\OpenRegister\Service\Quality\QualityScopeMappers
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\QualityAuditService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\QualityAuditStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\QualityScopeMappers::class)]
 final class QualityAuditServiceTargetFaultsTest extends TestCase {
 
 	/**

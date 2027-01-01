@@ -68,16 +68,23 @@ final class ExampleSetAccessLinkMint {
 			throw new ExampleSetException('"'.$createdBy.'" may not read object "'.$object.'", so may not publish it at a link');
 		}
 
-		return $this->port()->mintObjectLink(
-			minter: $createdBy,
-			objectUuid: $object,
-			terms: new AccessLinkTerms(
-				capabilities: array_values((array) ($data['capabilities'] ?? [])),
-				expiresAt: (string) $data['expiresAt'],
-				label: $this->labelOf(data: $data)
-			)
-		);
+		return $this->port()->mintObjectLink(minter: $createdBy, objectUuid: $object, terms: $this->termsOf(data: $data));
 	}//end mint()
+
+	/**
+	 * The link's terms from the filled fields: its capabilities, expiry and label.
+	 *
+	 * @param array<string, mixed> $data The filled link fields.
+	 *
+	 * @return AccessLinkTerms
+	 */
+	private function termsOf(array $data): AccessLinkTerms {
+		return new AccessLinkTerms(
+			capabilities: array_values((array) ($data['capabilities'] ?? [])),
+			expiresAt: (string) $data['expiresAt'],
+			label: $this->labelOf(data: $data)
+		);
+	}//end termsOf()
 
 	/**
 	 * The declared label, or null when the row names none.

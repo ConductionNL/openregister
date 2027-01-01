@@ -94,11 +94,11 @@ final class PropertyPath {
 	 * @return array<string, mixed> The compiled path.
 	 *
 	 * @throws InvalidArgumentException When the node is not a well-formed path.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function compile(Graph $shapes, Resource $node, int $depth=0): array {
-		if ($depth > self::NESTING_CAP) {
-			throw new InvalidArgumentException(message: 'A property path nests deeper than '.self::NESTING_CAP.' levels.');
-		}
+		$this->guardDepth(depth: $depth);
 
 		if ($node->isBNode() === false) {
 			return ['predicate' => $node->getUri()];
@@ -110,11 +110,9 @@ final class PropertyPath {
 			return ['sequence' => $this->compileList(shapes: $shapes, head: $node, depth: $depth + 1)];
 		}
 
-		foreach (self::UNARY as $kind => $predicate) {
-			$inner = $shapes->get($node->getUri(), '<'.self::SH.$predicate.'>');
-			if ($inner instanceof Resource) {
-				return [$kind => $this->compile(shapes: $shapes, node: $inner, depth: $depth + 1)];
-			}
+		$unary = $this->compileUnary(shapes: $shapes, node: $node, depth: $depth);
+		if ($unary !== null) {
+			return $unary;
 		}
 
 		$alternatives = $shapes->get($node->getUri(), '<'.self::SH.'alternativePath>');
@@ -124,6 +122,43 @@ final class PropertyPath {
 
 		return ['sequence' => $this->compileList(shapes: $shapes, head: $node, depth: $depth + 1)];
 	}//end compile()
+
+	/**
+	 * Refuse a path nested deeper than the cap.
+	 *
+	 * @param int $depth The nesting so far.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the path nests too deep.
+	 */
+	private function guardDepth(int $depth): void {
+		if ($depth > self::NESTING_CAP) {
+			throw new InvalidArgumentException(message: 'A property path nests deeper than '.self::NESTING_CAP.' levels.');
+		}
+	}//end guardDepth()
+
+	/**
+	 * Compile a blank node that names a unary path (inverse, zero or more, one or more, zero or one), or null when it names none.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $node   The blank node.
+	 * @param int      $depth  The nesting so far.
+	 *
+	 * @return array<string, mixed>|null The compiled path.
+	 *
+	 * @throws InvalidArgumentException When the inner node is not a well-formed path.
+	 */
+	private function compileUnary(Graph $shapes, Resource $node, int $depth): ?array {
+		foreach (self::UNARY as $kind => $predicate) {
+			$inner = $shapes->get($node->getUri(), '<'.self::SH.$predicate.'>');
+			if ($inner instanceof Resource) {
+				return [$kind => $this->compile(shapes: $shapes, node: $inner, depth: $depth + 1)];
+			}
+		}
+
+		return null;
+	}//end compileUnary()
 
 	/**
 	 * Compile the members of an RDF list of paths; a path list has two or more.
@@ -218,6 +253,8 @@ final class PropertyPath {
 	 * @return array<int, Resource|Literal>
 	 *
 	 * @throws PathLimitExceededException When a cap of REQ-SHV-015 is reached.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function values(Graph $data, Resource|Literal $focus, array $path): array {
 		$this->visits = 0;

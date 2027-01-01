@@ -154,7 +154,7 @@ class ObjectCollectionsControllerTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->with('case-1', $this->isInstanceOf(ObjectFindOptions::class), true, true)->willReturn($object);
 		$membership = $this->createMock(ObjectMembership::class);
-		$membership->expects($this->once())->method('add')->with($object, 12, $caller)->willReturn(ObjectMembership::CHANGED);
+		$membership->expects($this->once())->method('add')->with($object, ['collectionId' => 12, 'actor' => $caller])->willReturn(ObjectMembership::CHANGED);
 		$membership->expects($this->never())->method('remove');
 		$collections = $this->createMock(ObjectCollections::class);
 		$collections->method('forObject')->with($object, $caller)->willReturn([['id' => 12, 'name' => 'Dossier', 'members' => []]]);
@@ -177,7 +177,7 @@ class ObjectCollectionsControllerTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->once())->method('find')->with('case-1', $this->isInstanceOf(ObjectFindOptions::class), true, true)->willReturn($object);
 		$membership = $this->createMock(ObjectMembership::class);
-		$membership->expects($this->once())->method('remove')->with($object, 12, $caller)->willReturn(ObjectMembership::CHANGED);
+		$membership->expects($this->once())->method('remove')->with($object, ['collectionId' => 12, 'actor' => $caller])->willReturn(ObjectMembership::CHANGED);
 		$membership->expects($this->never())->method('add');
 		$collections = $this->createMock(ObjectCollections::class);
 		$collections->expects($this->once())->method('forObject')->with($object, $caller)->willReturn([]);

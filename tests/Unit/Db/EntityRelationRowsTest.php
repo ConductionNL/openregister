@@ -20,14 +20,16 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\DecisionMetadataChange;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Db\EntityRelationRows
- * @covers \OCA\OpenRegister\Db\DecisionMetadataChange
- *
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Db\EntityRelationRows::class)]
+#[CoversClass(\OCA\OpenRegister\Db\DecisionMetadataChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
 class EntityRelationRowsTest extends TestCase {
 
 	/**

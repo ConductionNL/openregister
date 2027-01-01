@@ -17,12 +17,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\MacroActionBinding;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\MacroActionBinding
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\MacroActionBinding::class)]
 class MacroActionBindingGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/macro-action-binding-golden.json';
 

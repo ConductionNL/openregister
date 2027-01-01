@@ -46,6 +46,8 @@ final class ShaclReport {
 	 * Whether the data conforms to the shapes.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function conforms(): bool {
 		return $this->results === [];
@@ -55,6 +57,8 @@ final class ShaclReport {
 	 * The results, in the order they were found.
 	 *
 	 * @return array<int, ShaclResult>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function results(): array {
 		return $this->results;

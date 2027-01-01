@@ -36,6 +36,17 @@ use ReflectionProperty;
 
 /**
  * @covers \OCA\OpenRegister\Service\Integration\IntegrationsCapabilityFactory
+ * @uses   \OCA\OpenRegister\Controller\IntegrationControllersRegistrar
+ * @uses   \OCA\OpenRegister\Controller\IntegrationControllersWiring
+ * @uses   \OCA\OpenRegister\Kernel\Compat\DirectServiceAliases
+ * @uses   \OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar
+ * @uses   \OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationFlowLinkFactory
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationListenerWiring
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationMailSeams
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationRegistryFactories
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationSeamFactories
+ * @uses   \OCA\OpenRegister\Service\Integration\IntegrationWiring
  */
 final class IntegrationsCapabilityFactoryTest extends TestCase {
 
@@ -72,7 +83,7 @@ final class IntegrationsCapabilityFactoryTest extends TestCase {
 	 * The capability is built with the container's semantic provider port (the Core catalogue),
 	 * so `semanticProviders` advertises the cached list rather than always [].
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/tasks.md#task-4.1
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *
 	 * @return void
 	 */

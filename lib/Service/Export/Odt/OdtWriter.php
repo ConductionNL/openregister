@@ -62,10 +62,7 @@ class OdtWriter implements OdtWriterInterface {
 		$houseStyle = $layout->houseStyle;
 		$converter  = new HtmlToOdt();
 		$text = $converter->convert(html: $html);
-		$title = $converter->title();
-		if ($title === '') {
-			$title = 'Document';
-		}
+		$title = self::documentTitle(converter: $converter);
 
 		$parts = [
 			'content.xml' => $this->contentPart(text: $text, houseStyle: $houseStyle),
@@ -76,6 +73,22 @@ class OdtWriter implements OdtWriterInterface {
 
 		return (new OdtPackage())->bytes(parts: $parts + ($houseStyle?->packageParts() ?? []));
 	}//end fromHtml()
+
+	/**
+	 * The title the converter read from the HTML, or "Document" when it found none.
+	 *
+	 * @param HtmlToOdt $converter The converter, after it converted the HTML.
+	 *
+	 * @return string The document title.
+	 */
+	private static function documentTitle(HtmlToOdt $converter): string {
+		$title = $converter->title();
+		if ($title === '') {
+			return 'Document';
+		}
+
+		return $title;
+	}//end documentTitle()
 
 	/**
 	 * The content part: the converted text under the document's styles.

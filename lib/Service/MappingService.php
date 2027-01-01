@@ -471,24 +471,39 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 		$values   = [];
 
 		foreach ($run->mapping->getMapping() as $key => $value) {
-			if ($this->isPresentPath(dotInput: $dotInput, value: $value) === true) {
-				$values[$key] = $dotInput->get($value);
-				continue;
-			}
-
-			if (self::isMissingRootPath(key: $key, value: $value) === true) {
-				$values[$key] = null;
-				continue;
-			}
-
-			$values[$key] = $value;
-			if (is_array($value) === false) {
-				$values[$key] = $this->renderRule(run: $run, key: $key);
-			}
+			$values[$key] = $this->ruleValue(run: $run, dotInput: $dotInput, key: $key, value: $value);
 		}
 
 		return $values;
 	}//end mappedValues()
+
+	/**
+	 * The value of one mapping rule.
+	 *
+	 * @param MappingRun $run      The mapping recipe and its input.
+	 * @param Dot        $dotInput The input, keys encoded for dot access.
+	 * @param int|string $key      The output key of the rule.
+	 * @param mixed      $value    The rule's value.
+	 *
+	 * @return mixed The path value, null for a missing root path, the array as it is, or the rendered template.
+	 *
+	 * @throws Exception When a template fails to render
+	 */
+	private function ruleValue(MappingRun $run, Dot $dotInput, int|string $key, mixed $value): mixed {
+		if ($this->isPresentPath(dotInput: $dotInput, value: $value) === true) {
+			return $dotInput->get($value);
+		}
+
+		if (self::isMissingRootPath(key: $key, value: $value) === true) {
+			return null;
+		}
+
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return $this->renderRule(run: $run, key: $key);
+	}//end ruleValue()
 
 	/**
 	 * Whether a rule's value is a path that the input holds.
@@ -529,8 +544,8 @@ class MappingService implements MappingServiceInterface, MappingRunnerInterface 
 	 * @throws MappingRejected When the template calls `fail(reason)`.
 	 * @throws Exception       When the template fails to render
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-mapping-structured-results/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
-	 * @spec openspec/changes/archive/2026-12-24-flow-mapping-engine-traps/specs/flow-mapping/spec.md
+	 * @spec openspec/specs/flow-mapping/spec.md#requirement-a-single-expression-rule-keeps-its-native-type
+	 * @spec openspec/specs/flow-mapping/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MappingRejected::foundIn() is a stateless lookup over the error chain.
 	 */

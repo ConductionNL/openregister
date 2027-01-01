@@ -2590,7 +2590,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return string|null The key, or null when the object has no identifier.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private static function visitKey(ObjectEntity $object): ?string {
 		$uuid = $object->getUuid();
@@ -4244,7 +4244,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return bool True when the reader may manage the object.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function mayManage(ObjectEntity $entity, ?string $owner): bool {
 		try {
@@ -4983,7 +4983,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, array<string, mixed>> The descriptors, keyed by property name.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function exposuresFor(?Schema $schema): array {
 		if ($schema === null) {
@@ -5007,7 +5007,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return LinkExposure
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/referential-integrity/spec.md
+	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private function exposureRules(): LinkExposure {
 		$this->linkExposure ??= new LinkExposure();
@@ -5034,7 +5034,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array<string, mixed> The projection.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function applyLinkExposure(array $rendered, ?array $descriptor): array {
 		if ($descriptor === null) {
@@ -5062,7 +5062,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The envelope and the body.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-relations-that-travel-and-what-they-expose/specs/row-field-level-security/spec.md
+	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private static function splitEnvelope(array $rendered): array {
 		$envelope = [];
@@ -6289,11 +6289,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
-		$preloadedObjects = $this->stores->mappers->objectCacheService->preloadObjects(
-			identifiers: $uuids,
-			registerId: $this->sharedRegisterIdOf(entities: $entities),
-			schemaIds: $this->extendTargetSchemaIds(entities: $entities, extend: $extend)
-		);
+		$preloadedObjects = $this->loadExtendTargets(entities: $entities, extend: $extend, uuids: $uuids);
 		$this->cacheExtendTargets(objects: $preloadedObjects);
 
 		$this->logPreloaded(
@@ -6301,6 +6297,23 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			counts: ['entityCount' => count($entities), 'requestedUuids' => count($uuids), 'loadedObjects' => count($preloadedObjects)]
 		);
 	}//end cachePreloadedObjects()
+
+	/**
+	 * Load the objects a page's extend list names in one query, scoped to the shared register and the extend target schemas.
+	 *
+	 * @param array $entities The page of entities: the register they share.
+	 * @param array $extend   The extend list; the schemas its properties reference scope the load.
+	 * @param array $uuids    The identifiers to load.
+	 *
+	 * @return array The preloaded objects.
+	 */
+	private function loadExtendTargets(array $entities, array $extend, array $uuids): array {
+		return $this->stores->mappers->objectCacheService->preloadObjects(
+			identifiers: $uuids,
+			registerId: $this->sharedRegisterIdOf(entities: $entities),
+			schemaIds: $this->extendTargetSchemaIds(entities: $entities, extend: $extend)
+		);
+	}//end loadExtendTargets()
 
 	/**
 	 * Log a batch preload at debug level with its counts.
