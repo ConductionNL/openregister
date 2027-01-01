@@ -197,7 +197,21 @@
           "tree",
           "gallery"
         ],
-        "actionsFrom": "openregister"
+        "actionsFrom": "openregister",
+        "bulkActions": [
+          {
+            "id": "migrate",
+            "label": "Migrate",
+            "icon": "DatabaseExport",
+            "handler": "openBulkMigrate"
+          },
+          {
+            "id": "validate",
+            "label": "Validate",
+            "icon": "CheckCircle",
+            "handler": "openBulkValidate"
+          }
+        ]
       }
     },
     {

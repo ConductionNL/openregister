@@ -19,6 +19,7 @@ import {
 	exportFlows,
 } from './services/flowTransfer.js'
 import { useNavigationStore } from './store/modules/navigation.js'
+import { useObjectStore } from './store/modules/object.js'
 
 /**
  * Where Add integration lands: integriq's overview, preset to OpenRegister, linking.
@@ -112,9 +113,54 @@ function exportFailureMessage(error) {
 	)
 }
 
+/**
+ * The tables page's Migrate bulk action: opens the migration modal for the selection.
+ *
+ * @param {{selectedIds: Array<string>}} scope The selection.
+ * @return {void}
+ * @spec openspec/specs/entity-management-modals/spec.md
+ */
+export function openBulkMigrate(scope) {
+	if (stageSelection(scope)) {
+		useNavigationStore(pinia).setModal('migrationObject')
+	}
+}
+
+/**
+ * The tables page's Validate bulk action: opens the mass-validate dialog for the selection.
+ *
+ * @param {{selectedIds: Array<string>}} scope The selection.
+ * @return {void}
+ * @spec openspec/specs/entity-management-modals/spec.md
+ */
+export function openBulkValidate(scope) {
+	if (stageSelection(scope)) {
+		useNavigationStore(pinia).setDialog('massValidateObjects')
+	}
+}
+
+/**
+ * Hand a bulk action's selection to the object store, where the OpenRegister
+ * modals read it.
+ *
+ * @param {{selectedIds: Array<string>}} scope The selection.
+ * @return {boolean} Whether anything was selected.
+ * @spec openspec/specs/entity-management-modals/spec.md
+ */
+function stageSelection(scope) {
+	const ids = scope?.selectedIds ?? []
+	if (ids.length === 0) {
+		return false
+	}
+	useObjectStore(pinia).setSelectedObjects(ids)
+	return true
+}
+
 export default {
 	openIntegriqConnections,
 	openConnectionReportDialog,
 	openFlowImport,
 	exportSelectedFlows,
+	openBulkMigrate,
+	openBulkValidate,
 }

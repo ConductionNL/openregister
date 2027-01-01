@@ -35,3 +35,16 @@ describe('the tables page', () => {
 		expect(page.config.actionsFrom).toBe('openregister')
 	})
 })
+
+describe('the tables page bulk actions', () => {
+	it('names a registered handler for Migrate and Validate', () => {
+		const handlers = Object.fromEntries(
+			page.config.bulkActions.map((action) => [action.id, action.handler]),
+		)
+
+		expect(handlers).toEqual({
+			migrate: 'openBulkMigrate',
+			validate: 'openBulkValidate',
+		})
+	})
+})
