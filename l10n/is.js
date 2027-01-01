@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Þýðingarstillingar vistaðar",
     "Translation style guide" : "Stílleiðbeiningar fyrir þýðingar",
     "Translation term" : "Þýðingarhugtak",
+    "Transparency" : "Gagnsæi",
     "Transport" : "Flutningsleið",
     "Transport channel used for this delivery attempt." : "Flutningsleið sem notuð var fyrir þessa afhendingartilraun.",
     "Transport Receipt" : "Flutningskvittun",

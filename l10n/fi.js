@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Käännösasetukset tallennettu",
     "Translation style guide" : "Käännöksen tyyliopas",
     "Translation term" : "Käännöstermi",
+    "Transparency" : "Läpinäkyvyys",
     "Transport" : "Siirtokanava",
     "Transport channel used for this delivery attempt." : "Tässä toimitusyrityksessä käytetty siirtokanava.",
     "Transport Receipt" : "Siirtokuitti",

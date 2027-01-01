@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Tõlkesätted salvestatud",
     "Translation style guide" : "Tõlke stiilijuhend",
     "Translation term" : "Tõlketermin",
+    "Transparency" : "Läbipaistvus",
     "Transport" : "Edastuskanal",
     "Transport channel used for this delivery attempt." : "Selle tarnekatse jaoks kasutatud edastuskanal.",
     "Transport Receipt" : "Edastuskviitung",

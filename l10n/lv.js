@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Tulkošanas iestatījumi veiksmīgi saglabāti",
     "Translation style guide" : "Tulkošanas stila rokasgrāmata",
     "Translation term" : "Tulkošanas termins",
+    "Transparency" : "Pārredzamība",
     "Transport" : "Pārsūtīšanas kanāls",
     "Transport channel used for this delivery attempt." : "Šim piegādes mēģinājumam izmantotais pārsūtīšanas kanāls.",
     "Transport Receipt" : "Pārsūtīšanas kvīts",

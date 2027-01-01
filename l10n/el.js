@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Οι ρυθμίσεις μετάφρασης αποθηκεύτηκαν με επιτυχία",
     "Translation style guide" : "Οδηγός ύφους μετάφρασης",
     "Translation term" : "Όρος μετάφρασης",
+    "Transparency" : "Διαφάνεια",
     "Transport" : "Κανάλι μεταφοράς",
     "Transport channel used for this delivery attempt." : "Κανάλι μεταφοράς που χρησιμοποιήθηκε για αυτή την απόπειρα παράδοσης.",
     "Transport Receipt" : "Απόδειξη μεταφοράς",

@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Paramètres de traduction enregistrés avec succès",
     "Translation style guide" : "Guide de style de traduction",
     "Translation term" : "Terme de traduction",
+    "Transparency" : "Transparence",
     "Transport" : "Canal de transport",
     "Transport channel used for this delivery attempt." : "Canal de transport utilisé pour cette tentative de livraison.",
     "Transport Receipt" : "Accusé de transport",

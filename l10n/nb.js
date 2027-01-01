@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Innstillingene for oversettelse er lagret",
     "Translation style guide" : "Stilguide for oversettelse",
     "Translation term" : "Oversettelsesuttrykk",
+    "Transparency" : "Åpenhet",
     "Transport" : "Transportkanal",
     "Transport channel used for this delivery attempt." : "Transportkanalen som ble brukt for dette leveringsforsøket.",
     "Transport Receipt" : "Transportkvittering",

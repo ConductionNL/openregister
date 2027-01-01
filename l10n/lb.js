@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Iwwersetzungsastellungen erfollegräich gespäichert",
     "Translation style guide" : "Stilguide fir d'Iwwersetzung",
     "Translation term" : "Iwwersetzungsbegrëff",
+    "Transparency" : "Transparenz",
     "Transport" : "Iwwerdroungswee",
     "Transport channel used for this delivery attempt." : "Transportkanal, deen fir dëse Liwwerversuch benotzt gouf.",
     "Transport Receipt" : "Iwwerdroungsbeleg",

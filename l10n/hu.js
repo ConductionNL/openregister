@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "A fordítási beállítások mentve",
     "Translation style guide" : "Fordítási stílusútmutató",
     "Translation term" : "Fordítási kifejezés",
+    "Transparency" : "Átláthatóság",
     "Transport" : "Átviteli csatorna",
     "Transport channel used for this delivery attempt." : "Az ehhez a kézbesítési kísérlethez használt átviteli csatorna.",
     "Transport Receipt" : "Átviteli nyugta",

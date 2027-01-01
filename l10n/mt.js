@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "L-issettjar tat-traduzzjoni ġie ssejvjat b'suċċess",
     "Translation style guide" : "Gwida tal-istil għat-traduzzjoni",
     "Translation term" : "Terminu tat-traduzzjoni",
+    "Transparency" : "Trasparenza",
     "Transport" : "Kanal tat-trasport",
     "Transport channel used for this delivery attempt." : "Il-kanal tat-trasport użat għal dan l-attentat ta' kunsinna.",
     "Transport Receipt" : "Irċevuta tat-trasport",

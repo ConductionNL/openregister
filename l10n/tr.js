@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Çeviri ayarları başarıyla kaydedildi",
     "Translation style guide" : "Çeviri stil kılavuzu",
     "Translation term" : "Çeviri terimi",
+    "Transparency" : "Şeffaflık",
     "Transport" : "Aktarım kanalı",
     "Transport channel used for this delivery attempt." : "Bu teslim denemesinde kullanılan aktarım kanalı.",
     "Transport Receipt" : "Aktarım makbuzu",

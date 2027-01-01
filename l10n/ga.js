@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Sábháladh na socruithe aistriúcháin",
     "Translation style guide" : "Treoir stíle aistriúcháin",
     "Translation term" : "Téarma aistriúcháin",
+    "Transparency" : "Trédhearcacht",
     "Transport" : "Cainéal iompair",
     "Transport channel used for this delivery attempt." : "An cainéal iompair a úsáideadh don iarracht seachadta seo.",
     "Transport Receipt" : "Admháil iompair",

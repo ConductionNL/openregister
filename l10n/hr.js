@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Postavke prijevoda uspješno su spremljene",
     "Translation style guide" : "Stilski priručnik za prijevod",
     "Translation term" : "Prijevodni pojam",
+    "Transparency" : "Transparentnost",
     "Transport" : "Kanal prijenosa",
     "Transport channel used for this delivery attempt." : "Prijenosni kanal korišten za ovaj pokušaj isporuke.",
     "Transport Receipt" : "Potvrda o prijenosu",

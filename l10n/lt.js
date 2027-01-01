@@ -5202,6 +5202,7 @@ OC.L10N.register(
     "Translation settings saved successfully" : "Vertimo nustatymai sėkmingai įrašyti",
     "Translation style guide" : "Vertimo stiliaus vadovas",
     "Translation term" : "Vertimo terminas",
+    "Transparency" : "Skaidrumas",
     "Transport" : "Perdavimo kanalas",
     "Transport channel used for this delivery attempt." : "Šiam pristatymo bandymui naudotas perdavimo kanalas.",
     "Transport Receipt" : "Perdavimo kvitas",

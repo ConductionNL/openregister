@@ -514,6 +514,13 @@
           "fields": { "label": "titel", "description": "beschrijving", "category": "category", "meta": "widgets" },
           "route": "reportView",
           "countLabel": "Widgets: {count}"
+        },
+        "categories": {
+          "operational": "Operations",
+          "compliance": "Compliance",
+          "transparency": "Transparency",
+          "audit": "Audit",
+          "custom": "Other"
         }
       }
     },
