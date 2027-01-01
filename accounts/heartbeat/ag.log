@@ -1793,3 +1793,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-01T12:44:58Z ag-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#22446,ConductionNL/dossiq#11016,ConductionNL/dossiq#11021,ConductionNL/pipelinq#6584
 2027-01-01T13:04:44Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T13:11:57Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-01T13:49:23Z ag-8 end ConductionNL/dossiq#11266 built as dossiq#11283 (mailParty schema, MailPartyRecords, one-time repair step), ready for review; reviews: pipelinq#6872, openregister#23589, portaliq#6171 approved
+- 2027-01-01T13:49:23Z ag-8 run-end 38m reason:other: under 10 minutes left for the next review stories:ConductionNL/dossiq#11266
