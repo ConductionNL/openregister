@@ -129,8 +129,10 @@ final class ReportWorkingClock {
 	 */
 	private static function daysOf(mixed $value): array {
 		$valid = (is_array($value) === true && $value !== []);
-		foreach ((is_array($value) === true ? $value : []) as $day) {
-			$valid = ($valid === true && is_int($day) === true && $day >= 1 && $day <= 7);
+		foreach (array_filter([$value], is_array(...)) as $list) {
+			foreach ($list as $day) {
+				$valid = ($valid === true && is_int($day) === true && $day >= 1 && $day <= 7);
+			}
 		}
 
 		if ($valid === false) {

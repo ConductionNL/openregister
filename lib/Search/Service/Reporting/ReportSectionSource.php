@@ -120,8 +120,7 @@ final class ReportSectionSource {
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
-		$declaredClock      = ($section['workingClock'] ?? $dataSource['workingClock'] ?? null);
-		$this->workingClock = ($declaredClock === null) ? null : new ReportWorkingClock(declaration: $declaredClock);
+		$this->workingClock = self::clockOf(value: ($section['workingClock'] ?? $dataSource['workingClock'] ?? null));
 	}//end __construct()
 
 	/**
@@ -176,6 +175,23 @@ final class ReportSectionSource {
 
 		return $copy;
 	}//end inPeriod()
+
+	/**
+	 * The working clock a `workingClock` declares; null for calendar time.
+	 *
+	 * @param mixed $value The raw `workingClock`.
+	 *
+	 * @return ReportWorkingClock|null
+	 *
+	 * @throws InvalidArgumentException When the declaration is not a usable clock.
+	 */
+	private static function clockOf(mixed $value): ?ReportWorkingClock {
+		if ($value === null) {
+			return null;
+		}
+
+		return new ReportWorkingClock(declaration: $value);
+	}//end clockOf()
 
 	/**
 	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.
