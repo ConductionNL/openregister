@@ -58,9 +58,9 @@ final class ReportTotalSection {
 	}//end applies()
 
 	/**
-	 * Refuse a malformed metric list, or an expression that does not parse, before anything is read.
+	 * Refuse a total section whose metric list is malformed or holds an expression that cannot be read, before anything is read.
 	 *
-	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $section The section; any other section is left alone.
 	 *
 	 * @return void
 	 *
@@ -68,9 +68,11 @@ final class ReportTotalSection {
 	 *
 	 * @spec openspec/changes/report-total-section-metrics/specs/rapportage-bi-export/spec.md
 	 */
-	public function assertValid(array $section): void {
-		ReportGroupedTable::metrics(section: $section);
-	}//end assertValid()
+	public static function assertSection(array $section): void {
+		if (($section['type'] ?? 'grouped') === 'total' && ReportGroupedTable::applies(section: $section) === true) {
+			ReportGroupedTable::metrics(section: $section);
+		}
+	}//end assertSection()
 
 	/**
 	 * The section's one group and its one-row table.
@@ -112,19 +114,10 @@ final class ReportTotalSection {
 	 */
 	private function valueOf(array $metric, array $filter): int|float|null {
 		if ($metric['metric'] !== ReportGroupedTable::EXPRESSION) {
-			return $this->aggregate(metric: $metric['metric'], field: $metric['field'], filter: $filter);
+			return $this->aggregate(call: ['metric' => $metric['metric'], 'field' => $metric['field'], 'filter' => $filter]);
 		}
 
-		$value = (new ReportMetricExpression(expression: $metric['expression']))->evaluate(
-			aggregate: function (string $name, ?string $field, array $extra, array $dates) use ($filter): int|float {
-				if ($dates !== [] || in_array($name, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) === true) {
-					throw new InvalidArgumentException(sprintf('The `%s` function cannot be used in a total section\'s metric list.', $name));
-				}
-
-				return $this->aggregate(metric: $name, field: $field, filter: array_merge($filter, $extra));
-			}
-		);
-
+		$value = $this->evaluated(expression: $metric['expression'], filter: $filter);
 		if ($value === null) {
 			return null;
 		}
@@ -133,21 +126,55 @@ final class ReportTotalSection {
 	}//end valueOf()
 
 	/**
+	 * A calculated expression over ungrouped aggregations.
+	 *
+	 * @param string               $expression The expression.
+	 * @param array<string, mixed> $filter     The source filter.
+	 *
+	 * @return float|null
+	 *
+	 * @throws InvalidArgumentException When it needs more than a total can read.
+	 */
+	private function evaluated(string $expression, array $filter): ?float {
+		return (new ReportMetricExpression(expression: $expression))->evaluate(
+			aggregate: function (string $name, ?string $field, array $extra, array $dates) use ($filter): int|float {
+				if ($dates !== [] || in_array($name, [ReportMetricExpression::WITHIN, ReportMetricExpression::GROUPS], true) === true) {
+					throw new InvalidArgumentException(sprintf('The `%s` function cannot be used in a total section\'s metric list.', $name));
+				}
+
+				return $this->aggregate(call: ['metric' => $name, 'field' => $field, 'filter' => array_merge($filter, $extra)]);
+			}
+		);
+	}//end evaluated()
+
+	/**
 	 * One ungrouped aggregation.
 	 *
-	 * @param string               $metric The aggregate metric.
-	 * @param string|null          $field  Its field.
-	 * @param array<string, mixed> $filter The filter.
+	 * @param array{metric: string, field: string|null, filter: array<string, mixed>} $call The metric, its field and the filter.
 	 *
 	 * @return int|float
 	 */
-	private function aggregate(string $metric, ?string $field, array $filter): int|float {
-		$result = ($this->run)(AggregationQuery::grouped(metric: $metric, field: $field, filter: $filter, groupBy: null));
-		$value  = ($result['value'] ?? $result['count'] ?? 0);
+	private function aggregate(array $call): int|float {
+		$query = AggregationQuery::grouped(metric: $call['metric'], field: $call['field'], filter: $call['filter'], groupBy: null);
+
+		return self::scalarOf(result: ($this->run)($query));
+	}//end aggregate()
+
+	/**
+	 * The single value of an ungrouped run.
+	 *
+	 * @param array<string, mixed> $result The runner's envelope.
+	 *
+	 * @return int|float
+	 *
+	 * @spec openspec/changes/report-total-section-metrics/specs/rapportage-bi-export/spec.md
+	 */
+	public static function scalarOf(array $result): int|float {
+		$value = ($result['value'] ?? $result['count'] ?? 0);
 		if (is_int($value) === true || is_float($value) === true) {
 			return $value;
 		}
 
 		return (float)$value;
-	}//end aggregate()
+	}//end scalarOf()
 }//end class

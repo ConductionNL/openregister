@@ -155,14 +155,9 @@ class ReportSectionQuery {
 			return $this->pivotData(request: ['source' => $source, 'section' => $section, 'filter' => $filter]);
 		}
 
-		$grouped = $this->groupedSection(source: $source);
-		if ($grouped->applies(section: $section) === true) {
-			return $grouped->data(section: $section, filter: $filter);
-		}
-
-		$total = $this->totalSection(source: $source);
-		if ($total->applies(section: $section) === true) {
-			return $total->data(section: $section, filter: $filter);
+		$listed = $this->metricListData(source: $source, section: $section, filter: $filter);
+		if ($listed !== null) {
+			return $listed;
 		}
 
 		return ['groups' => $this->aggregateGroups(source: $source, section: $section, filter: $filter)];
@@ -193,6 +188,29 @@ class ReportSectionQuery {
 			products: $products
 		);
 	}//end groupedSection()
+
+	/**
+	 * A grouped or total section that lists metrics, with its table; null for any other section.
+	 *
+	 * @param ReportSectionSource  $source  Where the section counts.
+	 * @param array<string, mixed> $section The section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function metricListData(ReportSectionSource $source, array $section, array $filter): ?array {
+		$grouped = $this->groupedSection(source: $source);
+		if ($grouped->applies(section: $section) === true) {
+			return $grouped->data(section: $section, filter: $filter);
+		}
+
+		$total = $this->totalSection(source: $source);
+		if ($total->applies(section: $section) === true) {
+			return $total->data(section: $section, filter: $filter);
+		}
+
+		return null;
+	}//end metricListData()
 
 	/**
 	 * The total-section reader of a source, run with the caller's rights.
@@ -361,11 +379,6 @@ class ReportSectionQuery {
 		$grouped = new ReportGroupedSection(run: static fn (): array => []);
 		if ($grouped->applies(section: $section) === true) {
 			$grouped->assertValid(section: $section);
-		}
-
-		$total = new ReportTotalSection(run: static fn (): array => []);
-		if ($total->applies(section: $section) === true) {
-			$total->assertValid(section: $section);
 		}
 
 		(new ReportSectionRows())->assertRanking(section: $section, index: $index);
@@ -702,11 +715,6 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function scalar(array $result): int|float {
-		$value = ($result['value'] ?? $result['count'] ?? 0);
-		if (is_int($value) === true || is_float($value) === true) {
-			return $value;
-		}
-
-		return (float)$value;
+		return ReportTotalSection::scalarOf(result: $result);
 	}//end scalar()
 }//end class

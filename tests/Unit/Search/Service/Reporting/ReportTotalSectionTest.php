@@ -105,7 +105,7 @@ final class ReportTotalSectionTest extends TestCase {
 		$section = $this->section([]);
 
 		try {
-			$section->assertValid(['type' => 'total', 'metrics' => [['expression' => 'SUM(currentBalance, currentBalance>0)']]]);
+			ReportTotalSection::assertSection(['type' => 'total', 'metrics' => [['expression' => 'SUM(currentBalance, currentBalance>0)']]]);
 			$this->fail('An unreadable condition must be refused.');
 		} catch (InvalidArgumentException $e) {
 			$this->assertNotSame('', $e->getMessage());
@@ -114,8 +114,14 @@ final class ReportTotalSectionTest extends TestCase {
 		$this->assertSame([], $this->sent, 'validation sends no query');
 	}
 
+	public function testAnotherSectionTypeIsNotChecked(): void {
+		ReportTotalSection::assertSection(['type' => 'grouped', 'metrics' => [['metric' => 'median']]]);
+
+		$this->addToAssertionCount(1);
+	}
+
 	public function testAMalformedMetricListIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->section([])->assertValid(['type' => 'total', 'metrics' => [['metric' => 'median']]]);
+		ReportTotalSection::assertSection(['type' => 'total', 'metrics' => [['metric' => 'median']]]);
 	}
 }

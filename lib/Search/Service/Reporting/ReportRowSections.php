@@ -98,6 +98,7 @@ class ReportRowSections {
 		}
 
 		ReportMetricLevel::assertMetricSection(section: $section);
+		ReportTotalSection::assertSection(section: $section);
 	}//end assertConfig()
 
 	/**
