@@ -564,6 +564,8 @@ class PortalTaskNodeTest extends TestCase {
 	 * Re-entry with a reason creates a NEW task: fresh match, reason, cycle 2,
 	 * the previous uuid, delivered as a re-ask; the slot moves to the new task.
 	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-a-re-ask-creates-a-new-task-carrying-a-mandatory-reason
+	 *
 	 * @return void
 	 */
 	public function testReEntryWithAReasonCreatesANewTaskCarryingCycleTwoAndThePreviousUuid(): void {
