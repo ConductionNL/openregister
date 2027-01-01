@@ -214,6 +214,8 @@ final class InjectableSecretRead {
 	 * @return never
 	 *
 	 * @throws CredentialAccessDeniedException Always.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CredentialAccessDeniedException::afterLogging, the named constructor every denial goes through.
 	 */
 	private function deny(string $reason, string $credentialId): never {
 		throw CredentialAccessDeniedException::afterLogging(logger: $this->outbound->logger, reason: $reason, credentialId: $credentialId);
