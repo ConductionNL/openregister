@@ -19,7 +19,7 @@ declare(strict_types=1);
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/scoped-object-delete-api/tasks.md#5
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service;

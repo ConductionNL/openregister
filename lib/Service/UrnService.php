@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Urn\UrnCatalogLookup;
 use OCA\OpenRegister\Service\Urn\UrnInstanceSlug;
 use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
 use OCP\IURLGenerator;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * RFC 8141-compliant URN identifiers for OpenRegister objects.

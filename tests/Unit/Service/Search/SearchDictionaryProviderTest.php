@@ -266,6 +266,41 @@ class SearchDictionaryProviderTest extends TestCase {
 	}//end testTheDictionaryReadsWithoutCounting()
 
 	/**
+	 * An administrator's edit is searched with on the next request: nothing outlives the request that read it.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testAnEditTakesEffectOnTheNextRequest(): void {
+		$synonyms = [];
+		$this->objects->method('searchObjects')->willReturnCallback(
+			static function (array $searchQuery) use (&$synonyms): array {
+				$uri = ($searchQuery['uri'] ?? null);
+				if ($uri !== null) {
+					return [['@self' => ['id' => 'uuid-of-' . $uri]]];
+				}
+
+				$scheme = (string)($searchQuery['inScheme'] ?? '');
+				return ($scheme === 'uuid-of-' . SearchDictionaryProvider::SYNONYM_SCHEME) ? $synonyms : [];
+			}
+		);
+		$caps = new SynonymCaps(5, 20);
+
+		$before = $this->provider->forLanguage('nl')->expand('bezwaar', $caps)->term();
+
+		$synonyms = [['prefLabel' => ['nl' => 'bezwaar'], 'altLabel' => ['nl' => ['beroep']]]];
+		$nextRequest = new SearchDictionaryProvider(
+			new SchemaCatalog(registers: $this->registers, schemas: $this->schemas, tables: $this->objects),
+			$this->appConfig,
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertSame('bezwaar', $before);
+		$this->assertSame('(bezwaar OR beroep)', $nextRequest->forLanguage('nl')->expand('bezwaar', $caps)->term());
+	}//end testAnEditTakesEffectOnTheNextRequest()
+
+	/**
 	 * The caps are administered, with documented defaults.
 	 *
 	 * @return void

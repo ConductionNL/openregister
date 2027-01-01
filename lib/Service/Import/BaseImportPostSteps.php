@@ -98,16 +98,33 @@ class BaseImportPostSteps {
 		}
 
 		$outcomes = [];
-		foreach ($history as $name => $entry) {
-			$table = $read->table(name: (string) $name);
-			if ($table !== null) {
-				$outcomes[] = $this->history->write(
-					write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
-					pass: $pass
-				);
-			}
+		foreach ($this->presentTables(read: $read, history: $history) as [$table, $entry]) {
+			$outcomes[] = $this->history->write(
+				write: new BaseHistoryWrite(table: $table, entry: $entry, source: $read->source, actor: $pass->user),
+				pass: $pass
+			);
 		}
 
 		return $outcomes;
 	}//end writeHistory()
+
+	/**
+	 * The detected history tables the base holds, each with its entry, in detection order.
+	 *
+	 * @param BaseSet                                                $read    The base as read.
+	 * @param array<string, array{parent: string, column: string}> $history The detected history tables, by name.
+	 *
+	 * @return list<array{0: BaseTable, 1: array{parent: string, column: string}}>
+	 */
+	private function presentTables(BaseSet $read, array $history): array {
+		$present = [];
+		foreach ($history as $name => $entry) {
+			$table = $read->table(name: (string) $name);
+			if ($table !== null) {
+				$present[] = [$table, $entry];
+			}
+		}
+
+		return $present;
+	}//end presentTables()
 }//end class

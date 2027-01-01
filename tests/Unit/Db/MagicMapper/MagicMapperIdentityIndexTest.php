@@ -13,7 +13,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md
+ * @spec openspec/specs/objects-crud/spec.md
  */
 
 declare(strict_types=1);
@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -41,7 +42,7 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIdentityIndex::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnaccentProbe::class)]

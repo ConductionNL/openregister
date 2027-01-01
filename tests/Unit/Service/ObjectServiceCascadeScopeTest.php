@@ -139,11 +139,13 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
 #[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\OwnIdProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RenderRequest::class)]
 class ObjectServiceCascadeScopeTest extends TestCase {
 
 	/** @var ObjectService */
@@ -191,7 +193,7 @@ class ObjectServiceCascadeScopeTest extends TestCase {
 		$this->objectMapper = $this->createMock(MagicMapper::class);
 		$this->cascadingHandler = $this->createMock(CascadingHandler::class);
 		$this->dateTimeNormalizer = $this->createMock(DateTimeNormalizer::class);
-		$this->renderHandler->method('renderEntity')->willReturnArgument(0);
+		$this->renderHandler->method('render')->willReturnArgument(0);
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('Object not found'));
 
 		$this->saveHandler->method('enterCascadeScope')->willReturnCallback(

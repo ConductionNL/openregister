@@ -61,6 +61,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -140,7 +141,7 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ResolvesRegisterAndSchemaTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
@@ -151,6 +152,14 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyRuleEvaluation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\StateHiddenProperties::class)]
 class ObjectsControllerWriteOnlyListLeakTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
 

@@ -33,7 +33,8 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
+use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -87,9 +88,21 @@ final class ReportRollUpSectionTest extends TestCase {
 		return new ReportTemplateGenerator(
 			sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))),
 			renderService: $this->render(),
-			grouped: new ReportGroupedExtras(rollUps: new ReportRollUpSection(reader: $reader))
+			grouped: new ReportGroupedExtras(rollUps: new ReportRollUpSection(reader: $reader, l10n: $this->translator()))
 		);
 	}//end generator()
+
+	/**
+	 * A translator that marks every string it translates, so a test sees what went through it.
+	 *
+	 * @return IL10N
+	 */
+	private function translator(): IL10N {
+		$l10n = $this->createMock(type: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:'.$text);
+
+		return $l10n;
+	}//end translator()
 
 	/**
 	 * A render service that answers the first section's groups as JSON.
@@ -146,8 +159,59 @@ final class ReportRollUpSectionTest extends TestCase {
 		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null]]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'signs' => 'credit']]);
 
 		$this->assertSame(expected: ['id', 'up'], actual: $this->read[3]);
-		$this->assertEquals(expected: [['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => 3.0], ['key' => 'Total', 'label' => 'Total', 'level' => 0, 'value' => 3.0]], actual: $groups);
+		$this->assertEquals(expected: [['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => 3.0], ['key' => 'Total', 'label' => 'nl:Total', 'level' => 0, 'value' => 3.0]], actual: $groups);
 	}//end testWithoutALabelTheKeyIsTheLabelAndABadSignsValueIsIgnored()
+
+	public function testSiblingsComeInNaturalKeyOrderDepthFirst(): void {
+		$nodes  = [
+			['id' => '10', 'up' => 'p', 'name' => 'Ten'],
+			['id' => '2', 'up' => 'p', 'name' => 'Two'],
+			['id' => 'p', 'up' => null, 'name' => 'Parent'],
+			['id' => '1', 'up' => 'p', 'name' => 'One'],
+		];
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => '1', 'value' => 1], ['key' => '2', 'value' => 2], ['key' => '10', 'value' => 10]], nodes: $nodes), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+
+		$this->assertSame(expected: ['p', '1', '2', '10', 'Total'], actual: array_column($groups, 'key'));
+		$this->assertEquals(expected: [13.0, 1.0, 2.0, 10.0, 13.0], actual: array_column($groups, 'value'));
+	}//end testSiblingsComeInNaturalKeyOrderDepthFirst()
+
+	public function testAnEmptyLabelFallsBackToTheKey(): void {
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null, 'name' => '']]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+
+		$this->assertSame(expected: 'a', actual: $groups[0]['label']);
+	}//end testAnEmptyLabelFallsBackToTheKey()
+
+	public function testTheGroupWithoutAValueHasATranslatedCaption(): void {
+		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => '', 'value' => 5], ['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null, 'name' => 'A']]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']]);
+
+		$this->assertSame(expected: ['', 'a', 'Total'], actual: array_column($groups, 'key'));
+		$this->assertSame(expected: 'nl:(no value)', actual: $groups[0]['label']);
+		$this->assertSame(expected: 'A', actual: $groups[1]['label']);
+	}//end testTheGroupWithoutAValueHasATranslatedCaption()
+
+	public function testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate(): void {
+		$nodes = [['id' => 'a', 'up' => null, 'name' => 'A']];
+		$base  = ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'label' => 'name']];
+
+		$default = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: $nodes), section: $base);
+		$this->assertSame(expected: 'nl:Total', actual: $default[1]['label']);
+
+		$base['rollUp']['totalLabel'] = 'Grand total';
+		$own = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: $nodes), section: $base);
+		$this->assertSame(expected: 'Grand total', actual: $own[1]['label']);
+		$this->assertSame(expected: 'Total', actual: $own[1]['key'], message: 'the key stays stable for consumers');
+	}//end testTheTotalRowIsCaptionedThroughL10nOrByTheTemplate()
+
+	public function testAFieldNameThatIsNotTextIsRefusedNamingTheOption(): void {
+		foreach (['parent', 'label', 'totalLabel'] as $option) {
+			try {
+				ReportRollUpSection::config(['rollUp' => ['key' => 'k', $option => ['x']]]);
+				$this->fail(message: 'refused: '.$option);
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString(needle: '`'.$option.'`', haystack: $e->getMessage());
+			}
+		}
+	}//end testAFieldNameThatIsNotTextIsRefusedNamingTheOption()
 
 	public function testAMalformedRollUpIsRefused(): void {
 		$this->assertNull(actual: ReportRollUpSection::config(['groupBy' => 'x']));
@@ -165,7 +229,7 @@ final class ReportRollUpSectionTest extends TestCase {
 	public function testTheSectionPassesItsWholeSignToTheRollUp(): void {
 		$groups = self::rolledGroups(generator: $this->generator(groups: [['key' => 'a', 'value' => 3]], nodes: [['id' => 'a', 'up' => null]]), section: ['groupBy' => 'node', 'rollUp' => ['key' => 'id', 'parent' => 'up', 'sign' => -1]]);
 
-		$this->assertEquals(expected: [['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => -3.0], ['key' => 'Total', 'label' => 'Total', 'level' => 0, 'value' => -3.0]], actual: $groups);
+		$this->assertEquals(expected: [['key' => 'a', 'label' => 'a', 'level' => 1, 'value' => -3.0], ['key' => 'Total', 'label' => 'nl:Total', 'level' => 0, 'value' => -3.0]], actual: $groups);
 	}//end testTheSectionPassesItsWholeSignToTheRollUp()
 
 	public function testARollUpWithoutTheTreeReaderIsRefused(): void {

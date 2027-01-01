@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunConstants::class)]
 class SubFlowNodeFailedChildBehaviourTest extends TestCase {
 
 	private function node(FlowRun $finished): SubFlowNode {

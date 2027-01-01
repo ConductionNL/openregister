@@ -26,7 +26,7 @@ use Psr\Log\NullLogger;
  * The enabling bookkeeping of a calendar trigger: when it was enabled, the
  * records placed on enabling, the skip count, and forgetting a disabled flow.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarEnablingTest extends TestCase {
 

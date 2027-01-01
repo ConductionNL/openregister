@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
  * configuration through: its config store, the app manager, the leaf's
  * container and the logger.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-2.1
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  */
 final class AppHostSettingsServices {
 	/**

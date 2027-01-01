@@ -40,10 +40,10 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+ * @spec openspec/specs/features-roadmap-menu/spec.md
+ * @spec openspec/specs/features-roadmap-menu/spec.md
+ * @spec openspec/specs/features-roadmap-menu/spec.md
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\RateLimiterService::class)]
@@ -52,7 +52,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testFeatureFlagEnabledByDefault(): void {
 		$guards = $this->buildGuards(repoConfig: 'ConductionNL/openregister', flagEnabled: true);
@@ -62,7 +62,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-21
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testFeatureFlagDisabledReturns403(): void {
 		$guards = $this->buildGuards(repoConfig: 'ConductionNL/openregister', flagEnabled: false);
@@ -74,7 +74,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testRepoAllowlistUnsetReturnsGracefulOnGet(): void {
 		$guards = $this->buildGuards(repoConfig: '', flagEnabled: true);
@@ -89,7 +89,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testRepoAllowlistUnsetReturns503OnPost(): void {
 		$guards = $this->buildGuards(repoConfig: '', flagEnabled: true);
@@ -102,7 +102,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testRepoMismatchReturns403(): void {
 		$guards = $this->buildGuards(repoConfig: 'ConductionNL', flagEnabled: true);
@@ -115,7 +115,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testRepoMatchPasses(): void {
 		$guards = $this->buildGuards(repoConfig: 'ConductionNL', flagEnabled: true);
@@ -129,7 +129,7 @@ class GitHubGuardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-14
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testOwnerAllowlistMatchesAnyRepoUnderAllowedOrg(): void {
 		$guards = $this->buildGuards(repoConfig: 'ConductionNL,nextcloud', flagEnabled: true);
@@ -153,7 +153,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-19
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testGetRateLimitEleventhMissReturns429(): void {
 		// 10 distinct cache-miss keys (within window) → all pass.
@@ -177,7 +177,7 @@ class GitHubGuardsTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-18
+	 * @spec openspec/specs/features-roadmap-menu/spec.md
 	 */
 	public function testGetRateLimitFailsClosedWhenNoCacheBackend(): void {
 		$factory = $this->buildCacheFactory(cache: $this->buildArrayCache(state: new \ArrayObject()), operational: false);

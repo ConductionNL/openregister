@@ -31,6 +31,7 @@ All create, update, and delete operations on register objects MUST generate an a
   - `registerUuid`: the UUID of the register
   - `data`: full snapshot of the created object
   - `hash`: SHA-256 hash of (previous_hash + entry_data)
+- @e2e exclude covered by tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testACreateWritesACreateRowForTheSignedInUser and tests/Unit/Db/AuditTrailMapperObjectChangeEntryTest.php::testACreateRowHoldsTheFullNewState, with the hash from tests/Unit/Service/AuditHashSealRowsTest.php::testSealRowsChainsFromGenesisAndUpdatesOnce (phpunit)
 
 #### Scenario: Audit entry for object update
 - GIVEN object `melding-1` with title `Overlast` is updated to title `Geluidsoverlast`
@@ -217,6 +218,7 @@ File-attachment lifecycle events (bulk downloads as ZIP archives, and namespaced
 
 - **WHEN** an admin opens the statistics section of the settings page
 - **THEN** the audit trails row MUST NOT offer a clear action, while the search trails row keeps its own
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 ### Requirement: The audit trail is readable within a caller's own scope
 
@@ -553,12 +555,14 @@ paging.
 - WHEN the administrator clicks the Title header
 - THEN the list reads "adres", "Besluit", "Zaak"
 - AND a second click reverses it
+- @e2e tests/e2e/ci/schemas-list-sort-by-title-ui.spec.ts
 
 #### Scenario: Sort the audit trail by user and page on
 
 - GIVEN the audit trail sorted by User ascending
 - WHEN the administrator opens page 2
 - THEN the request asks for `sort=user_name&order=ASC`
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 ### Requirement: Read entries are shown only to the groups named for them
 
@@ -788,6 +792,7 @@ Every create, update and delete of a schema or a register SHALL write one audit 
 - **WHEN** a functional administrator changes `maxLength` to 80 in the schema editor
 - **THEN** the audit trail holds a row with action `schema.updated`, the administrator as user, and a field entry with path `properties.omschrijving.maxLength`, old 200 and new 80
 - **AND** `GET /api/audit-trails/verify` still reports the chain as valid
+- @e2e exclude covered by tests/Unit/Service/Audit/EntityEditAuditorTest.php::testANarrowedMaxLengthIsOnePathWithBothValues (phpunit)
 
 #### Scenario: an import names itself as the cause
 
@@ -823,6 +828,7 @@ An entity edit row SHALL record a changed value under a key named `password`, `s
 - **GIVEN** schema `melding` edited three times
 - **WHEN** a functional administrator opens the schema detail page and chooses the "Changes" tab
 - **THEN** the page lists three entries, newest first, each with who, when, cause and the changed paths with old and new values
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 #### Scenario: a caseworker cannot read the change history
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -858,6 +864,7 @@ Every audit row SHALL carry `category` `domain` or `administrative`. Rows for sc
 - **WHEN** an administrator opens the audit log page and chooses "Administrative changes"
 - **THEN** exactly the schema and organisation rows are listed
 - **AND** the default view lists the five object updates and neither administrative row
+- @e2e tests/e2e/ci/audit-trail-admin-page-ui.spec.ts
 
 #### Scenario: an object reader does not see administrative rows
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job

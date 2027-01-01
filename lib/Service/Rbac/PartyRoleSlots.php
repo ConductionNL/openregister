@@ -108,18 +108,32 @@ final class PartyRoleSlots {
 
 		$slots = [];
 		foreach ($block as $action => $entries) {
-			if (self::isRuleAction(action: $action) === false) {
-				continue;
-			}
-
-			$roles = array_map(static fn (array $entry): string => (string)self::slotOf(entry: $entry), self::slotEntriesOf(entries: $entries));
+			$roles = self::rolesNamedBy(action: $action, entries: $entries);
 			if ($roles !== []) {
-				$slots[$action] = array_values(array_unique($roles));
+				$slots[$action] = $roles;
 			}
 		}
 
 		return $slots;
 	}//end slotsNamedIn()
+
+	/**
+	 * The distinct roles the slot entries of one action's rule list name; none for a key that is no action.
+	 *
+	 * @param mixed $action  The key of the authorization block.
+	 * @param mixed $entries The action's rule list.
+	 *
+	 * @return array<int, string> The roles, distinct, in first-seen order.
+	 */
+	private static function rolesNamedBy(mixed $action, mixed $entries): array {
+		if (self::isRuleAction(action: $action) === false) {
+			return [];
+		}
+
+		$roles = array_map(static fn (array $entry): string => (string)self::slotOf(entry: $entry), self::slotEntriesOf(entries: $entries));
+
+		return array_values(array_unique($roles));
+	}//end rolesNamedBy()
 
 	/**
 	 * Whether a key of an authorization block is an action with rules, not a setting beside them.

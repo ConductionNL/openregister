@@ -233,6 +233,12 @@ class IdentifierDecisionSignatureMoveFeedbackMappersMigratedTest extends TestCas
 		self::assertSame('one again', $mapper->findByFileIds(fileIds: [1])[1]->getSignature());
 		self::assertSame(1, (int) $this->database->connection()->fetchOne('SELECT COUNT(*) FROM openregister_text_signatures WHERE file_id = 1'));
 
+		$mapper->storeRecord(fileId: 4, record: ['signature' => [1, 2, 3], 'shingleCount' => 3, 'textSha256' => str_repeat('a', 64)]);
+		$mapper->storeRecord(fileId: 4, record: ['signature' => [4, 5, 6], 'shingleCount' => 3, 'textSha256' => str_repeat('b', 64)]);
+		self::assertSame(1, (int) $this->database->connection()->fetchOne('SELECT COUNT(*) FROM openregister_text_signatures WHERE file_id = 4'));
+		self::assertSame(str_repeat('b', 64), $mapper->findByFileIds(fileIds: [4])[4]->getTextSha256());
+		$mapper->deleteByFileId(fileId: 4);
+
 		self::assertSame(1, $mapper->deleteByFileId(fileId: 2));
 		self::assertSame(0, $mapper->deleteByFileId(fileId: 2));
 		self::assertSame([1, 3], array_keys($mapper->findByFileIds(fileIds: [1, 2, 3])));

@@ -57,7 +57,7 @@ use OCP\BackgroundJob\QueuedJob;
  * captured user, the captured write cause) runs through Core's
  * ActorForwardedRunInterface port.
  *
- * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#4.1
+ * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
  */
 class SourceRecordRecomputeJob extends QueuedJob {
 	/**

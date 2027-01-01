@@ -77,7 +77,7 @@ use InvalidArgumentException;
 /**
  * Canonical AppHost route table builder.
  *
- * @spec openspec/changes/apphost-boilerplate-controllers/tasks.md#task-3.2
+ * @spec openspec/specs/apphost-boilerplate/spec.md
  * @spec openspec/specs/apphost-boilerplate/spec.md — Requirement: Canonical Route Table
  */
 class Routes {

@@ -196,31 +196,30 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 			return $this->refused(answer: $this->answer(status: Http::STATUS_NOT_FOUND, body: ['error' => sprintf(self::NOT_FOUND, $call->key)]));
 		}
 
-		return $this->rehearseDefined(call: $call, definition: $definition, given: $given);
+		return $this->rehearseDefined(call: $call, asked: new ObjectActionInvocation(definition: $definition, inputs: $given));
 	}//end rehearse()
 
 	/**
 	 * The rehearsal of an action that resolved: its right, its `when` and its inputs.
 	 *
-	 * @param ObjectActionCall       $call       The subject and the action key.
-	 * @param ObjectActionDefinition $definition The resolved action.
-	 * @param array<string, mixed>   $given      The inputs the caller sent.
+	 * @param ObjectActionCall       $call  The subject and the action key.
+	 * @param ObjectActionInvocation $asked The resolved action and the inputs the caller sent.
 	 *
 	 * @return array The check: the refusal, or the definition with its inputs.
 	 */
-	private function rehearseDefined(ObjectActionCall $call, ObjectActionDefinition $definition, array $given): array {
-		$refusal = $this->rightRefusal(call: $call, definition: $definition);
+	private function rehearseDefined(ObjectActionCall $call, ObjectActionInvocation $asked): array {
+		$refusal = $this->rightRefusal(call: $call, definition: $asked->definition);
 		if ($refusal !== null) {
 			return $this->refused(answer: $refusal);
 		}
 
-		$invocation = $this->withDefaults(call: $call, asked: new ObjectActionInvocation(definition: $definition, inputs: $given));
+		$invocation = $this->withDefaults(call: $call, asked: $asked);
 		$refusal    = $this->inputRefusal(call: $call, invocation: $invocation);
 		if ($refusal !== null) {
 			return $this->refused(answer: $refusal);
 		}
 
-		return ['refusal' => null, 'definition' => $definition, 'inputs' => $invocation->inputs];
+		return ['refusal' => null, 'definition' => $asked->definition, 'inputs' => $invocation->inputs];
 	}//end rehearseDefined()
 
 	/**

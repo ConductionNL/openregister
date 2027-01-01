@@ -2732,6 +2732,7 @@
         "Tools respect the agent's views, permissions, and organization boundaries.": "Rīki ievēro aģenta skatus, atļaujas un organizācijas robežas.",
         "Top Deleters": "Galvenie dzēsēji",
         "Total": "Kopā",
+        "(no value)": "(nav vērtības)",
         "Total Audit Trails": "Kopējie audita pieraksti",
         "Total Chunks Available:": "Kopā pieejamie fragmenti:",
         "Total Deleted Items": "Kopējie dzēstie vienumi",

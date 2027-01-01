@@ -171,7 +171,7 @@ final class RuleMessageRenderer {
 			template: $text,
 			values: new PlaceholderValues(
 				data: $target->firing->data,
-				context: $target->firing->context,
+				context: array_merge($target->firing->context, ['_uuid' => $target->firing->object->getUuid()]),
 				languages: array_merge([$target->locale], $this->languages)
 			)
 		);

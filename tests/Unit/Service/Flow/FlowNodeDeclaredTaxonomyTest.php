@@ -99,6 +99,13 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\McpClientNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TagObjectNode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WriteFileNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AggregateNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\AntiJoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\CollectNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EntityReadNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\JoinNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode::class)]
 final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 
 	/**

@@ -33,7 +33,6 @@ use RuntimeException;
 #[CoversClass(MailMessageIdReverseLookup::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectFindOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 final class MailMessageIdReverseLookupTest extends TestCase {
 
 	/** @var array<int, array<int, mixed>> */

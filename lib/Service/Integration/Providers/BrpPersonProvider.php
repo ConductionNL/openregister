@@ -52,7 +52,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
+ * @spec openspec/specs/integration-person-lookup/spec.md
  */
 
 declare(strict_types=1);
@@ -244,7 +244,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	#[\Override]
 	public function authRequirements(): array {
@@ -272,7 +272,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @throws ProviderUnavailableException When the source is missing/down —
 	 *                                      the controller maps the cause.
 	 *
-	 * @spec openspec/changes/archive/2026-10-05-integration-brp-haalcentraal/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) register/schema/objectId
 	 *   are mandated by the IntegrationProvider contract; this leaf is
@@ -324,7 +324,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *                             `{ unavailable, cause, results, total }`
 	 *                             when the source is unconfigured/down.
 	 *
-	 * @spec openspec/changes/integration-brp-audit-metadata/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	#[\Override]
 	public function lookupByBsn(string $bsn): array {
@@ -655,7 +655,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-brp-family-members-lookup/tasks.md
+	 * @spec openspec/specs/integration-person-lookup/spec.md
 	 */
 	private function runsOnMock(): bool {
 		try {

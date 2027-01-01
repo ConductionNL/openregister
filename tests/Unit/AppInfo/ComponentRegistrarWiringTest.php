@@ -24,7 +24,6 @@ use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -33,7 +32,6 @@ use ReflectionClass;
 /**
  * Application::register reaches every component registrar, so a component's interfaces resolve.
  */
-#[CoversClass(\OCA\OpenRegister\AppInfo\Application::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\AppHostRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\AppHostWiring::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\FeatureToggleRegistrar::class)]

@@ -24,7 +24,6 @@ use PHPUnit\Framework\TestCase;
  * unique (organisation, app, slug) key and the configuration lookup, each
  * only when missing, and says so when the flows table is not there yet.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261221120000
  */
 final class Version1Date20261221120000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

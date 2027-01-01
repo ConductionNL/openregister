@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Object\AuditRecording;
 use OCA\OpenRegister\Service\Object\DeletionAttribution;
 use OCA\OpenRegister\Service\Object\DeletionRecording;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;

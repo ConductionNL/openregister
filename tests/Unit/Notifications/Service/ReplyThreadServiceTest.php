@@ -39,7 +39,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 class ReplyThreadServiceTest extends TestCase {
 
 	/** @var array<int, array<int, mixed>> The arguments of each read. */

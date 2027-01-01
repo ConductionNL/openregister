@@ -34,13 +34,12 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @uses   \OCA\OpenRegister\Service\Task\TaskState
- */
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Task\TaskSeedRows::class)]
 class TaskSeedRowsTest extends TestCase {
 

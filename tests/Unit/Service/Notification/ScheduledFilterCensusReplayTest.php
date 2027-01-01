@@ -42,6 +42,7 @@ require_once __DIR__ . '/LegacyScheduledFilterEvaluator.php';
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterTarget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands::class)]
 final class ScheduledFilterCensusReplayTest extends TestCase {
 
 	private const CENSUS = __DIR__ . '/../../../fixtures/notifications/scheduled-filter-census-2026-12-05.json';

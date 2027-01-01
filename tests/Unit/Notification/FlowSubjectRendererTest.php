@@ -52,6 +52,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Notification\ObservabilitySubjectRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Notification\TemplateCatalogue::class)]
 final class FlowSubjectRendererTest extends TestCase {
 
 	/**

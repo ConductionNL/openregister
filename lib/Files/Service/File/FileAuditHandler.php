@@ -84,7 +84,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @return AuditTrail|null The persisted audit row, or null on failure.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	public function logBulkDownload(ObjectEntity $object, BulkDownloadArchive $archive): ?AuditTrail {
@@ -162,7 +162,7 @@ class FileAuditHandler implements FileAuditHandlerInterface {
 	 *
 	 * @return AuditTrail|null The persisted audit row, or null on failure.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-audit-trail-immutable/tasks.md#task-4
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	#[\Override]
 	public function logFileAction(ObjectEntity $object, int $fileId, string $action, array $data=[]): ?AuditTrail {

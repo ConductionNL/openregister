@@ -19,7 +19,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\IUser;
  * The register and schema a row becomes an object of, and the importing user
  * whose admin role decides whether `@self.*` columns are honoured (ADR-011 Rule 2).
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 final class RowImportTarget {
 	/**
@@ -42,7 +42,7 @@ final class RowImportTarget {
 	 * @param RegisterSchema $table    The register and schema.
 	 * @param IUser|null     $importer The user performing the import; null imports as a non-admin.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function __construct(
 		public readonly RegisterSchema $table,

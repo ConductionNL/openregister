@@ -64,7 +64,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ReachedView::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
-#[UsesClass(\OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewStoreServices::class)]
 class ViewsControllerRouteIdTest extends TestCase {

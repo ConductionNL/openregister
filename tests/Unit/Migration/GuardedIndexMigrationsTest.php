@@ -35,10 +35,6 @@ use PHPUnit\Framework\TestCase;
  * Each step adds exactly its indexes when the indexed columns exist, adds nothing when they do
  * not or when the index is already there, and skips a missing table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250903170000
- * @covers \OCA\OpenRegister\Migration\Version1Date20250904170000
- * @covers \OCA\OpenRegister\Migration\Version1Date20250908174500
- * @covers \OCA\OpenRegister\Migration\Version1Date20260918235900
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
