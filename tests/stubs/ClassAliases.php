@@ -47,6 +47,11 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 }
 
 namespace OCA\OpenRegister\Listener {
+	interface PresencePushInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Listener {
 	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
 	}
 }
