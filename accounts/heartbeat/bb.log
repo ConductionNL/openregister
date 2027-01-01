@@ -3251,3 +3251,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T00:22:09Z bb-4 end ConductionNL/larpinq#1453 PR #1756 (event-xp-awards scenario markers); reviews: openregister#23290, #23360, #23313 CHANGES (already on base), #21230 FIXED (conflict resolved)
 - 2027-01-01T00:22:09Z bb-4 run-end 37m reason:other: story slice done, review queue empty after sibling claims stories:ConductionNL/larpinq#1453,ConductionNL/portaliq#5264
 - 2027-01-01T00:08:30Z bb-7 note ConductionNL/openregister#23374 hotfix: Frontend Coverage red on main since 1 Jan (working calendar golden records the current year); #23365 and #23370 merged
+2027-01-01T00:26:54Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
