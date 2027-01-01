@@ -4508,22 +4508,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return array<string, array<int, string>> Keys `register` and `schema`.
 	 */
 	private function areaOf(Schema $schema): array {
-		$area = [
-			'schema' => array_values(
-				array_filter([$schema->getSlug(), (string)$schema->getId()], static fn (mixed $v): bool => (string)$v !== '')
-			),
-			'register' => [],
-		];
+		$area = ['schema' => $this->nonEmptyNames(slug: $schema->getSlug(), id: $schema->getId()), 'register' => []];
 
 		try {
 			$register = $this->getRegisterForSchema(schema: $schema);
 			if ($register !== null) {
-				$area['register'] = array_values(
-					array_filter(
-						[$register->getSlug(), (string)$register->getId()],
-						static fn (mixed $v): bool => (string)$v !== ''
-					)
-				);
+				$area['register'] = $this->nonEmptyNames(slug: $register->getSlug(), id: $register->getId());
 			}
 		} catch (\Throwable $e) {
 			// A register that cannot be resolved leaves the area unnamed, and an
@@ -4534,6 +4524,18 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		return $area;
 	}//end areaOf()
+
+	/**
+	 * The slug and the id of a schema or register, without the one that is empty.
+	 *
+	 * @param mixed $slug The slug.
+	 * @param mixed $id   The id.
+	 *
+	 * @return array<int, string> The names that are not empty.
+	 */
+	private function nonEmptyNames(mixed $slug, mixed $id): array {
+		return array_values(array_filter([$slug, (string)$id], static fn (mixed $v): bool => (string)$v !== ''));
+	}//end nonEmptyNames()
 
 	/**
 	 * The groups this caller holds here by derivation, on top of their own.
