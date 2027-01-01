@@ -1159,3 +1159,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T07:51:04Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T08:22:59Z rc-4 end ConductionNL/pipelinq#6510 RetentionReview (#6807) and CompetitorWatches (#6809) slices open as PRs; claim released
 - 2027-01-01T08:22:59Z rc-4 run-end 35m reason:other: review post refused without the skill marker, push to another worker's branch refused; two story slices delivered stories:ConductionNL/pipelinq#6510
+2027-01-01T08:50:54Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
