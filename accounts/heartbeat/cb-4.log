@@ -347,3 +347,4 @@ pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=pre
 - 2027-01-01T03:09:20Z cb-4 run-end 25m reason:other: review-queue.py hung often; two reviews posted, one story slice pushed stories:ConductionNL/learniq#4157
 2027-01-01T06:59:54Z cb-4 start pat-check cb as=clydebarcode-conduction expected=clydebarcode-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-01T07:10:30Z cb-4 end ConductionNL/integriq#6254 approved; ConductionNL/portaliq#6102 approved (review)
+- 2027-01-01T07:31:05Z cb-4 end ConductionNL/decidiq#3713 PR decidiq#3716 (auto-merge on); ConductionNL/thematiq#4639 PR thematiq#4640; red mains fixed by PR: buildiq#2967, integriq#6257, opencatalogi#4210
