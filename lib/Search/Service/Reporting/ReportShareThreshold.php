@@ -82,9 +82,22 @@ class ReportShareThreshold {
 		}
 
 		if ($this->isReadable(app: $threshold['app'], key: $threshold['key']) === false) {
-			throw new InvalidArgumentException(sprintf('Section "%s": the setting %s.%s is not readable for reports', $name, $threshold['app'], $threshold['key']));
+			throw self::notReadable(name: $name, app: $threshold['app'], key: $threshold['key']);
 		}
 	}//end assertConfig()
+
+	/**
+	 * The refusal of a setting that is not readable for reports, naming it.
+	 *
+	 * @param string $name The section's key.
+	 * @param string $app  The app id.
+	 * @param string $key  The setting key.
+	 *
+	 * @return InvalidArgumentException
+	 */
+	private static function notReadable(string $name, string $app, string $key): InvalidArgumentException {
+		return new InvalidArgumentException(sprintf('Section "%s": the setting %s.%s is not readable for reports', $name, $app, $key));
+	}//end notReadable()
 
 	/**
 	 * Whether a threshold is `{app, key, default}` with a default between 0 and 1.
@@ -122,7 +135,7 @@ class ReportShareThreshold {
 		$app       = (string)$threshold['app'];
 		$key       = (string)$threshold['key'];
 		if ($this->isReadable(app: $app, key: $key) === false) {
-			throw new InvalidArgumentException(sprintf('Section "%s": the setting %s.%s is not readable for reports', (string)($section['key'] ?? ''), $app, $key));
+			throw self::notReadable(name: (string)($section['key'] ?? ''), app: $app, key: $key);
 		}
 
 		$value = (float)$threshold['default'];
