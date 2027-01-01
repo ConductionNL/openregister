@@ -454,17 +454,31 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ActorForwardingServices[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/DbalIntrospectionServices[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/DeferredObjectEventActor[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/DeferredObjectEventInputs[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/DeferredObjectEventLookup[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/DeferredObjectEventPlatform[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/DeferredObjectEventServices[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/DraftExpiryServices[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/ExternalGrantLapseSources[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/OrganisationDriftLog[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/ScheduledJobRuntime[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/SchemaRunServices[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/SearchIndexSyncIndex[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/SearchIndexSyncSources[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/StateHistoryRebuildSources[.]php$'
         - type: directory
@@ -4738,7 +4752,11 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/AbandonedFlowClaim[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/AnnotationDispatchWork[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/AutoTransitionActorCheck[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/AutoTransitionRun[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/AutoTransitionServices[.]php$'
         - type: directory
@@ -4760,7 +4778,15 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/FlowRunWorkerLog[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/FormUploadStores[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/RuleRunRetentionServices[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/TaskSubstitutionPages[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/TaskSubstitutionSources[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/TranslationProjectionWork[.]php$'
         - type: directory
           value: 'lib/BulkAction/(AbstractPropertyWriteAction|ApplyRuleAction|ApplyRuleActionInterface|AssignAction|AssignActionInterface|BulkActionInvoker|BulkActionRegistrar|BulkActionWiring|BulkObjectAccess|LegacyBulkActionInterface|RestorePriorValuesAction|RestorePriorValuesActionInterface|ReversibleBulkActionInterface|RunActionAction|RunActionActionInterface|SetPropertiesAction|SetPropertiesActionInterface|TransitionAction|TransitionActionInterface)[.]php$'
         - type: directory
@@ -5872,7 +5898,13 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ConfigurationCheckServices[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/ConfigurationSyncSources[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/ExampleSetRunServices[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/ImportPreviewJobServices[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/InstanceSetRun[.]php$'
         - type: directory
           value: 'lib/BulkAction/(ExportSelectionAction|ExportSelectionFile|ExportSelectionTarget|ExportWholeSetAction|WholeSetExportReads|WholeSetExportRun|WholeSetExportWrites)[.]php$'
         - type: directory
@@ -7168,11 +7200,15 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ProcessingLogRetentionStores[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/RelatedRetentionInputs[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/RelatedRetentionLookup[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/RelatedRetentionRules[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/RetentionDependantPlace[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/SharerAccessSweepSources[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/SharerViewSource[.]php$'
         - type: directory
@@ -7864,13 +7900,19 @@ deptrac:
         - type: directory
           value: 'lib/BackgroundJob/Support/ContextChatEntrySync[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/ContextChatSubmissionWork[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/OAuth2TokenRefreshServices[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/SyncDataServices[.]php$'
         - type: directory
           value: 'lib/BackgroundJob/Support/SyncDataSources[.]php$'
         - type: directory
+          value: 'lib/BackgroundJob/Support/WebhookDeliveryServices[.]php$'
+        - type: directory
           value: 'lib/BackgroundJob/Support/WebhookDeliveryStores[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/WebhookRetryServices[.]php$'
         - type: directory
           value: 'lib/Calendar/[^/]*$'
         - type: directory
@@ -8481,6 +8523,8 @@ deptrac:
           value: 'lib/Kernel/Contracts/Files/.*$'
         - type: directory
           value: 'lib/BackgroundJob/(OriginalRetentionJob|OriginalRetentionReads|OriginalRetentionWrites|PublishedDigestVerifyJob|UploadSessionCleanupJob)[.]php$'
+        - type: directory
+          value: 'lib/BackgroundJob/Support/PublishedDigestWork[.]php$'
         - type: directory
           value: 'lib/Controller/(AnonymiserEntityTypesController|ChunkedUploadController|FileDisclosuresController|InboundMessageController|RedactionCustodyController|RedactionReviewMarkController)[.]php$'
         - type: directory
