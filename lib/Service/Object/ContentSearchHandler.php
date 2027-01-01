@@ -198,12 +198,24 @@ class ContentSearchHandler {
 
 		$chunkOnly = $this->chunkOnlyOwners(widening: $widening, candidates: $candidates, guards: $guards);
 
+		return $this->widenedPage(page: $page, chunkOnly: $chunkOnly);
+	}//end widen()
+
+	/**
+	 * The metadata page with the chunk-only owners added: their rows, the total and the groups for the facets.
+	 *
+	 * @param MetadataArmPage             $page      The metadata page, its total and its window.
+	 * @param array<string, ObjectEntity> $chunkOnly The chunk-only owners, keyed by uuid, in hit order.
+	 *
+	 * @return array{results: ObjectEntity[], total: int, chunkOnlyGroups: array<int, array{register: int, schema: int, uuids: array<int, string>}>}
+	 */
+	private function widenedPage(MetadataArmPage $page, array $chunkOnly): array {
 		return [
 			'results' => array_merge($page->results, $this->withMatchedFiles(rows: $this->pageChunkArm(page: $page, chunkOnly: $chunkOnly))),
 			'total' => $page->total + count($chunkOnly),
 			'chunkOnlyGroups' => array_values($this->probes->groupOwnersByTable(owners: $chunkOnly)),
 		];
-	}//end widen()
+	}//end widenedPage()
 
 	/**
 	 * The chunk-hit owners in scope that only the chunk arm matched.
