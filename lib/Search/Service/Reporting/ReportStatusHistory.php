@@ -114,7 +114,7 @@ class ReportStatusHistory {
 
 		$transitions = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $span->narrowedFilter(), fields: [$field]) as $row) {
-			array_push($transitions, ...$this->transitionsOf(row: $row, field: $field, clock: $span->source->workingClock));
+			array_push($transitions, ...$this->transitionsOf(row: $row, span: $span));
 		}
 
 		return $transitions;
@@ -157,19 +157,21 @@ class ReportStatusHistory {
 	/**
 	 * The transitions of one object's field, oldest first.
 	 *
-	 * @param array<string, mixed>   $row   The rendered object.
-	 * @param string                 $field The status field.
-	 * @param ReportWorkingClock|null $clock The working clock durations are measured on, null for calendar time.
+	 * @param array<string, mixed> $row  The rendered object.
+	 * @param ReportSectionSpan    $span Where the section counts; its source names the status field and the working clock.
 	 *
 	 * @return list<array{from: string, to: string, duration: int, rework: bool}>
 	 */
-	private function transitionsOf(array $row, string $field, ?ReportWorkingClock $clock=null): array {
+	private function transitionsOf(array $row, ReportSectionSpan $span): array {
 		$uuid = self::uuidOf(row: $row);
 		if ($uuid === '') {
 			return [];
 		}
 
-		return self::transitions(changes: self::changesOf(entries: $this->trail->findChangesForObject(objectUuid: $uuid), field: $field), clock: $clock);
+		$field   = (string)$span->source->statusField;
+		$entries = $this->trail->findChangesForObject(objectUuid: $uuid);
+
+		return self::transitions(changes: self::changesOf(entries: $entries, field: $field), clock: $span->source->workingClock);
 	}//end transitionsOf()
 
 	/**
@@ -238,7 +240,7 @@ class ReportStatusHistory {
 
 			if ($current !== null) {
 				// Rework: the object moves into a status it was in before.
-				$transitions[] = self::transitionOf(from: $current, to: $change, clock: $clock) + ['rework' => isset($visited[$change['value']])];
+				$transitions[] = self::transitionOf(move: ['from' => $current, 'to' => $change], clock: $clock) + ['rework' => isset($visited[$change['value']])];
 			}
 
 			$visited[$change['value']] = true;
@@ -249,33 +251,20 @@ class ReportStatusHistory {
 	}//end transitions()
 
 	/**
-	 * The seconds between two changes: calendar time, or the working seconds of a clock.
+	 * One move between two consecutive status values, its duration in calendar time or on a working clock.
 	 *
-	 * @param int                     $start The moment the status was set.
-	 * @param int                     $end   The moment it was left.
-	 * @param ReportWorkingClock|null $clock The working clock, null for calendar time.
-	 *
-	 * @return int
-	 */
-	private static function durationBetween(int $start, int $end, ?ReportWorkingClock $clock): int {
-		if ($clock === null) {
-			return max(0, ($end - $start));
-		}
-
-		return $clock->secondsBetween(start: $start, end: $end);
-	}//end durationBetween()
-
-	/**
-	 * One move between two consecutive status values.
-	 *
-	 * @param array{value: string, at: int} $from  The value that was left.
-	 * @param array{value: string, at: int} $to    The value that was taken.
-	 * @param ReportWorkingClock|null       $clock The working clock, null for calendar time.
+	 * @param array{from: array{value: string, at: int}, to: array{value: string, at: int}} $move  The value that was left and the one taken.
+	 * @param ReportWorkingClock|null                                                        $clock The working clock, null for calendar time.
 	 *
 	 * @return array{from: string, to: string, duration: int}
 	 */
-	private static function transitionOf(array $from, array $to, ?ReportWorkingClock $clock=null): array {
-		return ['from' => $from['value'], 'to' => $to['value'], 'duration' => self::durationBetween(start: $from['at'], end: $to['at'], clock: $clock)];
+	private static function transitionOf(array $move, ?ReportWorkingClock $clock): array {
+		$duration = max(0, ($move['to']['at'] - $move['from']['at']));
+		if ($clock !== null) {
+			$duration = $clock->secondsBetween(start: $move['from']['at'], end: $move['to']['at']);
+		}
+
+		return ['from' => $move['from']['value'], 'to' => $move['to']['value'], 'duration' => $duration];
 	}//end transitionOf()
 
 	/**

@@ -83,11 +83,7 @@ final class ReportWorkingClock {
 			throw new InvalidArgumentException('`workingClock.to` MUST be later than `workingClock.from`.');
 		}
 
-		try {
-			$this->timezone = new DateTimeZone((string)($declaration['timezone'] ?? 'UTC'));
-		} catch (\Exception) {
-			throw new InvalidArgumentException('`workingClock.timezone` is not a known time zone.');
-		}
+		$this->timezone = self::zoneOf(name: (string)($declaration['timezone'] ?? 'UTC'));
 	}//end __construct()
 
 	/**
@@ -108,17 +104,48 @@ final class ReportWorkingClock {
 		$day   = (new DateTimeImmutable('@'.$start))->setTimezone($this->timezone)->setTime(0, 0);
 		$total = 0;
 		while ($day->getTimestamp() < $end) {
-			if (in_array(needle: (int)$day->format('N'), haystack: $this->days, strict: true) === true) {
-				$open   = $day->modify('+'.$this->from.' seconds')->getTimestamp();
-				$close  = $day->modify('+'.$this->to.' seconds')->getTimestamp();
-				$total += max(0, (min($end, $close) - max($start, $open)));
-			}
-
-			$day = $day->modify('+1 day')->setTime(0, 0);
+			$total += $this->overlapOn(day: $day, window: [$start, $end]);
+			$day    = $day->modify('+1 day')->setTime(0, 0);
 		}
 
 		return $total;
 	}//end secondsBetween()
+
+	/**
+	 * The working seconds of one day that fall inside a window; zero on a day that does not count.
+	 *
+	 * @param DateTimeImmutable $day    The day, at midnight in the clock's zone.
+	 * @param array{0: int, 1: int} $window The start and end of the window, as timestamps.
+	 *
+	 * @return int
+	 */
+	private function overlapOn(DateTimeImmutable $day, array $window): int {
+		if (in_array(needle: (int)$day->format('N'), haystack: $this->days, strict: true) === false) {
+			return 0;
+		}
+
+		$open  = $day->modify('+'.$this->from.' seconds')->getTimestamp();
+		$close = $day->modify('+'.$this->to.' seconds')->getTimestamp();
+
+		return max(0, (min($window[1], $close) - max($window[0], $open)));
+	}//end overlapOn()
+
+	/**
+	 * The time zone of a declaration.
+	 *
+	 * @param string $name The zone name.
+	 *
+	 * @return DateTimeZone
+	 *
+	 * @throws InvalidArgumentException When the zone is unknown.
+	 */
+	private static function zoneOf(string $name): DateTimeZone {
+		try {
+			return new DateTimeZone($name);
+		} catch (\Exception) {
+			throw new InvalidArgumentException('`workingClock.timezone` is not a known time zone.');
+		}
+	}//end zoneOf()
 
 	/**
 	 * The week days of a declaration.
@@ -130,18 +157,14 @@ final class ReportWorkingClock {
 	 * @throws InvalidArgumentException When it is not a non-empty list of 1 to 7.
 	 */
 	private static function daysOf(mixed $value): array {
-		$valid = (is_array($value) === true && $value !== []);
-		foreach (array_filter([$value], is_array(...)) as $list) {
-			foreach ($list as $day) {
-				$valid = ($valid === true && is_int($day) === true && $day >= 1 && $day <= 7);
-			}
-		}
+		$days  = array_map(intval(...), array_values(array_filter([$value], is_array(...))[0] ?? []));
+		$valid = ($days !== [] && array_diff($days, [1, 2, 3, 4, 5, 6, 7]) === []);
 
 		if ($valid === false) {
 			throw new InvalidArgumentException('`workingClock.days` MUST be a list of week days from 1 (Monday) to 7 (Sunday).');
 		}
 
-		return array_values($value);
+		return $days;
 	}//end daysOf()
 
 	/**
