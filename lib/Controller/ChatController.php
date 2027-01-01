@@ -218,10 +218,27 @@ class ChatController extends Controller implements ChatFamilyControllerInterface
 	private function newFeedbackWriter(LoggerInterface $logger): ChatFeedbackWriter {
 		return new ChatFeedbackWriter(
 			feedbackMapper: $this->feedbackMapper,
-			messageConversation: fn (int $messageId): ?int => $this->messageMapper->find($messageId)->getConversationId(),
+			messageConversation: fn (int $messageId): ?int => $this->conversationIdOfMessage(messageId: $messageId),
 			logger: $logger
 		);
 	}//end newFeedbackWriter()
+
+	/**
+	 * The conversation id of a message, or null when there is no such message.
+	 *
+	 * @param int $messageId The message id.
+	 *
+	 * @return int|null The conversation id.
+	 *
+	 * @spec openspec/specs/chat-ai/spec.md
+	 */
+	private function conversationIdOfMessage(int $messageId): ?int {
+		try {
+			return $this->messageMapper->find($messageId)->getConversationId();
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}//end conversationIdOfMessage()
 
 	/**
 	 * Extract and normalize request parameters for sending a message.
