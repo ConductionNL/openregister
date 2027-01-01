@@ -45,8 +45,6 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
-use OCP\App\IAppManager;
-use Psr\Log\LoggerInterface;
 
 /**
  * Inventories app-shipped register descriptors and re-imports them on demand.
@@ -62,39 +60,21 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	public const PATH_DESCRIPTOR = 'descriptor';
 
 	/**
-	 * Runs the forced descriptor imports (a real descriptor file, or a mock).
-	 *
-	 * @var DescriptorImports
-	 */
-	private readonly DescriptorImports $imports;
-
-	/**
-	 * Finds and reads the register descriptors an installed app ships.
-	 *
-	 * @var ShippedDescriptorFiles
-	 */
-	private readonly ShippedDescriptorFiles $descriptors;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param IAppManager          $appManager           Enumerates installed apps and resolves their paths.
-	 * @param RegisterMapperInterface       $registerMapper       Reads the registers that actually exist.
-	 * @param RegisterImporters $importers Performs the mock import, runs a counted re-import and the app's real, forced import.
-	 * @param LoggerInterface         $logger               Records unreadable descriptors.
-	 * @param RegisterSchemaCompleteness|null $completeness Names the shipped schemas a register misses; none are checked without it.
+	 * @param ShippedDescriptorFiles          $descriptors    Lists the installed apps and reads the register descriptors they ship.
+	 * @param RegisterMapperInterface         $registerMapper Reads the registers that actually exist.
+	 * @param DescriptorImports               $imports        Runs the forced imports; holds the mock, counted and real importers.
+	 * @param RegisterSchemaCompleteness|null $completeness   Names the shipped schemas a register misses; none are checked without it.
 	 *
 	 * @return void
 	 */
 	public function __construct(
-		private readonly IAppManager $appManager,
+		private readonly ShippedDescriptorFiles $descriptors,
 		private readonly RegisterMapperInterface $registerMapper,
-		private readonly RegisterImporters $importers,
-		LoggerInterface $logger,
+		private readonly DescriptorImports $imports,
 		private readonly ?RegisterSchemaCompleteness $completeness = null,
 	) {
-		$this->imports = new DescriptorImports(importers: $importers, logger: $logger);
-		$this->descriptors = new ShippedDescriptorFiles(appManager: $appManager, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -113,7 +93,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 		$rows      = [];
 		$shipped   = [];
 
-		foreach ($this->appManager->getInstalledApps() as $appId) {
+		foreach ($this->descriptors->installedApps() as $appId) {
 			foreach ($this->descriptors->descriptorsFor(appId: $appId) as $descriptor) {
 				$rows = array_merge($rows, $this->descriptorRows(descriptor: $descriptor, installed: $installed));
 				$shipped = $this->withShipped(shipped: $shipped, descriptor: $descriptor);
@@ -196,7 +176,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	private function shippedSchemas(array $descriptor): array {
 		$data = $descriptor['data'];
 		if ($descriptor['file'] === $descriptor['owner'] . '_register.json') {
-			$document = $this->importers->importRunner->document(appId: $descriptor['owner']);
+			$document = $this->imports->importers->importRunner->document(appId: $descriptor['owner']);
 			if ($document['data'] !== null) {
 				$data = $document['data'];
 			}
@@ -343,7 +323,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 	 */
 	#[\Override]
 	public function reimportShipped(ShippedRegister $register, string $via = self::VIA_OCC): array {
-		$document = $this->importers->importRunner->document(appId: $register->appId);
+		$document = $this->imports->importers->importRunner->document(appId: $register->appId);
 		$declared = [];
 		if ($document['data'] !== null) {
 			$declared = $this->declaredSlugs(document: $document['data']);
@@ -351,12 +331,12 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 
 		if (in_array(strtolower($register->slug), $declared, true) === true) {
 			// The app's base document with its fragments, through the app's own forced import.
-			return $this->importers->counted->runCall(
+			return $this->imports->importers->counted->runCall(
 				document: (new RegisterImportDocument(slug: $register->slug, slugs: $declared))
 					->release(version: $document['version'], fragments: $document['fragments']),
 				call: new RegisterImportCall(
 					via: $via,
-					operation: fn (): array => $this->importers->importRunner->run(appId: $register->appId)
+					operation: fn (): array => $this->imports->importers->importRunner->run(appId: $register->appId)
 				)
 			);
 		}
@@ -382,7 +362,7 @@ class RegisterDescriptorService implements RegisterDescriptorServiceInterface {
 			return $this->undeclaredFailure(run: $run);
 		}
 
-		return $this->importers->counted->runCall(
+		return $this->imports->importers->counted->runCall(
 			document: (new RegisterImportDocument(slug: $run->register->slug, slugs: $this->declaredSlugs(document: $descriptor['data'])))
 				->release(version: $this->versionOf(descriptor: $descriptor), fragments: 0),
 			call: new RegisterImportCall(

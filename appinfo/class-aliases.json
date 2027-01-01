@@ -2041,6 +2041,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionNegotiationInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionNegotiationInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface",
 			"eager": false,
@@ -2078,6 +2088,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\MdiIconSvgInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Schemas\\ExtendingFormDeclarationInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExtendingFormDeclarationInterface",
 			"eager": false,
 			"service": true
 		},

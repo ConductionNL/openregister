@@ -61,6 +61,16 @@ namespace OCA\OpenRegister\Service\Aggregation {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionNegotiationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}
@@ -168,6 +178,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Schemas {
+	interface ExtendingFormDeclarationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface {
 	}
 }
 

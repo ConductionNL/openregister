@@ -270,6 +270,7 @@ records the old slug in `formerSlugs`, and rewrites every `$ref` and `items.$ref
 other schemas that named the old slug, as one run that rollback undoes.
 
 #### Scenario: Links from other schemas follow the rename
+@e2e exclude no screen: a service rewrite of stored schema references; asserted by phpunit:Service\Schema\SchemaReferencePathsTest::testRewriteChangesOnlyReferencesThatNameTheSlug (a bare or path `$ref` to the old slug names the new one) and phpunit:Service\Schema\SchemaSlugRenameRollbackTest::testRestoredAndEditedPathsAreCountedPerPath (rolling back puts the old `$ref` and the old slug back)
 
 - **GIVEN** the schema `document` with a property `$ref: melding`
 - **WHEN** an administrator renames the schema `melding` to `signaal`

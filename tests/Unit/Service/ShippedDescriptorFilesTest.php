@@ -203,4 +203,18 @@ final class ShippedDescriptorFilesTest extends TestCase {
 		self::assertNull($files->descriptorFor(register: new ShippedRegister(appId: 'myapp', slug: 'tasks'), mock: false));
 		self::assertNull($files->descriptorFor(register: new ShippedRegister(appId: 'myapp', slug: 'cases'), mock: true));
 	}//end testDescriptorForAnswersNullWhenNoneDeclaresTheSlug()
+
+	/**
+	 * The installed apps are the app manager's list, as a plain list of ids.
+	 *
+	 * @return void
+	 */
+	public function testInstalledAppsListsTheAppManagersApps(): void {
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('getInstalledApps')->willReturn([3 => 'openregister', 7 => 'dossiq']);
+
+		$files = new ShippedDescriptorFiles(appManager: $apps, logger: $this->createMock(LoggerInterface::class));
+
+		self::assertSame(['openregister', 'dossiq'], $files->installedApps());
+	}//end testInstalledAppsListsTheAppManagersApps()
 }//end class

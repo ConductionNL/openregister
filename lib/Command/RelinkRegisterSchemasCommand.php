@@ -77,6 +77,8 @@ class RelinkRegisterSchemasCommand extends Command {
 	 * @param OutputInterface $output The console output.
 	 *
 	 * @return int The exit code.
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -88,29 +90,17 @@ class RelinkRegisterSchemasCommand extends Command {
 		}
 
 		$this->renderReport(output: $output, report: $report);
-		$this->applyUnlessDry(input: $input, output: $output, report: $report);
 
-		return Command::SUCCESS;
-	}//end execute()
-
-	/**
-	 * Apply the repairs when `--write` is given; otherwise say it was a dry run.
-	 *
-	 * @param InputInterface                   $input  The console input.
-	 * @param OutputInterface                  $output The console output.
-	 * @param array<int, array<string, mixed>> $report The inspection report.
-	 *
-	 * @return void
-	 */
-	private function applyUnlessDry(InputInterface $input, OutputInterface $output, array $report): void {
 		if ((bool)$input->getOption('write') === false) {
 			$output->writeln('');
 			RegisterRepairOptions::writeDryRunNotice(output: $output);
-			return;
+			return Command::SUCCESS;
 		}
 
 		$this->applyReport(output: $output, report: $report);
-	}//end applyUnlessDry()
+
+		return Command::SUCCESS;
+	}//end execute()
 
 	/**
 	 * Print how many registers can be repaired, then each one's findings.

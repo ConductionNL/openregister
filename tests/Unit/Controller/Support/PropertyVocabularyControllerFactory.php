@@ -28,7 +28,7 @@ final class PropertyVocabularyControllerFactory {
 	public static function args(
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Service\Schemas\PropertyVocabularyInterface $vocabulary,
-		\OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface $declarations,
+		\OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface $declarations,
 		\OCA\OpenRegister\Db\SchemaMapperInterface $schemaMapper,
 	): array {
 		return [
