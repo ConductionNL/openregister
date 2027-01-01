@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T05:22:26Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T05:53:48Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/decidiq#3702	57bf9c0fa8d0206e0bc8d0e7299d4c3f0137d8cc	-	2027-01-01	main<-feature/3647/proposal-status-english	fix(agenda): the chair can answer the proposals members submit	review
-ConductionNL/shillinq#5445	90116f4c09a0dbade2ebe575f9a8831c6e458e8d	-	2027-01-01	main<-feature/5112/zzp-estimate-configuration-version-scenario	test(zzp-tax-regime): the estimate configuration version scenario has a passing 	review
+ConductionNL/decidiq#3707	348f61d9fd0198be5f787d25da81da218e292c6e	-	2027-01-01	main<-feature/3703/agenda-builder-emits	fix(agenda): the live meeting refreshes after every change in the builder	review
+ConductionNL/openregister#23524	3f72619a82df41bcc8a0e45cecfa46ad092da5c4	-	2027-01-01	main<-feature/21505/untranslatable-exception-home	refactor(calculation): UntranslatableCalculationException lives in the kernel co	review
