@@ -162,6 +162,19 @@ class JobRunRecorder implements JobRunRecorderInterface, JobRunProgressInterface
 
 		$row->setDetails($this->encodedDetails(details: $details));
 
+		return $this->writeProgress(jobClass: $jobClass, row: $row);
+
+	}//end progress()
+
+	/**
+	 * Write an open run's row with its new progress details.
+	 *
+	 * @param string $jobClass The job class the run belongs to, for the log line.
+	 * @param JobRun $row      The open run's row, with its details already set.
+	 *
+	 * @return bool True when the row was written; false when the write failed.
+	 */
+	private function writeProgress(string $jobClass, JobRun $row): bool {
 		try {
 			$this->runs->update($row);
 		} catch (Throwable $exception) {
@@ -175,7 +188,7 @@ class JobRunRecorder implements JobRunRecorderInterface, JobRunProgressInterface
 
 		return true;
 
-	}//end progress()
+	}//end writeProgress()
 
 	/**
 	 * Mark the job class as recording and open its row.
