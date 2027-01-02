@@ -132,3 +132,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T06:36:01Z bb-3 end also reviewed openregister#24522, planninq#2075 (approved)
 - 2027-01-02T06:36:01Z bb-3 run-end 39m reason:time-used (last run-end line above said 41m; the run began 05:57) stories:ConductionNL/pipelinq#6766,ConductionNL/dossiq#11295
 2027-01-02T06:58:06Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:35:33Z bb-3 end ConductionNL/dossiq#11270 step 2 piece 1: grant decision status moves from the subsidie package (PR #11480, head 8c0870ef); claim kept
+2027-01-02T07:35:33Z bb-3 also resolved conflicts (merge commits, no review) on nextcloud-vue#3837 (schema 2.297.0) and dossiq#11002 (report engine stubs); handed back openregister#24395 and dossiq#10908 (semantic conflicts too large to resolve without the author)
+- 2027-01-02T07:35:33Z bb-3 run-end 37m reason:other: time-used, last review claim (learniq#4675) lost to another worker stories:ConductionNL/dossiq#11270

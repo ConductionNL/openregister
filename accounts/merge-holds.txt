@@ -1,30 +1,26 @@
-# PRs the pool merge held at 2027-01-02T06:25:51Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2027-01-02T07:26:47Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2972 not mergeable (CONFLICTING)
 buildiq#2979 not mergeable (CONFLICTING)
-buildiq#2990 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 decidiq#3481 not mergeable (CONFLICTING)
 decidiq#3502 not mergeable (CONFLICTING)
 decidiq#3739 not mergeable (CONFLICTING)
 decidiq#3769 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 decidiq#3771 not mergeable (CONFLICTING)
+decidiq#3792 not mergeable (CONFLICTING)
+decidiq#3795 not mergeable (CONFLICTING)
 dossiq#10908 not mergeable (CONFLICTING)
 dossiq#11002 not mergeable (CONFLICTING)
 dossiq#11360 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
-dossiq#11428 not mergeable (CONFLICTING)
-dossiq#11429 not mergeable (CONFLICTING)
 filinq#3484 not mergeable (CONFLICTING)
 filinq#3497 not mergeable (CONFLICTING)
 filinq#3500 not mergeable (CONFLICTING)
 hermiq#2960 not mergeable (CONFLICTING)
 hermiq#3262 new red: Hydra Gates;
 humaniq#2283 not mergeable (CONFLICTING)
-humaniq#2309 not mergeable (CONFLICTING)
 integriq#5499 not mergeable (CONFLICTING)
 integriq#5876 not mergeable (CONFLICTING)
 integriq#6262 not mergeable (CONFLICTING)
 integriq#6292 not mergeable (CONFLICTING)
-keepiq#3279 new red: check-and-build;
-keepiq#3306 new red: PHP Quality (phpmd) check-and-build;
 learniq#4280 not mergeable (CONFLICTING)
 learniq#4618 not mergeable (CONFLICTING)
 learniq#4644 not mergeable (CONFLICTING)
@@ -34,14 +30,9 @@ learniq#4655 not mergeable (CONFLICTING)
 learniq#4662 not mergeable (CONFLICTING)
 learniq#4665 not mergeable (CONFLICTING)
 learniq#4669 not mergeable (CONFLICTING)
-learniq#4671 new red: PHP Quality (psalm);
-learniq#4674 new red: PHP Quality (psalm);
 learniq#4689 not mergeable (CONFLICTING)
 nextcloud-vue#3791 not mergeable (CONFLICTING)
-nextcloud-vue#3816 not mergeable (CONFLICTING)
 nextcloud-vue#3837 not mergeable (CONFLICTING)
-nextcloud-vue#3945 not mergeable (CONFLICTING)
-nextcloud-vue#4040 not mergeable (CONFLICTING)
 opencatalogi#4034 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 opencatalogi#4168 not mergeable (CONFLICTING)
 opencatalogi#4209 not mergeable (CONFLICTING)
@@ -51,19 +42,17 @@ openregister#16502 not mergeable (CONFLICTING)
 openregister#16505 not mergeable (CONFLICTING)
 openregister#16932 not mergeable (CONFLICTING)
 openregister#16943 not mergeable (CONFLICTING)
-openregister#17246 new red: ratchet;
 openregister#17324 not mergeable (CONFLICTING)
-openregister#17462 new red: ratchet;
 openregister#17486 not mergeable (CONFLICTING)
 openregister#17602 not mergeable (CONFLICTING)
 openregister#17859 not mergeable (CONFLICTING)
-openregister#19604 not mergeable (CONFLICTING)
 openregister#20189 not mergeable (CONFLICTING)
 openregister#20337 not mergeable (CONFLICTING)
 openregister#20382 not mergeable (CONFLICTING)
 openregister#20584 not mergeable (CONFLICTING)
 openregister#21186 not mergeable (CONFLICTING)
 openregister#21211 not mergeable (CONFLICTING)
+openregister#21258 not mergeable (CONFLICTING)
 openregister#21338 not mergeable (CONFLICTING)
 openregister#21370 not mergeable (CONFLICTING)
 openregister#21386 not mergeable (CONFLICTING)
@@ -71,11 +60,11 @@ openregister#21468 not mergeable (CONFLICTING)
 openregister#21475 not mergeable (CONFLICTING)
 openregister#21759 not mergeable (CONFLICTING)
 openregister#21769 not mergeable (CONFLICTING)
-openregister#21813 not mergeable (CONFLICTING)
 openregister#21823 new red: Conflict markers and PHP syntax PHP Quality (lint) PHP Quality (phpcs) PHPUnit (PHP 8.4, NC stable35, sqlite);
 openregister#21928 not mergeable (CONFLICTING)
 openregister#22089 not mergeable (CONFLICTING)
 openregister#22099 new red: Hydra Gates PHPUnit (PHP 8.4, NC stable35, sqlite);
+openregister#22145 not mergeable (CONFLICTING)
 openregister#22350 not mergeable (CONFLICTING)
 openregister#22494 not mergeable (CONFLICTING)
 openregister#23045 not mergeable (CONFLICTING)
@@ -84,8 +73,6 @@ openregister#23602 not mergeable (CONFLICTING)
 openregister#23616 not mergeable (CONFLICTING)
 openregister#23643 not mergeable (CONFLICTING)
 openregister#24383 not mergeable (CONFLICTING)
-openregister#24395 not mergeable (CONFLICTING)
-openregister#24445 new red: ratchet;
 openregister#24515 not mergeable (CONFLICTING)
 pipelinq#5581 not mergeable (CONFLICTING)
 pipelinq#6285 not mergeable (CONFLICTING)
@@ -93,24 +80,24 @@ pipelinq#6368 not mergeable (CONFLICTING)
 pipelinq#6369 new red: PHP Quality (phpstan) PHPUnit (PHP 8.4, NC stable35, sqlite);
 pipelinq#6809 not mergeable (CONFLICTING)
 pipelinq#6933 not mergeable (CONFLICTING)
-pipelinq#7117 not mergeable (CONFLICTING)
-planninq#2068 not mergeable (CONFLICTING)
 planninq#2072 not mergeable (CONFLICTING)
-planninq#2076 not mergeable (CONFLICTING)
 planninq#2077 not mergeable (CONFLICTING)
 portaliq#5865 not mergeable (CONFLICTING)
 portaliq#5997 not mergeable (CONFLICTING)
 portaliq#6161 not mergeable (CONFLICTING)
+portaliq#6282 not mergeable (CONFLICTING)
 shillinq#4836 not mergeable (CONFLICTING)
 shillinq#4878 not mergeable (CONFLICTING)
 shillinq#4939 new red: Hydra Gates;
 shillinq#4951 new red: Hydra Gates;
+shillinq#5055 new red: Hydra Gates;
 shillinq#5517 new red: Hydra Gates;
 shillinq#5555 not mergeable (CONFLICTING)
 shillinq#5557 not mergeable (CONFLICTING)
 shillinq#5570 not mergeable (CONFLICTING)
 shillinq#5572 not mergeable (CONFLICTING)
 shillinq#5578 new red: Hydra Gates;
+shillinq#5588 new red: Hydra Gates;
 stackiq#3754 not mergeable (CONFLICTING)
 thematiq#4337 not mergeable (CONFLICTING)
 thematiq#4658 not mergeable (CONFLICTING)

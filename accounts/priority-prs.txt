@@ -1,16 +1,15 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
 ConductionNL/decidiq#3769  # FIRST: MT blocker part 2 of 3 (stacked on part 1, 887 lines): membership accounts listener + repair, beta.6; base becomes main after part 1 merges (reopened from feature/, was #3763; reviews not carried over)
-ConductionNL/openregister#23633  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/openregister#23592  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/openregister#24395  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/opencatalogi#4253  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/filinq#3614  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/dossiq#11462  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/dossiq#11360  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/pipelinq#7089  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/shillinq#5535  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/keepiq#3294  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/hermiq#3290  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/decidiq#3682  # MT meeting 4 Jan: portal answerWrittenRound; FIXED by rc-7 (hand-back, not an approval): re-review head 5b4de310
-ConductionNL/decidiq#3774  # MT meeting 4 Jan: members add agenda items + body configuration tab; a follow-up push lands shortly: review the newest head (reopened from feature/, was #3753; reviews not carried over)
-ConductionNL/openregister#21825  # dependabot phpoffice/phpspreadsheet 5.13.0->5.14.0 (recreate requested)
-ConductionNL/versioniq#1239  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
-ConductionNL/learniq#3533  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
+ConductionNL/pipelinq#7117  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/shillinq#5593  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/portaliq#6258  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/buildiq#2992  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/keepiq#3316  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/humaniq#2314  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#16217  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)

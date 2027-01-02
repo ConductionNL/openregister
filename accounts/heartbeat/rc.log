@@ -2064,7 +2064,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2026-12-29T20:28:07Z rc-1 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T21:05:19Z rc-1 end ConductionNL/keepiq#2962 destination radio group pushed on #2999 (fa870fb9); design board 898ef2b; story keepiq#3014 filed; reviews: stackiq#3527 FIXED, versioniq#1430 FIXED, learniq#4026 APPROVE, opencatalogi#4154 APPROVE, pipelinq#6544 APPROVE; launchpad#5206 phpcs fix for promotion #5181 (phpmd PageController 27>25 still open)
-- 2026-12-29T21:05:19Z rc-1 run-end 37m reason:other: three review posts were refused by the safety check mid-run (not retried; later posts went through), then ladder worked until time stories:ConductionNL/keepiq#2962
 - 2026-12-29T20:42:32Z rc-3 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:47:07Z rc-7 end ConductionNL/nextcloud-vue#3774 PR #3804 builds the story (onDrop api-call, drop form, card sort); launchpad#5193 fixes the #5181 promotion reds; reviewed humaniq#2103 (approve)
@@ -2117,7 +2116,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2026-12-29T22:30:25Z rc-1 start
 - pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T23:08:04Z rc-1 end reviews: accepted pipelinq#6355; FIXED versioniq#1467, openregister#20374, #20387; CHANGES versioniq#1459, integriq#5715, openregister#21351, #20739; APPROVE openregister#20484; two posts refused by auto mode (shillinq#4621 FIXED, openregister#20223 APPROVE), both released unposted
-- 2026-12-29T23:08:04Z rc-1 run-end 37m reason:other: reviews and conflicts only, two review posts refused by auto mode and released; stopped after the queue items I could take in full stories:none
 2026-12-29T22:35:50Z rc-2 start
 pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T22:52:03Z rc-4 start
@@ -2846,3 +2844,32 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T06:55:05Z rc-8 run-end 38m reason:other: stopped near the end of the run window after the story reached a clean step stories:ConductionNL/shillinq#4287,ConductionNL/planninq#2078
 2027-01-02T06:56:57Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-02T08:21:41Z rc-7 note openregister#24417-24419 all merged; page-cards branch 047c81c1c (1,920 lines, tests green) needs gate 122/phpmd/phpcs reshaping before its PR, list on #23621
+2027-01-02T07:03:12Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T07:41:20Z rc-6 end ConductionNL/shillinq#5508 PR #5594 opened; 10 reviews approved (dossiq 11479/11478/11477/11485/11483, portaliq 6295/6302/6300/6301/6298/6299, openregister 24544/24545)
+- 2027-01-02T07:41:20Z rc-6 run-end 39m reason:other: used the run window; shillinq#5517 (mine) waits on .github#1454 schema re-vendor stories:ConductionNL/shillinq#5508
+2027-01-02T07:28:48Z rc-5 end ConductionNL/dossiq#11296 four interfacing slices (PRs 11484, 11486, 11487, 11489); reviewed openregister#19231 (approve) and #23522 (changes: split)
+- 2027-01-02T07:28:48Z rc-5 run-end 38m reason:other: review queue empty, story slices built, remaining methods are large cross-file changes stories:ConductionNL/dossiq#11296
+2027-01-02T07:10:28Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T07:13:02Z rc-2 end ConductionNL/openregister#23758 PR #24537 opened; dossiq#11296 slices PR #11471, #11475; reviews openregister#24530, #24532, #24531 approved
+- 2027-01-02T07:13:02Z rc-2 run-end 38m reason:other: the remaining interfacing slices each touch 13 to 50 call sites and mocks and did not fit the last minutes; no ready story left that fit stories:ConductionNL/openregister#23758,ConductionNL/dossiq#11296
+2027-01-02T07:17:47Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:50:54Z rc-8 end reviews: dossiq#11462 (promotion by parts), keepiq#3318, humaniq#2313, pipelinq#7174, dossiq#11463, portaliq#6262, dossiq#11461, dossiq#11480, dossiq#11492, dossiq#11488 approved; hydra#1021 (promotion-head regex misses feature/promote/*) and dossiq#11454 (route still live until #11450 merges) changes requested; openregister#24394 held (phpstan red on head, none on base head); shillinq#4287 progress comment on the export parameter gap, claim kept
+- 2027-01-02T07:50:54Z rc-8 run-end 33m reason:other: the review queue had only medium and large PRs left, which did not fit the minutes remaining; the shillinq#4287 export step needs a period-to-dates design, recorded on the story stories:ConductionNL/shillinq#4287
+2027-01-02T07:29:00Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T07:53:40Z rc-1 end ConductionNL/pipelinq#6922 three slices as PRs #7187, #7191, #7194 (interfacing); reviews approved dossiq#11466, #11476, #11469, portaliq#6264, #6265; shillinq#5570 held (Hydra Gates red on its head, gate 53), pipelinq#7162 released (required checks not reported yet)
+- 2027-01-02T07:53:40Z 2027-01-02T07:47:55Z rc-7 end ConductionNL/.github#1521 tests for the column schema check on update and the create permission order, tables#178
+2027-01-02T07:47:55Z rc-7 end ConductionNL/.github#1527 file note loads columns once per resource, tables#179
+2027-01-02T07:47:55Z rc-7 end ConductionNL/dossiq#11293 closed: all twenty methods already split on feature/refactoring
+2027-01-02T07:47:55Z rc-7 end ConductionNL/portaliq#6109 mostly on main via #6253; rest blocked on shillinq#5576 (linked)
+2027-01-02T07:47:55Z rc-7 end ConductionNL/pipelinq#6924 slice LetterLog::log in pipelinq#7188
+2027-01-02T07:47:55Z rc-7 reviews: approved opencatalogi#4253, filinq#3614, pipelinq#7117, openregister#24395; resolved conflict and FIXED dossiq#11462; HOLD (no post) shillinq#5577 and .github#1515; answered change request on pipelinq#7106
+- 2027-01-02T07:47:55Z rc-7 run-end 38m reason:other: under 10 minutes left, too short for the next review or slice stories:ConductionNL/.github#1521,ConductionNL/.github#1527,ConductionNL/dossiq#11293,ConductionNL/portaliq#6109,ConductionNL/pipelinq#6924
+2027-01-02T07:59:22Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T07:58:40Z rc-1 end ConductionNL/pipelinq#6922 more slices: PR #7198 (recordListConsent); reviews held pipelinq#7162 and planninq#2075 (required checks not yet reported)
+- 2027-01-02T08:02:09Z rc-1 end ConductionNL/pipelinq#6922 slices as PRs #7187, #7191, #7194, #7198, #7202; conflict on dossiq#11470 looked at and released (3 conflicting files, needs a full-history checkout)
+- 2027-01-02T08:02:09Z rc-1 run-end 40m reason:other: the review queue was down to conflicts and PRs with required checks not yet reported; the last conflict did not fit the time left stories:ConductionNL/pipelinq#6922
+2027-01-02T08:04:02Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:20:08Z rc-6 end ConductionNL/openregister#19122 deprecation tags PR #24559; also FIXED dossiq#11499, approved shillinq#5592, closed shillinq#4976 (already on main), held pipelinq#7106/7107
+- 2027-01-02T08:20:08Z rc-6 run-end 25m reason:other: time used per clock stories:ConductionNL/openregister#19122,ConductionNL/shillinq#4976
+2027-01-02T08:11:14Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:17:21Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
