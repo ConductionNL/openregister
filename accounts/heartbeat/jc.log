@@ -3022,3 +3022,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T10:01:04Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T10:09:14Z jc-6 run-end 30m reason:context-full stories:ConductionNL/dossiq#11304 (keepiq#3323 approved; dossiq#11540 opened; claim kept; promotion PRs in queue still refused by the review body script)
 2027-01-02T10:07:43Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T10:14:57Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
