@@ -61,6 +61,7 @@ use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Listener\Support\GatedWrite;
 use OCA\OpenRegister\Listener\Support\HeldChange;
 use OCA\OpenRegister\Listener\Support\HeldChangeAudit;
+use OCA\OpenRegister\Listener\Support\HeldChangeFacts;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
@@ -417,9 +418,11 @@ class ChangeGateListener implements IEventListener {
 		$this->queuePending(change: $change, pending: $pending);
 		$this->audit?->held(
 			record: $base,
-			submitter: (string)$this->userSession->getUser()?->getUID(),
-			chainKey: $change->chainKey,
-			draftKey: (string)$pending['key']
+			facts: new HeldChangeFacts(
+				chainKey: $change->chainKey,
+				draftKey: (string)$pending['key'],
+				actor: (string)$this->userSession->getUser()?->getUID()
+			)
 		);
 
 		$event = $change->write->event;
@@ -732,10 +735,12 @@ class ChangeGateListener implements IEventListener {
 		$task = $event->getTask();
 		$this->audit->rejected(
 			record: $record,
-			reviewer: $task->getCompletedBy(),
-			reason: $task->getComment(),
-			chainKey: (string)$draft->getName(),
-			draftKey: (string)$draft->getDraftKey()
+			facts: new HeldChangeFacts(
+				chainKey: (string)$draft->getName(),
+				draftKey: (string)$draft->getDraftKey(),
+				actor: $task->getCompletedBy(),
+				reason: $task->getComment()
+			)
 		);
 	}//end auditRejection()
 

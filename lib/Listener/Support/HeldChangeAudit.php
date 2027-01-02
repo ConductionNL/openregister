@@ -54,62 +54,58 @@ final class HeldChangeAudit {
 	/**
 	 * Record that a change was submitted and is held for approval.
 	 *
-	 * @param ObjectEntity $record    The record the change waits beside.
-	 * @param string       $submitter The submitting user.
-	 * @param string       $chainKey  The approval chain that holds it.
-	 * @param string       $draftKey  The key of the pending change.
+	 * @param ObjectEntity $record The record the change waits beside.
+	 * @param HeldChangeFacts $facts The submitter, the chain and the pending change.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
-	public function held(ObjectEntity $record, string $submitter, string $chainKey, string $draftKey): void {
-		$this->write(
-			record: $record,
-			action: 'held',
-			marks: ['submittedBy' => $submitter, 'chain' => $chainKey, 'pendingChange' => $draftKey]
-		);
+	public function held(ObjectEntity $record, HeldChangeFacts $facts): void {
+		$this->write(change: $this->change(record: $record, action: 'held', facts: $facts));
 	}//end held()
 
 	/**
 	 * Record that a held change was rejected, with the reviewer's reason.
 	 *
-	 * @param ObjectEntity $record   The record the change waited beside.
-	 * @param string|null  $reviewer The rejecting user, when known.
-	 * @param string|null  $reason   The rejection comment, when given.
-	 * @param string       $chainKey The approval chain that held it.
-	 * @param string       $draftKey The key of the pending change.
+	 * @param ObjectEntity $record The record the change waited beside.
+	 * @param HeldChangeFacts $facts The reviewer, the reason, the chain and the pending change.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
-	public function rejected(ObjectEntity $record, ?string $reviewer, ?string $reason, string $chainKey, string $draftKey): void {
-		$this->write(
-			record: $record,
-			action: 'rejected',
-			marks: ['rejectedBy' => $reviewer, 'reason' => $reason, 'chain' => $chainKey, 'pendingChange' => $draftKey]
-		);
+	public function rejected(ObjectEntity $record, HeldChangeFacts $facts): void {
+		$this->write(change: $this->change(record: $record, action: 'rejected', facts: $facts));
 	}//end rejected()
+
+	/**
+	 * The audited change of one action on a record.
+	 *
+	 * @param ObjectEntity    $record The record.
+	 * @param string          $action The audit action.
+	 * @param HeldChangeFacts $facts  The facts the entry carries.
+	 *
+	 * @return AuditedChange
+	 */
+	private function change(ObjectEntity $record, string $action, HeldChangeFacts $facts): AuditedChange {
+		return new AuditedChange(old: null, new: $record, action: $action, details: new AuditedChangeDetails(marks: $facts->marks(action: $action)));
+	}//end change()
 
 	/**
 	 * Write one entry; an entry that cannot be written never fails the gate it describes.
 	 *
-	 * @param ObjectEntity         $record The record.
-	 * @param string               $action The audit action.
-	 * @param array<string, mixed> $marks  The facts the entry carries.
+	 * @param AuditedChange $change The change to record.
 	 *
 	 * @return void
 	 */
-	private function write(ObjectEntity $record, string $action, array $marks): void {
+	private function write(AuditedChange $change): void {
 		try {
-			$this->auditTrails->recordChange(
-				change: new AuditedChange(old: null, new: $record, action: $action, details: new AuditedChangeDetails(marks: $marks))
-			);
+			$this->auditTrails->recordChange(change: $change);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ChangeGateListener] the {action} entry of {object} could not be written to the audit trail: {error}',
-				context: ['action' => $action, 'object' => (string)$record->getUuid(), 'error' => $e->getMessage()]
+				context: ['action' => (string)$change->action, 'object' => (string)$change->new?->getUuid(), 'error' => $e->getMessage()]
 			);
 		}
 	}//end write()
