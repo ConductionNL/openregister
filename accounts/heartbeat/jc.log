@@ -2933,3 +2933,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T05:08:34Z jc-2 run-end 37m reason:other: review queue emptied of PRs that fit the time left; remaining ones were large or on a red gate stories:ConductionNL/opencatalogi#4218,ConductionNL/opencatalogi#4227,ConductionNL/launchpad#5381
 2027-01-02T05:07:50Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T05:14:38Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T05:32:42Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T05:38:22Z jc-2 end ConductionNL/filinq#3608 approved (spec drift, 154 lines)
+2027-01-02T05:38:22Z jc-2 run-end 17m reason:other: ended early after one review; the remaining queue row was a conflicted promotion PR (integriq#6324) and I did not start a story stories:ConductionNL/filinq#3608
