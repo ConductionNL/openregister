@@ -4122,31 +4122,50 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
+        $violations = $this->declaredShapeViolations(object: $object);
+        $messages   = $this->declaredShapeMessages(violations: $violations);
+        if ($messages === []) {
+            return;
+        }
+
+        $this->refuseDeclaredShapes(messages: $messages, violations: $violations);
+    }//end enforceDeclaredShapes()
+
+    /**
+     * The object's repeating-group, completeness and geometry violations against the current schema.
+     *
+     * @param array $object The object data.
+     *
+     * @return array{groups: array, incompleteness: array, geometries: array}
+     */
+    private function declaredShapeViolations(array $object): array
+    {
         $incompleteness = $this->notSupplied()->validate(object: $object, schema: $this->currentSchema);
         $groups         = $this->repeatingGroups()->validate(object: $object, schema: $this->currentSchema);
 
         // A geometry is checked on every write, like the bounds above: a
         // polygon that does not close cannot be searched or drawn, and the
         // schema's hard-validation switch was never meant to allow that.
-        $geometries = (new GeoJsonGeometryValidator())->validateObject(
-            object: $object,
-            schema: $this->currentSchema
-        );
+        $geometries = (new GeoJsonGeometryValidator())->validateObject(object: $object, schema: $this->currentSchema);
 
-        $messages = array_merge(
-            $this->violationMessages(violations: $incompleteness),
-            $this->violationMessages(violations: $groups),
-            $this->geometryMessages(geometries: $geometries)
-        );
-        if ($messages === []) {
-            return;
-        }
+        return ['groups' => $groups, 'incompleteness' => $incompleteness, 'geometries' => $geometries];
+    }//end declaredShapeViolations()
 
-        $this->refuseDeclaredShapes(
-            messages: $messages,
-            violations: ['groups' => $groups, 'incompleteness' => $incompleteness, 'geometries' => $geometries]
+    /**
+     * The refusal messages for declared-shape violations: completeness first, then groups, then geometries.
+     *
+     * @param array{groups: array, incompleteness: array, geometries: array} $violations The violations.
+     *
+     * @return array
+     */
+    private function declaredShapeMessages(array $violations): array
+    {
+        return array_merge(
+            $this->violationMessages(violations: $violations['incompleteness']),
+            $this->violationMessages(violations: $violations['groups']),
+            $this->geometryMessages(geometries: $violations['geometries'])
         );
-    }//end enforceDeclaredShapes()
+    }//end declaredShapeMessages()
 
     /**
      * Log and refuse a write whose repeating groups, not-supplied record or geometries are invalid.
