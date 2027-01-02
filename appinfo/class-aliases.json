@@ -1886,6 +1886,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\FieldEncryptionHandlerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\FieldEncryptionHandlerInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\TenantLogRedactorInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantLogRedactorInterface",
 			"eager": false,

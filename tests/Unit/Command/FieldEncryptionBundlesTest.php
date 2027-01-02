@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\EncryptedColumns;
 use OCA\OpenRegister\Command\FieldKeyRewrap;
-use OCA\OpenRegister\Service\FieldEncryptionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FieldEncryptionHandlerInterface;
 use OCA\OpenRegister\Service\FieldEncryptionKeyRing;
 use OCP\IDBConnection;
 use PHPUnit\Framework\TestCase;

@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\FieldEncryptionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FieldEncryptionHandlerInterface;
 use OCA\OpenRegister\Service\PropertyAccessCollaborators;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
