@@ -1160,6 +1160,7 @@
   "lib/Service/Schema/IncomingDefinition.php",
   "lib/Service/Schema/SchemaChangeRecord.php",
   "lib/Service/Schema/SchemaChangeSet.php",
+  "lib/Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php",
   "lib/Service/SchemaProperty.php",
   "lib/Service/SchemaTeardownOverride.php",
   "lib/Service/Schemas/ApprovalChainDeclarations.php",
