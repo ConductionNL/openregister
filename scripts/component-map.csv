@@ -2003,7 +2003,7 @@ Service/Calculation/Query/TemporalQueryTranslator.php,11,Service,Service,Service
 Service/Calculation/Query/UntranslatableCalculationException.php,11,Service,Service,Service/Calculation/Query/UntranslatableCalculationException.php,0,,Core
 Service/Calculation/Query/ValueComparison.php,9,Service,Service,Service/Calculation/Query/ValueComparison.php,0,,Core
 Service/Calculation/Query/VirtualCalculationFilters.php,82,Service,Service,Service/Calculation/Query/VirtualCalculationFilters.php,0,,Core
-Service/ConditionMatcherInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/ConditionMatcherInterface.php,,Service,,,,,Core
 Service/Configuration/ApplicationMagicTables.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterImport.php,,Service,,,,,Configuration
 Service/Configuration/ApplicationRegisterStore.php,,Service,,,,,Configuration
@@ -5332,7 +5332,7 @@ Service/TenantLifecycleServiceInterface.php,,Service,,,,,Core
 Service/TenantEnvironmentInterface.php,,Service,,,,,Core
 Kernel/Contracts/Core/TenantStatusInterface.php,,Service,,,,,Core
 Service/TenantTransitionsInterface.php,,Service,,,,,Core
-Service/TenantLogRedactorInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TenantLogRedactorInterface.php,,Kernel,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
 Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
