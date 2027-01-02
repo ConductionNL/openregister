@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 final class HtmlReportWriterStylesheetTest extends TestCase {
 
 	public function testTheInlineStylesheetIsUnchanged(): void {
-		$html = (new HtmlReportWriter())->write(['titel' => 'x'], []);
+		$html = (new HtmlReportWriter())->write(['title' => 'x'], []);
 
 		$this->assertSame(1, preg_match('#<style>(.*)</style>#s', $html, $match));
 		$this->assertSame(1651, strlen($match[1]));

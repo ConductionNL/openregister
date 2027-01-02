@@ -63,9 +63,9 @@ class ReportValueHoldersTest extends TestCase {
 
 	public function testContentKeepsTheDashboardAndItsResolvedWidgets(): void {
 		$widgets = [['widget' => ['title' => 'Cases'], 'data' => ['groups' => []]], ['widget' => ['title' => 'Empty'], 'data' => null]];
-		$content = new ReportContent(['titel' => 'Report 2026'], $widgets);
+		$content = new ReportContent(['title' => 'Report 2026'], $widgets);
 
-		$this->assertSame(['titel' => 'Report 2026'], $content->dashboard);
+		$this->assertSame(['title' => 'Report 2026'], $content->dashboard);
 		$this->assertSame($widgets, $content->resolvedWidgets);
 	}//end testContentKeepsTheDashboardAndItsResolvedWidgets()
 

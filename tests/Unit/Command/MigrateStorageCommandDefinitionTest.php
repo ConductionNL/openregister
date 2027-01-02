@@ -20,7 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\MigrateStorageCommand;
-use OCA\OpenRegister\Service\MigrationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\InputArgument;

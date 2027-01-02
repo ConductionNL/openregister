@@ -23,9 +23,10 @@ merged-away object to `from`.
 
 - **WHEN** the merge wizard is implemented
 - **THEN** its `NcDialog`/`NcModal` markup lives in its own file under `src/modals/`
-- **AND** `DuplicatesIndex.vue` imports and renders it rather than declaring the
-  dialog markup inline
-- @e2e exclude {a code-structure rule with no screen of its own; asserted by jest:src/views/quality/DuplicatesIndex.spec.js 'renders the merge wizard from its own modal file, with no dialog markup inline' (the page imports and renders MdmMergeWizardModal from src/modals/mdm and declares no dialog markup; the modal file holds it)}
+- **AND** the Duplicate Candidates view, a shared index page in the manifest, opens it
+  through an `open-modal` row action whose target is the modal's registry entry,
+  rather than declaring the dialog markup itself
+- @e2e exclude {a code-structure rule with no screen of its own; asserted by jest:src/registry.spec.js 'MdmMergeWizardModal lazily loads its own view module' and 'wraps every lazy loader in defineAsyncComponent, as a page unless it is a widget or modal' and jest:src/modals/mdm/MdmMergeWizardModal.pair.spec.js 'previews the pair with objectA surviving and objectB merged away' (the manifest's duplicates page names MdmMergeWizardModal as its Merge row action's target; the modal file holds the dialog markup)}
 
 
 ### Requirement: Merge wizard previews the post-merge golden record before executing

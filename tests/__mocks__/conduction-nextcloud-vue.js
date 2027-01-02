@@ -94,8 +94,30 @@ function liveUpdatesPlugin() {
 	}
 }
 
+// The library's session pick helpers: same storage key and shape, so a store that shares the pick is tested for real.
+const SESSION_PICK_KEY = 'cn:source-pick'
+function readSessionSourcePick() {
+	try {
+		const parsed = JSON.parse(window.sessionStorage.getItem(SESSION_PICK_KEY) || 'null')
+		const register = parsed && typeof parsed.register === 'string' ? parsed.register : ''
+		return { register, schema: register && typeof parsed.schema === 'string' ? parsed.schema : '' }
+	} catch {
+		return { register: '', schema: '' }
+	}
+}
+function writeSessionSourcePick(pick) {
+	const register = typeof pick?.register === 'string' ? pick.register : ''
+	if (register === '') {
+		window.sessionStorage.removeItem(SESSION_PICK_KEY)
+		return
+	}
+	window.sessionStorage.setItem(SESSION_PICK_KEY, JSON.stringify({ register, schema: pick.schema || '' }))
+}
+
 module.exports = {
 	createObjectStore,
+	readSessionSourcePick,
+	writeSessionSourcePick,
 	filesPlugin: noopPlugin('files'),
 	auditTrailsPlugin: noopPlugin('auditTrails'),
 	relationsPlugin: noopPlugin('relations'),

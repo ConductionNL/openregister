@@ -31,31 +31,14 @@ final class ObjectRelationsControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ObjectRelationsMappers $mappers The mappers bundle.
-	 * @param ObjectRelationsGraph   $graph   The graph bundle.
-	 * @param ObjectRelationsGuards  $guards  The guards bundle.
+	 * @param ObjectRelationsGraph  $graph  The relation rows and the object write path.
+	 * @param ObjectRelationsGuards $guards The object read and the update right.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
-		public readonly ObjectRelationsMappers $mappers,
 		public readonly ObjectRelationsGraph $graph,
 		public readonly ObjectRelationsGuards $guards,
 	) {
 	}//end __construct()
-
-	/**
-	 * The doelbinding scope over the guards and the register lookup this bundle holds.
-	 *
-	 * @return ObjectRelationsPurposeScope The scope.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	public function purposeScope(): ObjectRelationsPurposeScope {
-		return new ObjectRelationsPurposeScope(
-			access: $this->guards->access,
-			purposeGuard: $this->guards->purposeGuard,
-			registerMapper: $this->mappers->registerMapper
-		);
-	}//end purposeScope()
 }//end class

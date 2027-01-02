@@ -79,10 +79,7 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 	 */
 	#[\Override]
 	public function rows(array $entries, array $config): array {
-		$flags = [
-			'changes' => (($config['includeChanges'] ?? true) === true),
-			'metadata' => (($config['includeMetadata'] ?? false) === true),
-		];
+		$flags = self::exportFlags(config: $config);
 
 		$rows = [];
 		$settings = [];
@@ -94,6 +91,20 @@ final class LogExportFormatter implements AuditExportFormatterInterface {
 
 		return self::withSettingColumns(rows: $rows, settings: $settings);
 	}//end rows()
+
+	/**
+	 * Which optional parts of an entry the export includes.
+	 *
+	 * @param array<string, mixed> $config includeChanges (default true), includeMetadata (default false).
+	 *
+	 * @return array{changes: bool, metadata: bool} The flags.
+	 */
+	private static function exportFlags(array $config): array {
+		return [
+			'changes' => (($config['includeChanges'] ?? true) === true),
+			'metadata' => (($config['includeMetadata'] ?? false) === true),
+		];
+	}//end exportFlags()
 
 	/**
 	 * Give every row the setting and its diff when the export holds a settings change, so a CSV keeps one header for all rows.

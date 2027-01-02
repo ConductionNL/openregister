@@ -136,14 +136,12 @@ test.describe('the duplicate candidates view writes nothing by itself', () => {
 			await modal.first().getByRole('button', { name: 'Close' }).click()
 		}
 
-		const row = page.locator('[data-testid="mdm-duplicate-row"]')
+		const row = page.locator('[data-testid="cn-object-row"]')
 		await expect(row).toHaveCount(1, { timeout: 20_000 })
 
-		// The only control in the table is the Merge launcher; no delete or edit anywhere on the view.
-		const tableButtons = await page
-			.locator('table.duplicatesTable button')
-			.allInnerTexts()
-		expect(tableButtons.map((t) => t.trim())).toEqual(['Merge'])
+		// The row's only inline control is the Merge launcher; no delete or edit anywhere on the view.
+		const rowButtons = await row.getByTestId('cn-row-action-inline').allInnerTexts()
+		expect(rowButtons.map((t) => t.trim())).toEqual(['Merge'])
 		await expect(
 			page
 				.locator('#app-content-vue, .app-content')
@@ -154,7 +152,7 @@ test.describe('the duplicate candidates view writes nothing by itself', () => {
 		const previewed = page.waitForResponse((res) =>
 			/\/merge\/preview$/.test(new URL(res.url()).pathname),
 		)
-		await row.getByTestId('mdm-merge-launch').click()
+		await row.getByRole('button', { name: 'Merge' }).click()
 		expect((await previewed).status()).toBe(200)
 
 		const wizard = page.getByRole('dialog', { name: 'Merge objects' })

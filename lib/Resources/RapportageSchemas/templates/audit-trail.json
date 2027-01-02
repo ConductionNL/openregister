@@ -11,8 +11,8 @@
           "schema": "dashboard",
           "slug": "audit-trail-samenvatting"
         },
-        "titel": "Audit-trail samenvatting",
-        "beschrijving": "Overzicht van audit-trail-activiteit per register / schema. De statistics-widgets (events totaal, events per actie) tonen gegevens voor beheerders en de auditorgroep, ook in een export (xlsx / pdf).",
+        "title": "Audit-trail samenvatting",
+        "description": "Overzicht van audit-trail-activiteit per register / schema. De statistics-widgets (events totaal, events per actie) tonen gegevens voor beheerders en de auditorgroep, ook in een export (xlsx / pdf).",
         "category": "audit",
         "layout": {
           "cols": 2

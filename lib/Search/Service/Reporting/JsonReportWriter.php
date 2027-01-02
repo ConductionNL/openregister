@@ -88,8 +88,8 @@ final class JsonReportWriter {
 	private function document(array $dashboard, array $sections): array {
 		return [
 			'version' => self::VERSION,
-			'title' => (string)($dashboard['titel'] ?? $dashboard['title'] ?? ''),
-			'description' => (string)($dashboard['beschrijving'] ?? ''),
+			'title' => (string)($dashboard['title'] ?? ''),
+			'description' => (string)($dashboard['description'] ?? ''),
 			'organisation' => (string)($dashboard['category'] ?? ''),
 			'generated' => (string)($dashboard['generated'] ?? ''),
 			'sections' => $sections,

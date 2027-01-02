@@ -178,12 +178,12 @@ class ReportLastItemTest extends TestCase {
 		);
 		$widgets = [['widget' => ['title' => 'Retention', 'subtitle' => '2026', 'type' => 'table'], 'data' => $data]];
 
-		$html = (new HtmlReportWriter())->write(['titel' => 'Retention', 'widgets' => []], $widgets);
+		$html = (new HtmlReportWriter())->write(['title' => 'Retention', 'widgets' => []], $widgets);
 		$this->assertStringContainsString('<th>title</th><th>Action</th><th>By</th><th>At</th><th>Note</th>', $html);
 		$this->assertStringContainsString('<td>destroy</td><td>bram</td>', $html);
 		$this->assertStringContainsString('<td>pending</td>', $html);
 
-		$content = new ReportContent(['titel' => 'Retention', 'widgets' => []], $widgets);
+		$content = new ReportContent(['title' => 'Retention', 'widgets' => []], $widgets);
 		$csv = (new SpreadsheetReportWriter())->write($content, 'csv');
 		$this->assertStringContainsString('"Besluit A","destroy","bram","2026-11-02","Termijn verstreken"', $csv);
 		$this->assertStringContainsString('"Besluit B","pending"', $csv);

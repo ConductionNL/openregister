@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Search\Service;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidator;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationAnnotationValidatorInterface;
 use OCA\OpenRegister\Search\Service\Quality\UniqueHintAnnotationValidator;
-use OCA\OpenRegister\Service\Quality\UniqueHintAnnotationValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface;
 
 /**
  * The schema mapper's save-time checks construct these validators directly, outside the

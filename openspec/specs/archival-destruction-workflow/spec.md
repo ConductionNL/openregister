@@ -87,6 +87,7 @@ Destruction lists MUST support full approval, partial approval (excluding specif
 - **THEN** the destruction list status MUST change to `approved`
 - **AND** a `DestructionExecutionJob` MUST be queued to permanently delete all 15 objects
 - **AND** an audit trail entry MUST be created with action `archival.destruction_approved` recording the approving archivist and timestamp
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\DestructionServiceTest::testApproveListQueuesJobWithUuidTheJobCanActuallyRead (status approved, the execution job queued) and OCA\OpenRegister\Tests\Unit\Controller\RetentionControllerApprovalCountTest::testTheAuditTrailNamesTheApprovingArchivist (action `archival.destruction_approved` naming the archivist; the entry's timestamp is the audit trail's own)
 
 #### Scenario: Partial approval excludes specific objects
 @e2e exclude no screen exists yet for excluding objects from a destruction list (approve_partial on POST /api/archival/destruction-lists/{id}/approve)

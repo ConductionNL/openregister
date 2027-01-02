@@ -13,7 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\LogService;
-use OCA\OpenRegister\Service\LogServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;

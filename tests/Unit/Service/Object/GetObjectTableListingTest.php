@@ -113,12 +113,10 @@ final class GetObjectTableListingTest extends TestCase
      */
     public function testAnOpenRegisterOrSchemaListsWithoutATable(): void
     {
-        $openRegister = new ObjectListRequest(scope: new ReadScope(schema: new Schema()));
-        $this->listing()->list(request: $openRegister, posture: ['_rbac' => true, '_multitenancy' => true]);
+        $this->listing()->list(request: new ObjectListRequest(scope: new ReadScope(schema: new Schema())), posture: ['_rbac' => true, '_multitenancy' => true]);
         $this->assertNull($this->seen->table);
 
-        $openSchema = new ObjectListRequest(scope: new ReadScope(register: new Register()));
-        $this->listing()->list(request: $openSchema, posture: ['_rbac' => true, '_multitenancy' => true]);
+        $this->listing()->list(request: new ObjectListRequest(scope: new ReadScope(register: new Register())), posture: ['_rbac' => true, '_multitenancy' => true]);
         $this->assertNull($this->seen->table);
     }//end testAnOpenRegisterOrSchemaListsWithoutATable()
 

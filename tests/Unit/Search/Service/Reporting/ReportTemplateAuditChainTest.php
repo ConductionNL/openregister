@@ -161,7 +161,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 	public function testTheJsonWriterStatesTheChainResult(): void {
 		$json = json_decode(
 			(new JsonReportWriter())->write(
-				['titel' => 'Payroll audit'],
+				['title' => 'Payroll audit'],
 				[['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]
 			),
 			true
@@ -173,7 +173,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 
 	public function testTheHtmlWriterShowsTheChainResultAsATable(): void {
 		$html = (new HtmlReportWriter())->write(
-			['titel' => 'Payroll audit'],
+			['title' => 'Payroll audit'],
 			[['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]
 		);
 
@@ -184,7 +184,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 
 	public function testTheSpreadsheetWriterLaysTheChainResultOutAsRows(): void {
 		$bytes = (new SpreadsheetReportWriter())->write(
-			new ReportContent(dashboard: ['titel' => 'Payroll audit', 'widgets' => []], resolvedWidgets: [['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]),
+			new ReportContent(dashboard: ['title' => 'Payroll audit', 'widgets' => []], resolvedWidgets: [['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]),
 			'csv'
 		);
 

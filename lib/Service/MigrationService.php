@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface;
 use OCP\IDBConnection;
 
 /**

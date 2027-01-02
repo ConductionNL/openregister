@@ -290,6 +290,8 @@ count or search MUST include it until approval.
 - **THEN** no subsidieaanvraag object with that uuid exists
 - **AND** the audit trail records the submission, the rejection and the reason
 
+@e2e exclude covered by tests/Unit/Listener/ChangeGateListenerRejectedCreateTest.php::testARejectedSubmissionOnACreateGateIsNeverStored (phpunit: no object is written) and ::testTheAuditTrailRecordsTheSubmissionTheRejectionAndItsReason (phpunit: the record's trail gets a held and a rejected entry carrying the submitter, the reviewer and the reason)
+
 ### Requirement: The submitter cannot approve their own change
 
 The approval of a pending change SHALL run as the chain's task sequence with

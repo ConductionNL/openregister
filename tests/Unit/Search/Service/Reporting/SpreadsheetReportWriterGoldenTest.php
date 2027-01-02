@@ -65,7 +65,7 @@ class SpreadsheetReportWriterGoldenTest extends TestCase {
 		return [
 			'empty dashboard' => [[], []],
 			'full dashboard' => [
-				['titel' => 'Zaken overzicht', 'beschrijving' => 'Alle zaken', 'category' => 'ops'],
+				['title' => 'Zaken overzicht', 'description' => 'Alle zaken', 'category' => 'ops'],
 				[
 					['widget' => ['title' => 'Per status', 'type' => 'bar', 'subtitle' => 'open en dicht', 'dataSource' => $agg], 'data' => ['groups' => [['key' => 'open', 'value' => 3], ['label' => 'dicht', 'count' => '7'], ['key' => 'x', 'value' => 'n/a'], ['value' => 1.5], []]]],
 					['widget' => ['title' => 'Totaal', 'type' => 'kpi', 'dataSource' => ['mode' => 'graphql', 'query' => '{x}']], 'data' => ['name' => 'totaal', 'metric' => 'count', 'value' => 10, 'count' => 10, 'sum' => null, 'avg' => '2.50', 'min' => 0, 'extra' => 1]],
@@ -78,7 +78,7 @@ class SpreadsheetReportWriterGoldenTest extends TestCase {
 				],
 			],
 			'description empty, numeric title' => [
-				['titel' => 12, 'beschrijving' => '', 'category' => 3],
+				['title' => 12, 'description' => '', 'category' => 3],
 				[['widget' => ['title' => 'Een'], 'data' => ['value' => 0]]],
 			],
 		];

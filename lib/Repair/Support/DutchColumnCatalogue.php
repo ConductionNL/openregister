@@ -75,9 +75,47 @@ final class DutchColumnCatalogue {
 	 * which a raw information_schema string never resolves.
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
 	 */
 	public function shardTables(): array {
-		$ids = $this->registerIds();
+		return $this->shardTablesOf(ids: $this->registerIds());
+	}
+
+	/**
+	 * Resolve the shard tables of the one register that has exactly this slug.
+	 *
+	 * @param string $slug The register slug.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary
+	 */
+	public function shardTablesOfRegister(string $slug): array {
+		try {
+			$rows = $this->db->executeQuery(
+				'SELECT id FROM `*PREFIX*openregister_registers` WHERE slug = ?',
+				[$slug]
+			)->fetchAll(\PDO::FETCH_COLUMN);
+		} catch (Exception $e) {
+			$this->logger->warning(
+				'DutchColumnCatalogue: could not resolve the register; skipping.',
+				['slug' => $slug, 'exception' => $e->getMessage()]
+			);
+			return [];
+		}
+
+		return $this->shardTablesOf(ids: array_values((array)$rows));
+	}
+
+	/**
+	 * Resolve the shard tables of the registers with these ids.
+	 *
+	 * @param array<int, mixed> $ids Register ids.
+	 *
+	 * @return array<int, string>
+	 */
+	private function shardTablesOf(array $ids): array {
 		if ($ids === []) {
 			return [];
 		}

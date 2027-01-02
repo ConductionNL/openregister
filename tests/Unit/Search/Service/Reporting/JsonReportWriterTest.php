@@ -38,7 +38,7 @@ final class JsonReportWriterTest extends TestCase {
 	 * @return array<string, string>
 	 */
 	private function dashboard(): array {
-		return ['titel' => 'Jaarcijfers 2026', 'beschrijving' => 'Per kanaal', 'category' => 'Gemeente Voorbeeld', 'generated' => '2026-12-25T10:00:00+00:00'];
+		return ['title' => 'Jaarcijfers 2026', 'description' => 'Per kanaal', 'category' => 'Gemeente Voorbeeld', 'generated' => '2026-12-25T10:00:00+00:00'];
 	}
 
 	/**

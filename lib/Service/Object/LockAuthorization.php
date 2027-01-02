@@ -211,7 +211,8 @@ class LockAuthorization {
 		}
 
 		try {
-			$authorization = $this->schemaMapper->find((int) $schemaId)->getAuthorization();
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			$authorization = $this->schemaMapper->find((int) $schemaId, _rbac: false)->getAuthorization();
 		} catch (\Throwable $e) {
 			return null;
 		}

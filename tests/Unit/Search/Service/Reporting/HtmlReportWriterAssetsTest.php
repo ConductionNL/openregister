@@ -50,7 +50,7 @@ final class HtmlReportWriterAssetsTest extends TestCase {
 
 	public function testAWidgetIsRenderedInsideThePage(): void {
 		$html = (new HtmlReportWriter())->write(
-			['titel' => 'Q4 <figures>'],
+			['title' => 'Q4 <figures>'],
 			[['widget' => ['type' => 'kpi', 'title' => 'Open cases'], 'data' => ['value' => 7]]]
 		);
 
