@@ -35,7 +35,7 @@ use Throwable;
  *
  * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
-final class ArchivalAccess {
+final class ArchivalAccess implements ArchivalAccessInterface {
 	use ArchivalRepliesTrait;
 
 	/**
