@@ -2776,3 +2776,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T03:29:29Z rc-4 end ConductionNL/nextcloud-vue#3902 already merged in nextcloud-vue#4019, closed
 2027-01-02T03:29:29Z rc-4 end ConductionNL/shillinq#5516 PR shillinq#5578 (compliance report reasons)
 - 2027-01-02T03:29:29Z rc-4 run-end 42m reason:story-done-next-taken stories:ConductionNL/pipelinq#6762,ConductionNL/.github#1501,ConductionNL/opencatalogi#4245,ConductionNL/shillinq#5446,ConductionNL/nextcloud-vue#3902,ConductionNL/shillinq#5516
+2027-01-02T03:36:05Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
