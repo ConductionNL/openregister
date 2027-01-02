@@ -256,10 +256,10 @@ class HierarchyTableReaderTest extends TestCase {
 		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'));
 		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'));
 		$reader->forgetColumns();
-		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'));
+		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'), 'a forgotten table is read again');
 	}
 
-	public function testACatalogueThatCannotBeReadIsLoggedAndHasNoColumns(): void {
+	public function testACatalogueThatCannotBeReadIsLoggedOnceAndHasNoColumns(): void {
 		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$this->db->expects($this->once())->method('prepare')->willThrowException(new RuntimeException('no access'));
 		$this->logger->expects($this->once())->method('warning')->with(

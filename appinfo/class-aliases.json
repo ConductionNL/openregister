@@ -2079,7 +2079,7 @@
 		"OCA\\OpenRegister\\Service\\TenantStatusInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantStatusInterface",
 			"eager": false,
-			"service": false
+			"service": true
 		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
@@ -2173,6 +2173,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\MigrationServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\MigrationServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\OrganisationUsageServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\OrganisationUsageServiceInterface",
 			"eager": false,
 			"service": true
 		},

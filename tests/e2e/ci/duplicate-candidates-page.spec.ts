@@ -113,10 +113,10 @@ test.describe('the duplicate candidates page', () => {
 
 	/** The page has finished loading and says there is nothing to review. */
 	async function expectNoCandidates(page: Page): Promise<void> {
-		await expect(page.getByText('No duplicate candidates found')).toBeVisible({
+		await expect(page.getByText('No candidate pairs were detected for this register and schema')).toBeVisible({
 			timeout: 20_000,
 		})
-		await expect(page.locator('[data-testid="mdm-duplicate-row"]')).toHaveCount(
+		await expect(page.locator('[data-testid="cn-object-row"]')).toHaveCount(
 			0,
 		)
 	}
@@ -263,7 +263,7 @@ test.describe('the duplicate candidates page', () => {
 	}) => {
 		await openPage(page, 'people')
 
-		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
+		const rows = page.locator('[data-testid="cn-object-row"]')
 		await expect(rows.first()).toBeVisible({ timeout: 20_000 })
 		await expect(rows).toHaveCount(1)
 
@@ -302,7 +302,7 @@ test.describe('the duplicate candidates page', () => {
 	// @e2e mdm-quality-api::candidate-pairs-highest-score-first
 	test('the pair that agrees on more rules is listed first', async ({ page }) => {
 		await openPage(page, 'ordered')
-		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
+		const rows = page.locator('[data-testid="cn-object-row"]')
 		await expect(rows).toHaveCount(2, { timeout: 20_000 })
 
 		const cellsOf = async (index: number): Promise<string[]> =>
@@ -327,7 +327,7 @@ test.describe('the duplicate candidates page', () => {
 	// @e2e mdm-quality-api::pagination-over-candidate-pairs
 	test('21 candidate pairs page twenty at a time', async ({ page }) => {
 		await openPage(page, 'many')
-		const rows = page.locator('[data-testid="mdm-duplicate-row"]')
+		const rows = page.locator('[data-testid="cn-object-row"]')
 
 		await expect(
 			page.getByText('Showing 1-20 of 21', { exact: true }),
