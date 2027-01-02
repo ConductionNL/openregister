@@ -2971,3 +2971,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T07:01:58Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T07:09Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:15:15Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:54:25Z jc-8 end ConductionNL/portaliq#6177 last three slices as PRs #6303 #6305 #6306; openregister#19436 main merged in (702efa72), PR next; reviews: approved portaliq#6258 keepiq#3316 versioniq#1635 pipelinq#7177 pipelinq#7176, held shillinq#5560 and openregister#24394 (required check red, base unread)
+- 2027-01-02T07:54:25Z jc-8 run-end 41m reason:other: 45 minutes used stories:ConductionNL/portaliq#6177,ConductionNL/openregister#19436
