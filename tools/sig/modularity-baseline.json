@@ -1130,7 +1130,6 @@
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/RecordUpdate.php",
   "lib/Service/Reference/ReferenceCardDeclaration.php",
-  "lib/Service/RegisterSchemaMappers.php",
   "lib/Service/RegisterSearch.php",
   "lib/Service/RegisterServiceInterface.php",
   "lib/Service/Registers/RegisterCacheHandlerInterface.php",
