@@ -9,6 +9,11 @@ import { mount } from '@vue/test-utils'
  */
 import CalendarProviderTab from './CalendarProviderTab.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showSuccess: jest.fn(),
+	showError: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,
