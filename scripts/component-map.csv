@@ -5887,6 +5887,7 @@ Controller/Support/WebhookOwnership.php,,Controller,,,,,Integrations
 Controller/Support/WebhookActionRef.php,,Controller,,,,,Integrations
 Controller/Support/WebhookAccess.php,,Controller,,,,,Integrations
 Controller/Support/WebhookDesks.php,,Controller,,,,,Integrations
+Controller/Support/WebhookRequestParams.php,,Controller,,,,,Integrations
 Controller/Support/WebhookFailedDelivery.php,,Controller,,,,,Integrations
 Controller/Support/WebhookFailures.php,,Controller,,,,,Integrations
 Controller/Support/WebhookLogViews.php,,Controller,,,,,Integrations

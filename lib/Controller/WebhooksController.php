@@ -37,7 +37,7 @@ use OCA\OpenRegister\Controller\Support\WebhookDesks;
 use OCA\OpenRegister\Controller\Support\WebhookRepliesTrait;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
 use OCA\OpenRegister\Controller\Support\WebhooksControllerServices;
-use OCA\OpenRegister\Controller\Support\WebhookLogQuery;
+use OCA\OpenRegister\Controller\Support\WebhookRequestParams;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\Webhook;
 use OCA\OpenRegister\Event\AppWebhookEvents;
@@ -275,7 +275,8 @@ class WebhooksController extends Controller {
 		try {
 			return $this->createFromRequest();
 		} catch (\Exception $e) {
-			return $this->handleApiException(e: $e, context: $this->withFieldNames(label: 'Webhook creation failed'));
+			$context = (new WebhookRequestParams(request: $this->request))->withFieldNames(label: 'Webhook creation failed');
+			return $this->handleApiException(e: $e, context: $context);
 		}
 	}//end create()
 
@@ -361,7 +362,8 @@ class WebhooksController extends Controller {
 		} catch (DoesNotExistException $e) {
 			return self::webhookNotFound();
 		} catch (\Exception $e) {
-			return $this->handleApiException(e: $e, context: $this->withFieldNames(label: 'Webhook update failed'));
+			$context = (new WebhookRequestParams(request: $this->request))->withFieldNames(label: 'Webhook update failed');
+			return $this->handleApiException(e: $e, context: $context);
 		}
 	}//end update()
 
@@ -583,7 +585,7 @@ class WebhooksController extends Controller {
 		}
 
 		try {
-			$logs = $this->desks->logViews->logsOf(id: $id, page: $this->requestedPage());
+			$logs = $this->desks->logViews->logsOf(id: $id, page: (new WebhookRequestParams(request: $this->request))->page());
 
 			return new JSONResponse(data: ['results' => $logs, 'total' => count($logs)], statusCode: 200);
 		} catch (DoesNotExistException $e) {
@@ -651,49 +653,16 @@ class WebhooksController extends Controller {
 		}
 
 		try {
+			$query = (new WebhookRequestParams(request: $this->request))->logQuery();
 			if ($this->desks->access->isCurrentUserAdmin() === false) {
-				return $this->desks->logViews->ownedLogs(query: $this->readLogQuery());
+				return $this->desks->logViews->ownedLogs(query: $query);
 			}
 
-			return new JSONResponse(data: $this->desks->logViews->logPage(query: $this->readLogQuery()), statusCode: 200);
+			return new JSONResponse(data: $this->desks->logViews->logPage(query: $query), statusCode: 200);
 		} catch (\Exception $e) {
 			return $this->logsFailed(e: $e);
 		}
 	}//end allLogs()
-
-	/**
-	 * The page of delivery logs the request asks for.
-	 *
-	 * @return ListQuery The limit (default 50) and offset (default 0).
-	 */
-	private function requestedPage(): ListQuery {
-		return new ListQuery(limit: (int)($this->request->getParam('limit') ?? 50), offset: (int)($this->request->getParam('offset') ?? 0));
-	}//end requestedPage()
-
-	/**
-	 * Read the webhook, page and outcome filters of a log listing.
-	 *
-	 * A webhook id of null, '' or '0' lists every webhook; an outcome other
-	 * than 'true', '1', 'false' or '0' lists both outcomes.
-	 *
-	 * @return WebhookLogQuery The query.
-	 */
-	private function readLogQuery(): WebhookLogQuery {
-		$query     = new WebhookLogQuery();
-		$webhookId = $this->request->getParam('webhook_id');
-		if (in_array($webhookId, [null, '', '0'], true) === false) {
-			$query->webhookId = (int)$webhookId;
-		}
-
-		$query->limit  = (int)($this->request->getParam('limit') ?? 50);
-		$query->offset = (int)($this->request->getParam('offset') ?? 0);
-		$success       = $this->request->getParam('success');
-		if (in_array($success, ['true', '1', 'false', '0'], true) === true) {
-			$query->success = $success === 'true' || $success === '1';
-		}
-
-		return $query;
-	}//end readLogQuery()
 
 	/**
 	 * The caller's own webhooks, paged as index() pages.
@@ -709,22 +678,6 @@ class WebhooksController extends Controller {
 			return $this->desks->failures->listingFailed(action: 'ownedIndex', e: $e);
 		}
 	}//end ownedIndex()
-
-	/**
-	 * A log label naming the request's field names, never their values.
-	 *
-	 * A failed create or update logs which fields were sent so the failure can
-	 * be diagnosed, without writing a signing secret or URL into the log.
-	 *
-	 * @param string $label The log label.
-	 *
-	 * @return string The label followed by the sent field names.
-	 *
-	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-exception-to-http-translation-consumable
-	 */
-	private function withFieldNames(string $label): string {
-		return $label . ' (fields: ' . implode(', ', array_keys($this->request->getParams())) . ')';
-	}//end withFieldNames()
 
 	/**
 	 * Answer a failed log listing.
