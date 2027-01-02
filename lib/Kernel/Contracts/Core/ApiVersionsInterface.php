@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface;
 use OCP\IRequest;
 
 /**

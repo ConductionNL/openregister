@@ -36,7 +36,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -77,7 +77,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionWidget::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionWithin::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSeriesForecast::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSourceReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportUnrankedSection::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ReportMultiValueGroupsTest extends TestCase {

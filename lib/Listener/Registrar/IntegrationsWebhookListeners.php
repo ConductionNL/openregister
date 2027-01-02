@@ -21,6 +21,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener\Registrar;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
@@ -84,7 +87,7 @@ final class IntegrationsWebhookListeners {
 	}//end webhookDelivery()
 
 	/**
-	 * Webhook delivery on lock, unlock and revert.
+	 * Webhook delivery on lock, unlock, revert, and creation, entering and leaving a geo-fence.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -96,5 +99,8 @@ final class IntegrationsWebhookListeners {
 		$context->registerEventListener(ObjectLockedEvent::class, WebhookDeliveryListenerInterface::class);
 		$context->registerEventListener(ObjectUnlockedEvent::class, WebhookDeliveryListenerInterface::class);
 		$context->registerEventListener(ObjectRevertedEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectCreatedInGeoFenceEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectEnteredGeoFenceEvent::class, WebhookDeliveryListenerInterface::class);
+		$context->registerEventListener(ObjectExitedGeoFenceEvent::class, WebhookDeliveryListenerInterface::class);
 	}//end objectStateWebhooks()
 }//end class

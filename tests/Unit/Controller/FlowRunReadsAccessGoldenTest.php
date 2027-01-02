@@ -216,13 +216,13 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findAllRuns')->willReturnCallback(
 			function (...$positional): array {
 				$args = $this->named(FlowRunMapper::class, 'findAllRuns', $positional);
-				$this->assertSame('12', $args['listing']->filter->flowId);
+				$this->assertSame('12', $args['listing']->filter->flows->flowId);
 				$this->assertSame('done', $args['listing']->filter->status);
 				$this->assertSame(200, $args['listing']->limit);
 				$this->assertSame(0, $args['listing']->offset);
 				$this->assertNull($args['viewer']->requesterUid);
 				$this->assertSame([], $args['viewer']->ownedFlowIds);
-				$this->assertSame(['a', 'b'], $args['listing']->filter->flowIds);
+				$this->assertSame(['a', 'b'], $args['listing']->filter->flows->flowIds);
 				$this->assertSame('2026-01-01T10:00:00+00:00', $args['listing']->filter->since->format(DateTime::ATOM));
 				return [];
 			}
@@ -240,12 +240,12 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findAllRuns')->willReturnCallback(
 			function (...$positional): array {
 				$args = $this->named(FlowRunMapper::class, 'findAllRuns', $positional);
-				$this->assertNull($args['listing']->filter->flowId);
+				$this->assertNull($args['listing']->filter->flows->flowId);
 				$this->assertNull($args['listing']->filter->status);
 				$this->assertSame(1, $args['listing']->limit);
 				$this->assertSame('alice', $args['viewer']->requesterUid);
 				$this->assertSame(['own-1'], $args['viewer']->ownedFlowIds);
-				$this->assertSame(['x', 'y'], $args['listing']->filter->flowIds);
+				$this->assertSame(['x', 'y'], $args['listing']->filter->flows->flowIds);
 				$this->assertNull($args['listing']->filter->since);
 				return [$this->suspendedRun()];
 			}
@@ -281,7 +281,7 @@ class FlowRunReadsAccessGoldenTest extends TestCase {
 		$this->mapper->expects($this->once())->method('findAllRuns')->willReturnCallback(
 			function (...$positional): array {
 				$args = $this->named(FlowRunMapper::class, 'findAllRuns', $positional);
-				$this->assertSame([], $args['listing']->filter->flowIds);
+				$this->assertSame([], $args['listing']->filter->flows->flowIds);
 				$this->assertNull($args['listing']->filter->since);
 				return [];
 			}

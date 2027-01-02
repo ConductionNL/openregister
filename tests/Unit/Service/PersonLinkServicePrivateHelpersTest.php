@@ -24,16 +24,19 @@ use OCA\OpenRegister\Service\PersonLinkService;
 use OCA\OpenRegister\Service\PersonLinkTargets;
 use OCA\OpenRegister\Service\UserLinkWriter;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\PersonLinkService
- * @uses   \OCA\OpenRegister\Service\PersonLinkTargets
- * @uses   \OCA\OpenRegister\Service\PersonLinkEvents
- * @uses   \OCA\OpenRegister\Service\PersonLinkRef
- * @uses   \OCA\OpenRegister\Db\ContactLink
- */
+#[CoversClass(\OCA\OpenRegister\Service\PersonLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PersonLinkRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkChanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkContactWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PersonLinkRoles::class)]
 final class PersonLinkServicePrivateHelpersTest extends TestCase {
 
 	/**

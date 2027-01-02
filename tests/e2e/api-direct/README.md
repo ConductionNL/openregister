@@ -54,5 +54,4 @@ collections via `tests/integration/` (`npm test` there).
 
 The UI partners stay in `tests/e2e/`: `integration-mount.spec.ts` (mounts each
 provider tab on the real `ObjectDetails.vue` page) and
-`leaf-screenshots.spec.ts` (one PNG per provider via the isolated
-`IntegrationsView`).
+`leaf-screenshots.spec.ts` (one PNG per provider from the same page).

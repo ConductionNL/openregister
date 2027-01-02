@@ -29,14 +29,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Tenancy;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenantLogRedactor;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -139,7 +139,7 @@ final class TenancyIdentityHost {
 	}//end call()
 }//end class
 
-#[CoversClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]

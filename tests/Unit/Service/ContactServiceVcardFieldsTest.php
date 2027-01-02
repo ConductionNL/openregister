@@ -14,6 +14,8 @@ use OCA\OpenRegister\Service\ContactService;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -26,12 +28,13 @@ use RuntimeException;
  * Each case is a set of CardDAV coordinates, a contact uid and what the
  * CardDAV backend answers; the phone, organisation and avatar URL the
  * service derives from it are pinned exactly.
- *
- * @covers \OCA\OpenRegister\Service\ContactService
- * @uses \OCA\OpenRegister\Db\ContactLink
- * @uses \OCA\OpenRegister\Service\ContactCardRef
- * @uses \OCA\OpenRegister\Service\LinkSessionRuntime
  */
+#[CoversClass(\OCA\OpenRegister\Service\ContactService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactCardRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactCardReader::class)]
 class ContactServiceVcardFieldsTest extends TestCase {
 
 	private const CARD_START = "BEGIN:VCARD\r\nVERSION:3.0\r\nUID:u1\r\nFN:Jan\r\n";

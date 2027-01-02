@@ -33,22 +33,42 @@ namespace OCA\OpenRegister\Service\Shacl;
 final class ShaclResult {
 
 	/**
+	 * The source shape's id (IRI or blank node id).
+	 *
+	 * @var string
+	 */
+	public readonly string $shape;
+
+	/**
+	 * The result severity IRI.
+	 *
+	 * @var string
+	 */
+	public readonly string $severity;
+
+	/**
+	 * The compiled result path, when the shape has one.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public readonly ?array $path;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, string>      $focusNode The focus node.
 	 * @param string                     $component The source constraint component IRI.
-	 * @param string                     $shape     The source shape (IRI or blank node id).
-	 * @param string                     $severity  The result severity IRI.
-	 * @param array<string, mixed>|null  $path      The compiled result path, when the shape has one.
+	 * @param array<string, mixed>       $shape     The compiled source shape: its `id`, `targets.severity` and `path` are read.
 	 * @param array<string, string>|null $value     The offending value node, when there is one.
 	 */
 	public function __construct(
 		public readonly array $focusNode,
 		public readonly string $component,
-		public readonly string $shape,
-		public readonly string $severity,
-		public readonly ?array $path=null,
+		array $shape,
 		public readonly ?array $value=null,
 	) {
+		$this->shape    = $shape['id'];
+		$this->severity = $shape['targets']['severity'];
+		$this->path     = $shape['path'];
 	}//end __construct()
 }//end class

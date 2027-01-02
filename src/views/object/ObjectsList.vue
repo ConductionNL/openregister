@@ -140,9 +140,7 @@ import { navigationStore, objectStore } from '../../store/store.js'
 						<NcActionButton
 							v-if="object.locked"
 							closeAfterClick
-							@click="
-								objectStore.unlockObject(objectStore.objectItem.id)
-							">
+							@click="unlock(object)">
 							<template #icon>
 								<LockOpenOutline />
 							</template>
@@ -315,6 +313,27 @@ export default {
 			tag: '[ObjectsList]',
 			currentType: () => objectStore.currentType,
 		}),
+
+		/**
+		 * Unlock the object the row belongs to. Its register-schema type is
+		 * registered with the store first, as the store's
+		 * `unlockObject(type, objectId)` expects.
+		 *
+		 * @spec exclude Unlock row action delegating to objectStore.unlockObject; entity lock lives in the store, this is list plumbing.
+		 * @param {object} object The object of the row
+		 * @return {Promise<object>} The store's answer
+		 */
+		unlock(object) {
+			const self = object['@self'] || {}
+			const register = self.register ?? objectStore.filters?.register
+			const schema = self.schema ?? objectStore.filters?.schema
+			const type = `${register}-${schema}`
+			if (!objectStore.objectTypes?.includes(type)) {
+				objectStore.registerObjectType(type, schema, register)
+			}
+
+			return objectStore.unlockObject(type, object.id)
+		},
 
 		/**
 		 * Refetch the object list with the current limit, showing the loader

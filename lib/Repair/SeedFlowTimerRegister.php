@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Repair;
 
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
 use Throwable;

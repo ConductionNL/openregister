@@ -397,6 +397,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testShowReturnsSchema()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousUnpublishedSchemaReturns401(): void {
 		// Anonymous (no user) + schema without public read authorization → 401 (RBAC visibility guard).
 		// Use a real Schema entity so getAuthorization() (a __call magic) works without mocking.
@@ -423,6 +428,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 	}//end testShowWithoutASessionServiceFailsClosedAsAnonymous()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousPublishedSchemaReturns200(): void {
 		// Anonymous + schema with public read authorization → 200.
 		// Use a real Schema entity so getAuthorization() (a __call magic) works without mocking.
@@ -463,6 +473,11 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(401, $this->controller->show(1)->getStatus());
 	}//end testShowAnonymousSchemaWithOnlyAConditionalPublicRuleReturns401()
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testIndexAnonymousFiltersUnpublishedSchemas(): void {
 		// Anonymous list returns only schemas whose authorization grants public read.
 		// Use real Schema entities so getAuthorization() (a __call magic) works without mocking.
@@ -521,6 +536,7 @@ class SchemasControllerTest extends TestCase {
 	 * A create answers with the schema and the advisory annotations its save ignored.
 	 *
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md
+	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#scenario-a-discarded-aggregations-annotation-appears-in-the-save-response-warnings
 	 */
 	public function testCreateListsTheDiscardedAnnotations(): void {
 		$schema = $this->createRealSchema(1, 'Meeting');
@@ -1194,7 +1210,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A newly declared identity that existing objects break comes back as an identity warning beside the schema.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAnUpdateListsTheIdentityBreachWarning(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -1216,7 +1232,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A failing identity check never fails the save: it is logged and the schema comes back without a warning.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAFailingIdentityCheckIsLoggedAndTheSaveStands(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -2022,6 +2038,63 @@ class SchemasControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}//end testUpdateInvalidatesCaches()
 
+	/**
+	 * A create with a lifecycle block answers 201 and invalidates the new schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-create-schema-with-lifecycle-metadata
+	 */
+	public function testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt(): void {
+		$schema = $this->createRealSchema(7, 'Case');
+		$lifecycle = ['field' => 'status', 'states' => ['open' => [], 'closed' => []]];
+		$this->request->method('getParams')->willReturn(['title' => 'Case', 'x-openregister-lifecycle' => $lifecycle]);
+		$this->schemaMapper->expects($this->once())->method('createFromArray')
+			->with($this->callback(static fn (array $data): bool => ($data['x-openregister-lifecycle'] ?? null) === $lifecycle))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(7);
+
+		$result = $this->controller->create();
+
+		$this->assertSame(201, $result->getStatus());
+		$this->assertSame(7, $result->getData()['id']);
+	}//end testCreatingASchemaWithALifecycleBlockAnswers201AndInvalidatesIt()
+
+	/**
+	 * A PATCH that adds an aggregation block answers 200 and invalidates the schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-patch-adds-an-aggregation
+	 */
+	public function testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema(): void {
+		$schema = $this->createRealSchema(3, 'Order');
+		$aggregations = ['total' => ['function' => 'sum', 'field' => 'amount']];
+		$this->request->method('getParams')->willReturn(['x-openregister-aggregations' => $aggregations]);
+		$this->schemaMapper->method('find')->willReturn($schema);
+		$this->schemaMapper->method('updateFromArray')->willReturn($schema);
+		$this->schemaCacheService->expects($this->atLeastOnce())->method('invalidate')->with(3);
+
+		$result = $this->controller->patch(3);
+
+		$this->assertSame(200, $result->getStatus());
+	}//end testPatchAddingAnAggregationAnswers200AndInvalidatesTheSchema()
+
+	/**
+	 * A PUT that replaces the lifecycle block answers 200, passes the block on, and invalidates the schema's cache entry.
+	 *
+	 * @spec openspec/specs/runtime-schema-api/spec.md#scenario-put-replaces-lifecycle-block
+	 */
+	public function testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema(): void {
+		$schema = $this->createRealSchema(5, 'Case');
+		$lifecycle = ['field' => 'status', 'states' => ['new' => [], 'done' => []]];
+		$this->request->method('getParams')->willReturn(['title' => 'Case', 'x-openregister-lifecycle' => $lifecycle]);
+		$this->schemaMapper->expects($this->once())->method('updateFromArray')
+			->with(5, $this->callback(static fn (array $data): bool => ($data['x-openregister-lifecycle'] ?? null) === $lifecycle))
+			->willReturn($schema);
+		$this->schemaCacheService->expects($this->once())->method('invalidate')->with(5);
+
+		$result = $this->controller->update(5);
+
+		$this->assertSame(200, $result->getStatus());
+	}//end testPutReplacingTheLifecycleBlockAnswers200AndInvalidatesTheSchema()
+
 	public function testUpdateReturnsErrorOnDBException(): void {
 		$this->request->method('getParams')->willReturn(['title' => 'Updated']);
 		$this->schemaMapper->method('updateFromArray')
@@ -2355,7 +2428,7 @@ class SchemasControllerTest extends TestCase {
 	// SchemaMapper::find / findAll. The three mutation-path methods after
 	// them MUST keep the safe default (`_multitenancy: true`).
 	//
-	// openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+	// openspec/specs/auth-system/spec.md
 	// ---------------------------------------------------------------------
 
 	/**

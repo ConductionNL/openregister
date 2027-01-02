@@ -40,35 +40,37 @@ class ImportedSchemaShapeTest extends TestCase {
 	 */
 	public static function properties(): array {
 		return [
-			'an empty property'      => [[], ['title' => 'name', 'type' => 'string']],
-			'nothing at all'         => [null, ['title' => 'name', 'type' => 'string']],
+			'an empty property'      => [[], ['title' => 'name']],
+			'nothing at all'         => [null, ['title' => 'name']],
 			'an object'              => [(object) ['type' => 'integer'], ['type' => 'integer', 'title' => 'name']],
 			'its own title'          => [['title' => 'Own', 'type' => 'integer'], ['title' => 'Own', 'type' => 'integer']],
 			'a falsy title'          => [['title' => '0', 'type' => 'integer'], ['title' => 'name', 'type' => 'integer']],
-			'a null type'            => [['title' => 'T', 'type' => null], ['title' => 'T', 'type' => 'string']],
+			'a null type'            => [['title' => 'T', 'type' => null], ['title' => 'T']],
+			'an untyped description' => [['title' => 'LTS', 'description' => 'Long-term support'], ['title' => 'LTS', 'description' => 'Long-term support']],
+			'a type list'            => [['title' => 'T', 'type' => ['string', 'null']], ['title' => 'T', 'type' => ['string', 'null']]],
 			'format string'          => [['title' => 'T', 'format' => 'string'], ['title' => 'T', 'type' => 'string']],
 			'format binary'          => [['title' => 'T', 'format' => 'binary'], ['title' => 'T', 'type' => 'string']],
 			'format byte'            => [['title' => 'T', 'format' => 'byte'], ['title' => 'T', 'type' => 'string']],
 			'format date'            => [['title' => 'T', 'format' => 'date'], ['title' => 'T', 'format' => 'date', 'type' => 'string']],
 			'item format byte'       => [
 				['title' => 'T', 'items' => ['format' => 'byte', 'type' => 'string']],
-				['title' => 'T', 'items' => ['type' => 'string'], 'type' => 'string'],
+				['title' => 'T', 'items' => ['type' => 'string']],
 			],
 			'items as an object'     => [
 				['title' => 'T', 'items' => (object) ['format' => 'binary']],
-				['title' => 'T', 'items' => [], 'type' => 'string'],
+				['title' => 'T', 'items' => []],
 			],
 			'items that are text'    => [
 				['title' => 'T', 'items' => 'text'],
-				['title' => 'T', 'items' => 'text', 'type' => 'string'],
+				['title' => 'T', 'items' => 'text'],
 			],
 			'items that are null'    => [
 				['title' => 'T', 'items' => null],
-				['title' => 'T', 'items' => null, 'type' => 'string'],
+				['title' => 'T', 'items' => null],
 			],
 			'a filled configuration' => [
 				['title' => 'T', 'objectConfiguration' => ['handling' => 'related']],
-				['title' => 'T', 'objectConfiguration' => ['handling' => 'related'], 'type' => 'string'],
+				['title' => 'T', 'objectConfiguration' => ['handling' => 'related']],
 			],
 		];
 	}//end properties()
@@ -192,7 +194,7 @@ class ImportedSchemaShapeTest extends TestCase {
 	#[DataProvider('slugless')]
 	public function testAFragmentWithoutASlugIsLoggedAndRefused(array $data, string $message): void {
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('[ImportHandler] '.$message, $this->isType('array'));
+		$logger->expects($this->once())->method('error')->with('[ImportHandler] '.$message, $this->isArray());
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage($message);

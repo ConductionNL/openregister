@@ -146,31 +146,42 @@ class ObjectTaskRecord {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-a-consuming-app-reads-the-tasks-on-its-object
 	 */
 	public function __construct(ObjectTaskFields $fields) {
-		$this->uuid = $fields->uuid;
-		$this->title = $fields->title;
-		$this->workflowStepId = $fields->workflowStepId;
-		$this->state = $fields->state;
-		$this->isTerminal = $fields->isTerminal;
-		$this->outcome = $fields->outcome;
-		$this->assignee = $fields->assignee;
-		$this->copyDecisionAndTiming(fields: $fields);
+		$this->copyWork(fields: $fields);
+		$this->copyDecision(fields: $fields);
 	}//end __construct()
 
 	/**
-	 * Copy who decided and on whose behalf, the times, kind and metadata.
+	 * Copy what the task is: its identity, kind, state and stored metadata.
 	 *
-	 * @param ObjectTaskFields $fields The task's fields.
+	 * @param ObjectTaskFields $fields The task's published columns.
 	 *
 	 * @return void
 	 */
-	private function copyDecisionAndTiming(ObjectTaskFields $fields): void {
-		$this->decidedBy = $fields->decidedBy;
+	private function copyWork(ObjectTaskFields $fields): void {
+		$this->uuid           = $fields->uuid;
+		$this->title          = $fields->title;
+		$this->kind           = $fields->kind;
+		$this->workflowStepId = $fields->workflowStepId;
+		$this->state          = $fields->state;
+		$this->isTerminal     = $fields->isTerminal;
+		$this->outcome        = $fields->outcome;
+		$this->metadata       = $fields->metadata;
+	}//end copyWork()
+
+	/**
+	 * Copy who handles and decided the task, and when.
+	 *
+	 * @param ObjectTaskFields $fields The task's published columns.
+	 *
+	 * @return void
+	 */
+	private function copyDecision(ObjectTaskFields $fields): void {
+		$this->assignee   = $fields->assignee;
+		$this->decidedBy  = $fields->decidedBy;
 		$this->onBehalfOf = $fields->onBehalfOf;
-		$this->mandate = $fields->mandate;
-		$this->decidedAt = $fields->decidedAt;
-		$this->createdAt = $fields->createdAt;
-		$this->kind = $fields->kind;
-		$this->dueAt = $fields->dueAt;
-		$this->metadata = $fields->metadata;
-	}//end copyDecisionAndTiming()
+		$this->mandate    = $fields->mandate;
+		$this->createdAt  = $fields->createdAt;
+		$this->dueAt      = $fields->dueAt;
+		$this->decidedAt  = $fields->decidedAt;
+	}//end copyDecision()
 }//end class

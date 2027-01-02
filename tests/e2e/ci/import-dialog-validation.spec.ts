@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -22,6 +22,7 @@
  * the enum, and reads the summary, the error details and the register.
  * Everything is removed in afterAll.
  */
+
 import type { SeededTarget } from '../_fixtures.ts'
 
 import { expect, test } from '@playwright/test'

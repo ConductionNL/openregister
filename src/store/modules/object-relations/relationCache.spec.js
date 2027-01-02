@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,6 +8,7 @@
  *
  * @spec exclude Unit test of shared client-side relation cache steps.
  */
+
 import axios from '@nextcloud/axios'
 import {
 	loadRelations,
@@ -104,6 +105,11 @@ describe('loadRelations', () => {
 		expect(await loadRelations(s, request())).toEqual({ not: 'a list' })
 	})
 
+	/**
+	 * The Deck or Mail store flags its app as unavailable and serves an empty list.
+	 *
+	 * @spec openspec/specs/frontend-store-client-state/spec.md#scenario-optional-app-absent-yields-an-empty-state
+	 */
 	it('marks the backing app as missing on a 501 and caches an empty list without throwing', async () => {
 		axios.get.mockRejectedValue({ response: { status: 501 } })
 		const s = store()

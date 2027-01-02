@@ -23,7 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Task;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Exception\TaskAccessDeniedException;
 use OCA\OpenRegister\Exception\TaskFormRefusedException;
 use OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException;
@@ -35,13 +34,13 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
  * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
  */
 final class TaskFormSubjectWriter {
-
 	/**
-	 * The action name the allowlist reports for an inline field list.
+	 * The allowlist and the lifecycle transition.
 	 *
-	 * @var string
+	 * @var TaskFormTransitions
 	 */
-	private const INLINE_ACTION = 'complete';
+	private readonly TaskFormTransitions $transitions;
+
 
 	/**
 	 * Constructor.
@@ -50,10 +49,10 @@ final class TaskFormSubjectWriter {
 	 * @param TaskFormInlineSave $inline The ordinary object write, for an inline field list.
 	 */
 	public function __construct(
-		private readonly TransitionEngineInterface $engine,
+		TransitionEngineInterface $engine,
 		private readonly TaskFormInlineSave $inline,
 	) {
-
+		$this->transitions = new TaskFormTransitions(engine: $engine);
 	}//end __construct()
 
 	/**
@@ -75,7 +74,7 @@ final class TaskFormSubjectWriter {
 	 * @throws TaskAccessDeniedException When the object write is not authorized.
 	 *
 	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
-	 * @spec openspec/changes/archive/2026-12-07-task-form-answers-not-subject-fields/specs/flow-task-forms/spec.md
+	 * @spec openspec/specs/flow-task-forms/spec.md
 	 */
 	public function write(TaskFormSubmission $submission, array|null $form): array {
 		if (self::isFieldForm(form: $form) === false) {
@@ -83,7 +82,7 @@ final class TaskFormSubjectWriter {
 			// all. An empty payload skips the allowlist entirely, so a
 			// form-less completion is exactly what it was before.
 			if ($submission->data !== []) {
-				$this->allowlist(declared: [], data: $submission->data);
+				$this->transitions->allowlist(declared: [], data: $submission->data);
 			}
 
 			return [];
@@ -95,7 +94,7 @@ final class TaskFormSubjectWriter {
 		$action = self::actionOf(form: $form);
 		if ($action !== null) {
 			$objectUuid = self::subjectOf(task: $submission->task);
-			$this->transition(target: new TaskSubjectTransition(objectUuid: $objectUuid, action: $action), data: $submission->data);
+			$this->transitions->transition(target: new TaskSubjectTransition(objectUuid: $objectUuid, action: $action), data: $submission->data);
 
 			return [];
 		}
@@ -169,7 +168,7 @@ final class TaskFormSubjectWriter {
 	 * @return array<string, mixed> The accepted answers kept on the task.
 	 */
 	private function writeInline(TaskFormSubmission $submission, array $form): array {
-		$accepted = $this->allowlist(declared: self::declaredFields(form: $form), data: $submission->data);
+		$accepted = $this->transitions->allowlist(declared: self::declaredFields(form: $form), data: $submission->data);
 		$answers = array_intersect_key($accepted, array_flip(self::answerFields(form: $form)));
 		$subjectValues = array_diff_key($accepted, $answers);
 		if ($subjectValues !== []) {
@@ -228,104 +227,4 @@ final class TaskFormSubjectWriter {
 
 		return $declared;
 	}//end declaredFields()
-
-	/**
-	 * The ONE allowlist, with its refusal translated to the task's 400 shape.
-	 *
-	 * The kind is derived from the declaration, not parsed from the message:
-	 * a refused field the form declared was missing, one it did not was
-	 * undeclared.
-	 *
-	 * @param array<int, array{field: string, required: bool}> $declared The declared fields.
-	 * @param array<string, mixed> $data The submitted values.
-	 *
-	 * @return array<string, mixed> The accepted values.
-	 *
-	 * @throws TaskFormRefusedException When the allowlist refuses.
-	 *
-	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-validation-failure-names-its-fields-and-completes-nothing
-	 */
-	private function allowlist(array $declared, array $data): array {
-		try {
-			return $this->engine->resolveTransitionInputs(inputs: $declared, data: $data, action: self::INLINE_ACTION);
-		} catch (InvalidTransitionInputException $refused) {
-			throw self::refusal(refused: $refused, declared: $declared);
-		}
-	}//end allowlist()
-
-	/**
-	 * The transition path: allowlist, merge and lifecycle flip in one save.
-	 *
-	 * @param TaskSubjectTransition $target The subject object and the lifecycle action.
-	 * @param array<string, mixed> $data The submitted values.
-	 *
-	 * @return void
-	 *
-	 * @throws TaskFormRefusedException When the allowlist refuses.
-	 * @throws TaskAccessDeniedException When the caller may not transition the object.
-	 * @throws TaskSubjectWriteRefusedException When the schema or the lifecycle refuses.
-	 *
-	 * @spec openspec/specs/flow-task-forms/spec.md#requirement-a-completion-payload-is-validated-by-the-lifecycle-input-allowlist-and-by-nothing-else
-	 */
-	private function transition(TaskSubjectTransition $target, array $data): void {
-		try {
-			TaskSubjectTransitionRun::run(engine: $this->engine, target: $target, data: $data);
-		} catch (InvalidTransitionInputException $refused) {
-			// The engine's kind is not recoverable from its declaration here,
-			// so read it off the message the same method wrote.
-			throw self::refusal(refused: $refused, declared: null);
-		}
-	}//end transition()
-
-	/**
-	 * The task-side 400 for an allowlist refusal, its kind derived rather than guessed.
-	 *
-	 * @param InvalidTransitionInputException $refused The engine's refusal.
-	 * @param array<int, array{field: string, required: bool}>|null $declared The declaration, when this class holds it.
-	 *
-	 * @return TaskFormRefusedException The translated refusal.
-	 */
-	private static function refusal(InvalidTransitionInputException $refused, ?array $declared): TaskFormRefusedException {
-		return new TaskFormRefusedException(
-			message: $refused->getMessage(),
-			kind: self::refusalKind(refused: $refused, declared: $declared),
-			fields: $refused->getFields()
-		);
-	}//end refusal()
-
-	/**
-	 * Whether an allowlist refusal names missing or undeclared fields.
-	 *
-	 * @param InvalidTransitionInputException $refused The engine's refusal.
-	 * @param array<int, array{field: string, required: bool}>|null $declared The declaration, when known.
-	 *
-	 * @return string One of the TaskFormRefusedException kinds.
-	 */
-	private static function refusalKind(InvalidTransitionInputException $refused, ?array $declared): string {
-		if ($declared !== null) {
-			return self::declaredKind(fields: $refused->getFields(), declared: $declared);
-		}
-
-		if (str_contains($refused->getMessage(), 'missing required') === true) {
-			return TaskFormRefusedException::KIND_MISSING;
-		}
-
-		return TaskFormRefusedException::KIND_UNDECLARED;
-	}//end refusalKind()
-
-	/**
-	 * Missing when every refused field was declared, undeclared otherwise.
-	 *
-	 * @param array<int, string> $fields The refused fields.
-	 * @param array<int, array{field: string, required: bool}> $declared The declaration.
-	 *
-	 * @return string One of the TaskFormRefusedException kinds.
-	 */
-	private static function declaredKind(array $fields, array $declared): string {
-		if ($fields !== [] && array_diff($fields, array_column($declared, 'field')) === []) {
-			return TaskFormRefusedException::KIND_MISSING;
-		}
-
-		return TaskFormRefusedException::KIND_UNDECLARED;
-	}//end declaredKind()
 }//end class

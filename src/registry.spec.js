@@ -65,10 +65,6 @@ jest.mock('./views/search/SearchIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'SearchIndex' },
 }))
-jest.mock('./views/files/FilesIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'FilesIndex' },
-}))
 jest.mock('./views/configuration/ConfigurationsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ConfigurationsIndex' },
@@ -121,13 +117,21 @@ jest.mock('./views/account/MyAccount.vue', () => ({
 	__esModule: true,
 	default: { name: 'MyAccount' },
 }))
-jest.mock('./views/avg/AvgIndex.vue', () => ({
+jest.mock('./views/avg/widgets/AvgDsarWidget.vue', () => ({
 	__esModule: true,
-	default: { name: 'AvgIndex' },
+	default: { name: 'AvgDsarWidget' },
 }))
-jest.mock('./views/reports/ReportsIndex.vue', () => ({
+jest.mock('./views/avg/widgets/AvgCasesWidget.vue', () => ({
 	__esModule: true,
-	default: { name: 'ReportsIndex' },
+	default: { name: 'AvgCasesWidget' },
+}))
+jest.mock('./dialogs/avg/EditActivityDialog.vue', () => ({
+	__esModule: true,
+	default: { name: 'EditActivityDialog' },
+}))
+jest.mock('./dialogs/avg/ArchiveActivityDialog.vue', () => ({
+	__esModule: true,
+	default: { name: 'ArchiveActivityDialog' },
 }))
 jest.mock('./views/reports/ReportView.vue', () => ({
 	__esModule: true,
@@ -136,10 +140,6 @@ jest.mock('./views/reports/ReportView.vue', () => ({
 jest.mock('./views/roadmap/FeaturesRoadmapIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'FeaturesRoadmapIndex' },
-}))
-jest.mock('./views/integration/IntegrationsView.vue', () => ({
-	__esModule: true,
-	default: { name: 'IntegrationsView' },
 }))
 jest.mock('./views/quality/QualityIndex.vue', () => ({
 	__esModule: true,
@@ -181,7 +181,6 @@ const EXPECTED = [
 	['ApplicationDetails', 'ApplicationDetails'],
 	['ObjectsIndex', 'ObjectsIndex'],
 	['SearchIndex', 'SearchIndex'],
-	['FilesIndex', 'FilesIndex'],
 	['ConfigurationsIndex', 'ConfigurationsIndex'],
 	['DeletedIndex', 'DeletedIndex'],
 	['AuditTrailIndex', 'AuditTrailIndex'],
@@ -195,11 +194,12 @@ const EXPECTED = [
 	['EntityDetail', 'EntityDetail'],
 	['TemplatesIndex', 'TemplatesIndex'],
 	['MyAccount', 'MyAccount'],
-	['AvgIndex', 'AvgIndex'],
-	['ReportsIndex', 'ReportsIndex'],
+	['AvgDsarWidget', 'AvgDsarWidget'],
+	['AvgCasesWidget', 'AvgCasesWidget'],
+	['EditActivityDialog', 'EditActivityDialog'],
+	['ArchiveActivityDialog', 'ArchiveActivityDialog'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
-	['IntegrationsView', 'IntegrationsView'],
 	['QualityIndex', 'QualityIndex'],
 	['DuplicatesIndex', 'DuplicatesIndex'],
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],
@@ -208,6 +208,17 @@ const EXPECTED = [
 	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
+/**
+ * The entries that are not pages: the widgets and the modal of the declared
+ * AVG page (src/manifest.d/avg-page.json). Every other entry is a page.
+ */
+const KINDS = {
+	AvgDsarWidget: 'widget',
+	AvgCasesWidget: 'widget',
+	EditActivityDialog: 'modal',
+	ArchiveActivityDialog: 'modal',
+}
+
 describe('page registry', () => {
 	it('registers exactly the expected page keys', () => {
 		expect(Object.keys(registry).sort()).toEqual(
@@ -215,10 +226,10 @@ describe('page registry', () => {
 		)
 	})
 
-	it('wraps every lazy loader in defineAsyncComponent as a page entry', () => {
+	it('wraps every lazy loader in defineAsyncComponent, as a page unless it is a widget or modal', () => {
 		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length)
-		Object.values(registry).forEach((entry) => {
-			expect(entry.kind).toBe('page')
+		Object.entries(registry).forEach(([key, entry]) => {
+			expect(entry.kind).toBe(KINDS[key] ?? 'page')
 			expect(typeof entry.component.asyncLoader).toBe('function')
 		})
 	})

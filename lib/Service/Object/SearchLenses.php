@@ -135,11 +135,33 @@ final class SearchLenses {
 			return $query;
 		}
 
+		return $this->withoutOwnerOrder(query: $this->withoutOwnerFilter(query: $query));
+	}//end withoutOwnerLensForAnonymous()
+
+	/**
+	 * Take the owner filter out of the query, and match nothing in its place.
+	 *
+	 * @param array $query The query.
+	 *
+	 * @return array The query.
+	 */
+	private function withoutOwnerFilter(array $query): array {
 		if (is_array($query['@self'] ?? null) === true && array_key_exists('owner', $query['@self']) === true) {
 			unset($query['@self']['owner']);
 			$query['_ids'] = [self::NO_OWNER_FOR_ANONYMOUS];
 		}
 
+		return $query;
+	}//end withoutOwnerFilter()
+
+	/**
+	 * Take the owner out of the query's sort.
+	 *
+	 * @param array $query The query.
+	 *
+	 * @return array The query.
+	 */
+	private function withoutOwnerOrder(array $query): array {
 		if (is_array($query['_order'] ?? null) === true) {
 			$query['_order'] = array_filter(
 				$query['_order'],
@@ -149,7 +171,7 @@ final class SearchLenses {
 		}
 
 		return $query;
-	}//end withoutOwnerLensForAnonymous()
+	}//end withoutOwnerOrder()
 
 	/**
 	 * Whether no user is signed in for this request.

@@ -95,7 +95,7 @@ use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
 use OCA\OpenRegister\Service\Rules\RuleTrialService;
 use OCA\OpenRegister\Service\Rules\RuleTrialServiceInterface;
 use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
 use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearerInterface;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabulary;
@@ -116,14 +116,13 @@ use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocatorInterface;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGateInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D12InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -219,7 +218,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('classes')]
-	public function testTheClassImplementsItsInterface(string $class, string $contract): void {
+	public function testTheClassImplementsItsInterface(string $class, string $contract, string $registrar): void {
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
 	}//end testTheClassImplementsItsInterface()
@@ -263,7 +262,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('classes')]
-	public function testNoOutsideFileNamesTheClass(string $class, string $contract): void {
+	public function testNoOutsideFileNamesTheClass(string $class, string $contract, string $registrar): void {
 		$naming = [];
 		foreach ($this->outsideFiles(class: $class) as $relative => $path) {
 			if ($this->namesClass(source: (string) file_get_contents($path), class: $class) === true) {

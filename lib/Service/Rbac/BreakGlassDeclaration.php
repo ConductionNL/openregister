@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use Throwable;
  * `groups` is optional and names who may take it; absent, any signed-in user
  * may, which is the counter scenario the requirement describes.
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+ * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
  */
 final class BreakGlassDeclaration {
 
@@ -97,7 +97,7 @@ final class BreakGlassDeclaration {
 	 *
 	 * @return self|null The declaration.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public static function fromSchema(?Schema $schema): ?self {
 		if ($schema === null) {
@@ -116,7 +116,7 @@ final class BreakGlassDeclaration {
 	 *
 	 * @return self|null The declaration.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public static function fromBlock(mixed $block): ?self {
 		if ($block === null || self::errorsOf(block: $block) !== []) {
@@ -141,7 +141,7 @@ final class BreakGlassDeclaration {
 	 *
 	 * @return array<int, string> The faults, in a stable order.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public static function errorsOf(mixed $block): array {
 		if (is_array($block) === false || array_is_list($block) === true) {
@@ -168,7 +168,7 @@ final class BreakGlassDeclaration {
 	 *
 	 * @return bool True when it is one of the declared verbs.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function grants(string $verb): bool {
 		return in_array($verb, $this->verbs, true);
@@ -181,7 +181,7 @@ final class BreakGlassDeclaration {
 	 *
 	 * @return bool True when no taker groups are declared, or the caller is in one.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public function mayBeTakenBy(array $callerGroups): bool {
 		if ($this->takerGroups === []) {
@@ -198,7 +198,7 @@ final class BreakGlassDeclaration {
 	 *
 	 * @return int|null The seconds.
 	 *
-	 * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	public static function durationSecondsOf(mixed $value): ?int {
 		$interval = self::intervalOf(value: $value);

@@ -34,7 +34,7 @@ use RuntimeException;
  * A reader or a sync client can hold the file for a moment, so an append that
  * finds it locked waits and tries again before it gives up.
  *
- * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+ * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
  */
 final class ExportSelectionFile {
 
@@ -65,7 +65,7 @@ final class ExportSelectionFile {
 	 * @param IRootFolder $rootFolder The Files root.
 	 * @param IUser       $actor      Whose Files hold the export.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
@@ -78,7 +78,7 @@ final class ExportSelectionFile {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function owner(): string {
 		return $this->actor->getUID();
@@ -94,7 +94,7 @@ final class ExportSelectionFile {
 	 *
 	 * @throws RuntimeException When the export path is there but is not a folder.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function open(string $filename, string $opening): self {
 		$folder = $this->exportFolder();
@@ -116,7 +116,7 @@ final class ExportSelectionFile {
 	 * @throws LockedException  When the file stays locked through every attempt.
 	 * @throws RuntimeException When the export folder or the file is not what it should be.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-tables-bulk-jobs-and-file-search/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
+	 * @spec openspec/specs/bulk-action-jobs/spec.md#requirement-the-tables-page-runs-bulk-actions-as-jobs
 	 */
 	public function appendWhenUnlocked(string $filename, string $line): void {
 		$failed = 0;

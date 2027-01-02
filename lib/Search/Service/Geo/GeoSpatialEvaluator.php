@@ -518,7 +518,7 @@ class GeoSpatialEvaluator {
 	 *
 	 * @return array<int, array<int, array<int, array<int, float>>>>
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-geo-metadata-kaart/tasks.md#task-2
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md
 	 */
 	private function extractPolygons(array $geometry): array {
 		$type = ($geometry['type'] ?? null);

@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 class LifecycleActionRecordListener implements IEventListener {
 
@@ -47,7 +47,7 @@ class LifecycleActionRecordListener implements IEventListener {
 	 *
 	 * @param LifecycleActionRecorder $recorder Holds and writes the records.
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		private readonly LifecycleActionRecorder $recorder,
@@ -61,7 +61,7 @@ class LifecycleActionRecordListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/automation-run-records/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function handle(Event $event): void {

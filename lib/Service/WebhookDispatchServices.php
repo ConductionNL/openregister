@@ -24,7 +24,6 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCacheInterface;
-use OCA\OpenRegister\Service\Webhook\WebhookDeliveryWithhold;
 use OCP\BackgroundJob\IJobList;
 
 /**
@@ -40,15 +39,13 @@ final class WebhookDispatchServices {
 	 * @param IJobList                               $jobList             Background job list for async delivery
 	 * @param CloudEventFormatterInterface|null      $cloudEventFormatter CloudEvent formatter (optional)
 	 * @param WebhookInterceptionCacheInterface|null $interceptionCache   Interception-flag cache (optional)
-	 * @param OwnedWebhookView|null                  $ownedView           What an owned webhook may deliver; without it an owned webhook delivers nothing
-	 * @param WebhookDeliveryWithhold|null           $withhold            Asks the apps whether a delivery may be sent; without it every delivery goes
+	 * @param WebhookDeliveryGuards|null             $guards              The owned-webhook view and the app withhold (optional)
 	 */
 	public function __construct(
 		public readonly IJobList $jobList,
 		public readonly ?CloudEventFormatterInterface $cloudEventFormatter = null,
 		public readonly ?WebhookInterceptionCacheInterface $interceptionCache = null,
-		public readonly ?OwnedWebhookView $ownedView = null,
-		public readonly ?WebhookDeliveryWithhold $withhold = null,
+		public readonly ?WebhookDeliveryGuards $guards = null,
 	) {
 	}//end __construct()
 }//end class

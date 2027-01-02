@@ -87,6 +87,7 @@ class TwigSandboxListsGoldenTest extends TestCase {
 				'date', 'date_modify', 'upper', 'lower', 'trim', 'length', 'default', 'number_format', 'round', 'abs',
 				'split', 'join', 'slice', 'first', 'last', 'replace', 'format',
 				'b64enc', 'b64dec', 'json_decode', 'zgw_enum', 'zgw_enum_reverse', 'zgw_extract_uuid',
+				'map', 'reduce',
 			],
 			$filters
 		);

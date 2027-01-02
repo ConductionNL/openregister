@@ -107,4 +107,19 @@ final class ManualEntityRequest {
 		return $this->caseSensitive;
 
 	}//end caseSensitive()
+
+	/**
+	 * The file id and acting user every access log line about this request carries.
+	 *
+	 * @return array{fileId: int, actor: string}
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	public function logFields(): array {
+		return [
+			'fileId' => $this->fileId,
+			'actor' => $this->actor->getUID(),
+		];
+
+	}//end logFields()
 }//end class

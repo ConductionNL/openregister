@@ -68,7 +68,7 @@ use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\RbacRuleChecks;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterListExtension;
 use OCA\OpenRegister\Service\Serializer\SchemaObjectCounts;
 use OCA\OpenRegister\Kernel\Contracts\Core\LifecycleStatesKeeperInterface;
@@ -354,7 +354,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @return JSONResponse The JSON response containing the list of registers
 	 *
-	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-1
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]
@@ -721,7 +721,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 *
 	 * @PublicPage
 	 *
-	 * @spec openspec/changes/register-schema-read-accessibility/tasks.md#task-2
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	#[AnonRateLimit(limit: 120, period: 60)]

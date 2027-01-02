@@ -64,7 +64,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\UserDraftActivation::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ObjectDraftControllerA24GoldenTest extends TestCase {
 
