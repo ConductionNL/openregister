@@ -2921,13 +2921,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T11:16:50Z rc-4 run-end 32m reason:other: review queue left only PRs too large for the time (portaliq#6326, shillinq#5600), held for red checks, or taken by other workers; auto mode refused one review render (openregister#24432, a shell step that wrote my facts and ran pool-body.py), not retried stories:ConductionNL/.github#1459
 2027-01-02T11:19:24Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T11:23:52Z rc-5 run-end 32m reason:other: review queue held only promotion PRs (pool-body.py PROMOTION_HEAD does not match feature/promote/<stream>-<ts> heads) and one Dependabot peer conflict; remaining stories needed a seeded live stack or a class split too large for the time; no refused calls stories:ConductionNL/decidiq#3264,ConductionNL/portaliq#6188
-<<<<<<< HEAD
 2027-01-02T11:28:57Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
-=======
 - 2027-01-02T11:37:51Z rc-2 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-02T11:38:51Z rc-2 run-end 15m reason:other: no PHP deps in sandbox to test refactor; released dossiq#11303 stories:ConductionNL/dossiq#11303
 - 2027-01-02T11:47:28Z rc-7 correction: the end line above should say 17 approvals, not 18
->>>>>>> 744aeb066d0358f3cf11be2a0449afefb0c22810
 - 2027-01-02T11:53:48Z rc-1 end ConductionNL/pipelinq#6920 four controller actions read their query from the request, PR #7253
 - 2027-01-02T11:53:48Z rc-1 end ConductionNL/pipelinq#6929 two coupling slices, PRs #7254 and #7255; portaliq#6199 released as not buildable (stale baseline)
 - 2027-01-02T11:53:48Z rc-1 run-end 33m reason:other: ladder worked through (2 reviews on hold for red required checks, 3 approvals posted, 3 refactoring PRs opened); remaining stories were a 217-call-site coupling cut, Playwright coverage needing a stack and re-measurement-blocked duplication stories stories:ConductionNL/pipelinq#6920,ConductionNL/pipelinq#6929,ConductionNL/portaliq#6199
