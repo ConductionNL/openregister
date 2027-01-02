@@ -104,16 +104,27 @@ final class LifecycleEdgesValidator {
 				continue;
 			}
 
-			$message = sprintf(
-				'x-openregister-lifecycle declares both `edges` and `%s`. A field has one lifecycle mode: '
-				. 'read the transitions from the definition object or declare them here, not both.',
-				$rival
-			);
-			$errors[] = $this->error(code: 'lifecycle-edges-mode-conflict', message: $message);
+			$errors[] = $this->modeConflict(rival: $rival);
 		}
 
 		return $errors;
 	}//end modeConflicts()
+
+	/**
+	 * The error for `edges` declared beside one other lifecycle mode.
+	 *
+	 * @param string $rival The other mode: transitions, graph or provider.
+	 *
+	 * @return array{code: string, message: string} The error.
+	 */
+	private function modeConflict(string $rival): array {
+		$message = sprintf(
+			'x-openregister-lifecycle declares both `edges` and `%s`. A field has one lifecycle mode: '
+			. 'read the transitions from the definition object or declare them here, not both.',
+			$rival
+		);
+		return $this->error(code: 'lifecycle-edges-mode-conflict', message: $message);
+	}//end modeConflict()
 
 	/**
 	 * Refuse a missing or empty `schema`, `match` or `list`.
@@ -185,6 +196,17 @@ final class LifecycleEdgesValidator {
 			return [$this->error(code: 'lifecycle-edges-malformed', message: 'x-openregister-lifecycle.edges.keys must map edge keys to property names.')];
 		}
 
+		return $this->unknownKeys(keys: $keys);
+	}//end malformedKeys()
+
+	/**
+	 * Refuse a `keys` map that names edge keys outside the known ones.
+	 *
+	 * @param array<string, string> $keys The declared `keys` map.
+	 *
+	 * @return array<int, array{code: string, message: string}> List of errors.
+	 */
+	private function unknownKeys(array $keys): array {
 		$unknown = array_diff(array_keys($keys), self::EDGE_KEYS);
 		if ($unknown === []) {
 			return [];
@@ -197,7 +219,7 @@ final class LifecycleEdgesValidator {
 		);
 
 		return [$this->error(code: 'lifecycle-edges-malformed', message: $message)];
-	}//end malformedKeys()
+	}//end unknownKeys()
 
 	/**
 	 * Whether the value is a non-list array of non-empty strings.

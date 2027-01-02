@@ -91,20 +91,34 @@ trait ResolvesThroughContainers {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	protected function lookUp(string $id, string $logPrefix): mixed {
-		$instance = null;
 		$errors = [];
-		foreach ([$this->container, $this->serverContainer] as $candidate) {
-			try {
-				$instance = $candidate->get($id);
-				break;
-			} catch (\Throwable $e) {
-				$errors[] = $e->getMessage();
-			}
-		}
-
+		$instance = $this->firstHandedOut(id: $id, errors: $errors);
 		if ($instance === null) {
 			$this->logger->error($logPrefix . implode(' | ', $errors));
 		}
 		return $instance;
 	}//end lookUp()
+
+	/**
+	 * What the first container that does not throw hands out for a service id, app
+	 * container first; null when both throw.
+	 *
+	 * @param string       $id     The service id or FQCN to look up.
+	 * @param list<string> $errors The lookup errors, added to as the containers throw.
+	 *
+	 * @return mixed The service, or null.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function firstHandedOut(string $id, array &$errors): mixed {
+		foreach ([$this->container, $this->serverContainer] as $candidate) {
+			try {
+				return $candidate->get($id);
+			} catch (\Throwable $e) {
+				$errors[] = $e->getMessage();
+			}
+		}
+
+		return null;
+	}//end firstHandedOut()
 }//end trait
