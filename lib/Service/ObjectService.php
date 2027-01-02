@@ -1531,22 +1531,37 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $data = array_merge($existing->getObject(), $object);
         }
 
-        $errors = [];
+        [$data, $errors] = $this->preparedSample(data: $data, existing: $existing);
+        $errors = array_merge($errors, $this->sampleSchemaViolations(data: $data, existing: $existing));
+
+        return new ObjectValidationVerdict(errors: $errors);
+    }//end sampleVerdict()
+
+    /**
+     * The sample as the save path would prepare it, and the errors that preparation refused with.
+     *
+     * @param array             $data     The sample merged over the stored object.
+     * @param ObjectEntity|null $existing The stored object on an update.
+     *
+     * @return array{0: array, 1: array} The prepared (or unchanged) data and its errors.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) SampleValidationErrors is a stateless helper over its arguments; there is nothing to inject.
+     */
+    private function preparedSample(array $data, ?ObjectEntity $existing): array
+    {
         try {
             $data = $this->prepareObjectForSave(
                 object: $data,
                 write: ['uuid' => $existing?->getUuid(), 'isCreate' => $existing === null]
             );
         } catch (ValidationException $refused) {
-            $errors = SampleValidationErrors::fromValidation(exception: $refused);
+            return [$data, SampleValidationErrors::fromValidation(exception: $refused)];
         } catch (CustomValidationException $refused) {
-            $errors = SampleValidationErrors::fromCustom(exception: $refused);
+            return [$data, SampleValidationErrors::fromCustom(exception: $refused)];
         }
 
-        $errors = array_merge($errors, $this->sampleSchemaViolations(data: $data, existing: $existing));
-
-        return new ObjectValidationVerdict(errors: $errors);
-    }//end sampleVerdict()
+        return [$data, []];
+    }//end preparedSample()
 
     /**
      * The save checks' violations of a sample against the current schema; none
@@ -1921,12 +1936,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function anchorToFoundObject(ObjectEntity $object, ObjectFindScope $scope): void
     {
         if ($scope->schema === null) {
-            $this->currentSchema    = $this->schemaMapper->find(
-                id: $object->getSchema(),
-                _rbac: false,
-                _multitenancy: false
-            );
-            $this->currentSchemaRef = null;
+            $this->anchorToFoundSchema(object: $object);
         }
 
         $registerRef = $object->getRegister();
@@ -1938,6 +1948,23 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             );
         }
     }//end anchorToFoundObject()
+
+    /**
+     * Make the found object's own schema the current one.
+     *
+     * @param ObjectEntity $object The found object.
+     *
+     * @return void
+     */
+    private function anchorToFoundSchema(ObjectEntity $object): void
+    {
+        $this->currentSchema    = $this->schemaMapper->find(
+            id: $object->getSchema(),
+            _rbac: false,
+            _multitenancy: false
+        );
+        $this->currentSchemaRef = null;
+    }//end anchorToFoundSchema()
 
     /**
      * Remember a uuid's resolved register and schema for the rest of the request.
@@ -2134,19 +2161,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 $this->applyScope(register: $target->register, schema: $target->schema);
 
                 return $this->read->getHandler->findSilent(
-                    request: new ObjectFindRequest(
-                        id: (string) $request->id,
-                        extend: $request->extend,
-                        files: $request->files,
-                        rbac: $request->rbac,
-                        multitenancy: $request->multitenancy,
-                        audit: false
-                    ),
+                    request: $this->unaudited(request: $request),
                     scope: new ReadScope(register: $this->currentRegister, schema: $this->currentSchema)
                 );
             }
         );
     }//end findWithoutAudit()
+
+    /**
+     * The same find request with a string id and without an audit entry.
+     *
+     * @param ObjectFindRequest $request The request as the caller made it.
+     *
+     * @return ObjectFindRequest
+     */
+    private function unaudited(ObjectFindRequest $request): ObjectFindRequest
+    {
+        return new ObjectFindRequest(
+            id: (string) $request->id,
+            extend: $request->extend,
+            files: $request->files,
+            rbac: $request->rbac,
+            multitenancy: $request->multitenancy,
+            audit: false
+        );
+    }//end unaudited()
 
     /**
      * Find all objects matching the configuration.
@@ -2394,20 +2433,33 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            return $this->preservingScope(
-                operation: function () use ($config, $register, $schema): int {
-                    $this->applyScope(register: $register, schema: $schema);
-                    return $this->objectMapper->countAll(
-                        _filters: ($config['filters'] ?? []),
-                        schema: $this->currentSchema,
-                        register: $this->currentRegister
-                    );
-                }
-            );
+            return $this->preservingScope(operation: fn (): int => $this->countInConfigScope(config: $config));
         } catch (OcpDoesNotExistException | SchemaNotInRegisterException $e) {
             return null;
         }
     }//end countNamedTable()
+
+    /**
+     * Scope to the config's register and schema, then count the objects that match its filters.
+     *
+     * The caller has checked that both are named; scalarFilter() reads only the config.
+     *
+     * @param array $config The count config; its `filters` narrow the count.
+     *
+     * @return int
+     */
+    private function countInConfigScope(array $config): int
+    {
+        $this->applyScope(
+            register: $this->scalarFilter(config: $config, key: 'register'),
+            schema: $this->scalarFilter(config: $config, key: 'schema')
+        );
+        return $this->objectMapper->countAll(
+            _filters: ($config['filters'] ?? []),
+            schema: $this->currentSchema,
+            register: $this->currentRegister
+        );
+    }//end countInConfigScope()
 
     /**
      * Find objects by their relations.
