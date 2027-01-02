@@ -104,6 +104,21 @@ final class PropertyPath {
 			return ['predicate' => $node->getUri()];
 		}
 
+		return $this->compileBlank(shapes: $shapes, node: $node, depth: $depth);
+	}//end compile()
+
+	/**
+	 * Compile a blank node: a sequence list, a unary path, or an alternative path.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $node   The blank node.
+	 * @param int      $depth  The nesting so far.
+	 *
+	 * @return array<string, mixed> The compiled path.
+	 *
+	 * @throws InvalidArgumentException When the node is not a well-formed path.
+	 */
+	private function compileBlank(Graph $shapes, Resource $node, int $depth): array {
 		// A node that is a list is a sequence, even when it also carries a
 		// path predicate, as the W3C suite's path-strange tests expect.
 		if ($shapes->get($node->getUri(), '<'.self::RDF.'first>') !== null) {
@@ -121,7 +136,7 @@ final class PropertyPath {
 		}
 
 		return ['sequence' => $this->compileList(shapes: $shapes, head: $node, depth: $depth + 1)];
-	}//end compile()
+	}//end compileBlank()
 
 	/**
 	 * Refuse a path nested deeper than the cap.

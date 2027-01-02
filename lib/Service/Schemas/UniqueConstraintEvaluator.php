@@ -242,12 +242,7 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 	public function identityRefusals(?array $configuration): array {
 		$refusals = [];
 		$identity = null;
-		foreach (self::declaredEntries(configuration: $configuration) as $key => $entry) {
-			$constraint = $this->identityCandidate(key: $key, entry: $entry);
-			if ($constraint === null) {
-				continue;
-			}
-
+		foreach ($this->identityCandidates(configuration: $configuration) as $constraint) {
 			$refusal = $this->identityRefusal(constraint: $constraint, identity: $identity);
 			if ($refusal !== null) {
 				$refusals[] = $refusal;
@@ -259,6 +254,22 @@ class UniqueConstraintEvaluator implements UniqueConstraintEvaluatorInterface {
 
 		return $refusals;
 	}//end identityRefusals()
+
+	/**
+	 * The declared constraints that declare themselves the identity, in declaration order.
+	 *
+	 * @param array<string,mixed>|null $configuration The schema's configuration block.
+	 *
+	 * @return \Generator<int,array{name:string,properties:array<int,string>,action:string}> Each identity candidate.
+	 */
+	private function identityCandidates(?array $configuration): \Generator {
+		foreach (self::declaredEntries(configuration: $configuration) as $key => $entry) {
+			$constraint = $this->identityCandidate(key: $key, entry: $entry);
+			if ($constraint !== null) {
+				yield $constraint;
+			}
+		}
+	}//end identityCandidates()
 
 	/**
 	 * The refusal of one constraint that declares itself the identity, or null when it may.
