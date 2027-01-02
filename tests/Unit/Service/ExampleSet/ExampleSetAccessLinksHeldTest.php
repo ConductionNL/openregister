@@ -50,7 +50,7 @@ use RuntimeException;
 #[UsesClass(AccessLink::class)]
 #[UsesClass(ExampleSetRow::class)]
 #[UsesClass(LinkMintRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\HeldAccessLinks::class)]
 final class ExampleSetAccessLinksHeldTest extends TestCase {

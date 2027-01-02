@@ -942,6 +942,7 @@
   "lib/Kernel/Contracts/UploadServiceInterface.php",
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
+  "lib/Kernel/Contracts/Value/AccessLinkTerms.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
   "lib/Kernel/Contracts/Value/AlwaysMatchRelease.php",
   "lib/Kernel/Contracts/Value/AppImport.php",
@@ -1169,7 +1170,6 @@
   "lib/Service/Security/SafeFetchUrl.php",
   "lib/Service/Security/UnresolvedHostException.php",
   "lib/Service/ServiceBootstrap.php",
-  "lib/Service/Sharing/AccessLinkTerms.php",
   "lib/Service/Sharing/AccessLinkUse.php",
   "lib/Service/Sharing/ShareGrantee.php",
   "lib/Service/Sharing/ShareListCheck.php",
@@ -1190,10 +1190,10 @@
  "exposed_loc": {
   "Compliance": 245,
   "Configuration": 78,
-  "Core": 3327,
+  "Core": 3304,
   "Files": 70,
   "Integrations": 734,
-  "Kernel": 13375,
+  "Kernel": 13398,
   "Notifications": 288,
   "Platform": 0,
   "Processes": 191,
@@ -1828,6 +1828,7 @@
   "lib/Kernel/Contracts/UploadServiceInterface.php",
   "lib/Kernel/Contracts/UploadSettingsReaderInterface.php",
   "lib/Kernel/Contracts/UrlFileFetchInterface.php",
+  "lib/Kernel/Contracts/Value/AccessLinkTerms.php",
   "lib/Kernel/Contracts/Value/AgentAudience.php",
   "lib/Kernel/Contracts/Value/AlwaysMatchRelease.php",
   "lib/Kernel/Contracts/Value/AppImport.php",
@@ -2047,7 +2048,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16323,
+ "kernel_loc": 16346,
  "total_loc": 637791,
  "violation_degree": 0.0023
 }

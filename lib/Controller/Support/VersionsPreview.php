@@ -26,7 +26,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\Schema\PreviewUrlTemplate;
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;

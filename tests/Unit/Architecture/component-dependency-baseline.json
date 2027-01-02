@@ -266,7 +266,6 @@
   "lib/Service/Edepot/AuditRecording.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Edepot/TransferAuditLog.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Edepot/TransferStores.php -> lib/Db/MagicMapperInterface.php",
-  "lib/Service/ExampleSet/ExampleSetAccessLinkMint.php -> lib/Service/Sharing/AccessLinkTerms.php",
   "lib/Service/ExampleSet/ExampleSetOwnership.php -> lib/Service/Rbac/OwnershipReassignment.php",
   "lib/Service/ExampleSet/ExampleSetValidation.php -> lib/Service/Object/ObjectValidatorInterface.php",
   "lib/Service/Flow/FlowConsentParking.php -> lib/Service/Delegation/DelegationVerdict.php",

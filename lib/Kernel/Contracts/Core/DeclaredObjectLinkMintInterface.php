@@ -26,7 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
+
 
 /**
  * Mints an access link over one object on behalf of a declared account.

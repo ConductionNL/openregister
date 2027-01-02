@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Service\Sharing;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
 
 /**
  * Mints an object link for a declared account, behind the mint guard.

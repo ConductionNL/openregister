@@ -22,6 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Sharing;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
+
+
 /**
  * The minting principal, the subject and the terms of one link, as asked.
  *

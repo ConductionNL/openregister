@@ -21,12 +21,12 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapper;
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSecrets;
 use OCA\OpenRegister\Service\Sharing\AccessLinkIssuing;
 use OCA\OpenRegister\Service\Sharing\AccessLinkLedger;
 use OCA\OpenRegister\Service\Sharing\AccessLinkService;
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\IURLGenerator;
@@ -41,12 +41,12 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Db\AccessLink::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Sharing\AccessLinkService::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkSecrets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUseLog::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTermsValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTermsValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkIssuing::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkLedger::class)]
 class AccessLinkEditMintTest extends TestCase {

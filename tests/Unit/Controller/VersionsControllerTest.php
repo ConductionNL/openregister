@@ -73,7 +73,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PreviewUrlTemplate::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkMintRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\DraftConflictException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
