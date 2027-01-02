@@ -3688,3 +3688,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-01T23:49:07Z bb-8 run-end 15m reason:other: time used; reviewed none (launchpad#5392 settled by a sibling), released pipelinq#6377 as not buildable, continued shillinq#4283 stories:ConductionNL/pipelinq#6377,ConductionNL/shillinq#4283
 - 2027-01-01T23:44:52Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-01T23:50:07Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:02:28Z bb-7 end ConductionNL/openregister#24406 approved (gates ran locally, CI not started)
+- 2027-01-02T00:02:28Z bb-7 run-end 40m reason:other: 45 minutes nearly used; 4 reviews posted and story slice opened as draft PR stories:ConductionNL/.github#1465,ConductionNL/pipelinq#7115,ConductionNL/pipelinq#7116,ConductionNL/design-system#1677,ConductionNL/openregister#24406
