@@ -105,8 +105,7 @@ class ImportServiceRegisterAutoCreateTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->objectService,
-				appDataPath: sys_get_temp_dir(),
-				logger: $this->createMock(LoggerInterface::class)
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: sys_get_temp_dir(), logger: $this->createMock(LoggerInterface::class))
 			)
 		);
 

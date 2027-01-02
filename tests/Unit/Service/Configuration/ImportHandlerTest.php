@@ -119,8 +119,7 @@ class ImportHandlerTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->objectService,
-				appDataPath: '/tmp',
-				logger: $this->logger
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $this->logger)
 			)
 		);
 
@@ -171,8 +170,7 @@ class ImportHandlerTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->objectService,
-				appDataPath: $appDataPath,
-				logger: $this->logger
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: $appDataPath, logger: $this->logger)
 			)
 		);
 

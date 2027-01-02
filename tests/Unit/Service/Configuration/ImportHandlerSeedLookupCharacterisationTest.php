@@ -117,8 +117,7 @@ class ImportHandlerSeedLookupCharacterisationTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->objectService,
-				appDataPath: '/tmp',
-				logger: $this->logger
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $this->logger)
 			)
 		);
 	}//end setUp()

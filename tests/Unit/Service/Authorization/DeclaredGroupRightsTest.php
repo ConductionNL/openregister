@@ -58,6 +58,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
@@ -171,8 +172,7 @@ class DeclaredGroupRightsTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: new NullLogger()
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: new NullLogger())
 			)
 		);
 	}

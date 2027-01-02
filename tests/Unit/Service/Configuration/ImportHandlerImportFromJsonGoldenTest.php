@@ -96,6 +96,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
@@ -456,8 +457,7 @@ class ImportHandlerImportFromJsonGoldenTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $objectService,
-				appDataPath: '/tmp',
-				logger: $logger
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $logger)
 			)
 		);
 

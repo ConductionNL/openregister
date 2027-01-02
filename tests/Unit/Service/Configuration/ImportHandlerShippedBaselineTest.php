@@ -172,8 +172,7 @@ class ImportHandlerShippedBaselineTest extends TestCase {
 					shippedGuard: $guard
 				),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: $this->createMock(LoggerInterface::class)
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $this->createMock(LoggerInterface::class))
 			)
 		);
 	}//end handler()
