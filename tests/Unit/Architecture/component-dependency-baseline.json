@@ -237,7 +237,7 @@
   "lib/Search/BackgroundJob/Support/ReportRenderSources.php -> lib/Db/SchemaCatalogInterface.php",
   "lib/Search/Controller/Support/AggregationControllerServices.php -> lib/Kernel/Contracts/Core/AggregationRunnerInterface.php",
   "lib/Search/Db/ViewMapper.php -> lib/Service/Rbac/RbacChecks.php",
-  "lib/Search/Listener/SearchDeclarationChecksListener.php -> lib/Service/Aggregation/WidgetAnnotationValidatorInterface.php",
+  "lib/Search/Listener/SearchDeclarationChecksListener.php -> lib/Kernel/Contracts/Core/WidgetAnnotationValidatorInterface.php",
   "lib/Search/SearchWiring.php -> lib/Kernel/Contracts/Core/FileVectorizationStrategyInterface.php",
   "lib/Search/SearchWiring.php -> lib/Kernel/Contracts/Core/ObjectVectorizationStrategyInterface.php",
   "lib/Search/Service/GraphQL/SchemaGenerator.php -> lib/Kernel/Contracts/Core/PropertyRbacHandlerInterface.php",

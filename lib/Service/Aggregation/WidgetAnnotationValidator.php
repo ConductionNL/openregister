@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Aggregation;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\WidgetAnnotationValidatorInterface;
+
 /**
  * Validates the `x-openregister-widgets` schema annotation shape.
  *

@@ -104,6 +104,8 @@ use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\WidgetAnnotationValidatorInterface;
+use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
 use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
 use OCA\OpenRegister\Service\Task\TaskFormCompletion;
@@ -171,6 +173,7 @@ final class D12InterfaceBindingsTest extends TestCase {
 		RuleTrialService::class => [RuleTrialServiceInterface::class, ProcessesServiceBindings::class],
 		SchemaCacheHandler::class => [SchemaCacheHandlerInterface::class, CoreServiceBindings::class],
 		SemanticRoleHandler::class => [SemanticRoleHandlerInterface::class, CoreServiceBindings::class],
+		WidgetAnnotationValidator::class => [WidgetAnnotationValidatorInterface::class, CoreServiceBindings::class],
 		SendEmailNode::class => [SendEmailNodeInterface::class, ProcessesServiceBindings::class],
 		SendNotificationNode::class => [SendNotificationNodeInterface::class, ProcessesServiceBindings::class],
 		SendTalkMessageNode::class => [SendTalkMessageNodeInterface::class, ProcessesServiceBindings::class],

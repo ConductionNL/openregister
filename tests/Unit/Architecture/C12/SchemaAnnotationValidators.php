@@ -14,7 +14,6 @@
 
 declare(strict_types=1);
 
-use OCA\OpenRegister\Service\Aggregation;
 use OCA\OpenRegister\Service\Archival;
 use OCA\OpenRegister\Service\BulkJob;
 use OCA\OpenRegister\Service\Calculation;
@@ -29,7 +28,6 @@ use OCA\OpenRegister\Service\Rules;
 
 return [
 	'classes' => [
-		Aggregation\WidgetAnnotationValidator::class => Aggregation\WidgetAnnotationValidatorInterface::class,
 		Archival\ArchivalAnnotationValidator::class => Archival\ArchivalAnnotationValidatorInterface::class,
 		Archival\ElementMappingValidator::class => Archival\ElementMappingValidatorInterface::class,
 		Archival\MdtoElementCatalogue::class => null,

@@ -1986,6 +1986,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Aggregation\\WidgetAnnotationValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\WidgetAnnotationValidatorInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\RegisterServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterServiceInterface",
 			"eager": false,

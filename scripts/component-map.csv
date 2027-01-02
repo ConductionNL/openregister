@@ -6721,6 +6721,7 @@ Kernel/Contracts/Core/AggregationRunnerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectDestructionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ObjectRenderingInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/ListenerDeferralInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/WidgetAnnotationValidatorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/CalendarDateDeclarationCheckInterface.php,,Kernel,,,,,Core
 Service/Object/ObjectWriteChecks.php,,Service,,,,,Core
 Service/Object/ObjectWrites.php,,Service,,,,,Core

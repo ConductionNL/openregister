@@ -66,6 +66,11 @@ namespace OCA\OpenRegister\Service\Aggregation {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Aggregation {
+	interface WidgetAnnotationValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\WidgetAnnotationValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\ApiVersion {
 	interface ApiVersionInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
 	}
