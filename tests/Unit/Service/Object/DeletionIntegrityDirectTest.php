@@ -33,7 +33,7 @@ class DeletionIntegrityDirectTest extends TestCase
     {
         $object   = new ObjectEntity();
         $analysis = new DeletionAnalysis(deletable: false, blockers: [['uuid' => 'b-1']]);
-        $origin   = new CascadeDeleteOrigin('jan', 'api', 'zaak');
+        $origin   = new CascadeDeleteOrigin('jan', new \OCA\OpenRegister\Service\Object\CascadeRoot('api', 'zaak'));
         $integrity = $this->createMock(ReferentialIntegrityService::class);
         $integrity->expects($this->once())->method('canDelete')->with($this->identicalTo($object))->willReturn($analysis);
         $integrity->expects($this->once())->method('applyDeletionActions')

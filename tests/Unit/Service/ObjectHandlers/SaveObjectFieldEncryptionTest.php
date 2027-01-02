@@ -143,7 +143,7 @@ class SaveObjectFieldEncryptionTest extends TestCase {
 						translationHandler: $this->createMock(TranslationHandler::class),
 						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
 						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
-						fieldEncryption: $fieldEncryptionHandler
+						optional: new \OCA\OpenRegister\Service\Object\SaveObject\OptionalValueSteps(fieldEncryption: $fieldEncryptionHandler)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

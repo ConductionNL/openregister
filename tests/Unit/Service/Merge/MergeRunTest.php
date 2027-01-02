@@ -66,8 +66,7 @@ class MergeRunTest extends TestCase {
 		$schemas = $this->createMock(SchemaMapper::class);
 		$logger  = $this->createMock(LoggerInterface::class);
 		$service = new MergeService(
-			$objects,
-			$this->createMock(PropertyRbacHandler::class),
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($objects, $this->createMock(PropertyRbacHandler::class)),
 			new MergeSurvivorshipServices($schemas, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($objects, $schemas, $logger)),
 			new MergeReportingServices($this->createMock(IEventDispatcher::class), $this->createMock(AuditTrailMapper::class), $logger)
 		);

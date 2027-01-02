@@ -42,13 +42,26 @@ use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 final class BulkRowRules {
 
 	/**
+	 * Which flow run is writing, so a lock a run took admits that run.
+	 *
+	 * @var CurrentFlowRunInterface|null
+	 */
+	public readonly CurrentFlowRunInterface|null $runContext;
+
+	/**
+	 * Holds the bulk creates to a schema's per-organisation cap.
+	 *
+	 * @var BulkObjectQuota|null
+	 */
+	public readonly BulkObjectQuota|null $quota;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param BulkRowRefusalsInterface|null $decisionTables  Applies the decision-table save rules to a bulk save.
-	 * @param PropertyRbacHandlerInterface|null    $propertyRbac    Applies property authorization per row, as SaveObject does.
-	 * @param BulkWriteEvents|null        $bulkWriteEvents Runs the save events per row where they are switched on.
-	 * @param CurrentFlowRunInterface|null $runContext     Which flow run is writing, so a lock a run took admits that run.
-	 * @param BulkObjectQuota|null        $quota           Holds the bulk creates to a schema's per-organisation cap.
+	 * @param BulkRowRefusalsInterface|null     $decisionTables  Applies the decision-table save rules to a bulk save.
+	 * @param PropertyRbacHandlerInterface|null $propertyRbac    Applies property authorization per row, as SaveObject does.
+	 * @param BulkWriteEvents|null              $bulkWriteEvents Runs the save events per row where they are switched on.
+	 * @param BulkWriteGuards|null              $guards          The flow run that is writing and the per-organisation create cap.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-areas-reference-only-lower-areas
 	 */
@@ -56,8 +69,9 @@ final class BulkRowRules {
 		public readonly BulkRowRefusalsInterface|null $decisionTables = null,
 		public readonly PropertyRbacHandlerInterface|null $propertyRbac = null,
 		public readonly BulkWriteEvents|null $bulkWriteEvents = null,
-		public readonly CurrentFlowRunInterface|null $runContext = null,
-		public readonly BulkObjectQuota|null $quota = null,
+		BulkWriteGuards|null $guards = null,
 	) {
+		$this->runContext = $guards?->runContext;
+		$this->quota      = $guards?->quota;
 	}//end __construct()
 }//end class

@@ -179,7 +179,7 @@ class SaveObjectTest extends TestCase {
 						translationHandler: $this->createMock(\OCA\OpenRegister\Service\Object\TranslationHandler::class),
 						sourceLanguages: $this->createMock(\OCA\OpenRegister\Service\TranslationProjectionService::class),
 						translationStatus: $this->createMock(\OCA\OpenRegister\Service\TranslationStatusService::class),
-						fieldEncryption: null
+						optional: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

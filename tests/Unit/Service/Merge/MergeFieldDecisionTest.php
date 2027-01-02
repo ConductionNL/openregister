@@ -100,8 +100,7 @@ class MergeFieldDecisionTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new MergeService(
-			$this->objectService,
-			$this->propertyRbac,
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($this->objectService, $this->propertyRbac),
 			new MergeSurvivorshipServices($this->schemaMapper, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($this->objectService, $this->schemaMapper, $logger)),
 			new MergeReportingServices($this->createMock(IEventDispatcher::class), $this->auditTrailMapper, $logger)
 		);

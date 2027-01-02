@@ -24,22 +24,36 @@ namespace OCA\OpenRegister\Service\Object;
 final readonly class CascadeDeleteOrigin {
 
 	/**
+	 * The uuid of the root object triggering the cascade.
+	 *
+	 * @var string
+	 */
+	public string $cascadeSource;
+
+	/**
+	 * The schema slug of the root object, for the audit row.
+	 *
+	 * @var string|null
+	 */
+	public ?string $triggerSchemaSlug;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                  $userId            The user performing the deletion.
-	 * @param string                  $cascadeSource     The uuid of the root object triggering the cascade.
-	 * @param string|null             $triggerSchemaSlug The schema slug of the root object, for the audit row.
-	 * @param string|null             $organisationId    The active organisation, for the deletion attribution.
-	 * @param \DateTimeImmutable|null $evidenceUntil     The end of the root's recovery window: the evidence
-	 *                                                   of a reference this cascade clears lasts that long.
+	 * @param string                  $userId         The user performing the deletion.
+	 * @param CascadeRoot             $root           The root object triggering the cascade, and its schema slug.
+	 * @param string|null             $organisationId The active organisation, for the deletion attribution.
+	 * @param \DateTimeImmutable|null $evidenceUntil  The end of the root's recovery window: the evidence
+	 *                                                of a reference this cascade clears lasts that long.
 	 */
 	public function __construct(
 		public string $userId,
-		public string $cascadeSource,
-		public ?string $triggerSchemaSlug,
+		CascadeRoot $root,
 		public ?string $organisationId = null,
 		public ?\DateTimeImmutable $evidenceUntil = null,
 	) {
+		$this->cascadeSource     = $root->uuid;
+		$this->triggerSchemaSlug = $root->schemaSlug;
 	}//end __construct()
 
 	/**

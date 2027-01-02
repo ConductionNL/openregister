@@ -408,7 +408,7 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 
 		try {
 			$this->handler()->deleteObject(
-				new DeletionRequest(register: 1, schema: 10, uuid: 'parent-uuid', options: new DeletionOptions(reach: $reach)),
+				new DeletionRequest(register: 1, schema: 10, uuid: 'parent-uuid', options: new DeletionOptions(caller: new \OCA\OpenRegister\Service\Object\DeletionCaller(reach: $reach))),
 				false,
 				false
 			);
@@ -438,7 +438,7 @@ class DeleteObjectCascadeChildChecksTest extends TestCase {
 			register: 1,
 			schema: 10,
 			uuid: 'parent-uuid',
-			options: new DeletionOptions(reach: static fn (string $uuid): bool => $inside)
+			options: new DeletionOptions(caller: new \OCA\OpenRegister\Service\Object\DeletionCaller(reach: static fn (string $uuid): bool => $inside))
 		);
 
 		$this->assertTrue($this->handler()->deleteObject($request(true), false, false));

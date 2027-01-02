@@ -137,8 +137,7 @@ class MergeServiceExecuteCharacterisationTest extends TestCase {
 		$rbac->method('canReadProperty')->willReturn(true);
 
 		return new MergeService(
-			$objects,
-			$rbac,
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($objects, $rbac),
 			new MergeSurvivorshipServices($schemas, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($objects, $schemas, $logger)),
 			new MergeReportingServices($events, $this->createMock(AuditTrailMapper::class), $logger)
 		);

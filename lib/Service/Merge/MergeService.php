@@ -204,6 +204,20 @@ class MergeService implements ObjectMergerInterface {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * Object read/write path (RBAC + tenant scoped).
+	 *
+	 * @var ObjectOperationsInterface
+	 */
+	private readonly ObjectOperationsInterface $objectService;
+
+	/**
+	 * Field-level security, to refuse a merge the caller cannot fully see.
+	 *
+	 * @var PropertyRbacHandlerInterface
+	 */
+	private readonly PropertyRbacHandlerInterface $propertyRbac;
+
+	/**
 	 * Object reads and in-place saves shared with the reversal.
 	 *
 	 * @var MergeObjectStore
@@ -220,8 +234,7 @@ class MergeService implements ObjectMergerInterface {
 	/**
 	 * Wire collaborators.
 	 *
-	 * @param ObjectOperationsInterface $objectService Object read/write path (RBAC + tenant scoped).
-	 * @param PropertyRbacHandlerInterface $propertyRbac Field-level security, to refuse a merge the caller cannot fully see.
+	 * @param MergeAccess $access Object read/write path (RBAC + tenant scoped) and field-level security.
 	 * @param MergeSurvivorshipServices $survivorship Schema lookup and the survivorship, trust-tier and source-record resolvers.
 	 * @param MergeReportingServices $reporting Event dispatcher, audit writer and logger.
 	 * @param ReferenceRelinker|null    $relinker     Moves every other reference to the loser onto the survivor; null keeps only the configured relink.
@@ -230,12 +243,13 @@ class MergeService implements ObjectMergerInterface {
 	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 	 */
 	public function __construct(
-		private readonly ObjectOperationsInterface $objectService,
-		private readonly PropertyRbacHandlerInterface $propertyRbac,
+		MergeAccess $access,
 		MergeSurvivorshipServices $survivorship,
 		MergeReportingServices $reporting,
 		private readonly ?ReferenceRelinker $relinker=null,
 	) {
+		$this->objectService        = $access->objectService;
+		$this->propertyRbac         = $access->propertyRbac;
 		$this->schemaMapper         = $survivorship->schemaMapper;
 		$this->resolver             = $survivorship->resolver;
 		$this->trustResolver        = $survivorship->trustResolver;
@@ -243,7 +257,7 @@ class MergeService implements ObjectMergerInterface {
 		$this->eventDispatcher      = $reporting->eventDispatcher;
 		$this->auditTrailMapper     = $reporting->auditTrailMapper;
 		$this->logger               = $reporting->logger;
-		$this->store                = new MergeObjectStore(objectService: $objectService);
+		$this->store                = new MergeObjectStore(objectService: $access->objectService);
 		$this->reverser             = new MergeReverser(
 			store: $this->store,
 			restorer: new MergeSnapshotRestorer(

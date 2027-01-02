@@ -1061,7 +1061,7 @@ class DeleteObjectTest extends TestCase {
 		$this->integrityService
 			->expects($this->once())
 			->method('applyDeletionActions')
-			->with($analysis, new CascadeDeleteOrigin(userId: 'system', cascadeSource: 'uuid-do-3', triggerSchemaSlug: 'my-schema', organisationId: null))
+			->with($analysis, new CascadeDeleteOrigin(userId: 'system', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'uuid-do-3', schemaSlug: 'my-schema'), organisationId: null))
 			->willReturn(['retained' => []]);
 
 		$this->withNoUser();
