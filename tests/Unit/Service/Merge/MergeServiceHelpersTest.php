@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Service\Merge\MergePair;
 use OCA\OpenRegister\Service\Merge\MergeReportingServices;
 use OCA\OpenRegister\Service\Merge\MergeRun;
+use OCA\OpenRegister\Service\Merge\MergeReverser;
 use OCA\OpenRegister\Service\Merge\MergeService;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
 use OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan;
@@ -303,10 +304,10 @@ final class MergeServiceHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReversalWindowFallsBackToTheDefault(): void {
-		$this->assertSame(7, $this->call('reversalWindowDaysOf', ['config' => ['reversalWindowDays' => '7']]));
+		$this->assertSame(7, MergeReverser::reversalWindowDaysOf(config: ['reversalWindowDays' => '7']));
 		$this->assertSame(
 			(new \ReflectionClassConstant(MergeService::class, 'DEFAULT_REVERSAL_WINDOW_DAYS'))->getValue(),
-			$this->call('reversalWindowDaysOf', ['config' => ['reversalWindowDays' => 'many']])
+			MergeReverser::reversalWindowDaysOf(config: ['reversalWindowDays' => 'many'])
 		);
 		$this->assertSame('2026-01-08', $this->service->reversalDeadline(mergedAt: '2026-01-01', config: ['reversalWindowDays' => 7]));
 		$this->assertSame('', $this->service->reversalDeadline(mergedAt: 'not a date'));

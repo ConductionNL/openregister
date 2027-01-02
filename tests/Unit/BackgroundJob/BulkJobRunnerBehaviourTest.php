@@ -44,6 +44,9 @@ class BulkJobRunnerBehaviourTest extends TestCase {
 
 	private BulkJobServiceInterface&MockObject $service;
 
+	/** @var \OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface&\PHPUnit\Framework\MockObject\MockObject */
+	private $limits;
+
 	private IJobList&MockObject $jobList;
 
 	private LoggerInterface&MockObject $logger;
@@ -52,6 +55,7 @@ class BulkJobRunnerBehaviourTest extends TestCase {
 		parent::setUp();
 		$this->jobMapper = $this->createMock(BulkJobMapperInterface::class);
 		$this->service = $this->createMock(BulkJobServiceInterface::class);
+		$this->limits = $this->createMock(\OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface::class);
 		$this->jobList = $this->createMock(IJobList::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 	}
@@ -59,7 +63,7 @@ class BulkJobRunnerBehaviourTest extends TestCase {
 	private function runWith(array $argument): void {
 		$runner = new BulkJobRunner(
 			$this->createMock(ITimeFactory::class),
-			new BulkJobServices($this->jobMapper, $this->service),
+			new BulkJobServices($this->jobMapper, $this->service, $this->limits),
 			$this->jobList,
 			$this->logger
 		);
@@ -101,7 +105,7 @@ class BulkJobRunnerBehaviourTest extends TestCase {
 	public function testAnExplicitBatchSizeIsUsedAndCarriedIntoTheRequeue(): void {
 		$job = $this->runningJob();
 		$this->jobMapper->method('find')->willReturn($job);
-		$this->service->expects($this->never())->method('getBatchSize');
+		$this->limits->expects($this->never())->method('getBatchSize');
 		$this->service->expects($this->once())->method('processBatch')->with($job, 5)->willReturn(true);
 		$this->jobList->expects($this->once())
 			->method('add')
@@ -113,7 +117,7 @@ class BulkJobRunnerBehaviourTest extends TestCase {
 	public function testWithoutABatchSizeTheServiceDefaultIsUsed(): void {
 		$job = $this->runningJob();
 		$this->jobMapper->method('find')->willReturn($job);
-		$this->service->method('getBatchSize')->willReturn(40);
+		$this->limits->method('getBatchSize')->willReturn(40);
 		$this->service->expects($this->once())->method('processBatch')->with($job, 40)->willReturn(false);
 		$this->jobList->expects($this->never())->method('add');
 
@@ -124,7 +128,7 @@ class BulkJobRunnerBehaviourTest extends TestCase {
 		$job = $this->runningJob();
 		$job->setReport(['applied' => 3]);
 		$this->jobMapper->method('find')->willReturn($job);
-		$this->service->method('getBatchSize')->willReturn(10);
+		$this->limits->method('getBatchSize')->willReturn(10);
 		$this->service->method('processBatch')->willThrowException(new RuntimeException('disk full'));
 		$this->jobMapper->expects($this->once())->method('save')->with($job)->willReturnArgument(0);
 		$this->jobList->expects($this->never())->method('add');

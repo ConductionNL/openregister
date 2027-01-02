@@ -109,7 +109,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @var string
 	 */
-	private const MERGE_REGISTER = 'merge-operation';
+	public const MERGE_REGISTER = 'merge-operation';
 
 	/**
 	 * Slug of the OR-owned trust-configuration register schema.
@@ -123,7 +123,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @var int
 	 */
-	public const DEFAULT_REVERSAL_WINDOW_DAYS = 30;
+	public const DEFAULT_REVERSAL_WINDOW_DAYS = MergeReverser::DEFAULT_REVERSAL_WINDOW_DAYS;
 
 	/**
 	 * Default field the merge status is read from when the annotation omits `statusField`.
@@ -218,6 +218,20 @@ class MergeService implements ObjectMergerInterface {
 	private readonly PropertyRbacHandlerInterface $propertyRbac;
 
 	/**
+	 * Object reads and in-place saves shared with the reversal.
+	 *
+	 * @var MergeObjectStore
+	 */
+	private readonly MergeObjectStore $store;
+
+	/**
+	 * Merge reversal within the reversal window.
+	 *
+	 * @var MergeReverser
+	 */
+	private readonly MergeReverser $reverser;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param MergeAccess $access Object read/write path (RBAC + tenant scoped) and field-level security.
@@ -243,7 +257,73 @@ class MergeService implements ObjectMergerInterface {
 		$this->eventDispatcher      = $reporting->eventDispatcher;
 		$this->auditTrailMapper     = $reporting->auditTrailMapper;
 		$this->logger               = $reporting->logger;
+		$this->store                = new MergeObjectStore(objectService: $access->objectService);
+		$this->reverser             = new MergeReverser(
+			store: $this->store,
+			restorer: new MergeSnapshotRestorer(
+				store: $this->store,
+				logger: $this->logger,
+				engineFieldsOf: fn (ObjectEntity $object): array => $this->engineFields(schema: $this->loadSchema(object: $object))
+			),
+			eventDispatcher: $this->eventDispatcher,
+			logger: $this->logger
+		);
 	}//end __construct()
+
+	/**
+	 * Reverse a merge within the reversal window: restore both objects from
+	 * `preMergeSnapshot` (golden record, provenance, status, source links),
+	 * mark the operation reversed, and dispatch a reversal `ObjectsMergedEvent`.
+	 * Rejected outside the window with no mutation.
+	 *
+	 * @param string $mergeOperationId Uuid of the `mergeOperation` row.
+	 * @param string $reversedBy Acting user uid.
+	 *
+	 * @return array<string, mixed> The updated `mergeOperation` row.
+	 *
+	 * @throws RuntimeException When the operation is missing or no longer reversible.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
+	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read or write an object the reversal restores.
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md
+	 *
+	 */
+	#[\Override]
+	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
+		return $this->reverser->reverseMerge(mergeOperationId: $mergeOperationId, reversedBy: $reversedBy);
+	}//end reverseMerge()
+
+	/**
+	 * Determine whether a `mergeOperation` is still reversible: `reversible`
+	 * is true, `reversedAt` is unset, and the elapsed time since `mergedAt`
+	 * does not exceed `reversalWindowDays`.
+	 *
+	 * @param array<string, mixed> $operation The mergeOperation row.
+	 * @param string|null $asOf As-of timestamp (null = now).
+	 *
+	 * @return bool True when reversible and within the window.
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md
+	 */
+	public function isReversible(array $operation, ?string $asOf = null): bool {
+		return $this->reverser->isReversible(operation: $operation, asOf: $asOf);
+	}//end isReversible()
+
+	/**
+	 * Compute the reversal deadline from a merge timestamp using the
+	 * annotation's `reversalWindowDays` (falling back to the service
+	 * constant), returned as an ISO date string.
+	 *
+	 * @param string $mergedAt Merge timestamp.
+	 * @param array<string, mixed> $config `x-openregister-merge` annotation.
+	 *
+	 * @return string Reversal deadline (ISO date), or empty on parse error.
+	 *
+	 * @spec openspec/specs/mdm-merge/spec.md
+	 */
+	public function reversalDeadline(string $mergedAt, array $config = []): string {
+		return $this->reverser->reversalDeadline(mergedAt: $mergedAt, config: $config);
+	}//end reversalDeadline()
 
 	/**
 	 * Preview a merge with NO side effects: no object, mergeOperation, or
@@ -324,7 +404,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return $this->referencePlan(from: $from, into: $into)->references();
 	}//end referencePreview()
-
 
 	/**
 	 * Execute a merge (server-authoritative), in order: snapshot both objects,
@@ -590,7 +669,7 @@ class MergeService implements ObjectMergerInterface {
 			uuid: (string)$fromObject->getUuid(),
 			properties: [$statusField]
 		))->around(
-			operation: fn () => $this->saveInPlace(object: $fromObject)
+			operation: fn () => $this->store->saveInPlace(object: $fromObject)
 		);
 	}//end markMerged()
 
@@ -799,347 +878,6 @@ class MergeService implements ObjectMergerInterface {
 	}//end refuseInactiveSurvivor()
 
 	/**
-	 * Reverse a merge within the reversal window: restore both objects from
-	 * `preMergeSnapshot` (golden record, provenance, status, source links),
-	 * mark the operation reversed, and dispatch a reversal `ObjectsMergedEvent`.
-	 * Rejected outside the window with no mutation.
-	 *
-	 * @param string $mergeOperationId Uuid of the `mergeOperation` row.
-	 * @param string $reversedBy Acting user uid.
-	 *
-	 * @return array<string, mixed> The updated `mergeOperation` row.
-	 *
-	 * @throws RuntimeException When the operation is missing or no longer reversible.
-	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object store has no operation with this id.
-	 * @throws \OCA\OpenRegister\Exception\NotAuthorizedException When the caller may not read or write an object the reversal restores.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 *
-	 */
-	#[\Override]
-	public function reverseMerge(string $mergeOperationId, string $reversedBy): array {
-		$operationEntity    = $this->mergeOperation(mergeOperationId: $mergeOperationId);
-		$operation          = $operationEntity->getObject();
-		$keptReferenceEdits = $this->restoreSnapshot(snapshot: $this->restorableSnapshot(operation: $operation));
-
-		// 4. Mark the operation reversed.
-		$savedOperation = $this->markReversed(entity: $operationEntity, reversedBy: $reversedBy);
-
-		$this->logger->info(
-			'OpenRegister MDM: merge reversed',
-			['operation' => $mergeOperationId, 'by' => $reversedBy]
-		);
-
-		$this->dispatchReversed(operation: $operation, mergeOperationId: $mergeOperationId);
-
-		$result = $savedOperation->getObject();
-		$result['id'] = $savedOperation->getUuid();
-		$result['keptReferenceEdits'] = $keptReferenceEdits;
-
-		return $result;
-	}//end reverseMerge()
-
-	/**
-	 * The stored merge operation, read as a lookup.
-	 *
-	 * @param string $mergeOperationId The operation's uuid.
-	 *
-	 * @return ObjectEntity The operation.
-	 *
-	 * @throws RuntimeException When no such operation exists.
-	 */
-	private function mergeOperation(string $mergeOperationId): ObjectEntity {
-		$operationEntity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-			id: $mergeOperationId,
-			options: new ObjectFindOptions(schema: self::MERGE_SCHEMA)
-		));
-		if ($operationEntity === null) {
-			throw new RuntimeException('Merge operation not found.');
-		}
-
-		return $operationEntity;
-
-	}//end mergeOperation()
-
-	/**
-	 * Announce that a merge was reversed, naming its survivor and the objects merged into it.
-	 *
-	 * @param array<string, mixed> $operation        The operation's payload.
-	 * @param string               $mergeOperationId The operation's uuid.
-	 *
-	 * @return void
-	 */
-	private function dispatchReversed(array $operation, string $mergeOperationId): void {
-		$this->eventDispatcher->dispatchTyped(
-			new ObjectsMergedEvent(
-				survivorUuid: (string)($operation['mergedIntoUuid'] ?? ''),
-				mergedFromUuids: (array)($operation['mergedFromUuids'] ?? []),
-				mergeOperationId: $mergeOperationId,
-				isReversal: true
-			)
-		);
-
-	}//end dispatchReversed()
-
-	/**
-	 * The pre-merge snapshot of a merge operation that may still be reversed.
-	 *
-	 * @param array<string, mixed> $operation The `mergeOperation` row.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws RuntimeException When the reversal window has expired or there is nothing to restore.
-	 */
-	private function restorableSnapshot(array $operation): array {
-		if ($this->isReversible(operation: $operation) === false) {
-			throw new RuntimeException('Reversal window has expired.');
-		}
-
-		$snapshot = ($operation['preMergeSnapshot'] ?? []);
-		if (is_array($snapshot) === false || empty($snapshot['objects']) === true) {
-			throw new RuntimeException('Merge operation has no restorable snapshot.');
-		}
-
-		return $snapshot;
-	}//end restorableSnapshot()
-
-	/**
-	 * Mark a merge operation reversed (when, by whom, no longer reversible) and persist it.
-	 *
-	 * @param ObjectEntity $entity     The `mergeOperation` object.
-	 * @param string       $reversedBy Acting user uid.
-	 *
-	 * @return ObjectEntity The saved operation.
-	 */
-	private function markReversed(ObjectEntity $entity, string $reversedBy): ObjectEntity {
-		$operation = $entity->getObject();
-		$operation['reversedAt'] = (new DateTimeImmutable())->format(DATE_ATOM);
-		$operation['reversedBy'] = $reversedBy;
-		$operation['reversible'] = false;
-		$entity->setObject($operation);
-
-		return $this->objectService->saveObject(
-			object: $entity,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: self::MERGE_REGISTER, schema: self::MERGE_SCHEMA),
-				uuid: $entity->getUuid()
-			)
-		);
-	}//end markReversed()
-
-	/**
-	 * Put a merge's pre-merge snapshot back: reverse-FK moves, moved references,
-	 * each object's state and the embedded source-record links, in that order.
-	 *
-	 * @param array<string, mixed> $snapshot The operation's preMergeSnapshot.
-	 *
-	 * @return array<int, array{object: string, path: string}> The references a later edit kept.
-	 */
-	private function restoreSnapshot(array $snapshot): array {
-		// 1. Reverse-FK: restore each moved source object's back-reference to
-		// its pre-merge master FIRST, so restoring the master payloads below
-		// recomputes each golden record over the correct (restored) source set.
-		$this->restoreReverseFkMoves(moves: ($snapshot['reverseFkMoves'] ?? []));
-
-		// Put back every reference the relinker moved, where the field still
-		// holds what the merge wrote; a later edit wins and is reported.
-		$keptReferenceEdits = $this->restoreReferenceMoves(moves: ($snapshot['referenceMoves'] ?? []));
-
-		// 2. Restore each object's golden record, provenance and status (best-effort).
-		foreach ($snapshot['objects'] as $uuid => $state) {
-			$this->restoreObjectState(uuid: (string)$uuid, state: $state);
-		}
-
-		// 3. Restore embedded source-record linkages (best-effort — skip unresolvable records).
-		foreach (($snapshot['sourceLinks'] ?? []) as $sourceUuid => $link) {
-			$this->restoreSourceLink(sourceUuid: (string)$sourceUuid, link: $link);
-		}
-
-		return $keptReferenceEdits;
-	}//end restoreSnapshot()
-
-	/**
-	 * Restore every reverse-FK move of a snapshot; entries that are not arrays are skipped.
-	 *
-	 * @param array<int, mixed> $moves The snapshot's reverseFkMoves.
-	 *
-	 * @return void
-	 */
-	private function restoreReverseFkMoves(array $moves): void {
-		foreach ($moves as $move) {
-			if (is_array($move) === true) {
-				$this->restoreReverseFkMove(move: $move);
-			}
-		}
-	}//end restoreReverseFkMoves()
-
-	/**
-	 * Put back every moved reference of a snapshot, collecting the ones a later edit kept.
-	 *
-	 * @param array<int, mixed> $moves The snapshot's referenceMoves.
-	 *
-	 * @return array<int, array{object: string, path: string}> The references a later edit kept.
-	 */
-	private function restoreReferenceMoves(array $moves): array {
-		$kept = [];
-		foreach ($moves as $move) {
-			if (is_array($move) === true && $this->restoreReferenceMove(move: $move) === false) {
-				$kept[] = ['object' => (string)($move['object'] ?? ''), 'path' => (string)($move['path'] ?? '')];
-			}
-		}
-
-		return $kept;
-	}//end restoreReferenceMoves()
-
-	/**
-	 * Put one moved reference back, when its field still holds what the merge wrote.
-	 *
-	 * @param array<string, mixed> $move The snapshot move: object, path, before and after.
-	 *
-	 * @return bool True when restored or nothing was left to restore; false when the field was edited since, or the restore failed.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function restoreReferenceMove(array $move): bool {
-		$objectUuid = (string)($move['object'] ?? '');
-		$path       = (string)($move['path'] ?? '');
-		if ($objectUuid === '' || $path === '') {
-			return true;
-		}
-
-		try {
-			return $this->putReferenceBack(move: $move);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('Merge reversal could not restore reference "%s" on "%s": %s', $path, $objectUuid, $e->getMessage())
-			);
-			return false;
-		}
-	}//end restoreReferenceMove()
-
-	/**
-	 * Write a moved reference's `before` value back to its object, unless the field no
-	 * longer holds the merge's `after` value.
-	 *
-	 * @param array<string, mixed> $move The snapshot move: object, path, before and after; object and path are set.
-	 *
-	 * @return bool False when the object is gone or the field was edited since the merge.
-	 */
-	private function putReferenceBack(array $move): bool {
-		$entity = $this->findForWrite(uuid: (string)$move['object']);
-		if ($entity === null) {
-			return false;
-		}
-
-		$data = $entity->getObject();
-		if ($this->isEditedSinceMerge(data: $data, move: $move) === true) {
-			return false;
-		}
-
-		$data = self::normaliseRoundTripDates(data: $data);
-		$data[(string)$move['path']] = ($move['before'] ?? null);
-		$entity->setObject($data);
-		$this->saveInPlace(object: $entity);
-
-		return true;
-	}//end putReferenceBack()
-
-	/**
-	 * Whether the moved field no longer holds what the merge wrote; logged, since the reversal keeps it.
-	 *
-	 * @param array<string, mixed> $data The object's current data.
-	 * @param array<string, mixed> $move The snapshot move: object, path, before and after.
-	 *
-	 * @return bool True when the field was edited after the merge.
-	 */
-	private function isEditedSinceMerge(array $data, array $move): bool {
-		$path = (string)$move['path'];
-		if (($data[$path] ?? null) === ($move['after'] ?? null)) {
-			return false;
-		}
-
-		$this->logger->info(
-			sprintf('Merge reversal kept "%s" on "%s": it was edited after the merge.', $path, (string)$move['object'])
-		);
-		return true;
-	}//end isEditedSinceMerge()
-
-	/**
-	 * Determine whether a `mergeOperation` is still reversible: `reversible`
-	 * is true, `reversedAt` is unset, and the elapsed time since `mergedAt`
-	 * does not exceed `reversalWindowDays`.
-	 *
-	 * @param array<string, mixed> $operation The mergeOperation row.
-	 * @param string|null $asOf As-of timestamp (null = now).
-	 *
-	 * @return bool True when reversible and within the window.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 */
-	public function isReversible(array $operation, ?string $asOf = null): bool {
-		if (($operation['reversible'] ?? false) !== true) {
-			return false;
-		}
-
-		$mergedAt = (string)($operation['mergedAt'] ?? '');
-		if (self::isReversed(operation: $operation) === true || $mergedAt === '') {
-			return false;
-		}
-
-		return self::withinReversalWindow(
-			operation: $operation,
-			asOf: ($asOf ?? (new DateTimeImmutable())->format(DATE_ATOM))
-		);
-	}//end isReversible()
-
-	/**
-	 * Whether a mergeOperation row already carries a `reversedAt`.
-	 *
-	 * @param array<string, mixed> $operation The mergeOperation row.
-	 *
-	 * @return bool True when reversedAt is set and not empty.
-	 */
-	private static function isReversed(array $operation): bool {
-		return ($operation['reversedAt'] ?? '') !== '' && ($operation['reversedAt'] ?? null) !== null;
-	}//end isReversed()
-
-	/**
-	 * The reversal window in days: the row's `reversalWindowDays` when numeric, else the default.
-	 *
-	 * @param array<string, mixed> $config A mergeOperation row or an `x-openregister-merge` annotation.
-	 *
-	 * @return int The window in days.
-	 */
-	private static function reversalWindowDaysOf(array $config): int {
-		if (is_numeric($config['reversalWindowDays'] ?? null) === true) {
-			return (int)$config['reversalWindowDays'];
-		}
-
-		return self::DEFAULT_REVERSAL_WINDOW_DAYS;
-	}//end reversalWindowDaysOf()
-
-	/**
-	 * Whether `asOf` falls on or before the row's `mergedAt` plus its reversal window.
-	 *
-	 * @param array<string, mixed> $operation The mergeOperation row; its mergedAt is set.
-	 * @param string               $asOf      The moment to judge.
-	 *
-	 * @return bool False also when a timestamp cannot be parsed.
-	 */
-	private static function withinReversalWindow(array $operation, string $asOf): bool {
-		$windowDays = self::reversalWindowDaysOf(config: $operation);
-		try {
-			$merged   = new DateTimeImmutable((string)$operation['mergedAt']);
-			$current  = new DateTimeImmutable($asOf);
-			$deadline = $merged->add(new DateInterval('P' . $windowDays . 'D'));
-		} catch (Exception $e) {
-			return false;
-		}
-
-		return $current <= $deadline;
-	}//end withinReversalWindow()
-
-	/**
 	 * Build the pre-merge snapshot for both objects (pure — no I/O beyond the
 	 * data already resolved on the passed-in entities): golden record,
 	 * provenance, status, and the losing object's linked source-record owner.
@@ -1206,30 +944,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return $sourceLinks;
 	}//end sourceLinksOf()
-
-	/**
-	 * Compute the reversal deadline from a merge timestamp using the
-	 * annotation's `reversalWindowDays` (falling back to the service
-	 * constant), returned as an ISO date string.
-	 *
-	 * @param string $mergedAt Merge timestamp.
-	 * @param array<string, mixed> $config `x-openregister-merge` annotation.
-	 *
-	 * @return string Reversal deadline (ISO date), or empty on parse error.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 */
-	public function reversalDeadline(string $mergedAt, array $config = []): string {
-		$windowDays = self::reversalWindowDaysOf(config: $config);
-
-		try {
-			$merged = new DateTimeImmutable($mergedAt);
-		} catch (Exception $e) {
-			return '';
-		}
-
-		return $merged->add(new DateInterval('P' . $windowDays . 'D'))->format('Y-m-d');
-	}//end reversalDeadline()
 
 	/**
 	 * Relink the losing object's source records onto the survivor's
@@ -1441,7 +1155,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function saveMovedSource(ObjectEntity $object): bool {
 		try {
-			$this->saveInPlace(object: $object);
+			$this->store->saveInPlace(object: $object);
 			return true;
 		} catch (Throwable $e) {
 			$this->logger->warning(
@@ -1450,36 +1164,6 @@ class MergeService implements ObjectMergerInterface {
 			return false;
 		}
 	}//end saveMovedSource()
-
-	/**
-	 * An object read for a merge write, as a lookup under RBAC and multitenancy; null when it is gone.
-	 *
-	 * @param string $uuid The object.
-	 *
-	 * @return ObjectEntity|null The object.
-	 */
-	private function findForWrite(string $uuid): ?ObjectEntity {
-		return (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
-
-	}//end findForWrite()
-
-	/**
-	 * Save an object back at its own register, schema and uuid.
-	 *
-	 * @param ObjectEntity $object The changed object.
-	 *
-	 * @return ObjectEntity The saved object.
-	 */
-	private function saveInPlace(ObjectEntity $object): ObjectEntity {
-		return $this->objectService->saveObject(
-			object: $object,
-			options: new ObjectSaveOptions(
-				target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-				uuid: $object->getUuid()
-			)
-		);
-
-	}//end saveInPlace()
 
 	/**
 	 * Normalise OpenRegister's stored `YYYY-MM-DD HH:MM:SS` date-time strings
@@ -1591,129 +1275,6 @@ class MergeService implements ObjectMergerInterface {
 			asOf: new DateTimeImmutable()
 		);
 	}//end survivorTrust()
-
-	/**
-	 * Best-effort restoration of one object's snapshot state. Unresolvable
-	 * objects are skipped rather than aborting the whole reversal.
-	 *
-	 * @param string $uuid Object uuid to restore.
-	 * @param array<string, mixed> $state Snapshot state (full pre-merge payload).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 *
-	 */
-	private function restoreObjectState(string $uuid, array $state): void {
-		try {
-			$this->writeObjectState(uuid: $uuid, state: $state);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('Merge reversal could not restore object "%s": %s', $uuid, $e->getMessage())
-			);
-		}
-	}//end restoreObjectState()
-
-	/**
-	 * Write a pre-merge state back onto an object that still exists, stamped by the engine.
-	 *
-	 * @param string               $uuid  The object.
-	 * @param array<string, mixed> $state Its pre-merge data.
-	 *
-	 * @return void
-	 */
-	private function writeObjectState(string $uuid, array $state): void {
-		$entity = $this->findForWrite(uuid: $uuid);
-		if ($entity === null) {
-			return;
-		}
-
-		$entity->setObject($state);
-		(new ReadOnlyStamp(
-			uuid: (string)$entity->getUuid(),
-			properties: $this->engineFields(schema: $this->loadSchema(object: $entity))
-		))->around(
-			operation: fn (): ObjectEntity => $this->saveInPlace(object: $entity)
-		);
-	}//end writeObjectState()
-
-	/**
-	 * Best-effort restoration of one source-record's owner link. Unresolvable
-	 * or moved records are skipped rather than aborting the reversal.
-	 *
-	 * @param string $sourceUuid Source-record uuid.
-	 * @param mixed $link Snapshot owner reference (the prior owner uuid).
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 *
-	 */
-	private function restoreSourceLink(string $sourceUuid, $link): void {
-		try {
-			$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $sourceUuid, _rbac: true, _multitenancy: true));
-			if ($entity === null) {
-				return;
-			}
-
-			$this->logger->debug(
-				sprintf('Merge reversal: source "%s" prior owner "%s" (best-effort log only).', $sourceUuid, (string)$link)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('Merge reversal could not resolve source record "%s": %s', $sourceUuid, $e->getMessage())
-			);
-		}
-	}//end restoreSourceLink()
-
-	/**
-	 * Reverse-FK reversal: rewrite one moved source object's back-reference
-	 * field back to its pre-merge master uuid. Best-effort — an unresolvable
-	 * source or a failed write is logged and skipped rather than aborting the
-	 * whole reversal.
-	 *
-	 * @param array{sourceUuid?: string, referenceField?: string, prior?: string} $move Recorded move.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
-	 *
-	 */
-	private function restoreReverseFkMove(array $move): void {
-		$sourceUuid = (string)($move['sourceUuid'] ?? '');
-		if ($sourceUuid === '' || (string)($move['referenceField'] ?? '') === '') {
-			return;
-		}
-
-		try {
-			$this->writePriorReference(sourceUuid: $sourceUuid, move: $move);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('Merge reversal could not restore source back-reference "%s": %s', $sourceUuid, $e->getMessage())
-			);
-		}
-	}//end restoreReverseFkMove()
-
-	/**
-	 * Point a moved source's back-reference at its prior target again; a source that is gone is left alone.
-	 *
-	 * @param string               $sourceUuid The moved source.
-	 * @param array<string, mixed> $move       The recorded move: referenceField and prior.
-	 *
-	 * @return void
-	 */
-	private function writePriorReference(string $sourceUuid, array $move): void {
-		$entity = $this->findForWrite(uuid: $sourceUuid);
-		if ($entity === null) {
-			return;
-		}
-
-		$data = self::normaliseRoundTripDates(data: $entity->getObject());
-		$data[(string)$move['referenceField']] = (string)($move['prior'] ?? '');
-		$entity->setObject($data);
-		$this->saveInPlace(object: $entity);
-
-	}//end writePriorReference()
 
 	/**
 	 * Resolve a source-record entry's own uuid (for the snapshot's

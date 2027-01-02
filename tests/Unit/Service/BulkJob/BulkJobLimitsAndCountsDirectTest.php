@@ -104,52 +104,6 @@ class BulkJobLimitsAndCountsDirectTest extends TestCase {
 	}//end service()
 
 	/**
-	 * The batch size is the administered value when it is at least one, under its own key.
-	 *
-	 * @return void
-	 */
-	public function testBatchSizeReadsItsOwnSetting(): void {
-		$asked = [];
-		$this->assertSame(50, $this->service(values: [BulkJobService::BATCH_SIZE_KEY => 50], asked: $asked)->getBatchSize());
-		$this->assertSame(['openregister/'.BulkJobService::BATCH_SIZE_KEY], $asked);
-		$this->assertSame(1, $this->service(values: [BulkJobService::BATCH_SIZE_KEY => 1])->getBatchSize());
-	}//end testBatchSizeReadsItsOwnSetting()
-
-	/**
-	 * An unset, zero or negative batch size gives the default.
-	 *
-	 * @return void
-	 */
-	public function testABatchSizeBelowOneGivesTheDefault(): void {
-		$this->assertSame(BulkJobService::BATCH_SIZE_DEFAULT, $this->service(values: [])->getBatchSize());
-		$this->assertSame(BulkJobService::BATCH_SIZE_DEFAULT, $this->service(values: [BulkJobService::BATCH_SIZE_KEY => 0])->getBatchSize());
-		$this->assertSame(BulkJobService::BATCH_SIZE_DEFAULT, $this->service(values: [BulkJobService::BATCH_SIZE_KEY => -5])->getBatchSize());
-	}//end testABatchSizeBelowOneGivesTheDefault()
-
-	/**
-	 * The undo ceiling is the administered value when it is at least one, under its own key.
-	 *
-	 * @return void
-	 */
-	public function testUndoCeilingReadsItsOwnSetting(): void {
-		$asked = [];
-		$this->assertSame(2048, $this->service(values: [BulkJobService::UNDO_CEILING_KEY => 2048], asked: $asked)->getUndoCeiling());
-		$this->assertSame(['openregister/'.BulkJobService::UNDO_CEILING_KEY], $asked);
-		$this->assertSame(1, $this->service(values: [BulkJobService::UNDO_CEILING_KEY => 1])->getUndoCeiling());
-	}//end testUndoCeilingReadsItsOwnSetting()
-
-	/**
-	 * An unset, zero or negative undo ceiling gives the default.
-	 *
-	 * @return void
-	 */
-	public function testAnUndoCeilingBelowOneGivesTheDefault(): void {
-		$this->assertSame(BulkJobService::UNDO_CEILING_DEFAULT, $this->service(values: [])->getUndoCeiling());
-		$this->assertSame(BulkJobService::UNDO_CEILING_DEFAULT, $this->service(values: [BulkJobService::UNDO_CEILING_KEY => 0])->getUndoCeiling());
-		$this->assertSame(BulkJobService::UNDO_CEILING_DEFAULT, $this->service(values: [BulkJobService::UNDO_CEILING_KEY => -1])->getUndoCeiling());
-	}//end testAnUndoCeilingBelowOneGivesTheDefault()
-
-	/**
 	 * The executor, around the given member mapper.
 	 *
 	 * @param BulkJobMemberMapper $members The member mapper.

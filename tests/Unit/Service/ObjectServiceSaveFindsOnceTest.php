@@ -45,6 +45,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
+use OCA\OpenRegister\Service\Object\SaveTarget;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
@@ -141,7 +142,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->assertSame(expected: $this->stored, actual: $run->stored);
 		$this->assertSame(expected: $this->stored->getUuid(), actual: $run->uuid);
 
-		$failIfExists = $this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+		$failIfExists = $this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $run->uuid, stored: $run->stored), false]);
 		$this->call(method: 'ensureObjectFolder', arguments: [$run->uuid, null, $run->stored]);
 
 		$this->assertFalse(condition: $failIfExists);
@@ -159,7 +160,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$run = $this->checkedRun();
 
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+			$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $run->uuid, stored: $run->stored), false]);
 			$this->fail(message: 'A transferred row must be refused.');
 		} catch (DoesNotExistException $exception) {
 			$this->assertStringStartsWith(prefix: 'OBJECT_TRANSFERRED:', string: $exception->getMessage());
@@ -184,7 +185,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 
 		$this->expectException(exception: AppendOnlyException::class);
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$run->uuid, false, $run->stored]);
+			$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $run->uuid, stored: $run->stored), false]);
 		} finally {
 			$this->assertSame(expected: 1, actual: $this->finds);
 		}
@@ -199,7 +200,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testWithoutAFoundRowTheChecksLookItUp(): void {
 		$uuid = $this->stored->getUuid();
 
-		$this->call(method: 'guardWriteTarget', arguments: [$uuid, false, null]);
+		$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $uuid, stored: null), false]);
 		$this->call(method: 'ensureObjectFolder', arguments: [$uuid, null, null]);
 
 		$this->assertSame(expected: 2, actual: $this->finds);
@@ -215,7 +216,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$other = new ObjectEntity();
 		$other->setUuid('9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d');
 
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $other]);
+		$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $this->stored->getUuid(), stored: $other), false]);
 
 		$this->assertSame(expected: 1, actual: $this->finds);
 
@@ -235,13 +236,13 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$sameSchema = new ObjectEntity();
 		$sameSchema->setUuid($this->stored->getUuid());
 		$sameSchema->setSchema('7');
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $sameSchema]);
+		$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $this->stored->getUuid(), stored: $sameSchema), false]);
 		$this->assertSame(expected: 0, actual: $this->finds);
 
 		$otherSchema = new ObjectEntity();
 		$otherSchema->setUuid($this->stored->getUuid());
 		$otherSchema->setSchema('9');
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $otherSchema]);
+		$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $this->stored->getUuid(), stored: $otherSchema), false]);
 		$this->assertSame(expected: 1, actual: $this->finds);
 
 	}//end testARowOfAnotherSchemaIsNotReused()
@@ -260,13 +261,13 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$sameRegister = new ObjectEntity();
 		$sameRegister->setUuid($this->stored->getUuid());
 		$sameRegister->setRegister('3');
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $sameRegister]);
+		$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $this->stored->getUuid(), stored: $sameRegister), false]);
 		$this->assertSame(expected: 0, actual: $this->finds);
 
 		$otherRegister = new ObjectEntity();
 		$otherRegister->setUuid($this->stored->getUuid());
 		$otherRegister->setRegister('4');
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, $otherRegister]);
+		$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $this->stored->getUuid(), stored: $otherRegister), false]);
 		$this->assertSame(expected: 1, actual: $this->finds);
 
 	}//end testARowOfAnotherRegisterIsNotReused()
@@ -280,7 +281,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->stored->setRetention(['archiefstatus' => 'overgebracht']);
 
 		try {
-			$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+			$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $this->stored->getUuid(), stored: null), false]);
 			$this->fail(message: 'A transferred object must be refused.');
 		} catch (DoesNotExistException $exception) {
 			$this->assertStringStartsWith(prefix: 'OBJECT_TRANSFERRED:', string: $exception->getMessage());
@@ -298,7 +299,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testANewIdentifierPassesTheTransferCheck(): void {
 		$this->missing = true;
 
-		$this->call(method: 'guardWriteTarget', arguments: [$this->stored->getUuid(), false, null]);
+		$this->call(method: 'guardWriteTarget', arguments: [new SaveTarget(uuid: $this->stored->getUuid(), stored: null), false]);
 
 		$this->assertSame(expected: 1, actual: $this->finds);
 

@@ -52,6 +52,9 @@ final class BulkJobRunnerTest extends TestCase {
 	 */
 	private BulkJobService $service;
 
+	/** @var \OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface&\PHPUnit\Framework\MockObject\MockObject */
+	private $limits;
+
 	/**
 	 * The background queue, which records the re-enqueues.
 	 *
@@ -72,10 +75,11 @@ final class BulkJobRunnerTest extends TestCase {
 		$this->queued = [];
 		$this->jobMapper = $this->createMock(BulkJobMapper::class);
 		$this->service = $this->createMock(BulkJobService::class);
+		$this->limits = $this->createMock(\OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface::class);
 		$this->jobList = $this->createMock(IJobList::class);
 
 		$this->jobMapper->method('save')->willReturnArgument(0);
-		$this->service->method('getBatchSize')->willReturn(25);
+		$this->limits->method('getBatchSize')->willReturn(25);
 		$this->jobList->method('add')->willReturnCallback(
 			function (string $class, $argument): void {
 				$this->queued[] = ['class' => $class, 'argument' => $argument];
@@ -86,7 +90,7 @@ final class BulkJobRunnerTest extends TestCase {
 	private function runner(): BulkJobRunner {
 		return new BulkJobRunner(
 			$this->createMock(ITimeFactory::class),
-			new BulkJobServices($this->jobMapper, $this->service),
+			new BulkJobServices($this->jobMapper, $this->service, $this->limits),
 			$this->jobList,
 			new NullLogger()
 		);

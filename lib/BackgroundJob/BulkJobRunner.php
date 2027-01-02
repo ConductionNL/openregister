@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Db\BulkJobMapperInterface;
+use OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
@@ -58,6 +59,13 @@ class BulkJobRunner extends QueuedJob {
 	private readonly BulkJobServiceInterface $bulkJobService;
 
 	/**
+	 * The batch size a slice walks.
+	 *
+	 * @var BulkJobLimitsInterface
+	 */
+	private readonly BulkJobLimitsInterface $limits;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory            $time           Time factory.
@@ -73,6 +81,7 @@ class BulkJobRunner extends QueuedJob {
 	) {
 		$this->jobMapper = $services->jobMapper;
 		$this->bulkJobService = $services->bulkJobService;
+		$this->limits = $services->limits;
 		parent::__construct(time: $time);
 
 	}//end __construct()
@@ -152,7 +161,7 @@ class BulkJobRunner extends QueuedJob {
 	 */
 	private function runBatch(BulkJob $job, $argument): void {
 		$jobId     = $argument['job_id'];
-		$batchSize = (int)($argument['batch_size'] ?? $this->bulkJobService->getBatchSize());
+		$batchSize = (int)($argument['batch_size'] ?? $this->limits->getBatchSize());
 		try {
 			$more = $this->bulkJobService->processBatch(job: $job, batchSize: $batchSize);
 		} catch (\Throwable $exception) {
