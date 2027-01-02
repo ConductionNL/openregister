@@ -2466,3 +2466,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T11:41Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T11:47:38Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T11:53:16Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T12:04:30Z cx-1 end ConductionNL/openregister#23762 PR #24623 (phpmd coupling of ObservabilityWiring, MapperWiring, DeferredObjectEventJob)
+2027-01-02T12:04:30Z cx-1 end ConductionNL/openregister#23766 PR #24630 (SchemaChangeNoticeService coupling)
+2027-01-02T12:04:30Z cx-1 end ConductionNL/openregister#23725 PR #24632 (three RelatedRow constructors to four parameters)
+2027-01-02T12:04:30Z cx-1 end ConductionNL/openregister#23761 PR #24635 (ProtectStoredSecrets to the Processes area)
+2027-01-02T12:04:30Z cx-1 reviews: FIXED openregister#24603 (conflict resolved), APPROVE #24621, APPROVE #24599 (promotion, 2 commits without PR read), HOLD unclaimed #24394 (phpstan red), #16499 left (needs a split)
+- 2027-01-02T12:04:30Z cx-1 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#23762,ConductionNL/openregister#23766,ConductionNL/openregister#23725,ConductionNL/openregister#23761
