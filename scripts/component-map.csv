@@ -5800,6 +5800,7 @@ Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMo
 Service/File/DocumentStoreMoveOptions.php,60,Service,Service,Service/File/DocumentStoreMoveOptions.php,0,,Core
 Service/File/DocumentMoveTarget.php,51,Service,Service,Service/File/DocumentMoveTarget.php,0,,Core
 Service/File/DocumentRegisterMove.php,10,Service,Service,Service/File/DocumentRegisterMove.php,0,,Core
+Service/File/DocumentShareTagAccess.php,,Service,,,,,Core
 Service/File/DocumentStoreMovePlatform.php,57,Service,Service,Service/File/DocumentStoreMovePlatform.php,0,,Core
 Service/File/DocumentStoreMoveRecords.php,52,Service,Service,Service/File/DocumentStoreMoveRecords.php,0,,Core
 Service/File/DocumentStoreMoveContent.php,47,Service,Service,Service/File/DocumentStoreMoveContent.php,0,,Core
@@ -6334,6 +6335,7 @@ Service/File/FileMetadataChange.php,,Service,,,,,Files
 Service/File/FileNodeHandlers.php,,Service,,,,,Files
 Service/File/FileRename.php,,Service,,,,,Files
 Service/File/FileServicePlatform.php,,Service,,,,,Files
+Service/File/FileServiceSharing.php,,Service,,,,,Files
 Service/File/FileSession.php,,Service,,,,,Files
 Service/File/FileStorageHandlers.php,,Service,,,,,Files
 Service/File/FileTransfer.php,,Service,,,,,Files
@@ -7465,6 +7467,7 @@ Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
 Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
 Service/File/FilePublicShares.php,,Service,,,,,Files
 Service/File/FilePublicationGuard.php,,Service,,,,,Files
+Service/File/FilePublishingBasics.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel

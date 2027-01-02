@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Service\File\FilePublicationGuard;
 use OCA\OpenRegister\Service\File\FilePublicShares;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingParts;
 use OCA\OpenRegister\Service\File\ObjectFilesZip;
 use OCA\OpenRegister\Service\File\RedactedCopyCustody;
@@ -42,10 +43,12 @@ final class FilePublishingPartsTest extends TestCase {
 
 	public function testEachPartIsANewInstanceOfItsClass(): void {
 		$parts = new FilePublishingParts(
-			$this->createMock(MagicObjectFinderInterface::class),
-			$this->createMock(FileMapper::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IServerContainer::class),
+			new FilePublishingBasics(
+				$this->createMock(MagicObjectFinderInterface::class),
+				$this->createMock(FileMapper::class),
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(IServerContainer::class)
+			),
 			$this->createMock(FileHandlerSupportInterface::class)
 		);
 		$this->assertInstanceOf(FilePublicationGuard::class, $parts->guard());

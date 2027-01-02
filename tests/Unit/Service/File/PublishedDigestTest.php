@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Files\Db\PublicShareRequest;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
@@ -182,10 +183,7 @@ class PublishedDigestTest extends TestCase {
 		);
 
 		$this->handler = new FilePublishingHandler(
-			$this->createMock(MagicObjectFinderInterface::class),
-			$this->shares,
-			$logger,
-			$container,
+			new FilePublishingBasics($this->createMock(MagicObjectFinderInterface::class), $this->shares, $logger, $container),
 			$service
 		);
 		$this->handler->setFileService($this->fileService());

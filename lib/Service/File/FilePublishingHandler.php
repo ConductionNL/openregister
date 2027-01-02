@@ -22,13 +22,9 @@ namespace OCA\OpenRegister\Service\File;
 
 use DateTime;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCP\Files\File;
-use OCP\IServerContainer;
-use Psr\Log\LoggerInterface;
 
 /**
  * Handles file publishing and archiving operations.
@@ -59,17 +55,11 @@ class FilePublishingHandler {
 	/**
 	 * Constructor for FilePublishingHandler.
 	 *
-	 * @param MagicObjectFinderInterface $objectEntityMapper Object entity mapper for fetching objects.
-	 * @param FileMapperInterface $fileMapper File mapper for share operations.
-	 * @param LoggerInterface $logger Logger for logging operations.
-	 * @param IServerContainer $container Container, for the checks resolved at the act and the ZIP builder.
+	 * @param FilePublishingBasics     $basics           Object finder, file mapper, logger and container.
 	 * @param PublishedDigestInterface $publishedDigests Records and seals the digest of a file made public.
 	 */
 	public function __construct(
-		private readonly MagicObjectFinderInterface $objectEntityMapper,
-		private readonly FileMapperInterface $fileMapper,
-		private readonly LoggerInterface $logger,
-		private readonly IServerContainer $container,
+		private readonly FilePublishingBasics $basics,
 		private readonly PublishedDigestInterface $publishedDigests,
 	) {
 	}//end __construct()
@@ -154,7 +144,7 @@ class FilePublishingHandler {
 	 */
 	private function objectOf(ObjectEntity|string $object): ObjectEntity {
 		if (is_string($object) === true) {
-			return $this->objectEntityMapper->find($object);
+			return $this->basics->objectEntityMapper->find($object);
 		}
 
 		return $object;
@@ -168,7 +158,7 @@ class FilePublishingHandler {
 	 * @return void
 	 */
 	private function debug(string $message): void {
-		$this->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
+		$this->basics->logger->debug(message: $message, context: ['file' => __FILE__, 'line' => __LINE__]);
 	}//end debug()
 
 	/**
@@ -254,12 +244,6 @@ class FilePublishingHandler {
 	 * @return FilePublishingParts The parts.
 	 */
 	private function parts(): FilePublishingParts {
-		return new FilePublishingParts(
-			objectEntityMapper: $this->objectEntityMapper,
-			fileMapper: $this->fileMapper,
-			logger: $this->logger,
-			container: $this->container,
-			fileService: $this->fileService
-		);
+		return new FilePublishingParts(basics: $this->basics, fileService: $this->fileService);
 	}//end parts()
 }//end class
