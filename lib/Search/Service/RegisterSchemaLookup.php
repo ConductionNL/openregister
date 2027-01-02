@@ -66,6 +66,7 @@ class RegisterSchemaLookup {
 	 * @return Register|null Register entity or null if not provided.
 	 *
 	 * @throws \Exception If register is not found.
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 */
 	public function fetchRegister(?int $registerId): ?Register {
 		if ($registerId === null) {
@@ -89,6 +90,7 @@ class RegisterSchemaLookup {
 	 * @return Schema|null Schema entity or null if not provided.
 	 *
 	 * @throws \Exception If schema is not found or doesn't belong to register.
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 */
 	public function fetchOptionalSchema(?int $schemaId, ?Register $register): ?Schema {
 		if ($schemaId === null) {
