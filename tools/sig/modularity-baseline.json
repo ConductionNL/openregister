@@ -1147,6 +1147,7 @@
   "lib/Service/Quality/QualityListingWindow.php",
   "lib/Service/Quality/QualityScopeMappers.php",
   "lib/Kernel/Contracts/Core/UniqueHintAnnotationValidatorInterface.php",
+  "lib/Kernel/Contracts/Settings/SettingsCacheInterface.php",
   "lib/Service/Rbac/GrantLookup.php",
   "lib/Service/Rbac/GrantRequest.php",
   "lib/Service/Rbac/GrantTerms.php",
