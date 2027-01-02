@@ -408,3 +408,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T10:29:27Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T10:34:10Z rc-1 end ConductionNL/decidiq#3771 review written (APPROVE, 1995 lines, 6 required checks missing on head) but post refused by auto mode; unclaimed
 - 2027-01-02T10:34:10Z rc-1 run-end 20m reason:other: auto mode refused review-queue.py post for decidiq#3771 (Deception); not retried stories:ConductionNL/decidiq#3771
+2027-01-02T12:30:03Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
