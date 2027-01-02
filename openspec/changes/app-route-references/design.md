@@ -65,6 +65,8 @@ A matched app route is turned into the same `{registerId, schemaId, uuid}` tripl
 
 A manifest page without an object identifier resolves to a card with the page title (the manifest's translated `title`, falling back to the menu label), the app's name as description and the app's icon (the page's `icon` when declared). A page card is shown only when the app is enabled for the user (`IAppManager::isEnabledForUser`) and the page's own visibility rules (admin-only pages, group-limited menu items, feature flags) admit the user; otherwise the "No access" card. It reads no object data, so it needs no invalidation beyond the index rebuild.
 
+On the server the page's own rule is its `permission`, the only visibility field a `pages[]` entry carries. `permission: admin` admits instance admins (`IGroupManager::isAdmin`). Any other permission string is defined by the app's own frontend and cannot be checked here, so it fails closed: the viewer gets the "No access" card, which leaks nothing. Rules on menu entries (groups, `visibleIf` feature flags) are not read for page cards. `references.pages: false` drops every page card of the app and `references.excludePages` drops the listed page ids; object routes of those pages stay.
+
 A page that is an OpenRegister object in disguise (a `custom` page whose route carries an object id) is declared through `deepLinks`, not through page cards.
 
 ### D6. "No access" is a card, not `null`

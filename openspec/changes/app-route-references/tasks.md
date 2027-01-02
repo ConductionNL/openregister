@@ -4,7 +4,7 @@
 - [x] 1.2 Cache the compiled index in the distributed cache under app id, app version and manifest hash; rebuild on `AppEnableEvent`, `AppDisableEvent` and `AppUpdateEvent`
 - [x] 1.3 Extend `ObjectPreviewFormatter::parseReference()` to consult the index after the four OpenRegister shapes, resolving slugs through `DeepLinkRegistryService`'s memoised maps and register/schema path parameters from the match
 - [x] 1.4 Card url is the link as given; `getCachePrefix()` returns `{registerId}/{schemaId}/{uuid}` for every URL of the object; drop the now redundant deep-link invalidation in `ReferencePreviewInvalidation`
-- [ ] 1.5 Page cards for manifest pages without an object identifier, checking `IAppManager::isEnabledForUser()` and the page's visibility rules; honour `references.pages` and `references.excludePages`
+- [x] 1.5 Page cards for manifest pages without an object identifier, checking `IAppManager::isEnabledForUser()` and the page's visibility rules; honour `references.pages` and `references.excludePages`
 - [x] 1.6 The `conduction-no-access` card for denied, missing and hidden-page links, in `ObjectReferenceProvider` and `AbstractSchemaReferenceProvider`; identical for denied and missing
 - [x] 1.7 `resolveReferencePublic()` resolves as the anonymous user; page cards only for public pages
 - [x] 1.8 `src/reference/`: register a widget for `conduction-no-access` that shows "No access" with the link, so Talk and Text render it consistently

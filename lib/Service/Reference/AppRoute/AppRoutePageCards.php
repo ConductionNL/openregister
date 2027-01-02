@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Reference\AppRoute;
 
 use OCP\App\IAppManager;
+use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\L10N\IFactory;
@@ -45,12 +46,14 @@ final class AppRoutePageCards {
 	 * @param IAppManager     $appManager   Answers whether the app is enabled for the user, and its name.
 	 * @param IFactory        $l10nFactory  The app's own translations.
 	 * @param IURLGenerator   $urlGenerator Builds the app icon's URL.
+	 * @param IGroupManager   $groupManager Answers whether the viewer is an admin, for a page that declares `permission: admin`.
 	 */
 	public function __construct(
 		private readonly AppRouteIndexes $indexes,
 		private readonly IAppManager $appManager,
 		private readonly IFactory $l10nFactory,
 		private readonly IURLGenerator $urlGenerator,
+		private readonly IGroupManager $groupManager,
 	) {
 	}//end __construct()
 
@@ -72,7 +75,7 @@ final class AppRoutePageCards {
 			return null;
 		}
 
-		if ($this->deniedTo(appId: $match->route->appId, user: $user) === true) {
+		if ($this->deniedTo(route: $match->route, user: $user) === true) {
 			return ['denied' => true];
 		}
 
@@ -96,16 +99,44 @@ final class AppRoutePageCards {
 	}//end pageMatch()
 
 	/**
-	 * Whether the viewer may not open the app: an anonymous visitor, or a user the app is not enabled for.
+	 * Whether the viewer may not open the page: an anonymous visitor, a user the app is not enabled for,
+	 * or a user the page's own `permission` does not admit.
 	 *
-	 * @param string     $appId The app.
+	 * @param AppRoute   $route The page route.
 	 * @param IUser|null $user  The viewer, or null for an anonymous visitor.
 	 *
 	 * @return bool
 	 */
-	private function deniedTo(string $appId, ?IUser $user): bool {
-		return $user === null || $this->appManager->isEnabledForUser($appId, $user) === false;
+	private function deniedTo(AppRoute $route, ?IUser $user): bool {
+		if ($user === null || $this->appManager->isEnabledForUser($route->appId, $user) === false) {
+			return true;
+		}
+
+		return $this->admits(permission: $route->permission, user: $user) === false;
 	}//end deniedTo()
+
+	/**
+	 * Whether a page's `permission` admits the viewer.
+	 *
+	 * Only `admin` can be checked on the server; any other permission string is held by the app's own frontend,
+	 * so it fails closed and the viewer gets the "No access" card, which leaks nothing (design D5).
+	 *
+	 * @param string|null $permission The page's permission, or null when it declares none.
+	 * @param IUser       $user       The viewer.
+	 *
+	 * @return bool
+	 */
+	private function admits(?string $permission, IUser $user): bool {
+		if ($permission === null) {
+			return true;
+		}
+
+		if ($permission === 'admin') {
+			return $this->groupManager->isAdmin($user->getUID());
+		}
+
+		return false;
+	}//end admits()
 
 	/**
 	 * The page card for a viewer who may open the app.

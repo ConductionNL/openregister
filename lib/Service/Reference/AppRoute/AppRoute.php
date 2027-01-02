@@ -60,6 +60,9 @@ final class AppRoute {
 	 * @param string|null        $pageId       The manifest page id, for page and detail routes.
 	 * @param string|null        $title        The page's title as the manifest declares it, for a page card.
 	 * @param string|null        $icon         The page's icon as the manifest declares it, for a page card.
+	 * @param string|null        $permission   The permission the page declares, for a page card.
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A readonly value object: each parameter is one named, optional field of the cached route.
 	 */
 	public function __construct(
 		public readonly string $appId,
@@ -73,6 +76,7 @@ final class AppRoute {
 		public readonly ?string $pageId=null,
 		public readonly ?string $title=null,
 		public readonly ?string $icon=null,
+		public readonly ?string $permission=null,
 	) {
 	}//end __construct()
 
@@ -109,6 +113,7 @@ final class AppRoute {
 			pageId: self::optional(data: $data, key: 'pageId'),
 			title: self::optional(data: $data, key: 'title'),
 			icon: self::optional(data: $data, key: 'icon'),
+			permission: self::optional(data: $data, key: 'permission'),
 		);
 	}//end fromArray()
 

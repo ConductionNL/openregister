@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -109,6 +110,7 @@ final class ObjectPreviewFormatterPageReferenceTest extends TestCase {
 			appManager: $apps,
 			l10nFactory: $l10nFactory,
 			urlGenerator: $urls,
+			groupManager: $this->createStub(type: IGroupManager::class),
 		);
 		$session = $this->createStub(type: IUserSession::class);
 		$session->method('getUser')->willReturn(($signedIn === true) ? $this->createStub(type: IUser::class) : null);

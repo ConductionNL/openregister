@@ -148,6 +148,52 @@ final class AppRouteIndexTest extends TestCase {
 	}//end testPageWithoutParametersIsAPageRoute()
 
 	/**
+	 * `references.pages: false` drops every page card and keeps the object routes.
+	 *
+	 * @return void
+	 */
+	public function testPagesFalseDropsEveryPageCard(): void {
+		$manifest               = self::dossiq();
+		$manifest['references'] = ['pages' => false];
+		$index                  = AppRouteIndex::fromManifest(appId: 'dossiq', manifest: $manifest);
+
+		self::assertNull($index->match('/apps/dossiq/cases'));
+		self::assertNull($index->match('/apps/dossiq/#/cases'));
+		self::assertTrue($index->match('/apps/dossiq/cases/'.self::UUID)?->isObject());
+		self::assertTrue($index->match('/apps/dossiq/#/decisions/'.self::UUID)?->isObject());
+	}//end testPagesFalseDropsEveryPageCard()
+
+	/**
+	 * A page listed under `references.excludePages` gets no page card; the other pages keep theirs.
+	 *
+	 * @return void
+	 */
+	public function testExcludedPageGetsNoPageCard(): void {
+		$manifest            = self::dossiq();
+		$manifest['pages'][] = ['id' => 'Settings', 'type' => 'custom', 'route' => '/settings'];
+
+		$manifest['references'] = ['excludePages' => ['Cases']];
+		$index                  = AppRouteIndex::fromManifest(appId: 'dossiq', manifest: $manifest);
+
+		self::assertNull($index->match('/apps/dossiq/cases'));
+		self::assertSame('Settings', $index->match('/apps/dossiq/settings')?->route->pageId);
+		self::assertTrue($index->match('/apps/dossiq/cases/'.self::UUID)?->isObject());
+	}//end testExcludedPageGetsNoPageCard()
+
+	/**
+	 * A malformed `references` block is ignored: pages keep their cards.
+	 *
+	 * @return void
+	 */
+	public function testMalformedReferencesBlockKeepsPageCards(): void {
+		foreach ([['references' => 'no'], ['references' => ['excludePages' => 'Cases']], ['references' => ['pages' => 'false']]] as $extra) {
+			$index = AppRouteIndex::fromManifest(appId: 'dossiq', manifest: array_merge(self::dossiq(), $extra));
+
+			self::assertSame('Cases', $index->match('/apps/dossiq/cases')?->route->pageId);
+		}
+	}//end testMalformedReferencesBlockKeepsPageCards()
+
+	/**
 	 * Register and schema taken from the path bind from the matched segments.
 	 *
 	 * @return void

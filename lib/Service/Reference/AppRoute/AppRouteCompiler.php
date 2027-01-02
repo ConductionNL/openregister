@@ -73,8 +73,13 @@ final class AppRouteCompiler {
 			$routes[] = $this->deepLinkRoute(deepLink: $deepLink);
 		}
 
+		$references = $manifest['references'] ?? null;
+		if (is_array($references) === false) {
+			$references = [];
+		}
+
 		foreach (self::entries(value: $manifest['pages'] ?? null) as $page) {
-			array_push($routes, ...$this->pageRoutes(page: $page));
+			array_push($routes, ...$this->pageRoutes(page: $page, withCard: self::pageCardAllowed(page: $page, references: $references)));
 		}
 
 		$routes = array_values(array_filter($routes));
@@ -110,11 +115,12 @@ final class AppRouteCompiler {
 	 * The routes of one manifest page: a detail page in history and hash form,
 	 * or a page card for a page without parameters.
 	 *
-	 * @param array<string, mixed> $page One pages entry.
+	 * @param array<string, mixed> $page     One pages entry.
+	 * @param bool                 $withCard Whether a page without parameters gets a page card.
 	 *
 	 * @return array<int, AppRoute>
 	 */
-	private function pageRoutes(array $page): array {
+	private function pageRoutes(array $page, bool $withCard): array {
 		$route = $page['route'] ?? null;
 		if (is_string($route) === false || str_starts_with($route, '/') === false) {
 			return [];
@@ -122,7 +128,7 @@ final class AppRouteCompiler {
 
 		$routes = [];
 		foreach (['/apps/'.$this->appId, '/apps/'.$this->appId.'/#'] as $prefix) {
-			$routes[] = $this->pageRoute(page: $page, compiled: self::compilePath(path: $prefix.$route));
+			$routes[] = $this->pageRoute(page: $page, compiled: self::compilePath(path: $prefix.$route), withCard: $withCard);
 		}
 
 		return array_values(array_filter($routes));
@@ -133,12 +139,17 @@ final class AppRouteCompiler {
 	 *
 	 * @param array<string, mixed>                    $page     The pages entry.
 	 * @param array{0: string, 1: array<int, string>} $compiled The compiled pattern and its placeholder names.
+	 * @param bool                                    $withCard Whether a page without parameters gets a page card.
 	 *
 	 * @return AppRoute|null
 	 */
-	private function pageRoute(array $page, array $compiled): ?AppRoute {
+	private function pageRoute(array $page, array $compiled, bool $withCard): ?AppRoute {
 		[$pattern, $params] = $compiled;
 		if ($params === []) {
+			if ($withCard === false) {
+				return null;
+			}
+
 			return $this->pageCard(pattern: $pattern, page: $page);
 		}
 
@@ -215,6 +226,7 @@ final class AppRouteCompiler {
 			pageId: self::pageIdOf(page: $page),
 			title: self::text(value: $page['title'] ?? null),
 			icon: self::text(value: $page['icon'] ?? null),
+			permission: self::text(value: $page['permission'] ?? null),
 		);
 	}//end pageCard()
 
@@ -294,6 +306,31 @@ final class AppRouteCompiler {
 
 		return $value;
 	}//end text()
+
+	/**
+	 * Whether a page may get a page card: not when the manifest says `references.pages: false`
+	 * or lists the page's id under `references.excludePages`.
+	 *
+	 * @param array<string, mixed> $page       The pages entry.
+	 * @param array<mixed>         $references The manifest's `references` block, or an empty array.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	private static function pageCardAllowed(array $page, array $references): bool {
+		if (($references['pages'] ?? true) === false) {
+			return false;
+		}
+
+		$excluded = $references['excludePages'] ?? [];
+		$pageId   = self::pageIdOf(page: $page);
+		if ($pageId === null || is_array($excluded) === false) {
+			return true;
+		}
+
+		return in_array($pageId, $excluded, true) === false;
+	}//end pageCardAllowed()
 
 	/**
 	 * The manifest page id, or null.

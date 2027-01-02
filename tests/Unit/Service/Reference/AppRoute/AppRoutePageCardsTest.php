@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Reference\AppRoute\AppRoutePageCards;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
@@ -58,7 +59,11 @@ final class AppRoutePageCardsTest extends TestCase {
 		mkdir($this->appPath.'/src', 0777, true);
 		$manifest = [
 			'deepLinks' => [['registerSlug' => 'pipelinq', 'schemaSlug' => 'lead', 'urlTemplate' => '/apps/pipelinq/leads/{uuid}']],
-			'pages'     => [['id' => 'leads', 'type' => 'index', 'title' => 'Leads', 'route' => '/leads']],
+			'pages'     => [
+				['id' => 'leads', 'type' => 'index', 'title' => 'Leads', 'route' => '/leads'],
+				['id' => 'settings', 'type' => 'custom', 'title' => 'Settings', 'route' => '/settings', 'permission' => 'admin'],
+				['id' => 'reports', 'type' => 'custom', 'title' => 'Reports', 'route' => '/reports', 'permission' => 'reports.read'],
+			],
 		];
 		file_put_contents($this->appPath.'/src/manifest.json', json_encode($manifest));
 	}//end setUp()
@@ -78,10 +83,11 @@ final class AppRoutePageCardsTest extends TestCase {
 	 * The card builder over an app manager where pipelinq is enabled for the user or not.
 	 *
 	 * @param bool $enabledForUser Whether pipelinq is enabled for the viewer.
+	 * @param bool $admin          Whether the viewer is an admin.
 	 *
 	 * @return AppRoutePageCards
 	 */
-	private function cards(bool $enabledForUser=true): AppRoutePageCards {
+	private function cards(bool $enabledForUser=true, bool $admin=false): AppRoutePageCards {
 		$apps = $this->createStub(type: IAppManager::class);
 		$apps->method('isEnabledForAnyone')->willReturnCallback(static fn (string $app): bool => $app === 'pipelinq');
 		$apps->method('isEnabledForUser')->willReturn($enabledForUser);
@@ -100,7 +106,10 @@ final class AppRoutePageCardsTest extends TestCase {
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $image): string => '/apps/'.$app.'/img/'.$image);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://cloud.example.com'.$url);
 
-		return new AppRoutePageCards(indexes: $indexes, appManager: $apps, l10nFactory: $l10nFactory, urlGenerator: $urls);
+		$groups = $this->createStub(type: IGroupManager::class);
+		$groups->method('isAdmin')->willReturn($admin);
+
+		return new AppRoutePageCards(indexes: $indexes, appManager: $apps, l10nFactory: $l10nFactory, urlGenerator: $urls, groupManager: $groups);
 	}//end cards()
 
 	/**
@@ -134,6 +143,29 @@ final class AppRoutePageCardsTest extends TestCase {
 		self::assertSame(expected: ['denied' => true], actual: $this->cards(enabledForUser: false)->card(path: '/apps/pipelinq/leads', user: $user));
 		self::assertSame(expected: ['denied' => true], actual: $this->cards()->card(path: '/apps/pipelinq/leads', user: null));
 	}//end testAPageTheUserMayNotOpenIsDenied()
+
+	/**
+	 * A page declaring `permission: admin` shows its card to an admin and the "No access" card to anyone else.
+	 *
+	 * @return void
+	 */
+	public function testAnAdminOnlyPageAdmitsOnlyAnAdmin(): void {
+		$user = $this->createStub(type: IUser::class);
+
+		self::assertSame(expected: ['denied' => true], actual: $this->cards()->card(path: '/apps/pipelinq/settings', user: $user));
+		self::assertSame(expected: 'nl:Settings', actual: $this->cards(admin: true)->card(path: '/apps/pipelinq/settings', user: $user)['title'] ?? null);
+	}//end testAnAdminOnlyPageAdmitsOnlyAnAdmin()
+
+	/**
+	 * A permission only the app's frontend knows fails closed, for an admin too.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownPermissionFailsClosed(): void {
+		$user = $this->createStub(type: IUser::class);
+
+		self::assertSame(expected: ['denied' => true], actual: $this->cards(admin: true)->card(path: '/apps/pipelinq/reports', user: $user));
+	}//end testAnUnknownPermissionFailsClosed()
 
 	/**
 	 * An object link is not a page.
