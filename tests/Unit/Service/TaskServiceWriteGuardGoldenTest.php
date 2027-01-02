@@ -76,7 +76,7 @@ class TaskServiceWriteGuardGoldenTest extends TestCase {
 	}
 
 	private function service(?TaskVtodoWriteBackGate $gate = null): TaskService {
-		return new TaskService($this->backend, $this->session, new NullLogger(), $this->urls, $gate);
+		return new TaskService($this->backend, $this->session, new NullLogger(), (new \OCA\OpenRegister\Service\Task\TaskServiceCollaborators($this->urls))->withGate($gate));
 	}
 
 	/**

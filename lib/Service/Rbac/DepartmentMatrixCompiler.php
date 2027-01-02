@@ -191,20 +191,33 @@ class DepartmentMatrixCompiler {
 		$compiled = [];
 		foreach ($gathered as $action => $scopes) {
 			foreach ($scopes as $scope) {
-				$values = $scope['values'];
-				sort($values);
-				$compiled[$action][] = array_merge(
-					[
-						'group' => $scope['group'],
-						'match' => array_merge([$field => ['$in' => $values]], $scope['where']),
-					],
-					$scope['marker']
-				);
+				$compiled[$action][] = self::ruleOf(scope: $scope, field: $field);
 			}
 		}
 
 		return $compiled;
 	}//end rulesFrom()
+
+	/**
+	 * The rule for one gathered scope, its values sorted.
+	 *
+	 * @param array  $scope The scope: group, values, where and marker.
+	 * @param string $field The record field the matrix matches on.
+	 *
+	 * @return array The rule.
+	 */
+	private static function ruleOf(array $scope, string $field): array {
+		$values = $scope['values'];
+		sort($values);
+
+		return array_merge(
+			[
+				'group' => $scope['group'],
+				'match' => array_merge([$field => ['$in' => $values]], $scope['where']),
+			],
+			$scope['marker']
+		);
+	}//end ruleOf()
 
 	/**
 	 * Gather the declared values per action, group and `where`.

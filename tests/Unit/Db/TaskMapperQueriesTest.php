@@ -30,13 +30,14 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxAnchor;
+use OCA\OpenRegister\Db\TaskInboxAudience;
+use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
-use OCA\OpenRegister\Db\TaskInboxCriteria;
+use OCA\OpenRegister\Db\TaskInboxStates;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -347,7 +348,7 @@ class TaskMapperQueriesTest extends TestCase {
 	 */
 	public function testFindInboxFiltersAndSortsInTheDatastore(): void {
 		$mapper = new TaskMapper(db: $this->connectionWith());
-		$criteria = new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'root', isAdmin: true, scope: TaskInboxCriteria::SCOPE_ALL), selection: new TaskInboxSelection(filter: new TaskInboxFilter(states: [Task::STATE_ACTIVE, Task::STATE_ENABLED], isTerminal: false, priority: 'high'), window: new TaskInboxDueWindow(overdueAt: new DateTime('2026-09-01T00:00:00+00:00')), anchor: new TaskInboxAnchor(objectUuid: 'obj-1'), order: new TaskInboxOrder(sort: TaskInboxCriteria::SORT_PRIORITY, sortDescending: true)));
+		$criteria = new TaskInboxCriteria(audience: new TaskInboxAudience(uid: 'root', isAdmin: true, scope: TaskInboxCriteria::SCOPE_ALL), selection: new TaskInboxSelection(filter: new TaskInboxFilter(state: new TaskInboxStates(states: [Task::STATE_ACTIVE, Task::STATE_ENABLED], isTerminal: false), priority: 'high'), window: new TaskInboxDueWindow(overdueAt: new DateTime('2026-09-01T00:00:00+00:00')), anchor: new TaskInboxAnchor(objectUuid: 'obj-1'), order: new TaskInboxOrder(sort: TaskInboxCriteria::SORT_PRIORITY, sortDescending: true)));
 
 		$mapper->findInbox(criteria: $criteria);
 

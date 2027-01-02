@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Event;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
+use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -75,10 +76,8 @@ class ActionEvaluatedEventTest extends TestCase {
 		$object = $this->object();
 
 		$event = new ActionEvaluatedEvent(
-			schema: $schema,
-			action: 'sendMail',
+			asked: new EvaluatedSchemaAction(schema: $schema, action: 'sendMail', userId: 'alice'),
 			granted: true,
-			actor: 'alice',
 			object: $object
 		);
 
@@ -101,10 +100,8 @@ class ActionEvaluatedEventTest extends TestCase {
 	 */
 	public function testARefusalReportsItselfConsistently(): void {
 		$event = new ActionEvaluatedEvent(
-			schema: $this->schema(),
-			action: 'delete',
-			granted: false,
-			actor: 'mallory'
+			asked: new EvaluatedSchemaAction(schema: $this->schema(), action: 'delete', userId: 'mallory'),
+			granted: false
 		);
 
 		$this->assertTrue($event->isRefused());
@@ -121,10 +118,8 @@ class ActionEvaluatedEventTest extends TestCase {
 	 */
 	public function testASchemaLevelDecisionReportsNulls(): void {
 		$event = new ActionEvaluatedEvent(
-			schema: $this->schema(),
-			action: 'read',
-			granted: true,
-			actor: 'alice'
+			asked: new EvaluatedSchemaAction(schema: $this->schema(), action: 'read', userId: 'alice'),
+			granted: true
 		);
 
 		$this->assertNull($event->getObject());
@@ -141,10 +136,8 @@ class ActionEvaluatedEventTest extends TestCase {
 	 */
 	public function testAnAnonymousActorIsNull(): void {
 		$event = new ActionEvaluatedEvent(
-			schema: $this->schema(),
-			action: 'read',
-			granted: false,
-			actor: null
+			asked: new EvaluatedSchemaAction(schema: $this->schema(), action: 'read', userId: null),
+			granted: false
 		);
 
 		$this->assertNull($event->getActor());

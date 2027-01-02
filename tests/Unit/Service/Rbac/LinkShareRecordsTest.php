@@ -57,4 +57,33 @@ final class LinkShareRecordsTest extends TestCase {
 	public function testAnInvitationWithoutExpiryHasNone(): void {
 		$this->assertNull((new LinkShareRecords())->emailInvitation(created: $this->created())['expiration']);
 	}
+
+	public function testALinkCarriesItsTokenAndExpiryAndOnlyWhetherAPasswordIsSet(): void {
+		$share = $this->created(expires: new DateTime('2027-03-01T12:00:00+00:00'));
+		$share->method('getPassword')->willReturn('$2y$hashed');
+
+		$link = (new LinkShareRecords())->link(created: $share);
+
+		$this->assertSame(
+			[
+				'id' => 'ocinternal:7',
+				'type' => 'link',
+				'token' => 'tok',
+				'permissions' => 1,
+				'expiration' => '2027-03-01T12:00:00+00:00',
+				'hasPassword' => true,
+			],
+			$link
+		);
+	}
+
+	public function testALinkWithoutPasswordOrExpirySaysSo(): void {
+		$share = $this->created();
+		$share->method('getPassword')->willReturn(null);
+
+		$link = (new LinkShareRecords())->link(created: $share);
+
+		$this->assertFalse($link['hasPassword']);
+		$this->assertNull($link['expiration']);
+	}
 }

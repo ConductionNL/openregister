@@ -4137,11 +4137,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $notSupplied = $this->excusedFromValidation(object: $object, schema: $schema, draftPolicy: $draftPolicy, isDraft: $isDraft);
 
-        $result = $this->validateHandler->validateObject(
-            object: $this->notSupplied()->stripForValidation(object: $object),
-            schema: $schema,
-            notSupplied: $notSupplied
-        );
+        $stripped = $this->notSupplied()->stripForValidation(object: $object);
+        $result   = $this->validateHandler->validateObject(object: $stripped, schema: $schema, notSupplied: $notSupplied);
 
         $this->refuseAnInvalidResult(result: $result);
     }//end validateObjectIfRequired()
@@ -4262,6 +4259,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $known;
         }
 
+        return $this->findInCurrentScopeOrNull(uuid: $uuid);
+    }//end storedInContextOrNull()
+
+    /**
+     * The object with this identifier in the current register and schema, without access checks, or null.
+     *
+     * @param string $uuid The object identifier.
+     *
+     * @return ObjectEntity|null
+     */
+    private function findInCurrentScopeOrNull(string $uuid): ?ObjectEntity
+    {
         try {
             return $this->objectMapper->find(
                 $uuid,
@@ -4273,7 +4282,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         } catch (\Throwable) {
             return null;
         }
-    }//end storedInContextOrNull()
+    }//end findInCurrentScopeOrNull()
 
     /**
      * Put stored explicit-reveal values back where an update sends their mask.
@@ -4394,31 +4403,50 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
+        $violations = $this->declaredShapeViolations(object: $object);
+        $messages   = $this->declaredShapeMessages(violations: $violations);
+        if ($messages === []) {
+            return;
+        }
+
+        $this->refuseDeclaredShapes(messages: $messages, violations: $violations);
+    }//end enforceDeclaredShapes()
+
+    /**
+     * The object's repeating-group, completeness and geometry violations against the current schema.
+     *
+     * @param array $object The object data.
+     *
+     * @return array{groups: array, incompleteness: array, geometries: array}
+     */
+    private function declaredShapeViolations(array $object): array
+    {
         $incompleteness = $this->notSupplied()->validate(object: $object, schema: $this->currentSchema);
         $groups         = $this->repeatingGroups()->validate(object: $object, schema: $this->currentSchema);
 
         // A geometry is checked on every write, like the bounds above: a
         // polygon that does not close cannot be searched or drawn, and the
         // schema's hard-validation switch was never meant to allow that.
-        $geometries = (new GeoJsonGeometryValidator())->validateObject(
-            object: $object,
-            schema: $this->currentSchema
-        );
+        $geometries = (new GeoJsonGeometryValidator())->validateObject(object: $object, schema: $this->currentSchema);
 
-        $messages = array_merge(
-            $this->violationMessages(violations: $incompleteness),
-            $this->violationMessages(violations: $groups),
-            $this->geometryMessages(geometries: $geometries)
-        );
-        if ($messages === []) {
-            return;
-        }
+        return ['groups' => $groups, 'incompleteness' => $incompleteness, 'geometries' => $geometries];
+    }//end declaredShapeViolations()
 
-        $this->refuseDeclaredShapes(
-            messages: $messages,
-            violations: ['groups' => $groups, 'incompleteness' => $incompleteness, 'geometries' => $geometries]
+    /**
+     * The refusal messages for declared-shape violations: completeness first, then groups, then geometries.
+     *
+     * @param array{groups: array, incompleteness: array, geometries: array} $violations The violations.
+     *
+     * @return array
+     */
+    private function declaredShapeMessages(array $violations): array
+    {
+        return array_merge(
+            $this->violationMessages(violations: $violations['incompleteness']),
+            $this->violationMessages(violations: $violations['groups']),
+            $this->geometryMessages(geometries: $violations['geometries'])
         );
-    }//end enforceDeclaredShapes()
+    }//end declaredShapeMessages()
 
     /**
      * Log and refuse a write whose repeating groups, not-supplied record or geometries are invalid.
@@ -4610,13 +4638,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schema: $this->currentSchema
         );
 
+        return $this->withoutStampedFields(violations: $violations, uuid: $uuid);
+    }//end readOnlyViolations()
+
+    /**
+     * The read-only violations that no read-only stamp permits for this object.
+     *
+     * @param array       $violations The violations, one row per property.
+     * @param string|null $uuid       The object identifier, null on a create.
+     *
+     * @return array The violations left, reindexed.
+     */
+    private function withoutStampedFields(array $violations, ?string $uuid): array
+    {
         return array_values(
             array_filter(
                 $violations,
                 static fn (array $row): bool => (new ReadOnlyStamp())->permits(uuid: $uuid, property: (string)($row['property'] ?? '')) === false
             )
         );
-    }//end readOnlyViolations()
+    }//end withoutStampedFields()
 
     /**
      * The immutable properties an update would change.
@@ -4952,13 +4993,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         if ($failure instanceof OcpDoesNotExistException) {
             // No stored object yet: let SaveObject handle the creation.
-            $this->logger->debug(
-                message: '[ObjectService] Folder binding not re-validated, object not loadable',
-                context: [
-                    'uuid' => $uuid,
-                    'exception' => $failure->getMessage(),
-                ]
-            );
+            $this->logFolderBindingSkipped(failure: $failure, uuid: $uuid);
             return;
         }
 
@@ -4969,6 +5004,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         );
         throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $failure);
     }//end handleFolderBindingFailure()
+
+    /**
+     * Log that the folder binding was not re-checked because the object cannot be loaded yet.
+     *
+     * @param OcpDoesNotExistException $failure Why the object could not be loaded.
+     * @param string                   $uuid    The object identifier.
+     *
+     * @return void
+     */
+    private function logFolderBindingSkipped(OcpDoesNotExistException $failure, string $uuid): void
+    {
+        $this->logger->debug(
+            message: '[ObjectService] Folder binding not re-validated, object not loadable',
+            context: [
+                'uuid' => $uuid,
+                'exception' => $failure->getMessage(),
+            ]
+        );
+    }//end logFolderBindingSkipped()
 
     /**
      * Look up a stored object and check its folder binding, when it has one.
@@ -5102,11 +5156,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy),
             retentionSweep: $_retentionSweep
         );
-        return $this->preservingScope(operation: function () use ($request, $deletion): bool {
-            $this->enterDeleteScope(register: $deletion->target->register, schema: $deletion->target->schema);
-            return $this->deleteRequested(request: $request, permanent: $deletion->permanent);
-        });
+        return $this->preservingScope(
+            operation: fn (): bool => $this->deleteInItsScope(request: $request, deletion: $deletion)
+        );
     }//end deleteObject()
+
+    /**
+     * Run one requested delete inside the caller's register and schema scope.
+     *
+     * @param ObjectDeleteRequest     $request  The delete request.
+     * @param PublishedObjectDeletion $deletion The deletion it was built from: its target and whether it is permanent.
+     *
+     * @return bool Whether the deletion was successful.
+     */
+    private function deleteInItsScope(ObjectDeleteRequest $request, PublishedObjectDeletion $deletion): bool
+    {
+        $this->enterDeleteScope(register: $deletion->target->register, schema: $deletion->target->schema);
+        return $this->deleteRequested(request: $request, permanent: $deletion->permanent);
+    }//end deleteInItsScope()
 
     /**
      * Open the scope of one delete: drop a pending schema reference and apply the caller's register and schema.
@@ -5175,6 +5242,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $this->deleteFromObjectSource(schema: $sourcedSchema, request: $request);
         }
 
+        return $this->deleteStoredRow(request: $request, permanent: $permanent);
+    }//end deleteWithinScope()
+
+    /**
+     * Delete the permitted stored row the request names, for good when it is a draft.
+     *
+     * @param ObjectDeleteRequest $request   The delete request.
+     * @param bool                $permanent Whether the caller asked for a permanent delete.
+     *
+     * @return bool
+     */
+    private function deleteStoredRow(ObjectDeleteRequest $request, bool $permanent): bool
+    {
         $objectToDelete = $this->resolvePermittedDeleteTarget(request: $request);
 
         // A draft is removed for good, with its files: a tombstone of
@@ -5188,17 +5268,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         // Only a scoped delete hands its row on: the handler pairs it with the
         // register in context, which an unscoped lookup may not have found it in.
-        $handedRow = null;
-        if ($request->scoped === true) {
-            $handedRow = $objectToDelete;
-        }
-
         return $this->removal->deleteHandler->deleteObject(
-            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $handedRow),
+            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $this->handedRow(request: $request, row: $objectToDelete)),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
-    }//end deleteWithinScope()
+    }//end deleteStoredRow()
+
+    /**
+     * The row a delete hands on to the handler: only a scoped delete does, because the handler pairs it with
+     * the register in context, which an unscoped lookup may not have found it in.
+     *
+     * @param ObjectDeleteRequest $request The delete request.
+     * @param ObjectEntity|null   $row     The resolved row.
+     *
+     * @return ObjectEntity|null
+     */
+    private function handedRow(ObjectDeleteRequest $request, ?ObjectEntity $row): ?ObjectEntity
+    {
+        if ($request->scoped === true) {
+            return $row;
+        }
+
+        return null;
+    }//end handedRow()
 
     /**
      * The current schema when an object source serves it; null otherwise.
@@ -5548,6 +5641,21 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new NotAuthorizedException(message: 'You may not delete this object.');
         }
 
+        $this->checkDeletePermission(request: $request, row: $row);
+
+        (new WritePhaseProbe())->stamp('del.permitted');
+    }//end assertMayDeleteRow()
+
+    /**
+     * Ask the permission handler whether the acting user may delete this row.
+     *
+     * @param ObjectDeleteRequest $request The delete request; its acting user and RBAC flag apply.
+     * @param ObjectEntity        $row     The stored row.
+     *
+     * @return void
+     */
+    private function checkDeletePermission(ObjectDeleteRequest $request, ObjectEntity $row): void
+    {
         $this->permissionHandler->checkPermission(
             schema: $this->currentSchema,
             action: 'delete',
@@ -5558,9 +5666,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             ),
             _rbac: $request->rbac
         );
-
-        (new WritePhaseProbe())->stamp('del.permitted');
-    }//end assertMayDeleteRow()
+    }//end checkDeletePermission()
 
     /**
      * Find the row to delete and settle the scope from it.

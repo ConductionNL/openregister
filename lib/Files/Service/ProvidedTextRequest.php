@@ -31,13 +31,32 @@ namespace OCA\OpenRegister\Files\Service;
  */
 final class ProvidedTextRequest {
 	/**
+	 * The provided text.
+	 *
+	 * @var string
+	 */
+	public readonly string $text;
+
+	/**
+	 * The extraction method recorded with the chunks.
+	 *
+	 * @var string
+	 */
+	public readonly string $method;
+
+	/**
+	 * OCR words with positions, `[{text, page, box: {x, y, w, h}}]`; null when the provider has none.
+	 *
+	 * @var array<mixed>|null
+	 */
+	public readonly ?array $words;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int                     $fileId      The Nextcloud file id the text belongs to.
-	 * @param string                  $text        The provided text.
-	 * @param array<int, string>|null $entityTypes Entity types to detect; null for all.
-	 * @param string                  $method      The extraction method recorded with the chunks.
-	 * @param array<mixed>|null       $words       OCR words with positions, `[{text, page, box: {x, y, w, h}}]`; null when the provider has none.
+	 * @param int                     $fileId        The Nextcloud file id the text belongs to.
+	 * @param ProvidedText            $provided      The text, its extraction method and its OCR words.
+	 * @param array<int, string>|null $entityTypes   Entity types to detect; null for all.
 	 * @param array<string, mixed>    $policyContext The redaction policy context (`requestRef` scopes request rules).
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
@@ -45,12 +64,13 @@ final class ProvidedTextRequest {
 	 */
 	public function __construct(
 		public readonly int $fileId,
-		public readonly string $text,
+		ProvidedText $provided,
 		public readonly ?array $entityTypes = null,
-		public readonly string $method = 'ocr',
-		public readonly ?array $words = null,
 		public readonly array $policyContext = [],
 	) {
+		$this->text   = $provided->text;
+		$this->method = $provided->method;
+		$this->words  = $provided->words;
 	}//end __construct()
 
 	/**

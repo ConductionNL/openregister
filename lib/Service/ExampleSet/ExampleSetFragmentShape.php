@@ -299,10 +299,7 @@ class ExampleSetFragmentShape {
 			throw new ExampleSetException($this->file.': registration is set by OpenRegister\'s fragment only.');
 		}
 
-		$group = (string) ($declared['group'] ?? '');
-		if ($group === '' || strcasecmp($group, 'admin') === 0) {
-			throw new ExampleSetException($this->file.': registration names no group, or names group admin.');
-		}
+		$group = $this->registrationGroup(declared: $declared);
 
 		return [
 			'group'             => $group,
@@ -311,6 +308,26 @@ class ExampleSetFragmentShape {
 			'adminApproval'     => (($declared['adminApproval'] ?? false) === true),
 		];
 	}//end registration()
+
+	/**
+	 * The group a registration block names, which may be neither empty nor admin.
+	 *
+	 * @param array<string, mixed> $declared The declared registration block.
+	 *
+	 * @return string The group.
+	 *
+	 * @throws ExampleSetException When it names no group, or names group admin.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-set-may-route-self-registered-accounts-to-its-own-group
+	 */
+	private function registrationGroup(array $declared): string {
+		$group = (string) ($declared['group'] ?? '');
+		if ($group === '' || strcasecmp($group, 'admin') === 0) {
+			throw new ExampleSetException($this->file.': registration names no group, or names group admin.');
+		}
+
+		return $group;
+	}//end registrationGroup()
 
 	/**
 	 * One service account: a key and an account id.

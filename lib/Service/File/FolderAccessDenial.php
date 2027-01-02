@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 
 /**
  * One denial: the refused bind and its human-readable reason.
@@ -69,20 +70,34 @@ final class FolderAccessDenial {
 	 * @spec openspec/specs/self-folder-access-control/spec.md
 	 */
 	public function event(): FolderAccessDeniedEvent {
-		$objectEntity = $this->bind->objectEntity;
-		if ($objectEntity instanceof ObjectEntity === false) {
-			$objectEntity = null;
-		}
-
 		return new FolderAccessDeniedEvent(
 			folderId: $this->bind->folderId,
 			actorUid: $this->actorUid(),
 			reason: $this->reason,
-			objectUuid: $objectEntity?->getUuid(),
-			register: self::idOrNull(value: $objectEntity?->getRegister()),
-			schema: self::idOrNull(value: $objectEntity?->getSchema()),
+			scope: $this->scope(),
 		);
 	}//end event()
+
+	/**
+	 * The object the refused bind would have attached to: its uuid, register and schema, all null when
+	 * the bind names no object.
+	 *
+	 * @return AuditedObject The object scope.
+	 *
+	 * @spec openspec/specs/self-folder-access-control/spec.md
+	 */
+	private function scope(): AuditedObject {
+		$objectEntity = $this->bind->objectEntity;
+		if ($objectEntity instanceof ObjectEntity === false) {
+			return new AuditedObject();
+		}
+
+		return new AuditedObject(
+			register: self::idOrNull(value: $objectEntity->getRegister()),
+			schema: self::idOrNull(value: $objectEntity->getSchema()),
+			objectUuid: $objectEntity->getUuid(),
+		);
+	}//end scope()
 
 	/**
 	 * A register or schema id as an integer, or null when the object names none.

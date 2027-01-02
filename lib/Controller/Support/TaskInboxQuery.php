@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Db\TaskInboxStates;
 use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use OCP\IRequest;
 
@@ -72,6 +73,8 @@ final class TaskInboxQuery {
 	 * @param array{limit: int, offset: int, scope: string, states: array<int, string>} $asked The page window, scope and states.
 	 *
 	 * @return TaskInboxCriteria The criteria.
+	 *
+	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	public function criteria(string $uid, array $asked): TaskInboxCriteria {
 		$sort = (string)($this->request->getParam('sort') ?? TaskInboxCriteria::SORT_DUE);
@@ -79,7 +82,7 @@ final class TaskInboxQuery {
 		return new TaskInboxCriteria(
 			audience: $this->caller->audience(uid: $uid, scope: $asked['scope']),
 			selection: new TaskInboxSelection(
-				filter: new TaskInboxFilter(states: $asked['states'], isTerminal: $this->requestedTerminal()),
+				filter: new TaskInboxFilter(state: new TaskInboxStates(states: $asked['states'], isTerminal: $this->requestedTerminal())),
 				window: new TaskInboxDueWindow(overdueAt: $this->overdueAt()),
 				order: new TaskInboxOrder(sort: ltrim($sort, '-'), sortDescending: str_starts_with($sort, '-'))
 			),

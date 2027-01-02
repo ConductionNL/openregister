@@ -747,7 +747,9 @@ class FilesControllerFileActionsTest extends TestCase {
 		];
 		$this->fileService->method('formatFile')->willReturn($expected);
 
-		$response = $this->controller->restoreVersion('reg', 'sch', 'abc-123', 42, 'v123');
+		$this->request->method('getParam')->willReturnMap([['versionId', '', 'v123']]);
+
+		$response = $this->controller->restoreVersion('reg', 'sch', 'abc-123', 42);
 
 		$this->assertEquals(200, $response->getStatus());
 		$this->assertEquals($expected, $response->getData());

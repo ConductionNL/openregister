@@ -150,12 +150,19 @@ final class BreakGlassTake {
 			return null;
 		}
 
-		return new self(
-			grantee: $grantee,
-			verbs: $verbs,
-			moments: new BreakGlassMoments(takenAt: $window['takenAt'], until: $window['until'], chainStart: $window['chainStart'])
-		);
+		return new self(grantee: $grantee, verbs: $verbs, moments: self::momentsOf(window: $window));
 	}//end fromContext()
+
+	/**
+	 * The moments of a take from the window read back from its context.
+	 *
+	 * @param array{takenAt: int, until: int, chainStart: int} $window The window.
+	 *
+	 * @return BreakGlassMoments The moments.
+	 */
+	private static function momentsOf(array $window): BreakGlassMoments {
+		return new BreakGlassMoments(takenAt: $window['takenAt'], until: $window['until'], chainStart: $window['chainStart']);
+	}//end momentsOf()
 
 	/**
 	 * The context's grantee, or null when it names none.

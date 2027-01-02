@@ -77,26 +77,52 @@ class ObjectAccessHistory {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function forEntries(array $entries, ?string $moment = null): array {
-		$asked = $this->timestampOf(value: $moment);
+		$asked   = $this->timestampOf(value: $moment);
+		$changes = $this->authorizationChanges(entries: $entries);
 
+		return ['changes' => $changes, 'asOf' => $this->firstSetAsOf(asked: $asked, changes: $changes)];
+	}//end of()
+
+	/**
+	 * The authorization changes among the trail entries, in the entries' order.
+	 *
+	 * @param list<array<string, mixed>> $entries The object's audit trail, newest first.
+	 *
+	 * @return array<int, array<string, mixed>> The changes.
+	 */
+	private function authorizationChanges(array $entries): array {
 		$changes = [];
-		$asOf = null;
-
 		foreach ($entries as $entry) {
 			$change = $this->authorizationChangeIn(entry: $entry);
-			if ($change === null) {
-				continue;
-			}
-
-			$changes[] = $change;
-
-			if ($asOf === null) {
-				$asOf = $this->setAsOf(asked: $asked, changes: $changes);
+			if ($change !== null) {
+				$changes[] = $change;
 			}
 		}
 
-		return ['changes' => $changes, 'asOf' => $asOf];
-	}//end of()
+		return $changes;
+	}//end authorizationChanges()
+
+	/**
+	 * The set standing at the moment asked about: the one the first change at or
+	 * before it produced, read with the changes up to and including that one.
+	 *
+	 * @param integer|null                     $asked   The moment asked about.
+	 * @param array<int, array<string, mixed>> $changes The changes, newest first.
+	 *
+	 * @return array<string, mixed>|null The set, or null when no change answers.
+	 */
+	private function firstSetAsOf(?int $asked, array $changes): ?array {
+		$seen = [];
+		foreach ($changes as $change) {
+			$seen[] = $change;
+			$asOf   = $this->setAsOf(asked: $asked, changes: $seen);
+			if ($asOf !== null) {
+				return $asOf;
+			}
+		}
+
+		return null;
+	}//end firstSetAsOf()
 
 	/**
 	 * The set this change produced, when this is the change that was standing.
@@ -171,13 +197,8 @@ class ObjectAccessHistory {
 	 * @return array<string, mixed>|null The change.
 	 */
 	private function authorizationChangeIn(array $entry): ?array {
-		$changed = $entry['changed'];
-		if (is_array($changed) === false || isset($changed[self::AUTHORIZATION_KEY]) === false) {
-			return null;
-		}
-
-		$change = $changed[self::AUTHORIZATION_KEY];
-		if (is_array($change) === false) {
+		$change = self::rawAuthorizationChange(changed: $entry['changed']);
+		if ($change === null) {
 			return null;
 		}
 
@@ -190,6 +211,27 @@ class ObjectAccessHistory {
 			'to' => $this->blockOf(value: ($change['new'] ?? null)),
 		];
 	}//end authorizationChangeIn()
+
+	/**
+	 * The stored old and new value of the authorization column in one entry's
+	 * change set, or null when the entry did not change it.
+	 *
+	 * @param mixed $changed The entry's change set.
+	 *
+	 * @return array|null The column's change.
+	 */
+	private static function rawAuthorizationChange(mixed $changed): ?array {
+		if (is_array($changed) === false || isset($changed[self::AUTHORIZATION_KEY]) === false) {
+			return null;
+		}
+
+		$change = $changed[self::AUTHORIZATION_KEY];
+		if (is_array($change) === false) {
+			return null;
+		}
+
+		return $change;
+	}//end rawAuthorizationChange()
 
 	/**
 	 * One side of a change, as a block.

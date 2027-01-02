@@ -201,21 +201,48 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	) {
 		// Store dependencies for use in service methods.
 		$this->configurationMapper = $configurationMapper;
-		$this->appManager = $platform->appManager;
-		$this->container = $platform->container;
-		$this->appConfig = $platform->appConfig;
-		$this->logger = $platform->logger;
-		$this->githubHandler = $gitHosts->githubHandler;
-		$this->gitlabHandler = $gitHosts->gitlabHandler;
-		$this->cacheHandler = $transfer->cacheHandler;
-		$this->previewHandler = $transfer->previewHandler;
-		$this->exportHandler = $transfer->exportHandler;
-		// NOTE: ImportHandler is lazy-loaded via getImportHandler().
-		$this->uploadHandler = $transfer->uploadHandler;
+		$this->takePlatform(platform: $platform);
+		$this->takeHandlers(gitHosts: $gitHosts, transfer: $transfer);
 
 		// NOTE: PreviewHandler wiring removed to prevent circular dependency during construction.
 		// PreviewHandler should use lazy loading or dependency injection if it needs ConfigurationService.
 	}//end __construct()
+
+	/**
+	 * Keep the app manager, container, app config and logger of the platform.
+	 *
+	 * @param ConfigurationServicePlatform $platform App manager, container, app config and logger.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private function takePlatform(ConfigurationServicePlatform $platform): void {
+		$this->appManager = $platform->appManager;
+		$this->container  = $platform->container;
+		$this->appConfig  = $platform->appConfig;
+		$this->logger     = $platform->logger;
+	}//end takePlatform()
+
+	/**
+	 * Keep the git host handlers and the cache, preview, export and upload handlers.
+	 *
+	 * @param ConfigurationGitHosts         $gitHosts The GitHub and GitLab handlers.
+	 * @param ConfigurationTransferHandlers $transfer The cache, preview, export and upload handlers.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private function takeHandlers(ConfigurationGitHosts $gitHosts, ConfigurationTransferHandlers $transfer): void {
+		$this->githubHandler  = $gitHosts->githubHandler;
+		$this->gitlabHandler  = $gitHosts->gitlabHandler;
+		$this->cacheHandler   = $transfer->cacheHandler;
+		$this->previewHandler = $transfer->previewHandler;
+		$this->exportHandler  = $transfer->exportHandler;
+		// NOTE: ImportHandler is lazy-loaded via getImportHandler().
+		$this->uploadHandler = $transfer->uploadHandler;
+	}//end takeHandlers()
 
 	/**
 	 * Lazy load ImportHandler to break circular dependency.

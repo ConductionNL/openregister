@@ -68,7 +68,7 @@ class FileAccessScopesTest extends TestCase {
 			manualEntityService: $this->createMock(originalClassName: ManualEntityService::class)
 		);
 
-		$this->assertNull(actual: $domain->scopes->read);
-		$this->assertNull(actual: $domain->scopes->change);
+		$this->assertNull(actual: $domain->options->scopes->read);
+		$this->assertNull(actual: $domain->options->scopes->change);
 	}//end testADomainWithoutScopesHasNone()
 }//end class

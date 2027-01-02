@@ -1504,6 +1504,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_schema and $_register are kept for the published contract.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
+	 *
+	 * @deprecated Since this release; removed in the next major. Call addFile() with a FileTarget and a FileUpload instead; the separate object, file name, content, share and tags arguments go.
 	 */
 	#[\Override]
 	public function addFile(
@@ -1519,17 +1521,69 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		string|null $fileName = null,
 	): File {
 		// A value object wins; otherwise the object and file name passed by name win over the positional ones.
-		if (($target instanceof FileTarget) === false) {
-			$target = self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
-		}
+		$upload = self::requiredUpload(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
 
-		$upload = self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
-		if ($target === null || $upload === null) {
-			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
-		}
-
-		return $this->createFileHandler->addFile(target: $target, upload: $upload);
+		return $this->createFileHandler->addFile(target: self::targetOf(target: $target, object: $objectEntity, register: $registerId), upload: $upload);
 	}//end addFile()
+
+	/**
+	 * The FileTarget of an addFile() call: a FileTarget wins; otherwise the object passed by name wins over the positional one.
+	 *
+	 * @param FileTarget|ObjectEntity|string|null $target   The target, or the positional object (or its id).
+	 * @param ObjectEntity|string|null            $object   The object (or its id), passed by name.
+	 * @param int|string|null                     $register The register, when the object does not name it.
+	 *
+	 * @return FileTarget The target.
+	 *
+	 * @throws InvalidArgumentException When no object was given.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
+	 */
+	private static function targetOf(
+		FileTarget|ObjectEntity|string|null $target,
+		ObjectEntity|string|null $object,
+		int|string|null $register
+	): FileTarget {
+		if ($target instanceof FileTarget) {
+			return $target;
+		}
+
+		return (self::fileTargetFor(object: $object ?? $target, registerId: $register) ?? throw self::addFileIncomplete());
+	}//end targetOf()
+
+	/**
+	 * The FileUpload of an addFile() call, which must name a file.
+	 *
+	 * @param FileUpload|string|null $upload   The FileUpload, or the positional file name.
+	 * @param string|null            $fileName The file name passed by name.
+	 * @param mixed                  $content  The content of the published contract.
+	 * @param bool                   $share    The share toggle of the published contract.
+	 * @param array                  $tags     The tags of the published contract.
+	 *
+	 * @return FileUpload The upload.
+	 *
+	 * @throws InvalidArgumentException When no file name was given.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The published contract's share flag.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
+	 */
+	private static function requiredUpload(FileUpload|string|null $upload, ?string $fileName, mixed $content, bool $share, array $tags): FileUpload {
+		$rest = new FileUpload(fileName: '', content: $content, share: $share, tags: $tags);
+
+		return (self::uploadFor(upload: $upload, fileName: $fileName, rest: $rest) ?? throw self::addFileIncomplete());
+	}//end requiredUpload()
+
+	/**
+	 * The refusal of an addFile() call that names no object or no file.
+	 *
+	 * @return InvalidArgumentException The refusal.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
+	 */
+	private static function addFileIncomplete(): InvalidArgumentException {
+		return new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
+	}//end addFileIncomplete()
 
 	/**
 	 * The FileTarget of an addFile() call given without one: the object and the register.
@@ -1553,23 +1607,16 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @param FileUpload|string|null $upload   The FileUpload, or the positional file name.
 	 * @param string|null            $fileName The file name passed by name.
-	 * @param mixed                  $content  The content of the published contract.
-	 * @param bool                   $share    The share toggle of the published contract.
-	 * @param array                  $tags     The tags of the published contract.
+	 * @param FileUpload             $rest     The content, share toggle and tags of the published contract, without a name.
 	 *
 	 * @return FileUpload|null Null when no file name was given.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The published contract's share flag.
 	 */
-	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, mixed $content, bool $share, array $tags): ?FileUpload {
+	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, FileUpload $rest): ?FileUpload {
 		if ($upload instanceof FileUpload) {
 			return $upload;
 		}
 
-		return self::namedUpload(
-			name: $fileName ?? $upload,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		return self::namedUpload(name: $fileName ?? $upload, unnamed: $rest);
 	}//end uploadFor()
 
 	/**
@@ -1614,6 +1661,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#file-creation-and-upsert-run-a-fixed-validate-write-own-tag-pipeline
 	 *   (creates/writes a file into an object's folder with optional tags and share toggle)
+	 *
+	 * @deprecated Since this release; removed in the next major. Call saveFile() with a FileUpload instead; the separate file name, content, share and tags arguments go.
 	 */
 	#[\Override]
 	public function saveFile(
@@ -1624,7 +1673,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		$upload = self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, rest: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}
@@ -2020,6 +2069,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @return Node The anonymized file node.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 *
+	 * @deprecated Since this release; removed in the next major. Pass a DocumentAnonymization as the second argument instead of the separate scope, file key, structure and entities arguments.
 	 */
 	#[\Override]
 	public function anonymizeDocument(
@@ -2030,18 +2081,41 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		?bool $preserveStructure = null,
 		?array $entities = null,
 	): Node {
-		if ($anonymization instanceof DocumentAnonymization === false) {
-			// The release's positional `$entities` sit in the second slot; named $entities win.
-			$anonymization = new DocumentAnonymization(
-				entities: $this->requiredEntities(entities: $entities ?? $anonymization),
-				scope: $scope,
-				fileKey: $fileKey,
-				preserveStructure: $preserveStructure
-			);
+		$options = ['scope' => $scope, 'fileKey' => $fileKey, 'preserveStructure' => $preserveStructure];
+
+		return $this->anonymize(node: $node, anonymization: $this->anonymizationOf(anonymization: $anonymization, options: $options, entities: $entities));
+	}//end anonymizeDocument()
+
+	/**
+	 * The DocumentAnonymization of an anonymizeDocument() call, whichever form it was given in.
+	 *
+	 * @param DocumentAnonymization|array|null                                   $anonymization The value object, or the release's positional entities.
+	 * @param array{scope: string, fileKey: ?string, preserveStructure: ?bool} $options       The placeholder scope, file key and PDF structure option.
+	 * @param array|null                                                         $entities      The detected entities, passed by name.
+	 *
+	 * @throws InvalidArgumentException When no entities were given.
+	 *
+	 * @return DocumentAnonymization The anonymisation to run.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 */
+	private function anonymizationOf(
+		DocumentAnonymization|array|null $anonymization,
+		array $options,
+		?array $entities
+	): DocumentAnonymization {
+		if ($anonymization instanceof DocumentAnonymization === true) {
+			return $anonymization;
 		}
 
-		return $this->anonymize(node: $node, anonymization: $anonymization);
-	}//end anonymizeDocument()
+		// The release's positional `$entities` sit in the second slot; named $entities win.
+		return new DocumentAnonymization(
+			entities: $this->requiredEntities(entities: $entities ?? $anonymization),
+			scope: $options['scope'],
+			fileKey: $options['fileKey'],
+			preserveStructure: $options['preserveStructure']
+		);
+	}//end anonymizationOf()
 
 	/**
 	 * The entities of an anonymisation, which the separate arguments must name.

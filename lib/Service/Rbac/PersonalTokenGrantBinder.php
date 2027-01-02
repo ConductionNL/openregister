@@ -95,16 +95,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 */
 	#[\Override]
 	public function bind(int $now): ?TokenGrant {
-		if ($this->source->isBound() === true) {
-			return null;
-		}
-
-		$password = $this->sessionPassword();
-		if ($password === null) {
-			return null;
-		}
-
-		$grant = $this->grantForPassword(password: $password);
+		$grant = $this->grantToBind();
 		if ($grant === null) {
 			return null;
 		}
@@ -114,6 +105,24 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 
 		return $grant;
 	}//end bind()
+
+	/**
+	 * The grant of the calling token, when none is bound yet and the session was opened with a token that has one.
+	 *
+	 * @return TokenGrant|null The grant, or null when there is nothing to bind.
+	 */
+	private function grantToBind(): ?TokenGrant {
+		if ($this->source->isBound() === true) {
+			return null;
+		}
+
+		$password = $this->sessionPassword();
+		if ($password === null) {
+			return null;
+		}
+
+		return $this->grantForPassword(password: $password);
+	}//end grantToBind()
 
 	/**
 	 * Count this call against the grant's rate limit and refuse it when over.

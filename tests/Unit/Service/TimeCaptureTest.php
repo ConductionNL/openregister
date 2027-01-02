@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\OpenRegister\Service\CapturedTime;
+use OCA\OpenRegister\Service\CapturedTimeSpan;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\TimeCapture;
 use PHPUnit\Framework\TestCase;
@@ -44,7 +45,7 @@ class TimeCaptureTest extends TestCase {
 	private function capture(): TimeCapture {
 		return new TimeCapture(
 			target: (new LinkTarget('obj-1', 3))->inSchema(4),
-			time: new CapturedTime(new DateTimeImmutable('2026-11-29 09:15:00', new DateTimeZone('UTC')), 45, 'Notitie', 'Zaak 12'),
+			time: new CapturedTime(new CapturedTimeSpan(new DateTimeImmutable('2026-11-29 09:15:00', new DateTimeZone('UTC')), 45), 'Notitie', 'Zaak 12'),
 			owner: ['alice', 'c-1']
 		);
 	}//end capture()

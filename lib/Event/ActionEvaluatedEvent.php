@@ -55,22 +55,42 @@ class ActionEvaluatedEvent extends Event {
 	use EvaluatedSchemaActionAccessors;
 
 	/**
+	 * Schema the action was evaluated against.
+	 *
+	 * @var Schema
+	 */
+	private readonly Schema $schema;
+
+	/**
+	 * The action verb — canonical or declared.
+	 *
+	 * @var string
+	 */
+	private readonly string $action;
+
+	/**
+	 * The acting user's UID, or null for an anonymous principal.
+	 *
+	 * @var string|null
+	 */
+	private readonly ?string $actor;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Schema            $schema  Schema the action was evaluated against.
-	 * @param string            $action  The action verb — canonical or declared.
-	 * @param bool              $granted The verdict. False is as interesting as true.
-	 * @param string|null       $actor   The acting user's UID, or null for an anonymous principal.
-	 * @param ObjectEntity|null $object  The object under evaluation, when the decision concerned one.
+	 * @param EvaluatedSchemaAction $asked   The schema, action and acting user the decision was reached for.
+	 * @param bool                  $granted The verdict. False is as interesting as true.
+	 * @param ObjectEntity|null     $object  The object under evaluation, when the decision concerned one.
 	 */
 	public function __construct(
-		private readonly Schema $schema,
-		private readonly string $action,
+		EvaluatedSchemaAction $asked,
 		private readonly bool $granted,
-		private readonly ?string $actor,
 		private readonly ?ObjectEntity $object = null,
 	) {
 		parent::__construct();
+		$this->schema = $asked->schema;
+		$this->action = $asked->action;
+		$this->actor  = $asked->userId;
 	}//end __construct()
 
 	/**

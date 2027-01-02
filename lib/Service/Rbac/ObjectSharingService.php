@@ -321,11 +321,10 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 
 		$permissions = $this->withoutReshare(permissions: $request->terms->permissions);
 		$kind = new FolderShareKind(type: self::GRANTABLE_TYPES[$request->type], permissions: $permissions);
-		$folderShares = new ObjectFolderShares(shares: $this->shares, context: $this->context);
-		$share        = $folderShares->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind), admittedAs: $admittedAs);
-		$share->setSharedWith(trim($request->shareWith));
+		$share = (new ObjectFolderShares(shares: $this->shares, context: $this->context))
+			->shareOnFolder(ask: new FolderShareAsk(object: $object, kind: $kind), admittedAs: $admittedAs);
 		$share->setPermissions($permissions);
-		$this->applyTerms(share: $share, terms: $request->terms);
+		$this->applyTerms(share: $share, request: $request);
 
 		$created = $this->createDated(share: $share, sharedAt: $request->terms->sharedAt);
 
@@ -342,14 +341,16 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	}//end grantWithTerms()
 
 	/**
-	 * Put a grant's verbs, end and note on the share being built.
+	 * Put a grant's principal, verbs, end and note on the share being built.
 	 *
-	 * @param IShare     $share The share being built.
-	 * @param GrantTerms $terms The declared terms.
+	 * @param IShare       $share   The share being built.
+	 * @param GrantRequest $request The principal and the declared terms.
 	 *
 	 * @return void
 	 */
-	private function applyTerms(IShare $share, GrantTerms $terms): void {
+	private function applyTerms(IShare $share, GrantRequest $request): void {
+		$share->setSharedWith(trim($request->shareWith));
+		$terms = $request->terms;
 		$this->applyVerbs(share: $share, verbs: $terms->verbs);
 		if ($terms->expiresAt !== null) {
 			$share->setExpirationDate($terms->expiresAt);
@@ -508,21 +509,15 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	#[\Override]
 	public function createLink(ObjectEntity $object, LinkInvitation $invitation): array {
 		$created = $this->createProtectedShare(object: $object, invitation: $invitation);
+		$records = new LinkShareRecords();
 
 		$this->context->auditor?->recordGrant(
 			object: $object,
-			grant: (new LinkShareRecords())->grant(created: $created, sharedWith: null),
+			grant: $records->grant(created: $created, sharedWith: null),
 			admittedAs: null
 		);
 
-		return [
-			'id' => $created->getFullId(),
-			'type' => 'link',
-			'token' => $created->getToken(),
-			'permissions' => $created->getPermissions(),
-			'expiration' => $created->getExpirationDate()?->format('c'),
-			'hasPassword' => ($created->getPassword() !== null),
-		];
+		return $records->link(created: $created);
 	}//end createLink()
 
 	/**

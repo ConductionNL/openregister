@@ -367,6 +367,17 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 	 */
 	#[\Override]
 	public function toArray(): array {
+		return array_merge($this->timingAndCounts(), $this->outcomes());
+	}//end toArray()
+
+	/**
+	 * The timing and the per-outcome counts, in the order toArray() lists them.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec exclude Boilerplate value-object serialization, split out of toArray() for unit size.
+	 */
+	private function timingAndCounts(): array {
 		return [
 			'startedAt' => $this->startedAt,
 			'completedAt' => $this->completedAt,
@@ -376,6 +387,18 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 			'updatedCount' => $this->getUpdatedCount(),
 			'unchangedCount' => $this->getUnchangedCount(),
 			'failedCount' => $this->getFailedCount(),
+		];
+	}//end timingAndCounts()
+
+	/**
+	 * The objects per outcome and the reference cache figures, in the order toArray() lists them.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec exclude Boilerplate value-object serialization, split out of toArray() for unit size.
+	 */
+	private function outcomes(): array {
+		return [
 			'created' => $this->created,
 			'updated' => $this->updated,
 			'unchanged' => $this->unchanged,
@@ -383,5 +406,5 @@ class BatchOperationStatus implements BatchOperationStatusInterface {
 			'referenceCacheHits' => $this->referenceCacheHits,
 			'referenceCacheMisses' => $this->referenceCacheMisses,
 		];
-	}//end toArray()
+	}//end outcomes()
 }//end class

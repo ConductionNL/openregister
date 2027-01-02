@@ -184,16 +184,34 @@ final class ReferenceFilterParser {
 
 		$this->assertFields(block: $block, target: ['schema' => $referenced, 'path' => $path]);
 
-		// The operator grammar is RelatedRowFilterParser's; reuse it on the
-		// equivalent forward block so `_ref` and `_referenced` cannot drift apart.
-		$schemaKey = (string)$referenced->getId();
+		$named = ['schemaKey' => (string)$referenced->getId(), 'property' => $property, 'path' => $path];
+
+		return self::translatedFilters(named: $named, block: $block);
+	}//end filtersForBlock()
+
+	/**
+	 * The filters of one `_ref` block, read through the forward block it is equivalent to.
+	 * The operator grammar is RelatedRowFilterParser's; reusing it on the equivalent
+	 * forward block keeps `_ref` and `_referenced` from drifting apart.
+	 *
+	 * @param array{schemaKey: string, property: string, path: string} $named The referenced schema's id, the property
+	 *                                                                        the block filters on, and the block's
+	 *                                                                        path as the caller wrote it.
+	 * @param array                                                    $block The block's conditions.
+	 *
+	 * @return array<int, RelatedRowFilter> The filters.
+	 *
+	 * @throws InvalidArgumentException When the block is unusable, naming it as written.
+	 */
+	private static function translatedFilters(array $named, array $block): array {
+		['schemaKey' => $schemaKey, 'property' => $property, 'path' => $path] = $named;
 		try {
 			return self::forwardFilters(forwardBlock: [$schemaKey => [$property => $block]]);
 		} catch (InvalidArgumentException $e) {
 			// Name the block as the caller wrote it, not as it was translated.
 			throw self::asWritten(error: $e, names: [sprintf('%s[%s][%s]', RelatedRowFilterParser::FORWARD_KEY, $schemaKey, $property), $path]);
 		}
-	}//end filtersForBlock()
+	}//end translatedFilters()
 
 	/**
 	 * The filters RelatedRowFilterParser reads from one forward block.

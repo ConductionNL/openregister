@@ -203,24 +203,38 @@ class RelatedRowFilterParser {
 		$filters = [];
 
 		foreach ($byForeignKey as $foreignKey => $block) {
-			$at  = sprintf('%s[%s][%s]', $this->key, $schemaSlug, (string)$foreignKey);
-			$key = self::foreignKeyName(at: $at, foreignKey: $foreignKey);
-
-			foreach ($this->blocks(block: self::conditionBlock(at: $at, block: $block)) as $conditions) {
-				$filters[] = new RelatedRowFilter(
-					schema: $schemaSlug,
-					foreignKey: $key,
-					conditions: $this->conditions(
-						raw: $conditions,
-						path: sprintf('%s[%s][%s]', $this->key, $schemaSlug, $key)
-					),
-					direction: $this->direction()
-				);
-			}
+			array_push($filters, ...$this->filtersForForeignKey(schemaSlug: $schemaSlug, entry: ['foreignKey' => $foreignKey, 'block' => $block]));
 		}
 
 		return $filters;
 	}//end filtersForSchema()
+
+	/**
+	 * The filters of one foreign key's block under one related schema.
+	 *
+	 * @param string                                       $schemaSlug The related schema slug.
+	 * @param array{foreignKey: string|int, block: mixed} $entry      The foreign key as written and its block.
+	 *
+	 * @return array<int, RelatedRowFilter> The filters.
+	 *
+	 * @throws InvalidArgumentException When the block is unusable.
+	 */
+	private function filtersForForeignKey(string $schemaSlug, array $entry): array {
+		$at      = sprintf('%s[%s][%s]', $this->key, $schemaSlug, (string)$entry['foreignKey']);
+		$key     = self::foreignKeyName(at: $at, foreignKey: $entry['foreignKey']);
+		$filters = [];
+
+		foreach ($this->blocks(block: self::conditionBlock(at: $at, block: $entry['block'])) as $conditions) {
+			$filters[] = new RelatedRowFilter(
+				schema: $schemaSlug,
+				foreignKey: $key,
+				conditions: $this->conditions(raw: $conditions, path: sprintf('%s[%s][%s]', $this->key, $schemaSlug, $key)),
+				direction: $this->direction()
+			);
+		}
+
+		return $filters;
+	}//end filtersForForeignKey()
 
 	/**
 	 * The trimmed foreign key of one block, refusing a blank one.

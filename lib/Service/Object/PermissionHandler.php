@@ -53,6 +53,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
+use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
@@ -812,7 +813,11 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		try {
 			$this->rules->eventDispatcher->dispatchTyped(
-				new ActionEvaluatedEvent(schema: $ask->schema, action: $ask->action, granted: $granted, actor: $ask->userId, object: $ask->object)
+				new ActionEvaluatedEvent(
+					asked: new EvaluatedSchemaAction(schema: $ask->schema, action: $ask->action, userId: $ask->userId),
+					granted: $granted,
+					object: $ask->object
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->warnWith(
@@ -2994,13 +2999,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool|null Listener verdict, or null when no listener voted.
 	 */
 	private function dispatchCustomScopeEvaluation(PermissionCheck $check): ?bool {
-		$event = new CustomScopeEvaluatingEvent(
-			schema: $check->schema,
-			action: $check->action,
-			userId: $check->userId,
-			userGroups: $check->userGroups,
-			object: $check->object
-		);
+		$event = new CustomScopeEvaluatingEvent(check: $check);
 		if ($this->listenersRan(event: $event) === false) {
 			return false;
 		}
@@ -3096,7 +3095,11 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	private function dispatchCustomScopeEvaluated(PermissionCheck $check, bool $verdict): void {
 		try {
 			$this->rules->eventDispatcher?->dispatchTyped(
-				new CustomScopeEvaluatedEvent(schema: $check->schema, action: $check->action, userId: $check->userId, verdict: $verdict, fromListener: true)
+				new CustomScopeEvaluatedEvent(
+					asked: new EvaluatedSchemaAction(schema: $check->schema, action: $check->action, userId: $check->userId),
+					verdict: $verdict,
+					fromListener: true
+				)
 			);
 		} catch (Exception $e) {
 			$this->warnWith(

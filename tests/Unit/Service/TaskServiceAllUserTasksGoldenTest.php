@@ -117,7 +117,7 @@ class TaskServiceAllUserTasksGoldenTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturnCallback(fn ($u) => 'https://cloud' . $u);
 		$urls->method('linkToRoute')->willReturn('/route');
 
-		return new TaskService($cal, $session, $logger, $urls);
+		return new TaskService($cal, $session, $logger, new \OCA\OpenRegister\Service\Task\TaskServiceCollaborators($urls));
 	}
 
 	/**

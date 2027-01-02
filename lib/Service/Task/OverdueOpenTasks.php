@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Db\TaskInboxStates;
 use OCA\OpenRegister\Db\TaskMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\OverdueTaskSourceInterface;
@@ -75,7 +76,7 @@ final class OverdueOpenTasks implements OverdueTaskSourceInterface {
 		$criteria = new TaskInboxCriteria(
 			audience: new TaskInboxAudience(uid: self::SWEEP_UID, isAdmin: true, scope: TaskInboxCriteria::SCOPE_ALL),
 			selection: new TaskInboxSelection(
-				filter: new TaskInboxFilter(isTerminal: false),
+				filter: new TaskInboxFilter(state: new TaskInboxStates(isTerminal: false)),
 				window: new TaskInboxDueWindow(overdueAt: $now),
 				order: new TaskInboxOrder(sort: TaskInboxCriteria::SORT_CREATED)
 			)

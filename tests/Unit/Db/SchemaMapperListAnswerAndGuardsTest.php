@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperOptions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -74,7 +75,7 @@ class SchemaMapperListAnswerAndGuardsTest extends TestCase {
 				eventDispatcher: $this->createMock(IEventDispatcher::class),
 				validator: $this->createMock(PropertyValidatorHandler::class),
 				logger: $this->createMock(LoggerInterface::class),
-				cacheFactory: $cacheFactory
+				options: new SchemaMapperOptions(cacheFactory: $cacheFactory)
 			)
 		);
 	}//end mapper()

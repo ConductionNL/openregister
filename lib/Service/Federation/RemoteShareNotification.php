@@ -95,12 +95,10 @@ class RemoteShareNotification {
 			throw new ActionNotSupportedException($type);
 		}
 
-		$secret = $notification['sharedSecret'] ?? null;
-		if (is_string($secret) === false || $secret === '') {
-			throw new BadRequestException(['sharedSecret']);
-		}
-
-		$share = $this->shareFor(secret: $secret, notified: ['providerId' => $providerId, 'direction' => $transition['direction']]);
+		$share = $this->shareFor(
+			secret: self::secretOf(notification: $notification),
+			notified: ['providerId' => $providerId, 'direction' => $transition['direction']]
+		);
 		if (in_array($share->getStatus(), self::FINAL_STATUSES, true) === true) {
 			return $share;
 		}
@@ -109,6 +107,26 @@ class RemoteShareNotification {
 
 		return $this->shareMapper->update(entity: $share);
 	}//end apply()
+
+	/**
+	 * The shared secret a notification carries.
+	 *
+	 * @param array $notification The OCM notification.
+	 *
+	 * @return string The non-empty shared secret.
+	 *
+	 * @throws BadRequestException When the notification carries no shared secret.
+	 *
+	 * @spec exclude Private step of apply(); the secret guard.
+	 */
+	private static function secretOf(array $notification): string {
+		$secret = $notification['sharedSecret'] ?? null;
+		if (is_string($secret) === false || $secret === '') {
+			throw new BadRequestException(['sharedSecret']);
+		}
+
+		return $secret;
+	}//end secretOf()
 
 	/**
 	 * The share the secret opens, when it is the one the id names and runs in that direction.

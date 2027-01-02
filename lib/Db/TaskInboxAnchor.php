@@ -52,10 +52,7 @@ final class TaskInboxAnchor {
 	 *                                    are listed too. An object or run anchor
 	 *                                    lists them regardless: the case shows what
 	 *                                    waits and on what.
-	 * @param string|null $flowId         Restrict to tasks the runs of this flow raised.
-	 *                                    A filter, not an anchor: scope, visibility
-	 *                                    and the blocked and external rules still apply.
-	 * @param string|null $nodeId         Restrict to tasks of this flow node.
+	 * @param TaskInboxFlowNode $flow           Restrict to the tasks of one flow or flow node.
 	 *
 	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
@@ -63,8 +60,7 @@ final class TaskInboxAnchor {
 		public readonly ?string $objectUuid = null,
 		public readonly ?string $runUuid = null,
 		public readonly bool $includeBlocked = false,
-		public readonly ?string $flowId = null,
-		public readonly ?string $nodeId = null,
+		public readonly TaskInboxFlowNode $flow = new TaskInboxFlowNode(),
 	) {
 	}//end __construct()
 }//end class

@@ -249,21 +249,47 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		ScheduledReportDelivery $delivery,
 		LoggerInterface $logger,
 	) {
-		$this->mapper = $stores->mapper;
+		$this->mapper         = $stores->mapper;
 		$this->registerMapper = $stores->registerMapper;
-		$this->schemaMapper = $stores->schemaMapper;
-		$this->exportService = $exporters->exportService;
-		$this->ownerServices = $delivery->owner;
-		$this->logger = $logger;
-		$this->mailer = $delivery->mailer;
-		$this->l10nFactory = $delivery->l10nFactory;
-		$this->config = $delivery->config;
-		$this->profileService = $exporters->profileService;
-		$this->exportRuns = $exporters->exportRuns;
-		$this->connectionReports = $exporters->connectionReports;
-		$this->templateReports = $exporters->templateReports;
-		$this->adminRecipients = $delivery->adminRecipients;
+		$this->schemaMapper   = $stores->schemaMapper;
+		$this->logger         = $logger;
+		$this->takeExporters(exporters: $exporters);
+		$this->takeDelivery(delivery: $delivery);
 	}//end __construct()
+
+	/**
+	 * Keep the export engine, profile runner, run recorder and report renderers.
+	 *
+	 * @param ScheduledReportExporters $exporters Export engine, profile runner and run recorder.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private function takeExporters(ScheduledReportExporters $exporters): void {
+		$this->exportService     = $exporters->exportService;
+		$this->profileService    = $exporters->profileService;
+		$this->exportRuns        = $exporters->exportRuns;
+		$this->connectionReports = $exporters->connectionReports;
+		$this->templateReports   = $exporters->templateReports;
+	}//end takeExporters()
+
+	/**
+	 * Keep the owner-facing services, the mail transport and the admin recipients.
+	 *
+	 * @param ScheduledReportDelivery $delivery Owner-facing services and the mail transport.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private function takeDelivery(ScheduledReportDelivery $delivery): void {
+		$this->ownerServices   = $delivery->owner;
+		$this->mailer          = $delivery->mailer;
+		$this->l10nFactory     = $delivery->l10nFactory;
+		$this->config          = $delivery->config;
+		$this->adminRecipients = $delivery->adminRecipients;
+	}//end takeDelivery()
 
 	/**
 	 * Find a scheduled report by id.

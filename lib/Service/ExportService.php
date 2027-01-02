@@ -232,20 +232,46 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		ExportServiceAccess $access,
 		?ExportServiceOutput $output = null,
 	) {
-		$output = ($output ?? new ExportServiceOutput());
+		$this->takeReadersAndAccess(readers: $readers, access: $access);
+		$this->takeOutput(output: ($output ?? new ExportServiceOutput()));
+		$this->pdfHtml = new PdfReportHtml();
+		$this->filters = new ExportFilters();
+	}//end __construct()
+
+	/**
+	 * Keep the readers and the access checks.
+	 *
+	 * @param ExportServiceReaders $readers The register mapper, object service and cache handler.
+	 * @param ExportServiceAccess  $access  The group manager, property RBAC handler and reveal.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private function takeReadersAndAccess(ExportServiceReaders $readers, ExportServiceAccess $access): void {
 		$this->registerMapper      = $readers->registerMapper;
 		$this->objectService       = $readers->objectService;
 		$this->cacheHandler        = $readers->cacheHandler;
 		$this->groupManager        = $access->groupManager;
 		$this->propertyRbacHandler = $access->propertyRbacHandler;
 		$this->reveal              = $access->reveal;
-		$this->officeConverter     = $output->officeConverter;
-		$this->processAudit        = $output->processAudit;
-		$this->documentStyle       = $output->documentStyle;
-		$this->redaction           = $output->redaction;
-		$this->pdfHtml             = new PdfReportHtml();
-		$this->filters             = new ExportFilters();
-	}//end __construct()
+	}//end takeReadersAndAccess()
+
+	/**
+	 * Keep the office converter, reveal audit, house style and redaction.
+	 *
+	 * @param ExportServiceOutput $output The output services.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private function takeOutput(ExportServiceOutput $output): void {
+		$this->officeConverter = $output->officeConverter;
+		$this->processAudit    = $output->processAudit;
+		$this->documentStyle   = $output->documentStyle;
+		$this->redaction       = $output->redaction;
+	}//end takeOutput()
 
 	/**
 	 * Check if the given user is in the admin group

@@ -107,23 +107,36 @@ final class TransferResultProcessor {
 	 * @return string The status.
 	 */
 	private function applyOutcomes(TransferDelivery $delivery, array $merged): string {
-		$context    = $delivery->context;
 		$allSuccess = true;
 		$anySuccess = false;
 		foreach ($delivery->objectsWithFiles as $item) {
-			$objResult = ($merged[$item['object']->getUuid()] ?? self::NO_RESULT);
-			if ($objResult['accepted'] === true) {
-				$anySuccess = true;
-				$this->recorder->recordAccepted(item: $item, objResult: $objResult, context: $context);
-				continue;
-			}
-
-			$allSuccess = false;
-			$this->recorder->recordRefused(object: $item['object'], error: ($objResult['error'] ?? 'Unknown error'), timestamp: $context->confirmedAt);
+			$objResult  = ($merged[$item['object']->getUuid()] ?? self::NO_RESULT);
+			$accepted   = $this->recordOutcome(item: $item, objResult: $objResult, context: $delivery->context);
+			$anySuccess = ($anySuccess === true || $accepted === true);
+			$allSuccess = ($allSuccess === true && $accepted === true);
 		}
 
 		return self::statusOf(allSuccess: $allSuccess, anySuccess: $anySuccess);
 	}//end applyOutcomes()
+
+	/**
+	 * Record one object's outcome: accepted with its reference, or refused with its error.
+	 *
+	 * @param array<string, mixed> $item      The object sent, with its files.
+	 * @param array<string, mixed> $objResult The object's result.
+	 * @param TransferContext      $context   The delivery the result came back from.
+	 *
+	 * @return bool Whether the object was accepted.
+	 */
+	private function recordOutcome(array $item, array $objResult, TransferContext $context): bool {
+		if ($objResult['accepted'] === true) {
+			$this->recorder->recordAccepted(item: $item, objResult: $objResult, context: $context);
+			return true;
+		}
+
+		$this->recorder->recordRefused(object: $item['object'], error: ($objResult['error'] ?? 'Unknown error'), timestamp: $context->confirmedAt);
+		return false;
+	}//end recordOutcome()
 
 	/**
 	 * The list status for an attempt's outcomes.

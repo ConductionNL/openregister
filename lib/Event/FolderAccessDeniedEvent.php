@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCP\EventDispatcher\Event;
 
 /**
@@ -34,23 +35,44 @@ use OCP\EventDispatcher\Event;
  */
 final class FolderAccessDeniedEvent extends Event {
 	/**
+	 * The object the bind would have attached to, when known.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $objectUuid;
+
+	/**
+	 * That object's register id, when known.
+	 *
+	 * @var integer|null
+	 */
+	public readonly ?int $register;
+
+	/**
+	 * That object's schema id, when known.
+	 *
+	 * @var integer|null
+	 */
+	public readonly ?int $schema;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string      $folderId   The folder that was refused.
-	 * @param string      $actorUid   The acting user's uid, `system` when nobody acts.
-	 * @param string      $reason     Human-readable reason (`not found`, `not a folder`, …).
-	 * @param string|null $objectUuid The object the bind would have attached to, when known.
-	 * @param int|null    $register   That object's register id, when known.
-	 * @param int|null    $schema     That object's schema id, when known.
+	 * @param string             $folderId The folder that was refused.
+	 * @param string             $actorUid The acting user's uid, `system` when nobody acts.
+	 * @param string             $reason   Human-readable reason (`not found`, `not a folder`, …).
+	 * @param AuditedObject|null $scope    The object the bind would have attached to, when known
+	 *                                     (its uuid, register and schema; the object id is not used).
 	 */
 	public function __construct(
 		public readonly string $folderId,
 		public readonly string $actorUid,
 		public readonly string $reason,
-		public readonly ?string $objectUuid = null,
-		public readonly ?int $register = null,
-		public readonly ?int $schema = null,
+		?AuditedObject $scope = null,
 	) {
 		parent::__construct();
+		$this->objectUuid = $scope?->objectUuid;
+		$this->register   = $scope?->register;
+		$this->schema     = $scope?->schema;
 	}//end __construct()
 }//end class

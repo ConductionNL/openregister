@@ -663,13 +663,9 @@ class DeleteObject {
 
 		$analysis ??= DeletionAnalysis::empty();
 		$this->cascadeScope->refuseUnreachedDependents(run: $run, analysis: $analysis, children: $children);
+		$shaped = $this->shapes->withChildren(analysis: $analysis, children: $children);
 
-		return $this->executeIntegrityTransaction(
-			run: $run,
-			analysis: $this->shapes->withChildren(analysis: $analysis, children: $children),
-			children: $children,
-			permanent: $permanent
-		);
+		return $this->executeIntegrityTransaction(run: $run, analysis: $shaped, children: $children, permanent: $permanent);
 	}//end handleIntegrityDeletion()
 
 	/**
@@ -760,18 +756,32 @@ class DeleteObject {
 		try {
 			return $this->checks->integrity->atomically(work: $work);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[DeleteObject] Transaction rolled back: cascade or delete failed',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'uuid' => $run->uuid,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logRollback(run: $run, error: $e);
 			throw $e;
-		}//end try
+		}
 	}//end applyAtomically()
+
+	/**
+	 * Log that the integrity transaction was rolled back.
+	 *
+	 * @param DeletionRun $run   The resolved context and the uuid asked for.
+	 * @param Exception   $error Why the transaction failed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function logRollback(DeletionRun $run, Exception $error): void {
+		$this->logger->error(
+			message: '[DeleteObject] Transaction rolled back: cascade or delete failed',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => $run->uuid,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logRollback()
 
 	/**
 	 * Who and what a cascade delete of this run is attributed to.

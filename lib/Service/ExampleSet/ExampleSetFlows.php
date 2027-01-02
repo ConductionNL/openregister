@@ -481,10 +481,7 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 		return [
 			'name'            => (string) $data['name'],
 			'description'     => ($data['description'] ?? null),
-			'trigger'         => ($data['trigger'] ?? null),
-			'triggerRegister' => ($data['triggerRegister'] ?? null),
-			'triggerSchema'   => ($data['triggerSchema'] ?? null),
-			'cron'            => ($data['cron'] ?? null),
+			...self::triggerFields(data: $data),
 			'executionMode'   => (string) ($data['executionMode'] ?? FlowDefinitionsInterface::MODE_ASYNC),
 			'nodes'           => (array) $data['nodes'],
 			'edges'           => (array) ($data['edges'] ?? []),
@@ -493,6 +490,22 @@ class ExampleSetFlows extends ExampleSetEngineRows {
 			'applicationSlug' => ($data['applicationSlug'] ?? null),
 		];
 	}//end definition()
+
+	/**
+	 * What starts a flow, from its row: the trigger, the register and schema it listens on, and its cron.
+	 *
+	 * @param array<string, mixed> $data The filled flow fields.
+	 *
+	 * @return array{trigger: mixed, triggerRegister: mixed, triggerSchema: mixed, cron: mixed}
+	 */
+	private static function triggerFields(array $data): array {
+		return [
+			'trigger'         => ($data['trigger'] ?? null),
+			'triggerRegister' => ($data['triggerRegister'] ?? null),
+			'triggerSchema'   => ($data['triggerSchema'] ?? null),
+			'cron'            => ($data['cron'] ?? null),
+		];
+	}//end triggerFields()
 
 	/**
 	 * A filled value with the flow's own uuid where it quoted itself.

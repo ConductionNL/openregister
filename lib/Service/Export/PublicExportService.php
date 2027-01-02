@@ -94,6 +94,20 @@ class PublicExportService {
 			return PublicExportResult::refused(refusal: $refusal);
 		}
 
+		return $this->completedExport(request: $request, format: $format);
+	}//end export()
+
+	/**
+	 * Run an export the public may make, and record its completion in the audit trail.
+	 *
+	 * @param ExportRequest $request The request, already narrowed to the public.
+	 * @param string        $format  The export format.
+	 *
+	 * @return PublicExportResult The exported content with its page and total.
+	 *
+	 * @spec exclude Private step of export(); the export and its audit record.
+	 */
+	private function completedExport(ExportRequest $request, string $format): PublicExportResult {
 		$result = new PublicExportResult(
 			refusal: null,
 			content: $this->content(request: $request, format: $format),
@@ -107,7 +121,7 @@ class PublicExportService {
 		);
 
 		return $result;
-	}//end export()
+	}//end completedExport()
 
 	/**
 	 * The request as the public makes it: the rows are read as nobody, whoever it was built for.

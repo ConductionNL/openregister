@@ -25,7 +25,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
+use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use OCA\OpenRegister\Event\PermissionsDeclaringEvent;
+use OCA\OpenRegister\Service\Object\PermissionCheck;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -87,7 +89,7 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 		$schema = new Schema();
 		$object = new ObjectEntity();
 
-		$allowed = new CustomScopeEvaluatingEvent($schema, 'read', 'alice', ['staff'], $object);
+		$allowed = new CustomScopeEvaluatingEvent(self::check(schema: $schema, action: 'read', userId: 'alice', userGroups: ['staff'], object: $object));
 		$this->assertFalse($allowed->hasVerdict());
 		$this->assertNull($allowed->getVerdict());
 		$allowed->allow();
@@ -95,7 +97,7 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 		$this->assertTrue($allowed->hasVerdict());
 		$this->assertTrue($allowed->getVerdict());
 
-		$refused = new CustomScopeEvaluatingEvent($schema, 'update', null, []);
+		$refused = new CustomScopeEvaluatingEvent(self::check(schema: $schema, action: 'update', userId: null, userGroups: [], object: null));
 		$refused->deny();
 		$refused->allow();
 		$this->assertFalse($refused->getVerdict());
@@ -118,8 +120,8 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 	public function testCustomScopeEvaluatedReportsAllowedAndRefused(): void {
 		$schema = new Schema();
 
-		$allowed = new CustomScopeEvaluatedEvent($schema, 'read', 'alice', true, true);
-		$refused = new CustomScopeEvaluatedEvent($schema, 'delete', null, false, false);
+		$allowed = new CustomScopeEvaluatedEvent(new EvaluatedSchemaAction($schema, 'read', 'alice'), true, true);
+		$refused = new CustomScopeEvaluatedEvent(new EvaluatedSchemaAction($schema, 'delete', null), false, false);
 
 		$this->assertSame(
 			[$schema, 'read', 'alice', true, true],
@@ -142,8 +144,8 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setRegister('5');
 
-		$granted = new ActionEvaluatedEvent($schema, 'approve', true, 'alice', $object);
-		$refused = new ActionEvaluatedEvent($schema, 'approve', false, null);
+		$granted = new ActionEvaluatedEvent(new EvaluatedSchemaAction($schema, 'approve', 'alice'), true, $object);
+		$refused = new ActionEvaluatedEvent(new EvaluatedSchemaAction($schema, 'approve', null), false);
 
 		$this->assertSame(
 			[$schema, 'approve', true, false, 'alice', $object, '5', 'obj-1'],
@@ -172,4 +174,23 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 			]
 		);
 	}//end testActionEvaluatedGrantedAndRefused()
+
+	/**
+	 * A permission check with the given caller and object.
+	 *
+	 * @param Schema            $schema     The schema.
+	 * @param string            $action     The action.
+	 * @param string|null       $userId     The caller, null for anonymous.
+	 * @param string[]          $userGroups The caller's groups.
+	 * @param ObjectEntity|null $object     The object, if any.
+	 *
+	 * @return PermissionCheck
+	 */
+	private static function check(Schema $schema, string $action, ?string $userId, array $userGroups, ?ObjectEntity $object): PermissionCheck {
+		$check             = new PermissionCheck(schema: $schema, action: $action);
+		$check->userId     = $userId;
+		$check->userGroups = $userGroups;
+		$check->object     = $object;
+		return $check;
+	}//end check()
 }//end class

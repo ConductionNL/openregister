@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\FileMapper;
+use OCA\OpenRegister\Files\Service\ProvidedText;
 use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
@@ -131,7 +132,7 @@ final class TextExtractionProvidedWordsTest extends TestCase {
 			['text' => 'Jansen', 'page' => 1, 'box' => ['x' => 0.16, 'y' => 0.2, 'w' => 0.08, 'h' => 0.02]],
 		];
 
-		$this->service->extractFromProvidedText(request: new ProvidedTextRequest(fileId: 7, text: "Jan Jansen\n", words: $words));
+		$this->service->extractFromProvidedText(request: new ProvidedTextRequest(fileId: 7, provided: new ProvidedText(text: "Jan Jansen\n", words: $words)));
 
 		$metadata = $this->metadataChunk();
 		$this->assertNotNull($metadata);
@@ -147,7 +148,7 @@ final class TextExtractionProvidedWordsTest extends TestCase {
 	}//end testWordBoxesAreStoredWithTheText()
 
 	public function testWithoutWordsTheMetadataChunkCarriesNone(): void {
-		$this->service->extractFromProvidedText(request: new ProvidedTextRequest(fileId: 7, text: "Jan Jansen\n"));
+		$this->service->extractFromProvidedText(request: new ProvidedTextRequest(fileId: 7, provided: new ProvidedText(text: "Jan Jansen\n")));
 
 		$this->assertSame(['type' => 'metadata'], $this->metadataChunk()?->getPositionReference());
 	}//end testWithoutWordsTheMetadataChunkCarriesNone()
@@ -156,7 +157,7 @@ final class TextExtractionProvidedWordsTest extends TestCase {
 		$words = [['text' => 'Jan', 'page' => 1, 'box' => ['x' => 0.9, 'y' => 0.2, 'w' => 0.2, 'h' => 0.02]]];
 
 		try {
-			$this->service->extractFromProvidedText(request: new ProvidedTextRequest(fileId: 7, text: 'Jan', words: $words));
+			$this->service->extractFromProvidedText(request: new ProvidedTextRequest(fileId: 7, provided: new ProvidedText(text: 'Jan', words: $words)));
 			$this->fail('A box outside the image must be refused.');
 		} catch (InvalidArgumentException $e) {
 			$this->assertSame('words[0].box reaches outside the image.', $e->getMessage());

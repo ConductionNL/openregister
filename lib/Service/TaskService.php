@@ -49,11 +49,11 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\TaskLocation;
 use OCA\OpenRegister\Service\Task\TaskCalendarProjector;
 use OCA\OpenRegister\Service\Task\TaskListDirectory;
+use OCA\OpenRegister\Service\Task\TaskServiceCollaborators;
 use OCA\OpenRegister\Service\Task\TaskTargetResolver;
 use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
 use OCP\IURLGenerator;
-use OCP\IUserManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
@@ -108,17 +108,26 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 	private readonly TaskTargetResolver $targets;
 
 	/**
+	 * The URL generator for deep links.
+	 *
+	 * @var IURLGenerator
+	 */
+	private readonly IURLGenerator $urlGenerator;
+
+	/**
+	 * The one path from a projected VTODO into the engine; null refuses a projected update (fail closed).
+	 *
+	 * @var TaskVtodoWriteBackGate|null
+	 */
+	private readonly ?TaskVtodoWriteBackGate $gate;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param CalDavBackend $calDavBackend CalDAV backend for VTODO operations
-	 * @param IUserSession $userSession User session for current user context
-	 * @param LoggerInterface $logger Logger for error reporting
-	 * @param IURLGenerator $urlGenerator URL generator for deep links
-	 * @param TaskVtodoWriteBackGate|null $gate The one path from a projected VTODO into the engine. Nullable so the
-	 *                                          service stays constructible bare; without it a projected update is
-	 *                                          refused, never applied unchecked (fail closed).
-	 * @param IUserManager|null $userManager Names and mail addresses of a task's assignee and organizer. Without it a
-	 *                                       task can be created for the caller only.
+	 * @param CalDavBackend            $calDavBackend CalDAV backend for VTODO operations
+	 * @param IUserSession             $userSession   User session for current user context
+	 * @param LoggerInterface          $logger        Logger for error reporting
+	 * @param TaskServiceCollaborators $collaborators The URL generator, the write-back gate and the user directory
 	 *
 	 * @return void
 	 */
@@ -126,14 +135,14 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 		private readonly CalDavBackend $calDavBackend,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
-		private readonly IURLGenerator $urlGenerator,
-		private readonly ?TaskVtodoWriteBackGate $gate = null,
-		?IUserManager $userManager = null,
+		TaskServiceCollaborators $collaborators,
 	) {
+		$this->urlGenerator = $collaborators->urlGenerator();
+		$this->gate = $collaborators->gate();
 		$this->calendars = new VtodoCalendarLocator(calDavBackend: $calDavBackend);
 		$this->documents = new TaskVtodoDocument();
 		$this->lists = new TaskListDirectory(calDavBackend: $calDavBackend, locator: $this->calendars);
-		$this->targets = new TaskTargetResolver(lists: $this->lists, locator: $this->calendars, userManager: $userManager);
+		$this->targets = new TaskTargetResolver(lists: $this->lists, locator: $this->calendars, userManager: $collaborators->userManager());
 	}//end __construct()
 
 	/**

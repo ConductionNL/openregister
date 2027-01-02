@@ -548,18 +548,14 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 	private function afterInstall(array $run, array $install): array {
 		['plan' => $plan, 'password' => $password] = $install;
 		$set = (string) $run['set'];
-		if (($run['daily'] ?? false) === true) {
-			$this->daily?->mark(set: $set, daily: true);
-		}
+		$this->markDaily(run: $run, set: $set);
 
 		// Before hardening: a seed may add its own accounts to group admin.
 		if ($this->seeds !== null) {
 			$run['result']['seeds'] = $this->seeds->apply(set: $set, plan: $plan, password: $password);
 		}
 
-		if (($run['hardening'] ?? false) === true) {
-			$this->hardening?->harden(set: $set);
-		}
+		$this->hardenWhenAsked(run: $run, set: $set);
 
 		if ($this->signUp !== null) {
 			$run['result']['registration'] = $this->signUp->apply(set: $set, block: $this->signUp->declared(plan: $plan));
@@ -567,6 +563,36 @@ class ExampleSetAdminService implements ExampleSetAdminServiceInterface {
 
 		return $run;
 	}//end afterInstall()
+
+	/**
+	 * Mark the set as the daily set when the run asked for it.
+	 *
+	 * @param array<string, mixed> $run The finished record.
+	 * @param string               $set The set's slug.
+	 *
+	 * @return void
+	 */
+	private function markDaily(array $run, string $set): void {
+		if (($run['daily'] ?? false) === true) {
+			$this->daily?->mark(set: $set, daily: true);
+		}
+	}//end markDaily()
+
+	/**
+	 * Harden the instance for the set when the run asked for it.
+	 *
+	 * @param array<string, mixed> $run The finished record.
+	 * @param string               $set The set's slug.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-hardening-keeps-only-the-platform-administrators
+	 */
+	private function hardenWhenAsked(array $run, string $set): void {
+		if (($run['hardening'] ?? false) === true) {
+			$this->hardening?->harden(set: $set);
+		}
+	}//end hardenWhenAsked()
 
 	/**
 	 * The stored run of a set.

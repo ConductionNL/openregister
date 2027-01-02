@@ -42,25 +42,45 @@ class CustomScopeEvaluatedEvent extends Event {
 	use CustomScopeAccessors;
 
 	/**
+	 * Schema that was evaluated.
+	 *
+	 * @var Schema
+	 */
+	private readonly Schema $schema;
+
+	/**
+	 * Custom action verb that was evaluated.
+	 *
+	 * @var string
+	 */
+	private readonly string $action;
+
+	/**
+	 * User ID under evaluation.
+	 *
+	 * @var string|null
+	 */
+	private readonly ?string $userId;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param Schema $schema Schema that was evaluated.
-	 * @param string $action Custom action verb that was evaluated.
-	 * @param string|null $userId User ID under evaluation.
-	 * @param bool $verdict Final verdict returned to the caller.
-	 * @param bool $fromListener True when the verdict came from a
-	 *                           listener vote on the evaluating
-	 *                           event; false when the standard
-	 *                           rule chain produced the verdict.
+	 * @param EvaluatedSchemaAction $asked        The schema, custom action verb and user under evaluation.
+	 * @param bool                  $verdict      Final verdict returned to the caller.
+	 * @param bool                  $fromListener True when the verdict came from a
+	 *                                            listener vote on the evaluating
+	 *                                            event; false when the standard
+	 *                                            rule chain produced the verdict.
 	 */
 	public function __construct(
-		private readonly Schema $schema,
-		private readonly string $action,
-		private readonly ?string $userId,
+		EvaluatedSchemaAction $asked,
 		private readonly bool $verdict,
 		private readonly bool $fromListener,
 	) {
 		parent::__construct();
+		$this->schema = $asked->schema;
+		$this->action = $asked->action;
+		$this->userId = $asked->userId;
 
 	}//end __construct()
 
