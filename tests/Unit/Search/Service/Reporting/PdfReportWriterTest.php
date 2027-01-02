@@ -48,7 +48,7 @@ class PdfReportWriterTest extends TestCase {
 		);
 
 		$pdf = (new PdfReportWriter(htmlWriter: new HtmlReportWriter(), pdfConverter: new OfficeHtmlPdfConverter(officeConverter: $converter, odtWriter: new OdtWriter())))->write(
-			dashboard: ['titel' => 'Kwartaal'],
+			dashboard: ['title' => 'Kwartaal'],
 			resolvedWidgets: [['widget' => ['title' => 'Open zaken'], 'data' => ['value' => 7]]]
 		);
 
