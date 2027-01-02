@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-form-link-may-open-an-existing-record-for-change-req-fjr-008
  */
 
 declare(strict_types=1);
@@ -24,20 +24,19 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sharing\LinkJourneyGuard
- * @uses   \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\LinkJourneyGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class LinkJourneyGuardTest extends TestCase {
 
 	private const OBJECT = '5f0c0a1e-0000-4000-8000-000000000001';

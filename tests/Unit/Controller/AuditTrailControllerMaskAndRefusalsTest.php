@@ -41,27 +41,39 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\AuditTrailController
- * @uses   \OCA\OpenRegister\Service\Audit\AuditTrailPageService
- * @uses   \OCA\OpenRegister\BackgroundJob\AuditExportSource
- * @uses \OCA\OpenRegister\Controller\Support\AdministratorOnlyGate
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailLog
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailMappers
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailPlatform
- * @uses \OCA\OpenRegister\Controller\Support\AuditTrailReaders
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditPageRequest
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailQuery
- * @uses \OCA\OpenRegister\Controller\Support\AuditorOrAdminGate
- * @uses \OCA\OpenRegister\Service\Audit\AuditTrailExport
- * @uses \OCA\OpenRegister\Service\Audit\TrailPageOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\AuditTrailController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailPageService::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\AuditExportSource::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AdministratorOnlyGate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailLog::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditPageRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AuditorOrAdminGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditTrailExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\TrailPageOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditExports::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditHistoryObject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditListParams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditLookupFailure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditObjectLogPages::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditObjectLogs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditObjectTrails::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditOffsetPages::class)]
+#[\PHPUnit\Framework\Attributes\UsesTrait(\OCA\OpenRegister\Controller\Support\AuditPagingTrait::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailDesks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\AuditTrailReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 final class AuditTrailControllerMaskAndRefusalsTest extends TestCase {
 
 	private IRequest&MockObject $request;

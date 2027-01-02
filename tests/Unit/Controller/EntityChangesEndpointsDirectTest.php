@@ -37,20 +37,21 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * The two edit-history endpoints, on controllers carrying only what they read.
- *
- * @covers \OCA\OpenRegister\Controller\RegistersController::changes
- * @covers \OCA\OpenRegister\Controller\SchemasController::changes
- * @uses \OCA\OpenRegister\Controller\Support\EntityChangesPage
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RegistersController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\SchemasController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EntityChangesPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntityChangesEndpointsDirectTest extends TestCase {
 
 	/**

@@ -180,11 +180,27 @@ class CascadeRestoreService {
 			return $this->writer->restoreRoot(root: $root);
 		}
 
-		$plan = $this->preview(root: $root);
+		return $this->restorePlan(root: $root, plan: $this->preview(root: $root));
+	}//end restore()
+
+	/**
+	 * Restore the object and the dependants of a plan already read, as one act.
+	 *
+	 * @param ObjectEntity       $root The soft-deleted object; the caller has checked `update` on it.
+	 * @param CascadeRestorePlan $plan The plan {@see self::preview()} read for it.
+	 *
+	 * @return CascadeRestoreResult The dependants brought back and the references put back.
+	 *
+	 * @throws CascadeRestoreRefusedException 403 when one object may not be restored.
+	 * @throws \Throwable When a write fails; nothing is kept.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
+	 */
+	public function restorePlan(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
 		if ($plan->isForbidden() === true) {
 			throw CascadeRestoreRefusedException::forbidden(plan: $plan);
 		}
 
 		return $this->writer->restoreAll(root: $root, plan: $plan);
-	}//end restore()
+	}//end restorePlan()
 }//end class

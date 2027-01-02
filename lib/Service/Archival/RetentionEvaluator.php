@@ -28,7 +28,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4-2
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use Psr\Log\NullLogger;
  * Stateless apart from the injected logger; safe to instantiate per-call
  * in hot paths if needed (the cron re-uses one instance per run).
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 final class RetentionEvaluator implements RetentionEvaluatorInterface {
 
@@ -124,7 +124,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
 	 */
 	#[\Override]
 	public function evaluate(AnnotatedRow $subject): array {
@@ -314,7 +314,7 @@ final class RetentionEvaluator implements RetentionEvaluatorInterface {
 	 * @return array<string, mixed> The established facts, keyed in the abstract English vocabulary.
 	 *
 	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-a-schema-may-declare-the-archival-facts-mdto-asks-for
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-mdto-export-carries-the-parties-and-the-containment-between-records
 	 */
 	private function declaredFacts(array $annotation, array $row): array {
 		$level = ($annotation['aggregationLevel'] ?? null);

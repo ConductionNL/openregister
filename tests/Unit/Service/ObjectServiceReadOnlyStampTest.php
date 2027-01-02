@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
@@ -95,7 +96,7 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 	 */
 	private function enforce(ObjectService $service, string $uuid='case-1'): void {
 		$method = (new ReflectionClass(ObjectService::class))->getMethod(name: 'enforceReadOnlyOnUpdate');
-		$method->invoke($service, ['title' => 'Case 1', 'mergeState' => 'merged-into-other'], $uuid);
+		$method->invoke($service, ['title' => 'Case 1', 'mergeState' => 'merged-into-other'], new WriteTarget(uuid: $uuid));
 	}//end enforce()
 
 	/**

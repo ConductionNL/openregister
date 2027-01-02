@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ProcessingActivityHydrator;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -73,7 +73,7 @@ class ProcessingActivityFieldsFileTest extends TestCase {
 		foreach ($this->tables() as $fields) {
 			foreach ($fields as $field => $setter) {
 				$this->assertSame(expected: 'set' . ucfirst($field), actual: $setter);
-				$this->assertTrue(condition: property_exists(Verwerkingsactiviteit::class, $field), message: $field . ' is no entity field');
+				$this->assertTrue(condition: property_exists(ProcessingActivity::class, $field), message: $field . ' is no entity field');
 			}
 		}
 	}//end testEverySetterWritesAnEntityField()

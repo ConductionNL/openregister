@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/grants-that-follow-a-slot-a-relation-or-a-reason/specs/rbac-scopes/spec.md
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 
 declare(strict_types=1);
@@ -60,6 +60,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -67,62 +69,67 @@ use RuntimeException;
 
 /**
  * The relationship grant end to end through the permission handler, with a clock fixture.
- *
- * @covers \OCA\OpenRegister\Service\Object\PermissionHandler
- * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver
- * @covers \OCA\OpenRegister\Service\Rbac\PartyRelationship
- * @uses \OCA\OpenRegister\Service\Rbac\RelationshipTerms
- * @uses \OCA\OpenRegister\Service\Rbac\PartyRelationshipSources
- * @uses \OCA\OpenRegister\Service\Rbac\RelationshipGrantAsk
- * @covers \OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration
- * @covers \OCA\OpenRegister\Service\Rbac\ProvenanceResolver
- * @covers \OCA\OpenRegister\Service\SearchedPartyRelationshipRecords
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Authorization\AuthorizationBlock
- * @uses \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate
- * @uses \OCA\OpenRegister\Service\ContactLinkRoleOccupants
- * @uses \OCA\OpenRegister\Service\Object\DenialQuestion
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheck
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDataServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices
- * @uses \OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices
- * @uses \OCA\OpenRegister\Service\Object\ProvenanceRequest
- * @uses \OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEnforcementMode
- * @uses \OCA\OpenRegister\Service\Rbac\DenyEntryMatcher
- * @uses \OCA\OpenRegister\Service\Rbac\DenyQuestion
- * @uses \OCA\OpenRegister\Service\Rbac\DenyResolver
- * @uses \OCA\OpenRegister\Service\Rbac\GrantConstraints
- * @uses \OCA\OpenRegister\Service\Rbac\GrantLookup
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Service\Rbac\ObjectScopeResolver
- * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver
- * @uses \OCA\OpenRegister\Service\Rbac\ProvenanceOptions
- * @uses \OCA\OpenRegister\Service\Rbac\RoleActionMap
- * @uses \OCA\OpenRegister\Service\Rbac\TokenGrantNarrower
- * @uses \OCA\OpenRegister\Service\Rbac\UndecidablePosture
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses   \OCA\OpenRegister\Db\ContactLink
- * @uses   \OCA\OpenRegister\Db\JsonArrayColumn
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses   \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Service\Rbac\NarrowedAuthorization
- * @uses \OCA\OpenRegister\Service\Rbac\PartyRoleSlots
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\PartyRelationship::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRelationshipSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RelationshipGrantAsk::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RelationshipGrantDeclaration::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ProvenanceResolver::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SearchedPartyRelationshipRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ContactLinkRoleOccupants::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDenyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionDerivedGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionRuleServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionScopeServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Permission\PermissionPartyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ProvenanceRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyQuestion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantConstraints::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlotResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ProvenanceOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RoleActionMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\TokenGrantNarrower::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ContactLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PartyRoleSlots::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RelationshipTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\DeclarationNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ProvenanceDenials::class)]
 class RelationshipGrantResolutionTest extends TestCase {
 
 	/**

@@ -62,6 +62,7 @@ The system MUST calculate and track the appeal period (bezwaartermijn) for each 
 - AND the system MUST track whether the bezwaartermijn has expired
 
 #### Scenario: Display active bezwaartermijn
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN a decision with uiterlijkeReactiedatum `2026-04-27` and today is `2026-04-01`
 - WHEN the decision detail is viewed
 - THEN the system MUST display `26 dagen resterend voor bezwaar`
@@ -71,6 +72,7 @@ The system MUST calculate and track the appeal period (bezwaartermijn) for each 
 Each decision MUST support one or more linked documents (the formal decision letter, attachments).
 
 #### Scenario: Link decision document
+@e2e exclude OpenRegister has no decision screen: decisions are a procedure configured in decidiq and dossiq (decision 182; the OpenRegister besluiten-management change was archived as superseded on 12 Nov 2026), so the browser tests live in those apps
 - GIVEN a decision `besluit-1`
 - WHEN the user uploads the formal decision letter `beschikking.pdf`
 - THEN the document MUST be linked to the decision with type `besluitdocument`

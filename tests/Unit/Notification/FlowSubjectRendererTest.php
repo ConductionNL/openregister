@@ -35,23 +35,25 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Notification\IAction;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notification\FlowSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\SubjectRenderer
- * @uses \OCA\OpenRegister\Notification\SubjectRenderers
- * @uses \OCA\OpenRegister\Notification\SubjectRendererList
- * @uses \OCA\OpenRegister\Notification\DisplayNames
- * @uses \OCA\OpenRegister\Notification\ArchivalSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\ReportSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\WorkSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\AccessSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\DelegationConsentRenderer
- * @uses \OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer
- * @uses \OCA\OpenRegister\Notification\ObservabilitySubjectRenderer
- * @uses \OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry
- */
+#[CoversClass(\OCA\OpenRegister\Notification\FlowSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRenderers::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SubjectRendererList::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\DisplayNames::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ArchivalSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ReportSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\WorkSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\AccessSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\DelegationConsentRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\SchemaChangeSubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notification\ObservabilitySubjectRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Notification\NotificationTemplateRegistry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Notification\TemplateCatalogue::class)]
 final class FlowSubjectRendererTest extends TestCase {
 
 	/**

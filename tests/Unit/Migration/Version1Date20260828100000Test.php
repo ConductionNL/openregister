@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The organisation consolidation columns: tenancy quotas, public identity and merge lifecycle.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260828100000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260828100000Test extends TestCase {

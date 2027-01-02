@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ExAppJsonRequester;
 use OCA\OpenRegister\Service\File\IImageRegionDetector;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -34,11 +36,11 @@ use ReflectionMethod;
  * `POST /api/v1/image/regions`, response `{regions: [{page, box: {x, y, w, h},
  * entityType, confidence}], detector: {name, version}}`. anonymiq's
  * object-detection change carries the matching test on its side.
- *
- * @covers \OCA\OpenRegister\Service\File\AnonymiqRegionDetector
- * @uses   \OCA\OpenRegister\Service\File\ImageRegion
- * @uses   \OCA\OpenRegister\Service\File\OcrWords
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\AnonymiqRegionDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AnonymiqImageRegionsContractTest extends TestCase {
 
 	public function testTheRouteAndAppAreFixed(): void {

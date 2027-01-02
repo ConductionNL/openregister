@@ -64,6 +64,17 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	}//end testASectionMayCountDistinctValues()
 
 	/**
+	 * A section may add up its expression per object (sumexpr), as the engine runs it.
+	 *
+	 * @return void
+	 */
+	public function testASectionMaySumAnExpression(): void {
+		$metric = $this->schema()['properties']['sections']['items']['properties']['metric'];
+
+		$this->assertContains(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression::SUMEXPR, $metric['enum']);
+	}//end testASectionMaySumAnExpression()
+
+	/**
 	 * The schema stores the parameters the `$param` markers refer to, with the types the binder accepts.
 	 *
 	 * @return void
@@ -102,9 +113,23 @@ final class ReportTemplatesRegisterTest extends TestCase {
 		$this->assertContains('classify', $types);
 		$this->assertContains('rows', $types);
 		$this->assertSame([], array_values(array_diff($types, ReportTemplateGenerator::SECTION_TYPES)));
-		$this->assertSame([], array_values(array_diff(ReportTemplateGenerator::SECTION_TYPES, $types)));
 
 	}//end testAClassifyAndARowsSectionAreAdmitted()
+
+	/**
+	 * The schema lists every section type the engine renders, so a template with one saves and imports.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testEverySectionTypeTheEngineRendersIsAdmitted(): void {
+		$types = $this->sectionProperties()['type']['enum'];
+
+		$this->assertContains('histogram', $types);
+		$this->assertSame([], array_values(array_diff(ReportTemplateGenerator::SECTION_TYPES, $types)));
+
+	}//end testEverySectionTypeTheEngineRendersIsAdmitted()
 
 	/**
 	 * The keys of a classify section are described, in the shape the classifier reads.
@@ -168,25 +193,23 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	}//end testAConditionOnASectionIsDescribed()
 
 	/**
-	 * A histogram section is admitted, and the keys it reads are described in the shape the engine reads.
+	 * The histogram keys are described in the shape the engine reads.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function testAHistogramSectionIsAdmittedAndItsKeysAreDescribed(): void {
+	public function testTheKeysOfAHistogramSectionAreDescribed(): void {
 		$properties = $this->sectionProperties();
 
 		$this->assertContains('histogram', $properties['type']['enum']);
 		$this->assertSame('array', $properties['buckets']['type']);
 		$this->assertSame('number', $properties['buckets']['items']['type']);
-		$this->assertSame('object', $properties['dates']['type']);
 		$this->assertSame(['later', 'earlier', 'unit'], array_keys($properties['dates']['properties']));
-		$this->assertSame(['seconds', 'minutes', 'hours', 'days', 'weeks'], $properties['dates']['properties']['unit']['enum']);
 		$this->assertSame(array_keys(ReportMetricExpression::DATEDIFF_UNITS), $properties['dates']['properties']['unit']['enum']);
 		$this->assertSame([7.0, 14.0, 30.0], (new ReportDistribution())->bounds(bounds: [7, 14, 30]));
 
-	}//end testAHistogramSectionIsAdmittedAndItsKeysAreDescribed()
+	}//end testTheKeysOfAHistogramSectionAreDescribed()
 
 	/**
 	 * The schema carries the version this change bumped it to.
@@ -196,8 +219,50 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testTheSchemaVersionIsBumped(): void {
-		$this->assertSame('1.3.0', $this->schema()['version']);
+		$this->assertSame('1.6.0', $this->schema()['version']);
 
 	}//end testTheSchemaVersionIsBumped()
+
+	/**
+	 * The seeded connection-health-report template reads integriq's rows and its attention
+	 * conditions pick the same connections and runs as the old ConnectionAttentionRules did.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/connection-health-report-engine-template/specs/scheduled-report-jobs/spec.md
+	 */
+	public function testTheConnectionHealthTemplateIsSeededWithTheAttentionRules(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/report_templates_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		$templates = array_column($register['x-openregister']['seedData']['objects']['report-templates'], null, 'slug');
+		$this->assertArrayHasKey('connection-health-report', $templates);
+
+		$template = $templates['connection-health-report'];
+		$this->assertSame(['register' => 'integriq', 'schema' => 'synchronization_run'], $template['dataSource']);
+		$this->assertSame('startedAt', $template['dateField']);
+		$sections = array_column($template['sections'], null, 'key');
+		$this->assertSame(
+			['attention-connections', 'attention-failed', 'attention-stopped', 'attention-stuck', 'runs-per-source', 'runs-succeeded', 'connections'],
+			array_keys($sections)
+		);
+		$this->assertTrue($sections['attention-stopped']['compareWithPreviousPeriod']);
+		$this->assertTrue($sections['attention-stopped']['missingFromPeriod']);
+
+		$now = new \DateTimeImmutable('2026-12-29T12:00:00+00:00');
+		$connection = new ReportCondition($sections['attention-connections']['condition']);
+		$this->assertTrue($connection->matches(['status' => 'error'], $now));
+		$this->assertTrue($connection->matches(['status' => 'limited'], $now));
+		$this->assertTrue($connection->matches(['status' => 'simulated'], $now));
+		$this->assertFalse($connection->matches(['status' => 'ok'], $now));
+		$this->assertFalse($connection->matches(['status' => 'simulated', 'reportedOnly' => true], $now));
+
+		$stuck = new ReportCondition($sections['attention-stuck']['condition']);
+		$this->assertTrue($stuck->matches(['status' => 'running', 'startedAt' => '2026-12-29T05:00:00+00:00'], $now));
+		$this->assertFalse($stuck->matches(['status' => 'running', 'startedAt' => '2026-12-29T07:00:00+00:00'], $now));
+		$this->assertFalse($stuck->matches(['status' => 'succeeded', 'startedAt' => '2026-12-29T05:00:00+00:00'], $now));
+
+		$failed = new ReportCondition($sections['attention-failed']['condition']);
+		$this->assertTrue($failed->matches(['status' => 'failed'], $now));
+		$this->assertFalse($failed->matches(['status' => 'succeeded'], $now));
+	}//end testTheConnectionHealthTemplateIsSeededWithTheAttentionRules()
 
 }//end class

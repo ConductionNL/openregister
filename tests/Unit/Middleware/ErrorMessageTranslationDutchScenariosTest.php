@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Each scenario's refusal, sent through the middleware with the real `l10n/nl.json`, reads the spec's Dutch sentence.
- *
- * @covers \OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\ErrorMessageTranslationMiddleware::class)]
 class ErrorMessageTranslationDutchScenariosTest extends TestCase {
 
 	/**

@@ -1,4 +1,4 @@
-/**
+/*!
  * MDM Quality Store Module
  *
  * Backs the steward-facing "Data quality" views (Data Quality dashboard,
@@ -19,8 +19,8 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2
  *
- * @spec openspec/changes/mdm-frontend/tasks.md#task-1.1
- * @spec openspec/changes/mdm-merge-ui/tasks.md#task-1
+ * @spec openspec/specs/mdm-frontend/spec.md
+ * @spec openspec/specs/mdm-merge-ui/spec.md
  * @spec openspec/changes/mdm-survivorship-override/tasks.md#2.1
  */
 
@@ -523,7 +523,7 @@ export const useQualityStore = defineStore('quality', {
 		 *
 		 * @param {string|number} id Master object id.
 		 * @return {Promise<Array<object>>} Resolved source records (empty on failure).
-		 * @spec openspec/changes/archive/2026-10-05-mdm-reverse-fk-source-resolution/tasks.md#2.1
+		 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md
 		 */
 		async fetchMasterSources(id) {
 			if (!id) return []

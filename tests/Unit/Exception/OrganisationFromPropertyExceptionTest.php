@@ -27,7 +27,7 @@ use OCA\OpenRegister\Exception\OrganisationFromPropertyException;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-schema-can-derive-an-objects-organisation-from-a-property-req-oop-001
  */
 final class OrganisationFromPropertyExceptionTest extends TestCase {
 

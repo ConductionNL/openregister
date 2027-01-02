@@ -134,33 +134,49 @@ class ObjectSlugBackfillWriter {
 	private function writeChunk(ObjectSlugChangeSet $chunk, array &$tally): void {
 		$holders = $this->chunkHolders(chunk: $chunk);
 
-		$written = [];
 		$this->db->beginTransaction();
 		try {
-			foreach ($chunk->changes as $step) {
-				// A slug another object took meanwhile is not written.
-				$skipped = $this->takenWarning(step: $step, chunk: $chunk);
-				if ($this->takenMeanwhile(step: $step, holders: $holders) === false) {
-					$skipped = $this->writeStep(step: $step, chunk: $chunk);
-				}
-
-				if ($skipped === null) {
-					$written[] = $step;
-					continue;
-				}
-
-				$tally['skipped']++;
-				$this->logger->warning($skipped, ['app' => 'openregister', 'path' => 'backfill', 'objectUuid' => $step['uuid']]);
-			}
-
+			$written = $this->writeSteps(chunk: $chunk, holders: $holders);
 			$this->db->commit();
 		} catch (Throwable $e) {
 			$this->db->rollBack();
 			throw $e;
 		}
 
-		array_push($tally['applied'], ...$written);
+		$tally['skipped'] += $written['skipped'];
+		array_push($tally['applied'], ...$written['applied']);
 	}//end writeChunk()
+
+	/**
+	 * Write a chunk's steps, counting and logging the ones that are skipped.
+	 *
+	 * @param ObjectSlugChangeSet         $chunk   The chunk's writes and their table.
+	 * @param array<string, list<string>> $holders Slug => live holder uuids, read just now.
+	 *
+	 * @return array{applied: list<array>, skipped: int} The steps written, and the number skipped
+	 *                                                   because another object took the slug meanwhile.
+	 *
+	 * @throws Throwable When a write fails.
+	 */
+	private function writeSteps(ObjectSlugChangeSet $chunk, array $holders): array {
+		$applied = [];
+		foreach ($chunk->changes as $step) {
+			// A slug another object took meanwhile is not written.
+			$skipped = $this->takenWarning(step: $step, chunk: $chunk);
+			if ($this->takenMeanwhile(step: $step, holders: $holders) === false) {
+				$skipped = $this->writeStep(step: $step, chunk: $chunk);
+			}
+
+			if ($skipped === null) {
+				$applied[] = $step;
+				continue;
+			}
+
+			$this->logger->warning($skipped, ['app' => 'openregister', 'path' => 'backfill', 'objectUuid' => $step['uuid']]);
+		}
+
+		return ['applied' => $applied, 'skipped' => count($chunk->changes) - count($applied)];
+	}//end writeSteps()
 
 	/**
 	 * Who holds each of a chunk's new slugs right now.

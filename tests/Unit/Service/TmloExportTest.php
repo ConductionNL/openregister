@@ -34,6 +34,8 @@ use OCA\OpenRegister\Service\Edepot\MdtoInputReaders;
 use OCA\OpenRegister\Service\Edepot\MdtoPreconditions;
 use OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation;
 use OCA\OpenRegister\Service\Archival\RetentionEvaluator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Service\Edepot\MdtoSourceReader;
 use OCA\OpenRegister\Service\Edepot\MdtoValueReader;
@@ -46,28 +48,27 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Unit tests for TMLO MDTO XML export
- *
- * @covers \OCA\OpenRegister\Service\TmloService
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation
- * @uses \OCA\OpenRegister\Service\Archival\RetentionEvaluator
- * @uses \OCA\OpenRegister\Service\Archival\RetentionClock
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoBestandGenerator
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoPreconditions
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoSourceReader
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoValueReader
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoXmlGenerator
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup
- * @uses \OCA\OpenRegister\Service\Configuration\AppSettingsAccess
- * @uses \OCA\OpenRegister\Service\Edepot\ArchivalFactKey
- * @uses \OCA\OpenRegister\Service\Edepot\ArchivalSource
- * @uses \OCA\OpenRegister\Service\Edepot\InformatieobjectRun
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoBegrip
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoInputReaders
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoValueSources
- * @uses \OCA\OpenRegister\Service\Edepot\MdtoVerwijzing
  */
+#[CoversClass(\OCA\OpenRegister\Service\TmloService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ObjectArchivalAnnotation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\RetentionClock::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoBestandGenerator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoDocumentWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoPreconditions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoSourceReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoXmlGenerator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\AppSettingsAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalFactKey::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\InformatieobjectRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoBegrip::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoInputReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoValueSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Edepot\MdtoVerwijzing::class)]
 class TmloExportTest extends TestCase {
 
 	/**

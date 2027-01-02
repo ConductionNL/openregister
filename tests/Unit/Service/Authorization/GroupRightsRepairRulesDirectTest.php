@@ -52,8 +52,7 @@ class GroupRightsRepairRulesDirectTest extends TestCase {
 		$conditional = ['group' => 'woo-beheer', 'match' => ['status' => 'concept']];
 		$repair = $this->reconciler()->repairRules(
 			['public', 'team-noord', 'woo-extra'],
-			['woo-redactie', $conditional],
-			['woo-redactie', 'woo-beheer', 'woo-extra']
+			['declared' => ['woo-redactie', $conditional], 'groups' => ['woo-redactie', 'woo-beheer', 'woo-extra']]
 		);
 
 		$this->assertSame(['public', 'team-noord', 'woo-redactie', $conditional], $repair['rules']);
@@ -64,8 +63,7 @@ class GroupRightsRepairRulesDirectTest extends TestCase {
 	public function testADeclaredRuleAlreadyLiveStaysWhereItIs(): void {
 		$repair = $this->reconciler()->repairRules(
 			[['group' => 'woo-beheer', 'match' => ['status' => 'concept']], 'woo-redactie'],
-			['woo-redactie', ['match' => ['status' => 'concept'], 'group' => 'woo-beheer']],
-			['woo-redactie', 'woo-beheer']
+			['declared' => ['woo-redactie', ['match' => ['status' => 'concept'], 'group' => 'woo-beheer']], 'groups' => ['woo-redactie', 'woo-beheer']]
 		);
 
 		$this->assertSame([['group' => 'woo-beheer', 'match' => ['status' => 'concept']], 'woo-redactie'], $repair['rules']);
@@ -74,14 +72,14 @@ class GroupRightsRepairRulesDirectTest extends TestCase {
 	}//end testADeclaredRuleAlreadyLiveStaysWhereItIs()
 
 	public function testAReservedPrincipalAndAGrouplessRuleAreNeverRemoved(): void {
-		$repair = $this->reconciler()->repairRules(['public', ['match' => ['x' => 1]]], [], ['public']);
+		$repair = $this->reconciler()->repairRules(['public', ['match' => ['x' => 1]]], ['declared' => [], 'groups' => ['public']]);
 
 		$this->assertSame(['public', ['match' => ['x' => 1]]], $repair['rules']);
 		$this->assertSame([], $repair['removed']);
 	}//end testAReservedPrincipalAndAGrouplessRuleAreNeverRemoved()
 
 	public function testADeclaredRuleListedTwiceIsRestoredOnce(): void {
-		$repair = $this->reconciler()->repairRules([], ['woo-redactie', 'woo-redactie'], ['woo-redactie']);
+		$repair = $this->reconciler()->repairRules([], ['declared' => ['woo-redactie', 'woo-redactie'], 'groups' => ['woo-redactie']]);
 
 		$this->assertSame(['woo-redactie'], $repair['rules']);
 		$this->assertSame(['woo-redactie'], $repair['restored']);

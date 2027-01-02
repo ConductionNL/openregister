@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunSampledJson;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
@@ -210,6 +211,8 @@ class FlowRunController extends Controller {
 	 * `since` is a 400 rather than an unfiltered list. A `flowIds` list is
 	 * served as light rows (no marking, placeItems, items, context or log) with
 	 * their `outcome`; one flow's history and the run itself still serve whole runs.
+	 * `parentRunUuid` narrows to the runs that one run started, so its run page
+	 * can link them.
 	 *
 	 * @return JSONResponse The runs plus the paging window.
 	 *
@@ -270,18 +273,18 @@ class FlowRunController extends Controller {
 	 * instance, where a backfill's child runs each carry an issue). One flow's
 	 * history keeps whole runs; its canvas reads their logs.
 	 *
-	 * @return FlowRunListing The filters (flowId, status, since, flowIds) with the window and the columns
+	 * @return FlowRunListing The filters (flowId, status, since, flowIds, parentRunUuid) with the window and the columns
 	 */
 	private function historyListing(?DateTime $since, FlowRunListing $window): FlowRunListing {
 		$filter = new FlowRunFilter(
-			flowId: $this->stringOrNull(value: $this->request->getParam('flowId')),
+			flows: new FlowRunFlows(flowId: $this->stringOrNull(value: $this->request->getParam('flowId')), flowIds: $this->flowIdsParam()),
 			status: $this->stringOrNull(value: $this->request->getParam('status')),
 			since: $since,
-			flowIds: $this->flowIdsParam()
+			parentRunUuid: $this->stringOrNull(value: $this->request->getParam('parentRunUuid'))
 		);
 
 		$columns = FlowRunMapperInterface::LIGHT_COLUMNS;
-		if ($filter->flowId !== null && $filter->flowIds === []) {
+		if ($filter->flows->flowId !== null && $filter->flows->flowIds === []) {
 			$columns = ['*'];
 		}
 

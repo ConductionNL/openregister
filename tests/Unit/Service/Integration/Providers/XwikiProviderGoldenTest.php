@@ -36,21 +36,19 @@ use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouterInterface;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCP\App\IAppManager;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Observable behaviour of the XWiki provider.
- *
- * @covers \OCA\OpenRegister\Service\Integration\Providers\XwikiProvider
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses   \OCA\OpenRegister\Service\Integration\UpstreamRequest
- * @uses   \OCA\OpenRegister\Db\XwikiLink
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting
- * @uses \OCA\OpenRegister\Service\Integration\UpstreamRequest
  */
+#[CoversClass(\OCA\OpenRegister\Service\Integration\Providers\XwikiProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\ConnectorRouting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\UpstreamRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\XwikiLink::class)]
 class XwikiProviderGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/xwiki-provider-golden.json';

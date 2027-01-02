@@ -1,0 +1,11 @@
+{
+  "change": "report-status-history-percentiles",
+  "tracking_issue": 23596,
+  "feature_branch": "feature/23596/report-status-history-percentiles",
+  "tasks": [
+    {"id": 1, "title": "Spec delta with the three scenarios", "status": "done"},
+    {"id": 2, "title": "Median and P90 as status history metrics, reusing the existing percentile helper", "status": "done"},
+    {"id": 3, "title": "Unit tests", "status": "done"},
+    {"id": 4, "title": "Template docs", "status": "done"}
+  ]
+}

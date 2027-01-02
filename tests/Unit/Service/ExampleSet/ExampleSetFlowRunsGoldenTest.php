@@ -35,23 +35,23 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns;
 use OCA\OpenRegister\Service\Flow\FlowRunSeeds;
 use OCP\AppFramework\Db\Entity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns
- * @uses \OCA\OpenRegister\Db\Flow
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot
- * @uses \OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunSeeds
- * @uses \OCA\OpenRegister\Db\Flow\FlowSelection
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRuns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRunsWrite::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFlowRunCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunSeeds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ExampleSetFlowRunsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/example-set-flow-runs-golden.json';
 

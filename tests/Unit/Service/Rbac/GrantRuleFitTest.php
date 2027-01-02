@@ -25,17 +25,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Rbac\GrantRuleFit;
 use OCA\OpenRegister\Service\Rbac\HeldRule;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a rule entry fits a record, and which principal type a rule names.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\GrantRuleFit
- * @uses \OCA\OpenRegister\Service\Rbac\HeldRule
- * @uses   \OCA\OpenRegister\Service\Rbac\HeldRule
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantRuleFit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HeldRule::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class GrantRuleFitTest extends TestCase {
 
 	/**

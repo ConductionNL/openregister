@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\ExampleSet;
 
 use OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Every refusal of a saved view, and the views that pass.
- *
- * @covers \OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
 class ExampleSetViewsRefusalTest extends TestCase {
 
 	/**

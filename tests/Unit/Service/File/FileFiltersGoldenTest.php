@@ -15,13 +15,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\FileListFilter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\FileListFilter
- *
  * @spec openspec/specs/file-actions/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\FileListFilter::class)]
 class FileFiltersGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/file-filters-golden.json';
 

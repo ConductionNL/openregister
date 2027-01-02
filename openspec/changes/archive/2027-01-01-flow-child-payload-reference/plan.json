@@ -1,0 +1,6 @@
+{
+  "change": "flow-child-payload-reference",
+  "tracking_issue": 1016,
+  "tracking_repo": "ConductionNL/hydra",
+  "feature_branch": "feature/1016/flow-child-payload-reference"
+}

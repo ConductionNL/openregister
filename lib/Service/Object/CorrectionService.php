@@ -128,7 +128,8 @@ class CorrectionService implements CorrectionServiceInterface {
 	}//end correct()
 
 	/**
-	 * Write a checked correction through the save path and record it on the audit trail.
+	 * Write a checked correction through the save path and record it on the audit trail,
+	 * with its reason, the right used, the actor and the changed fields.
 	 *
 	 * @param IUser      $user       The correcting user, who holds the right.
 	 * @param Correction $correction The record, the reason and the values.
@@ -138,22 +139,31 @@ class CorrectionService implements CorrectionServiceInterface {
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md
 	 */
 	private function applyCorrection(IUser $user, Correction $correction): array {
-		$target    = $correction->target;
-		$existing  = $this->storedRecord(target: $target);
-		$before    = $existing->getObject();
-		$merged    = array_merge($before, $correction->values);
-		$corrected = $this->objectService->saveObject(
-			object: $merged,
+		$existing  = $this->storedRecord(target: $correction->target);
+		$fields    = $correction->fieldChanges(before: $existing->getObject());
+		$corrected = $this->saveMerged(existing: $existing, correction: $correction);
+		$context   = ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
+
+		return ['object' => $corrected, 'audit' => $this->auditing->record(object: $corrected, context: $context)];
+	}//end applyCorrection()
+
+	/**
+	 * Save the stored record with the corrected values laid over it.
+	 *
+	 * @param ObjectEntity $existing   The stored record.
+	 * @param Correction   $correction The record, the reason and the values.
+	 *
+	 * @return ObjectEntity The corrected record.
+	 */
+	private function saveMerged(ObjectEntity $existing, Correction $correction): ObjectEntity {
+		return $this->objectService->saveObject(
+			object: array_merge($existing->getObject(), $correction->values),
 			options: new ObjectSaveOptions(
-				target: $target->findTarget(),
+				target: $correction->target->findTarget(),
 				uuid: $existing->getUuid()
 			)
 		);
-
-		$fields  = $correction->fieldChanges(before: $before);
-		$context = ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
-		return ['object' => $corrected, 'audit' => $this->auditing->record(object: $corrected, context: $context)];
-	}//end applyCorrection()
+	}//end saveMerged()
 
 	/**
 	 * The record as stored, read without RBAC: the right was checked on the caller.

@@ -26,6 +26,8 @@ use GuzzleHttp\Exception\TransferException;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Service\Configuration\FetchHandler;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Http\Message\ResponseInterface;
@@ -35,10 +37,9 @@ use RuntimeException;
 /**
  * A transport error during the GET is answered by get() itself (400); these tests
  * cover what escapes it: an error while reading the response (Guzzle or not) is a 500.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\FetchHandler
- * @uses   \OCA\OpenRegister\Db\Configuration
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\FetchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 class FetchHandlerRemoteFailureTest extends TestCase
 {
     /** @var Client&MockObject */

@@ -99,15 +99,10 @@ class ErasureRunner implements ErasureRunnerInterface {
 	#[\Override]
 	public function run(ErasurePreview $record): array {
 		$run = new ApprovedErasureRun(record: $record);
-		$subject = new SubjectQuery(subjectId: $run->subject(), type: $record->getSubjectType());
-		// One discovery serves the staleness check and the run: it scans every register.
-		$hits = $this->subjects->findSubjectObjects($subject);
-		$fresh = $this->previewService->previewFromHits(subject: $subject, eraseMode: $run->mode(), hits: $hits);
-		$this->refuseIfStale(record: $record, freshDigest: $fresh['digest']);
+		$items = $this->freshItems(run: $run, record: $record);
 
-		$run->hits = $this->hitsByUuid(hits: $hits);
 		$run->outcome = $this->emptyOutcome(run: $run);
-		foreach ($fresh['items'] as $item) {
+		foreach ($items as $item) {
 			$this->runOne(run: $run, item: $item);
 		}
 
@@ -116,6 +111,29 @@ class ErasureRunner implements ErasureRunnerInterface {
 
 		return $outcome;
 	}//end run()
+
+	/**
+	 * Discover the subject again, refuse when the approved preview is stale, and keep the hits on the run.
+	 *
+	 * @param ApprovedErasureRun $run    The run: the preview, its subject and mode.
+	 * @param ErasurePreview     $record The approved preview.
+	 *
+	 * @return array<int, array<string, mixed>> The items of the preview recomputed now.
+	 *
+	 * @throws ErasureRefusedException When the approved preview no longer describes the world.
+	 */
+	private function freshItems(ApprovedErasureRun $run, ErasurePreview $record): array {
+		$subject = new SubjectQuery(subjectId: $run->subject(), type: $record->getSubjectType());
+		// One discovery serves the staleness check and the run: it scans every register.
+		$hits = $this->subjects->findSubjectObjects($subject);
+		$request = new ErasurePreviewRun(subjectId: $subject->subjectId, type: $subject->type, eraseMode: $run->mode());
+		$fresh = $this->previewService->previewFromHits(request: $request, hits: $hits);
+		$this->refuseIfStale(record: $record, freshDigest: $fresh['digest']);
+
+		$run->hits = $this->hitsByUuid(hits: $hits);
+
+		return $fresh['items'];
+	}//end freshItems()
 
 	/**
 	 * Refuse before any write when the world moved since the approval.

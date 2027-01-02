@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCA\OpenRegister\Kernel\Contracts\PortalPropertyPolicyInterface;
 /**
  * The read and write rules of the `portal` property key.
  *
- * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+ * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
  */
 final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 
@@ -90,7 +90,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return string One of LEVELS.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	public static function levelOf(mixed $definition): string {
 		if (is_array($definition) === false || is_string($definition[self::KEY] ?? null) === false) {
@@ -116,7 +116,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return array<string, mixed> The object without the properties the portal may not see.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-an-internal-note-stays-off-the-portal
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function readable(array $properties, array $object): array {
@@ -145,7 +145,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function refusedChanges(array $properties, array $incoming, ?array $existing): array {
@@ -166,7 +166,7 @@ final class PortalPropertyPolicy implements PortalPropertyPolicyInterface {
 	 *
 	 * @return array<int, string> The refused property names; empty when the write may go ahead.
 	 *
-	 * @spec openspec/changes/a-property-says-what-the-portal-may-do-with-it/specs/schema-property-exploration/spec.md#scenario-the-resident-changes-only-what-they-may-change
+	 * @spec openspec/specs/schema-property-exploration/spec.md#requirement-a-property-declares-what-the-portal-may-do-with-it
 	 */
 	#[\Override]
 	public function refusedReplaceChanges(array $properties, array $incoming, ?array $existing): array {

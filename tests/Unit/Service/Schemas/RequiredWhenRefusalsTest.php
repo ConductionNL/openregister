@@ -13,15 +13,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RequiredWhenRefusalsInterface;
 use OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The write listener's `requiredWhen` check, as Core answers it through the port.
  *
- * @covers \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class)]
 class RequiredWhenRefusalsTest extends TestCase {
 
 	/**

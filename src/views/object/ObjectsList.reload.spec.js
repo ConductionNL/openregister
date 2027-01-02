@@ -1,4 +1,4 @@
-/**
+/*!
  * ObjectsList: when the list loads (only with a register and a schema in
  * scope), what it asks the store, the loader state, the page-size change
  * that refetches exactly once, the debounced search and the add action.
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import ObjectsList from './ObjectsList.vue'
 import { openAddObjectModal } from '../../composables/openAddObject.js'
 import { objectStore } from '../../store/store.js'

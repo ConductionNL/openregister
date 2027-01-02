@@ -139,7 +139,7 @@ class DepartmentMatrixPersonValues {
 	public function valuesFor(array|null $source, string|null $userId): array {
 		$schemaRef = trim((string)($source['schema'] ?? ''));
 		$property  = trim((string)($source['property'] ?? ''));
-		if (self::canLookUp(schemaRef: $schemaRef, property: $property, userId: $userId) === false) {
+		if (self::canLookUp(named: [$schemaRef, $property], userId: $userId) === false) {
 			return [];
 		}
 
@@ -157,16 +157,15 @@ class DepartmentMatrixPersonValues {
 	/**
 	 * Whether a person source and a user are complete enough to look the user's values up.
 	 *
-	 * @param string      $schemaRef The trimmed person schema.
-	 * @param string      $property  The trimmed property holding the values.
-	 * @param string|null $userId    The current user.
+	 * @param array{0: string, 1: string} $named  The trimmed person schema and the trimmed property holding the values.
+	 * @param string|null                 $userId The current user.
 	 *
 	 * @return bool True when the schema, the property and the user are all named.
 	 *
 	 * @psalm-assert-if-true non-empty-string $userId
 	 */
-	private static function canLookUp(string $schemaRef, string $property, string|null $userId): bool {
-		return $schemaRef !== '' && $property !== '' && $userId !== null && $userId !== '';
+	private static function canLookUp(array $named, string|null $userId): bool {
+		return $named[0] !== '' && $named[1] !== '' && $userId !== null && $userId !== '';
 	}//end canLookUp()
 
 	/**
@@ -269,18 +268,32 @@ class DepartmentMatrixPersonValues {
 	 * filter the search layer did not understand would come back as no filter
 	 * at all, and every person's department would become this user's.
 	 *
-	 * @param array<int, mixed> $persons  The objects the search returned.
-	 * @param string            $property The property holding the values.
-	 * @param string            $match    The property matched against the user id.
-	 * @param string            $userId   The current user.
+	 * @param array<int, mixed> $persons The objects the search returned.
+	 * @param PersonValueQuery  $query   The property holding the values, and which persons are the user.
 	 *
 	 * @return string[] The values, unique and non-empty.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
 	 */
-	public static function collect(array $persons, string $property, string $match, string $userId): array {
-		return self::valuesOf(rows: self::matching(persons: $persons, who: new PersonMatch(field: $match, userId: $userId)), property: $property);
+	public static function collect(array $persons, PersonValueQuery $query): array {
+		return self::valuesOf(rows: self::matching(persons: $persons, who: $query->who), property: $query->property);
 	}//end collect()
+
+	/**
+	 * The values of a member-of lookup's property over the persons that really match its user.
+	 *
+	 * @param array<int, mixed> $persons The objects the search returned.
+	 * @param MemberOfLookup    $lookup  The normalised operand (`property`, `match`) and the current user.
+	 *
+	 * @return string[] The values, unique and non-empty.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+	 */
+	public static function collectFor(array $persons, MemberOfLookup $lookup): array {
+		$who = new PersonMatch(field: $lookup->spec['match'], userId: $lookup->userId);
+
+		return self::collect(persons: $persons, query: new PersonValueQuery(property: $lookup->spec['property'], who: $who));
+	}//end collectFor()
 
 	/**
 	 * The bodies of the persons whose match field really holds the user.

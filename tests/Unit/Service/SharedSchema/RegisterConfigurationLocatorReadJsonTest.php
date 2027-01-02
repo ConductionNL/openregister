@@ -13,12 +13,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SharedSchema;
 
 use OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator
- */
+#[CoversClass(\OCA\OpenRegister\Service\SharedSchema\RegisterConfigurationLocator::class)]
 final class RegisterConfigurationLocatorReadJsonTest extends TestCase {
 
 	/**
