@@ -2090,3 +2090,7 @@
 2027-01-01T22:12:32Z dossiq story dossiq#11365 not linked under epic #10348
 2027-01-01T22:12:32Z dossiq feature/performance #11360 red told on dossiq#10348 (story #11365)
 2027-01-01T23:12:41Z dossiq feature/performance #11360 held: needs a bypass (ruleset blocks a normal merge)
+2027-01-02T00:28:58Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T00:29:36Z portaliq feature/refactoring #6249 held: new red: PHP Quality (phpcs);
+2027-01-02T00:29:40Z portaliq story portaliq#6250 not linked under epic #5080
+2027-01-02T00:29:40Z portaliq feature/refactoring #6249 red told on portaliq#5080 (story #6250)
