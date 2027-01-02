@@ -2801,3 +2801,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T04:51:07Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present type=fine-grained graphql=blocked write=WRITE config skill:yes reviewskill:yes
 2027-01-02T04:56:37Z rc-5 start rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T05:10:44Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T05:28:26Z rc-7 end ConductionNL/planninq#2051 built: settings section, l10n, openapi fix; PR #2077 (replaces draft #2073)
