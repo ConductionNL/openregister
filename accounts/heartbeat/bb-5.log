@@ -879,3 +879,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T07:27:43Z bb-5 end ConductionNL/pipelinq#6910 all 20 units split, PR #7182 ready; reviewed+approved buildiq#2992 and humaniq#2314 (promotions), merged main into keepiq#3316
 - 2027-01-02T07:30:58Z bb-5 end ConductionNL/.github#1522 tables PR #177 ready (ColumnService test factory)
 - 2027-01-02T07:30:58Z bb-5 run-end 0m reason:other: see start time; pipelinq#6910 PR #7182 ready, tables#177 ready, 2 promotion approvals, keepiq#3316 conflict fixed stories:ConductionNL/pipelinq#6910,ConductionNL/.github#1522
+- 2027-01-02T07:36:47Z bb-5 end ConductionNL/pipelinq#6919 slice PR #7185 ready
+- 2027-01-02T07:42:10Z bb-5 end ConductionNL/pipelinq#6920 slice PR #7186 ready
