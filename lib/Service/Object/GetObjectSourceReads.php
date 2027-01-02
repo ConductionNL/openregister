@@ -128,16 +128,8 @@ class GetObjectSourceReads
      */
     public function find(ObjectSourceBinding $source, ObjectFindRequest $request): ObjectEntity
     {
-        $id = (string) $request->id;
-        if ($source->register === null) {
-            // A sourced table lives in a register: without one the read answers as any missing object.
-            throw new DoesNotExistException(sprintf('Object %s not found', $id));
-        }
-
-        $virtual = $source->provider?->find(
-            source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
-            id: $id
-        );
+        $id      = (string) $request->id;
+        $virtual = $this->sourced(source: $source, id: $id);
         if ($virtual === null
             || ($request->rbac === true && $this->sources->refusesRead(schema: $source->schema, object: $virtual) === true)
         ) {
@@ -146,6 +138,28 @@ class GetObjectSourceReads
 
         return $virtual;
     }//end find()
+
+    /**
+     * The provider's object for an id, or null when there is none.
+     *
+     * A sourced table lives in a register: without one the read answers as any missing object.
+     *
+     * @param ObjectSourceBinding $source The schema's object source.
+     * @param string              $id     The object id.
+     *
+     * @return ObjectEntity|null The object.
+     */
+    private function sourced(ObjectSourceBinding $source, string $id): ?ObjectEntity
+    {
+        if ($source->register === null) {
+            return null;
+        }
+
+        return $source->provider?->find(
+            source: new SourcedTable(table: new RegisterSchema(register: $source->register, schema: $source->schema), config: $source->config()),
+            id: $id
+        );
+    }//end sourced()
 
     /**
      * List objects live from their object-source provider; a missing provider lists nothing.
