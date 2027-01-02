@@ -96,6 +96,11 @@ namespace OCA\OpenRegister\Service\Dmn {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface FieldEncryptionHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\FieldEncryptionHandlerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}

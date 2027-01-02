@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Service\FieldEncryptionHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FieldEncryptionHandlerInterface;
 use OCP\IDBConnection;
 
 /**

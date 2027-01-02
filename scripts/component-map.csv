@@ -5164,7 +5164,7 @@ Service/ExecutedDestruction.php,,Service,,,,,Compliance
 Kernel/Contracts/Core/FailedAttempt.php,,Kernel,,,,,Core
 Service/FederationShareServiceInterface.php,,Service,,,,,Integrations
 Service/FieldDecryptionScope.php,,Service,,,,,Core
-Service/FieldEncryptionHandlerInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/FieldEncryptionHandlerInterface.php,,Kernel,,,,,Core
 Service/FileFolderServiceInterface.php,,Service,,,,,Files
 Service/FileHandlerSupportInterface.php,,Service,,,,,Files
 Service/FileHandlerContextInterface.php,,Service,,,,,Files

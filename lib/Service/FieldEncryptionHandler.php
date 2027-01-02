@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\FieldDecryptionException;
+use OCA\OpenRegister\Kernel\Contracts\Core\FieldEncryptionHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\FieldEnvelopeOpenerInterface;
 use OCP\Security\ICrypto;
 use Psr\Log\LoggerInterface;
