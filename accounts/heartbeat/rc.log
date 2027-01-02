@@ -2941,3 +2941,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T12:52:06Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:04:05Z rc-4 end ConductionNL/portaliq#6193 three slice PRs (#6449 #6450 #6452); reviews: pipelinq#7263 and #7262 approved
 - 2027-01-02T13:04:05Z rc-4 run-end 25m reason:other: review queue left only promotions the render script refuses and an oversized PR (openregister#21799, about 4,700 lines); three refactoring slices done, then the next slice was not worth a PR stories:ConductionNL/portaliq#6193
+2027-01-02T13:01:36Z rc-8 end ConductionNL/openregister#19122 three consumer PRs (portaliq#6442, filinq#3617, dossiq#11624); humaniq#2323 red fixed; dossiq#11561 and shillinq#5542 reviews held (pool-body promotion gap .github#1611/#1612, gate 53 until .github#1446)
+- 2027-01-02T13:01:36Z rc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#19122,ConductionNL/humaniq#2323
