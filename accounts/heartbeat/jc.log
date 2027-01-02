@@ -3043,3 +3043,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T11:13:23Z jc-2 run-end 42m reason:other: review queue emptied and the next PR was lost to another worker; stories:ConductionNL/decidiq#3570,ConductionNL/openregister#23726
 2027-01-02T11:14:47Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T11:26:36Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T11:35:22Z jc-1 end ConductionNL/dossiq#11270 PR #11572 beschikkingnummer format from the subsidie package
+- 2027-01-02T11:35:22Z jc-1 run-end 40m reason:other: one slice built and pushed; review queue held only large promotion PRs; stories:ConductionNL/dossiq#11270,ConductionNL/launchpad#4748
