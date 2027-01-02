@@ -74,8 +74,7 @@ class ScheduleFlowStoreTest extends TestCase {
 			new ScheduleRelease($application, [], 'pieter'),
 			'nightly',
 			true,
-			'0 3 * * *',
-			['type' => 'x', 'config' => []]
+			new \OCA\OpenRegister\AppHost\Scheduling\ScheduleStep('0 3 * * *', ['type' => 'x', 'config' => []])
 		);
 	}
 
