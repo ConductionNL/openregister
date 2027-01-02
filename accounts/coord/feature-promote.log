@@ -2142,3 +2142,6 @@
 2027-01-02T06:29:41Z hermiq feature/test-coverage CONFLICT merging main in
 2027-01-02T06:29:44Z hermiq feature/test-coverage no snapshot: SPLIT 890386d3c7508a64885f3ac01d6f614492853a3e 5039
 2027-01-02T06:29:49Z launchpad feature/test-coverage CONFLICT merging main in
+2027-01-02T07:19:58Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T07:20:29Z portaliq feature/refactoring #6258 held: new red: Frontend Check (check:l10n-js) Frontend Check (check:reuse) Frontend Check (check:schema-l10n) Frontend Check (check:specs) Frontend Check (format) PHPUnit (PHP 8.4, NC stable35, pgsql);
+2027-01-02T07:21:00Z opencatalogi feature/test-coverage PROMOTED #4253
