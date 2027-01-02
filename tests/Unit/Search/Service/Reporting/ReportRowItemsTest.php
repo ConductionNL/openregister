@@ -185,11 +185,11 @@ class ReportRowItemsTest extends TestCase {
 		);
 		$widgets = [['widget' => ['title' => 'Assets', 'subtitle' => '2026', 'type' => 'table'], 'data' => $data]];
 
-		$html = (new HtmlReportWriter())->write(['titel' => 'Assets', 'widgets' => []], $widgets);
+		$html = (new HtmlReportWriter())->write(['title' => 'Assets', 'widgets' => []], $widgets);
 		$this->assertStringContainsString('<th>Year</th><th>name</th><th>bookValue</th>', $html);
 		$this->assertStringContainsString('<td>Brug</td>', $html);
 
-		$csv = (new SpreadsheetReportWriter())->write(new ReportContent(['titel' => 'Assets', 'widgets' => []], $widgets), 'csv');
+		$csv = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'Assets', 'widgets' => []], $widgets), 'csv');
 		$this->assertStringContainsString('"2026","School","900000"', $csv);
 	}//end testTheWritersRenderTheItemRows()
 

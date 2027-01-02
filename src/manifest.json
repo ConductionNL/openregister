@@ -562,7 +562,7 @@
         "cardSource": {
           "url": "/apps/openregister/api/objects/reports/dashboard?_limit=200",
           "responsePath": "results",
-          "fields": { "label": "titel", "description": "beschrijving", "category": "category", "meta": "widgets" },
+          "fields": { "label": "title", "description": "description", "category": "category", "meta": "widgets" },
           "route": "reportView",
           "countLabel": "Widgets: {count}"
         },

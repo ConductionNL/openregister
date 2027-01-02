@@ -171,6 +171,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Quality {
+	interface UniqueHintAnnotationValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Rbac {
 	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
 	}
@@ -223,6 +228,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service {
 	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface TenantStatusInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface {
 	}
 }
 
