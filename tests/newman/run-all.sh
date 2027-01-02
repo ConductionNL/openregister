@@ -171,6 +171,9 @@ declare -A DOMAIN_COLLECTIONS=(
     # source sync, endpoint logs, federation shares, credentials, setup), with success and error cases.
     [resource-routes]="$REPO_ROOT/tests/integration/openregister-api-registers-schemas.postman_collection.json"
     [unified-search]="$REPO_ROOT/tests/integration/openregister-unified-search.postman_collection.json"
+    # Needs the fixture app tests/fixtures/apps/orpickerfixture enabled next to
+    # OpenRegister; not in DOMAIN_ORDER, run with COLLECTIONS=app-picker (CI does).
+    [app-picker]="$REPO_ROOT/tests/integration/openregister-app-picker.postman_collection.json"
     [jsonld]="$REPO_ROOT/tests/integration/openregister-jsonld.postman_collection.json"
     [register-resolver]="$REPO_ROOT/tests/integration/openregister-register-resolver.postman_collection.json"
     [referential-integrity]="$REPO_ROOT/tests/integration/openregister-referential-integrity.postman_collection.json"
