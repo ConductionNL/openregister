@@ -35,6 +35,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceSource;
 use OCA\OpenRegister\Notifications\Service\Timeline\TextBlockService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException;
@@ -101,6 +102,42 @@ class TimelineEntryGoldenTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end entryService()
+
+	private function entryActions(?TimelineEntryMapper $mapper = null, bool $mayManage = true): TimelineEntryActions {
+		if ($mapper === null) {
+			$mapper = $this->createMock(TimelineEntryMapper::class);
+			$mapper->method('insert')->willReturnArgument(0);
+			$mapper->method('update')->willReturnArgument(0);
+		}
+
+		$kinds = $this->createMock(TimelineKindService::class);
+		$kinds->method('validateFields')->willReturnCallback(
+			function (?string $kindSlug, array $fields): array {
+				$this->log[] = 'validate '.json_encode([$kindSlug, $fields]);
+				return ['accepted' => count($fields)];
+			}
+		);
+		$kinds->method('carriesFollowUp')->willReturnCallback(static fn (?string $kindSlug): bool => $kindSlug === 'terugbel');
+		$languages = $this->createMock(LanguageDetector::class);
+		$languages->method('detect')->willReturnCallback(static fn (string $text): string => 'taal-'.$text);
+		$visibility = $this->createMock(TimelineVisibilityService::class);
+		$visibility->method('normalise')->willReturnCallback(static fn (?string $value): string => 'norm-'.(string)$value);
+		$visibility->method('mayManage')->willReturn($mayManage);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$records = new TimelineEntryRecords(entryMapper: $mapper, kinds: $kinds, languages: $languages);
+		return new TimelineEntryActions(
+			records: $records,
+			visibility: $visibility,
+			guards: new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $session, groups: null)
+			),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+	}//end entryActions()
 
 	public function testAListPassesTheVisibilityFilterAndThePageToTheRead(): void {
 		$mapper = $this->createMock(TimelineEntryMapper::class);
@@ -174,7 +211,7 @@ class TimelineEntryGoldenTest extends TestCase {
 		return $service->syncFromNote(new NoteRewrite(41, $message, $visibility));
 	}//end syncFromNote()
 
-	private function pin(TimelineEntryService $service, TimelineEntry $entry, bool $pinned): TimelineEntry {
+	private function pin(TimelineEntryActions $service, TimelineEntry $entry, bool $pinned): TimelineEntry {
 		return $service->pin($this->object(), new EntryPin($entry, $pinned));
 	}//end pin()
 
@@ -207,7 +244,7 @@ class TimelineEntryGoldenTest extends TestCase {
 	}//end testSyncingWritesTheNewTextLanguageAndFlag()
 
 	public function testAPinNamesTheCallerAndTakingItOffClearsThat(): void {
-		$service = $this->entryService();
+		$service = $this->entryActions();
 		$entry = new TimelineEntry();
 
 		$this->pin($service, $entry, true);
@@ -228,7 +265,7 @@ class TimelineEntryGoldenTest extends TestCase {
 		$entry = new TimelineEntry();
 
 		try {
-			$this->pin($this->entryService($mapper, mayManage: false), $entry, true);
+			$this->pin($this->entryActions($mapper, mayManage: false), $entry, true);
 			$this->fail('pinned');
 		} catch (TimelinePermissionException $e) {
 			$this->assertSame('You do not have permission to pin entries on this object', $e->getMessage());
