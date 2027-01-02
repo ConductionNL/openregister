@@ -44,7 +44,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Hardening;
 
 use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
-use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface;
 
 /**
@@ -79,54 +78,17 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	}//end __construct()
 
 	/**
-	 * The report, ready to serve.
-	 *
-	 * @return array<string, mixed> The report.
-	 *
-	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
-	 */
-	#[\Override]
-	public function report(): array {
-		$controls = $this->controls();
-		$failing = $this->failingIds(controls: $controls);
-
-		return [
-			'generated' => (new DateTimeImmutable())->format(DATE_ATOM),
-			'meetsAllFloors' => ($failing === []),
-			'failing' => $failing,
-			'controls' => array_map(
-				static fn (HardeningControl $control): array => $control->jsonSerialize(),
-				$controls
-			),
-			'observed' => $this->observed(),
-		];
-
-	}//end report()
-
-	/**
-	 * The ids of the controls that do not meet their floor.
-	 *
-	 * @param array<int, HardeningControl> $controls The controls.
-	 *
-	 * @return array<int, string> The failing ids, in control order.
-	 */
-	private function failingIds(array $controls): array {
-		$failing = [];
-		foreach ($controls as $control) {
-			if ($control->meetsFloor() === false) {
-				$failing[] = $control->label->id;
-			}
-		}
-
-		return $failing;
-	}//end failingIds()
-
-	/**
 	 * What the platform is observed to do: brute-force state, throttled surfaces, origins, address allowlists and password policy.
 	 *
+	 * Public so the hardening route can keep this posture detail beside the
+	 * figures it reads from the report engine.
+	 *
 	 * @return array<string, mixed> The observations.
+	 *
+	 * @spec openspec/changes/hardening-report-engine-template/specs/instance-hardening/spec.md
 	 */
-	private function observed(): array {
+	#[\Override]
+	public function observed(): array {
 		$origins = $this->posture->policy->allowedOrigins();
 
 		return [
@@ -150,6 +112,7 @@ class HardeningReportService implements HardeningReportServiceInterface {
 	 *
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 */
+	#[\Override]
 	public function controls(): array {
 		return array_merge(
 			$this->passwordRows(),

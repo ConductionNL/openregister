@@ -3,7 +3,7 @@
   "info": {
     "title": "Report templates",
     "description": "Report templates: what a generated report counts and how it is laid out. A template names its data source (register, schema, filters), the date property a period narrows, and its sections. POST /api/reports/generate renders one over a period as PDF, ODS, XLSX, CSV or HTML, counting with the caller's rights. Materialised by the ImportReportTemplatesRegister repair step (ADR-037).",
-    "version": "1.7.0"
+    "version": "1.8.0"
   },
   "x-openregister": {
     "type": "core",
@@ -14,6 +14,40 @@
       "description": "The report templates OpenRegister ships itself.",
       "objects": {
         "report-templates": [
+          {
+            "name": "Hardening report",
+            "slug": "hardening-report",
+            "app": "openregister",
+            "description": "Every hardening control with the value in force, its floor and whether it meets it, read from the platform at render time.",
+            "dataSource": {
+              "type": "hardeningControls"
+            },
+            "sections": [
+              {
+                "key": "controls",
+                "title": "Controls",
+                "type": "rows",
+                "columns": ["id", "title", "category", "source", "unit", "value", "floor", "comparator", "state", "meetsFloor", "note"]
+              },
+              {
+                "key": "failing",
+                "title": "Controls below their floor",
+                "type": "rows",
+                "columns": ["id", "title", "category", "source", "unit", "value", "floor", "comparator", "state", "meetsFloor", "note"],
+                "filters": {
+                  "meetsFloor": false
+                }
+              },
+              {
+                "key": "failingCount",
+                "title": "Controls below their floor",
+                "type": "total",
+                "filters": {
+                  "meetsFloor": false
+                }
+              }
+            ]
+          },
           {
             "name": "Connection health report",
             "slug": "connection-health-report",
@@ -132,7 +166,7 @@
       "report-templates": {
         "slug": "report-templates",
         "title": "Report template",
-        "version": "1.5.0",
+        "version": "1.6.0",
         "published": "2026-01-01T00:00:00+00:00",
         "summary": "What a generated report counts, per section, over a period.",
         "description": "A report template. dataSource names the register, schema and filters every section counts in unless the section names its own. dateField is the date property a period narrows (default _created). Each section is one aggregation in the period: total (one number), grouped (a metric per value of groupBy, with every key in rows present, 0 included) or series (a count per interval bucket of the date property). compareWithPreviousYear adds the same section one year earlier.",
@@ -264,10 +298,11 @@
                 "type": "string",
                 "enum": [
                   "objects",
-                  "auditTrail"
+                  "auditTrail",
+                  "hardeningControls"
                 ],
                 "title": "Type",
-                "description": "objects (the default) counts stored objects; auditTrail counts the audit trail entries the reader may read."
+                "description": "objects (the default) counts stored objects; auditTrail counts the audit trail entries the reader may read; hardeningControls reads the instance's hardening controls at render time (administrators only)."
               },
               "register": {
                 "type": "string",

@@ -25,50 +25,56 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 
 /**
- * The data of a section whose template reads a trail: the audit trail or the search trail.
+ * The data of a section whose template reads a source that is not stored objects: the audit trail, the search
+ * trail or the instance's hardening controls.
  *
- * Each counter is optional; a template over a trail whose counter is not wired is refused.
+ * Each reader is optional; a template over a source whose reader is not wired is refused.
  *
  * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+ * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
  */
 class ReportTrailSources {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportAuditTrailCounts|null  $auditTrail  Counts a template whose data source is the audit trail.
-	 * @param ReportSearchTrailCounts|null $searchTrail Counts a template whose data source is the search trail.
+	 * @param ReportAuditTrailCounts|null        $auditTrail        Counts a template whose data source is the audit trail.
+	 * @param ReportSearchTrailCounts|null       $searchTrail       Counts a template whose data source is the search trail.
+	 * @param ReportHardeningControlsSource|null $hardeningControls Lists or counts the instance's hardening controls.
 	 */
 	public function __construct(
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 		private readonly ?ReportSearchTrailCounts $searchTrail = null,
+		private readonly ?ReportHardeningControlsSource $hardeningControls = null,
 	) {
 	}//end __construct()
 
 	/**
-	 * The section's data from the trail its source names.
+	 * The section's data from the reader its source names.
 	 *
 	 * @param ReportSectionRun $run The section, its source and its period.
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source's trail has no counter here.
+	 * @throws InvalidArgumentException When the source has no reader here.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
 	 */
 	public function data(ReportSectionRun $run): array {
 		$data = match ($run->source->type) {
 			'auditTrail' => $this->auditTrail?->data(run: $run),
 			'searchTrail' => $this->searchTrail?->data(run: $run),
+			'hardeningControls' => $this->hardeningControls?->data(run: $run),
 			default => null,
 		};
 
 		return ($data ?? throw new InvalidArgumentException(
-			sprintf('The %s is not available as a report data source here', $this->label(type: $run->source->type))
+			sprintf('The %s not available as a report data source here', $this->label(type: $run->source->type))
 		));
 	}//end data()
 
 	/**
-	 * The trail's name in a message.
+	 * The source's name and its verb in a message.
 	 *
 	 * @param string $type The source type.
 	 *
@@ -76,9 +82,10 @@ class ReportTrailSources {
 	 */
 	private function label(string $type): string {
 		return match ($type) {
-			'searchTrail' => 'search trail',
-			'auditTrail' => 'audit trail',
-			default => $type,
+			'searchTrail' => 'search trail is',
+			'auditTrail' => 'audit trail is',
+			'hardeningControls' => 'hardening controls are',
+			default => $type.' is',
 		};
 	}//end label()
 }//end class

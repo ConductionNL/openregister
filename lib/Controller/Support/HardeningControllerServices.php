@@ -22,10 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Hardening\HardeningTemplateReport;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorsInterface;
-use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorExceptionInterface;
@@ -46,18 +46,18 @@ final class HardeningControllerServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param HardeningReportServiceInterface $reportService Builds the report.
 	 * @param HardeningSettingsServiceInterface $settingsService Applies a change, or refuses it.
 	 * @param HardeningFloorsInterface $policy Reads the floors in force.
 	 * @param ElevationServiceInterface $elevation Guards the administration writes with a fresh sign-in.
+	 * @param HardeningTemplateReport $templateReport Answers the report route from the hardening-report template.
 	 *
 	 * @spec openspec/specs/instance-hardening/spec.md
 	 */
 	public function __construct(
-		public readonly HardeningReportServiceInterface $reportService,
 		public readonly HardeningSettingsServiceInterface $settingsService,
 		public readonly HardeningFloorsInterface $policy,
 		public readonly ElevationServiceInterface $elevation,
+		public readonly HardeningTemplateReport $templateReport,
 	) {
 		$this->catalogue = new HardeningControlCatalogue();
 	}//end __construct()

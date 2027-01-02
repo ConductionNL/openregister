@@ -32,7 +32,6 @@ use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureRunner;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
 use OCA\OpenRegister\Service\Hardening\ElevationService;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
-use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsService;
 use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ContentReportControllerFactory;
@@ -137,7 +136,6 @@ final class B15GuardedControllersGoldenTest extends TestCase {
 
 			$controller = HardeningControllerFactory::create(
 				$this->request(['controls' => ['csp' => 1]]),
-				$this->createMock(HardeningReportService::class),
 				$settings,
 				$this->createMock(HardeningPolicy::class),
 				$elevation
@@ -157,7 +155,6 @@ final class B15GuardedControllersGoldenTest extends TestCase {
 			$elevation->method('elevate')->willReturn($accepted);
 			$controller = HardeningControllerFactory::create(
 				$this->request(['password' => 'secret']),
-				$this->createMock(HardeningReportService::class),
 				$this->createMock(HardeningSettingsService::class),
 				$this->createMock(HardeningPolicy::class),
 				$elevation

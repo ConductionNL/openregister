@@ -76,7 +76,41 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(HtmlReportWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\ReportHardeningControls::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorRule::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FieldTypesFile::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaFieldTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportDistribution::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupRanking::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupShaping::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedExtras::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedSection::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricTokens::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportMetricTree::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRenderState::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRollUp::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRollUpSection::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionKeep::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionPeriods::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionWidget::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionWithin::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSeriesForecast::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportUnrankedSection::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetBytes::class)]
+#[UsesClass(\OCA\OpenRegister\Support\NumericValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
 	/**
@@ -679,6 +713,87 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
+	/**
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+	 */
+	public function testAHardeningControlsTemplateIsReadByTheControlsNotTheObjectQuery(): void {
+		$template = ['name' => 'Hardening', 'dataSource' => ['type' => 'hardeningControls'], 'sections' => [['type' => 'total', 'filters' => ['meetsFloor' => false]]]];
+		$objects = $this->createMock(ReportSectionQuery::class);
+		$objects->expects($this->never())->method('data');
+		$controls = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControlsSource::class);
+		$controls->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'Total', 'value' => 2]]]);
+		$render = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format): array {
+				$this->assertSame([['key' => 'Total', 'value' => 2]], $content->resolvedWidgets[0]['data']['groups']);
+				return ['mime' => 'text/csv', 'filename' => 'hardening.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(hardeningControls: $controls)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
+	/**
+	 * The hardening-report template as the register seeds it renders through the engine, as the export and the
+	 * scheduled run ask for it: every section passes the generator's checks and reads the controls.
+	 *
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+	 */
+	public function testTheSeededHardeningReportTemplateRendersThroughTheEngine(): void {
+		$register  = json_decode((string) file_get_contents(__DIR__.'/../../../../../lib/Settings/report_templates_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		$templates = array_column($register['x-openregister']['seedData']['objects']['report-templates'], null, 'slug');
+		$template  = $templates['hardening-report'];
+
+		$hardening = $this->createMock(\OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface::class);
+		$hardening->method('controls')->willReturn(
+			[
+				new \OCA\OpenRegister\Service\Hardening\HardeningControl(
+					label: new \OCA\OpenRegister\Service\Hardening\HardeningControlLabel(id: 'password.minimumLength', title: 'Minimum password length', category: 'password', source: 'password_policy'),
+					reading: new \OCA\OpenRegister\Service\Hardening\HardeningReading(value: 8, floor: 12, comparator: 'atLeast', unit: 'characters'),
+				),
+				new \OCA\OpenRegister\Service\Hardening\HardeningControl(
+					label: new \OCA\OpenRegister\Service\Hardening\HardeningControlLabel(id: 'session.lifetimeSeconds', title: 'Session lifetime', category: 'session', source: 'config'),
+					reading: new \OCA\OpenRegister\Service\Hardening\HardeningReading(value: 3600, floor: 86400, comparator: 'atMost', unit: 'seconds'),
+				),
+			]
+		);
+		$gate = $this->createMock(\OCA\OpenRegister\Service\Rbac\AdminGateInterface::class);
+		$gate->method('isAdmin')->willReturn(true);
+		$controls = new \OCA\OpenRegister\Service\Hardening\ReportHardeningControls(hardening: $hardening, admin: $gate);
+
+		$objects = $this->createMock(ReportSectionQuery::class);
+		$objects->expects($this->never())->method('data');
+		$widgets = null;
+		$render  = $this->createMock(ReportRenderService::class);
+		$render->expects($this->once())->method('renderContent')->willReturnCallback(
+			function (\OCA\OpenRegister\Search\Service\Reporting\ReportContent $content, string $format) use (&$widgets): array {
+				$widgets = $content->resolvedWidgets;
+				return ['mime' => 'text/csv', 'filename' => 'hardening.csv', 'bytes' => ''];
+			}
+		);
+
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(hardeningControls: $controls)))
+			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+
+		$this->assertCount(3, $widgets);
+		$this->assertCount(2, $widgets[0]['data']['table']['rows'], 'controls lists every control');
+		$this->assertCount(1, $widgets[1]['data']['table']['rows'], 'failing lists the control below its floor');
+		$this->assertSame('password.minimumLength', $widgets[1]['data']['table']['rows'][0][0]);
+		$this->assertSame([['key' => 'Controls below their floor', 'value' => 1]], $widgets[2]['data']['groups']);
+	}
+
+	/**
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+	 */
+	public function testAHardeningControlsTemplateWithoutTheControlsIsRefused(): void {
+		$template = ['dataSource' => ['type' => 'hardeningControls'], 'sections' => [['type' => 'total']]];
+		$generator = new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $this->createMock(ReportRenderService::class));
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('hardening controls');
+		$generator->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+	}
+
 	/**
 	 * @spec openspec/changes/report-audit-trail-entries/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-audit-trail-entries
 	 */

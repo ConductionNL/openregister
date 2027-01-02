@@ -19,27 +19,32 @@ final class HardeningControllerFactory {
 	 * The constructor arguments of HardeningController.
 	 *
 	 * @param IRequest $request Constructor argument.
-	 * @param HardeningReportService $reportService Constructor argument.
 	 * @param HardeningSettingsService $settingsService Constructor argument.
 	 * @param HardeningPolicy $policy Constructor argument.
 	 * @param ElevationService $elevation Constructor argument.
+	 * @param \OCA\OpenRegister\Service\Hardening\HardeningTemplateReport|null $templateReport Constructor argument; a double when null.
 	 *
 	 * @return array<int, mixed>
 	 */
 	public static function args(
 		\OCP\IRequest $request,
-		\OCA\OpenRegister\Service\Hardening\HardeningReportService $reportService,
 		\OCA\OpenRegister\Service\Hardening\HardeningSettingsService $settingsService,
 		\OCA\OpenRegister\Service\Hardening\HardeningPolicy $policy,
 		\OCA\OpenRegister\Service\Hardening\ElevationService $elevation,
+		?\OCA\OpenRegister\Service\Hardening\HardeningTemplateReport $templateReport = null,
 	): array {
+		if ($templateReport === null) {
+			$templateReport = (new \ReflectionClass(\OCA\OpenRegister\Service\Hardening\HardeningTemplateReport::class))
+				->newInstanceWithoutConstructor();
+		}
+
 		return [
 			$request,
 			new \OCA\OpenRegister\Controller\Support\HardeningControllerServices(
-				reportService: $reportService,
 				settingsService: $settingsService,
 				policy: $policy,
 				elevation: $elevation,
+				templateReport: $templateReport,
 			),
 		];
 	}//end args()

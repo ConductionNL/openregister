@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Hardening\HardeningTemplateReport;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\HardeningController;
 use OCA\OpenRegister\Controller\HardeningStatementController;
@@ -29,7 +30,6 @@ use OCA\OpenRegister\Service\Hardening\ElevationService;
 use OCA\OpenRegister\Service\Hardening\FloorBreach;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorException;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
-use OCA\OpenRegister\Service\Hardening\HardeningReportService;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsService;
 use OCA\OpenRegister\Service\Hardening\StatementService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\HardeningControllerFactory;
@@ -52,7 +52,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningFloorException::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\HardeningStatementControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\FloorBreach::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class HardeningControllerTest extends TestCase {
 
 	/**
@@ -61,13 +62,6 @@ class HardeningControllerTest extends TestCase {
 	 * @var HardeningSettingsService&MockObject
 	 */
 	private HardeningSettingsService&MockObject $settings;
-
-	/**
-	 * The stubbed report service.
-	 *
-	 * @var HardeningReportService&MockObject
-	 */
-	private HardeningReportService&MockObject $reportService;
 
 	/**
 	 * Build the controller over a stubbed body.
@@ -90,9 +84,16 @@ class HardeningControllerTest extends TestCase {
 	 */
 	private ElevationService&MockObject $elevation;
 
+	/**
+	 * The stubbed template report the route answers from.
+	 *
+	 * @var HardeningTemplateReport&MockObject
+	 */
+	private HardeningTemplateReport&MockObject $templateReport;
+
 	private function controller(array $body = [], bool $elevated = true, string $uid = 'admin'): HardeningController {
-		$this->reportService = $this->createMock(HardeningReportService::class);
-		$this->reportService->method('report')->willReturn(
+		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
+		$this->templateReport->method('report')->willReturn(
 			['meetsAllFloors' => true, 'failing' => [], 'controls' => []]
 		);
 
@@ -140,10 +141,10 @@ class HardeningControllerTest extends TestCase {
 
 		return HardeningControllerFactory::create(
 			$request,
-			$this->reportService,
 			$this->settings,
 			new HardeningPolicy($appConfig),
 			$this->elevation,
+			$this->templateReport,
 		);
 	}
 
@@ -191,6 +192,46 @@ class HardeningControllerTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertTrue($response->getData()['meetsAllFloors']);
+	}
+
+	public function testTheReportIsAnsweredFromTheTemplate(): void {
+		$controller = $this->controller();
+		$response = $controller->report();
+
+		$this->assertSame(['meetsAllFloors' => true, 'failing' => [], 'controls' => []], $response->getData());
+	}
+
+	public function testATemplateInstalledTwiceAnswers503(): void {
+		$this->controller();
+		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
+		$this->templateReport->method('report')->willThrowException(new \OCP\AppFramework\Db\MultipleObjectsReturnedException('two'));
+		$controller = HardeningControllerFactory::create(
+			$this->createMock(IRequest::class),
+			$this->settings,
+			new HardeningPolicy($this->createMock(IAppConfig::class)),
+			$this->elevation,
+			$this->templateReport,
+		);
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $controller->report()->getStatus());
+	}
+
+	public function testAMissingTemplateAnswers503(): void {
+		$controller = $this->controller();
+		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
+		$this->templateReport->method('report')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('none'));
+		$controller = HardeningControllerFactory::create(
+			$this->createMock(IRequest::class),
+			$this->settings,
+			new HardeningPolicy($this->createMock(IAppConfig::class)),
+			$this->elevation,
+			$this->templateReport,
+		);
+
+		$response = $controller->report();
+
+		$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		$this->assertSame('The hardening-report template is not installed.', $response->getData()['error']);
 	}
 
 	public function testTheFloorsAnswerCarriesTheBaselineAndTheDirection(): void {

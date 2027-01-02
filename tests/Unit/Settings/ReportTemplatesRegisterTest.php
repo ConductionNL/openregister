@@ -24,8 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Settings;
 
 use OCA\OpenRegister\Search\Service\Reporting\ReportClassifier;
 use OCA\OpenRegister\Search\Service\Reporting\ReportCondition;
+use OCA\OpenRegister\Service\Hardening\ReportHardeningControls;
 use OCA\OpenRegister\Search\Service\Reporting\ReportParameters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowList;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use PHPUnit\Framework\TestCase;
 
@@ -198,9 +200,33 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testTheSchemaVersionIsBumped(): void {
-		$this->assertSame('1.5.0', $this->schema()['version']);
+		$this->assertSame('1.6.0', $this->schema()['version']);
 
 	}//end testTheSchemaVersionIsBumped()
+
+	/**
+	 * The seeded hardening-report template reads the controls and asks only for what that source answers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
+	 */
+	public function testTheHardeningReportTemplateIsSeededOverTheControls(): void {
+		$register = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/report_templates_register.json'), true, 512, JSON_THROW_ON_ERROR);
+		$templates = array_column($register['x-openregister']['seedData']['objects']['report-templates'], null, 'slug');
+		$this->assertArrayHasKey('hardening-report', $templates);
+
+		$template = $templates['hardening-report'];
+		$this->assertSame('hardeningControls', $template['dataSource']['type']);
+		$this->assertContains('hardeningControls', ReportSectionSource::TYPES);
+		$this->assertContains('hardeningControls', $this->schema()['properties']['dataSource']['properties']['type']['enum']);
+		foreach ($template['sections'] as $section) {
+			$this->assertContains($section['type'], ReportHardeningControls::SECTION_TYPES, $section['key']);
+			$this->assertSame([], array_diff(array_keys($section['filters'] ?? []), ReportHardeningControls::FILTER_FIELDS), $section['key']);
+		}
+
+		$this->assertSame(['controls', 'failing', 'failingCount'], array_column($template['sections'], 'key'));
+	}//end testTheHardeningReportTemplateIsSeededOverTheControls()
 
 	/**
 	 * The seeded connection-health-report template reads integriq's rows and its attention

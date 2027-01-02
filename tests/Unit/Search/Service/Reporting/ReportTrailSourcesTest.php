@@ -24,6 +24,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAdministratorGuard;
 use OCA\OpenRegister\Search\Service\Reporting\ReportAuditTrailCounts;
+use OCA\OpenRegister\Search\Service\Reporting\ReportHardeningControlsSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSearchTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
@@ -37,6 +38,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
+ * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
  */
 final class ReportTrailSourcesTest extends TestCase {
 	/**
@@ -92,5 +94,22 @@ final class ReportTrailSourcesTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: 'The audit trail is not available as a report data source here');
 		(new ReportTrailSources())->data($this->sectionRun(type: 'auditTrail'));
+	}
+
+	public function testAHardeningControlsSectionIsReadByTheControlsAndNotTheTrails(): void {
+		$controls = $this->createMock(type: ReportHardeningControlsSource::class);
+		$controls->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'Total', 'value' => 3]]]);
+		$audit = $this->createMock(type: ReportAuditTrailCounts::class);
+		$audit->expects($this->never())->method('data');
+
+		$data = (new ReportTrailSources(auditTrail: $audit, searchTrail: $this->searchTrail(count: 7), hardeningControls: $controls))->data($this->sectionRun(type: 'hardeningControls'));
+
+		$this->assertSame(expected: ['groups' => [['key' => 'Total', 'value' => 3]]], actual: $data);
+	}
+
+	public function testHardeningControlsWithoutTheirReaderAreRefusedNamingThem(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'The hardening controls are not available as a report data source here');
+		(new ReportTrailSources())->data($this->sectionRun(type: 'hardeningControls'));
 	}
 }

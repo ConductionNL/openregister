@@ -97,8 +97,8 @@ class ReportTemplateGenerator {
 	 *                                     counted twice; each is optional, and without the roll-up a `rollUp` is refused.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
-	 * @param ReportTrailSources $trails Counts a template whose data source is the audit trail or the search trail;
-	 *                                   without a counter such a template is refused.
+	 * @param ReportTrailSources $trails Reads a template whose data source is the audit trail, the search trail or the
+	 *                                   hardening controls; without a reader such a template is refused.
 	 * @param ReportAuditTrailUse $trail  Logs the reads of a template with `logReads: true`; without a log such a template logs nothing.
 	 */
 	public function __construct(

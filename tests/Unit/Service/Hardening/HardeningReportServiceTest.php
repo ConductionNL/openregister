@@ -48,6 +48,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningReading::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningSettingsStore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditRecording\AuditTrailRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Hardening\HardeningControlCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class HardeningReportServiceTest extends TestCase {
 
 	/**
@@ -120,16 +122,16 @@ class HardeningReportServiceTest extends TestCase {
 	}
 
 	public function testAHealthyInstanceMeetsEveryFloor(): void {
-		$report = $this->service()->report();
+		$report = $this->oldReport(service: $this->service());
 
 		$this->assertSame([], $report['failing']);
 		$this->assertTrue($report['meetsAllFloors']);
 	}
 
 	public function testAPasswordPolicyThatIsNotRunningReadsUnknownAndFails(): void {
-		$report = $this->service(
+		$report = $this->oldReport(service: $this->service(
 			password: ['minimumLength' => null, 'blocksCommonPasswords' => null, 'checksBreachDatabase' => null]
-		)->report();
+		));
 
 		$row = $this->row(report: $report, id: 'password.minimumLength');
 
@@ -142,9 +144,9 @@ class HardeningReportServiceTest extends TestCase {
 	}
 
 	public function testASessionLongerThanTheFloorIsNamedAsFailing(): void {
-		$report = $this->service(
+		$report = $this->oldReport(service: $this->service(
 			session: ['lifetimeSeconds' => 604800, 'rememberLoginSeconds' => 86400, 'secondFactorEnforced' => 1]
-		)->report();
+		));
 
 		$row = $this->row(report: $report, id: 'session.lifetimeSeconds');
 
@@ -155,13 +157,13 @@ class HardeningReportServiceTest extends TestCase {
 	}
 
 	public function testAnUploadCeilingOverTheFloorFails(): void {
-		$report = $this->service(upload: 4294967296)->report();
+		$report = $this->oldReport(service: $this->service(upload: 4294967296));
 
 		$this->assertContains('upload.ceilingBytes', $report['failing']);
 	}
 
 	public function testAnUnreadableUploadCeilingAlsoFails(): void {
-		$report = $this->service(upload: null)->report();
+		$report = $this->oldReport(service: $this->service(upload: null));
 
 		$row = $this->row(report: $report, id: 'upload.ceilingBytes');
 
@@ -170,7 +172,7 @@ class HardeningReportServiceTest extends TestCase {
 	}
 
 	public function testTheReportNamesEverySurfaceThatRegistersAnAttempt(): void {
-		$report = $this->service()->report();
+		$report = $this->oldReport(service: $this->service());
 
 		$this->assertSame(ThrottledSurfaces::ALL, $report['observed']['throttledSurfaces']);
 		$this->assertSame(
@@ -180,14 +182,14 @@ class HardeningReportServiceTest extends TestCase {
 	}
 
 	public function testAnEmptyAllowlistIsReportedAsReflectingAnyOrigin(): void {
-		$report = $this->service()->report();
+		$report = $this->oldReport(service: $this->service());
 
 		$this->assertSame([], $report['observed']['allowedOrigins']);
 		$this->assertTrue($report['observed']['reflectsAnyOrigin']);
 	}
 
 	public function testAConfiguredAllowlistIsReportedAsBinding(): void {
-		$report = $this->service(stored: [HardeningPolicy::ORIGINS_KEY => 'https://example.nl'])->report();
+		$report = $this->oldReport(service: $this->service(stored: [HardeningPolicy::ORIGINS_KEY => 'https://example.nl']));
 
 		$this->assertSame(['https://example.nl'], $report['observed']['allowedOrigins']);
 		$this->assertFalse($report['observed']['reflectsAnyOrigin']);
@@ -200,13 +202,13 @@ class HardeningReportServiceTest extends TestCase {
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	public function testTheAddressAllowlistsAreReported(): void {
-		$report = $this->service(stored: ['hardening_admin_addresses' => '192.0.2.0/24,2001:db8::/32'])->report();
+		$report = $this->oldReport(service: $this->service(stored: ['hardening_admin_addresses' => '192.0.2.0/24,2001:db8::/32']));
 
 		$this->assertSame(['admin' => ['192.0.2.0/24', '2001:db8::/32'], 'api' => []], $report['observed']['addressAllowlists']);
 	}
 
 	public function testEveryControlCarriesASourceAFloorAndAComparator(): void {
-		$report = $this->service()->report();
+		$report = $this->oldReport(service: $this->service());
 
 		$this->assertNotEmpty($report['controls']);
 		foreach ($report['controls'] as $control) {
@@ -215,5 +217,30 @@ class HardeningReportServiceTest extends TestCase {
 			$this->assertArrayHasKey('floor', $control);
 			$this->assertArrayHasKey('meetsFloor', $control);
 		}
+	}
+
+	/**
+	 * The shape the route answered before it read the template, rebuilt from the
+	 * service's controls and observations: the reference the engine is held to.
+	 *
+	 * @param HardeningReportService $service The service.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function oldReport(HardeningReportService $service): array {
+		$controls = $service->controls();
+		$failing  = [];
+		foreach ($controls as $control) {
+			if ($control->meetsFloor() === false) {
+				$failing[] = $control->label->id;
+			}
+		}
+
+		return [
+			'meetsAllFloors' => ($failing === []),
+			'failing' => $failing,
+			'controls' => array_map(static fn ($control): array => $control->jsonSerialize(), $controls),
+			'observed' => $service->observed(),
+		];
 	}
 }

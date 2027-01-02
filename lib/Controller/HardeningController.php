@@ -43,9 +43,10 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredExceptionInterface;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorExceptionInterface;
-use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\ThrottledSurfacesInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\AppFramework\Db\MultipleObjectsReturnedException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -66,13 +67,6 @@ use OCP\IRequest;
  * @psalm-suppress UnusedClass Registered through appinfo/routes.php.
  */
 class HardeningController extends Controller {
-
-	/**
-	 * Builds the report.
-	 *
-	 * @var HardeningReportServiceInterface
-	 */
-	private readonly HardeningReportServiceInterface $reportService;
 
 	/**
 	 * The controller's collaborators; apply a change and read the floors in force.
@@ -101,7 +95,6 @@ class HardeningController extends Controller {
 		HardeningControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->reportService = $services->reportService;
 		$this->services = $services;
 		$this->elevation = $services->elevation;
 
@@ -112,7 +105,7 @@ class HardeningController extends Controller {
 	 *
 	 * @return JSONResponse The hardening report.
 	 *
-	 * @psalm-return JSONResponse<200, array<string, mixed>, array{}>
+	 * @psalm-return JSONResponse<200|503, array<string, mixed>, array{}>
 	 *
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-the-instance-reports-every-control-against-a-declared-floor-and-refuses-a-change-that-weakens-one-req-ihc-006
 	 *
@@ -120,7 +113,14 @@ class HardeningController extends Controller {
 	 */
 	#[NoCSRFRequired]
 	public function report(): JSONResponse {
-		return new JSONResponse(data: $this->reportService->report());
+		try {
+			return new JSONResponse(data: $this->services->templateReport->report());
+		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
+			return new JSONResponse(
+				data: ['error' => 'The hardening-report template is not installed.'],
+				statusCode: Http::STATUS_SERVICE_UNAVAILABLE
+			);
+		}
 
 	}//end report()
 

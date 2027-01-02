@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\HardeningController;
 use OCA\OpenRegister\Controller\Support\HardeningControllerServices;
+use OCA\OpenRegister\Service\Hardening\HardeningTemplateReport;
 use OCA\OpenRegister\Service\Hardening\ElevationRequiredException;
 use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\FloorBreach;
 use OCA\OpenRegister\Service\Hardening\HardeningFloorException;
 use OCA\OpenRegister\Service\Hardening\HardeningPolicy;
-use OCA\OpenRegister\Service\Hardening\HardeningReportServiceInterface;
 use OCA\OpenRegister\Service\Hardening\HardeningSettingsServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -49,8 +49,8 @@ class HardeningControllerBehaviourTest extends TestCase {
 	/** @var ElevationServiceInterface&MockObject The elevation gate. */
 	private ElevationServiceInterface $elevation;
 
-	/** @var HardeningReportServiceInterface&MockObject The report builder. */
-	private HardeningReportServiceInterface $report;
+	/** @var HardeningTemplateReport&MockObject The route's answer from the template. */
+	private HardeningTemplateReport $templateReport;
 
 	/** @var string The stored floors JSON. */
 	private string $declared = '';
@@ -58,7 +58,7 @@ class HardeningControllerBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		$this->settings = $this->createMock(HardeningSettingsServiceInterface::class);
 		$this->elevation = $this->createMock(ElevationServiceInterface::class);
-		$this->report = $this->createMock(HardeningReportServiceInterface::class);
+		$this->templateReport = $this->createMock(HardeningTemplateReport::class);
 	}
 
 	private function controller(array $body = [], ?string $password = null): HardeningController {
@@ -75,7 +75,7 @@ class HardeningControllerBehaviourTest extends TestCase {
 				return $default;
 			}
 		);
-		$services = new HardeningControllerServices($this->report, $this->settings, new HardeningPolicy($appConfig), $this->elevation);
+		$services = new HardeningControllerServices($this->settings, new HardeningPolicy($appConfig), $this->elevation, $this->templateReport);
 		return new HardeningController($request, $services);
 	}
 
@@ -83,8 +83,8 @@ class HardeningControllerBehaviourTest extends TestCase {
 		return new HardeningFloorException(new FloorBreach('auth.rateLimit.attemptsPerIdentity', 20, 50, 'atMost'), 'Below the floor');
 	}
 
-	public function testReportServesWhatTheServiceBuilds(): void {
-		$this->report->method('report')->willReturn(['score' => 7]);
+	public function testReportServesWhatTheTemplateReportBuilds(): void {
+		$this->templateReport->method('report')->willReturn(['score' => 7]);
 		$this->assertSame(['score' => 7], $this->controller()->report()->getData());
 	}
 
