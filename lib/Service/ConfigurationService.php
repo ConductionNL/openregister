@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\FetchHandler;
+use OCA\OpenRegister\Service\Configuration\ConfiguredAppVersion;
 use OCA\OpenRegister\Service\Configuration\ImportSelectionRecord;
 use OCA\OpenRegister\Service\Configuration\RemoteVersionCheck;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
@@ -77,12 +78,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
  */
 class ConfigurationService implements ConfigurationServiceInterface {
 
-	/**
-	 * Configuration mapper instance for handling configuration operations.
-	 *
-	 * @var ConfigurationMapperInterface The configuration mapper instance.
-	 */
-	private ConfigurationMapperInterface $configurationMapper;
 
 	/**
 	 * App manager for checking installed apps
@@ -103,6 +98,13 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	private readonly ContainerInterface $container;
 
 	/**
+	 * Configuration mapper instance for handling configuration operations.
+	 *
+	 * @var ConfigurationMapperInterface The configuration mapper instance.
+	 */
+	private ConfigurationMapperInterface $configurationMapper;
+
+	/**
 	 * The remote version check and comparison of a configuration.
 	 *
 	 * @var RemoteVersionCheck
@@ -115,6 +117,13 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @var ImportSelectionRecord
 	 */
 	private readonly ImportSelectionRecord $importRecord;
+
+	/**
+	 * The configured version of an app, read and stored.
+	 *
+	 * @var ConfiguredAppVersion
+	 */
+	private readonly ConfiguredAppVersion $appVersions;
 
 	/**
 	 * App config for storing configuration metadata
@@ -208,14 +217,19 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		$this->takePlatform(platform: $platform);
 		$this->takeHandlers(gitHosts: $gitHosts, transfer: $transfer);
 		$this->remoteVersions = new RemoteVersionCheck(
-			configurationMapper: $configurationMapper,
+			configurationMapper: $this->configurationMapper,
 			logger: $this->logger,
 			container: $this->container
 		);
 		$this->importRecord = new ImportSelectionRecord(
-			configurationMapper: $configurationMapper,
+			configurationMapper: $this->configurationMapper,
 			logger: $this->logger,
 			remoteVersions: $this->remoteVersions
+		);
+		$this->appVersions = new ConfiguredAppVersion(
+			configurationMapper: $this->configurationMapper,
+			appConfig: $this->appConfig,
+			logger: $this->logger
 		);
 
 		// NOTE: PreviewHandler wiring removed to prevent circular dependency during construction.
@@ -714,16 +728,6 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	}//end checkRemoteVersion()
 
 
-	/**
-	 * The context every log line of this service carries: this file and line, then the given values.
-	 *
-	 * @param array<string, mixed> $extra The values to add.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function logContext(array $extra=[]): array {
-		return (['file' => __FILE__, 'line' => __LINE__] + $extra);
-	}//end logContext()
 
 
 
@@ -812,59 +816,10 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	#[\Override]
 	public function getConfiguredAppVersion(string $appId): ?string {
-		try {
-			return ($this->versionFromConfiguration(appId: $appId) ?? $this->legacyConfiguredVersion(appId: $appId));
-		} catch (Exception $e) {
-			// Log error and return null.
-			$this->logger->error(
-				message: '[ConfigurationService] Failed to get configured app version',
-				context: $this->logContext(extra: ['appId' => $appId, 'error' => $e->getMessage()])
-			);
-
-			return null;
-		}//end try
+		return $this->appVersions->get(appId: $appId);
 	}//end getConfiguredAppVersion()
 
-	/**
-	 * The version of the app's first (most recent) configuration.
-	 *
-	 * @param string $appId The app ID.
-	 *
-	 * @return string|null The version, or null when the app has no configuration or it carries none.
-	 */
-	private function versionFromConfiguration(string $appId): ?string {
-		$configurations = $this->configurationMapper->findByApp($appId);
-		if (count($configurations) === 0) {
-			return null;
-		}
 
-		$version = $configurations[0]->getVersion();
-		if ($version === null || $version === '') {
-			return null;
-		}
-
-		return $version;
-	}//end versionFromConfiguration()
-
-	/**
-	 * The version stored under the legacy `<appId>_config_version` app config key.
-	 *
-	 * @param string $appId The app ID.
-	 *
-	 * @return string|null The version, or null when the key is empty or unset.
-	 */
-	private function legacyConfiguredVersion(string $appId): ?string {
-		$version = $this->appConfig->getValueString(
-			app: 'openregister',
-			key: $appId . '_config_version',
-			default: ''
-		);
-		if ($version === '') {
-			return null;
-		}
-
-		return $version;
-	}//end legacyConfiguredVersion()
 
 	/**
 	 * Set the configured app version in appconfig
@@ -881,37 +836,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	#[\Override]
 	public function setConfiguredAppVersion(string $appId, string $version): void {
-		try {
-			$this->storeConfiguredAppVersion(appId: $appId, version: $version);
-		} catch (Exception $e) {
-			// Log error but don't throw - version tracking is not critical.
-			$this->logger->error(
-				message: '[ConfigurationService] Failed to set configured app version',
-				context: $this->logContext(extra: ['appId' => $appId, 'version' => $version, 'error' => $e->getMessage()])
-			);
-		}
+		$this->appVersions->set(appId: $appId, version: $version);
 	}//end setConfiguredAppVersion()
 
-	/**
-	 * Store an app's configured version under its `<appId>_config_version` app config key, and log it.
-	 *
-	 * @param string $appId   The app ID.
-	 * @param string $version The version to store.
-	 *
-	 * @return void
-	 */
-	private function storeConfiguredAppVersion(string $appId, string $version): void {
-		$this->appConfig->setValueString(
-			app: 'openregister',
-			key: $appId . '_config_version',
-			value: $version
-		);
-
-		$this->logger->info(
-			message: '[ConfigurationService] Configured app version updated',
-			context: $this->logContext(extra: ['appId' => $appId, 'version' => $version])
-		);
-	}//end storeConfiguredAppVersion()
 
 	/**
 	 * Search GitHub for OpenRegister configurations
