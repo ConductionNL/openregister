@@ -265,13 +265,24 @@ final class ReportGroupedTable {
 			$rows[] = self::row(metrics: $metrics, group: $group);
 		}
 
-		$table     = ['columns' => $columns, 'rows' => $rows];
-		$levelled  = array_filter($metrics, static fn (array $metric): bool => ($metric['thresholds'] ?? []) !== []);
+		return self::withLevels(table: ['columns' => $columns, 'rows' => $rows], metrics: $metrics);
+	}//end metricsTable()
+
+	/**
+	 * The table with `levels` per row and `thresholds` by column key, when a column declares thresholds.
+	 *
+	 * @param array{columns: array<int, string>, rows: array<int, array<int, mixed>>} $table   The table.
+	 * @param array<int, array<string, mixed>>                                      $metrics The section's checked metrics.
+	 *
+	 * @return array<string, mixed> The table, unchanged when no column declares thresholds.
+	 */
+	private static function withLevels(array $table, array $metrics): array {
+		$levelled = array_filter($metrics, static fn (array $metric): bool => ($metric['thresholds'] ?? []) !== []);
 		if ($levelled === []) {
 			return $table;
 		}
 
-		$table['levels']       = array_map(static fn (array $row): array => self::levelsOf(levelled: $levelled, row: $row), $rows);
+		$table['levels']       = array_map(static fn (array $row): array => self::levelsOf(levelled: $levelled, row: $row), $table['rows']);
 		$table['thresholds']   = array_column($levelled, 'thresholds', 'as');
 		$table['levelColumns'] = [];
 		foreach ($levelled as $position => $metric) {
@@ -279,7 +290,7 @@ final class ReportGroupedTable {
 		}
 
 		return $table;
-	}//end metricsTable()
+	}//end withLevels()
 
 	/**
 	 * The table as the tabular writers show it: a level column after each levelled column.
@@ -302,14 +313,10 @@ final class ReportGroupedTable {
 		arsort($positions);
 		$columns = array_values((array) ($table['columns'] ?? []));
 		$rows    = array_values((array) ($table['rows'] ?? []));
-		$levels  = array_values((array) ($table['levels'] ?? []));
 		foreach ($positions as $key => $position) {
 			array_splice($columns, ($position + 1), 0, [sprintf('%s level', (string) ($columns[$position] ?? $key))]);
-			foreach ($rows as $index => $row) {
-				$row = array_values((array) $row);
-				array_splice($row, ($position + 1), 0, [(string) ($levels[$index][$key] ?? '')]);
-				$rows[$index] = $row;
-			}
+			$levels = array_map(static fn (mixed $row): string => (string) (((array) $row)[$key] ?? ''), (array) ($table['levels'] ?? []));
+			$rows   = self::rowsWithLevel(rows: $rows, column: ['position' => $position, 'levels' => array_values($levels)]);
 		}
 
 		$table['columns'] = $columns;
@@ -317,6 +324,24 @@ final class ReportGroupedTable {
 
 		return $table;
 	}//end withLevelColumns()
+
+	/**
+	 * The rows with one column's level inserted after its value.
+	 *
+	 * @param array<int, mixed>                                $rows   The rows.
+	 * @param array{position: int, levels: array<int, string>} $column The column's position in a row and its level per row.
+	 *
+	 * @return array<int, array<int, mixed>>
+	 */
+	private static function rowsWithLevel(array $rows, array $column): array {
+		foreach ($rows as $index => $row) {
+			$row = array_values((array) $row);
+			array_splice($row, ($column['position'] + 1), 0, [($column['levels'][$index] ?? '')]);
+			$rows[$index] = $row;
+		}
+
+		return $rows;
+	}//end rowsWithLevel()
 
 	/**
 	 * One row's level per levelled column, by column key; a null value has no level.
