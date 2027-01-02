@@ -3052,3 +3052,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T11:35:22Z jc-1 end ConductionNL/dossiq#11270 PR #11572 beschikkingnummer format from the subsidie package
 - 2027-01-02T11:35:22Z jc-1 run-end 40m reason:other: one slice built and pushed; review queue held only large promotion PRs; stories:ConductionNL/dossiq#11270,ConductionNL/launchpad#4748
 - 2027-01-02T11:36:57Z jc-1 run-end 27m reason:other: stopped early by my own choice after two slices on dossiq#11270 (PR #11572); did not use the full 45 minutes; stories:ConductionNL/dossiq#11270,ConductionNL/launchpad#4748
+2027-01-02T11:55:11Z jc-8 note: closed openregister#24615; main's modularity baseline passes when the component files are regenerated first as CI does, so the drift reported above was a wrong local measurement. openregister#24457 ratchet is green after the main merge.
