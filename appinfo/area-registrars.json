@@ -1,0 +1,51 @@
+{
+	"appHost": [
+		{"class": "OCA\\OpenRegister\\AppHost\\AppHostRegistrar", "method": "register"},
+		{"class": "OCA\\OpenRegister\\AppHost\\AppHostRegistrar", "method": "aliasOwnStoreController"}
+	],
+	"search": [
+		{"class": "OCA\\OpenRegister\\Search\\SearchRegistrar", "method": "register"}
+	],
+	"communication": [
+		{"class": "OCA\\OpenRegister\\Mcp\\McpRegistrar", "method": "register"},
+		{"class": "OCA\\OpenRegister\\Notifications\\NotificationsRegistrar", "method": "register"},
+		{"class": "OCA\\OpenRegister\\ContextChat\\ContextChatRegistrar", "method": "register"}
+	],
+	"processesAndAccess": [
+		{"class": "OCA\\OpenRegister\\Service\\Flow\\FlowRegistrar", "method": "register"},
+		{"class": "OCA\\OpenRegister\\Service\\Rbac\\RbacRegistrar", "method": "register"}
+	],
+	"configurationContracts": [
+		{"class": "OCA\\OpenRegister\\Service\\Configuration\\ConfigurationServiceRegistrar", "method": "contracts"}
+	],
+	"complianceServices": [
+		{"class": "OCA\\OpenRegister\\Service\\ComplianceServiceRegistrar", "method": "register"}
+	],
+	"configurationMappers": [
+		{"class": "OCA\\OpenRegister\\Service\\Configuration\\ConfigurationServiceRegistrar", "method": "mappers"}
+	],
+	"integrationsMappers": [
+		{"class": "OCA\\OpenRegister\\Db\\IntegrationsMapperRegistrar", "method": "register"}
+	],
+	"configurationServices": [
+		{"class": "OCA\\OpenRegister\\Service\\Configuration\\ConfigurationServiceRegistrar", "method": "register"}
+	],
+	"integrations": [
+		{"class": "OCA\\OpenRegister\\Service\\Integration\\IntegrationsBootstrap", "method": "register"}
+	],
+	"observability": [
+		{"class": "OCA\\OpenRegister\\AppHost\\ObservabilityRegistrar", "method": "register"}
+	],
+	"bootIntegrations": [
+		{"class": "OCA\\OpenRegister\\Service\\Integration\\IntegrationsBootstrap", "method": "boot"},
+		{"class": "OCA\\OpenRegister\\Service\\Integration\\IntegrationsBootstrap", "method": "bootLeafRegistry"}
+	],
+	"bootObjectSources": [
+		{"class": "OCA\\OpenRegister\\Service\\Integration\\IntegrationsBootstrap", "method": "bootObjectSources"}
+	],
+	"bootFederationAndFlows": [
+		{"class": "OCA\\OpenRegister\\Service\\Integration\\IntegrationsBootstrap", "method": "bootFederation"},
+		{"class": "OCA\\OpenRegister\\Service\\Rbac\\RbacRegistrar", "method": "bootDeclaredVerbs"},
+		{"class": "OCA\\OpenRegister\\Service\\Flow\\FlowRegistrar", "method": "boot"}
+	]
+}

@@ -50,4 +50,26 @@ final class ObjectFindRequest {
 		public readonly bool $audit,
 	) {
 	}//end __construct()
+
+	/**
+	 * The same request with the given access checks.
+	 *
+	 * @param bool $rbac         Whether to apply RBAC checks.
+	 * @param bool $multitenancy Whether to apply multitenancy filtering.
+	 *
+	 * @return self
+	 *
+	 * @spec exclude Value object of the ObjectService::find() facade; read behaviour owned by object-interactions.
+	 */
+	public function withAccess(bool $rbac, bool $multitenancy): self
+	{
+		return new self(
+			id: $this->id,
+			extend: $this->extend,
+			files: $this->files,
+			rbac: $rbac,
+			multitenancy: $multitenancy,
+			audit: $this->audit
+		);
+	}//end withAccess()
 }//end class

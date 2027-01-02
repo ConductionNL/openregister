@@ -27,35 +27,23 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppInfo;
 
-use OCA\OpenRegister\AppHost\AppHostRegistrar;
 use OCA\OpenRegister\AppHost\FeatureToggleRegistrar;
-use OCA\OpenRegister\AppHost\ObservabilityRegistrar;
 use OCA\OpenRegister\BulkAction\BulkActionRegistrar;
 use OCA\OpenRegister\Capabilities\CapabilityRegistrar;
-use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Db\CoreMapperRegistrar;
 use OCA\OpenRegister\Db\MapperRegistrar;
 use OCA\OpenRegister\Db\PlatformMapperRegistrar;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
-use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Listener\ListenerBootstrap;
 use OCA\OpenRegister\Middleware\MiddlewareRegistrar;
-use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
 use OCA\OpenRegister\Files\FilesBootstrap;
-use OCA\OpenRegister\Mcp\McpRegistrar;
-use OCA\OpenRegister\Search\SearchRegistrar;
-use OCA\OpenRegister\Notifications\NotificationsRegistrar;
-use OCA\OpenRegister\Service\Flow\FlowRegistrar;
-use OCA\OpenRegister\Service\Integration\IntegrationsBootstrap;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistrar;
 use OCA\OpenRegister\Service\NotificationsServiceRegistrar;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
-use OCA\OpenRegister\Service\ComplianceServiceRegistrar;
-use OCA\OpenRegister\Service\Rbac\RbacRegistrar;
 use OCA\OpenRegister\Service\ServiceBootstrap;
 use OCP\AppFramework\App;
 use OCP\AppFramework\Bootstrap\IBootContext;
@@ -110,6 +98,13 @@ class Application extends App implements IBootstrap {
 	 * @var string
 	 */
 	public const APP_ID = AppIdentity::APP_ID;
+
+	/**
+	 * The area registrars, read on first use.
+	 *
+	 * @var AreaRegistrars|null
+	 */
+	private ?AreaRegistrars $areaRegistrars = null;
 
 	/**
 	 * Constructor for the Application class
@@ -170,17 +165,13 @@ class Application extends App implements IBootstrap {
 	 */
 	private function registerComponents(IRegistrationContext $context): void {
 		FeatureToggleRegistrar::register(context: $context);
-		AppHostRegistrar::register(context: $context);
-		AppHostRegistrar::aliasOwnStoreController(context: $context);
+		$this->runAreas(slot: 'appHost', context: $context);
 		ServiceBootstrap::register(context: $context);
-		SearchRegistrar::register(context: $context);
+		$this->runAreas(slot: 'search', context: $context);
 		FilesBootstrap::register(context: $context);
-		McpRegistrar::register(context: $context);
-		NotificationsRegistrar::register(context: $context);
-		ContextChatRegistrar::register(context: $context);
+		$this->runAreas(slot: 'communication', context: $context);
 		BulkActionRegistrar::register(context: $context);
-		FlowRegistrar::register(context: $context);
-		RbacRegistrar::register(context: $context);
+		$this->runAreas(slot: 'processesAndAccess', context: $context);
 	}//end registerComponents()
 
 	/**
@@ -194,15 +185,15 @@ class Application extends App implements IBootstrap {
 	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
 	 */
 	private function registerBindingsAndMappers(IRegistrationContext $context): void {
-		ConfigurationServiceRegistrar::contracts(context: $context);
+		$this->runAreas(slot: 'configurationContracts', context: $context);
 		PlatformServiceRegistrar::register(context: $context);
 		NotificationsServiceRegistrar::register(context: $context);
-		ComplianceServiceRegistrar::register(context: $context);
+		$this->runAreas(slot: 'complianceServices', context: $context);
 		CoreMapperRegistrar::register(context: $context);
 		PlatformMapperRegistrar::register(context: $context);
-		ConfigurationServiceRegistrar::mappers(context: $context);
+		$this->runAreas(slot: 'configurationMappers', context: $context);
 		ComplianceMapperRegistrar::register(context: $context);
-		IntegrationsMapperRegistrar::register(context: $context);
+		$this->runAreas(slot: 'integrationsMappers', context: $context);
 		ProcessesMapperRegistrar::register(context: $context);
 	}//end registerBindingsAndMappers()
 
@@ -220,16 +211,16 @@ class Application extends App implements IBootstrap {
 	private function registerProvidersAndListeners(IRegistrationContext $context): void {
 		MiddlewareRegistrar::register(context: $context);
 		MapperRegistrar::register(context: $context);
-		ConfigurationServiceRegistrar::register(context: $context);
+		$this->runAreas(slot: 'configurationServices', context: $context);
 		$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
 		// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
 		$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
 
-		IntegrationsBootstrap::register(context: $context);
+		$this->runAreas(slot: 'integrations', context: $context);
 		CapabilityRegistrar::register(context: $context);
 		ObjectSourceRegistrar::register(context: $context);
 		ListenerBootstrap::register(context: $context);
-		ObservabilityRegistrar::register(context: $context, appId: self::APP_ID);
+		$this->runAreas(slot: 'observability', context: $context);
 
 		// ADR-019 Phase E (Option B): single umbrella widget hosted on
 		// the Nextcloud user-dashboard. Iterates the integration
@@ -303,19 +294,39 @@ class Application extends App implements IBootstrap {
 	 * @SuppressWarnings(PHPMD.StaticAccess) The registrars are stateless boot-time registration steps.
 	 */
 	private function bootRegistries($server): void {
-		IntegrationsBootstrap::boot(server: $server);
-		IntegrationsBootstrap::bootLeafRegistry(server: $server);
+		$this->areas()->run(slot: 'bootIntegrations', args: ['server' => $server]);
 		ObjectSourceRegistrar::boot(server: $server);
 		// The external-register provider (Integrations) follows the built-in object sources.
-		IntegrationsBootstrap::bootObjectSources(server: $server);
+		$this->areas()->run(slot: 'bootObjectSources', args: ['server' => $server]);
 		// Any object whose schema opts in may join a collaboration collection
 		// (platform-collaboration-resources, REQ-PCR-001).
 		$server->get(\OCP\Collaboration\Resources\IProviderManager::class)
 			->registerResourceProvider(\OCA\OpenRegister\Collaboration\ObjectResourceProvider::class);
-		IntegrationsBootstrap::bootFederation(server: $server);
-		RbacRegistrar::bootDeclaredVerbs(server: $server);
-		FlowRegistrar::boot(server: $server);
+		$this->areas()->run(slot: 'bootFederationAndFlows', args: ['server' => $server]);
 	}//end bootRegistries()
+
+	/**
+	 * Run one slot of the area registrars named in appinfo/area-registrars.json.
+	 *
+	 * @param string                    $slot    The slot name.
+	 * @param IRegistrationContext      $context The registration context.
+	 *
+	 * @return void
+	 */
+	private function runAreas(string $slot, IRegistrationContext $context): void {
+		$this->areas()->run(slot: $slot, args: ['context' => $context, 'appId' => self::APP_ID]);
+	}//end runAreas()
+
+	/**
+	 * The area registrars, read once.
+	 *
+	 * @return AreaRegistrars
+	 */
+	private function areas(): AreaRegistrars {
+		$this->areaRegistrars ??= AreaRegistrars::fromFile();
+
+		return $this->areaRegistrars;
+	}//end areas()
 
 	/**
 	 * Widen Nextcloud's default Content-Security-Policy where the app needs it.

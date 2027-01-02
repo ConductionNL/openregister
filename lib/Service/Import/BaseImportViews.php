@@ -110,19 +110,34 @@ class BaseImportViews {
 	private function saveTableViews(BaseTable $table, array $query, string $owner): array {
 		$outcomes = [];
 		foreach ($table->views as $name) {
-			try {
-				$outcomes[] = $this->views->createPrivateView(
-					view: ['name' => $name, 'description' => $table->name, 'query' => $query],
-					owner: $owner
-				);
-			} catch (Throwable $error) {
-				$this->logger->warning(
-					message: '[BaseImportViews] View "'.$name.'" of table "'.$table->name.'" was not saved: '.$error->getMessage()
-				);
-				$outcomes[] = null;
-			}
+			$outcomes[] = $this->saveView(table: $table, name: $name, query: $query, owner: $owner);
 		}
 
 		return $outcomes;
 	}//end saveTableViews()
+
+	/**
+	 * Save one view of a table, the table's name as its description;
+	 * a view that cannot be saved is noted in the log and returns null.
+	 *
+	 * @param BaseTable            $table The imported table.
+	 * @param string               $name  The view's name.
+	 * @param array<string, mixed> $query The query of the view.
+	 * @param string               $owner Who imported it.
+	 *
+	 * @return int|null The saved id, or null when it was not saved.
+	 */
+	private function saveView(BaseTable $table, string $name, array $query, string $owner): ?int {
+		try {
+			return $this->views->createPrivateView(
+				view: ['name' => $name, 'description' => $table->name, 'query' => $query],
+				owner: $owner
+			);
+		} catch (Throwable $error) {
+			$this->logger->warning(
+				message: '[BaseImportViews] View "'.$name.'" of table "'.$table->name.'" was not saved: '.$error->getMessage()
+			);
+			return null;
+		}
+	}//end saveView()
 }//end class

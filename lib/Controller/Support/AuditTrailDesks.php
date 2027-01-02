@@ -41,9 +41,9 @@ final class AuditTrailDesks {
 	/**
 	 * Reads the list parameters from the request.
 	 *
-	 * @var AuditListParams
+	 * @var AuditListParamsInterface
 	 */
-	public readonly AuditListParams $listParams;
+	public readonly AuditListParamsInterface $listParams;
 
 	/**
 	 * Serves the audit log of one object.

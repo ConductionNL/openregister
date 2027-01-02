@@ -26,7 +26,7 @@ use OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\File\PublishedDigestRecords;
-use OCA\OpenRegister\Service\File\PublishedDigestService;
+use OCA\OpenRegister\Service\File\PublishedDigestInterface;
 use OCP\BackgroundJob\TimedJob;
 use OCP\Files\File;
 use Psr\Log\LoggerInterface;
@@ -67,9 +67,9 @@ class PublishedDigestVerifyJob extends TimedJob {
 	/**
 	 * Verifies a file and records a mismatch.
 	 *
-	 * @var PublishedDigestService
+	 * @var PublishedDigestInterface
 	 */
-	private readonly PublishedDigestService $service;
+	private readonly PublishedDigestInterface $service;
 
 	/**
 	 * Raises the mismatch for operations.
@@ -180,7 +180,7 @@ class PublishedDigestVerifyJob extends TimedJob {
 			return ['current' => '', 'reason' => 'the file cannot be read: '.$e->getMessage()];
 		}
 
-		if ($result['verdict'] === PublishedDigestService::IDENTICAL) {
+		if ($result['verdict'] === PublishedDigestInterface::IDENTICAL) {
 			return null;
 		}
 

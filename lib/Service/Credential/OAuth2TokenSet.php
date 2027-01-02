@@ -136,25 +136,55 @@ final class OAuth2TokenSet {
 	 * @spec openspec/specs/credential-oauth2-token-set/spec.md#requirement-a-refresh-runs-under-a-per-credential-lock-and-rotates-atomically
 	 */
 	public static function fromResponse(array $response, TokenResponseOptions $options = new TokenResponseOptions()): self {
-		$accessToken = self::requiredAccessToken(response: $response);
-		$now = ($options->now ?? new DateTimeImmutable());
-		$previous = $options->previous;
+		$options = new TokenResponseOptions(
+			requestedScopes: $options->requestedScopes,
+			previous: $options->previous,
+			now: ($options->now ?? new DateTimeImmutable())
+		);
 
 		return new self(
-			tokens: new OAuth2Tokens(
-				accessToken: $accessToken,
-				refreshToken: (self::nullableString(value: ($response['refresh_token'] ?? null)) ?? $previous?->tokens->refreshToken),
-				tokenType: (self::nullableString(value: ($response['token_type'] ?? null)) ?? 'Bearer'),
-				expiresAt: self::expiryOf(expiresIn: ($response['expires_in'] ?? null), now: $now)
-			),
-			issuance: new OAuth2Issuance(
-				scopes: self::grantedScopes(response: $response, options: $options),
-				account: self::accountOf(value: $previous?->issuance->account),
-				raw: $response,
-				obtainedAt: $now
-			)
+			tokens: self::tokensOf(response: $response, options: $options),
+			issuance: self::issuanceOf(response: $response, options: $options)
 		);
 	}//end fromResponse()
+
+	/**
+	 * The tokens of a provider's token or refresh response, keeping the previous refresh token
+	 * when the response names none.
+	 *
+	 * @param array<string, mixed> $response The decoded token response.
+	 * @param TokenResponseOptions $options  The set being replaced and the clock, which is set.
+	 *
+	 * @return OAuth2Tokens The access token, refresh token, token type and expiry.
+	 *
+	 * @throws InvalidArgumentException When the response carries no access token.
+	 */
+	private static function tokensOf(array $response, TokenResponseOptions $options): OAuth2Tokens {
+		return new OAuth2Tokens(
+			accessToken: self::requiredAccessToken(response: $response),
+			refreshToken: (self::nullableString(value: ($response['refresh_token'] ?? null)) ?? $options->previous?->tokens->refreshToken),
+			tokenType: (self::nullableString(value: ($response['token_type'] ?? null)) ?? 'Bearer'),
+			expiresAt: self::expiryOf(expiresIn: ($response['expires_in'] ?? null), now: ($options->now ?? new DateTimeImmutable()))
+		);
+	}//end tokensOf()
+
+	/**
+	 * What a provider's response says about how the tokens were issued: the granted scopes,
+	 * the account of the set being replaced, the raw response and when it was obtained.
+	 *
+	 * @param array<string, mixed> $response The decoded token response.
+	 * @param TokenResponseOptions $options  The requested scopes, the set being replaced and the clock, which is set.
+	 *
+	 * @return OAuth2Issuance The issuance.
+	 */
+	private static function issuanceOf(array $response, TokenResponseOptions $options): OAuth2Issuance {
+		return new OAuth2Issuance(
+			scopes: self::grantedScopes(response: $response, options: $options),
+			account: self::accountOf(value: $options->previous?->issuance->account),
+			raw: $response,
+			obtainedAt: ($options->now ?? new DateTimeImmutable())
+		);
+	}//end issuanceOf()
 
 	/**
 	 * Return a copy carrying the provider account identity.

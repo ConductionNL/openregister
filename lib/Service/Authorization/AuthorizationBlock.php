@@ -186,13 +186,8 @@ final class AuthorizationBlock {
 			return [];
 		}
 
-		$list = [$declared];
-		if (array_is_list($declared) === true) {
-			$list = $declared;
-		}
-
 		$rules = [];
-		foreach ($list as $condition) {
+		foreach ($this->conditionList(declared: $declared) as $condition) {
 			$rule = $this->conditionalRule(condition: $condition);
 			if ($rule !== null) {
 				$rules[] = $rule;
@@ -201,6 +196,23 @@ final class AuthorizationBlock {
 
 		return $rules;
 	}//end conditionalRules()
+
+	/**
+	 * The declared conditions as a list: a list stays as it is, one condition becomes a list of one.
+	 *
+	 * @param array<mixed> $declared The declared condition or conditions.
+	 *
+	 * @return array<mixed> The conditions.
+	 *
+	 * @spec exclude Refactoring: split out of conditionalRules() for unit size, no behaviour change.
+	 */
+	private function conditionList(array $declared): array {
+		if (array_is_list($declared) === true) {
+			return $declared;
+		}
+
+		return [$declared];
+	}//end conditionList()
 
 	/**
 	 * The native rule for one condition, or null when it cannot be read.

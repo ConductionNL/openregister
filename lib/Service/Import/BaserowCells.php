@@ -53,14 +53,25 @@ final class BaserowCells {
 			'multiple_select' => array_map(fn (mixed $id): ?string => $this->optionLabel(optionId: $id, field: $field), (array) $raw),
 			'number' => $this->number(raw: $raw),
 			'rating' => (int) $raw,
-			// The export zip holds each file under its stored `name`; `visible_name` is what people saw.
-			'file' => BaseAttachments::fromCell(
-				raw: $raw,
-				keys: ['name' => 'visible_name', 'size' => 'size', 'mime' => 'mime_type', 'url' => 'url', 'entry' => 'name']
-			),
+			'file' => self::files(raw: $raw),
 			default => $raw,
 		};
 	}//end value()
+
+	/**
+	 * A file cell's attachments. The export zip holds each file under its stored `name`;
+	 * `visible_name` is what people saw.
+	 *
+	 * @param mixed $raw The serialised file cell.
+	 *
+	 * @return list<array{name: string, size: int, mime: string, url: string, entry: string}> The attachments.
+	 */
+	private static function files(mixed $raw): array {
+		return BaseAttachments::fromCell(
+			raw: $raw,
+			keys: ['name' => 'visible_name', 'size' => 'size', 'mime' => 'mime_type', 'url' => 'url', 'entry' => 'name']
+		);
+	}//end files()
 
 	/**
 	 * The label of a select option by its id (the export stores option ids).

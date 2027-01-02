@@ -77,6 +77,7 @@ AppHost/Store/StorePublishRules.php,56,AppHost,Platform,Platform/AppHost/Store/S
 AppInfo/Application.php,140,AppInfo,AppInfo,AppInfo/Application.php,1,,Platform
 AppInfo/ClassAliasMap.php,77,AppInfo,AppInfo,AppInfo/ClassAliasMap.php,0,,Platform
 AppInfo/ClassAliasMapJson.php,,AppInfo,AppInfo,AppInfo/ClassAliasMapJson.php,0,,Platform
+AppInfo/AreaRegistrars.php,,AppInfo,AppInfo,AppInfo/AreaRegistrars.php,0,,Platform
 BackgroundJob/AbstractTextExtractionJob.php,54,BackgroundJob,Compliance,Compliance/BackgroundJob/AbstractTextExtractionJob.php,0,,Processes
 BackgroundJob/ActorForwardedJob.php,82,BackgroundJob,Integrations,Integrations/BackgroundJob/ActorForwardedJob.php,22,304,Core
 BackgroundJob/AnnotationNotificationDispatchJob.php,93,BackgroundJob,Flows,Flows/BackgroundJob/AnnotationNotificationDispatchJob.php,0,,Processes
@@ -2957,6 +2958,7 @@ Service/File/ManagedFolderPaths.php,,Service,,,,,Core
 Service/File/ObjectFilesArchive.php,,Service,,,,,Files
 Service/File/ObjectFilesZip.php,,Service,,,,,Files
 Service/File/PublishedDigestService.php,,Service,,,,,Files
+Service/File/PublishedDigestInterface.php,,Service,,,,,Files
 Service/File/PublishedDigestTrail.php,,Service,,,,,Files
 Service/File/ReadFileHandler.php,148,Service,Service,Service/File/ReadFileHandler.php,0,181,Files
 Service/File/RegisterFilesShare.php,263,Service,Service,Service/File/RegisterFilesShare.php,0,,Core
@@ -4994,6 +4996,7 @@ Event/DeepLinkCollectorInterface.php,,Event,,,,,Kernel
 Event/AgentRunDispatch.php,,Event,,,,,Processes
 Event/AgentRunInstruction.php,,Event,,,,,Processes
 Event/CustomScopeAccessors.php,,Event,,,,,Core
+Event/EvaluatedSchemaAction.php,,Event,,,,,Core
 Event/EvaluatedSchemaActionAccessors.php,,Event,,,,,Core
 Event/ExampleSetInstalledEvent.php,,Event,,,,,Configuration
 Event/FlowEmailItem.php,,Event,,,,,Processes
@@ -6843,6 +6846,7 @@ Controller/Support/ArchivalNominationSubject.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewAnswer.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewEntry.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalAccess.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAccessInterface.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalListCreation.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalListViews.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalNominationDesk.php,,Controller,,,,,Compliance
@@ -6861,6 +6865,7 @@ Controller/Support/ArchivalReclassification.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalDesks.php,,Controller,,,,,Compliance
 Controller/Support/AuditObjectRef.php,,Controller,,,,,Compliance
 Controller/Support/AuditListParams.php,,Controller,,,,,Compliance
+Controller/Support/AuditListParamsInterface.php,,Controller,,,,,Compliance
 Controller/Support/AuditRepliesTrait.php,,Controller,,,,,Compliance
 Controller/Support/AuditHistoryObject.php,,Controller,,,,,Compliance
 Controller/Support/AuditExports.php,,Controller,,,,,Compliance
@@ -6922,6 +6927,7 @@ Controller/Support/ValidationSettingsControllerServices.php,,Controller,,,,,Conf
 Db/SchemaMapper/ReferenceLoops.php,,Db,,,,,Processes
 Service/Object/SaveObject/RevealRelations.php,,Service,,,,,Core
 Service/Sharing/ObjectShareLookup.php,,Service,,,,,Integrations
+Service/Sharing/ServerContainer.php,,Service,,,,,Integrations
 Service/TimeTracker/ClientSearch.php,,Service,,,,,Integrations
 Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeTrackerEntryInfo.php,,Service,,,,,Integrations
@@ -7670,8 +7676,8 @@ Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
 Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
 Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
-Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
-Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Compliance/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Compliance
+Kernel/Contracts/Compliance/Audit/AuditWindow.php,,Kernel,,,,,Compliance
 Service/Case/CasePlanRead.php,,Service,,,,,Processes
 Service/Flow/QueuedFlowRun.php,,Service,,,,,Processes
 Service/TimeManagerNewRow.php,,Service,,,,,Integrations

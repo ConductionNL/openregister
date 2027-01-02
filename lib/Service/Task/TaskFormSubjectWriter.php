@@ -79,14 +79,7 @@ final class TaskFormSubjectWriter {
 	 */
 	public function write(TaskFormSubmission $submission, array|null $form): array {
 		if (self::isFieldForm(form: $form) === false) {
-			// No form, or an external one: no field values are accepted at
-			// all. An empty payload skips the allowlist entirely, so a
-			// form-less completion is exactly what it was before.
-			if ($submission->data !== []) {
-				$this->allowlist(declared: [], data: $submission->data);
-			}
-
-			return [];
+			return $this->writeWithoutFields(submission: $submission);
 		}
 
 		// A field form that can write the subject needs one, whichever path
@@ -106,6 +99,26 @@ final class TaskFormSubjectWriter {
 
 		return $this->writeInline(submission: $submission, form: $form);
 	}//end write()
+
+	/**
+	 * A completion without a field form: no form, or an external one.
+	 *
+	 * No field values are accepted at all. An empty payload skips the
+	 * allowlist entirely, so a form-less completion is exactly what it was before.
+	 *
+	 * @param TaskFormSubmission $submission The task and the submitted payload.
+	 *
+	 * @return array<string, mixed> Always empty: nothing is written.
+	 *
+	 * @throws TaskFormRefusedException When the payload carries any field value.
+	 */
+	private function writeWithoutFields(TaskFormSubmission $submission): array {
+		if ($submission->data !== []) {
+			$this->allowlist(declared: [], data: $submission->data);
+		}
+
+		return [];
+	}//end writeWithoutFields()
 
 	/**
 	 * Whether a resolved form is a native field form.

@@ -51,7 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunnableActionsInterface;
 use OCA\OpenRegister\Service\FieldDecryptionScope;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
@@ -187,7 +187,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 * @param RenderStores        $stores              Where stored registers, schemas, objects and files are read.
 	 * @param RenderEnrichers     $enrichers           Translations and derived values added to the stored data.
 	 * @param RenderRuntime       $runtime             The logger, request, lazy container and read extensions.
-	 * @param PropertyRbacHandler $propertyRbacHandler Property-level RBAC handler (the access guard stays direct).
+	 * @param PropertyRbacHandlerInterface $propertyRbacHandler Property-level RBAC handler (the access guard stays direct).
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-authorized-reads-are-decrypted-unauthorized-reads-never-see-ciphertext
@@ -196,7 +196,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		private readonly RenderStores $stores,
 		private readonly RenderEnrichers $enrichers,
 		private readonly RenderRuntime $runtime,
-		private readonly PropertyRbacHandler $propertyRbacHandler,
+		private readonly PropertyRbacHandlerInterface $propertyRbacHandler,
 	) {
 	}//end __construct()
 

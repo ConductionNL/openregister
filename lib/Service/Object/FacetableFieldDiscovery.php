@@ -198,14 +198,25 @@ final class FacetableFieldDiscovery {
 			return $fields;
 		}
 
-		$type = ['type' => $facet['facetType']];
-		if ($facet['facetType'] === 'date_histogram') {
+		$fields['object_fields'][$facet['field']] = self::typeEntry(facetType: $facet['facetType']) + ['title' => $facet['title']] + $shared + $control;
+		return $fields;
+	}//end addField()
+
+	/**
+	 * The type part of an aggregated field: its facet type, and a monthly default interval for a date histogram.
+	 *
+	 * @param mixed $facetType The facet type.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function typeEntry(mixed $facetType): array {
+		$type = ['type' => $facetType];
+		if ($facetType === 'date_histogram') {
 			$type['default_interval'] = 'month';
 		}
 
-		$fields['object_fields'][$facet['field']] = $type + ['title' => $facet['title']] + $shared + $control;
-		return $fields;
-	}//end addField()
+		return $type;
+	}//end typeEntry()
 
 	/**
 	 * A facetable value as a standard configuration: `true` and a non-empty object give one, anything else null.

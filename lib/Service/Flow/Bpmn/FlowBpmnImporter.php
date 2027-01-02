@@ -260,25 +260,41 @@ class FlowBpmnImporter {
 	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
 	 */
 	private function graphOf(BpmnImportPass $pass, DOMNode|null $process): array {
-		$nodes    = [];
-		$edges    = [];
-		$gateways = [];
+		$graph = ['nodes' => [], 'edges' => [], 'gateways' => []];
 		foreach ($pass->childElements(process: $process) as $child) {
-			if ($child->localName === 'sequenceFlow') {
-				$edges[] = $this->edgeFrom(element: $child);
-				continue;
-			}
-
-			$node = $this->nodeFrom(element: $child, pass: $pass);
-			if ($node !== null && $this->isPlainParallelGateway(element: $child, pass: $pass) === true) {
-				$gateways[] = $node['id'];
-			}
-
-			$nodes[] = $node;
+			$this->readChild(pass: $pass, child: $child, graph: $graph);
 		}
 
-		return ['nodes' => $this->withJoins(nodes: array_values(array_filter($nodes)), edges: $edges, gateways: $gateways), 'edges' => $edges];
+		$nodes = $this->withJoins(nodes: array_values(array_filter($graph['nodes'])), edges: $graph['edges'], gateways: $graph['gateways']);
+		return ['nodes' => $nodes, 'edges' => $graph['edges']];
 	}//end graphOf()
+
+	/**
+	 * Read one child of the process into the graph: a sequence flow as an edge,
+	 * anything else as a node (null when it maps to none), and a plain parallel
+	 * gateway's node id as a gateway that may need a join.
+	 *
+	 * @param BpmnImportPass $pass  The xpath and the report.
+	 * @param DOMElement     $child The child element.
+	 * @param array          $graph The nodes, edges and gateway ids read so far.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-bpmn-interchange/spec.md
+	 */
+	private function readChild(BpmnImportPass $pass, DOMElement $child, array &$graph): void {
+		if ($child->localName === 'sequenceFlow') {
+			$graph['edges'][] = $this->edgeFrom(element: $child);
+			return;
+		}
+
+		$node = $this->nodeFrom(element: $child, pass: $pass);
+		if ($node !== null && $this->isPlainParallelGateway(element: $child, pass: $pass) === true) {
+			$graph['gateways'][] = $node['id'];
+		}
+
+		$graph['nodes'][] = $node;
+	}//end readChild()
 
 	/**
 	 * Whether an element is a parallel gateway read through the vocabulary, not through our own extension type.

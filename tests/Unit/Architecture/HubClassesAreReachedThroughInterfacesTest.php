@@ -98,6 +98,8 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	 */
 	private const HUBS = [
 		AuditTrailMapper::class => AuditTrailMapperInterface::class,
+		\OCA\OpenRegister\Service\Edepot\TransferListService::class => \OCA\OpenRegister\Service\Edepot\TransferListServiceInterface::class,
+		\OCA\OpenRegister\Service\File\PublishedDigestService::class => \OCA\OpenRegister\Service\File\PublishedDigestInterface::class,
 		\OCA\OpenRegister\AppHost\Service\AppHostSettingsService::class => \OCA\OpenRegister\AppHost\Service\AppHostSettingsServiceInterface::class,
 		CalculationEvaluator::class => CalculationEvaluatorInterface::class,
 		ConditionMatcher::class => ConditionMatcherInterface::class,
@@ -134,6 +136,8 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		\OCA\OpenRegister\Service\WebhookService::class => \OCA\OpenRegister\Service\WebhookServiceInterface::class,
 		\OCA\OpenRegister\Files\Service\TextExtractionService::class => \OCA\OpenRegister\Files\Service\TextExtractionRunsInterface::class,
 		\OCA\OpenRegister\Service\Flow\FlowTaskBridge::class => \OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface::class,
+		\OCA\OpenRegister\Service\PropertyRbacHandler::class => \OCA\OpenRegister\Service\PropertyRbacHandlerInterface::class,
+		\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class => \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface::class,
 	];
 
 	/**

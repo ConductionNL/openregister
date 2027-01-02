@@ -93,16 +93,16 @@ final class TransferObjectGatherer {
 	public function terminalStatus(array $transferList): string {
 		$refs = ($transferList['objectReferences'] ?? []);
 		if (is_array($refs) === false || $refs === []) {
-			return TransferListService::STATUS_FAILED;
+			return TransferListServiceInterface::STATUS_FAILED;
 		}
 
 		foreach (self::validReferences(refs: $refs) as $ref) {
 			if ($this->confirmed(ref: $ref) === false) {
-				return TransferListService::STATUS_FAILED;
+				return TransferListServiceInterface::STATUS_FAILED;
 			}
 		}
 
-		return TransferListService::STATUS_COMPLETED;
+		return TransferListServiceInterface::STATUS_COMPLETED;
 	}//end terminalStatus()
 
 	/**

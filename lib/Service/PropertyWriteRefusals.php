@@ -40,11 +40,11 @@ final class PropertyWriteRefusals {
 	/**
 	 * Constructor.
 	 *
-	 * @param PropertyRbacHandler $access The handler that answers read, update and admin for one property.
+	 * @param PropertyRbacHandlerInterface $access The handler that answers read, update and admin for one property.
 	 * @param PropertyRbacRules   $rules  The property authorizations and the lifecycle state's field rules.
 	 */
 	public function __construct(
-		private readonly PropertyRbacHandler $access,
+		private readonly PropertyRbacHandlerInterface $access,
 		private readonly PropertyRbacRules $rules,
 	) {
 	}//end __construct()

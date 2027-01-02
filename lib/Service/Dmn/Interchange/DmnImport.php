@@ -437,6 +437,22 @@ final class DmnImport {
 			'rules'     => [],
 		];
 
+		return $this->tableColumns(table: $table, decisionTable: $decisionTable, report: $report);
+	}//end mapTable()
+
+	/**
+	 * The table with the inputs, outputs and rules read from the decision table's children, in document order.
+	 *
+	 * A rule is read against the columns read before it; any other child the
+	 * evaluator does not run is refused on the report.
+	 *
+	 * @param array<string, mixed> $table         The table so far, with empty inputs, outputs and rules.
+	 * @param DOMElement           $decisionTable The decision table.
+	 * @param DmnMappingReport     $report        Takes refusals.
+	 *
+	 * @return array<string, mixed> The table.
+	 */
+	private function tableColumns(array $table, DOMElement $decisionTable, DmnMappingReport $report): array {
 		$columns = new DmnImportColumns(report: $report, types: self::TYPES, dom: $this->dom);
 		foreach ($this->dom->children(parent: $decisionTable) as $child) {
 			match (true) {
@@ -449,7 +465,7 @@ final class DmnImport {
 		}
 
 		return $table;
-	}//end mapTable()
+	}//end tableColumns()
 
 	/**
 	 * The decision's name, else its id.

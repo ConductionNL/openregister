@@ -35,7 +35,6 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\CalendarFeedControllerServices;
 use OCA\OpenRegister\Controller\Support\CalendarFeedPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
-use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeServiceInterface;
@@ -398,7 +397,17 @@ class CalendarFeedController extends Controller {
 	 * @return string|null The value, or null.
 	 */
 	private function stringParam(string $name): ?string {
-		return TrimmedRequestParam::read(request: $this->request, name: $name);
+		$value = $this->request->getParam($name, null);
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		$trimmed = trim($value);
+		if ($trimmed === '') {
+			return null;
+		}
+
+		return $trimmed;
 	}//end stringParam()
 
 	/**

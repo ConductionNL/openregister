@@ -98,14 +98,6 @@ class ProvenanceDenials {
 	 * @return array<string, mixed> The provenance record.
 	 */
 	private function deniedRecord(array $grant, array $denial): array {
-		// The rule the deny beat, named rather than dropped: two rules in
-		// tension is what an administrator has to see to resolve it, and a
-		// deny reported alone reads as "nobody ever granted you this".
-		$beatenBy = null;
-		if ($grant['granted'] === true) {
-			$beatenBy = $grant['source'];
-		}
-
 		return [
 			'action' => $grant['action'],
 			'granted' => false,
@@ -115,7 +107,24 @@ class ProvenanceDenials {
 			'role' => null,
 			'deny' => $denial,
 			'stagedDeny' => null,
-			'wouldHaveBeenGrantedBy' => $beatenBy,
+			'wouldHaveBeenGrantedBy' => self::beatenBy(grant: $grant),
 		];
 	}//end deniedRecord()
+
+	/**
+	 * The rule the deny beat, named rather than dropped: two rules in tension is
+	 * what an administrator has to see to resolve it, and a deny reported alone
+	 * reads as "nobody ever granted you this".
+	 *
+	 * @param array<string, mixed> $grant The grant half the deny beat.
+	 *
+	 * @return mixed The grant's source when it granted, otherwise null.
+	 */
+	private static function beatenBy(array $grant): mixed {
+		if ($grant['granted'] === true) {
+			return $grant['source'];
+		}
+
+		return null;
+	}//end beatenBy()
 }//end class

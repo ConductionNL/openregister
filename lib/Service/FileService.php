@@ -1567,7 +1567,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
 	 */
 	private static function requiredUpload(FileUpload|string|null $upload, ?string $fileName, mixed $content, bool $share, array $tags): FileUpload {
-		return (self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags) ?? throw self::addFileIncomplete());
+		$rest = new FileUpload(fileName: '', content: $content, share: $share, tags: $tags);
+
+		return (self::uploadFor(upload: $upload, fileName: $fileName, rest: $rest) ?? throw self::addFileIncomplete());
 	}//end requiredUpload()
 
 	/**
@@ -1603,23 +1605,16 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @param FileUpload|string|null $upload   The FileUpload, or the positional file name.
 	 * @param string|null            $fileName The file name passed by name.
-	 * @param mixed                  $content  The content of the published contract.
-	 * @param bool                   $share    The share toggle of the published contract.
-	 * @param array                  $tags     The tags of the published contract.
+	 * @param FileUpload             $rest     The content, share toggle and tags of the published contract, without a name.
 	 *
 	 * @return FileUpload|null Null when no file name was given.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The published contract's share flag.
 	 */
-	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, mixed $content, bool $share, array $tags): ?FileUpload {
+	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, FileUpload $rest): ?FileUpload {
 		if ($upload instanceof FileUpload) {
 			return $upload;
 		}
 
-		return self::namedUpload(
-			name: $fileName ?? $upload,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		return self::namedUpload(name: $fileName ?? $upload, unnamed: $rest);
 	}//end uploadFor()
 
 	/**
@@ -1674,7 +1669,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		$upload = self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, rest: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}

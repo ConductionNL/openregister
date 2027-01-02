@@ -86,6 +86,32 @@ final class AutoTransitionDecider {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function decide(array $entry, array $previous): ?AutoTransitionDecision {
+		$found = $this->objectAndDeclaration(entry: $entry);
+		if ($found === null) {
+			return null;
+		}
+
+		[$object, $declaration] = $found;
+		$candidate = $this->candidateFor(object: $object, previous: $previous, declaration: $declaration);
+		if ($candidate === null) {
+			return null;
+		}
+
+		$subject = $this->subjectOf(entry: $entry, schemaSlug: $declaration[1]);
+		return new AutoTransitionDecision(subject: $subject, candidate: $candidate, version: $object->getVersion(), updated: $object->getUpdated());
+	}//end decide()
+
+	/**
+	 * The object an entry names and its schema's lifecycle declaration; the declaration
+	 * is only read once the object resolves.
+	 *
+	 * @param array{uuid: string, register: string, schema: string} $entry The object's identity.
+	 *
+	 * @return array{0: ObjectEntity, 1: array}|null The object and the declaration, or null when either is missing.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function objectAndDeclaration(array $entry): ?array {
 		$object = $this->resolveObject(entry: $entry);
 		if ($object === null) {
 			return null;
@@ -96,14 +122,8 @@ final class AutoTransitionDecider {
 			return null;
 		}
 
-		$candidate = $this->candidateFor(object: $object, previous: $previous, declaration: $declaration);
-		if ($candidate === null) {
-			return null;
-		}
-
-		$subject = $this->subjectOf(entry: $entry, schemaSlug: $declaration[1]);
-		return new AutoTransitionDecision(subject: $subject, candidate: $candidate, version: $object->getVersion(), updated: $object->getUpdated());
-	}//end decide()
+		return [$object, $declaration];
+	}//end objectAndDeclaration()
 
 	/**
 	 * The one eligible move for the object as written, or null.

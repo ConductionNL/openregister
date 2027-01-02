@@ -141,15 +141,8 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 	 */
 	#[\Override]
 	public function reachOf(string $userId): ViewerReach {
-		$groups = [];
-		$isAdmin = false;
-
 		try {
-			$isAdmin = ($this->caller->groupManager->isAdmin($userId) === true);
-			$user = $this->caller->userSession->getUser();
-			if ($user !== null) {
-				$groups = $this->caller->groupManager->getUserGroupIds($user);
-			}
+			return $this->readReach(userId: $userId);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'[ViewerReachResolver] Could not read the caller\'s groups; treating them as holding none: '
@@ -158,9 +151,27 @@ class ViewerReachResolver implements ViewerReachResolverInterface, ViewerReachCh
 
 			return new ViewerReach(userId: $userId, groups: [], isAdmin: false);
 		}
+	}//end reachOf()
+
+	/**
+	 * Read the caller's admin flag and groups.
+	 *
+	 * @param string $userId The caller.
+	 *
+	 * @return ViewerReach The caller's reach.
+	 *
+	 * @throws Throwable When the group manager or the session cannot be read.
+	 */
+	private function readReach(string $userId): ViewerReach {
+		$isAdmin = ($this->caller->groupManager->isAdmin($userId) === true);
+		$groups  = [];
+		$user    = $this->caller->userSession->getUser();
+		if ($user !== null) {
+			$groups = $this->caller->groupManager->getUserGroupIds($user);
+		}
 
 		return new ViewerReach(userId: $userId, groups: $groups, isAdmin: $isAdmin);
-	}//end reachOf()
+	}//end readReach()
 
 	/**
 	 * Whether a view reaches this caller at all: owned, shared with one of their groups, public, or an administrator.

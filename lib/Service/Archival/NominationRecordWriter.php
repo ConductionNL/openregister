@@ -185,14 +185,26 @@ class NominationRecordWriter {
 
 		unset($retention[ClassificationOverride::ASSIGNMENT_KEY]);
 		if ($classification !== null) {
-			$retention[ClassificationOverride::ASSIGNMENT_KEY] = [
-				'classification' => $classification,
-				'actor' => $request->actor,
-				'reason' => $request->reason,
-				'at' => (new DateTimeImmutable())->format('c'),
-			];
+			$retention[ClassificationOverride::ASSIGNMENT_KEY] = self::assignment(request: $request, classification: $classification);
 		}
 
 		$request->object->setRetention($retention);
 	}//end assignClassification()
+
+	/**
+	 * The assignment entry: the category, who assigned it, why and when.
+	 *
+	 * @param NominationRecompute $request        The record, who asked and why.
+	 * @param string              $classification The category to assign.
+	 *
+	 * @return array{classification: string, actor: string|null, reason: string|null, at: string} The entry kept in the retention block.
+	 */
+	private static function assignment(NominationRecompute $request, string $classification): array {
+		return [
+			'classification' => $classification,
+			'actor' => $request->actor,
+			'reason' => $request->reason,
+			'at' => (new DateTimeImmutable())->format('c'),
+		];
+	}//end assignment()
 }//end class

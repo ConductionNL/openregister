@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -114,15 +114,33 @@ class PropertyReadGuard {
 			return false;
 		}
 
+		return $this->readAdmitsValue(property: $property, value: $value);
+	}//end mayFilterOnValue()
+
+	/**
+	 * Whether the property's read rule admits the caller on a row holding only this value.
+	 * A rule that cannot be checked refuses.
+	 *
+	 * @param SchemaProperty $property The property and the schema it belongs to.
+	 * @param mixed          $value    The filter value.
+	 *
+	 * @return bool True when the read rule admits the caller.
+	 */
+	private function readAdmitsValue(SchemaProperty $property, mixed $value): bool {
+		$container = $this->container;
+		if ($container === null) {
+			return false;
+		}
+
 		try {
-			return $this->container->get(PropertyRbacHandler::class)->canReadProperty(
+			return $container->get(PropertyRbacHandlerInterface::class)->canReadProperty(
 				property: $property,
 				request: new PropertyAccessRequest(object: [$property->name => $value])
 			);
 		} catch (Throwable $e) {
 			return $this->refuseUncheckable(property: $property->name, error: $e);
 		}
-	}//end mayFilterOnValue()
+	}//end readAdmitsValue()
 
 	/**
 	 * Whether a filter value can qualify: a single string or integer.
@@ -231,7 +249,7 @@ class PropertyReadGuard {
 	 */
 	private function checkedRead(SchemaProperty $property, ContainerInterface $container): bool {
 		try {
-			$rbac = $container->get(PropertyRbacHandler::class);
+			$rbac = $container->get(PropertyRbacHandlerInterface::class);
 
 			return $rbac->canReadProperty(property: $property, request: new PropertyAccessRequest(object: []));
 		} catch (Throwable $e) {

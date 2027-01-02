@@ -137,22 +137,31 @@ final class BrokerCallDispatch {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-every-brokered-call-is-recorded
 	 */
 	private function recordUse(BrokerCallRun $run, array $outcome): void {
-		$actingUser = ($this->principals->userSession->getUser()?->getUID() ?? $run->actingUserId ?? 'system');
-
-		$this->outbound->logger->info(
-			'[CredentialBrokerService] brokered call',
-			[
-				'credential' => $run->credentialId,
-				'app' => $run->appId,
-				'actingUser' => $actingUser,
-				'provider' => (string)($run->provider['identifier'] ?? ''),
-				'method' => $run->method,
-				'path' => $run->matchPath,
-				'status' => $outcome['status'],
-				'durationMs' => $outcome['durationMs'],
-			]
-		);
+		$this->outbound->logger->info('[CredentialBrokerService] brokered call', $this->useEntry(run: $run, outcome: $outcome));
 	}//end recordUse()
+
+	/**
+	 * The context of the log entry for one brokered call.
+	 *
+	 * @param BrokerCallRun                       $run     The call.
+	 * @param array{status: int, durationMs: int} $outcome The upstream status and how long the outbound call took.
+	 *
+	 * @return array<string, int|string> The credential, app, acting user, provider, method, path, status and duration.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-every-brokered-call-is-recorded
+	 */
+	private function useEntry(BrokerCallRun $run, array $outcome): array {
+		return [
+			'credential' => $run->credentialId,
+			'app' => $run->appId,
+			'actingUser' => ($this->principals->userSession->getUser()?->getUID() ?? $run->actingUserId ?? 'system'),
+			'provider' => (string)($run->provider['identifier'] ?? ''),
+			'method' => $run->method,
+			'path' => $run->matchPath,
+			'status' => $outcome['status'],
+			'durationMs' => $outcome['durationMs'],
+		];
+	}//end useEntry()
 
 	/**
 	 * The value a brokered call injects: the stored secret, or the access token in force

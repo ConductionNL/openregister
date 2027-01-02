@@ -53,6 +53,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
+use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
@@ -567,19 +568,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			->about(object: $row, register: null)
 			->check();
 
-		if ($this->resolveCheckAuthorization(check: $check) === false
-			|| $this->deniedByRule(check: $check) === true
-		) {
-			return false;
-		}
-
-		$tenancy = new ReadRuleTenancy();
-		$marked  = array_values(
-			array_filter(
-				(array)($check->authorization['update'] ?? []),
-				static fn (mixed $rule): bool => $tenancy->isMarked(rule: $rule)
-			)
-		);
+		$marked = $this->crossOrganisationUpdateRules(check: $check);
 		if ($marked === []) {
 			return false;
 		}
@@ -588,6 +577,31 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		return $this->grantVerdict(check: $check);
 	}//end updateCrossesOrganisations()
+
+	/**
+	 * The update rules marked `crossOrganisation: true`, or none when the rules do not resolve or a deny removes the verb.
+	 *
+	 * @param PermissionCheck $check The update check of the row.
+	 *
+	 * @return list<mixed> The marked update rules.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function crossOrganisationUpdateRules(PermissionCheck $check): array {
+		if ($this->resolveCheckAuthorization(check: $check) === false
+			|| $this->deniedByRule(check: $check) === true
+		) {
+			return [];
+		}
+
+		$tenancy = new ReadRuleTenancy();
+		return array_values(
+			array_filter(
+				(array)($check->authorization['update'] ?? []),
+				static fn (mixed $rule): bool => $tenancy->isMarked(rule: $rule)
+			)
+		);
+	}//end crossOrganisationUpdateRules()
 
 	/**
 	 * Whether a permission question is answered yes, or RBAC is bypassed for it.
@@ -799,7 +813,11 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		try {
 			$this->rules->eventDispatcher->dispatchTyped(
-				new ActionEvaluatedEvent(schema: $ask->schema, action: $ask->action, granted: $granted, actor: $ask->userId, object: $ask->object)
+				new ActionEvaluatedEvent(
+					asked: new EvaluatedSchemaAction(schema: $ask->schema, action: $ask->action, userId: $ask->userId),
+					granted: $granted,
+					object: $ask->object
+				)
 			);
 		} catch (\Throwable $e) {
 			$this->warnWith(
@@ -1014,12 +1032,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return $this->undecidableVerdict(check: $check, error: $undecidable);
 		}
 
-		if ($this->deniedByRule(check: $check) === true) {
-			$this->lastRefusalFinal = true;
-			return false;
-		}
-
-		if ($this->postureRefuses(ask: $ask) === true) {
+		// The deny pass first, then the checks no grant can lift: both refusals are final.
+		if ($this->deniedByRule(check: $check) === true || $this->postureRefuses(ask: $ask) === true) {
 			$this->lastRefusalFinal = true;
 			return false;
 		}
@@ -1119,19 +1133,36 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
-		$userId = $this->callerId(userId: $ask->userId);
+		$caller = $this->classificationCaller(ask: $ask);
 
 		return ClassificationReadGate::withLogger(logger: $this->data->logger)->refusal(
 			schema: $ask->schema,
 			object: $ask->object,
-			caller: new ClassificationCaller(
-				userId: $userId,
-				groups: $this->groupsOf(userId: $userId),
-				action: $ask->action,
-				administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId)
-			)
+			caller: $caller
 		) !== null;
 	}//end classificationRefuses()
+
+	/**
+	 * The caller of a question as the classification gate sees it: user, groups, action and administrator.
+	 *
+	 * @param PermissionAsk $ask The question.
+	 *
+	 * @return ClassificationCaller
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function classificationCaller(PermissionAsk $ask): ClassificationCaller {
+		$userId = $this->callerId(userId: $ask->userId);
+
+		return new ClassificationCaller(
+			userId: $userId,
+			groups: $this->groupsOf(userId: $userId),
+			action: $ask->action,
+			administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId)
+		);
+	}//end classificationCaller()
 
 	/**
 	 * Why a read of this schema's objects needs a second factor this caller lacks, or null.
@@ -1403,6 +1434,20 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
+		$this->logDeniedByRule(check: $check, denial: $denial);
+
+		return true;
+	}//end deniedByRule()
+
+	/**
+	 * Log that an enforced explicit deny removed the verb of a check.
+	 *
+	 * @param PermissionCheck      $check  The check.
+	 * @param array<string, mixed> $denial The denial, with its principal and rule.
+	 *
+	 * @return void
+	 */
+	private function logDeniedByRule(PermissionCheck $check, array $denial): void {
 		$this->data->logger->info(
 			message: '[PermissionHandler] Action denied by an explicit deny rule',
 			context: [
@@ -1415,9 +1460,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'rule' => $denial['rule'],
 			]
 		);
-
-		return true;
-	}//end deniedByRule()
+	}//end logDeniedByRule()
 
 	/**
 	 * Resolve the caller onto the check; the verdict for an anonymous or unknown caller.
@@ -1514,19 +1557,30 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
-		$granted = $this->hasGroupPermission(
-			request: (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
-				->forGroup(groupId: $principal, userGroup: null)
-				->forUser(userId: null, objectOwner: $check->objectOwner)
-				->onObject(data: $check->objectData, organisation: $check->objectOrganisation)
-		);
-
+		$granted = $this->hasGroupPermission(request: $this->appPrincipalRuleRequest(check: $check, principal: $principal));
 		if ($granted === true) {
 			$this->logAppPrincipalAdmitted(check: $check, principal: $principal);
 		}
 
 		return $granted;
 	}//end appPrincipalGrantsCreate()
+
+	/**
+	 * The group-rule request that asks whether the rules name the acting app's principal for the check's verb.
+	 *
+	 * @param PermissionCheck $check     The check.
+	 * @param string          $principal The acting app's principal, `app:<appId>`.
+	 *
+	 * @return GroupRuleRequest
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function appPrincipalRuleRequest(PermissionCheck $check, string $principal): GroupRuleRequest {
+		return (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+			->forGroup(groupId: $principal, userGroup: null)
+			->forUser(userId: null, objectOwner: $check->objectOwner)
+			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+	}//end appPrincipalRuleRequest()
 
 	/**
 	 * Record that an app principal acting for an organisation was admitted.
@@ -2010,17 +2064,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	private function breakGlassGrants(PermissionCheck $check): bool {
-		if ($check->object === null || self::hasCaller(check: $check) === false) {
-			return false;
-		}
-
-		// The cheap exit: a schema that declares no emergency access never reads the trail.
-		if (BreakGlassDeclaration::fromSchema(schema: $check->schema)?->grants(verb: $check->action) !== true) {
-			return false;
-		}
-
-		$request = $this->callerRuleRequest(check: $check);
-		if ($this->tokenCeilingRefuses(request: $request) === true) {
+		// The cheap exits: no object, no caller, or a schema that declares no emergency access never reads the trail.
+		if ($check->object === null
+			|| self::hasCaller(check: $check) === false
+			|| BreakGlassDeclaration::fromSchema(schema: $check->schema)?->grants(verb: $check->action) !== true
+			|| $this->tokenCeilingRefuses(request: $this->callerRuleRequest(check: $check)) === true
+		) {
 			return false;
 		}
 
@@ -2773,15 +2822,28 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return null;
 		}
 
-		$envelope = $object->getMatchEnvelope();
-		foreach ($conditional as $denial) {
+		return $this->firstSelectingDenial(denials: $conditional, envelope: $object->getMatchEnvelope());
+	}//end firstMatchingConditionalDenial()
+
+	/**
+	 * The first of the row-scoped denials whose `match` clause selects the row with this envelope.
+	 *
+	 * @param array<int, array<string, mixed>> $denials  The row-scoped denials, in rule order.
+	 * @param array<string, mixed>             $envelope The row's match envelope.
+	 *
+	 * @return array{rule: mixed, principal: string, action: string, conditional: bool}|null The denial, or null.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function firstSelectingDenial(array $denials, array $envelope): ?array {
+		foreach ($denials as $denial) {
 			if ($this->conditionalDenialSelects(denial: $denial, envelope: $envelope) === true) {
 				return $denial;
 			}
 		}
 
 		return null;
-	}//end firstMatchingConditionalDenial()
+	}//end firstSelectingDenial()
 
 	/**
 	 * Whether a row-scoped denial carries a `match` clause that selects this row.
@@ -3039,7 +3101,11 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	private function dispatchCustomScopeEvaluated(PermissionCheck $check, bool $verdict): void {
 		try {
 			$this->rules->eventDispatcher?->dispatchTyped(
-				new CustomScopeEvaluatedEvent(schema: $check->schema, action: $check->action, userId: $check->userId, verdict: $verdict, fromListener: true)
+				new CustomScopeEvaluatedEvent(
+					asked: new EvaluatedSchemaAction(schema: $check->schema, action: $check->action, userId: $check->userId),
+					verdict: $verdict,
+					fromListener: true
+				)
 			);
 		} catch (Exception $e) {
 			$this->warnWith(
@@ -3171,14 +3237,27 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			->askedBy(userId: $options->userId, objectOwner: $options->objectOwner)
 			->about(object: $options->object, register: $options->register);
 		if ($this->permits(ask: $ask, _rbac: $_rbac) === false) {
-			$secondFactor = $this->secondFactorRefusal(ask: $ask);
-			if ($secondFactor !== null) {
-				throw new NotAuthorizedException(message: $secondFactor);
-			}
-
-			throw $this->notAuthorized(ask: $ask);
+			throw $this->refusalOf(ask: $ask);
 		}
 	}//end checkPermission()
+
+	/**
+	 * The exception a refused question throws: the missing second factor when that is the reason, else the plain refusal.
+	 *
+	 * @param PermissionAsk $ask The question that was refused.
+	 *
+	 * @return NotAuthorizedException
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function refusalOf(PermissionAsk $ask): NotAuthorizedException {
+		$secondFactor = $this->secondFactorRefusal(ask: $ask);
+		if ($secondFactor !== null) {
+			return new NotAuthorizedException(message: $secondFactor);
+		}
+
+		return $this->notAuthorized(ask: $ask);
+	}//end refusalOf()
 
 	/**
 	 * The refusal of a permission question, naming the session user (or Anonymous), the action and the schema.
@@ -3347,17 +3426,32 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		try {
-			$schema = $this->data->schemaMapper->find($schemaId);
-
-			return $caller->keptFromDraft(object: $object, schema: $schema) === false
-				&& $this->hasPermission(
-					ask: (new PermissionAsk(schema: $schema, action: 'delete'))
-						->askedBy(userId: $caller->userId, objectOwner: $object->getOwner())
-				);
+			return $this->bulkCallerMayDelete(
+				caller: $caller,
+				object: $object,
+				schema: $this->data->schemaMapper->find($schemaId)
+			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return false;
 		}
 	}//end bulkRbacAdmits()
+
+	/**
+	 * Whether the bulk caller may delete this object of this schema: not kept from a draft, and the delete rule admits them.
+	 *
+	 * @param BulkCaller   $caller The bulk caller.
+	 * @param ObjectEntity $object The object to delete.
+	 * @param Schema       $schema The object's schema.
+	 *
+	 * @return bool
+	 */
+	private function bulkCallerMayDelete(BulkCaller $caller, ObjectEntity $object, Schema $schema): bool {
+		return $caller->keptFromDraft(object: $object, schema: $schema) === false
+			&& $this->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'delete'))
+					->askedBy(userId: $caller->userId, objectOwner: $object->getOwner())
+			);
+	}//end bulkCallerMayDelete()
 
 	/**
 	 * Whether the bulk filter compares each object's organisation.
@@ -3864,20 +3958,24 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		try {
-			if ($this->readIsOwnerOnly(schema: $schema) === true) {
-				return false;
-			}
-
-			$authorization = $this->resolveAuthorization(schema: $schema);
-			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
-				return false;
-			}
-
-			return $this->resolveReadGroupIds(authorization: $authorization) === null;
+			return $this->readIsOwnerOnly(schema: $schema) === false
+				&& $this->readsOpenUnder(authorization: $this->resolveAuthorization(schema: $schema));
 		} catch (AuthorizationUnresolvableException $e) {
 			return false;
 		}
 	}//end readsAreOpen()
+
+	/**
+	 * Whether an authorization block leaves reads open to everyone: not closed by default, and no read group named.
+	 *
+	 * @param array<string, mixed>|null $authorization The resolved authorization block.
+	 *
+	 * @return bool
+	 */
+	private function readsOpenUnder(?array $authorization): bool {
+		return $this->readsClosedByDefault(authorization: $authorization) === false
+			&& $this->resolveReadGroupIds(authorization: $authorization) === null;
+	}//end readsOpenUnder()
 
 	/**
 	 * The object's schema for the reader list; null when it has none or the lookup fails.
@@ -4573,19 +4671,31 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		} catch (\Throwable $e) {
 			// Fail closed: a derivation that cannot be read grants nothing,
 			// which is the direction that cannot let somebody in by accident.
-			$this->data->logger->warning(
-				message: '[PermissionHandler] Could not read the derived grants; resolving without them',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'userId' => $userId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logDerivedGroupsUnreadable(userId: $userId, error: $e);
 
 			return [];
-		}//end try
+		}
 	}//end derivedGroupsFor()
+
+	/**
+	 * Log that the derived grants of a caller could not be read, so the decision goes on without them.
+	 *
+	 * @param string     $userId The caller.
+	 * @param \Throwable $error  Why the read failed.
+	 *
+	 * @return void
+	 */
+	private function logDerivedGroupsUnreadable(string $userId, \Throwable $error): void {
+		$this->data->logger->warning(
+			message: '[PermissionHandler] Could not read the derived grants; resolving without them',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'userId' => $userId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logDerivedGroupsUnreadable()
 
 	/**
 	 * Read the caller's derived grants and resolve them to group ids for the schema's area.
@@ -5091,18 +5201,29 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		if ($setting->value !== null) {
-			$this->data->logger->warning(
-				message: '[PermissionHandler] Non-boolean inheritFromPublic value ignored; treating as unset',
-				context: [
-					'level' => $setting->level,
-					'schemaId' => $setting->schemaId,
-					'type' => get_debug_type($setting->value),
-				]
-			);
+			$this->logNonBooleanInheritFromPublic(setting: $setting);
 		}
 
 		return null;
 	}//end coerceStrictBoolOrLog()
+
+	/**
+	 * Log that a stored inheritFromPublic value is not a real boolean and is treated as unset.
+	 *
+	 * @param InheritFromPublicSetting $setting The stored value, and its cascade level and schema id.
+	 *
+	 * @return void
+	 */
+	private function logNonBooleanInheritFromPublic(InheritFromPublicSetting $setting): void {
+		$this->data->logger->warning(
+			message: '[PermissionHandler] Non-boolean inheritFromPublic value ignored; treating as unset',
+			context: [
+				'level' => $setting->level,
+				'schemaId' => $setting->schemaId,
+				'type' => get_debug_type($setting->value),
+			]
+		);
+	}//end logNonBooleanInheritFromPublic()
 
 	/**
 	 * Get the parent register for a schema.
@@ -5254,6 +5375,24 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		int $registerId,
 		\Throwable $error
 	): AuthorizationUnresolvableException {
+		$this->logRegisterAuthorizationFailure(registerId: $registerId, error: $error);
+
+		return new AuthorizationUnresolvableException(
+			message: 'Unable to resolve authorization for register ' . $registerId,
+			code: 0,
+			previous: $error
+		);
+	}//end registerAuthorizationUnresolvable()
+
+	/**
+	 * Log that a register's authorization could not be resolved, so access is denied.
+	 *
+	 * @param int        $registerId The register.
+	 * @param \Throwable $error      Why it could not be resolved.
+	 *
+	 * @return void
+	 */
+	private function logRegisterAuthorizationFailure(int $registerId, \Throwable $error): void {
 		$this->data->logger->error(
 			message: '[PermissionHandler] Failed to resolve register authorization; denying access (fail-closed)',
 			context: [
@@ -5263,13 +5402,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'error'      => $error->getMessage(),
 			]
 		);
-
-		return new AuthorizationUnresolvableException(
-			message: 'Unable to resolve authorization for register ' . $registerId,
-			code: 0,
-			previous: $error
-		);
-	}//end registerAuthorizationUnresolvable()
+	}//end logRegisterAuthorizationFailure()
 
 	/**
 	 * Get register configuration with per-request caching.

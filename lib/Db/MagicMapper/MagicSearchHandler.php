@@ -1713,7 +1713,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$posture = $this->relatedReadPosture(query: $query, schema: $schema);
 		$applies = $this->multitenancyApplies(schema: $schema, posture: $posture);
 		if ($applies === false) {
-			return ['mode' => MagicOrganizationHandler::SCOPE_ALL, 'uuids' => []];
+			return ['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []];
 		}
 
 		return $this->resolvedRelatedScope(related: $related, posture: $posture);
@@ -2540,15 +2540,15 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		// the empty set, not the whole table.
 		$mode = ($scope['mode'] ?? null);
 
-		if ($mode === MagicOrganizationHandler::SCOPE_ALL) {
+		if ($mode === OrganisationScopeResolverInterface::SCOPE_ALL) {
 			return null;
 		}
 
-		if ($mode === MagicOrganizationHandler::SCOPE_NULL_ONLY) {
+		if ($mode === OrganisationScopeResolverInterface::SCOPE_NULL_ONLY) {
 			return '_organisation IS NULL';
 		}
 
-		if (in_array($mode, [MagicOrganizationHandler::SCOPE_IN, MagicOrganizationHandler::SCOPE_IN_OR_NULL], true) === false) {
+		if (in_array($mode, [OrganisationScopeResolverInterface::SCOPE_IN, OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL], true) === false) {
 			// SCOPE_NONE, and anything this renderer does not know.
 			return '1 = 0';
 		}
@@ -2580,7 +2580,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		$quoted    = array_map(static fn (string $uuid): string => $connection->quote($uuid), $uuids);
 		$condition = '_organisation IN (' . implode(', ', $quoted) . ')';
-		if ($scope['mode'] === MagicOrganizationHandler::SCOPE_IN_OR_NULL) {
+		if ($scope['mode'] === OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL) {
 			// SQL `IN` never matches NULL, so the org-less rows an admin may see
 			// need their own disjunct. Leaving it out is how the aggregation API
 			// once made every org-less row invisible.

@@ -233,13 +233,26 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 			return null;
 		}
 
+		return self::schemaChange(schema: $schema, before: $before, after: $after);
+	}//end narrowedAuthorization()
+
+	/**
+	 * The authorization change of one schema, from its block before and after.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param array  $before The authorization block before the change.
+	 * @param array  $after  The authorization block after the change.
+	 *
+	 * @return AuthorizationChange The change.
+	 */
+	private static function schemaChange(Schema $schema, array $before, array $after): AuthorizationChange {
 		return new AuthorizationChange(
 			entityId: (int)$schema->getId(),
 			entityTitle: (string)$schema->getTitle(),
 			before: $before,
 			after: $after
 		);
-	}//end narrowedAuthorization()
+	}//end schemaChange()
 
 	/**
 	 * Store a schema's narrowed authorization block and audit the change.

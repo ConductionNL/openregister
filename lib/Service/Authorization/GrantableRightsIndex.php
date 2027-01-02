@@ -319,24 +319,32 @@ class GrantableRightsIndex implements GrantableRightsIndexInterface {
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	private function dialectVerbs(Schema $schema): array {
-		$configuration = ($schema->getConfiguration() ?? []);
-		$annotation    = ($configuration['x-openregister-mcp'] ?? null);
-		if (is_array($annotation) === false || ($annotation['enabled'] ?? false) !== true) {
-			return [];
-		}
-
-		$tools = ($annotation['tools'] ?? []);
-		if (is_array($tools) === false) {
-			return [];
-		}
-
 		return array_values(
 			array_filter(
-				array_keys($tools),
+				array_keys($this->enabledMcpTools(schema: $schema)),
 				static fn (mixed $verb): bool => is_string($verb) === true && $verb !== ''
 			)
 		);
 	}//end dialectVerbs()
+
+	/**
+	 * The tools map of a schema's enabled `x-openregister-mcp` annotation; empty when it is off or malformed.
+	 *
+	 * @param Schema $schema The schema.
+	 *
+	 * @return array<mixed> The tools map, keyed by verb.
+	 *
+	 * @spec exclude Refactoring: split out of dialectVerbs() for unit size, no behaviour change.
+	 */
+	private function enabledMcpTools(Schema $schema): array {
+		$configuration = ($schema->getConfiguration() ?? []);
+		$annotation    = ($configuration['x-openregister-mcp'] ?? null);
+		if (is_array($annotation) === false || ($annotation['enabled'] ?? false) !== true || is_array($annotation['tools'] ?? []) === false) {
+			return [];
+		}
+
+		return ($annotation['tools'] ?? []);
+	}//end enabledMcpTools()
 
 	/**
 	 * The app that owns a schema, or null when nothing does.

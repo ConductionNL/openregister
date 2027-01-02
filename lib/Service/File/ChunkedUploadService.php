@@ -223,7 +223,24 @@ class ChunkedUploadService {
 	 */
 	public function complete(UploadSession $session, ObjectEntity $object): File {
 		$this->assertAllPartsReceived(session: $session);
-		$assembled = $this->assemble(session: $session);
+		$file = $this->writeAssembled(session: $session, object: $object, assembled: $this->assemble(session: $session));
+		$this->discard(session: $session);
+
+		return $file;
+	}//end complete()
+
+	/**
+	 * Check the assembled upload against what the session declared and write it, scanned, to the object.
+	 *
+	 * @param UploadSession $session   The upload session.
+	 * @param ObjectEntity  $object    The object the file is attached to.
+	 * @param array         $assembled The assembled upload, with its `stream`.
+	 *
+	 * @return File The written file.
+	 *
+	 * @spec exclude Private step of complete(); the check and the write of the assembled stream.
+	 */
+	private function writeAssembled(UploadSession $session, ObjectEntity $object, array $assembled): File {
 		try {
 			$this->assertAssembledAsDeclared(session: $session, assembled: $assembled);
 			rewind($assembled['stream']);
@@ -236,10 +253,8 @@ class ChunkedUploadService {
 			self::closeIfOpen(stream: $assembled['stream']);
 		}
 
-		$this->discard(session: $session);
-
 		return $file;
-	}//end complete()
+	}//end writeAssembled()
 
 	/**
 	 * Remove every session that expired, with its parts.

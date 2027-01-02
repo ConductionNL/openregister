@@ -69,18 +69,30 @@ final class ClassificationFloorGuard {
 		}
 
 		$scale = ClassificationScale::fromBlock(block: $block);
-		$limits = ClassificationLimits::fromBlock(scale: $scale, block: $block);
-		$floor = $limits->floor();
-		if ($floor === null) {
-			return;
-		}
-
-		$requested = ($data[$scale->property()] ?? null);
-		$reason = $limits->belowFloor(requested: $requested, floor: $this->floorValue(floor: $floor, data: $data));
+		$reason = $this->floorReason(scale: $scale, limits: ClassificationLimits::fromBlock(scale: $scale, block: $block), data: $data);
 		if ($reason !== null) {
 			throw new ValidationException(message: $reason);
 		}
 	}//end refuseBelowFloor()
+
+	/**
+	 * Why the requested classification is below the schema's floor, or null when there is no floor or it is met.
+	 *
+	 * @param ClassificationScale  $scale  The schema's scale.
+	 * @param ClassificationLimits $limits The schema's limits.
+	 * @param array<string, mixed> $data   The object data being saved.
+	 *
+	 * @return string|null
+	 */
+	private function floorReason(ClassificationScale $scale, ClassificationLimits $limits, array $data): ?string {
+		$floor = $limits->floor();
+		if ($floor === null) {
+			return null;
+		}
+
+		$requested = ($data[$scale->property()] ?? null);
+		return $limits->belowFloor(requested: $requested, floor: $this->floorValue(floor: $floor, data: $data));
+	}//end floorReason()
 
 	/**
 	 * The floor's label: the property on the object, or on the object its reference names.

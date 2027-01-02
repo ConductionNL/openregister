@@ -251,14 +251,7 @@ class MachineCredentialService {
 	 * @throws InvalidArgumentException Naming the first thing missing.
 	 */
 	private function assertComplete(ServiceAccountRequest $request): void {
-		$required = [
-			'A service account needs a name.' => self::uidFor(name: $request->name) !== self::UID_PREFIX,
-			'A service account needs an owner group.' => trim($request->ownerGroup) !== '',
-			'A service account needs a contact name.' => trim($request->contactName) !== '',
-			'A service account needs a contact e-mail.' => filter_var(trim($request->contactEmail), FILTER_VALIDATE_EMAIL) !== false,
-			'A service account needs a purpose.' => trim($request->purpose) !== '',
-		];
-		foreach ($required as $refusal => $present) {
+		foreach ($this->requiredFields(request: $request) as $refusal => $present) {
 			if ($present === false) {
 				throw new InvalidArgumentException($refusal);
 			}
@@ -268,4 +261,23 @@ class MachineCredentialService {
 			throw new InvalidArgumentException(sprintf('The owner group "%s" does not exist.', trim($request->ownerGroup)));
 		}
 	}//end assertComplete()
+
+	/**
+	 * Whether each required field of a service-account request is filled in, keyed by the refusal for a missing one.
+	 *
+	 * @param ServiceAccountRequest $request The request.
+	 *
+	 * @return array<string, bool> Refusal message => whether the field is present.
+	 *
+	 * @spec exclude Refactoring: split out of assertComplete() for unit size, no behaviour change.
+	 */
+	private function requiredFields(ServiceAccountRequest $request): array {
+		return [
+			'A service account needs a name.' => self::uidFor(name: $request->name) !== self::UID_PREFIX,
+			'A service account needs an owner group.' => trim($request->ownerGroup) !== '',
+			'A service account needs a contact name.' => trim($request->contactName) !== '',
+			'A service account needs a contact e-mail.' => filter_var(trim($request->contactEmail), FILTER_VALIDATE_EMAIL) !== false,
+			'A service account needs a purpose.' => trim($request->purpose) !== '',
+		];
+	}//end requiredFields()
 }//end class

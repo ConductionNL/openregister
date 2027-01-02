@@ -164,16 +164,28 @@ class InstanceFileCollector {
 				return [null, $row + ['status' => 'skipped', 'reason' => 'larger than '.self::MAX_FILE_BYTES.' bytes']];
 			}
 
-			$entry = [
-				'name'     => $node->getName(),
-				'mimeType' => $node->getMimeType(),
-				'size'     => $size,
-				'content'  => base64_encode($node->getContent()),
-			];
+			$entry = self::entry(node: $node, size: $size);
 		} catch (Throwable $error) {
 			return [null, $row + ['status' => 'failed', 'error' => $error->getMessage()]];
 		}
 
 		return [$entry, $row + ['status' => 'exported']];
 	}//end read()
+
+	/**
+	 * One file's set entry, its content base64-encoded.
+	 *
+	 * @param File $node The file.
+	 * @param int  $size Its size in bytes.
+	 *
+	 * @return array{name: string, mimeType: string, size: int, content: string}
+	 */
+	private static function entry(File $node, int $size): array {
+		return [
+			'name'     => $node->getName(),
+			'mimeType' => $node->getMimeType(),
+			'size'     => $size,
+			'content'  => base64_encode($node->getContent()),
+		];
+	}//end entry()
 }//end class

@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
+use OCP\DB\QueryBuilder\IQueryBuilder;
+
 /**
  * The organisation scope modes, and the decision which rows the current caller may see.
  *
@@ -92,4 +94,45 @@ interface OrganisationScopeResolverInterface {
 		?int $registerId = null,
 		?int $schemaId = null,
 	): array;
+
+	/**
+	 * Add the organisation conditions for the current caller to a query.
+	 *
+	 * @param IQueryBuilder        $qb       Query builder to modify.
+	 * @param OrganisationBoundary $boundary The register and schema of the table, whether org-less rows are admitted, and any cross-organisation branch.
+	 *
+	 * @return void
+	 */
+	public function applyOrganizationFilter(IQueryBuilder $qb, OrganisationBoundary $boundary): void;
+
+	/**
+	 * The caller's own organisations, for deciding whether a write may land on a stored row.
+	 *
+	 * @param bool     $adminBypassEnabled Whether the caller honours the admin bypass (disabled in SaaS mode).
+	 * @param int|null $registerId         The register of the table, for shared master data.
+	 * @param int|null $schemaId           The schema of the table, for shared master data.
+	 *
+	 * @return array{mode: string, uuids: array<int, string>} `mode` is one of the SCOPE_* constants.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The same flag resolveOrganizationScope() takes.
+	 */
+	public function resolveWriteScope(
+		bool $adminBypassEnabled = false,
+		?int $registerId = null,
+		?int $schemaId = null,
+	): array;
+
+	/**
+	 * The UUID of the Default Organisation, or null when there is none.
+	 *
+	 * @return string|null The UUID.
+	 */
+	public function defaultOrganisation(): string|null;
+
+	/**
+	 * Whether admin users bypass multi-tenancy filtering, per the multitenancy configuration.
+	 *
+	 * @return bool True if admins can bypass organisation filtering.
+	 */
+	public function isAdminOverrideEnabled(): bool;
 }//end interface
