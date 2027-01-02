@@ -43,13 +43,37 @@ A temporal calculation is not a column, so `?isOverdue=true` and `_order[daysRem
 
 ## D-4: moment timers
 
-New table `openregister_calculation_moments`: `id`, `object_uuid`, `register_id`, `schema_id`, `subject` (`calc:<name>` or `rule:<key>`), `due_at` (UTC, indexed), `armed_at`. Unique on (`object_uuid`, `subject`).
+Amended 2 Jan 2027 after Ruben's decision of 31 Dec 2026 on ConductionNL/openregister#22330: moment timers use the existing `FlowTimer`, not a table of their own, so one timer mechanism serves both flows and temporal crossings. The separate `openregister_calculation_moments` table of the first version is dropped.
 
-**Arming.** After a save (the existing `CalculationOnSaveListener` pass, which already has the payload), for each materialised step temporal calculation and each `calculatedChange` rule whose `field` is temporal, find the first instant `t` in (now, now + 400 days] where the value (or the rule's `condition` and `previously` pair) differs from its value at now. The search is in memory with the evaluator's clock moved (`CalculationEvaluator` gets an injectable `EvaluationClock`; today it calls `new DateTimeImmutable('now')` in three places): step one day at a time until the value changes, then bisect inside that day to the second. That is at most about 420 evaluations, no I/O. No change within the horizon arms a re-check at the horizon. An object in a terminal lifecycle state (`LifecycleTerminals`, reused) arms nothing and its moments are deleted. Deleting an object deletes its moments.
+**Storage.** A moment is a row in `openregister_flow_timers` with a new purpose, `FlowTimer::PURPOSE_MOMENT = 'moment'`, next to `due` and `expiry`. Its fields:
 
-**Firing.** `CalculationMomentWorker` (`TimedJob`, 300 s, like `FlowTimerWorker`) claims due rows (`due_at <= now`, ordered, batch 200, claimed by delete-returning or an update guard so two cron runners never fire one row twice). For `calc:` it re-saves the object as the system under the `scheduled` write cause; the save re-materialises, fires `calculatedChange` rules through the normal update events and re-arms. For `rule:` on a field that is not stored, it builds the matcher context with the field's value one second before `due_at` as the old value and at `due_at` as the new value, dispatches through `AnnotationNotificationDispatcher`, and re-arms.
+| Field | Value |
+|---|---|
+| `purpose` | `moment` |
+| `subject_type`, `subject_uuid` | `object` and the object's uuid |
+| `node_id` | the subject of the moment: `calc:<name>` or `rule:<key>` |
+| `app_id` | `openregister` |
+| `fire_at` | the instant the value crosses (UTC) |
+| `anchor_at`, `running_since` | the save that armed it |
+| `state` | `armed`, then `fired` when a worker claims it |
+| `legal_effect` | `none` |
+| `calendar_slug`, `ladder_slug`, `escalation_rules`, `roll_to_working_day` | null |
+| `metadata` | `{"registerId": …, "schemaId": …}` |
 
-**Why not flow timers.** `FlowTimer` (`lib/Service/Flow/Timer/*`) carries a legal ledger, business calendars, suspension and extension; a moment has none of that and must not write a ledger row per object per crossing. The worker pattern, the claim and the batch size are copied from it.
+At most one armed moment exists per (`subject_uuid`, `node_id`): re-arming deletes the armed row for that pair and inserts the new one in one transaction. FlowTimer has no unique index on that pair, and none is added: the legal timers legitimately hold several rows per subject.
+
+**Kept apart from the legal timers.** A moment is not a deadline, so it must not reach anything that gives a timer legal or calendar meaning:
+
+- No ledger. Moments are written and claimed through `FlowTimerMapper` directly (`insert`, `claimFired`, `delete`), never through `FlowTimerService`, whose `arm`, `fireExpiry`, `cancel*` and `supersede` each write a `FlowTimerEvent` row. No `FlowTimerEvent` or `FlowTimerFire` row is ever written for a moment.
+- No calendar. `calendar_slug` stays null and `FlowTimerFactory` is not used, so the record-type calendar fallback never applies; the crossing instant comes from the calculation search below, in plain UTC seconds. A calculation that itself counts working days does so through its own operators, not through the timer.
+- No projection and no task. `FlowTimerProjection` is not called for a moment.
+- Not read by the legal sweep. `FlowTimerMapper::findDueExpiries()` already filters `purpose = expiry`, and `findDueRungs()` reads `next_rung_at`, which a moment never sets. The other reads `FlowTimerService` makes (`findBySubject`, `findOpenByRun`, `findByStatePaged`, `findOpenByCalendarSlug`, `countOpenByCalendarSlug`) get `purpose <> 'moment'`, so completing or moving an object never cancels, supersedes or recalendars a moment with a ledger row. Moments are read only by two new mapper methods: `findDueMoments(now, limit)` (`purpose = moment AND state = armed AND fire_at <= now`, ordered by `fire_at`, on the existing `fire_at` index) and `findMomentsOf(subjectUuid)`.
+
+**Arming.** After a save (the existing `CalculationOnSaveListener` pass, which already has the payload), for each materialised step temporal calculation and each `calculatedChange` rule whose `field` is temporal, find the first instant `t` in (now, now + 400 days] where the value (or the rule's `condition` and `previously` pair) differs from its value at now. The search is in memory with the evaluator's clock moved (`CalculationEvaluator` gets an injectable `EvaluationClock`; today it calls `new DateTimeImmutable('now')` in three places): step one day at a time until the value changes, then bisect inside that day to the second. That is at most about 420 evaluations, no I/O. No change within the horizon arms a re-check at the horizon. An object in a terminal lifecycle state (`LifecycleTerminals`, reused) arms nothing and its moments are deleted. Deleting an object deletes its moments. This part is unchanged from the first version: only where the instant is stored changes.
+
+**Firing.** `CalculationMomentWorker` (`TimedJob`, 300 s, like `FlowTimerWorker`) reads `findDueMoments()` in batches of 200 and claims each row with `FlowTimerMapper::claimFired()` (the same `UPDATE … WHERE state = 'armed'` guard the legal sweep uses), so two cron runners never fire one row twice. For `calc:` it re-saves the object as the system under the `scheduled` write cause; the save re-materialises, fires `calculatedChange` rules through the normal update events and re-arms. For `rule:` on a field that is not stored, it builds the matcher context with the field's value one second before `fire_at` as the old value and at `fire_at` as the new value, dispatches through `AnnotationNotificationDispatcher`, and re-arms. The fired row is then deleted: a moment keeps no history, and the audit trail of the re-save records what changed. It raises no `FlowTimerFiredEvent`, so flow listeners never see a moment.
+
+**Volume.** One armed row per object per temporal subject, replaced on every save and deleted on firing, so the table grows with open objects, not with time. Legal timers are unaffected apart from the `purpose <> 'moment'` predicate on their reads.
 
 **Existing objects.** A one-off `QueuedJob` scheduled by the repair step pages through the schemas with temporal calculations or rules (the old sweep's page reader, kept for this) and arms each non-terminal object. It reads raw rows, resolves no references, and runs once.
 
