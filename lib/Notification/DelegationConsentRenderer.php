@@ -18,6 +18,8 @@
 
 namespace OCA\OpenRegister\Notification;
 
+use DateTime;
+use Exception;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\Notification\INotification;
@@ -179,8 +181,8 @@ class DelegationConsentRenderer extends SubjectRenderer {
 		$expiryText = $draft->l->t('no end date is recorded');
 		if ($expiry !== '') {
 			try {
-				$expiryText = (string)$draft->l->l('datetime', new \DateTime($expiry));
-			} catch (\Exception) {
+				$expiryText = (string)$draft->l->l('datetime', new DateTime($expiry));
+			} catch (Exception) {
 				$expiryText = $expiry;
 			}
 		}
