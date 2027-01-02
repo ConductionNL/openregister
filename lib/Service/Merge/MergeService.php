@@ -220,6 +220,13 @@ class MergeService implements ObjectMergerInterface {
 	private readonly MergeSurvivorRecompute $survivorRecompute;
 
 	/**
+	 * Moves every other reference to the loser onto the survivor, within the relinker's cap.
+	 *
+	 * @var MergeReferenceMover
+	 */
+	private readonly MergeReferenceMover $references;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object read/write path (RBAC + tenant scoped).
@@ -236,7 +243,7 @@ class MergeService implements ObjectMergerInterface {
 		private readonly PropertyRbacHandlerInterface $propertyRbac,
 		MergeSurvivorshipServices $survivorship,
 		MergeReportingServices $reporting,
-		private readonly ?ReferenceRelinker $relinker=null,
+		?ReferenceRelinker $relinker=null,
 	) {
 		$this->schemaMapper         = $survivorship->schemaMapper;
 		$this->sourceRecordResolver = $survivorship->sourceRecordResolver;
@@ -245,6 +252,7 @@ class MergeService implements ObjectMergerInterface {
 		$this->logger               = $reporting->logger;
 		$this->store                = new MergeObjectStore(objectService: $objectService);
 		$this->decisions            = new MergeFieldDecisions();
+		$this->references           = new MergeReferenceMover(relinker: $relinker);
 		$this->survivorRecompute    = new MergeSurvivorRecompute(
 			objectService: $objectService,
 			survivorship: $survivorship
@@ -363,7 +371,7 @@ class MergeService implements ObjectMergerInterface {
 				survivorshipConfig: $this->getSurvivorshipConfig(schema: $pair->schema)
 			),
 			'reversalDeadline' => $this->reversalDeadline(mergedAt: $now->format(DATE_ATOM), config: $config),
-			'references' => $this->referencePreview(from: $from, into: $into),
+			'references' => $this->references->referencePreview(from: $from, into: $into),
 		];
 	}//end previewMerge()
 
@@ -394,24 +402,6 @@ class MergeService implements ObjectMergerInterface {
 	}//end previewPair()
 
 	/**
-	 * The references a merge would move, by schema and count; none without a relinker.
-	 *
-	 * @param string $from The record that would go away.
-	 * @param string $into The record that would stay.
-	 *
-	 * @return array<int, array{schema: string, count: int}>
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function referencePreview(string $from, string $into): array {
-		if ($this->relinker === null) {
-			return [];
-		}
-
-		return $this->referencePlan(from: $from, into: $into)->references();
-	}//end referencePreview()
-
-	/**
 	 * Execute a merge (server-authoritative), in order: snapshot both objects,
 	 * relink the losing object's source records onto the survivor, mark the
 	 * loser merged, recompute and save the survivor, persist a
@@ -433,10 +423,10 @@ class MergeService implements ObjectMergerInterface {
 	public function merge(MergeInstruction $instruction, ?array $decisions = null): array {
 		$run            = $this->startMerge(instruction: $instruction);
 		$run->overrides = $this->decidedOverrides(run: $run, decisions: $decisions);
-		$this->guardReferenceCap(run: $run);
+		$this->references->guardReferenceCap(run: $run);
 
 		$this->relink(run: $run);
-		$this->relinkReferences(run: $run);
+		$this->references->relinkReferences(run: $run);
 		$this->markMerged(run: $run);
 		$this->saveSurvivor(run: $run);
 
@@ -462,107 +452,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return $operationData;
 	}//end mergeResult()
-
-	/**
-	 * The relinker's plan without the survivor's own fields: the merge saves the
-	 * survivor from its own recomputed payload, which would overwrite a move made
-	 * on it here.
-	 *
-	 * @param string $from The record that goes away.
-	 * @param string $into The record that stays.
-	 *
-	 * @return ReferenceRelinkPlan
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function referencePlan(string $from, string $into): ReferenceRelinkPlan {
-		if ($this->relinker === null) {
-			return new ReferenceRelinkPlan(moves: [], cap: ReferenceRelinker::DEFAULT_CAP);
-		}
-
-		$plan  = $this->relinker->plan(loserUuid: $from, survivorUuid: $into);
-		$moves = array_values(array_filter($plan->moves, static fn (ReferenceMove $move): bool => $move->objectUuid !== $into));
-
-		return new ReferenceRelinkPlan(moves: $moves, cap: $plan->cap, exceedsCap: $plan->exceedsCap);
-	}//end referencePlan()
-
-	/**
-	 * Refuse a merge whose loser is referenced from more places than the relinker may move, before anything is written.
-	 *
-	 * @param MergeRun $run The merge.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the references exceed the cap.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function guardReferenceCap(MergeRun $run): void {
-		if ($this->relinker === null) {
-			return;
-		}
-
-		$plan = $this->referencePlan(from: $run->instruction->from, into: $run->instruction->into);
-		if ($plan->exceedsCap === true) {
-			throw new RuntimeException(
-				sprintf(
-					'"%s" is referenced from more than %s places. Merge it with a bulk job instead.',
-					$run->instruction->from,
-					$plan->cap
-				)
-			);
-		}
-	}//end guardReferenceCap()
-
-	/**
-	 * Move every reference to the loser that the configured relink left onto the
-	 * survivor, as the merging user, and keep each move in the snapshot.
-	 *
-	 * Planned after the configured relink, so a move that relink made is no
-	 * longer a reference to the loser and is not made twice.
-	 *
-	 * @param MergeRun $run The merge; its snapshot, moved and skipped references are set.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-relinks-every-reference-to-the-losing-record
-	 */
-	private function relinkReferences(MergeRun $run): void {
-		if ($this->relinker === null) {
-			return;
-		}
-
-		$plan   = $this->referencePlan(from: $run->instruction->from, into: $run->instruction->into);
-		$result = $this->relinker->apply(plan: $plan, actor: (string)$run->instruction->mergedBy);
-
-		$run->snapshot['referenceMoves'] = $result['applied'];
-		$run->skippedReferences = $result['skipped'];
-		$run->movedReferences   = $this->writtenReferences(plan: $plan, applied: $result['applied']);
-	}//end relinkReferences()
-
-	/**
-	 * The planned reference moves the relinker actually wrote.
-	 *
-	 * @param ReferenceRelinkPlan             $plan    The plan.
-	 * @param array<int, array<string, mixed>> $applied The applied moves: object and path.
-	 *
-	 * @return array<int, mixed> The written moves as references.
-	 */
-	private function writtenReferences(ReferenceRelinkPlan $plan, array $applied): array {
-		$written = [];
-		foreach ($applied as $move) {
-			$written[$move['object'] . "\0" . $move['path']] = true;
-		}
-
-		$moved = array_values(
-			array_filter(
-				$plan->moves,
-				static fn (ReferenceMove $move): bool => isset($written[$move->objectUuid . "\0" . $move->path]) === true
-			)
-		);
-
-		return (new ReferenceRelinkPlan(moves: $moved, cap: $plan->cap))->references();
-	}//end writtenReferences()
 
 	/**
 	 * Load and guard both objects, refuse a merge that may not run, and snapshot the pair.
