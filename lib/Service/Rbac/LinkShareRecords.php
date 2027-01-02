@@ -52,6 +52,27 @@ final class LinkShareRecords {
 	}//end emailInvitation()
 
 	/**
+	 * A public link as it is returned to its creator: its token, and whether a
+	 * password protects it, never the password.
+	 *
+	 * @param IShare $created The created share.
+	 *
+	 * @return array<string, mixed> The link.
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	public function link(IShare $created): array {
+		return [
+			'id' => $created->getFullId(),
+			'type' => 'link',
+			'token' => $created->getToken(),
+			'permissions' => $created->getPermissions(),
+			'expiration' => $created->getExpirationDate()?->format('c'),
+			'hasPassword' => ($created->getPassword() !== null),
+		];
+	}//end link()
+
+	/**
 	 * A link-style share as the audit trail records it: no verbs, never its token.
 	 *
 	 * @param IShare      $created    The created share.
