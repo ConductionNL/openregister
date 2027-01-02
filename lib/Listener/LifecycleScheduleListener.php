@@ -217,7 +217,8 @@ class LifecycleScheduleListener implements IEventListener {
 	 * @return array{annotation: array<string, mixed>|null, properties: array<string, mixed>, readAt: int} The declaration.
 	 */
 	private function readDeclaration(string $schemaRef, int $now): array {
-		$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
+		// System read: the definition serves this step's own work (register-schema-read-rbac).
+		$schema = $this->schemaMapper->find($schemaRef, _rbac: false, _multitenancy: false);
 		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-lifecycle'] ?? null);
 		if (is_array($annotation) === false) {
 			return ['annotation' => null, 'properties' => [], 'readAt' => $now];
