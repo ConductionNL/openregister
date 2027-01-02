@@ -2945,3 +2945,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T13:01:36Z rc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#19122,ConductionNL/humaniq#2323
 2027-01-02T13:04:24Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:12:12Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:18:17Z rc-8 start pat=rc as=Rubenclaude-conduction source=env(PAT) graphql=no push=yes expires=never(no-expiry-header) config skill:yes reviewskill:yes
