@@ -42,11 +42,6 @@ use Psr\Log\LoggerInterface;
 final class AppRouteCompiler {
 
 	/**
-	 * Placeholder names that name the object, in order of preference.
-	 */
-	private const IDENTIFIERS = ['uuid', 'id'];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param string               $appId  The app whose manifest is compiled.
@@ -78,8 +73,23 @@ final class AppRouteCompiler {
 		}
 
 		$routes = array_values(array_filter($routes));
-		return new AppRouteIndex(appId: $this->appId, routes: $this->withoutDuplicates(routes: $routes));
+		return new AppRouteIndex(appId: $this->appId, routes: self::staticFirst(routes: $this->withoutDuplicates(routes: $routes)));
 	}//end compile()
+
+	/**
+	 * The routes with fewer placeholders first, manifest order kept among equals.
+	 *
+	 * The index returns its first match, so `/cases/new` must come before `/cases/:id`, as vue-router ranks them.
+	 *
+	 * @param array<int, AppRoute> $routes The routes in manifest order.
+	 *
+	 * @return array<int, AppRoute>
+	 */
+	private static function staticFirst(array $routes): array {
+		usort($routes, static fn (AppRoute $a, AppRoute $b): int => count($a->params) <=> count($b->params));
+
+		return $routes;
+	}//end staticFirst()
 
 	/**
 	 * The object route of one deepLinks entry, or null when it is not reversible.
@@ -331,7 +341,7 @@ final class AppRouteCompiler {
 	 * @return string|null
 	 */
 	private static function identifierOf(array $params): ?string {
-		foreach (self::IDENTIFIERS as $name) {
+		foreach (AppRoutePattern::IDENTIFIERS as $name) {
 			if (in_array($name, $params, true) === true) {
 				return $name;
 			}
