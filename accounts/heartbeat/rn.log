@@ -2264,4 +2264,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2027-01-02T11:42:43Z rn-1 end slice PR dossiq#11577 for #11301 (refs); own PRs red/held; review queue only a promotion PR
 2027-01-02T11:42:00Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T11:48:52Z rn-3 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T11:59:45Z rn-3 end ConductionNL/dossiq#11328, ConductionNL/portaliq#6191 PRs dossiq#11587 portaliq#6420 portaliq#6422 (refactoring slices); review of integriq#6331 handed back (skill promo check rejects feature/promote/* heads); shillinq#4951 red on gate 53 is inherited (manifest unchanged by diff, vendored schema behind)
+- 2027-01-02T11:59:45Z rn-3 run-end 20m reason:other: ran the ladder and built three slices; stopped early after the tool budget of this session stories:ConductionNL/dossiq#11328,ConductionNL/portaliq#6191
 2027-01-02T11:55:56Z rn-4 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
