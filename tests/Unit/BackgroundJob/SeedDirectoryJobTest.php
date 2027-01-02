@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\CauseFrame;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCA\OpenRegister\Service\Configuration\SeedReportStore;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
+use OCA\OpenRegister\Service\Configuration\SeedRun;
 use OCA\OpenRegister\Kernel\Contracts\JobRunContext;
 use OCA\OpenRegister\Service\Operations\JobRunRecorderInterface;
 use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
@@ -49,6 +50,7 @@ use ReflectionMethod;
 #[UsesClass(RecordedJobRuntime::class)]
 #[UsesClass(SeedDirectoryImporter::class)]
 #[UsesClass(SeedReport::class)]
+#[UsesClass(SeedRun::class)]
 #[UsesClass(WriteCause::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(JobRunStart::class)]

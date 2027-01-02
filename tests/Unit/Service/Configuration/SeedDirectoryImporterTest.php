@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCA\OpenRegister\Service\Configuration\SeedReportStore;
 use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
+use OCA\OpenRegister\Service\Configuration\SeedRun;
 use OCA\OpenRegister\Service\WriteCause;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -43,6 +44,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(SeedDirectoryImporter::class)]
 #[UsesClass(SeedReport::class)]
+#[UsesClass(SeedRun::class)]
 #[UsesClass(WriteCause::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]

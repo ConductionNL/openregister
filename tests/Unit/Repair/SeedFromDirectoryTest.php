@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Configuration\SeedDirectoryInterface;
 use OCA\OpenRegister\Repair\SeedFromDirectory;
 use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
+use OCA\OpenRegister\Service\Configuration\SeedRun;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -33,6 +34,7 @@ use RuntimeException;
 
 #[CoversClass(SeedFromDirectory::class)]
 #[UsesClass(SeedReport::class)]
+#[UsesClass(SeedRun::class)]
 class SeedFromDirectoryTest extends TestCase {
 
 	private SeedDirectoryInterface&MockObject $importer;
@@ -53,7 +55,7 @@ class SeedFromDirectoryTest extends TestCase {
 	}//end setUp()
 
 	private function report(array $files): SeedReport {
-		return new SeedReport(directory: '/seed', digest: 'abc', moment: '2026-11-13T10:00:00+00:00', files: $files);
+		return new SeedReport(run: new SeedRun(directory: '/seed', digest: 'abc', moment: '2026-11-13T10:00:00+00:00'), files: $files);
 	}//end report()
 
 	public function testTheStepImportsWhateverTheDigest(): void {

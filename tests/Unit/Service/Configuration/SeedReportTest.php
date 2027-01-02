@@ -22,10 +22,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
+use OCA\OpenRegister\Service\Configuration\SeedRun;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(SeedReport::class)]
+#[UsesClass(SeedRun::class)]
 class SeedReportTest extends TestCase {
 
 	private function importResult(array $overrides = []): array {
@@ -43,7 +46,7 @@ class SeedReportTest extends TestCase {
 	}//end importResult()
 
 	private function report(array $files, array $problems = []): SeedReport {
-		return new SeedReport(directory: '/seed', digest: 'abc', moment: '2026-11-13T10:00:00+00:00', files: $files, problems: $problems);
+		return new SeedReport(run: new SeedRun(directory: '/seed', digest: 'abc', moment: '2026-11-13T10:00:00+00:00'), files: $files, problems: $problems);
 	}//end report()
 
 	public function testASchemaWithoutASlugMakesTheRunPartial(): void {

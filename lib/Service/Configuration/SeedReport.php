@@ -55,21 +55,41 @@ final class SeedReport implements SeedOutcomeInterface {
 	public const STATUS_FAILED = 'failed';
 
 	/**
+	 * The seed directory as configured.
+	 *
+	 * @var string
+	 */
+	public readonly string $directory;
+
+	/**
+	 * The SHA-256 over the directory's file names and contents ('' when it could not be read).
+	 *
+	 * @var string
+	 */
+	public readonly string $digest;
+
+	/**
+	 * When the run happened, ISO 8601.
+	 *
+	 * @var string
+	 */
+	public readonly string $moment;
+
+	/**
 	 * Build a report.
 	 *
-	 * @param string                           $directory The seed directory as configured.
-	 * @param string                           $digest    The SHA-256 over the directory's file names and contents ('' when it could not be read).
-	 * @param string                           $moment    When the run happened, ISO 8601.
-	 * @param list<array<string, mixed>>       $files     One entry per file, from {@see SeedFileEntry}.
-	 * @param list<string>                     $problems  What kept the whole directory from being read.
+	 * @param SeedRun                    $run      The directory, digest and moment of the run.
+	 * @param list<array<string, mixed>> $files    One entry per file, from {@see SeedFileEntry}.
+	 * @param list<string>               $problems What kept the whole directory from being read.
 	 */
 	public function __construct(
-		public readonly string $directory,
-		public readonly string $digest,
-		public readonly string $moment,
+		SeedRun $run,
 		public readonly array $files,
 		public readonly array $problems = [],
 	) {
+		$this->directory = $run->directory;
+		$this->digest    = $run->digest;
+		$this->moment    = $run->moment;
 	}//end __construct()
 
 	/**
