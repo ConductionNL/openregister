@@ -2213,3 +2213,13 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T19:50:49Z rn-3 budget-stop n/a/99
 - 2026-12-30T19:50:49Z rn-3 run-end 1m reason:other: budget-stop, week at 99% (USAGE 19:07Z) stories:none
 2027-01-02T09:03:09Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T09:31:22Z rn-5 end ConductionNL/openregister#21704 PR #24575 adds the missing package-export read-log tests; 5 reviews approved (openregister#24563, #24561; portaliq#6338, #6337, #6336, #6335)
+- 2027-01-02T09:31:22Z rn-5 run-end 33m reason:other: review queue empty and the listed refactoring slices were stale, taken by open PRs or too wide to verify without a test environment stories:ConductionNL/openregister#21704,ConductionNL/portaliq#6186,ConductionNL/dossiq#11292
+- 2027-01-02T09:10:23Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T09:28:44Z rn-6 end pipelinq#6918 slice 1 up as pipelinq#7224 (six methods split); pipelinq#6368 conflicts resolved and pushed (59246b5), needs a fresh review
+- 2027-01-02T09:28:44Z rn-6 run-end 35m reason:other: review queue was empty; own PR conflict fixed, one refactoring slice opened stories:ConductionNL/pipelinq#6918,ConductionNL/pipelinq#6321
+2027-01-02T09:17:18Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:23:42Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T09:33:46Z rn-6 end portaliq#6333,#6345 reviewed and approved
+- 2027-01-02T09:33:46Z rn-6 run-end 24m reason:other: stopped early, context used; own PR pipelinq#6368 conflicts fixed, pipelinq#7224 refactor slice opened, two portaliq reviews posted stories:ConductionNL/pipelinq#6918,ConductionNL/pipelinq#6321
+2027-01-02T09:41:01Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
