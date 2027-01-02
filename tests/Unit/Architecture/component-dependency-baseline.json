@@ -290,7 +290,6 @@
   "lib/Service/Party/PartyMergeCarry.php -> lib/Db/ContactLinkMapperInterface.php",
   "lib/Service/Party/PartyRoleRecords.php -> lib/Db/ContactLinkMapperInterface.php",
   "lib/Service/Party/PartySearchService.php -> lib/Db/AuditTrailMapperInterface.php",
-  "lib/Service/Quality/QualityAuditService.php -> lib/Service/Quality/QualityScopeMappers.php",
   "lib/Service/Rbac/AuditRowWriter.php -> lib/Db/AuditTrailMapperInterface.php",
   "lib/Service/Rbac/AuditRowWriter.php -> lib/Service/Rbac/RevealFlusherInterface.php",
   "lib/Service/RetentionStores.php -> lib/Db/AuditTrailMapperInterface.php",

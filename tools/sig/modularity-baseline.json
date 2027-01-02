@@ -1120,7 +1120,6 @@
   "lib/Service/PropertyRbacHandlerInterface.php",
   "lib/Service/Quality/QualityListingRequest.php",
   "lib/Service/Quality/QualityListingWindow.php",
-  "lib/Service/Quality/QualityScopeMappers.php",
   "lib/Service/Quality/UniqueHintAnnotationValidatorInterface.php",
   "lib/Service/Rbac/GrantLookup.php",
   "lib/Service/Rbac/GrantRequest.php",
