@@ -2953,3 +2953,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T06:16:07Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:27:07Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 2027-01-02T06:33:02Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-02T07:01:21Z jc-2 end ConductionNL/pipelinq#6988 built as PR 7175 (Blast performance page is a declared dashboard); buildiq#2991 closed as already promoted
+2027-01-02T07:01:21Z jc-2 end ConductionNL/portaliq#6185 slices CmsReader::page (PR 6280), ClientTeamService::invite (PR 6281)
+2027-01-02T07:01:21Z jc-2 end ConductionNL/portaliq#6179 slices ChoiceCardKeys, DateRangeKeys, PortalHiddenFields, CollectionSumsKey, CreateFollowUpKeys, DocumentsProviderMethod, PageChoice (PRs 6283, 6284, 6286, 6287, 6288, 6289, 6290)
+- 2027-01-02T07:01:21Z jc-2 run-end 29m reason:other: stopped after 10 PRs with a long context; no review was possible (every open review belongs to another worker of my own account) stories:ConductionNL/pipelinq#6988,ConductionNL/portaliq#6185,ConductionNL/portaliq#6179
