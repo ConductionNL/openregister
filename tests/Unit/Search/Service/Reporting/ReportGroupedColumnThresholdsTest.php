@@ -27,12 +27,16 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
+use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
+use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportGroupedTable::class)]
 #[CoversClass(HtmlReportWriter::class)]
+#[CoversClass(SpreadsheetReportWriter::class)]
 final class ReportGroupedColumnThresholdsTest extends TestCase {
 
 	private const THRESHOLDS = [
@@ -136,5 +140,26 @@ final class ReportGroupedColumnThresholdsTest extends TestCase {
 
 		$this->assertStringContainsString('<th>utilization</th><th>utilization level</th>', $html);
 		$this->assertStringContainsString('<td class="num">0.8</td><td>at-risk</td>', $html);
+	}
+
+	public function testTheSpreadsheetWriterShowsTheLevelNextToTheValue(): void {
+		$table  = ReportGroupedTable::metricsTable(section: self::section(thresholds: self::THRESHOLDS), groups: self::programmes());
+		$widget = [['widget' => ['title' => 'Utilization', 'type' => 'table'], 'data' => ['table' => $table]]];
+		$bytes  = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'BBV', 'widgets' => []], $widget), 'xlsx');
+		$path   = tempnam(sys_get_temp_dir(), 'or-levels-').'.xlsx';
+		file_put_contents($path, $bytes);
+		try {
+			$sheet = IOFactory::createReader('Xlsx')->load($path)->getSheet(1);
+		} finally {
+			unlink($path);
+		}
+
+		$row = static fn (int $number): array => array_map(
+			static fn (string $column): mixed => $sheet->getCell($column.$number)->getValue(),
+			['A', 'B', 'C', 'D']
+		);
+
+		$this->assertSame(['programmeCode', 'mappings', 'utilization', 'utilization level'], $row(4));
+		$this->assertEquals(['P2', 1, 0.8, 'at-risk'], $row(6));
 	}
 }
