@@ -46,7 +46,8 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointInterface;
 use OCA\OpenRegister\Controller\Support\ObjectSharingRequestParams;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -74,9 +75,9 @@ class ObjectSharingController extends Controller {
 	 * Resolves the target object through the RBAC boundary, runs the
 	 * owner-checked writes and maps their refusals.
 	 *
-	 * @var ObjectSharingEndpoint
+	 * @var ObjectSharingEndpointInterface
 	 */
-	private readonly ObjectSharingEndpoint $endpoint;
+	private readonly ObjectSharingEndpointInterface $endpoint;
 
 	/**
 	 * Judges a requested grant against the granter's own rights.
@@ -105,7 +106,8 @@ class ObjectSharingController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$failure = 'Could not complete the sharing request';
-		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->endpoint = (new ObjectSharingEndpoints(objectService: $services->objectService, logger: $services->logger))
+			->endpoint(file: __FILE__, failure: $failure);
 		$this->ceiling = new ObjectGrantCeilingCheck(services: $services);
 		$this->params  = new ObjectSharingRequestParams(request: $request);
 	}//end __construct()

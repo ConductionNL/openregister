@@ -61,7 +61,7 @@ final readonly class BulkTableIds {
 	 */
 	public function schemaRefusal(string $schema): ?JSONResponse {
 		if (is_numeric($schema) === false) {
-			return BulkRefusals::invalidId(what: 'schema');
+			return BulkTableRefusals::invalidId(what: 'schema');
 		}
 
 		return $this->schemaNotFound(schemaId: (int)$schema);
@@ -78,7 +78,7 @@ final readonly class BulkTableIds {
 	 */
 	public function registerRefusal(string $register): ?JSONResponse {
 		if (is_numeric($register) === false) {
-			return BulkRefusals::invalidId(what: 'register');
+			return BulkTableRefusals::invalidId(what: 'register');
 		}
 
 		try {

@@ -78,35 +78,10 @@ class BulkRefusalsTest extends TestCase {
 			[BulkRefusals::rowWithoutSchema(), 400, 'Every object of a mixed-schema bulk write must name its schema in @self.schema.'],
 			[BulkRefusals::arrayRequired(field: 'uuids'), 400, 'Invalid input. "uuids" array is required.'],
 			[BulkRefusals::forbidden(error: 'Not yours'), 403, 'Not yours'],
-			[BulkRefusals::invalidId(what: 'schema'), 400, 'Invalid schema ID. Must be numeric.'],
 		];
 
 		foreach ($cases as [$response, $status, $error]) {
 			$this->assertSame(expected: [$status, ['error' => $error]], actual: [$response->getStatus(), $response->getData()]);
 		}
 	}//end testRefusals()
-
-	/**
-	 * Deleting a schema's objects reports what was deleted and whether hard.
-	 *
-	 * @return void
-	 */
-	public function testSchemaDeleteResponses(): void {
-		$result = ['deleted_count' => 2, 'deleted_uuids' => ['a', 'b'], 'schema_id' => 7, 'register_id' => 3];
-
-		$this->assertSame(
-			expected: [
-				'success' => true, 'message' => 'Schema objects deletion completed successfully',
-				'deleted_count' => 2, 'deleted_uuids' => ['a', 'b'], 'schema_id' => 7, 'hard_delete' => true,
-			],
-			actual: BulkRefusals::schemaDeleteResponse(result: $result, hardDelete: true)->getData()
-		);
-		$this->assertSame(
-			expected: ['register_id' => 3, 'schema_id' => 7, 'hard_delete' => false],
-			actual: array_intersect_key(
-				BulkRefusals::schemaObjectsDeleteResponse(result: $result, hardDelete: false)->getData(),
-				['register_id' => 0, 'schema_id' => 0, 'hard_delete' => 0]
-			)
-		);
-	}//end testSchemaDeleteResponses()
 }//end class

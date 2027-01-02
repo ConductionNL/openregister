@@ -51,4 +51,44 @@ interface ObjectSharingEndpointInterface {
 	 * @return mixed The operation's result, or the JSONResponse to return.
 	 */
 	public function run(Closure $operation, string $context): mixed;
+
+	/**
+	 * Run the operation and answer its result as JSON (200), or the refusal; a rejected input is a 500.
+	 *
+	 * @param Closure $operation The operation; returns the response body.
+	 * @param string  $context   Short label for the log line.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	public function answer(Closure $operation, string $context): JSONResponse;
+
+	/**
+	 * Run a validating operation and answer its result as JSON (200); a rejected input answers 400.
+	 *
+	 * @param Closure $operation The operation; returns the response body.
+	 * @param string  $context   Short label for the log line.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	public function answerValidated(Closure $operation, string $context): JSONResponse;
+
+	/**
+	 * Run a validating operation that creates something and answer its result with 201; a rejected input answers 400.
+	 *
+	 * @param Closure $operation The operation; returns the response body.
+	 * @param string  $context   Short label for the log line.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	public function answerCreated(Closure $operation, string $context): JSONResponse;
+
+	/**
+	 * Run a validating operation that removes something and answer with 204; a rejected input answers 400.
+	 *
+	 * @param Closure $operation The operation; returns the response body.
+	 * @param string  $context   Short label for the log line.
+	 *
+	 * @return JSONResponse The answer.
+	 */
+	public function answerRemoved(Closure $operation, string $context): JSONResponse;
 }//end interface

@@ -40,7 +40,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointInterface;
 use OCA\OpenRegister\Service\Interaction\AddressedObject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectReadState;
@@ -64,9 +65,9 @@ class ObjectReadStateController extends Controller {
 	 * An object the caller cannot READ is refused with 404 rather than 403, so
 	 * these endpoints cannot be used to probe which object ids exist.
 	 *
-	 * @var ObjectSharingEndpoint
+	 * @var ObjectSharingEndpointInterface
 	 */
-	private readonly ObjectSharingEndpoint $endpoint;
+	private readonly ObjectSharingEndpointInterface $endpoint;
 
 	/**
 	 * The read-state store, the notification clearing, the object resolver and the logger.
@@ -88,7 +89,8 @@ class ObjectReadStateController extends Controller {
 		$this->services = $services;
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$failure = 'Could not complete the read state request';
-		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->endpoint = (new ObjectSharingEndpoints(objectService: $services->objectService, logger: $services->logger))
+			->endpoint(file: __FILE__, failure: $failure);
 	}//end __construct()
 
 	/**
