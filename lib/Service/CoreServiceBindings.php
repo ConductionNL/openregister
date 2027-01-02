@@ -379,18 +379,6 @@ use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrateg
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\View\ViewObjectQuery;
 use OCA\OpenRegister\Kernel\Contracts\Core\ViewObjectQueryInterface;
-use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilder;
-use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilderInterface;
-use OCA\OpenRegister\Service\Vocabulary\CodedValueGuard;
-use OCA\OpenRegister\Service\Vocabulary\CodedValueGuardInterface;
-use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuard;
-use OCA\OpenRegister\Service\Vocabulary\ConceptDeleteGuardInterface;
-use OCA\OpenRegister\Service\Vocabulary\ConceptRepository;
-use OCA\OpenRegister\Service\Vocabulary\ConceptRepositoryInterface;
-use OCA\OpenRegister\Service\Vocabulary\ConceptShapeGuard;
-use OCA\OpenRegister\Service\Vocabulary\ConceptShapeGuardInterface;
-use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver;
-use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\CurrentTokenGrantInterface;
 use OCA\OpenRegister\Kernel\Contracts\PersonalTokenGrantBinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\LookupReadInterface;
@@ -420,6 +408,7 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		...CoreVocabularyBindings::BINDINGS,
 		ConditionMatcherInterface::class => ConditionMatcher::class,
 		\OCA\OpenRegister\Service\File\PublishedDigestInterface::class => \OCA\OpenRegister\Service\File\PublishedDigestService::class,
 		\OCA\OpenRegister\AppHost\Service\AppHostSettingsServiceInterface::class => \OCA\OpenRegister\AppHost\Service\AppHostSettingsService::class,
@@ -740,13 +729,6 @@ final class CoreServiceBindings {
 		FileVectorizationStrategyInterface::class => FileVectorizationStrategy::class,
 		ObjectVectorizationStrategyInterface::class => ObjectVectorizationStrategy::class,
 		ViewObjectQueryInterface::class => ViewObjectQuery::class,
-		CodedOptionsBuilderInterface::class => CodedOptionsBuilder::class,
-		CodedValueGuardInterface::class => CodedValueGuard::class,
-		ConceptDeleteGuardInterface::class => ConceptDeleteGuard::class,
-		ConceptRepositoryInterface::class => ConceptRepository::class,
-		ConceptShapeGuardInterface::class => ConceptShapeGuard::class,
-		VocabularyDeclarationResolverInterface::class => VocabularyDeclarationResolver::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\VocabularyLabelsInterface::class => \OCA\OpenRegister\Service\Vocabulary\VocabularyLabels::class,
 		PlaceholderResolverInterface::class => PlaceholderResolver::class,
 		FilterPlaceholdersInterface::class => PlaceholderResolver::class,
 		PropertySearchProfileInterface::class => PropertySearchProfile::class,

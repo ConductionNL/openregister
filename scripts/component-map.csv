@@ -6144,6 +6144,7 @@ Service/Config/ShareableConfigCatalogue.php,,Service,,,,,Configuration
 Service/ComplianceServiceBindings.php,,Service,,,,,Compliance
 Service/ComplianceServiceRegistrar.php,,Service,,,,,Compliance
 Service/CoreServiceBindings.php,,Service,,,,,Core
+Service/CoreVocabularyBindings.php,,Service,,,,,Core
 Files/Service/File/FileScopeReader.php,,Files,,,,,Files
 Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
 Event/ObjectWriteRequestEvent.php,,Event,,,,,Kernel
