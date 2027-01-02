@@ -113,7 +113,7 @@ test.describe('the duplicate candidates page', () => {
 
 	/** The page has finished loading and says there is nothing to review. */
 	async function expectNoCandidates(page: Page): Promise<void> {
-		await expect(page.getByText('No duplicate candidates found')).toBeVisible({
+		await expect(page.getByText('No candidate pairs were detected for this register and schema')).toBeVisible({
 			timeout: 20_000,
 		})
 		await expect(page.locator('[data-testid="cn-object-row"]')).toHaveCount(

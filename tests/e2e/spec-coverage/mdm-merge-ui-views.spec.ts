@@ -248,7 +248,7 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 			},
 		})
 		// The list is read again and no longer holds the merged pair.
-		await expect(page.getByText('No duplicate candidates found')).toBeVisible()
+		await expect(page.getByText('No candidate pairs were detected for this register and schema')).toBeVisible()
 	})
 
 	/**

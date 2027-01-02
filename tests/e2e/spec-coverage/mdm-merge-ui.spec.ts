@@ -179,7 +179,7 @@ test.describe('mdm-merge-ui — duplicate → merge → reverse chain', () => {
 
 		// On success the dialog closes and the candidate list is reloaded.
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
-		const emptyAfter = page.getByText(/No duplicate candidates found/i)
+		const emptyAfter = page.getByText(/No candidate pairs were detected for this register and schema/i)
 		const rowsAfter = page.getByTestId('cn-object-row')
 		await expect(emptyAfter.or(rowsAfter.first())).toBeVisible({
 			timeout: 15_000,

@@ -329,6 +329,23 @@ async function fetchRecentWebhookFailures() {
 	return failuresResponse.data?.results ?? []
 }
 
+/**
+ * The slug of the listed item a reference names by id or slug, or the reference itself as text.
+ *
+ * @param {Array<object>} list The loaded registers or schemas.
+ * @param {string|number|null} ref The id or slug, or null for none.
+ * @return {string} The slug, or '' for none.
+ */
+function slugFor(list, ref) {
+	if (ref === null || ref === undefined || ref === '') {
+		return ''
+	}
+	const found = (Array.isArray(list) ? list : []).find(
+		(item) => String(item.id) === String(ref) || item.slug === ref,
+	)
+	return String(found?.slug || ref)
+}
+
 export const useQualityStore = defineStore('quality', {
 	state: () => ({
 		...qualityListingState(),
@@ -360,9 +377,10 @@ export const useQualityStore = defineStore('quality', {
 		setSelection(register, schema) {
 			this.selectedRegister = register || null
 			this.selectedSchema = schema || null
+			// The library's picker matches its options by slug, so the pick is written as slugs.
 			writeSessionSourcePick({
-				register: this.selectedRegister === null ? '' : String(this.selectedRegister),
-				schema: this.selectedSchema === null ? '' : String(this.selectedSchema),
+				register: slugFor(this.registers, this.selectedRegister),
+				schema: slugFor(this.schemas, this.selectedSchema),
 			})
 		},
 

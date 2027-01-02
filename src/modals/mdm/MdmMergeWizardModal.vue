@@ -434,6 +434,7 @@ export default {
 		 * Merge the two objects for the chosen reason, then say so and close.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/mdm-merge-ui/spec.md#scenario-confirming-a-merge-executes-it-and-refreshes-candidates
 		 */
 		async executeMerge() {
 			const result = await qualityStore.executeMerge({

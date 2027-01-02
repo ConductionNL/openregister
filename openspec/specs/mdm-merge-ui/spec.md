@@ -26,7 +26,7 @@ merged-away object to `from`.
 - **AND** the Duplicate Candidates view, a shared index page in the manifest, opens it
   through an `open-modal` row action whose target is the modal's registry entry,
   rather than declaring the dialog markup itself
-- @e2e exclude {a code-structure rule with no screen of its own; asserted by jest:src/registry.spec.js 'MdmMergeWizardModal is a lazily loaded modal entry' and jest:src/modals/mdm/MdmMergeWizardModal.pair.spec.js 'previews the pair with objectA surviving and objectB merged away' (the manifest's duplicates page names MdmMergeWizardModal as its Merge row action's target; the modal file holds the dialog markup)}
+- @e2e exclude {a code-structure rule with no screen of its own; asserted by jest:src/registry.spec.js 'MdmMergeWizardModal lazily loads its own view module' and 'wraps every lazy loader in defineAsyncComponent, as a page unless it is a widget or modal' and jest:src/modals/mdm/MdmMergeWizardModal.pair.spec.js 'previews the pair with objectA surviving and objectB merged away' (the manifest's duplicates page names MdmMergeWizardModal as its Merge row action's target; the modal file holds the dialog markup)}
 
 
 ### Requirement: Merge wizard previews the post-merge golden record before executing

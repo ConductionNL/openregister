@@ -53,6 +53,18 @@ describe('Quality Store', () => {
 			})
 		})
 
+		it('setSelection writes the slugs of a register and schema picked by id, as the library picker matches them', () => {
+			const store = useQualityStore()
+			store.registers = [{ id: 16, slug: 'catalogus' }]
+			store.schemas = [{ id: 1207, slug: 'module' }]
+			store.setSelection(16, 1207)
+			expect(JSON.parse(window.sessionStorage.getItem('cn:source-pick'))).toEqual({
+				register: 'catalogus',
+				schema: 'module',
+			})
+			expect(store.selectedRegister).toBe(16)
+		})
+
 		it('a new store starts from the pick a picker page made earlier in the session', () => {
 			window.sessionStorage.setItem('cn:source-pick', JSON.stringify({ register: 'catalogus', schema: 'module' }))
 			setActivePinia(createPinia())
