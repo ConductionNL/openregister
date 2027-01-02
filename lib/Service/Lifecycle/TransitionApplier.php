@@ -80,10 +80,24 @@ final class TransitionApplier {
 		private readonly Closure $loadSchema,
 		private readonly Closure $annotationFor
 	) {
-		$platform          = $services->platform;
-		$this->parts       = new TransitionEngineParts(services: $services, loadSchema: $loadSchema);
-		$parts             = $this->parts;
-		$this->staticMode  = new LifecycleStaticMode(
+		$this->parts      = new TransitionEngineParts(services: $services, loadSchema: $loadSchema);
+		$this->staticMode = self::staticModeOf(parts: $this->parts, services: $services, loadSchema: $loadSchema);
+		$this->systemRun  = self::systemRunOf(services: $services);
+	}//end __construct()
+
+	/**
+	 * The static mode over the engine's parts.
+	 *
+	 * @param TransitionEngineParts    $parts      The engine's parts.
+	 * @param TransitionEngineServices $services   The engine's services, for the string-type restorer.
+	 * @param Closure                  $loadSchema The object's schema, or null: fn(ObjectEntity): ?Schema.
+	 *
+	 * @return LifecycleStaticMode The static mode.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function staticModeOf(TransitionEngineParts $parts, TransitionEngineServices $services, Closure $loadSchema): LifecycleStaticMode {
+		return new LifecycleStaticMode(
 			words: $parts->words,
 			inputs: $parts->inputs,
 			save: $parts->save,
@@ -91,12 +105,24 @@ final class TransitionApplier {
 			loadSchema: $loadSchema,
 			stringTypes: $services->stringTypes
 		);
-		$this->systemRun   = new TransitionSystemRun(
+	}//end staticModeOf()
+
+	/**
+	 * The run as the system user, through the engine's write boundary.
+	 *
+	 * @param TransitionEngineServices $services The engine's services.
+	 *
+	 * @return TransitionSystemRun The system run.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function systemRunOf(TransitionEngineServices $services): TransitionSystemRun {
+		return new TransitionSystemRun(
 			writeBoundary: $services->dispatch->writeBoundary,
-			logger: $platform->logger,
-			userSession: $platform->userSession
+			logger: $services->platform->logger,
+			userSession: $services->platform->userSession
 		);
-	}//end __construct()
+	}//end systemRunOf()
 
 	/**
 	 * Apply a named transition, without the automatic-transition boundary.
