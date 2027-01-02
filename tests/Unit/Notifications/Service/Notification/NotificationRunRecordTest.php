@@ -32,6 +32,8 @@ use OCA\OpenRegister\Notifications\Db\NotificationDispatchLogMapper;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchRunNotes;
@@ -150,20 +152,24 @@ final class NotificationRunRecordTest extends TestCase {
 		);
 
 		$dispatcher = new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: $this->createMock(NcNotificationSender::class),
-				emailSender: $email,
-				talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: $this->createMock(LoggerInterface::class)),
-				activityManager: $this->createMock(IActivityManager::class)
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: $this->createMock(NcNotificationSender::class),
+					emailSender: $email,
+					talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: $this->createMock(LoggerInterface::class)),
+					activityManager: $this->createMock(IActivityManager::class)
+				),
+				gates: new DispatchGates(throttle: new DispatchThrottle(), deliveryHold: new DeliveryHold())
 			),
-			gates: new DispatchGates(throttle: new DispatchThrottle(), deliveryHold: new DeliveryHold()),
 			integrations: new AppIntegrations(httpClient: $this->createMock(IClientService::class), serverContainer: $this->createMock(IServerContainer::class)),
-			ledger: new DeliveryLedger(
-				logger: $this->createMock(LoggerInterface::class),
-				dispatchLogMapper: $dedup,
-				runNotes: new DispatchRunNotes(runRecords: new AutomationRecordWriter($store, $this->createMock(LoggerInterface::class)))
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
+					logger: $this->createMock(LoggerInterface::class),
+					dispatchLogMapper: $dedup,
+					runNotes: new DispatchRunNotes(runRecords: new AutomationRecordWriter($store, $this->createMock(LoggerInterface::class)))
+				),
+				audience: new RuleAudience(schemaMapper: $this->createMock(SchemaMapper::class), recipientResolver: $resolver)
 			),
-			audience: new RuleAudience(schemaMapper: $this->createMock(SchemaMapper::class), recipientResolver: $resolver),
 			rendering: new MessageRendering(templating: new NotificationTemplating(logger: $this->createMock(LoggerInterface::class)))
 		);
 

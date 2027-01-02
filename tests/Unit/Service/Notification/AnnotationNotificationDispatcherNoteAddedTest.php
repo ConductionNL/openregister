@@ -24,6 +24,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
@@ -186,31 +188,35 @@ class AnnotationNotificationDispatcherNoteAddedTest extends TestCase {
 		}
 
 		return new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: new NcNotificationSender(
-					notificationManager: $notifications,
-					logger: new NullLogger(),
-					webPush: new NcWebPushQueue(userManager: $users)
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: new NcNotificationSender(
+						notificationManager: $notifications,
+						logger: new NullLogger(),
+						webPush: new NcWebPushQueue(userManager: $users)
+					),
+					emailSender: new EmailSender(userManager: $users, mailer: $this->createMock(IMailer::class), logger: new NullLogger()),
+					talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: new NullLogger()),
+					activityManager: $this->createMock(IActivityManager::class)
 				),
-				emailSender: new EmailSender(userManager: $users, mailer: $this->createMock(IMailer::class), logger: new NullLogger()),
-				talkSender: new TalkSender(httpClient: $this->createMock(IClientService::class), logger: new NullLogger()),
-				activityManager: $this->createMock(IActivityManager::class)
+				gates: new DispatchGates(throttle: new DispatchThrottle(), deliveryHold: new DeliveryHold())
 			),
-			gates: new DispatchGates(throttle: new DispatchThrottle(), deliveryHold: new DeliveryHold()),
 			integrations: new AppIntegrations(
 				httpClient: $this->createMock(IClientService::class),
 				serverContainer: $this->createMock(IServerContainer::class)
 			),
-			ledger: new DeliveryLedger(logger: new NullLogger()),
-			audience: new RuleAudience(
-				schemaMapper: $this->createMock(SchemaMapper::class),
-				recipientResolver: new NotificationRecipientResolver(
-					userManager: $users,
-					groupManager: $this->createMock(IGroupManager::class),
-					logger: new NullLogger(),
-					serverContainer: $this->createMock(IServerContainer::class)
-				),
-				noteReach: new NoteReach(notes: new NoteTriggerContext(logger: new NullLogger(), comments: $comments, users: $users), readable: $readable)
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(logger: new NullLogger()),
+				audience: new RuleAudience(
+					schemaMapper: $this->createMock(SchemaMapper::class),
+					recipientResolver: new NotificationRecipientResolver(
+						userManager: $users,
+						groupManager: $this->createMock(IGroupManager::class),
+						logger: new NullLogger(),
+						serverContainer: $this->createMock(IServerContainer::class)
+					),
+					noteReach: new NoteReach(notes: new NoteTriggerContext(logger: new NullLogger(), comments: $comments, users: $users), readable: $readable)
+				)
 			),
 			rendering: new MessageRendering(templating: new NotificationTemplating(logger: new NullLogger()))
 		);

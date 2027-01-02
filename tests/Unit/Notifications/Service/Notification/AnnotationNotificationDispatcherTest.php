@@ -10,6 +10,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
@@ -1443,47 +1445,51 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 		?IAppManager $appManager = null,
 	): AnnotationNotificationDispatcher {
 		return new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: new NcNotificationSender(
-					notificationManager: $this->notificationManager,
-					logger: $this->logger,
-					webPush: new NcWebPushQueue(userManager: $this->userManager)
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: new NcNotificationSender(
+						notificationManager: $this->notificationManager,
+						logger: $this->logger,
+						webPush: new NcWebPushQueue(userManager: $this->userManager)
+					),
+					emailSender: new EmailSender(
+						userManager: $this->userManager,
+						mailer: $this->mailer,
+						logger: $this->logger
+					),
+					talkSender: new TalkSender(
+						httpClient: $this->httpClient,
+						logger: $this->logger,
+						config: ($config ?? $this->serverContainer->get(IConfig::class))
+					),
+					activityManager: $this->activityManager
 				),
-				emailSender: new EmailSender(
-					userManager: $this->userManager,
-					mailer: $this->mailer,
-					logger: $this->logger
-				),
-				talkSender: new TalkSender(
-					httpClient: $this->httpClient,
-					logger: $this->logger,
-					config: ($config ?? $this->serverContainer->get(IConfig::class))
-				),
-				activityManager: $this->activityManager
-			),
-			gates: new DispatchGates(
-				throttle: new DispatchThrottle(),
-				deliveryHold: new DeliveryHold(),
-				preferenceService: $preferenceService
+				gates: new DispatchGates(
+					throttle: new DispatchThrottle(),
+					deliveryHold: new DeliveryHold(),
+					preferenceService: $preferenceService
+				)
 			),
 			integrations: new AppIntegrations(
 				httpClient: $this->httpClient,
 				serverContainer: $this->serverContainer,
 				appManager: $appManager
 			),
-			ledger: new DeliveryLedger(
-				logger: $this->logger,
-				dispatchLogMapper: $dispatchLogMapper
-			),
-			audience: new RuleAudience(
-				schemaMapper: $this->schemaMapper,
-				recipientResolver: new NotificationRecipientResolver(
-					userManager: $this->userManager,
-					groupManager: $this->groupManager,
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
 					logger: $this->logger,
-					serverContainer: $this->serverContainer
+					dispatchLogMapper: $dispatchLogMapper
 				),
-				context: new AudienceContext(config: $config)
+				audience: new RuleAudience(
+					schemaMapper: $this->schemaMapper,
+					recipientResolver: new NotificationRecipientResolver(
+						userManager: $this->userManager,
+						groupManager: $this->groupManager,
+						logger: $this->logger,
+						serverContainer: $this->serverContainer
+					),
+					context: new AudienceContext(config: $config)
+				)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(

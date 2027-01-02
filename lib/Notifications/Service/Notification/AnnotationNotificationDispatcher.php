@@ -160,31 +160,59 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	private RuleReachRecorder $reachRecorder;
 
 	/**
-	 * Constructor. The dispatcher's collaborators come in six capability sets,
-	 * each built by the container: the channels it delivers over, the gates a
-	 * delivery passes, its reach into other apps, what it records, whom a rule
-	 * reaches, and how a message is composed.
+	 * The channels a delivery goes over.
 	 *
-	 * @param ChannelSet       $channels     The nc-notification, email, Talk and activity channels.
-	 * @param DispatchGates    $gates        Throttle, quiet-hours / digest hold, preference and subscription gates.
-	 * @param AppIntegrations  $integrations Webhook HTTP, web-push job list, runtime app services, app lookup.
-	 * @param DeliveryLedger   $ledger       Logger, delivery history, idempotency log and reach notes.
-	 * @param RuleAudience     $audience     Schema and register lookup, recipient resolver, user config.
-	 * @param MessageRendering $rendering    Placeholder evaluator and the deeplink sources.
+	 * @var ChannelSet
+	 */
+	private readonly ChannelSet $channels;
+
+	/**
+	 * The gates a delivery passes before a channel.
+	 *
+	 * @var DispatchGates
+	 */
+	private readonly DispatchGates $gates;
+
+	/**
+	 * Logger, delivery history, idempotency log and reach notes.
+	 *
+	 * @var DeliveryLedger
+	 */
+	private readonly DeliveryLedger $ledger;
+
+	/**
+	 * Schema and register lookup, recipient resolver, user config.
+	 *
+	 * @var RuleAudience
+	 */
+	private readonly RuleAudience $audience;
+
+	/**
+	 * Constructor. The dispatcher's collaborators come in four capability
+	 * groups, each built by the container: the route a delivery takes (its
+	 * channels and gates), its reach into other apps, whom a rule reaches
+	 * together with what it records, and how a message is composed.
+	 *
+	 * @param DeliveryRoute     $route        The channels and the gates before them.
+	 * @param AppIntegrations   $integrations Webhook HTTP, web-push job list, runtime app services, app lookup.
+	 * @param AudienceAndLedger $records      The rule audience and the delivery ledger.
+	 * @param MessageRendering  $rendering    Placeholder evaluator and the deeplink sources.
 	 */
 	public function __construct(
-		private readonly ChannelSet $channels,
-		private readonly DispatchGates $gates,
+		DeliveryRoute $route,
 		private readonly AppIntegrations $integrations,
-		private readonly DeliveryLedger $ledger,
-		private readonly RuleAudience $audience,
+		AudienceAndLedger $records,
 		private readonly MessageRendering $rendering,
 	) {
-		$this->logger           = $ledger->logger;
+		$this->channels         = $route->channels;
+		$this->gates            = $route->gates;
+		$this->ledger           = $records->ledger;
+		$this->audience         = $records->audience;
+		$this->logger           = $records->ledger->logger;
 		$this->urlGenerator     = $rendering->urlGenerator;
 		$this->objectService    = $rendering->objectService;
 		$this->deepLinkRegistry = $rendering->deepLinkRegistry;
-		$this->reachRecorder    = ($ledger->reachRecorder ?? new RuleReachRecorder(logger: $ledger->logger));
+		$this->reachRecorder    = ($records->ledger->reachRecorder ?? new RuleReachRecorder(logger: $records->ledger->logger));
 	}//end __construct()
 
 	/**

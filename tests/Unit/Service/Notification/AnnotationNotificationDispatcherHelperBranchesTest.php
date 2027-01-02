@@ -39,6 +39,8 @@ use OCA\OpenRegister\Notifications\Db\QueuedNotification;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
@@ -83,36 +85,40 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 		});
 
 		return new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: $this->createMock(NcNotificationSender::class),
-				emailSender: $this->createMock(EmailSender::class),
-				talkSender: new TalkSender(
-					httpClient: $this->createMock(IClientService::class),
-					logger: $this->createMock(LoggerInterface::class)
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: $this->createMock(NcNotificationSender::class),
+					emailSender: $this->createMock(EmailSender::class),
+					talkSender: new TalkSender(
+						httpClient: $this->createMock(IClientService::class),
+						logger: $this->createMock(LoggerInterface::class)
+					),
+					activityManager: $this->createMock(IActivityManager::class)
 				),
-				activityManager: $this->createMock(IActivityManager::class)
-			),
-			gates: new DispatchGates(
-				throttle: new DispatchThrottle(),
-				deliveryHold: new DeliveryHold()
+				gates: new DispatchGates(
+					throttle: new DispatchThrottle(),
+					deliveryHold: new DeliveryHold()
+				)
 			),
 			integrations: new AppIntegrations(
 				httpClient: $this->createMock(IClientService::class),
 				serverContainer: $this->createMock(IServerContainer::class)
 			),
-			ledger: new DeliveryLedger(
-				logger: $logger,
-				historyMapper: $this->createMock(NotificationHistoryMapper::class)
-			),
-			audience: new RuleAudience(
-				schemaMapper: $this->createMock(SchemaMapper::class),
-				recipientResolver: new NotificationRecipientResolver(
-					userManager: $this->createMock(IUserManager::class),
-					groupManager: $this->createMock(IGroupManager::class),
-					logger: $this->createMock(LoggerInterface::class),
-					serverContainer: $this->createMock(IServerContainer::class)
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
+					logger: $logger,
+					historyMapper: $this->createMock(NotificationHistoryMapper::class)
 				),
-				context: new AudienceContext(registerMapper: $registers, config: $config)
+				audience: new RuleAudience(
+					schemaMapper: $this->createMock(SchemaMapper::class),
+					recipientResolver: new NotificationRecipientResolver(
+						userManager: $this->createMock(IUserManager::class),
+						groupManager: $this->createMock(IGroupManager::class),
+						logger: $this->createMock(LoggerInterface::class),
+						serverContainer: $this->createMock(IServerContainer::class)
+					),
+					context: new AudienceContext(registerMapper: $registers, config: $config)
+				)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(logger: $this->createMock(LoggerInterface::class))

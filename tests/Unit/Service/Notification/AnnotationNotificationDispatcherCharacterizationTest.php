@@ -34,6 +34,8 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Notifications\Db\DuplicateDispatchException;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
@@ -687,33 +689,37 @@ class AnnotationNotificationDispatcherCharacterizationTest extends TestCase {
 		);
 
 		return new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: $ncSender,
-				emailSender: $emailSender,
-				talkSender: $talkSender,
-				activityManager: $activity
-			),
-			gates: new DispatchGates(
-				throttle: new DispatchThrottle(rateLimiter: $rateLimiter, coalescer: $coalescer),
-				deliveryHold: new DeliveryHold(windowService: $window, digestEvaluator: $digest, queue: $queued, timeFactory: $time),
-				preferenceService: $preferences,
-				subscriptionMapper: $subscriptions
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: $ncSender,
+					emailSender: $emailSender,
+					talkSender: $talkSender,
+					activityManager: $activity
+				),
+				gates: new DispatchGates(
+					throttle: new DispatchThrottle(rateLimiter: $rateLimiter, coalescer: $coalescer),
+					deliveryHold: new DeliveryHold(windowService: $window, digestEvaluator: $digest, queue: $queued, timeFactory: $time),
+					preferenceService: $preferences,
+					subscriptionMapper: $subscriptions
+				)
 			),
 			integrations: new AppIntegrations(
 				httpClient: $httpClient,
 				serverContainer: $container,
 				jobList: $this->createMock(\OCP\BackgroundJob\IJobList::class)
 			),
-			ledger: new DeliveryLedger(
-				logger: $logger,
-				historyMapper: $history,
-				dispatchLogMapper: $dispatchLog,
-				runNotes: new DispatchRunNotes(reachRecorder: $reach)
-			),
-			audience: new RuleAudience(
-				schemaMapper: $this->createMock(SchemaMapper::class),
-				recipientResolver: $resolver,
-				context: new AudienceContext(config: $config)
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
+					logger: $logger,
+					historyMapper: $history,
+					dispatchLogMapper: $dispatchLog,
+					runNotes: new DispatchRunNotes(reachRecorder: $reach)
+				),
+				audience: new RuleAudience(
+					schemaMapper: $this->createMock(SchemaMapper::class),
+					recipientResolver: $resolver,
+					context: new AudienceContext(config: $config)
+				)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(

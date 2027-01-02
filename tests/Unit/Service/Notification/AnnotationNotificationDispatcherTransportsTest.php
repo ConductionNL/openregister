@@ -12,6 +12,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
@@ -161,43 +163,47 @@ class AnnotationNotificationDispatcherTransportsTest extends TestCase {
 	 */
 	private function dispatcher(): AnnotationNotificationDispatcher {
 		return new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: new NcNotificationSender(
-					notificationManager: $this->notificationManager,
-					logger: $this->logger,
-					webPush: new NcWebPushQueue(userManager: $this->userManager)
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: new NcNotificationSender(
+						notificationManager: $this->notificationManager,
+						logger: $this->logger,
+						webPush: new NcWebPushQueue(userManager: $this->userManager)
+					),
+					emailSender: new EmailSender(
+						userManager: $this->userManager,
+						mailer: $this->mailer,
+						logger: $this->logger
+					),
+					talkSender: new TalkSender(
+						httpClient: $this->httpClient,
+						logger: $this->logger,
+						config: $this->serverContainer->get(IConfig::class)
+					),
+					activityManager: $this->activityManager
 				),
-				emailSender: new EmailSender(
-					userManager: $this->userManager,
-					mailer: $this->mailer,
-					logger: $this->logger
-				),
-				talkSender: new TalkSender(
-					httpClient: $this->httpClient,
-					logger: $this->logger,
-					config: $this->serverContainer->get(IConfig::class)
-				),
-				activityManager: $this->activityManager
-			),
-			gates: new DispatchGates(
-				throttle: new DispatchThrottle(),
-				deliveryHold: new DeliveryHold()
+				gates: new DispatchGates(
+					throttle: new DispatchThrottle(),
+					deliveryHold: new DeliveryHold()
+				)
 			),
 			integrations: new AppIntegrations(
 				httpClient: $this->httpClient,
 				serverContainer: $this->serverContainer
 			),
-			ledger: new DeliveryLedger(
-				logger: $this->logger,
-				historyMapper: $this->historyMapper
-			),
-			audience: new RuleAudience(
-				schemaMapper: $this->schemaMapper,
-				recipientResolver: new NotificationRecipientResolver(
-					userManager: $this->userManager,
-					groupManager: $this->groupManager,
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
 					logger: $this->logger,
-					serverContainer: $this->serverContainer
+					historyMapper: $this->historyMapper
+				),
+				audience: new RuleAudience(
+					schemaMapper: $this->schemaMapper,
+					recipientResolver: new NotificationRecipientResolver(
+						userManager: $this->userManager,
+						groupManager: $this->groupManager,
+						logger: $this->logger,
+						serverContainer: $this->serverContainer
+					)
 				)
 			),
 			rendering: new MessageRendering(
