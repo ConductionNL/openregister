@@ -369,7 +369,8 @@ class DeferredObjectEventJob extends QueuedJob {
 	 */
 	private function registerOf(ObjectRef $ref): ?Register {
 		if ((int)$ref->register > 0) {
-			return $this->lookup->registerMapper->find((int)$ref->register);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->lookup->registerMapper->find((int)$ref->register, _rbac: false);
 		}
 
 		return null;
@@ -384,7 +385,8 @@ class DeferredObjectEventJob extends QueuedJob {
 	 */
 	private function schemaOf(ObjectRef $ref): ?Schema {
 		if ((int)$ref->schema > 0) {
-			return $this->lookup->schemaMapper->find((int)$ref->schema);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->lookup->schemaMapper->find((int)$ref->schema, _rbac: false);
 		}
 
 		return null;

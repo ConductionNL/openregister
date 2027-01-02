@@ -147,7 +147,8 @@ class AggregationThresholdJob extends QueuedJob {
 	 */
 	private function evaluateEntry(array $entry, ObjectEntity $object): void {
 		try {
-			$schema = $this->evaluation->schemaMapper->find((string)($entry['schema'] ?? ''));
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			$schema = $this->evaluation->schemaMapper->find((string)($entry['schema'] ?? ''), _rbac: false);
 			$this->evaluation->evaluator->evaluateSchema(schema: $schema, object: $object);
 		} catch (\Throwable $e) {
 			$this->logFailure(entry: $entry, error: $e);

@@ -136,6 +136,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface NotificationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
@@ -193,6 +198,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SchemaApplicationMigratorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface {
 	}
 }
 

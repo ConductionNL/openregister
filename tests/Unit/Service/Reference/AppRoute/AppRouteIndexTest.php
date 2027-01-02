@@ -226,4 +226,44 @@ final class AppRouteIndexTest extends TestCase {
 
 		self::assertSame([], AppRouteIndex::fromManifest(appId: 'x', manifest: $manifest)->routes);
 	}//end testMalformedManifestYieldsNoRoutes()
+
+	/**
+	 * A static page declared after a detail page is not shadowed by the detail page's identifier.
+	 *
+	 * @return void
+	 */
+	public function testAStaticPageWinsOverALaterDeclaredDetailPage(): void {
+		$manifest = [
+			'pages' => [
+				['id' => 'Case', 'type' => 'detail', 'route' => '/cases/:id', 'config' => ['register' => 'x', 'schema' => 'case']],
+				['id' => 'NewCase', 'type' => 'custom', 'route' => '/cases/new'],
+			],
+		];
+		$index    = AppRouteIndex::fromManifest(appId: 'x', manifest: $manifest);
+
+		self::assertSame('NewCase', $index->match('/apps/x/cases/new')?->route->pageId);
+		self::assertFalse((bool)$index->match('/apps/x/cases/new')?->isObject());
+		self::assertSame('7', $index->match('/apps/x/cases/7')?->identifier);
+	}//end testAStaticPageWinsOverALaterDeclaredDetailPage()
+
+	/**
+	 * Routes with the same number of placeholders keep their manifest order.
+	 *
+	 * @return void
+	 */
+	public function testRoutesWithEqualPlaceholdersKeepManifestOrder(): void {
+		$manifest = [
+			'pages' => [
+				['id' => 'First', 'type' => 'custom', 'route' => '/cases/open'],
+				['id' => 'Second', 'type' => 'custom', 'route' => '/cases/closed'],
+				['id' => 'Third', 'type' => 'custom', 'route' => '/cases/archived'],
+			],
+		];
+		$pageIds  = array_map(
+			static fn ($route): ?string => $route->pageId,
+			AppRouteIndex::fromManifest(appId: 'x', manifest: $manifest)->routes
+		);
+
+		self::assertSame(expected: ['First', 'First', 'Second', 'Second', 'Third', 'Third'], actual: $pageIds);
+	}//end testRoutesWithEqualPlaceholdersKeepManifestOrder()
 }//end class

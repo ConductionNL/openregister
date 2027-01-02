@@ -51,6 +51,7 @@ export.
 - **GIVEN** an audit trail with object and settings rows
 - **WHEN** the officer filters on kind `settings`
 - **THEN** only settings rows are listed, each with app, key and diff
+- @e2e exclude {a list filter with no screen of its own beyond the audit list; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailSettingsKindFilterTest::testFilteringOnTheSettingsKindListsOnlySettingsRowsWithAppKeyAndDiff (action=settings.* over object and settings rows lists only the settings rows, each with app, key, old and new) and vitest:src/store/modules/auditTrail.category.spec.js (the settings kind asks for action=settings.*)}
 
 ### Requirement: An app declares feature toggles and the plane administers them
 

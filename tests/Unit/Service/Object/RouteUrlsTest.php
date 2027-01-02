@@ -30,6 +30,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\RouteUrls::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\RouteTemplateSource::class)]
 class RouteUrlsTest extends TestCase {
 	/**
 	 * A URL the shared cache holds is returned without asking the route table.
