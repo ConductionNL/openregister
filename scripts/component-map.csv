@@ -6793,6 +6793,7 @@ Controller/RemoteObjectGrantController.php,,Controller,,,,,Core
 Service/Rbac/RemoteGrantObjectReader.php,,Service,,,,,Core
 Service/Rbac/RemoteSharedObjects.php,,Service,,,,,Core
 Event/FolderAccessDeniedEvent.php,,Event,,,,,Kernel
+Event/FolderBindScope.php,,Event,,,,,Kernel
 Listener/FolderAccessDeniedAuditListener.php,,Listener,,,,,Compliance
 Command/CredentialSharesToGrantsCommand.php,,Command,,,,,Core
 Command/CredentialSharesRun.php,,Command,,,,,Core

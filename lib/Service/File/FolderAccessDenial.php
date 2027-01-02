@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
+use OCA\OpenRegister\Event\FolderBindScope;
 
 /**
  * One denial: the refused bind and its human-readable reason.
@@ -78,9 +79,11 @@ final class FolderAccessDenial {
 			folderId: $this->bind->folderId,
 			actorUid: $this->actorUid(),
 			reason: $this->reason,
-			objectUuid: $objectEntity?->getUuid(),
-			register: self::idOrNull(value: $objectEntity?->getRegister()),
-			schema: self::idOrNull(value: $objectEntity?->getSchema()),
+			scope: new FolderBindScope(
+				objectUuid: $objectEntity?->getUuid(),
+				register: self::idOrNull(value: $objectEntity?->getRegister()),
+				schema: self::idOrNull(value: $objectEntity?->getSchema()),
+			),
 		);
 	}//end event()
 

@@ -29,6 +29,7 @@ use Exception;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Event\FolderAccessDeniedEvent;
+use OCA\OpenRegister\Event\FolderBindScope;
 use OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\TestCase;
@@ -59,7 +60,7 @@ final class FolderAccessDeniedAuditListenerTest extends TestCase {
 	}
 
 	public function testTheEntryNamesTheDeniedObjectRegisterAndSchemaWhenGiven(): void {
-		$entry = FolderAccessDeniedAuditListener::auditEntry(new FolderAccessDeniedEvent('42', 'system', 'not found', 'obj-1', 3, 9));
+		$entry = FolderAccessDeniedAuditListener::auditEntry(new FolderAccessDeniedEvent('42', 'system', 'not found', new FolderBindScope('obj-1', 3, 9)));
 
 		$this->assertSame(['obj-1', 3, 9], [$entry->getObjectUuid(), $entry->getRegister(), $entry->getSchema()]);
 		$this->assertArrayHasKey('objectUuid', $entry->getUpdatedFields());
