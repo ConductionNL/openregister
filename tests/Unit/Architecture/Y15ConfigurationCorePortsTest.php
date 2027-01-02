@@ -23,7 +23,7 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\MigrationService;
-use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\OasRequestValidatorInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuditTrail;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

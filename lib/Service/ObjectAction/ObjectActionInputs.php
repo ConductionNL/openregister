@@ -37,7 +37,7 @@ namespace OCA\OpenRegister\Service\ObjectAction;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\FlowExpression;
-use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\OasRequestValidatorInterface;
 
 /**
  * Resolves, validates and digests action inputs.

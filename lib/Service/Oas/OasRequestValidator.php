@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Object\RefLoopGuardParser;
 use Opis\JsonSchema\Errors\ErrorFormatter;
 use Opis\JsonSchema\Errors\ValidationError;
 use Opis\JsonSchema\Validator;
+use OCA\OpenRegister\Kernel\Contracts\OasRequestValidatorInterface;
 
 /**
  * Validates a request body against a JSON-Schema.

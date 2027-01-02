@@ -141,6 +141,11 @@ namespace OCA\OpenRegister\Service\Notification {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Oas {
+	interface OasRequestValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\OasRequestValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface ObjectRelationCleanupServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface {
 	}
