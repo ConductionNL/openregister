@@ -1,0 +1,179 @@
+<?php
+
+/**
+ * Finds the next crossing of a `calculatedChange` rule on a temporal calculation.
+ *
+ * @category Service
+ * @package  OCA\OpenRegister\Service\Calculation\Moment
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @link https://www.OpenRegister.app
+ *
+ * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Service\Calculation\Moment;
+
+use DateTimeImmutable;
+use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\CalculatedChangeSidesInterface;
+use OCA\OpenRegister\Service\Calculation\TemporalSweep\TemporalCalculations;
+
+/**
+ * The rule side of design D-4: which `calculatedChange` rules watch a temporal calculation, and the next
+ * instant each one's crossing holds, decided with the operator test the dispatch applies.
+ *
+ * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
+ */
+class RuleCrossings {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param NextChangeSearch               $search   The next-change search.
+	 * @param TemporalCalculations           $temporal Which calculations read the clock.
+	 * @param CalculatedChangeSidesInterface $sides    The operator test the dispatch applies to each side.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
+	 */
+	public function __construct(
+		private readonly NextChangeSearch $search,
+		private readonly TemporalCalculations $temporal,
+		private readonly CalculatedChangeSidesInterface $sides,
+	) {
+	}//end __construct()
+
+	/**
+	 * The schema's `calculatedChange` rules on a temporal calculation that no step moment already covers.
+	 *
+	 * A rule on a materialised step calculation fires from that calculation's own moment, whose re-save
+	 * raises the update event; every other temporal field gets a moment of its own.
+	 *
+	 * @param Schema       $schema The schema.
+	 * @param list<string> $steps  The materialised step calculations, which have moments of their own.
+	 *
+	 * @return array<string, array{trigger: array<string, mixed>, expression: mixed}> The crossing by rule key.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
+	 */
+	public function of(Schema $schema, array $steps): array {
+		$calculations = $this->declared(schema: $schema, key: 'x-openregister-calculations');
+		$crossings    = [];
+		foreach ($this->declared(schema: $schema, key: 'x-openregister-notifications') as $key => $rule) {
+			$trigger = $this->calculatedChangeTrigger(rule: $rule);
+			$field   = (string) ($trigger['field'] ?? '');
+			$spec    = ($calculations[$field] ?? null);
+			if ($trigger !== null && in_array($field, $steps, true) === false && $this->isTemporal(field: $field, spec: $spec) === true) {
+				$crossings[(string) $key] = ['trigger' => $trigger, 'expression' => ($spec['expression'] ?? null)];
+			}
+		}
+
+		return $crossings;
+	}//end of()
+
+	/**
+	 * The next instant the rule's crossing holds, or the horizon.
+	 *
+	 * A crossing holds for one second only (the value then meets `condition`, the value a second before meets
+	 * `previously`), so the search follows the truth of each side, which holds for spans, and checks the crossing
+	 * at each instant one of them flips, with the operator test the dispatch applies.
+	 *
+	 * @param array<string, mixed> $trigger The rule's trigger.
+	 * @param ValueOverTime        $value   The watched calculation on the object, and where to start.
+	 *
+	 * @return NextChange When to arm.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/notificatie-engine/spec.md
+	 */
+	public function next(array $trigger, ValueOverTime $value): NextChange {
+		$sides   = fn (DateTimeImmutable $instant): array => [
+			$this->sides->holds(operators: ($trigger['condition'] ?? null), value: $value->at(instant: $instant)),
+			$this->sides->holds(operators: ($trigger['previously'] ?? null), value: $value->at(instant: $instant)),
+		];
+		$horizon = $value->from->modify('+' . NextChangeSearch::HORIZON_DAYS . ' days');
+		$next    = $this->search->find(valueAt: $sides, from: $value->from);
+		while ($next->horizon === false && $next->at < $horizon) {
+			if ($sides($next->at)[0] === true && $sides($next->at->modify('-1 second'))[1] === true) {
+				return $next;
+			}
+
+			$next = $this->search->find(valueAt: $sides, from: $next->at);
+		}
+
+		return new NextChange(at: $horizon, horizon: true);
+	}//end next()
+
+	/**
+	 * A rule's trigger when it is an enabled `calculatedChange` trigger, else null.
+	 *
+	 * @param mixed $rule The rule declaration.
+	 *
+	 * @return array<string, mixed>|null The trigger.
+	 */
+	private function calculatedChangeTrigger(mixed $rule): ?array {
+		$trigger = $this->enabledTrigger(rule: $rule);
+		if (($trigger['type'] ?? null) !== 'calculatedChange') {
+			return null;
+		}
+
+		return $trigger;
+		}//end calculatedChangeTrigger()
+
+	/**
+	 * The trigger of an enabled rule, else null.
+	 *
+	 * @param mixed $rule The rule declaration.
+	 *
+	 * @return array<string, mixed>|null The trigger.
+	 */
+	private function enabledTrigger(mixed $rule): ?array {
+		if (is_array($rule) === false || ($rule['enabled'] ?? true) === false) {
+			return null;
+		}
+
+		$trigger = ($rule['trigger'] ?? null);
+		if (is_array($trigger) === false) {
+			return null;
+		}
+
+		return $trigger;
+	}//end enabledTrigger()
+
+	/**
+	 * Whether a field is a declared calculation that reads the clock.
+	 *
+	 * @param string $field The field name.
+	 * @param mixed  $spec  Its calculation declaration, if any.
+	 *
+	 * @return bool True when temporal.
+	 */
+	private function isTemporal(string $field, mixed $spec): bool {
+		return is_array($spec) === true && $this->temporal->anyTemporal(calculations: [$field => $spec]) === true;
+	}//end isTemporal()
+
+	/**
+	 * One annotation block of the schema's configuration, as a map, or empty.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param string $key    The annotation key.
+	 *
+	 * @return array<int|string, mixed> The block.
+	 */
+	private function declared(Schema $schema, string $key): array {
+		$block = (($schema->getConfiguration() ?? [])[$key] ?? null);
+		if (is_array($block) === false) {
+			return [];
+		}
+
+		return $block;
+	}//end declared()
+
+}//end class

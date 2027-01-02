@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerCalendarInterface;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerLookupInterface;
+use OCA\OpenRegister\Db\FlowTimer\FlowTimerMomentsInterface;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerSweepsInterface;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerWritesInterface;
 
@@ -34,6 +35,6 @@ use OCA\OpenRegister\Db\FlowTimer\FlowTimerWritesInterface;
  */
 interface FlowTimerMapperInterface extends
 	FlowTimerWritesInterface, FlowTimerLookupInterface, FlowTimerSweepsInterface,
-	FlowTimerCalendarInterface
+	FlowTimerCalendarInterface, FlowTimerMomentsInterface
 {
 }//end interface

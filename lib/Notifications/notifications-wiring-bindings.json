@@ -34,5 +34,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\ScheduledMessagesInterface": "OCA\\OpenRegister\\Notifications\\Service\\Notification\\ScheduledMessageScheduler",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\NotificationStatisticsInterface": "OCA\\OpenRegister\\Notifications\\Service\\NotificationStatistics",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\TimelineSeedInterface": "OCA\\OpenRegister\\Notifications\\Service\\TimelineSeeds",
-    "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\SyncedNoteTimelineInterface": "OCA\\OpenRegister\\Notifications\\Service\\Timeline\\SyncedNoteTimeline"
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\SyncedNoteTimelineInterface": "OCA\\OpenRegister\\Notifications\\Service\\Timeline\\SyncedNoteTimeline",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Notifications\\CalculatedChangeSidesInterface": "OCA\\OpenRegister\\Notifications\\Service\\Notification\\CalculatedChangeSides"
 }

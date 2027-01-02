@@ -94,14 +94,29 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 *
 	 * @param FilterPlaceholdersInterface $placeholders Shared placeholder resolver for literal-string interpolation (Core's port).
 	 * @param RateSchedule        $rates        The arithmetic behind graduated and bandRate.
+	 * @param EvaluationClock     $clock        The "now" calculations are evaluated at; the real clock by default.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly FilterPlaceholdersInterface $placeholders,
 		private readonly RateSchedule $rates = new RateSchedule(),
+		private readonly EvaluationClock $clock = new EvaluationClock(),
 	) {
 	}//end __construct()
+
+	/**
+	 * This evaluator with its clock set to another instant, for evaluating a calculation ahead of the real time.
+	 *
+	 * @param EvaluationClock $clock The clock to evaluate at.
+	 *
+	 * @return self A copy of this evaluator reading that clock.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	public function atClock(EvaluationClock $clock): self {
+		return new self(placeholders: $this->placeholders, rates: $this->rates, clock: $clock);
+	}//end atClock()
 
 	/**
 	 * Transient sequence-consumption context for the current outermost evaluate() call.
@@ -723,7 +738,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 * @return DateTimeImmutable The current moment.
 	 */
 	private function now(): DateTimeImmutable {
-		return new DateTimeImmutable('now');
+		return $this->clock->now();
 	}//end now()
 
 	/**
@@ -918,7 +933,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	private function resolveDateOperand(array $object, mixed $expression): ?DateTimeImmutable {
 		$raw = $this->evaluateNode(object: $object, expression: $expression);
 		if ($raw === 'now') {
-			$raw = new DateTimeImmutable('now');
+			$raw = $this->now();
 		}
 
 		return $this->toDateOrNull(v: $raw);
@@ -1196,7 +1211,7 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 	 * @throws EvaluationException When the scope is invalid.
 	 */
 	private function sequenceScopeKey(string $scope): string {
-		$now = new DateTimeImmutable('now');
+		$now = $this->now();
 
 		return match ($scope) {
 			'yearly' => $now->format('Y'),

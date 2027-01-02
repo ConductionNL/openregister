@@ -37,6 +37,8 @@ use OCA\OpenRegister\Listener\Support\CalculationOnSaveLookups;
 use OCA\OpenRegister\Listener\Support\CalculationSaveRun;
 use OCA\OpenRegister\Service\Calculation\AbsentOperand;
 use OCA\OpenRegister\Service\Calculation\EvaluationException;
+use OCA\OpenRegister\Service\Calculation\Moment\MomentArming;
+use OCA\OpenRegister\Service\Calculation\Moment\SavedObject;
 use OCA\OpenRegister\Service\Calculation\SequenceContext;
 use OCA\OpenRegister\Service\Rules\RuleDescriptor;
 use OCA\OpenRegister\Service\Rules\RuleRunRecorderInterface;
@@ -72,6 +74,7 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @param CalculationOnSaveLookups $lookups  Schema, register, counter and log.
 	 * @param CalculationOnSaveEngine  $engine   Evaluator and payload builder.
 	 * @param RuleRunRecorderInterface $ruleRuns Records each calculation's verdict for the rule inventory.
+	 * @param MomentArming|null        $moments  Arms the moments of step temporal calculations (design D-4).
 	 *
 	 * @return void
 	 *
@@ -84,6 +87,7 @@ class CalculationOnSaveListener implements IEventListener {
 		private readonly CalculationOnSaveLookups $lookups,
 		private readonly CalculationOnSaveEngine $engine,
 		private readonly RuleRunRecorderInterface $ruleRuns,
+		private readonly ?MomentArming $moments = null,
 	) {
 	}//end __construct()
 
@@ -148,10 +152,38 @@ class CalculationOnSaveListener implements IEventListener {
 			$sequenceContext = $this->buildSequenceContext(object: $object, schema: $schema);
 		}
 
-		$slug = (string)($schema->getSlug() ?? '');
-		$run = new CalculationSaveRun(object: $object, slug: $slug, sequenceContext: $sequenceContext, payload: $data);
+		$run = new CalculationSaveRun(object: $object, slug: (string)($schema->getSlug() ?? ''), sequenceContext: $sequenceContext, payload: $data);
 		$this->applyAll(run: $run, calcs: $calcs);
+
+		$this->armMoments(saved: new SavedObject(object: $object, schema: $schema, payload: $run->payload()));
 	}//end process()
+
+	/**
+	 * Arm the moments of the step temporal calculations at their next crossing (design D-4).
+	 *
+	 * A failure is logged and never fails the save: the read still derives the value, and the next
+	 * save of the object arms again.
+	 *
+	 * @param SavedObject $saved The object being saved, its schema and the payload of the save.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	private function armMoments(SavedObject $saved): void {
+		if ($this->moments === null) {
+			return;
+		}
+
+		try {
+			$this->moments->arm(saved: $saved);
+		} catch (Throwable $e) {
+			$this->lookups->logger->warning(
+				message: '[CalculationOnSaveListener] Moments not armed for ' . (string) $saved->object->getUuid() . ': ' . $e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'exception' => $e]
+			);
+		}
+	}//end armMoments()
 
 	/**
 	 * Apply every calculation in declaration order, then write the payload back.

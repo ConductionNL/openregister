@@ -9,7 +9,7 @@ Each group is one story under epic ConductionNL/openregister#20942. Order: 1 fir
 
 ## 2. One classifier and a movable clock (D-1) (ConductionNL/openregister#22325)
 - [ ] 2.1 `TemporalCalculations` moves out of `TemporalSweep/` and classifies stamp, temporal (direct and through another calculation), plain, and the step or continuous shape
-- [ ] 2.2 `CalculationEvaluator` reads the time from an injectable `EvaluationClock` (the `now` operator, the `"now"` argument and the third `new DateTimeImmutable('now')`)
+- [x] 2.2 `CalculationEvaluator` reads the time from an injectable `EvaluationClock` (the `now` operator, the `"now"` argument and the third `new DateTimeImmutable('now')`)
 - [ ] 2.3 Unit tests for every row shape in the inventory (stamp, derived, `"now"` string, `{"now": true}`)
 
 ## 3. Read-time temporal values (D-2) (ConductionNL/openregister#22328)
@@ -23,11 +23,12 @@ Each group is one story under epic ConductionNL/openregister#20942. Order: 1 fir
 - [ ] 4.3 Unit tests per shape, plus the 400
 
 ## 5. Moment timers (D-4) (ConductionNL/openregister#22330)
-- [ ] 5.1 Migration: `openregister_calculation_moments` with the index on `due_at` and the unique (`object_uuid`, `subject`)
-- [ ] 5.2 Next-change search (day steps, then bisection; 400-day horizon; re-check at the horizon)
-- [ ] 5.3 Arm on save for materialised step temporal calculations and for `calculatedChange` rules on temporal fields; delete on terminal state and on delete
-- [ ] 5.4 `CalculationMomentWorker` (300 s): claim due rows once, re-save as the system under the `scheduled` cause, or dispatch a rule on a field that is not stored; re-arm
-- [ ] 5.5 Unit tests: arming, claim once, re-save fires the rule once, terminal deletes
+Reworked onto `FlowTimer` after the decision of 31 Dec 2026; the first version (own table) is replaced.
+- [x] 5.1 `FlowTimer::PURPOSE_MOMENT`; `FlowTimerMapper::findDueMoments()` and `findMomentsOf()`; `purpose <> 'moment'` on the reads `FlowTimerService` makes; no new table (the first version's migration is removed)
+- [x] 5.2 Next-change search (day steps, then bisection; 400-day horizon; re-check at the horizon)
+- [x] 5.3 Arm on save for materialised step temporal calculations and for `calculatedChange` rules on temporal fields, as `moment` rows written through the mapper (no ledger, no calendar, no projection); delete on terminal state and on delete
+- [x] 5.4 `CalculationMomentWorker` (300 s): `findDueMoments()`, claim with `claimFired()`, re-save as the system under the `scheduled` cause, or dispatch a rule on a field that is not stored; delete the fired row; re-arm
+- [x] 5.5 Unit tests: arming writes one `moment` row and no ledger row, claim once, re-save fires the rule once, terminal deletes, the legal sweep and `cancelForSubject` leave moments alone
 
 ## 6. DSAR register on moments (OpenRegister's own register) (ConductionNL/openregister#22331)
 - [ ] 6.1 `data_subject_request_register.json`: materialise `reminderAt`, `escalationAt`, `breachAt` from the pack at save; `escalationTier` reads them instead of `@ref.pack`
