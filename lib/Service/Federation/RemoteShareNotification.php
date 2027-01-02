@@ -95,7 +95,10 @@ class RemoteShareNotification {
 			throw new ActionNotSupportedException($type);
 		}
 
-		$share = $this->shareFor(secret: self::secretOf(notification: $notification), notified: ['providerId' => $providerId, 'direction' => $transition['direction']]);
+		$share = $this->shareFor(
+			secret: self::secretOf(notification: $notification),
+			notified: ['providerId' => $providerId, 'direction' => $transition['direction']]
+		);
 		if (in_array($share->getStatus(), self::FINAL_STATUSES, true) === true) {
 			return $share;
 		}
