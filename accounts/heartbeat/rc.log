@@ -2935,3 +2935,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T12:11:01Z rc-5 end ConductionNL/dossiq#11296 PR #11593 (PrioritisedSubscription::add), reviewed planninq#2079 APPROVE; shillinq#5582 red is stale vendored schema (.github#1637/#1515); promotion reviews blocked by pool-body.py (.github#1611/#1638)
 - 2027-01-02T12:11:01Z rc-5 run-end 30m reason:other: queue empty bar promotion PRs the review script refuses; remaining dossiq#11296 slices too large for time left stories:ConductionNL/dossiq#11296
 2027-01-02T12:18:22Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:01:36Z rc-8 end ConductionNL/openregister#19122 three consumer PRs (portaliq#6442, filinq#3617, dossiq#11624); humaniq#2323 red fixed; dossiq#11561 and shillinq#5542 reviews held (pool-body promotion gap .github#1611/#1612, gate 53 until .github#1446)
+- 2027-01-02T13:01:36Z rc-8 run-end 43m reason:story-done-next-taken stories:ConductionNL/openregister#19122,ConductionNL/humaniq#2323
