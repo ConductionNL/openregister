@@ -35,7 +35,7 @@
     "OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineResetServiceInterface": "OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedBaselineResetService",
     "OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedConflictServiceInterface": "OCA\\OpenRegister\\Service\\ShippedBaseline\\ShippedConflictService",
     "OCA\\OpenRegister\\Service\\Operations\\MaintenanceModeServiceInterface": "OCA\\OpenRegister\\Service\\Operations\\MaintenanceModeService",
-    "OCA\\OpenRegister\\Service\\Operations\\MaintenanceModeHoldInterface": "OCA\\OpenRegister\\Service\\Operations\\MaintenanceModeService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\MaintenanceModeHoldInterface": "OCA\\OpenRegister\\Service\\Operations\\MaintenanceModeService",
     "OCA\\OpenRegister\\Service\\RecordTemplate\\RecordTemplateStoreInterface": "OCA\\OpenRegister\\Service\\RecordTemplate\\RecordTemplateService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\BulkTranslationServiceInterface": "OCA\\OpenRegister\\Service\\BulkTranslationService",
     "OCA\\OpenRegister\\Service\\Operations\\ConsistencyCheckServiceInterface": "OCA\\OpenRegister\\Service\\Operations\\ConsistencyCheckService",
