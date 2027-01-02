@@ -3066,3 +3066,12 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T12:55:51Z jc-8 end ConductionNL/dossiq#11304 four slices (#11605 RefusesSave, #11609 SavedRow, #11611 DeletesRoleRecords, #11613 disclosure via SavedRow, stacked on #11609); claim released
 2027-01-02T12:55:51Z jc-8 reviews: APPROVE nextcloud-vue#4049, integriq#6336, humaniq#2325, dossiq#11592, dossiq#11579, dossiq#11580; FIXED dossiq#11577 (added trait test, blank lines); openregister#24608 promotion unclaimed (pool-body refuses snapshot promotions, .github#1611/#1612)
 - 2027-01-02T12:55:51Z jc-8 run-end 41m reason:other: 45-minute budget nearly used, wrapped up after the last review stories:ConductionNL/portaliq#6185,ConductionNL/dossiq#11304 note: ran git stash once by mistake in the portaliq clone and popped it at once, no work lost
+2027-01-02T12:57:23Z jc-5 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-02T13:05:13Z jc-5 end ConductionNL/decidiq#3570 voting round list + Participation column as decidiq#3807; claim kept
+- 2027-01-02T13:05:13Z jc-5 run-end 28m reason:other: review queue held only promotions that pool-body refuses, one story built, budget not reached but context of the run spent; shillinq#5543 red waits on .github#1515 schema vendor (reran gates) stories:ConductionNL/decidiq#3570
+2027-01-02T13:02:56Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:09:53Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:15:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:29:22Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:33:02Z jc-1 end ConductionNL/openregister#23809 first slice in PR #24652 (refs); tables#165 found empty diff, commented
+- 2027-01-02T13:33:02Z jc-1 run-end 45m reason:other: context/time used on one review (empty diff) and the first slice of openregister#23809 stories:ConductionNL/openregister#23809
