@@ -7710,3 +7710,4 @@ Search/Controller/Support/ViewResponsesInterface.php,,Search,,,,,Search
 Controller/Support/LinkedSourceActionsInterface.php,,Controller,,,,,Integrations
 Files/Service/File/SpreadsheetHiddenCounts.php,,Files,,,,,Files
 Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
+Files/Service/ProvidedText.php,,Files,,,,,Files

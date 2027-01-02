@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service;
 
+use OCA\OpenRegister\Files\Service\ProvidedText;
 use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -33,7 +34,7 @@ class ProvidedTextRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testExtractionOptionsCarryEntityTypesAndPolicyContext(): void {
-		$request = new ProvidedTextRequest(fileId: 7, text: 'Jan Jansen', entityTypes: ['PERSON'], policyContext: ['requestRef' => 'r-1']);
+		$request = new ProvidedTextRequest(fileId: 7, provided: new ProvidedText(text: 'Jan Jansen'), entityTypes: ['PERSON'], policyContext: ['requestRef' => 'r-1']);
 
 		$options = $request->extractionOptions();
 
@@ -50,7 +51,7 @@ class ProvidedTextRequestTest extends TestCase {
 	 * @return void
 	 */
 	public function testDefaultsAskForAllEntityTypes(): void {
-		$options = (new ProvidedTextRequest(fileId: 7, text: 'x'))->extractionOptions();
+		$options = (new ProvidedTextRequest(fileId: 7, provided: new ProvidedText(text: 'x')))->extractionOptions();
 
 		$this->assertNull($options->entityTypes);
 		$this->assertSame([], $options->policyContext);
