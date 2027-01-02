@@ -6950,8 +6950,11 @@ Controller/Support/ProcessingActivityAuditCounts.php,,Controller,,,,,Compliance
 Controller/Support/RelationTypeLookup.php,,Controller,,,,,Integrations
 Controller/Support/RepositoryCallFailure.php,,Controller,,,,,Configuration
 Controller/Support/SearchTrailPageLinks.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailAdminActions.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailExportFile.php,,Controller,,,,,Compliance
 Controller/Support/SearchTrailQueryParams.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailResponder.php,,Controller,,,,,Compliance
+Controller/Support/SearchTrailStatsPages.php,,Controller,,,,,Compliance
 Controller/Support/TranslationFilter.php,,Controller,,,,,Core
 Controller/Support/TranslationSearchOptions.php,,Controller,,,,,Core
 Controller/Support/TranslationSearchRequest.php,,Controller,,,,,Core
