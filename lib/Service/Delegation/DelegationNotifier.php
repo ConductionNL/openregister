@@ -190,9 +190,25 @@ class DelegationNotifier implements DelegationNotifierInterface {
 	 * @return array{scope: string, expiresAt: string} The scope as "key: value" pairs, the expiry as an ISO 8601 date.
 	 */
 	private function grantTerms(DelegationGrant $grant): array {
-		$pairs = [];
-		$scope = ($grant->getScope() ?? []);
+		$expiry = $grant->getExpiresAt();
+		$expiryText = '';
+		if ($expiry !== null) {
+			$expiryText = $expiry->format(DateTime::ATOM);
+		}
+
+		return ['scope' => $this->scopeText(scope: ($grant->getScope() ?? [])), 'expiresAt' => $expiryText];
+	}//end grantTerms()
+
+	/**
+	 * The scope as sorted "key: value" pairs; a list or map value is written as JSON.
+	 *
+	 * @param array $scope The grant's scope.
+	 *
+	 * @return string The text, '' for an empty scope.
+	 */
+	private function scopeText(array $scope): string {
 		ksort($scope);
+		$pairs = [];
 		foreach ($scope as $key => $value) {
 			$text = (string)json_encode($value);
 			if (is_scalar($value) === true) {
@@ -202,14 +218,8 @@ class DelegationNotifier implements DelegationNotifierInterface {
 			$pairs[] = $key . ': ' . $text;
 		}
 
-		$expiry = $grant->getExpiresAt();
-		$expiryText = '';
-		if ($expiry !== null) {
-			$expiryText = $expiry->format(DateTime::ATOM);
-		}
-
-		return ['scope' => implode('; ', $pairs), 'expiresAt' => $expiryText];
-	}//end grantTerms()
+		return implode('; ', $pairs);
+	}//end scopeText()
 
 	/**
 	 * Withdraw the prompt for a request that has been answered.

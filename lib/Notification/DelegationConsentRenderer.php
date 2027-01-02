@@ -73,7 +73,7 @@ class DelegationConsentRenderer extends SubjectRenderer {
 		$requester = $this->requester(uid: (string)($parameters['principal'] ?? ''));
 
 		$this->ask(draft: $draft, requester: $requester);
-		$this->explain(draft: $draft, requester: $requester, terms: $this->terms(draft: $draft, parameters: $parameters));
+		$this->explain(draft: $draft, requester: $requester);
 		$this->addDecisions(draft: $draft, grantUuid: (string)($parameters['grantUuid'] ?? ''));
 
 		return $this->withAppIcon(notification: $notification);
@@ -136,24 +136,20 @@ class DelegationConsentRenderer extends SubjectRenderer {
 	 *
 	 * @param ConsentPromptDraft $draft The prompt being written
 	 * @param array<string, string> $requester The requester as a rich object parameter
-	 * @param array{scope: string, expiry: string} $terms What the grant covers and when it ends
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	private function explain(ConsentPromptDraft $draft, array $requester, array $terms): void {
+	private function explain(ConsentPromptDraft $draft, array $requester): void {
+		$terms = $this->terms(draft: $draft);
 		$draft->notification->setRichMessage(
 			$draft->l->t(
 				'If you allow this, {requester} may perform work using your permissions until the grant '
 				. 'expires or you withdraw it. Anything they do will be recorded as done on your behalf. '
 				. 'You can withdraw the grant at any time.'
 			) . ' ' . $draft->l->t('Covers: {scope}. Ends: {expiry}.'),
-			[
-				'requester' => $requester,
-				'scope' => ['type' => 'highlight', 'id' => 'scope', 'name' => $terms['scope']],
-				'expiry' => ['type' => 'highlight', 'id' => 'expiry', 'name' => $terms['expiry']],
-			]
+			['requester' => $requester] + $this->termObjects(terms: $terms)
 		);
 		$draft->notification->setParsedMessage(
 			$this->plainExplanation(draft: $draft, name: $requester['name'])
@@ -162,37 +158,60 @@ class DelegationConsentRenderer extends SubjectRenderer {
 	}//end explain()
 
 	/**
+	 * The scope and the expiry as rich-text highlights.
+	 *
+	 * @param array{scope: string, expiry: string} $terms The two texts
+	 *
+	 * @return array<string, array<string, string>> The rich object parameters
+	 */
+	private function termObjects(array $terms): array {
+		return [
+			'scope' => ['type' => 'highlight', 'id' => 'scope', 'name' => $terms['scope']],
+			'expiry' => ['type' => 'highlight', 'id' => 'expiry', 'name' => $terms['expiry']],
+		];
+	}//end termObjects()
+
+	/**
 	 * What the grant covers and when it ends, as the person should read them.
 	 *
 	 * Both come from the notification parameters, which the notifier reads from the grant
 	 * record. A missing value is said to be missing, not left out.
 	 *
 	 * @param ConsentPromptDraft $draft The prompt being written
-	 * @param array $parameters The notification's subject parameters
 	 *
 	 * @return array{scope: string, expiry: string} The two texts
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	private function terms(ConsentPromptDraft $draft, array $parameters): array {
+	private function terms(ConsentPromptDraft $draft): array {
+		$parameters = $draft->notification->getSubjectParameters();
 		$scope = trim((string)($parameters['scope'] ?? ''));
-		$expiry = trim((string)($parameters['expiresAt'] ?? ''));
-
-		$expiryText = $draft->l->t('no end date is recorded');
-		if ($expiry !== '') {
-			try {
-				$expiryText = (string)$draft->l->l('datetime', new DateTime($expiry));
-			} catch (Exception) {
-				$expiryText = $expiry;
-			}
-		}
-
 		if ($scope === '') {
 			$scope = $draft->l->t('no limit is recorded');
 		}
 
-		return ['scope' => $scope, 'expiry' => $expiryText];
+		return ['scope' => $scope, 'expiry' => $this->expiryText(draft: $draft, expiry: trim((string)($parameters['expiresAt'] ?? '')))];
 	}//end terms()
+
+	/**
+	 * The expiry date for the reader, or a statement that none is recorded.
+	 *
+	 * @param ConsentPromptDraft $draft  The prompt being written
+	 * @param string             $expiry The stored ISO 8601 date, '' when none
+	 *
+	 * @return string The text
+	 */
+	private function expiryText(ConsentPromptDraft $draft, string $expiry): string {
+		if ($expiry === '') {
+			return $draft->l->t('no end date is recorded');
+		}
+
+		try {
+			return (string)$draft->l->l('datetime', new DateTime($expiry));
+		} catch (Exception) {
+			return $expiry;
+		}
+	}//end expiryText()
 
 	/**
 	 * The same sentence for a surface without rich text.

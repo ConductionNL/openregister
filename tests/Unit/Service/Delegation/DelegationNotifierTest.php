@@ -197,17 +197,6 @@ class DelegationNotifierTest extends TestCase {
 		$this->assertSame('mayor', $this->sent[0]['params']['actingAs']);
 	}
 
-	/**
-	 * The prompt is keyed on the grant, which is what makes it idempotent.
-	 *
-	 * Nextcloud replaces a notification with the same (app, user, object) key
-	 * rather than appending one, so N blocked units of work produce one prompt.
-	 * Consent fatigue is not caused by asking — it is caused by asking again.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/delegation-grants/spec.md
-	 */
 	public function testTheScopeAndExpiryComeFromTheGrantRecord(): void {
 		$grant = $this->pendingRequest();
 		$grant->setScope(['schema' => 'permits', 'register' => 'zaken']);
@@ -237,6 +226,17 @@ class DelegationNotifierTest extends TestCase {
 		$this->assertSame('schemas: ["a","b"]', $this->sent[0]['params']['scope']);
 	}//end testANestedScopeValueIsWrittenAsJson()
 
+	/**
+	 * The prompt is keyed on the grant, which is what makes it idempotent.
+	 *
+	 * Nextcloud replaces a notification with the same (app, user, object) key
+	 * rather than appending one, so N blocked units of work produce one prompt.
+	 * Consent fatigue is not caused by asking — it is caused by asking again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/delegation-grants/spec.md
+	 */
 	public function testThePromptIsKeyedOnTheGrant(): void {
 		$notifier = $this->notifier();
 		$notifier->requested($this->pendingRequest());
