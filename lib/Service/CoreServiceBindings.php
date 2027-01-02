@@ -319,34 +319,6 @@ use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
 use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
-use OCA\OpenRegister\Service\Schema\PropertyConversionService;
-use OCA\OpenRegister\Service\Schema\PropertyConversionServiceInterface;
-use OCA\OpenRegister\Service\Schema\SchemaBatchMigratorInterface;
-use OCA\OpenRegister\Service\Schema\SchemaMigrationService;
-use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
-use OCA\OpenRegister\Service\Schema\SchemaObjectReader;
-use OCA\OpenRegister\Service\Schema\SchemaObjectReaderInterface;
-use OCA\OpenRegister\Service\Schema\SchemaRevalidationService;
-use OCA\OpenRegister\Service\Schema\SchemaRevalidatorInterface;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclaration;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormValidatorInterface;
-use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearer;
-use OCA\OpenRegister\Service\Schemas\FacetResultCacheClearerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\FacetResultCacheClearerInterface as CoreFacetResultCacheClearerInterface;
-use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
-use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\PropertyVocabulary;
-use OCA\OpenRegister\Service\Schemas\PropertyVocabularyInterface;
-use OCA\OpenRegister\Service\Schemas\ReferenceOptionsReader;
-use OCA\OpenRegister\Service\Schemas\ReferenceOptionsReaderInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
-use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaCacheHandlerInterface as CoreSchemaCacheHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\SemanticRoleHandler;
-use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator;
-use OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluatorInterface;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
@@ -408,18 +380,17 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		...CoreSchemaBindings::BINDINGS,
 		...CoreVocabularyBindings::BINDINGS,
 		ConditionMatcherInterface::class => ConditionMatcher::class,
 		\OCA\OpenRegister\Service\File\PublishedDigestInterface::class => \OCA\OpenRegister\Service\File\PublishedDigestService::class,
 		\OCA\OpenRegister\AppHost\Service\AppHostSettingsServiceInterface::class => \OCA\OpenRegister\AppHost\Service\AppHostSettingsService::class,
 		\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class => ObjectSlugHandler::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\RequiredWhenRefusalsInterface::class => \OCA\OpenRegister\Service\Schemas\RequiredWhenRefusals::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface::class => \OCA\OpenRegister\Service\Deletion\RetentionClockService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ExecutableContentScreenInterface::class => \OCA\OpenRegister\Service\File\ExecutableContentDetector::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface::class => \OCA\OpenRegister\Service\Import\MatchResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
 		\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogRecorderInterface::class => \OCA\OpenRegister\Service\Schema\SchemaChangelogRecorder::class,
 		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,
 		DocumentStoreRootInterface::class => File\DocumentStore::class,
@@ -622,7 +593,6 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => \OCA\OpenRegister\Service\Rbac\ReadPurposeCheck::class,
 		\OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface::class
 			=> \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class,
-		\OCA\OpenRegister\Kernel\Contracts\PortalPropertyPolicyInterface::class => \OCA\OpenRegister\Service\Schemas\PortalPropertyPolicy::class,
 		QualityScorerInterface::class => QualityScorer::class,
 		QualityStatisticsServiceInterface::class => QualityStatisticsService::class,
 		UniqueHintWarningsInterface::class => UniqueHintWarnings::class,
@@ -679,27 +649,11 @@ final class CoreServiceBindings {
 		RelationAnnotationValidatorInterface::class => RelationAnnotationValidator::class,
 		RelationGraphServiceInterface::class => RelationGraphService::class,
 		RelationTypeResolverInterface::class => RelationTypeResolver::class,
-		PropertyConversionServiceInterface::class => PropertyConversionService::class,
-		SchemaBatchMigratorInterface::class => SchemaMigrationService::class,
-		SchemaMigrationServiceInterface::class => SchemaMigrationService::class,
-		SchemaObjectReaderInterface::class => SchemaObjectReader::class,
-		SchemaRevalidatorInterface::class => SchemaRevalidationService::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
 		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class => \OCA\OpenRegister\Service\Shacl\ShapesBodyCheck::class,
 		ReferenceSource::class => FetchedReferenceSource::class,
 		BoundSchemaLookup::class => SchemaBoundLookup::class,
-		ExtendingFormDeclarationInterface::class => ExtendingFormDeclaration::class,
-		ExtendingFormValidatorInterface::class => ExtendingFormDeclaration::class,
-		FacetResultCacheClearerInterface::class => FacetResultCacheClearer::class,
-		CoreFacetResultCacheClearerInterface::class => FacetResultCacheClearer::class,
-		PropertyValidatorHandlerInterface::class => PropertyValidatorHandler::class,
-		PropertyVocabularyInterface::class => PropertyVocabulary::class,
-		ReferenceOptionsReaderInterface::class => ReferenceOptionsReader::class,
-		SchemaCacheHandlerInterface::class => SchemaCacheHandler::class,
-		CoreSchemaCacheHandlerInterface::class => SchemaCacheHandler::class,
-		SemanticRoleHandlerInterface::class => SemanticRoleHandler::class,
-		UniqueConstraintEvaluatorInterface::class => UniqueConstraintEvaluator::class,
 		ObjectSearchResultFormatterInterface::class => ObjectSearchResultFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface::class => ObjectSearchResultFormatter::class,
 		SemanticTypeResolverInterface::class => SemanticTypeResolver::class,
@@ -783,7 +737,6 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyUserOrganisationsInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyLookupInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class => \OCA\OpenRegister\Service\Schema\SchemaEvolution::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class => \OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface::class => \OCA\OpenRegister\Service\Authorization\GroupProvisioner::class,
