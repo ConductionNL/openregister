@@ -2436,3 +2436,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T10:21:23Z cx-3 run-end 43m reason:time-used stories:ConductionNL/openregister#23712,ConductionNL/openregister#23723
 2027-01-02T10:37:05Z cx-6 note: the run-end line above was written early at 32m; work on ConductionNL/openregister#23710 continued (AggregationRunner done on feature/23710/p5-aggregation-runner, head a07adfe68, stacked on #24596, PR opens next run; claim kept)
 - 2027-01-02T10:37:05Z cx-6 run-end 45m reason:other: time used stories:ConductionNL/openregister#24481,ConductionNL/openregister#23710
+2027-01-02T10:26:31Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T10:33:19Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
