@@ -305,6 +305,23 @@ class FlowService implements FlowServiceInterface {
 	}//end loadInOrganisation()
 
 	/**
+	 * The flow's table row, for a write. A flow read from its object has no row id, so a write on it matches no row.
+	 *
+	 * @param Flow $flow The flow as read, after the caller's access was checked.
+	 *
+	 * @return Flow The flow itself when it is a row, else the row with its uuid.
+	 *
+	 * @throws DoesNotExistException When the flow has no table row.
+	 */
+	private function storedRow(Flow $flow): Flow {
+		if ($flow->getId() !== null) {
+			return $flow;
+		}
+
+		return $this->definitions->mapper->findByUuid((string)$flow->getUuid());
+	}//end storedRow()
+
+	/**
 	 * Replace who a flow is shared with. Owner or administrator only (design D8).
 	 *
 	 * REPLACE rather than add/remove, like the credential shares: one
@@ -323,7 +340,7 @@ class FlowService implements FlowServiceInterface {
 	 */
 	#[\Override]
 	public function updateShares(string $uuid, mixed $entries): Flow {
-		$flow = $this->find(uuid: $uuid);
+		$flow = $this->storedRow(flow: $this->find(uuid: $uuid));
 		$this->assertEditable(flow: $flow);
 
 		$flow->applyShares(FlowShares::normalise(entries: $entries));
@@ -355,7 +372,7 @@ class FlowService implements FlowServiceInterface {
 	 */
 	#[\Override]
 	public function updatePins(string $uuid, mixed $pins): Flow {
-		$flow = $this->find(uuid: $uuid);
+		$flow = $this->storedRow(flow: $this->find(uuid: $uuid));
 		$this->assertEditable(flow: $flow);
 
 		$flow->setPins($this->pins->normalise(pins: $pins, nodes: ($flow->getNodes() ?? [])));
@@ -644,7 +661,7 @@ class FlowService implements FlowServiceInterface {
 	 */
 	#[\Override]
 	public function delete(string $uuid): void {
-		$flow = $this->find(uuid: $uuid);
+		$flow = $this->storedRow(flow: $this->find(uuid: $uuid));
 		$this->assertEditable(flow: $flow);
 		if ($this->sweep->runs->hasActiveRun(flowId: (string)$flow->getUuid()) === true) {
 			$this->platform->logger->info(

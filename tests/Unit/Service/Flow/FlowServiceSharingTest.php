@@ -394,6 +394,32 @@ final class FlowServiceSharingTest extends TestCase {
 	}//end testTheOwnerOpensAFlowReadFromItsObject()
 
 	/**
+	 * Read from the objects, a share edit is written to the flow's table row, not to the row-less flow built from the object.
+	 *
+	 * @return void
+	 */
+	public function testAShareEditWithTheObjectSourceWritesTheTableRow(): void {
+		$this->flow->setId(5);
+		$object = new ObjectEntity();
+		$object->setUuid('flow-1');
+		$object->setOwner('anja');
+		$object->setOrganisation('org-a');
+		$object->setObject(['name' => 'From the object']);
+		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$objects->method('find')->willReturn($object);
+		$mapper = $this->createMock(FlowMapper::class);
+		$mapper->method('findByUuid')->willReturn($this->flow);
+		$mapper->expects(self::once())->method('update')->with(self::callback(static fn (Flow $flow): bool => $flow->getId() === 5))->willReturnArgument(0);
+		$this->mapper = $mapper;
+		$source = $this->objectSource($objects);
+
+		$stored = $this->service(uid: 'anja', source: $source)->updateShares(uuid: 'flow-1', entries: [['type' => 'user', 'id' => 'carla', 'permission' => 'run']]);
+
+		$this->assertSame(5, $stored->getId());
+		$this->assertSame(',carla,', $stored->getSharedUsers());
+	}//end testAShareEditWithTheObjectSourceWritesTheTableRow()
+
+	/**
 	 * Read from the objects, a flow object of another organisation answers "no such flow".
 	 *
 	 * @return void
