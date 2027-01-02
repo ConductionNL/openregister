@@ -92,6 +92,7 @@ class SettingsServiceContractTest extends TestCase {
 		$this->assertTrue(is_subclass_of(SettingsService::class, $former));
 		$this->assertTrue((new ReflectionClass(SettingsServiceInterface::class))->isSubclassOf(SettingsCacheInterface::class));
 		$this->assertTrue((new ReflectionClass(SettingsServiceInterface::class))->isSubclassOf(DeckDefaultsInterface::class));
+		$this->assertTrue(interface_exists('OCA\\OpenRegister\\Service\\SettingsDeckDefaultsInterface'));
 		$this->assertTrue(is_subclass_of(SettingsService::class, 'OCA\\OpenRegister\\Service\\SettingsDeckDefaultsInterface'));
 	}//end testTheCacheRoleIsTheKernelSettingsRole()
 }//end class
