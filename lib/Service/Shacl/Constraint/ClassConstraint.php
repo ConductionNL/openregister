@@ -131,21 +131,34 @@ final class ClassConstraint implements ConstraintComponent {
 		$found    = [$class => true];
 		$frontier = [$class];
 		while ($frontier !== []) {
-			$next = [];
-			foreach ($frontier as $parent) {
-				foreach ($this->directSubclasses(data: $data, parent: $parent) as $child) {
-					if (isset($found[$child]) === false) {
-						$found[$child] = true;
-						$next[] = $child;
-					}
-				}
-			}
-
-			$frontier = $next;
+			$frontier = $this->unseenChildren(data: $data, frontier: $frontier, found: $found);
 		}
 
 		return $found;
 	}//end withSubclasses()
+
+	/**
+	 * The direct subclasses of the frontier not found yet, marked found.
+	 *
+	 * @param Graph              $data     The data graph.
+	 * @param array<int, string> $frontier The classes reached in the last step.
+	 * @param array<string, true> $found   The classes found so far (by reference).
+	 *
+	 * @return array<int, string> The next frontier.
+	 */
+	private function unseenChildren(Graph $data, array $frontier, array &$found): array {
+		$next = [];
+		foreach ($frontier as $parent) {
+			foreach ($this->directSubclasses(data: $data, parent: $parent) as $child) {
+				if (isset($found[$child]) === false) {
+					$found[$child] = true;
+					$next[] = $child;
+				}
+			}
+		}
+
+		return $next;
+	}//end unseenChildren()
 
 	/**
 	 * The IRIs the data graph declares a direct subclass of a class.

@@ -226,21 +226,35 @@ final class ValueRangeConstraint implements ConstraintComponent {
 			return null;
 		}
 
+		$left  = self::parsedUtc(lexical: $value, kind: $kind);
+		$right = self::parsedUtc(lexical: $bound, kind: $kind);
+		if ($left === null || $right === null) {
+			return null;
+		}
+
+		return ($left <=> $right);
+	}//end compareTemporal()
+
+	/**
+	 * A lexical date, dateTime or time read in UTC when it carries no zone; a time is read on one fixed day.
+	 *
+	 * @param string $lexical The lexical form.
+	 * @param string $kind    date, dateTime or time.
+	 *
+	 * @return DateTimeImmutable|null Null when it does not parse.
+	 */
+	private static function parsedUtc(string $lexical, string $kind): ?DateTimeImmutable {
 		$prefix = '';
 		if ($kind === 'time') {
 			$prefix = '1972-12-31T';
 		}
 
 		try {
-			$utc   = new DateTimeZone('UTC');
-			$left  = new DateTimeImmutable($prefix.$value, $utc);
-			$right = new DateTimeImmutable($prefix.$bound, $utc);
+			return new DateTimeImmutable($prefix.$lexical, new DateTimeZone('UTC'));
 		} catch (Exception) {
 			return null;
 		}
-
-		return ($left <=> $right);
-	}//end compareTemporal()
+	}//end parsedUtc()
 
 	/**
 	 * What a datatype compares as: "number", the ordered type's local name, or null.
