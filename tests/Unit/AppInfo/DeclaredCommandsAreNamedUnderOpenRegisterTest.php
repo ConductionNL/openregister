@@ -57,11 +57,8 @@ class DeclaredCommandsAreNamedUnderOpenRegisterTest extends TestCase
     private static function configured(string $class): Command
     {
         $command = (new ReflectionClass($class))->newInstanceWithoutConstructor();
-        $name    = null;
-        if (defined($class.'::NAME') === true) {
-            $name = constant($class.'::NAME');
-        }
-
+        // A command that names itself in its own constructor keeps that name in a NAME constant.
+        $name = defined($class.'::NAME') === true ? (string) constant($class.'::NAME') : null;
         (new ReflectionMethod(Command::class, '__construct'))->invoke($command, $name);
 
         return $command;

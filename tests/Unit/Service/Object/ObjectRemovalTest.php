@@ -152,8 +152,8 @@ class ObjectRemovalTest extends TestCase {
 	public function testTheRecordIsHardDeletedWithoutASecondGuardRoundAndTheCachesAreCleared(): void {
 		$target = $this->target();
 		$this->mapper->expects($this->once())->method('deleteObjectIn')->with(
-			new RegisterSchema(register: $target->register, schema: $target->schema),
-			new MagicObjectDelete(entity: $target->object, hardDelete: true, dispatchEvents: false)
+			$this->callback(static fn (RegisterSchema $table): bool => $table->register === $target->register && $table->schema === $target->schema),
+			$this->callback(static fn (MagicObjectDelete $delete): bool => $delete->entity === $target->object && $delete->hardDelete === true && $delete->dispatchEvents === false)
 		);
 		$this->cache->expects($this->once())->method('invalidateForObjectChange')->with(null, 'permanent_delete', 3, 7);
 

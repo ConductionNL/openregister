@@ -99,6 +99,7 @@ for any consuming app, using the ADR-050 response envelope.
 #### Scenario: Canonical settings round-trip
 - **WHEN** a consuming app's settings are read via `index`, modified via `update`, and re-read
 - **THEN** the returned envelope reflects the persisted values and no other endpoint shape is required by the consumer
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Controller\GenericSettingsControllerRoundTripTest::testSettingsReadModifiedAndReReadReflectThePersistedValues (index, update and index again return the written value)
 
 #### Scenario: Foundation missing is explicit
 - **WHEN** OpenRegister services are unavailable to a consumer of the generic settings service
