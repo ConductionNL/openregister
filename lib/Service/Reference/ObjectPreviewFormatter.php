@@ -267,13 +267,14 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * The page card of a link into an app's page, or null when the link names no page.
 	 *
 	 * @param string $referenceText The URL.
+	 * @param bool   $anonymous     Whether to answer as the anonymous visitor (a public share), whoever is signed in.
 	 *
 	 * @return IReference|null The page card, the "No access" card for a page the viewer may not open, or null.
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	#[\Override]
-	public function buildPageReference(string $referenceText): ?IReference {
+	public function buildPageReference(string $referenceText, bool $anonymous=false): ?IReference {
 		$base = $this->baseUrl();
 		if (str_starts_with(strtolower($referenceText), strtolower($base.'/')) === false) {
 			return null;
@@ -281,7 +282,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 
 		$card = $this->sources->appRoutePageCards()?->card(
 			path: substr($referenceText, strlen($base)),
-			user: $this->sources->viewer()
+			user: (($anonymous === true) ? null : $this->sources->viewer())
 		);
 		if ($card === null) {
 			return null;

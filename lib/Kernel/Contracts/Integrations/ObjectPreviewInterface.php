@@ -71,12 +71,13 @@ interface ObjectPreviewInterface {
 	 * A page the viewer may not open gives the "No access" card.
 	 *
 	 * @param string $referenceText The URL.
+	 * @param bool   $anonymous     Whether to answer as the anonymous visitor (a public share), whoever is signed in.
 	 *
 	 * @return IReference|null The page card or null
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
-	public function buildPageReference(string $referenceText): ?IReference;
+	public function buildPageReference(string $referenceText, bool $anonymous=false): ?IReference;
 
 	/**
 	 * The MDI icon URL of a schema, when its icon is in the curated set.

@@ -202,6 +202,17 @@ final class ObjectPreviewFormatterPageReferenceTest extends TestCase {
 	}//end testAnAnonymousVisitorGetsNoAccess()
 
 	/**
+	 * A public share answers as the anonymous visitor, even when a user is signed in.
+	 *
+	 * @return void
+	 */
+	public function testAPublicShareAnswersAsTheAnonymousVisitor(): void {
+		$reference = $this->formatter(signedIn: true)->buildPageReference(self::BASE.'/apps/pipelinq/leads', anonymous: true);
+
+		self::assertSame(expected: 'conduction-no-access', actual: $reference?->getRichObjectType());
+	}//end testAPublicShareAnswersAsTheAnonymousVisitor()
+
+	/**
 	 * A link on another host, and a path that names no page, give no page card.
 	 *
 	 * @return void
