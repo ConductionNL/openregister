@@ -247,6 +247,7 @@ deleted.
 - **GIVEN** an expired run carrying an uploaded file
 - **WHEN** the job executes
 - **THEN** the file is deleted with the run
+- @e2e exclude a background sweep with no screen of its own; covered by tests/Unit/Service/Form/FormUploadPurgeTest.php::testExpiredTokensAndOldOrphanedBytesGoLiveTokensAndYoungOrphansStay (phpunit)
 
 ### Requirement: A form link MAY open an existing record for change (REQ-FJR-008)
 

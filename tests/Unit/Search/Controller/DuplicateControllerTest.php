@@ -120,7 +120,10 @@ class DuplicateControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$body = $response->getData();
 		$this->assertSame(1, $body['total']);
-		$this->assertSame($pairs, $body['items']);
+		$this->assertSame(
+			[['id' => '00000000-0000-0000-0000-000000000001:00000000-0000-0000-0000-000000000002'] + $pairs[0]],
+			$body['items']
+		);
 	}//end testIndexDelegatesToFindDuplicatesDescendingByScore()
 
 	public function testIndexPassesThresholdThrough(): void {
@@ -167,7 +170,7 @@ class DuplicateControllerTest extends TestCase {
 
 		$this->assertSame(3, $body['total']);
 		$this->assertCount(1, $body['items']);
-		$this->assertSame($pairs[1], $body['items'][0]);
+		$this->assertSame(['id' => 'c:d'] + $pairs[1], $body['items'][0]);
 	}//end testIndexPaginatesCandidatePairs()
 
 	public function testIndexMapsNotAuthorizedToForbidden(): void {
@@ -388,8 +391,32 @@ class DuplicateControllerTest extends TestCase {
 		$body = $this->controller->index('reg', 'sch')->getData();
 
 		$this->assertSame(25, $body['total']);
-		$this->assertSame(array_slice($pairs, 0, 20), $body['items']);
+		$this->assertCount(20, $body['items']);
+		$this->assertSame('a0:b0', $body['items'][0]['id']);
+		$this->assertSame('a19:b19', $body['items'][19]['id']);
 	}//end testANonPositiveLimitAndANegativeOffsetFallBackToTheFirstPageOfTwenty()
+
+	public function testEveryListedPairCarriesAnIdNamingItsTwoObjects(): void {
+		$this->request->method('getParam')->willReturnMap(
+			[
+				['threshold', null, null],
+				['limit', 20, 20],
+				['offset', 0, 0],
+			]
+		);
+		$this->duplicates->method('findDuplicates')->willReturn(
+			[
+				['objectA' => 'a', 'objectB' => 'b', 'score' => 0.9, 'matchedOn' => ['name']],
+				['objectA' => 'a', 'objectB' => 'c', 'score' => 0.8, 'matchedOn' => ['email']],
+			]
+		);
+
+		$items = $this->controller->index('reg', 'sch')->getData()['items'];
+
+		$this->assertSame(['a:b', 'a:c'], array_column($items, 'id'));
+		$this->assertSame('b', $items[0]['objectB']);
+		$this->assertSame(['email'], $items[1]['matchedOn']);
+	}//end testEveryListedPairCarriesAnIdNamingItsTwoObjects()
 
 	public function testNearDuplicatesWithoutTheScopeServiceIsUnavailable(): void {
 		$user = $this->createMock(\OCP\IUser::class);

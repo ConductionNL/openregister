@@ -85,7 +85,26 @@ final class AppRouteIndexes {
 	 */
 	public function forPath(string $path): ?AppRouteIndex {
 		$appId = AppRouteIndex::appIdOf(path: $path);
-		if ($appId === null || $this->appManager->isEnabledForAnyone($appId) === false) {
+		if ($appId === null) {
+			return null;
+		}
+
+		return $this->forApp(appId: $appId);
+	}//end forPath()
+
+	/**
+	 * The route index of one app, from the cache or compiled from its manifest.
+	 *
+	 * @param string $appId The app.
+	 *
+	 * @return AppRouteIndex|null The index, or null when the app is not enabled or has no readable manifest.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppRouteIndex's named constructors build the value object; there is no instance to inject.
+	 */
+	public function forApp(string $appId): ?AppRouteIndex {
+		if ($this->appManager->isEnabledForAnyone($appId) === false) {
 			return null;
 		}
 
@@ -100,7 +119,7 @@ final class AppRouteIndexes {
 		}
 
 		return $this->compiled(appId: $appId, file: $file);
-	}//end forPath()
+	}//end forApp()
 
 	/**
 	 * Read and compile a manifest and keep the index in the cache under its key.
