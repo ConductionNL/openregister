@@ -169,6 +169,23 @@ final class ObjectPreviewFormatterAppRouteTest extends TestCase {
 	}//end testADeepLinkParsesToItsObject()
 
 	/**
+	 * A case link and the case's OpenRegister URL share one cache prefix, so the invalidation a save sends
+	 * under `{registerId}/{schemaId}/{uuid}` refreshes the app-route card too.
+	 *
+	 * @return void
+	 */
+	public function testAnAppRouteLinkSharesTheObjectCachePrefix(): void {
+		$formatter = $this->formatter();
+		$prefix    = '4/12/'.self::UUID;
+
+		self::assertSame(expected: $prefix, actual: $formatter->resolveCachePrefix('https://cloud.example.com/apps/dossiq/cases/'.self::UUID));
+		self::assertSame(
+			expected: $prefix,
+			actual: $formatter->resolveCachePrefix('https://cloud.example.com/index.php/apps/openregister/objects/4/12/'.self::UUID)
+		);
+	}//end testAnAppRouteLinkSharesTheObjectCachePrefix()
+
+	/**
 	 * A link on another host is not looked up.
 	 *
 	 * @return void

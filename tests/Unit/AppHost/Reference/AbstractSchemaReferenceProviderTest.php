@@ -121,6 +121,13 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 	private RegisterMapper $registerMapper;
 
 	/**
+	 * Mock object service the formatter reads the object through.
+	 *
+	 * @var ObjectService&MockObject
+	 */
+	private ObjectService $objectService;
+
+	/**
 	 * The formatter used by the provider under test.
 	 *
 	 * @var ObjectPreviewFormatter
@@ -141,6 +148,7 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 		$l10n->method('t')->willReturnCallback(fn (string $text) => $text);
 
 		$objectService = $this->createMock(ObjectService::class);
+		$this->objectService = $objectService;
 		$deepLinkRegistry = $this->createMock(DeepLinkRegistryService::class);
 		$this->schemaMapper = $this->createMock(SchemaMapper::class);
 		$this->registerMapper = $this->createMock(RegisterMapper::class);
@@ -330,6 +338,28 @@ class AbstractSchemaReferenceProviderTest extends TestCase {
 		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
 		$this->assertTrue($this->buildProvider()->matchReference($url));
 	}//end testMatchReferenceTrueForOwnSchema()
+
+	/**
+	 * An object the caller may not read resolves to the `conduction-no-access` card, with no object metadata.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-route-references/specs/schema-scoped-reference-providers/spec.md
+	 */
+	public function testAnUnreadableObjectResolvesToTheNoAccessCard(): void {
+		$this->registerMapper->method('find')->willReturn($this->makeRegister(5));
+		$this->schemaMapper->method('find')->willReturn($this->makeSchema(12, true));
+		$this->objectService->method('find')->willThrowException(new \RuntimeException('Access denied to Lead 7'));
+
+		$url       = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
+		$reference = $this->buildProvider()->resolveReference($url);
+
+		$this->assertNotNull($reference);
+		$this->assertSame('conduction-no-access', $reference->getRichObjectType());
+		$this->assertSame(['app' => 'openregister'], $reference->getRichObject());
+		$this->assertNull($reference->getDescription());
+		$this->assertStringNotContainsString('Lead 7', json_encode($reference->jsonSerialize()));
+	}//end testAnUnreadableObjectResolvesToTheNoAccessCard()
 
 	/**
 	 * Test matchReference() returns false for a syntactically valid

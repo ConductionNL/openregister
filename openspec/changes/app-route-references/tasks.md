@@ -8,7 +8,7 @@
 - [x] 1.6 The `conduction-no-access` card for denied, missing and hidden-page links, in `ObjectReferenceProvider` and `AbstractSchemaReferenceProvider`; identical for denied and missing
 - [x] 1.7 `resolveReferencePublic()` resolves as the anonymous user; page cards only for public pages
 - [x] 1.8 `src/reference/`: register a widget for `conduction-no-access` that shows "No access" with the link, so Talk and Text render it consistently
-- [ ] 1.9 PHPUnit for every scenario of requirements 1 to 5 and 7 of `app-route-references` and the modified `schema-scoped-reference-providers` requirement, including the query-count test (ten links, ten object reads, one schema read) and the foreign-URL test
+- [x] 1.9 PHPUnit for every scenario of requirements 1 to 5 and 7 of `app-route-references` and the modified `schema-scoped-reference-providers` requirement, including the query-count test (ten links, ten object reads, one schema read) and the foreign-URL test
 - [x] 1.10 Newman: `/ocs/v2.php/references/resolve` for a dossiq route as a reader, as an outsider and for a missing uuid
 - [x] 1.11 Docs: `docs/Technical/building-an-app-on-apphost.md` section "Reference cards", and a changelog line for the `null` to "No access" change
 
