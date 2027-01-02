@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "deepLinks": [
+    { "registerSlug": "orpickerfixture", "schemaSlug": "orpf-lead", "urlTemplate": "/apps/orpickerfixture/leads/{uuid}" },
+    { "registerSlug": "orpickerfixture", "schemaSlug": "orpf-client", "urlTemplate": "/apps/orpickerfixture/clients/{uuid}" },
+    { "registerSlug": "orpickerfixture", "schemaSlug": "orpf-note", "urlTemplate": "/apps/orpickerfixture/notes/{uuid}" }
+  ],
+  "references": {
+    "picker": { "schemas": ["orpf-lead", "orpf-client"] }
+  }
+}

@@ -186,6 +186,15 @@ jobs:
           docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ app:list" | grep openregister
 
       - if: steps.scope.outputs.code != 'false'
+        name: Enable the picker fixture app
+        # A manifest-only app that declares references.picker, so the
+        # app-picker collection can check its Smart Picker entry and search.
+        run: |
+          docker exec nextcloud cp -r /var/www/html/custom_apps/openregister/tests/fixtures/apps/orpickerfixture /var/www/html/custom_apps/orpickerfixture
+          docker exec nextcloud chown -R www-data:www-data /var/www/html/custom_apps/orpickerfixture
+          docker exec nextcloud su -s /bin/bash www-data -c "php /var/www/html/occ app:enable orpickerfixture"
+
+      - if: steps.scope.outputs.code != 'false'
         name: Provide composer inside the container
         # The unit-suite step below runs INSIDE the nextcloud container, which
         # ships no composer — which is why this repo used to carry a committed
@@ -389,7 +398,7 @@ jobs:
           # worker — which is what keeps `flow-engine` out of this list.
           # A collection missing from here runs nowhere, however carefully it
           # is registered in run-all.sh.
-          COLLECTIONS: ${{ inputs.collections || 'crud graphql relations auth-matrix error-matrix referential-integrity flow-subjects' }}
+          COLLECTIONS: ${{ inputs.collections || 'crud graphql relations auth-matrix error-matrix referential-integrity flow-subjects app-picker' }}
         run: bash tests/newman/run-all.sh
 
       - if: steps.scope.outputs.code != 'false'

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
+    <id>orpickerfixture</id>
+    <name>Picker Fixture</name>
+    <summary>Test fixture: an app that asks OpenRegister for its own Smart Picker entry.</summary>
+    <description>Used only by the app-picker Newman collection. It declares deep links and references.picker in src/manifest.json and registers OpenRegister's generic deep-link listener; it has no pages of its own.</description>
+    <version>1.0.0</version>
+    <licence>EUPL-1.2</licence>
+    <author>Conduction</author>
+    <namespace>OrPickerFixture</namespace>
+    <category>tools</category>
+    <bugs>https://github.com/ConductionNL/openregister/issues</bugs>
+    <dependencies>
+        <nextcloud min-version="32" max-version="35"/>
+    </dependencies>
+</info>

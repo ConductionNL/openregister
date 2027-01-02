@@ -1,0 +1,917 @@
+{
+ "info": {
+  "_postman_id": "openregister-app-picker-v1",
+  "name": "OpenRegister App Picker Entries",
+  "description": "An app that declares `references.picker` in its manifest gets its own Smart Picker entry (`openregister-ref-app-<appId>`) that searches only the declared schemas through the unified search provider `openregister_objects_app_<appId>`.\n\nNeeds the fixture app `tests/fixtures/apps/orpickerfixture` enabled next to OpenRegister (api-test-coverage.yml does this). Spec: openspec/changes/app-route-references.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "event": [
+  {
+   "listen": "prerequest",
+   "script": {
+    "type": "text/javascript",
+    "exec": [
+     "if (!pm.collectionVariables.get('admin_user')) {",
+     "  pm.collectionVariables.set('admin_user', pm.collectionVariables.get('username') || pm.environment.get('username') || 'admin');",
+     "}",
+     "if (!pm.collectionVariables.get('admin_password')) {",
+     "  pm.collectionVariables.set('admin_password', pm.collectionVariables.get('password') || pm.environment.get('password') || 'admin');",
+     "}",
+     "if (!pm.collectionVariables.get('ts')) {",
+     "  pm.collectionVariables.set('ts', String(Math.floor(Date.now() / 1000)));",
+     "}"
+    ]
+   }
+  }
+ ],
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  }
+ ],
+ "item": [
+  {
+   "name": "Setup: register orpickerfixture",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "pm.collectionVariables.set('register_id', pm.response.json().id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Picker fixture {{ts}}\",\n \"slug\": \"orpickerfixture\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: schema orpf-lead",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var j = pm.response.json();",
+       "pm.test('the slug is the one the manifest names', function () { pm.expect(j.slug).to.eql('orpf-lead'); });",
+       "pm.collectionVariables.set('lead_schema_id', j.id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Lead {{ts}}\",\n \"slug\": \"orpf-lead\",\n \"searchable\": true,\n \"authorization\": {\n  \"create\": [\n   \"admin\"\n  ],\n  \"read\": [\n   \"admin\"\n  ],\n  \"update\": [\n   \"admin\"\n  ],\n  \"delete\": [\n   \"admin\"\n  ]\n },\n \"properties\": {\n  \"name\": {\n   \"type\": \"string\"\n  },\n  \"notes\": {\n   \"type\": \"string\"\n  }\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: schema orpf-client",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var j = pm.response.json();",
+       "pm.test('the slug is the one the manifest names', function () { pm.expect(j.slug).to.eql('orpf-client'); });",
+       "pm.collectionVariables.set('client_schema_id', j.id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Client {{ts}}\",\n \"slug\": \"orpf-client\",\n \"searchable\": true,\n \"authorization\": {\n  \"create\": [\n   \"admin\"\n  ],\n  \"read\": [\n   \"admin\"\n  ],\n  \"update\": [\n   \"admin\"\n  ],\n  \"delete\": [\n   \"admin\"\n  ]\n },\n \"properties\": {\n  \"name\": {\n   \"type\": \"string\"\n  },\n  \"notes\": {\n   \"type\": \"string\"\n  }\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: schema orpf-note",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var j = pm.response.json();",
+       "pm.test('the slug is the one the manifest names', function () { pm.expect(j.slug).to.eql('orpf-note'); });",
+       "pm.collectionVariables.set('note_schema_id', j.id);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Note {{ts}}\",\n \"slug\": \"orpf-note\",\n \"searchable\": true,\n \"authorization\": {\n  \"create\": [\n   \"admin\"\n  ],\n  \"read\": [\n   \"admin\"\n  ],\n  \"update\": [\n   \"admin\"\n  ],\n  \"delete\": [\n   \"admin\"\n  ]\n },\n \"properties\": {\n  \"name\": {\n   \"type\": \"string\"\n  },\n  \"notes\": {\n   \"type\": \"string\"\n  }\n }\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: the three schemas in the register",
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "// schemas must be numbers, not strings",
+       "var b = JSON.parse(pm.request.body.raw);",
+       "b.schemas = ['lead_schema_id', 'client_schema_id', 'note_schema_id'].map(function (k) { return Number(pm.collectionVariables.get(k)); });",
+       "pm.request.body.raw = JSON.stringify(b);"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "PUT",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"title\": \"Picker fixture {{ts}}\",\n \"slug\": \"orpickerfixture\",\n \"schemas\": []\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: a lead named Acme",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var j = pm.response.json();",
+       "pm.collectionVariables.set('lead_uuid', (j['@self'] && j['@self'].id) || j.id || j.uuid);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{lead_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"Acme lead pickacme{{ts}}\",\n \"notes\": \"afspraak met pickacme{{ts}} over de offerte\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: a client named Acme",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var j = pm.response.json();",
+       "pm.collectionVariables.set('client_uuid', (j['@self'] && j['@self'].id) || j.id || j.uuid);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{client_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"Acme Holding pickacme{{ts}}\",\n \"notes\": \"afspraak met pickacme{{ts}} over de offerte\"\n}"
+    }
+   }
+  },
+  {
+   "name": "Setup: a note named Acme, in a schema the picker does not list",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200/201', function () { pm.expect([200, 201]).to.include(pm.response.code); });",
+       "var j = pm.response.json();",
+       "pm.collectionVariables.set('note_uuid', (j['@self'] && j['@self'].id) || j.id || j.uuid);"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     },
+     {
+      "key": "Content-Type",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{note_schema_id}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "raw",
+     "raw": "{\n \"name\": \"Acme note pickacme{{ts}}\",\n \"notes\": \"afspraak met pickacme{{ts}} over de offerte\"\n}"
+    }
+   }
+  },
+  {
+   "name": "The Smart Picker lists the app's own entry",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect(pm.response.code).to.equal(200); });",
+       "var data = pm.response.json().ocs.data || [];",
+       "var entry = data.find(function (p) { return p.id === 'openregister-ref-app-orpickerfixture'; });",
+       "pm.test('the declaring app has one entry', function () { pm.expect(entry).to.be.an('object'); });",
+       "pm.test('the entry carries the app name', function () { pm.expect(entry.title).to.eql('Picker Fixture'); });",
+       "pm.test('the entry searches through the app provider', function () { pm.expect(entry.search_providers_ids || []).to.include('openregister_objects_app_orpickerfixture'); });",
+       "pm.test('an app without the block has no entry', function () {",
+       "  var ids = data.map(function (p) { return p.id; });",
+       "  pm.expect(ids).to.not.include('openregister-ref-app-openregister');",
+       "});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/references/providers?format=json",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "A reader finds the lead and the client, linked into the app",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect(pm.response.code).to.equal(200); });",
+       "var entries = (pm.response.json().ocs.data || {}).entries || [];",
+       "var urls = entries.map(function (e) { return e.resourceUrl || ''; });",
+       "var lead = pm.collectionVariables.get('lead_uuid');",
+       "var client = pm.collectionVariables.get('client_uuid');",
+       "var note = pm.collectionVariables.get('note_uuid');",
+       "pm.test('the lead links to the app lead page', function () {",
+       "  pm.expect(urls.some(function (u) { return u.indexOf('/apps/orpickerfixture/leads/' + lead) !== -1; })).to.equal(true);",
+       "});",
+       "pm.test('the client links to the app client page', function () {",
+       "  pm.expect(urls.some(function (u) { return u.indexOf('/apps/orpickerfixture/clients/' + client) !== -1; })).to.equal(true);",
+       "});",
+       "pm.test('the note, in a schema the picker does not list, is not a hit', function () {",
+       "  pm.expect(urls.some(function (u) { return u.indexOf(note) !== -1; })).to.equal(false);",
+       "});"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/search/providers/openregister_objects_app_orpickerfixture/search?term=pickacme{{ts}}&format=json",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Setup: an outsider",
+   "event": [
+    {
+     "listen": "prerequest",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.collectionVariables.set('outsider_user', 'orpf-outsider-' + pm.collectionVariables.get('ts'));",
+       "pm.collectionVariables.set('outsider_password', 'Orpf-' + pm.collectionVariables.get('ts') + '-outsider!');"
+      ]
+     }
+    },
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "POST",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    },
+    "body": {
+     "mode": "urlencoded",
+     "urlencoded": [
+      {
+       "key": "userid",
+       "value": "{{outsider_user}}"
+      },
+      {
+       "key": "password",
+       "value": "{{outsider_password}}"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "An outsider finds nothing",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect(pm.response.code).to.equal(200); });",
+       "var entries = (pm.response.json().ocs.data || {}).entries || [];",
+       "pm.test('no hit for a user who may not read the schemas', function () { pm.expect(entries.length).to.equal(0); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "GET",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/search/providers/openregister_objects_app_orpickerfixture/search?term=pickacme{{ts}}&format=json",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{outsider_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{outsider_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   },
+   "protocolProfileBehavior": {
+    "disableCookies": true
+   }
+  },
+  {
+   "name": "Teardown: outsider",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('answers 200', function () { pm.expect([200]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/ocs/v2.php/cloud/users/{{outsider_user}}",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: schema lead",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('cleaned up', function () { pm.expect([200, 202, 204, 404]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{lead_schema_id}}?force=true",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: schema client",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('cleaned up', function () { pm.expect([200, 202, 204, 404]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{client_schema_id}}?force=true",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: schema note",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('cleaned up', function () { pm.expect([200, 202, 204, 404]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/schemas/{{note_schema_id}}?force=true",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "Teardown: register",
+   "event": [
+    {
+     "listen": "test",
+     "script": {
+      "type": "text/javascript",
+      "exec": [
+       "pm.test('cleaned up', function () { pm.expect([200, 202, 204, 404]).to.include(pm.response.code); });"
+      ]
+     }
+    }
+   ],
+   "request": {
+    "method": "DELETE",
+    "header": [
+     {
+      "key": "OCS-APIRequest",
+      "value": "true"
+     },
+     {
+      "key": "Accept",
+      "value": "application/json"
+     }
+    ],
+    "url": "{{base_url}}/index.php/apps/openregister/api/registers/{{register_id}}?force=true",
+    "auth": {
+     "type": "basic",
+     "basic": [
+      {
+       "key": "username",
+       "value": "{{admin_user}}",
+       "type": "string"
+      },
+      {
+       "key": "password",
+       "value": "{{admin_password}}",
+       "type": "string"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
