@@ -2360,3 +2360,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T07:26:21Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:33:13Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T07:40:26Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T08:17:33Z cx-3 end ConductionNL/openregister#23700 claimed, plan posted, no code yet
+- 2027-01-02T08:17:33Z cx-3 run-end 40m reason:other: time used on 3 conflict reviews (openregister#21258 FIXED, #22089 FIXED, #21211 CHANGES), story claimed with progress comment stories:ConductionNL/openregister#23700
