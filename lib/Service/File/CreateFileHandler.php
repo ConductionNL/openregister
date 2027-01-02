@@ -201,21 +201,38 @@ class CreateFileHandler {
 		$run = new FileUploadRun(action: 'save', upload: $upload);
 		$run->object = $objectEntity;
 		try {
-			// Check if the file already exists for this object.
-			$existingFile = $this->fileService->getFile(object: $objectEntity, file: $upload->fileName);
-			$this->logUpsert(run: $run, exists: $existingFile !== null);
-			if ($existingFile === null) {
-				return $this->addFile(target: new FileTarget(object: $objectEntity), upload: $upload);
-			}
-
-			// Update the existing file - pass the object so updateFile can find it in the object folder.
-			return $this->fileService->overwriteFile(
-				overwrite: new FileOverwrite(filePath: $existingFile->getId(), content: $upload->content, tags: $upload->tags, object: $objectEntity)
-			);
+			return $this->upsert(objectEntity: $objectEntity, upload: $upload, run: $run);
 		} catch (Exception $e) {
 			throw $this->failure(error: $e, run: $run);
 		}
 	}//end saveFile()
+
+	/**
+	 * Add the file to the object, or overwrite the object's file of the same name.
+	 *
+	 * @param ObjectEntity  $objectEntity The object the file belongs to.
+	 * @param FileUpload    $upload       The file name, content and tags.
+	 * @param FileUploadRun $run          The run, for the log line.
+	 *
+	 * @return File The added or overwritten file.
+	 *
+	 * @throws Exception When the add or the overwrite fails.
+	 *
+	 * @spec exclude Private step of saveFile(); chooses between add and overwrite.
+	 */
+	private function upsert(ObjectEntity $objectEntity, FileUpload $upload, FileUploadRun $run): File {
+		// Check if the file already exists for this object.
+		$existingFile = $this->fileService->getFile(object: $objectEntity, file: $upload->fileName);
+		$this->logUpsert(run: $run, exists: $existingFile !== null);
+		if ($existingFile === null) {
+			return $this->addFile(target: new FileTarget(object: $objectEntity), upload: $upload);
+		}
+
+		// Update the existing file - pass the object so updateFile can find it in the object folder.
+		return $this->fileService->overwriteFile(
+			overwrite: new FileOverwrite(filePath: $existingFile->getId(), content: $upload->content, tags: $upload->tags, object: $objectEntity)
+		);
+	}//end upsert()
 
 	/**
 	 * The object entity for a string id, or the id itself when the object does not exist yet.
