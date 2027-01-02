@@ -410,6 +410,13 @@ class MagicMapper extends AbstractObjectMapper implements
 	private ObjectIndexMapper|null|false $objectIndex = false;
 
 	/**
+	 * The read side of the object index, resolved on first use; false until then, null when it cannot be had.
+	 *
+	 * @var ObjectIndexLocator|null|false
+	 */
+	private ObjectIndexLocator|null|false $objectIndexLocator = false;
+
+	/**
 	 * Rows the identifier lookup reads at most (key matches first, then id order).
 	 */
 	private const IDENTIFIER_MATCH_LIMIT = 50;
@@ -7569,6 +7576,29 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end objectIndex()
 
 	/**
+	 * The read side of the object index, or null when it cannot be resolved (a unit test without it).
+	 *
+	 * @return ObjectIndexLocator|null The locator.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function objectIndexLocator(): ?ObjectIndexLocator {
+		if ($this->objectIndexLocator === false) {
+			$this->objectIndexLocator = null;
+			try {
+				$locator = $this->container->get(ObjectIndexLocator::class);
+				if ($locator instanceof ObjectIndexLocator === true) {
+					$this->objectIndexLocator = $locator;
+				}
+			} catch (\Throwable $e) {
+				$this->objectIndexLocator = null;
+			}
+		}
+
+		return $this->objectIndexLocator;
+	}//end objectIndexLocator()
+
+	/**
 	 * Find a bare identifier through the object index, when the index is complete.
 	 *
 	 * Returns ['answered' => false] when the index may not be trusted (not yet
@@ -7652,10 +7682,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @param string $identifier The identifier looked up.
 	 *
-	 * @return ObjectIndexMapper|null The index, or null to scan instead.
+	 * @return ObjectIndexLocator|null The index, or null to scan instead.
 	 */
-	private function readableObjectIndex(string $identifier): ?ObjectIndexMapper {
-		$index = $this->objectIndex();
+	private function readableObjectIndex(string $identifier): ?ObjectIndexLocator {
+		$index = $this->objectIndexLocator();
 		if ($index === null || is_numeric($identifier) === true || $index->isReadable() === false) {
 			return null;
 		}
@@ -9940,10 +9970,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @param MagicCrossTableScan $scan The scan.
 	 *
-	 * @return ObjectIndexMapper|null The readable index, or null to scan.
+	 * @return ObjectIndexLocator|null The readable index, or null to scan.
 	 */
-	private function readableIndexFor(MagicCrossTableScan $scan): ?ObjectIndexMapper {
-		$index = $this->objectIndex();
+	private function readableIndexFor(MagicCrossTableScan $scan): ?ObjectIndexLocator {
+		$index = $this->objectIndexLocator();
 		if ($scan->uuids === null || $index === null || $index->isReadable() === false) {
 			return null;
 		}
@@ -9954,12 +9984,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	/**
 	 * Ask the object index which tables hold a uuid batch; null when the probe failed.
 	 *
-	 * @param ObjectIndexMapper   $index The readable object index.
+	 * @param ObjectIndexLocator  $index The readable object index.
 	 * @param MagicCrossTableScan $scan  The scan, with its uuids.
 	 *
 	 * @return array|null The index's answer by unprefixed table name, or null.
 	 */
-	private function probeObjectIndex(ObjectIndexMapper $index, MagicCrossTableScan $scan): ?array {
+	private function probeObjectIndex(ObjectIndexLocator $index, MagicCrossTableScan $scan): ?array {
 		try {
 			return $index->locateUuids(
 				uuids: $scan->uuids,
