@@ -227,6 +227,11 @@ namespace OCA\OpenRegister\Service {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface SettingsDeckDefaultsInterface extends \OCA\OpenRegister\Kernel\Contracts\Settings\DeckDefaultsInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
 	}
 }

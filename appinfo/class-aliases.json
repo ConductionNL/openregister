@@ -2076,6 +2076,11 @@
 			"eager": false,
 			"service": false
 		},
+		"OCA\\OpenRegister\\Service\\SettingsDeckDefaultsInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Settings\\DeckDefaultsInterface",
+			"eager": false,
+			"service": false
+		},
 		"OCA\\OpenRegister\\Service\\SettingsCacheInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Settings\\SettingsCacheInterface",
 			"eager": false,

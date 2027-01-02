@@ -22,8 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
+use OCA\OpenRegister\Kernel\Contracts\Settings\DeckDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Settings\SettingsCacheInterface;
-use OCA\OpenRegister\Service\SettingsDeckDefaultsInterface;
 use OCA\OpenRegister\Service\SettingsLlmAndFilesInterface;
 use OCA\OpenRegister\Service\SettingsMultitenancyInterface;
 use OCA\OpenRegister\Service\SettingsObjectLifecycleInterface;
@@ -37,7 +37,7 @@ use OCA\OpenRegister\Service\SettingsValidationInterface;
 interface SettingsServiceInterface extends
 	FileSettingsReaderInterface, SettingsLlmAndFilesInterface, SettingsObjectLifecycleInterface,
 	SettingsCacheInterface, SettingsRbacOrganisationInterface, SettingsMultitenancyInterface,
-	SettingsSystemInfoInterface, SettingsValidationInterface, SettingsDeckDefaultsInterface
+	SettingsSystemInfoInterface, SettingsValidationInterface, DeckDefaultsInterface
 {
 
 	/**

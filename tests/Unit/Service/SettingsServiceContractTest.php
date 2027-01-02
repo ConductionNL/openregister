@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
+use OCA\OpenRegister\Kernel\Contracts\Settings\DeckDefaultsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Settings\SettingsCacheInterface;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\SettingsValidationInterface;
@@ -90,5 +91,7 @@ class SettingsServiceContractTest extends TestCase {
 		$this->assertTrue(interface_exists($former));
 		$this->assertTrue(is_subclass_of(SettingsService::class, $former));
 		$this->assertTrue((new ReflectionClass(SettingsServiceInterface::class))->isSubclassOf(SettingsCacheInterface::class));
+		$this->assertTrue((new ReflectionClass(SettingsServiceInterface::class))->isSubclassOf(DeckDefaultsInterface::class));
+		$this->assertTrue(is_subclass_of(SettingsService::class, 'OCA\\OpenRegister\\Service\\SettingsDeckDefaultsInterface'));
 	}//end testTheCacheRoleIsTheKernelSettingsRole()
 }//end class
