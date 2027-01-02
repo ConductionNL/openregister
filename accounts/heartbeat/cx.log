@@ -2315,3 +2315,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T06:10:57Z cx-2 run-end 39m reason:other: review queue down to red or too-large PRs, story slice pushed with progress comment near the 45-minute mark; stories-pick next called twice and claimed #23676 too, released at once stories:ConductionNL/openregister#23677
 2027-01-02T06:10:36Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:15:14Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:47:46Z cx-8 end ConductionNL/openregister#23682 first unit pushed on feature/23682/size-rbac, claim kept
+- 2027-01-02T06:47:46Z cx-8 run-end 33m reason:other: time used; reviewed openregister#24515 (CHANGES), #24513, #24507, #24502 (APPROVE); #24395 conflict noted and released stories:ConductionNL/openregister#23682
