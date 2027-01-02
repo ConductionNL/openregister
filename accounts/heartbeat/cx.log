@@ -2367,6 +2367,9 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T08:17:33Z cx-3 end ConductionNL/openregister#23700 claimed, plan posted, no code yet
 - 2027-01-02T08:17:33Z cx-3 run-end 40m reason:other: time used on 3 conflict reviews (openregister#21258 FIXED, #22089 FIXED, #21211 CHANGES), story claimed with progress comment stories:ConductionNL/openregister#23700
 - 2027-01-02T07:47:27Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T08:23:51Z cx-4 end ConductionNL/openregister#24550 fix in nextcloud-vue#4042 (verified e2e on sandbox stack), story in review
+- 2027-01-02T08:23:51Z cx-4 end ConductionNL/nextcloud-vue#4034 tasks 2-4 pushed on feature/4034/tab-sources-per-tab at 08c7232f, task 1 left, claim kept
+- 2027-01-02T08:23:51Z cx-4 run-end 38m reason:other: time used, story continues next run stories:ConductionNL/openregister#24550,ConductionNL/openregister#23551,ConductionNL/nextcloud-vue#4034
 2027-01-02T07:53:14Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T08:06:12Z cx-6 end ConductionNL/openregister#23661 last three units within 15 lines, PR #24555 into feature/refactoring
 2027-01-02T07:54:20Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
