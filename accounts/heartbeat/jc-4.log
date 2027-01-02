@@ -610,3 +610,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T09:55:31Z jc-4 end ConductionNL/dossiq#11304 slice PR dossiq#11535 opened
 - 2027-01-02T09:55:31Z jc-4 run-end ~25m reason:other: review post (nextcloud-vue#4044) refused by auto mode as deception, unclaimed; one story slice built and PR opened; stopped early stories:ConductionNL/dossiq#11304
 2027-01-02T10:46:57Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T11:04:25Z jc-4 end ConductionNL/portaliq#6183 and #6182: six refactoring PRs opened into feature/refactoring (#6389, #6391, #6392, #6393, #6394, #6395); remaining listed methods already at five or fewer decision points
+- 2027-01-02T11:04:25Z jc-4 run-end ~20m reason:other: auto mode refused rendering the review body for decidiq#3773 (claim released); openregister#24599 not approvable (no required checks on head, not recognised as a promotion by pool-body.py); 6181 already within limits stories:ConductionNL/portaliq#6183,ConductionNL/portaliq#6182
