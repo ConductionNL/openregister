@@ -132,7 +132,7 @@ use OCA\OpenRegister\Service\Party\PartySearchInterface;
 use OCA\OpenRegister\Service\Party\PartySearchService;
 use OCA\OpenRegister\Service\Portal\PortalPartyResolver;
 use OCA\OpenRegister\Service\SequenceService;
-use OCA\OpenRegister\Service\SequenceServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\SequenceServiceInterface;
 use OCA\OpenRegister\Service\Task\ApprovalPositionFormGuard;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocument;
 use OCA\OpenRegister\Service\Task\TaskCalendarDocumentInterface;

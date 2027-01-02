@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\SequenceServiceInterface;
 
 /**
  * Answers the Core running-number port with the per-scope sequence counters.

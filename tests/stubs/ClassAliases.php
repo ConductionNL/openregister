@@ -262,6 +262,11 @@ namespace OCA\OpenRegister\Service {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface SequenceServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\SequenceServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
 	}
 }

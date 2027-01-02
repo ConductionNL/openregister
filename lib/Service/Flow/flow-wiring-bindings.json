@@ -3,7 +3,7 @@
     "OCA\\OpenRegister\\AppHost\\Scheduling\\ScheduleFlowStoreInterface": "OCA\\OpenRegister\\AppHost\\Scheduling\\ScheduleFlowStore",
     "OCA\\OpenRegister\\AppHost\\Scheduling\\ScheduleRefusalReportInterface": "OCA\\OpenRegister\\AppHost\\Scheduling\\ScheduleRefusals",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\ScheduleRefusalsInterface": "OCA\\OpenRegister\\AppHost\\Scheduling\\ScheduleRefusals",
-    "OCA\\OpenRegister\\Service\\SequenceServiceInterface": "OCA\\OpenRegister\\Service\\SequenceService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\SequenceServiceInterface": "OCA\\OpenRegister\\Service\\SequenceService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\NodeRightsMapInterface": "OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuard",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ProcessingReadsInterface": "OCA\\OpenRegister\\Service\\Interaction\\ReadHistoryService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\TaskGaugeInterface": "OCA\\OpenRegister\\Service\\Task\\TaskMetricsProvider",

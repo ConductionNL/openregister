@@ -5306,7 +5306,6 @@ Service/SearchTrailStatistics.php,,Service,,,,,Compliance
 Service/SearchTrailUserAgentParser.php,,Service,,,,,Compliance
 Service/SemanticTypeQuery.php,,Service,,,,,Core
 Service/SequenceScope.php,,Service,,,,,Processes
-Service/SequenceServiceInterface.php,,Service,,,,,Processes
 Service/ServiceBootstrap.php,,Service,,,,,Core
 Service/ShareLinkServiceInterface.php,,Service,,,,,Integrations
 Service/ShareListingRun.php,,Service,,,,,Integrations
@@ -7667,6 +7666,7 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Processes/SequenceServiceInterface.php,,Kernel,,,,,Processes
 Kernel/Contracts/Integrations/FlowLinkServiceInterface.php,,Kernel,,,,,Integrations
 Kernel/Contracts/Core/TranslationProjectionServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance

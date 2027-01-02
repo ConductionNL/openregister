@@ -37,6 +37,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Sequence;
 use OCA\OpenRegister\Db\SequenceMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\SequenceServiceInterface;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
 use Throwable;
