@@ -2052,3 +2052,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T02:57:10Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T03:05:12Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T03:11:22Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T03:44:19Z ag-8 end ConductionNL/nextcloud-vue#3850 rowRouteParam built, PR nextcloud-vue#4037 ready for review
+2027-01-02T03:44:19Z ag-8 end ConductionNL/filinq#3505 ConsentIndex deleted after #3558, PR filinq#3607, story in-review
+2027-01-02T03:44:19Z ag-8 end ConductionNL/humaniq#2292 guard test pushed on feature/2292/no-example-objects-on-install, claim kept, move of examples next
+- 2027-01-02T03:44:19Z ag-8 run-end 38m reason:other: end of time budget after one review and three stories stories:ConductionNL/nextcloud-vue#3850,ConductionNL/openregister#17911,ConductionNL/filinq#3505,ConductionNL/humaniq#2292
