@@ -2487,3 +2487,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T12:40:27Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:47:30Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:53:32Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:32:52Z cx-6 end ConductionNL/openregister#24645 approved; #24626 fixed (spreadsheet level-column test) and handed back; #23641 fixed (gate 122 split) and handed back; #21799 released (this account already reviewed its head)
+- 2027-01-02T13:32:52Z cx-6 run-end 39m reason:other: review work done, too little time left for the next review stories:ConductionNL/openregister#24645,ConductionNL/openregister#24626,ConductionNL/openregister#23641
