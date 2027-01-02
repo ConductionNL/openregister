@@ -384,3 +384,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T08:57:29Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:no reviewskill:yes
 2027-01-02T09:07:16Z ag-6 end ConductionNL/pipelinq#6912 PR #7222 splits 7 long service methods (Refs)
 - 2027-01-02T09:07:16Z ag-6 run-end 30m reason:other: review queue and story lookups were slow; one refactor story built stories:ConductionNL/pipelinq#6912
+2027-01-02T09:34:33Z ag-6 end ConductionNL/dossiq#11327 PR #11528 splits 4 long units (Refs); also pipelinq#7222, portaliq#6342; opencatalogi#4225 blocked on nextcloud-vue#4043
+- 2027-01-02T09:34:33Z ag-6 run-end 46m reason:other: time used, three refactor PRs opened and one story marked blocked stories:ConductionNL/pipelinq#6912,ConductionNL/portaliq#6178,ConductionNL/dossiq#11327,ConductionNL/opencatalogi#4225
+2027-01-02T09:59:14Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
