@@ -3781,3 +3781,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T05:55:26Z bb-7 end ConductionNL/shillinq#4220 tasks 3 and 4 built on feature/4220/portal-sales-order (head e2f3ed24), claim kept; reviewed openregister#24483 and humaniq#2306 (both APPROVE)
 - 2027-01-02T05:55:26Z bb-7 run-end 32m reason:story-done-next-taken stories:ConductionNL/shillinq#4220
 2027-01-02T05:33:40Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T05:55:37Z bb-7 run-end 33m reason:other: correction of the line above, story not done; stopped before task 5 (portal contribution action, golden fixture) instead of starting it with about 12 minutes left stories:ConductionNL/shillinq#4220
