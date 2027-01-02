@@ -127,3 +127,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T09:45:24Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:57:11Z bb-1 end ConductionNL/.github#1625 reviewed tables#191, APPROVE 0/2/1
 2027-01-02T09:59:42Z bb-1 end ConductionNL/.github#1628 reviewed tables#194, APPROVE 0/1/3
+2027-01-02T10:01:24Z bb-1 end ConductionNL/stackiq#3731 released not-buildable, opened openregister#24590
