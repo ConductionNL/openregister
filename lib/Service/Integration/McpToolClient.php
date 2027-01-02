@@ -103,19 +103,34 @@ final class McpToolClient implements McpToolCallerInterface {
 		$initialized = $post(new McpPost(message: $this->initializeMessage()));
 		$answers->resultOf(body: $initialized['body'], id: 1);
 
-		$session   = [];
-		$sessionId = $this->header(headers: $initialized['headers'], name: 'Mcp-Session-Id');
-		if ($sessionId !== '') {
-			$session['Mcp-Session-Id'] = $sessionId;
-		}
-
-		$session['MCP-Protocol-Version'] = self::PROTOCOL_VERSION;
+		$session = $this->sessionHeaders(headers: $initialized['headers']);
 		$post(new McpPost(message: ['jsonrpc' => '2.0', 'method' => 'notifications/initialized'], headers: $session));
 
 		$called = $post(new McpPost(message: $this->toolsCallMessage(call: $call), headers: $session));
 
 		return $this->toolResult(result: $answers->resultOf(body: $called['body'], id: 2));
 	}//end callTool()
+
+	/**
+	 * The headers every request after the handshake carries: the session id the
+	 * server gave, when it gave one, and the protocol version.
+	 *
+	 * @param array $headers The initialize response's headers.
+	 *
+	 * @return array<string, string> The session headers.
+	 *
+	 * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
+	 */
+	private function sessionHeaders(array $headers): array {
+		$session   = [];
+		$sessionId = $this->header(headers: $headers, name: 'Mcp-Session-Id');
+		if ($sessionId !== '') {
+			$session['Mcp-Session-Id'] = $sessionId;
+		}
+
+		$session['MCP-Protocol-Version'] = self::PROTOCOL_VERSION;
+		return $session;
+	}//end sessionHeaders()
 
 	/**
 	 * The arguments as a JSON object: an empty list would encode as `[]`.

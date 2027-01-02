@@ -19,7 +19,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Config\BundleManageCaller;
 use OCA\OpenRegister\Service\Config\BundleManageGuard;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -55,7 +54,8 @@ final class BundleManageCallerTest extends TestCase {
 		$session->expects($this->atLeastOnce())->method('getUser')->willReturn(null);
 
 		$guard = new BundleManageGuard(
-			mappers: new RegisterSchemaMappers($this->createStub(RegisterMapperInterface::class), $this->createStub(SchemaMapperInterface::class)),
+			registerMapper: $this->createStub(RegisterMapperInterface::class),
+			schemaMapper: $this->createStub(SchemaMapperInterface::class),
 			caller: new BundleManageCaller(userSession: $session, groupManager: $this->createStub(IGroupManager::class))
 		);
 

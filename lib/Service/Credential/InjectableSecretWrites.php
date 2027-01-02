@@ -135,19 +135,29 @@ final readonly class InjectableSecretWrites {
 			$result = 'refused: ' . get_class($e);
 			throw $e;
 		} finally {
-			$this->logger->info(
-				'[CredentialBroker] credential fields updated',
-				[
-					'credential' => $request->credentialId,
-					'app'        => $request->appId,
-					'actingUser' => $request->actingUserId,
-					'set'        => $changes->setNames(),
-					'unset'      => $changes->unset,
-					'result'     => $result,
-				]
-			);
+			$entry = $this->fieldUpdateEntry(request: $request, changes: $changes);
+			$this->logger->info('[CredentialBroker] credential fields updated', [...$entry, 'result' => $result]);
 		}//end try
 	}//end audited()
+
+	/**
+	 * The audit context of a field update without its result: the credential, the
+	 * calling app, the acting user and the names of the fields set and unset.
+	 *
+	 * @param InjectableSecretRequest $request The credential, the calling app and the acting user, as the caller asked.
+	 * @param CredentialFieldChanges  $changes The fields to set and unset.
+	 *
+	 * @return array<string, mixed> The audit context; never a value.
+	 */
+	private function fieldUpdateEntry(InjectableSecretRequest $request, CredentialFieldChanges $changes): array {
+		return [
+			'credential' => $request->credentialId,
+			'app'        => $request->appId,
+			'actingUser' => $request->actingUserId,
+			'set'        => $changes->setNames(),
+			'unset'      => $changes->unset,
+		];
+	}//end fieldUpdateEntry()
 
 	/**
 	 * The store slot of an admitted credential: its uuid, its scope and its owner.

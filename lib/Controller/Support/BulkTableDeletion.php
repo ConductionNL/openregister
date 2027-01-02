@@ -79,7 +79,7 @@ final readonly class BulkTableDeletion {
 			hardDelete: $hardDelete
 		);
 
-		return BulkRefusals::schemaDeleteResponse(result: $result, hardDelete: $hardDelete);
+		return BulkTableRefusals::schemaDeleteResponse(result: $result, hardDelete: $hardDelete);
 	}//end deleteSchema()
 
 	/**
@@ -104,7 +104,7 @@ final readonly class BulkTableDeletion {
 			hardDelete: $hardDelete
 		);
 
-		return BulkRefusals::schemaObjectsDeleteResponse(
+		return BulkTableRefusals::schemaObjectsDeleteResponse(
 			result: array_merge($result, ['register_id' => $resolved['register']]),
 			hardDelete: $hardDelete
 		);
@@ -129,7 +129,7 @@ final readonly class BulkTableDeletion {
 		$this->objects->setRegister($register);
 		$result = $this->objects->deleteObjectsByRegister(registerId: (int)$register, hardDelete: $hardDelete);
 
-		return BulkRefusals::registerDeleteResponse(result: $result, hardDelete: $hardDelete);
+		return BulkTableRefusals::registerDeleteResponse(result: $result, hardDelete: $hardDelete);
 	}//end deleteRegister()
 
 	/**

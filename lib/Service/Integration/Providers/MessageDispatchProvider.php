@@ -257,6 +257,29 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 		array $headers = [],
 		array|null $body = null,
 	): array {
+		$message = self::outboundMessage(message: $message, path: $path, headers: $headers, body: $body);
+		$options = ['body' => $message->body, 'headers' => $this->withJsonAccept(headers: $message->headers)];
+		$result  = $this->sendThrough(source: trim($source), send: fn (): array => $this->send(path: $message->path, options: $options));
+
+		return $this->withMessageId(result: $result, headers: $message->headers);
+	}//end dispatch()
+
+	/**
+	 * The message a dispatch sends: the OutboundMessage given, or one built from the
+	 * path, headers and body (an array message is the release's positional body).
+	 *
+	 * @param OutboundMessage|array|null $message The message, or the positional body.
+	 * @param string|null                $path    The path relative to the source base URL.
+	 * @param array                      $headers Extra request headers.
+	 * @param array|null                 $body    The request body.
+	 *
+	 * @return OutboundMessage The message.
+	 *
+	 * @throws InvalidArgumentException When neither a message nor a path and body is given.
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md
+	 */
+	private static function outboundMessage(OutboundMessage|array|null $message, ?string $path, array $headers, ?array $body): OutboundMessage {
 		if (is_array($message) === true) {
 			$body  ??= $message;
 			$message = null;
@@ -270,11 +293,8 @@ class MessageDispatchProvider extends AbstractIntegrationProvider implements Mes
 			$message = new OutboundMessage(path: $path, body: $body, headers: $headers);
 		}
 
-		$options = ['body' => $message->body, 'headers' => $this->withJsonAccept(headers: $message->headers)];
-		$result  = $this->sendThrough(source: trim($source), send: fn (): array => $this->send(path: $message->path, options: $options));
-
-		return $this->withMessageId(result: $result, headers: $message->headers);
-	}//end dispatch()
+		return $message;
+	}//end outboundMessage()
 
 	/**
 	 * The configuration of one allowed source, read through the router with the caller-chosen source.

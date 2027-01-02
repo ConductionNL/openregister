@@ -72,13 +72,7 @@ final class ImageBurns {
 			return $this->writeSibling(file: $file, bytes: $burned);
 		}
 
-		if (in_array($mimeType, PipelineSteps::IMAGE_TYPES, true) === false) {
-			throw new ImageRegionNotBurnableException(
-				fileName: $file->getName(),
-				reason: sprintf('burning image content inside %s files is not supported yet.', $mimeType)
-			);
-		}
-
+		self::assertBurnableImage(file: $file, mimeType: $mimeType);
 		$burned = $this->tools->burner->burn(
 			image: new TypedImage(bytes: (string)$file->getContent(), mimeType: $mimeType),
 			regions: new FileRegions(regions: $regions, fileName: $file->getName())
@@ -86,6 +80,27 @@ final class ImageBurns {
 
 		return $this->writeSibling(file: $file, bytes: $burned);
 	}//end redactImage()
+
+	/**
+	 * Refuse a file whose type is neither an image nor a document with embedded images.
+	 *
+	 * @param File   $file     The file.
+	 * @param string $mimeType Its mime type.
+	 *
+	 * @return void
+	 *
+	 * @throws ImageRegionNotBurnableException When the type is not an image type.
+	 *
+	 * @spec exclude Private step of redactImage(); the type guard.
+	 */
+	private static function assertBurnableImage(File $file, string $mimeType): void {
+		if (in_array($mimeType, PipelineSteps::IMAGE_TYPES, true) === false) {
+			throw new ImageRegionNotBurnableException(
+				fileName: $file->getName(),
+				reason: sprintf('burning image content inside %s files is not supported yet.', $mimeType)
+			);
+		}
+	}//end assertBurnableImage()
 
 	/**
 	 * Burn the regions into the media of an office file's bytes.

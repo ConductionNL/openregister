@@ -20,7 +20,6 @@ namespace OCA\OpenRegister\Service\Import;
 use DateTime;
 use DateTimeZone;
 use Exception;
-use OCA\OpenRegister\Db\ObjectHandling;
 
 /**
  * Casts import cell values by schema type.
@@ -33,6 +32,11 @@ class ImportValueCaster {
 	 * The `@self` properties that hold a datetime.
 	 */
 	private const SELF_DATETIMES = ['published', 'created', 'updated'];
+
+	/**
+	 * The object handlings that keep a relation as its UUID text.
+	 */
+	private const RELATING_HANDLINGS = ['related-object', 'related-schema'];
 
 	/**
 	 * The texts that read as true.
@@ -223,12 +227,10 @@ class ImportValueCaster {
 	 * @param array<string, mixed> $propertyDef The property definition
 	 *
 	 * @return mixed The cast value
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectHandling::relates() is the established enum-style helper idiom
 	 */
 	private function objectValue(mixed $value, array $propertyDef): mixed {
 		$handling = ($propertyDef['objectConfiguration']['handling'] ?? null);
-		if ($handling !== null && ObjectHandling::relates($handling) === true) {
+		if (in_array($handling, self::RELATING_HANDLINGS, true) === true) {
 			return (string)$value;
 		}
 

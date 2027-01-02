@@ -56,7 +56,7 @@ use OCA\OpenRegister\Event\ObjectsMergedEvent;
 use OCA\OpenRegister\Exception\MergeDecisionException;
 use OCA\OpenRegister\Exception\MergeNotFullyReadableException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\Survivorship\MasterRecord;
 use OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest;
@@ -207,7 +207,7 @@ class MergeService implements ObjectMergerInterface {
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object read/write path (RBAC + tenant scoped).
-	 * @param PropertyRbacHandler $propertyRbac Field-level security, to refuse a merge the caller cannot fully see.
+	 * @param PropertyRbacHandlerInterface $propertyRbac Field-level security, to refuse a merge the caller cannot fully see.
 	 * @param MergeSurvivorshipServices $survivorship Schema lookup and the survivorship, trust-tier and source-record resolvers.
 	 * @param MergeReportingServices $reporting Event dispatcher, audit writer and logger.
 	 * @param ReferenceRelinker|null    $relinker     Moves every other reference to the loser onto the survivor; null keeps only the configured relink.
@@ -217,7 +217,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objectService,
-		private readonly PropertyRbacHandler $propertyRbac,
+		private readonly PropertyRbacHandlerInterface $propertyRbac,
 		MergeSurvivorshipServices $survivorship,
 		MergeReportingServices $reporting,
 		private readonly ?ReferenceRelinker $relinker=null,

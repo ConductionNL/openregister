@@ -61,6 +61,21 @@ final class LifecycleEdgeList {
 
 		$list = $this->decodedList(value: ($definition[(string)($edges['list'] ?? '')] ?? null));
 
+		return $this->transitionsOf(list: $list, shape: $shape);
+	}//end read()
+
+	/**
+	 * The transitions of a decoded edge list, keyed by id, and the positions skipped:
+	 * an edge that reads as no transition, or whose id an earlier edge already took.
+	 *
+	 * @param array              $list  The decoded edge list.
+	 * @param LifecycleEdgeShape $shape The key names and defaults the `edges` block declares.
+	 *
+	 * @return array{transitions: array<string, array<string, mixed>>, skipped: list<int>}
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function transitionsOf(array $list, LifecycleEdgeShape $shape): array {
 		$transitions = [];
 		$skipped = [];
 		foreach ($list as $position => $edge) {
@@ -75,7 +90,7 @@ final class LifecycleEdgeList {
 		}
 
 		return ['transitions' => $transitions, 'skipped' => $skipped];
-	}//end read()
+	}//end transitionsOf()
 
 	/**
 	 * The key names and defaults the `edges` block declares.

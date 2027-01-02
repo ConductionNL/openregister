@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
@@ -101,7 +102,7 @@ class PropertyReadGuardFilterValueTest extends TestCase {
 			static fn (SchemaProperty $read, PropertyAccessRequest $request): bool => ($request->object[$read->name] ?? null) === 'anna'
 		);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(PropertyRbacHandler::class)->willReturn($rbac);
+		$container->method('get')->with(PropertyRbacHandlerInterface::class)->willReturn($rbac);
 
 		return new PropertyReadGuard(container: $container, logger: new NullLogger());
 	}//end guard()

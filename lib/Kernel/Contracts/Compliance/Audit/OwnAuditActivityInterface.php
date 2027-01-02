@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Kernel
- * @package  OCA\OpenRegister\Kernel\Contracts\Core\Audit
+ * @package  OCA\OpenRegister\Kernel\Contracts\Compliance\Audit
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,9 +20,9 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
+namespace OCA\OpenRegister\Kernel\Contracts\Compliance\Audit;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditWindow;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\Audit\AuditWindow;
 
 /**
  * The entries one user made themselves (reads included) between two moments.

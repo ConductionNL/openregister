@@ -32,15 +32,15 @@ use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
  */
 final readonly class MagicSearchAccess {
 	/**
-	 * @param MagicRbacQueryInterface      $rbacHandler Adds the role-based access conditions
-	 * @param MagicOrganizationHandler     $organizationHandler Adds the organisation conditions
-	 * @param RelatedRowQueryApplier       $relatedRows Applies filters on related rows
-	 * @param ExplicitRevealInterface|null $explicitReveal The request's reveal state; a filter or sort on an
-	 *                                             explicit-reveal property is refused unless the code is trusted
+	 * @param MagicRbacQueryInterface             $rbacHandler         Adds the role-based access conditions
+	 * @param OrganisationScopeResolverInterface $organizationHandler Adds the organisation conditions
+	 * @param RelatedRowQueryApplier             $relatedRows         Applies filters on related rows
+	 * @param ExplicitRevealInterface|null       $explicitReveal      The request's reveal state; a filter or sort on an
+	 *                                                                explicit-reveal property is refused unless the code is trusted
 	 */
 	public function __construct(
 		public MagicRbacQueryInterface $rbacHandler,
-		public MagicOrganizationHandler $organizationHandler,
+		public OrganisationScopeResolverInterface $organizationHandler,
 		public RelatedRowQueryApplier $relatedRows,
 		public ?ExplicitRevealInterface $explicitReveal = null,
 	) {

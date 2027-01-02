@@ -108,11 +108,7 @@ class InjectableSecretWriter {
 
 		try {
 			$current = $read();
-			if ($changes->expectedVersion !== null
-				&& hash_equals($changes->versionOf(document: $current), $changes->expectedVersion) === false
-			) {
-				throw new CredentialFieldConflictException(message: 'The credential changed since it was read; read it again.');
-			}
+			$this->refuseChangedSinceRead(changes: $changes, current: $current);
 
 			$next = $changes->apply(document: $current);
 			$this->put(uuid: $slot->uuid, secret: $next, scope: $slot->scope, owner: $slot->owner);
@@ -122,6 +118,24 @@ class InjectableSecretWriter {
 			$this->lock->release(credentialId: $slot->uuid);
 		}
 	}//end updateFields()
+
+	/**
+	 * Refuse a field update whose caller read an older version of the document.
+	 *
+	 * @param CredentialFieldChanges $changes The fields to set and unset, with the version the caller read.
+	 * @param string|null            $current The stored document now.
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialFieldConflictException When the document changed since it was read.
+	 */
+	private function refuseChangedSinceRead(CredentialFieldChanges $changes, #[\SensitiveParameter] ?string $current): void {
+		if ($changes->expectedVersion !== null
+			&& hash_equals($changes->versionOf(document: $current), $changes->expectedVersion) === false
+		) {
+			throw new CredentialFieldConflictException(message: 'The credential changed since it was read; read it again.');
+		}
+	}//end refuseChangedSinceRead()
 
 	/**
 	 * Take the credential's lock, or wait once for its holder and try again.

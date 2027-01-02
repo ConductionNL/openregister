@@ -43,7 +43,6 @@ use OCA\OpenRegister\Service\Quality\QualityAuditPassRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditRefusedException;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
-use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -132,7 +131,8 @@ final class QualityAuditServiceTest extends TestCase {
 				new QualityAuditStores($this->audits, $this->runs),
 				$this->objects
 			),
-			new QualityScopeMappers($this->schemas, $this->registers),
+			$this->schemas,
+			$this->registers,
 			$this->logger
 		);
 	}

@@ -3347,17 +3347,32 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		try {
-			$schema = $this->data->schemaMapper->find($schemaId);
-
-			return $caller->keptFromDraft(object: $object, schema: $schema) === false
-				&& $this->hasPermission(
-					ask: (new PermissionAsk(schema: $schema, action: 'delete'))
-						->askedBy(userId: $caller->userId, objectOwner: $object->getOwner())
-				);
+			return $this->bulkCallerMayDelete(
+				caller: $caller,
+				object: $object,
+				schema: $this->data->schemaMapper->find($schemaId)
+			);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			return false;
 		}
 	}//end bulkRbacAdmits()
+
+	/**
+	 * Whether the bulk caller may delete this object of this schema: not kept from a draft, and the delete rule admits them.
+	 *
+	 * @param BulkCaller   $caller The bulk caller.
+	 * @param ObjectEntity $object The object to delete.
+	 * @param Schema       $schema The object's schema.
+	 *
+	 * @return bool
+	 */
+	private function bulkCallerMayDelete(BulkCaller $caller, ObjectEntity $object, Schema $schema): bool {
+		return $caller->keptFromDraft(object: $object, schema: $schema) === false
+			&& $this->hasPermission(
+				ask: (new PermissionAsk(schema: $schema, action: 'delete'))
+					->askedBy(userId: $caller->userId, objectOwner: $object->getOwner())
+			);
+	}//end bulkCallerMayDelete()
 
 	/**
 	 * Whether the bulk filter compares each object's organisation.
@@ -3864,20 +3879,24 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		try {
-			if ($this->readIsOwnerOnly(schema: $schema) === true) {
-				return false;
-			}
-
-			$authorization = $this->resolveAuthorization(schema: $schema);
-			if ($this->readsClosedByDefault(authorization: $authorization) === true) {
-				return false;
-			}
-
-			return $this->resolveReadGroupIds(authorization: $authorization) === null;
+			return $this->readIsOwnerOnly(schema: $schema) === false
+				&& $this->readsOpenUnder(authorization: $this->resolveAuthorization(schema: $schema));
 		} catch (AuthorizationUnresolvableException $e) {
 			return false;
 		}
 	}//end readsAreOpen()
+
+	/**
+	 * Whether an authorization block leaves reads open to everyone: not closed by default, and no read group named.
+	 *
+	 * @param array<string, mixed>|null $authorization The resolved authorization block.
+	 *
+	 * @return bool
+	 */
+	private function readsOpenUnder(?array $authorization): bool {
+		return $this->readsClosedByDefault(authorization: $authorization) === false
+			&& $this->resolveReadGroupIds(authorization: $authorization) === null;
+	}//end readsOpenUnder()
 
 	/**
 	 * The object's schema for the reader list; null when it has none or the lookup fails.
@@ -4573,19 +4592,31 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		} catch (\Throwable $e) {
 			// Fail closed: a derivation that cannot be read grants nothing,
 			// which is the direction that cannot let somebody in by accident.
-			$this->data->logger->warning(
-				message: '[PermissionHandler] Could not read the derived grants; resolving without them',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'userId' => $userId,
-					'error' => $e->getMessage(),
-				]
-			);
+			$this->logDerivedGroupsUnreadable(userId: $userId, error: $e);
 
 			return [];
-		}//end try
+		}
 	}//end derivedGroupsFor()
+
+	/**
+	 * Log that the derived grants of a caller could not be read, so the decision goes on without them.
+	 *
+	 * @param string     $userId The caller.
+	 * @param \Throwable $error  Why the read failed.
+	 *
+	 * @return void
+	 */
+	private function logDerivedGroupsUnreadable(string $userId, \Throwable $error): void {
+		$this->data->logger->warning(
+			message: '[PermissionHandler] Could not read the derived grants; resolving without them',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'userId' => $userId,
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logDerivedGroupsUnreadable()
 
 	/**
 	 * Read the caller's derived grants and resolve them to group ids for the schema's area.
@@ -5091,18 +5122,29 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		if ($setting->value !== null) {
-			$this->data->logger->warning(
-				message: '[PermissionHandler] Non-boolean inheritFromPublic value ignored; treating as unset',
-				context: [
-					'level' => $setting->level,
-					'schemaId' => $setting->schemaId,
-					'type' => get_debug_type($setting->value),
-				]
-			);
+			$this->logNonBooleanInheritFromPublic(setting: $setting);
 		}
 
 		return null;
 	}//end coerceStrictBoolOrLog()
+
+	/**
+	 * Log that a stored inheritFromPublic value is not a real boolean and is treated as unset.
+	 *
+	 * @param InheritFromPublicSetting $setting The stored value, and its cascade level and schema id.
+	 *
+	 * @return void
+	 */
+	private function logNonBooleanInheritFromPublic(InheritFromPublicSetting $setting): void {
+		$this->data->logger->warning(
+			message: '[PermissionHandler] Non-boolean inheritFromPublic value ignored; treating as unset',
+			context: [
+				'level' => $setting->level,
+				'schemaId' => $setting->schemaId,
+				'type' => get_debug_type($setting->value),
+			]
+		);
+	}//end logNonBooleanInheritFromPublic()
 
 	/**
 	 * Get the parent register for a schema.
@@ -5254,6 +5296,24 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		int $registerId,
 		\Throwable $error
 	): AuthorizationUnresolvableException {
+		$this->logRegisterAuthorizationFailure(registerId: $registerId, error: $error);
+
+		return new AuthorizationUnresolvableException(
+			message: 'Unable to resolve authorization for register ' . $registerId,
+			code: 0,
+			previous: $error
+		);
+	}//end registerAuthorizationUnresolvable()
+
+	/**
+	 * Log that a register's authorization could not be resolved, so access is denied.
+	 *
+	 * @param int        $registerId The register.
+	 * @param \Throwable $error      Why it could not be resolved.
+	 *
+	 * @return void
+	 */
+	private function logRegisterAuthorizationFailure(int $registerId, \Throwable $error): void {
 		$this->data->logger->error(
 			message: '[PermissionHandler] Failed to resolve register authorization; denying access (fail-closed)',
 			context: [
@@ -5263,13 +5323,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'error'      => $error->getMessage(),
 			]
 		);
-
-		return new AuthorizationUnresolvableException(
-			message: 'Unable to resolve authorization for register ' . $registerId,
-			code: 0,
-			previous: $error
-		);
-	}//end registerAuthorizationUnresolvable()
+	}//end logRegisterAuthorizationFailure()
 
 	/**
 	 * Get register configuration with per-request caching.

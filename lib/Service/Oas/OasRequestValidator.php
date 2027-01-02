@@ -56,20 +56,10 @@ class OasRequestValidator implements OasRequestValidatorInterface {
 		// The opis/json-schema library operates on object-shaped values; convert
 		// the schema + body via JSON round-trip so we get the right
 		// PHP shape (stdClass for objects, array for lists).
-		$schemaJson = (string)json_encode($this->bindLocalDynamicRefs(schema: $schema));
-		$schemaObj = json_decode($schemaJson);
-		$bodyJson = (string)json_encode($body);
-		$bodyObj = json_decode($bodyJson);
+		$schemaObj = json_decode((string)json_encode($this->bindLocalDynamicRefs(schema: $schema)));
+		$bodyObj = json_decode((string)json_encode($body));
 
-		// Validation MUST NOT write into the data it judges. opis applies
-		// `default` values by default, and a default injected inside an
-		// `if`/`then` branch is then refused by `unevaluatedProperties` as a
-		// property the caller never sent. The OAS 3.1 meta-schema does exactly
-		// that with a query parameter's `allowEmptyValue`.
-		$validator = new Validator();
-		$validator->setParser((new RefLoopGuardParser(keyword: '$ref'))->schemaParser());
-		$validator->parser()->setOption('allowDefaults', false);
-		$result = $validator->validate(data: $bodyObj, schema: $schemaObj);
+		$result = self::judgingValidator()->validate(data: $bodyObj, schema: $schemaObj);
 		if ($result->isValid() === true) {
 			return [];
 		}
@@ -83,6 +73,27 @@ class OasRequestValidator implements OasRequestValidatorInterface {
 		$this->collectErrors(error: $error, errors: $errors);
 		return $errors;
 	}//end validate()
+
+	/**
+	 * A validator that judges a value without writing into it.
+	 *
+	 * Validation MUST NOT write into the data it judges. opis applies
+	 * `default` values by default, and a default injected inside an
+	 * `if`/`then` branch is then refused by `unevaluatedProperties` as a
+	 * property the caller never sent. The OAS 3.1 meta-schema does exactly
+	 * that with a query parameter's `allowEmptyValue`.
+	 *
+	 * @return Validator The validator, with the $ref loop guard and defaults off.
+	 *
+	 * @spec exclude Refactoring: split out of validate() for unit size, no behaviour change.
+	 */
+	private static function judgingValidator(): Validator {
+		$validator = new Validator();
+		$validator->setParser((new RefLoopGuardParser(keyword: '$ref'))->schemaParser());
+		$validator->parser()->setOption('allowDefaults', false);
+
+		return $validator;
+	}//end judgingValidator()
 
 	/**
 	 * Test whether `$body` validates against `$schema`.

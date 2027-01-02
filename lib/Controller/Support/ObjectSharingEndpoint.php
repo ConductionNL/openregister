@@ -148,6 +148,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function answer(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->run(operation: $operation, context: $context), status: 200);
 	}//end answer()
@@ -162,6 +163,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function answerValidated(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 200);
 	}//end answerValidated()
@@ -176,6 +178,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function answerCreated(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 201);
 	}//end answerCreated()
@@ -190,6 +193,7 @@ final class ObjectSharingEndpoint implements ObjectSharingEndpointInterface {
 	 *
 	 * @spec openspec/specs/object-level-sharing/spec.md
 	 */
+	#[\Override]
 	public function answerRemoved(Closure $operation, string $context): JSONResponse {
 		return self::respond(result: $this->runValidated(operation: $operation, context: $context), status: 204);
 	}//end answerRemoved()

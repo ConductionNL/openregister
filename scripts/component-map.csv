@@ -493,6 +493,7 @@ Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Con
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
 Controller/Support/BulkBatchWriter.php,,Controller,,,,,Core
 Controller/Support/BulkRefusals.php,,Controller,,,,,Core
+Controller/Support/BulkTableRefusals.php,,Controller,,,,,Core
 Controller/Support/BulkSchemaGate.php,,Controller,,,,,Core
 Controller/Support/BulkSaveResponses.php,,Controller,,,,,Core
 Controller/Support/BulkSaveSummaries.php,,Controller,,,,,Core
@@ -7669,8 +7670,8 @@ Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
 Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
 Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
-Kernel/Contracts/Core/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Kernel
-Kernel/Contracts/Core/Audit/AuditWindow.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Compliance/Audit/OwnAuditActivityInterface.php,,Kernel,,,,,Compliance
+Kernel/Contracts/Compliance/Audit/AuditWindow.php,,Kernel,,,,,Compliance
 Service/Case/CasePlanRead.php,,Service,,,,,Processes
 Service/Flow/QueuedFlowRun.php,,Service,,,,,Processes
 Service/TimeManagerNewRow.php,,Service,,,,,Integrations

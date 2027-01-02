@@ -133,6 +133,23 @@ class WorkingCalendarService implements WorkingCalendarServiceInterface {
 			return new ResolvedWorkingCalendar(calendar: $this->bySlug(slug: $slug), scope: $named, person: $person);
 		}
 
+		return $this->personalCalendar(slug: $slug, named: $named, person: $person);
+	}//end resolveScoped()
+
+	/**
+	 * A person's calendar on a scope calendar, with their pattern, resolved once per sweep pass.
+	 *
+	 * @param string $slug   The scope calendar's slug.
+	 * @param string $named  The WorkingCalendarScope::SCOPE_* that named it.
+	 * @param string $person The person's user id.
+	 *
+	 * @return ResolvedWorkingCalendar The resolution.
+	 *
+	 * @throws FlowTimerValidationException When the named calendar does not exist.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#requirement-a-persons-working-pattern-is-read-from-the-app-that-owns-it-req-wca-006
+	 */
+	private function personalCalendar(string $slug, string $named, string $person): ResolvedWorkingCalendar {
 		$key = $slug . "\0" . $named . "\0" . $person;
 		if (array_key_exists($key, $this->personal) === false) {
 			$plain = new ResolvedWorkingCalendar(calendar: $this->bySlug(slug: $slug), scope: $named, person: $person);
@@ -140,7 +157,7 @@ class WorkingCalendarService implements WorkingCalendarServiceInterface {
 		}
 
 		return $this->personal[$key];
-	}//end resolveScoped()
+	}//end personalCalendar()
 
 	/**
 	 * Resolve the calendar a timer measures against, with the scope its arm path recorded.
@@ -215,25 +232,35 @@ class WorkingCalendarService implements WorkingCalendarServiceInterface {
 			return $plain;
 		}
 
-		try {
-			$overlaid = $plain->calendar->withPersonalDays(
-				weekdays: $pattern['workingWeekdays'],
-				hours: $pattern['hoursPerWorkingDay'],
-				absences: $pattern['absences']
-			);
-		} catch (FlowTimerValidationException $refused) {
+		$overlaid = self::overlaidCalendar(plain: $plain, pattern: $pattern);
+		if ($overlaid === null) {
 			// A pattern the calendar cannot carry is not applied: the calendar
 			// decides, and the diagnostic says so, rather than failing a term.
 			return $plain;
 		}
 
-		return new ResolvedWorkingCalendar(
-			calendar: $overlaid,
-			scope: $plain->scope,
-			person: $plain->person,
-			patternSource: $pattern['source']
-		);
+		return new ResolvedWorkingCalendar(calendar: $overlaid, scope: $plain->scope, person: $plain->person, patternSource: $pattern['source']);
 	}//end withPattern()
+
+	/**
+	 * The scope calendar with a person's working weekdays, hours and absences over it, or null when it refuses them.
+	 *
+	 * @param ResolvedWorkingCalendar $plain   The scope calendar for the person.
+	 * @param array                   $pattern The person's pattern.
+	 *
+	 * @return WorkingCalendar|null The overlaid calendar.
+	 */
+	private static function overlaidCalendar(ResolvedWorkingCalendar $plain, array $pattern): ?WorkingCalendar {
+		try {
+			return $plain->calendar->withPersonalDays(
+				weekdays: $pattern['workingWeekdays'],
+				hours: $pattern['hoursPerWorkingDay'],
+				absences: $pattern['absences']
+			);
+		} catch (FlowTimerValidationException $refused) {
+			return null;
+		}
+	}//end overlaidCalendar()
 
 	/**
 	 * Forget resolved calendars (once per sweep pass).

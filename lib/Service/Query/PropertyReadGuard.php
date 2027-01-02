@@ -26,7 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -115,7 +115,7 @@ class PropertyReadGuard {
 		}
 
 		try {
-			return $this->container->get(PropertyRbacHandler::class)->canReadProperty(
+			return $this->container->get(PropertyRbacHandlerInterface::class)->canReadProperty(
 				property: $property,
 				request: new PropertyAccessRequest(object: [$property->name => $value])
 			);
@@ -231,7 +231,7 @@ class PropertyReadGuard {
 	 */
 	private function checkedRead(SchemaProperty $property, ContainerInterface $container): bool {
 		try {
-			$rbac = $container->get(PropertyRbacHandler::class);
+			$rbac = $container->get(PropertyRbacHandlerInterface::class);
 
 			return $rbac->canReadProperty(property: $property, request: new PropertyAccessRequest(object: []));
 		} catch (Throwable $e) {

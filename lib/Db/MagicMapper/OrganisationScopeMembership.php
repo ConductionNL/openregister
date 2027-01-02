@@ -50,7 +50,7 @@ final class OrganisationScopeMembership
 	 */
 	public static function holds(array $scope, ?string $organisation): bool {
 		$mode = ($scope['mode'] ?? null);
-		if ($mode === MagicOrganizationHandler::SCOPE_ALL) {
+		if ($mode === OrganisationScopeResolverInterface::SCOPE_ALL) {
 			return true;
 		}
 
@@ -73,7 +73,7 @@ final class OrganisationScopeMembership
 	 * @return bool True for SCOPE_NULL_ONLY and SCOPE_IN_OR_NULL.
 	 */
 	private static function holdsOrganisationless(mixed $mode): bool {
-		return in_array($mode, [MagicOrganizationHandler::SCOPE_NULL_ONLY, MagicOrganizationHandler::SCOPE_IN_OR_NULL], true);
+		return in_array($mode, [OrganisationScopeResolverInterface::SCOPE_NULL_ONLY, OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL], true);
 	}//end holdsOrganisationless()
 
 	/**
@@ -84,6 +84,6 @@ final class OrganisationScopeMembership
 	 * @return bool True for SCOPE_IN and SCOPE_IN_OR_NULL.
 	 */
 	private static function holdsMembers(mixed $mode): bool {
-		return in_array($mode, [MagicOrganizationHandler::SCOPE_IN, MagicOrganizationHandler::SCOPE_IN_OR_NULL], true);
+		return in_array($mode, [OrganisationScopeResolverInterface::SCOPE_IN, OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL], true);
 	}//end holdsMembers()
 }//end class

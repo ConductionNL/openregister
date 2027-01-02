@@ -270,17 +270,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 	private function burnedImage(PdfImageDecoder $pdf, PDFObject $image, array $regions): PDFObject {
 		[$raster, $components] = $pdf->forRegion(region: $regions[0], read: static fn (PdfImageDecoder $pdf): array => $pdf->raster(image: $image));
 
-		$png    = $this->png(image: $raster);
-		$burned = imagecreatefromstring(
-			$this->burner->burn(
-				image: new TypedImage(bytes: $png, mimeType: 'image/png'),
-				regions: new FileRegions(regions: $regions, fileName: $pdf->fileName)
-			)
-		);
-		if (($burned instanceof GdImage) === false) {
-			throw new ImageRegionNotBurnableException(fileName: $pdf->fileName, reason: 'the burned image could not be read back.', region: $regions[0]);
-		}
-
+		$burned = $this->burnRaster(pdf: $pdf, raster: $raster, regions: $regions);
 		$fields = $this->replacementFields(image: $image);
 		$stream = (string)gzcompress($this->samples(image: $burned, components: $components));
 		$fields['Length'] = strlen($stream);
@@ -289,6 +279,33 @@ class PdfImageBurner implements PdfPageImagesInterface {
 
 		return $replacement;
 	}//end burnedImage()
+
+	/**
+	 * Burn the regions into a decoded raster and read the result back as an image.
+	 *
+	 * @param PdfImageDecoder $pdf     The document, for its file name.
+	 * @param GdImage         $raster  The decoded raster.
+	 * @param array           $regions The regions to burn.
+	 *
+	 * @return GdImage The burned raster.
+	 *
+	 * @throws ImageRegionNotBurnableException When the burned image cannot be read back.
+	 *
+	 * @spec exclude Private step of burnedImage(); the burn and the read-back.
+	 */
+	private function burnRaster(PdfImageDecoder $pdf, GdImage $raster, array $regions): GdImage {
+		$burned = imagecreatefromstring(
+			$this->burner->burn(
+				image: new TypedImage(bytes: $this->png(image: $raster), mimeType: 'image/png'),
+				regions: new FileRegions(regions: $regions, fileName: $pdf->fileName)
+			)
+		);
+		if (($burned instanceof GdImage) === false) {
+			throw new ImageRegionNotBurnableException(fileName: $pdf->fileName, reason: 'the burned image could not be read back.', region: $regions[0]);
+		}
+
+		return $burned;
+	}//end burnRaster()
 
 	/**
 	 * The dictionary of a burned image's replacement: 8-bit Flate samples in the

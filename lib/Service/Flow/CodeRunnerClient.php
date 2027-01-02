@@ -196,21 +196,37 @@ final class CodeRunnerClient implements CodeRunnerClientInterface {
 			return null;
 		}
 
+		$sent = $this->sendThroughRunner(route: $route, send: $send);
+		if ($sent === null) {
+			return null;
+		}
+
+		return $this->responseOrNull(route: $route, response: $sent['response']);
+
+	}//end request()
+
+	/**
+	 * Make the call through the enabled runner, logging a call that throws.
+	 *
+	 * @param string   $route The runner route, for the log line.
+	 * @param callable $send  Makes the call on AppAPI's public functions and returns what it answered.
+	 *
+	 * @return array{response: mixed}|null What the call answered, or null when the runner is not enabled or the call threw.
+	 */
+	private function sendThroughRunner(string $route, callable $send): ?array {
 		try {
 			$publicFunctions = $this->enabledRunner();
 			if ($publicFunctions === null) {
 				return null;
 			}
 
-			$response = $send($publicFunctions);
+			return ['response' => $send($publicFunctions)];
 		} catch (Throwable $e) {
 			$this->logger->error('[CodeRunnerClient] request to ' . self::APP_ID . $route . ' failed: ' . $e->getMessage());
 			return null;
 		}
 
-		return $this->responseOrNull(route: $route, response: $response);
-
-	}//end request()
+	}//end sendThroughRunner()
 
 	/**
 	 * Whether AppAPI is enabled and its public functions class is loadable.

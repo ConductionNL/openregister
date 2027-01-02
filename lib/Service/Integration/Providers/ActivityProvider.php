@@ -212,7 +212,23 @@ class ActivityProvider extends AbstractIntegrationProvider {
 			return [];
 		}
 
-		$rows = $this->scanMarker(
+		$rows = $this->markedRows(objectId: $objectId);
+		if ($this->wantsPublicOnly(filters: $filters) === true) {
+			return [];
+		}
+
+		return array_map(self::leafRow(...), $this->applyFilters(rows: $rows, filters: $filters));
+	}//end listMarked()
+
+	/**
+	 * The Activity rows whose subject carries an object's marker.
+	 *
+	 * @param string $objectId UUID of the OR object whose rows we want.
+	 *
+	 * @return array<int,array<string,mixed>> The raw rows.
+	 */
+	private function markedRows(string $objectId): array {
+		return $this->scanMarker(
 			db: $this->db,
 			scan: new MarkerScan(
 				table: 'activity',
@@ -221,13 +237,7 @@ class ActivityProvider extends AbstractIntegrationProvider {
 				columns: ['activity_id', 'type', 'affecteduser', 'timestamp', 'object_id'],
 			),
 		);
-
-		if ($this->wantsPublicOnly(filters: $filters) === true) {
-			return [];
-		}
-
-		return array_map(self::leafRow(...), $this->applyFilters(rows: $rows, filters: $filters));
-	}//end listMarked()
+	}//end markedRows()
 
 	/**
 	 * One Activity row in the registry leaf row shape.

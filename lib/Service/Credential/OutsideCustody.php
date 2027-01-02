@@ -150,18 +150,9 @@ final class OutsideCustody {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-authorization-is-decided-before-an-outside-secret-is-read
 	 */
 	public function secretFor(array $data, string $credentialId): string {
-		try {
-			$reference = VaultReference::fromArray(vaultRef: (array)($data['vaultRef'] ?? []));
-		} catch (InvalidArgumentException $e) {
-			$this->logger->warning('[CredentialBroker] outside credential has no usable vault reference: ' . $credentialId);
-			throw new CredentialAccessDeniedException(message: 'Request not permitted');
-		}
-
+		$reference  = $this->referenceOf(data: $data, credentialId: $credentialId);
 		$connection = $this->usableConnection(data: $data, reference: $reference);
-		if ($connection === null) {
-			$this->logger->warning('[CredentialBroker] outside credential names a vault connection it may not use: ' . $credentialId);
-			throw new CredentialAccessDeniedException(message: 'Request not permitted');
-		}
+		$this->refuseUnusable(connection: $connection, credentialId: $credentialId);
 
 		try {
 			$secret = $this->reader->read(connection: $this->vaultConnection(connection: $connection, reference: $reference), reference: $reference);
@@ -173,6 +164,45 @@ final class OutsideCustody {
 		$this->recordRead(credentialId: $credentialId);
 		return $secret;
 	}//end secretFor()
+
+	/**
+	 * The vault reference an outside credential carries.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's data.
+	 * @param string               $credentialId The credential uuid (log context).
+	 *
+	 * @return VaultReference The reference.
+	 *
+	 * @throws CredentialAccessDeniedException When the credential has no usable vault reference.
+	 */
+	private function referenceOf(array $data, string $credentialId): VaultReference {
+		try {
+			return VaultReference::fromArray(vaultRef: (array)($data['vaultRef'] ?? []));
+		} catch (InvalidArgumentException $e) {
+			$this->logger->warning('[CredentialBroker] outside credential has no usable vault reference: ' . $credentialId);
+			throw new CredentialAccessDeniedException(message: 'Request not permitted');
+		}
+	}//end referenceOf()
+
+	/**
+	 * Refuse an outside credential whose vault connection it may not use.
+	 *
+	 * @param array<string, mixed>|null $connection   The connection's data, or null when it may not be used.
+	 * @param string                    $credentialId The credential uuid (log context).
+	 *
+	 * @return void
+	 *
+	 * @throws CredentialAccessDeniedException When the connection may not be used.
+	 *
+	 * @psalm-assert array<string, mixed> $connection
+	 * @phpstan-assert array<string, mixed> $connection
+	 */
+	private function refuseUnusable(?array $connection, string $credentialId): void {
+		if ($connection === null) {
+			$this->logger->warning('[CredentialBroker] outside credential names a vault connection it may not use: ' . $credentialId);
+			throw new CredentialAccessDeniedException(message: 'Request not permitted');
+		}
+	}//end refuseUnusable()
 
 	/**
 	 * The connection credential a reference names, when this credential may use it.

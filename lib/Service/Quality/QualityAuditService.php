@@ -33,6 +33,8 @@ namespace OCA\OpenRegister\Service\Quality;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\QualityAudit;
 use OCA\OpenRegister\Db\QualityAuditRun;
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -56,13 +58,15 @@ class QualityAuditService implements QualityAuditServiceInterface {
 	 *
 	 * @param QualityAuditStores     $stores The audit definitions and their runs.
 	 * @param QualityAuditPassRunner $passes Runs a pass over the population and stores its failures.
-	 * @param QualityScopeMappers    $scope  The register and schema lookups a population names.
-	 * @param LoggerInterface        $logger The logger.
+	 * @param SchemaMapperInterface   $schemaMapper   Finds the schema a population names.
+	 * @param RegisterMapperInterface $registerMapper Finds the register a population names.
+	 * @param LoggerInterface         $logger         The logger.
 	 */
 	public function __construct(
 		private readonly QualityAuditStores $stores,
 		private readonly QualityAuditPassRunner $passes,
-		private readonly QualityScopeMappers $scope,
+		private readonly SchemaMapperInterface $schemaMapper,
+		private readonly RegisterMapperInterface $registerMapper,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -364,13 +368,13 @@ class QualityAuditService implements QualityAuditServiceInterface {
 	private function populationTargetFaults(array $population): array {
 		$faults = [];
 		try {
-			$this->scope->registerMapper->find(id: $population['register'], _rbac: false, _multitenancy: false);
+			$this->registerMapper->find(id: $population['register'], _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
 			$faults[] = sprintf('population.register: no register "%s".', (string)$population['register']);
 		}
 
 		try {
-			$this->scope->schemaMapper->find(id: $population['schema'], _rbac: false, _multitenancy: false);
+			$this->schemaMapper->find(id: $population['schema'], _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
 			$faults[] = sprintf('population.schema: no schema "%s".', (string)$population['schema']);
 		}
