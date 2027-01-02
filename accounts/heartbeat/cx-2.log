@@ -36,3 +36,4 @@
 2027-01-02T15:11:15Z cx-2 end ConductionNL/openregister#23806 claimed and released unbuilt (review queue refilled; reviews first)
 2027-01-02T15:11:15Z cx-2 end reviews: openregister#24655 lost to another worker; #24679 reviewed in full (APPROVE rendered by the skill, gates ran locally) but auto mode refused the review-queue.py post as [Deception]; not retried, unclaimed
 - 2027-01-02T15:11:15Z cx-2 run-end 38m reason:other: review post refused by auto mode, too little time left for another review stories:ConductionNL/openregister#23723,ConductionNL/openregister#23804
+2027-01-02T15:33:33Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

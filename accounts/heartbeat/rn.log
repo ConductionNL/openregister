@@ -2324,6 +2324,10 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2027-01-02T14:47:22Z rn-1 end ConductionNL/decidiq#3477 slice ApiPathAliases in decidiq#3809 (Refs); ApiRouteOverlap slice released, psalm flags its whole private call chain and no local fix found
 - 2027-01-02T14:47:22Z rn-1 run-end 25m reason:other: review post of openregister#24648 refused by auto mode; one refactoring slice opened, next slice unresolved within time stories:ConductionNL/decidiq#3477
 2027-01-02T14:56:15Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T15:29:36Z rn-4 end ConductionNL/humaniq#1913 six phpmd baseline slices as PRs #2331-#2336; fixed shillinq#5600 l10n catalogue
+- 2027-01-02T15:29:36Z rn-4 run-end 35m reason:other: six refactoring slices built and PR'd, run time used stories:ConductionNL/humaniq#1913,ConductionNL/shillinq#5600
 2027-01-02T15:03:16Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T15:11:13Z rn-5 run-end 22m reason:other: one review post for shillinq#5542 refused by auto mode (released, its Hydra Gates is red on the head); one coverage slice opened stories:ConductionNL/decidiq#3237
 2027-01-02T15:16:42Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T15:25:29Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T15:41:56Z rn-2 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no

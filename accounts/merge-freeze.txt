@@ -1,0 +1,3 @@
+# Merge freeze (bin/auto-merge-worker.py): <repo> <until UTC ISO> <reason>. Nothing merges into the repo until then.
+# The laptop and cloud merge rounds both read it; ask the coordinator session (apps-extra-ca) to add or lift a line.
+tables 2027-01-02T18:30:00Z rename of proto/integration to upstream Context names (apps-extra-f0, .github#1171); lifted at "rename done"

@@ -149,3 +149,13 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T13:38:52Z bb-3 end ConductionNL/pipelinq#6928 ten coupling slices as PRs #7275-#7285 into feature/refactoring; claim released
 - 2027-01-02T13:38:52Z bb-3 run-end 42m reason:other: ended about 3 minutes short of 45 after the last slice; reviews held (launchpad#5427 red gate, portaliq#6386 promo script cannot render feature/promote heads) stories:ConductionNL/pipelinq#6923,ConductionNL/portaliq#6175,ConductionNL/pipelinq#6928
 - 2027-01-02T15:00:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/pipelinq#7312 review APPROVE
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/dossiq#11653 review APPROVE
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/shillinq#5586 review APPROVE
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/decidiq#3810 conflict resolved in psalm-baseline.xml, FIXED handed back
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/pipelinq#7307 review CHANGES (Hydra Gates gate 122 red on head)
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/openregister#24659 review APPROVE, then conflict merged (alias map), FIXED
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/openregister#24532 review APPROVE, then conflict merged (alias map, component map), FIXED
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/openregister#24508 review and conflict merge, FIXED
+- 2027-01-02T15:35:25Z bb-3 end ConductionNL/openregister#23808 slice 1 as PR #24701 into feature/refactoring; callers not moved yet; claim kept
+- 2027-01-02T15:35:25Z bb-3 run-end 37m reason:other: reviews and conflicts done, story slice pushed; the 45 minutes were not used in full, and five conflict PRs of others (openregister#24620, #24634, #24669, humaniq#2327) were too large to take stories:ConductionNL/openregister#23808
