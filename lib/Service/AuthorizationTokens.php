@@ -31,8 +31,9 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface;
  * `grants` answers what a token may DO; `attribution` carries who presented it
  * to the audit writer. Both stay optional and independent: leaving one out
  * turns off only its own feature, exactly as the separate constructor
- * parameters did before. ADR-011 Rule 4 constructor aggregate; it holds no
- * permission check of its own.
+ * parameters did before. A parameter group of
+ * AuthorizationService only, not an ADR-011 Rule 4 aggregate (see the open
+ * question on ConductionNL/openregister#23697); it holds no permission check.
  *
  * @spec openspec/specs/auth-system/spec.md
  */

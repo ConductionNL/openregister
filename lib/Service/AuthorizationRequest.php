@@ -30,8 +30,9 @@ use OCP\IRequest;
  *
  * `request` is the current request (the OAuth Bearer guard and the CSRF check);
  * `cacheFactory` backs the jti replay refusal of the JWT validator. Both stay
- * optional, exactly as the separate constructor parameters were. ADR-011
- * Rule 4 constructor aggregate; it holds no permission check of its own.
+ * optional, exactly as the separate constructor parameters were. A parameter
+ * group of AuthorizationService only, not an ADR-011 Rule 4 aggregate (see the
+ * open question on ConductionNL/openregister#23697); it holds no permission check.
  *
  * @spec openspec/specs/auth-system/spec.md
  */
