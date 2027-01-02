@@ -41,6 +41,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\PatternSetVersion;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
+use OCA\OpenRegister\Service\Anonymisation\BackendDisclosure;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorRecord;
@@ -191,7 +192,7 @@ class AnonymisationLogVersionTest extends TestCase {
 			name: $method,
 			configured: true,
 			probe: new ProbeResult(reachable: true, latencyMs: 3, error: null, probedAt: '2026-11-14T08:00:00+00:00'),
-			detector: $detector
+			disclosure: new BackendDisclosure(detector: $detector)
 		);
 	}//end info()
 

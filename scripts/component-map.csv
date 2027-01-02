@@ -2299,6 +2299,7 @@ Service/AnalyticsSeriesService.php,111,Service,Integrations,Integrations/Service
 Service/Anonymisation/AnonymisationBackendService.php,226,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
 Service/Anonymisation/OpenAnonymiserConnectionReport.php,0,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserConnectionReport.php,4,55,Compliance
 Service/Anonymisation/BackendInfo.php,23,Service,Compliance,Compliance/Service/Anonymisation/BackendInfo.php,2,,Compliance
+Service/Anonymisation/BackendDisclosure.php,,Service,,,,,Compliance
 Service/Anonymisation/BackendState.php,38,Service,Compliance,Compliance/Service/Anonymisation/BackendState.php,13,415,Compliance
 Kernel/Contracts/DetectorRecordInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/TextEntityDetectorInterface.php,,Kernel,,,,,Kernel
@@ -5853,6 +5854,7 @@ Files/Service/File/Pdf/PdfInfoText.php,,Files,,,,,Files
 Db/OriginalCustody.php,,Db,,,,,Files
 Db/OriginalCustodyMapper.php,,Db,,,,,Files
 Service/Anonymisation/OriginalCustodyService.php,,Service,,,,,Files
+Service/Anonymisation/OriginalCustodyFiles.php,,Service,,,,,Files
 Service/Anonymisation/AnonymisedCopyName.php,,Service,,,,,Files
 Service/Anonymisation/BackendMethodRule.php,27,Service,Compliance,Compliance/Service/Anonymisation/BackendMethodRule.php,0,,Compliance
 Controller/RedactionCustodyController.php,,Controller,,,,,Files
@@ -6004,6 +6006,7 @@ Service/Anonymisation/RegisterNameReader.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterMatcher.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterRun.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterSettings.php,,Service,,,,,Files
+Service/Anonymisation/PersonRegisterNames.php,,Service,,,,,Files
 Migration/Version1Date20261114230000.php,,Migration,,,,,Platform
 Service/Rules/NamedConditionScope.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeEvaluation.php,,Service,,,,,Processes
