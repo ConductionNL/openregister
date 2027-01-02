@@ -949,7 +949,22 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 */
 	private function detectWithHybrid(EntityDetectionQuery $query): array {
 		$found = self::taggedWith(entities: $this->detectWithRegex(query: $query), method: self::METHOD_REGEX);
+		$model = $this->hybridModelEntities(query: $query);
+		if ($model === null) {
+			return $found;
+		}
 
+		return self::withoutDoubles(entities: [...$found, ...self::taggedWith(entities: $model, method: self::METHOD_OPENANONYMISER)]);
+	}//end detectWithHybrid()
+
+	/**
+	 * What OpenAnonymiser finds for a hybrid run, or null when it is not configured or failed (logged).
+	 *
+	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
+	 *
+	 * @return array|null The entities, null when the pattern results must stand alone.
+	 */
+	private function hybridModelEntities(EntityDetectionQuery $query): ?array {
 		try {
 			$model = $this->openAnonymiser->analyze(query: $query);
 		} catch (Exception $e) {
@@ -957,7 +972,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 				message: '[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser failed, using the pattern results only: ' . $e->getMessage(),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			return $found;
+			return null;
 		}
 
 		if ($model === null) {
@@ -965,13 +980,10 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 				message: '[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser is not configured, using the pattern results only',
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			return $found;
 		}
 
-		return self::withoutDoubles(
-			entities: [...$found, ...self::taggedWith(entities: $model, method: self::METHOD_OPENANONYMISER)]
-		);
-	}//end detectWithHybrid()
+		return $model;
+	}//end hybridModelEntities()
 
 	/**
 	 * The entities, each marked with the method that found it.
@@ -995,26 +1007,34 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	private static function withoutDoubles(array $entities): array {
 		$kept = [];
 		foreach ($entities as $entity) {
-			$twin = null;
-			foreach ($kept as $index => $other) {
-				if (self::sameSpot(a: $entity, b: $other) === true) {
-					$twin = $index;
-					break;
-				}
-			}
-
+			$twin = self::twinOf(entity: $entity, kept: $kept);
 			if ($twin === null) {
 				$kept[] = $entity;
-				continue;
-			}
-
-			if ((float)($entity['confidence'] ?? 0) > (float)($kept[$twin]['confidence'] ?? 0)) {
+			} elseif ((float)($entity['confidence'] ?? 0) > (float)($kept[$twin]['confidence'] ?? 0)) {
 				$kept[$twin] = $entity;
 			}
 		}
 
 		return $kept;
 	}//end withoutDoubles()
+
+	/**
+	 * The index of the kept entity this one doubles, or null.
+	 *
+	 * @param array $entity The entity.
+	 * @param array $kept   The entities kept so far.
+	 *
+	 * @return int|null
+	 */
+	private static function twinOf(array $entity, array $kept): ?int {
+		foreach ($kept as $index => $other) {
+			if (self::sameSpot(a: $entity, b: $other) === true) {
+				return $index;
+			}
+		}
+
+		return null;
+	}//end twinOf()
 
 	/**
 	 * Whether two entities are the same type and their text ranges overlap.
