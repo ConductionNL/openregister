@@ -2246,3 +2246,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2026-12-29T13:33:24Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2027-01-02T03:10:58Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T03:15:31Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T04:07:22Z cx-8 end ConductionNL/openregister#24387 PR #24454 opened: difference section (from, subtract, on) in the report engine
+2027-01-02T04:07:22Z cx-8 end ConductionNL/openregister#23749 PR #24463 opened into feature/refactoring: StoreOutcome + AppHostSettingsServiceInterface
+- 2027-01-02T04:07:22Z cx-8 run-end 52m reason:story-done-next-taken stories:ConductionNL/openregister#24387,ConductionNL/openregister#23749 notes: #16603 held with QUESTION (superseded, Ruben's own PR); #17462 waits for cx-3 to accept
