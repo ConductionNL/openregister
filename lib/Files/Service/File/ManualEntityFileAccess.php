@@ -197,7 +197,7 @@ final class ManualEntityFileAccess {
 	private function lookupFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
 		$this->logger->warning(
 			'[ManualEntityService] File lookup raised exception',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + ['error' => $error->getMessage()]
+			['file' => __FILE__, 'line' => __LINE__] + $request->logFields() + ['error' => $error->getMessage()]
 		);
 		return new ManualEntityException(
 			reason: ManualEntityException::REASON_INTERNAL_ERROR,
@@ -217,7 +217,7 @@ final class ManualEntityFileAccess {
 	private function notVisible(ManualEntityRequest $request): ManualEntityException {
 		$this->logger->info(
 			'[ManualEntityService] File not visible to actor',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request)
+			['file' => __FILE__, 'line' => __LINE__] + $request->logFields()
 		);
 		return new ManualEntityException(
 			reason: ManualEntityException::REASON_FILE_NOT_EXTRACTED,
@@ -237,7 +237,7 @@ final class ManualEntityFileAccess {
 	private function writeDenied(ManualEntityRequest $request, mixed $node): ManualEntityException {
 		$this->logger->info(
 			'[ManualEntityService] Write-access denied on target file',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + [
+			['file' => __FILE__, 'line' => __LINE__] + $request->logFields() + [
 				'isFile' => ($node instanceof NcFile),
 				'isUpdateable' => self::isUpdateableFile(node: $node),
 			]
@@ -265,19 +265,4 @@ final class ManualEntityFileAccess {
 		return $isUpdateable;
 
 	}//end isUpdateableFile()
-
-	/**
-	 * The file id and acting user the access log lines carry.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return array{fileId: int, actor: string}
-	 */
-	private function actorFields(ManualEntityRequest $request): array {
-		return [
-			'fileId' => $request->fileId,
-			'actor' => $request->actor->getUID(),
-		];
-
-	}//end actorFields()
 }//end class

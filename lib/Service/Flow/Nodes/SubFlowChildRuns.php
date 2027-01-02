@@ -157,7 +157,7 @@ final class SubFlowChildRuns {
 	 *
 	 * @return array<string, mixed> The child run's context.
 	 *
-	 * @spec openspec/changes/flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
+	 * @spec openspec/changes/archive/2027-01-01-flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
 	 */
 	private function withPayloadReference(SubFlowRun $run, array $childCtx): array {
 		if ($this->childKeepsPayload(run: $run, childCtx: $childCtx) === true) {
@@ -182,7 +182,7 @@ final class SubFlowChildRuns {
 	 *
 	 * @return bool True when the payload stays.
 	 *
-	 * @spec openspec/changes/flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
+	 * @spec openspec/changes/archive/2027-01-01-flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
 	 */
 	private function childKeepsPayload(SubFlowRun $run, array $childCtx): bool {
 		return $run->fansOut() === true

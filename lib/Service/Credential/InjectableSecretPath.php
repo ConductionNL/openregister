@@ -61,16 +61,29 @@ final class InjectableSecretPath {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
 	 */
 	public function secret(InjectableSecretRequest $request): ?string {
+		return $this->store->reads->secret(credential: $this->admittedCredential(request: $request));
+	}//end secret()
+
+	/**
+	 * The admitted credential a read of an inject-only secret or its fields works on.
+	 *
+	 * @param InjectableSecretRequest $request The request, its credential named by uuid or by name.
+	 *
+	 * @return AdmittedCredential The credential's data, its uuid and its provider kind.
+	 *
+	 * @throws CredentialAccessDeniedException When Guard 1 or 2 fails.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-token-set-is-never-resolved-app-side
+	 */
+	private function admittedCredential(InjectableSecretRequest $request): AdmittedCredential {
 		[$request, $data] = $this->admitted(request: $request);
 
-		return $this->store->reads->secret(
-			credential: new AdmittedCredential(
-				data: $data,
-				credentialId: $request->credentialId,
-				kind: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)
-			)
+		return new AdmittedCredential(
+			data: $data,
+			credentialId: $request->credentialId,
+			kind: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)
 		);
-	}//end secret()
+	}//end admittedCredential()
 
 	/**
 	 * Rewrites a plain inject-only secret in place.
@@ -128,15 +141,7 @@ final class InjectableSecretPath {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-a-multi-field-credential-is-read-field-by-field
 	 */
 	public function fields(InjectableSecretRequest $request): ?array {
-		[$request, $data] = $this->admitted(request: $request);
-
-		return $this->store->reads->fields(
-			credential: new AdmittedCredential(
-				data: $data,
-				credentialId: $request->credentialId,
-				kind: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)
-			)
-		);
+		return $this->store->reads->fields(credential: $this->admittedCredential(request: $request));
 	}//end fields()
 
 	/**

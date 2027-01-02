@@ -2690,6 +2690,7 @@ class ObjectsController extends Controller implements
 
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
+		$result = $this->withGeoPage(params: $listing['params'], result: $result);
 		$result = self::withDraftKeys(
 			result: $result,
 			annotation: $this->draftKeysAnnotation(listing: $listing, objectService: $objectService)
@@ -2707,7 +2708,7 @@ class ObjectsController extends Controller implements
 	 * @return array<string, mixed>|null The paginated result.
 	 */
 	private function searchListing(array $listing, ObjectOperationsInterface $objectService): ?array {
-		$query = $this->buildListingQuery(listing: $listing, objectService: $objectService);
+		$query = $this->unpagedForGeo(listing: $listing, query: $this->buildListingQuery(listing: $listing, objectService: $objectService));
 
 		try {
 			return $objectService->searchObjectsPaginated(
@@ -3371,6 +3372,48 @@ class ObjectsController extends Controller implements
 		$result = $this->withGeoFilteredRows(result: $result, filters: $filters);
 		return $this->withNearestFirst(result: $result, filters: self::distanceOrderFilters(params: $params, filters: $filters));
 	}//end applyGeoQueryFilters()
+
+	/**
+	 * The search query, asking for every row when the request names a spatial filter.
+	 *
+	 * The filter narrows the rows after the search, so the page is cut after it (`withGeoPage()`).
+	 *
+	 * @param array $listing The listing scope.
+	 * @param array $query   The search query.
+	 *
+	 * @return array The query, unpaged for a spatial listing.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	private function unpagedForGeo(array $listing, array $query): array {
+		if ($this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $listing['params'])) === false) {
+			return $query;
+		}
+
+		return (new GeoListingParams())->unpaged(query: $query);
+	}//end unpagedForGeo()
+
+	/**
+	 * Cut the page out of a listing the spatial filter narrowed, and set its total and window.
+	 *
+	 * Only a listing searched without paging (see `searchListing()`) is cut here.
+	 *
+	 * @param array $params The HTTP query params from the request.
+	 * @param array $result The listing envelope, narrowed by the spatial filter.
+	 *
+	 * @return array The result with one page of `results`.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	private function withGeoPage(array $params, array $result): array {
+		if ($this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === false || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
+		$geoParams = new GeoListingParams();
+
+		return $geoParams->pageOf(result: $result, window: $geoParams->windowOf(params: $params));
+	}//end withGeoPage()
 
 	/**
 	 * The filters to order the rows by distance: the parsed ones, or none when the request names its own `_order`.
