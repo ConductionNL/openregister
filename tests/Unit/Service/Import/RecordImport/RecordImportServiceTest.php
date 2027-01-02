@@ -28,7 +28,9 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
 use OCA\OpenRegister\Service\Import\RecordImport\ImportProgress;
+use OCA\OpenRegister\Service\Import\RecordImport\RecordFile;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest;
+use OCA\OpenRegister\Service\Import\RecordImport\RecordImportTarget;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportService;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\RowFailure;
@@ -45,6 +47,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper::class)]
@@ -143,7 +147,7 @@ class RecordImportServiceTest extends TestCase {
 		$decisions = ['ref' => 'reference', 'Plaats' => 'city', 'note' => null];
 		$mapping = (new ColumnMapper())->confirm(['ref', 'Plaats', 'note'], ['reference', 'city'], $decisions, $identifier);
 
-		return new RecordImportRequest($this->path, RecordFileReader::CSV, $register, $schema, $mapping);
+		return new RecordImportRequest(new RecordFile($this->path, RecordFileReader::CSV), new RecordImportTarget($register, $schema), $mapping);
 	}
 
 	private function service(): RecordImportService {
@@ -295,7 +299,7 @@ A-3,Ede,z
 			}
 		);
 		$plain   = $this->request(self::rowsCsv(120), null);
-		$request = new RecordImportRequest($plain->path, $plain->format, $plain->register, $plain->schema, $plain->mapping, 'key-1');
+		$request = new RecordImportRequest(new RecordFile($plain->path, $plain->format), new RecordImportTarget($plain->register, $plain->schema), $plain->mapping, 'key-1');
 
 		$result = (new RecordImportService($this->objects, $progress))->import($request);
 
@@ -310,7 +314,7 @@ A-3,Ede,z
 		$progress->expects($this->never())->method('reading');
 		$progress->expects($this->once())->method('finished')->with('key-2', 2);
 		$plain   = $this->request("ref,Plaats,note\nA-1,Utrecht,x\nA-2,Zeist,y\n", 'reference');
-		$request = new RecordImportRequest($plain->path, $plain->format, $plain->register, $plain->schema, $plain->mapping, 'key-2');
+		$request = new RecordImportRequest(new RecordFile($plain->path, $plain->format), new RecordImportTarget($plain->register, $plain->schema), $plain->mapping, 'key-2');
 
 		$result = (new RecordImportService($this->objects, $progress))->dryRun($request);
 

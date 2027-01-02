@@ -7744,3 +7744,10 @@ Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
+Service/Import/RecordImport/RecordFile.php,,Service,,,,,Core
+Service/Import/RecordImport/RecordImportTarget.php,,Service,,,,,Core
+Service/Import/InstanceSetConfigurationPorts.php,,Service,,,,,Configuration
+Service/Import/ImportSavedMappings.php,,Service,,,,,Configuration
+Service/Import/BaseImportTarget.php,,Service,,,,,Configuration
+Service/Import/BaseImportWriteMode.php,,Service,,,,,Configuration
+Service/Import/BaseColumnLink.php,,Service,,,,,Configuration

@@ -52,21 +52,35 @@ class InstanceSetLoader {
 	private const APP = 'openregister';
 
 	/**
+	 * Imports one register export.
+	 *
+	 * @var ConfigurationTransferInterface
+	 */
+	private readonly ConfigurationTransferInterface $transfer;
+
+	/**
+	 * Tracks each loaded register.
+	 *
+	 * @var ConfigurationMapperInterface
+	 */
+	private readonly ConfigurationMapperInterface $configurations;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ConfigurationTransferInterface $transfer       Imports one register export.
-	 * @param ConfigurationMapperInterface   $configurations Tracks each loaded register.
+	 * @param InstanceSetConfigurationPorts $ports         The configuration import and the mapper that tracks each register.
 	 * @param ObjectFileCarrierInterface     $files          Writes the objects' files.
 	 * @param IAppConfig                     $appConfig      The app configuration.
 	 * @param InstanceSetUnlistedObjects|null $unlisted      Saves the objects the import leaves alone (no slug).
 	 */
 	public function __construct(
-		private readonly ConfigurationTransferInterface $transfer,
-		private readonly ConfigurationMapperInterface $configurations,
+		InstanceSetConfigurationPorts $ports,
 		private readonly ObjectFileCarrierInterface $files,
 		private readonly IAppConfig $appConfig,
 		private readonly ?InstanceSetUnlistedObjects $unlisted=null,
 	) {
+		$this->transfer       = $ports->transfer;
+		$this->configurations = $ports->configurations;
 	}//end __construct()
 
 	/**
