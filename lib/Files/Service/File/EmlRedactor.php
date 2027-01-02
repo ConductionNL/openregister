@@ -239,9 +239,7 @@ final class EmlRedactor {
 		return new AnonymisedEmlAttachment(
 			filename: (string)$this->text(text: $attachment->filename),
 			mimeType: $attachment->mimeType,
-			redactedContent: null,
-			unsupported: false,
-			nestedEml: $this->redact(structure: $attachment->nestedEml, depth: $depth + 1)
+			content: new AnonymisedEmlContent(nestedEml: $this->redact(structure: $attachment->nestedEml, depth: $depth + 1))
 		);
 	}//end nestedMessage()
 
@@ -321,8 +319,7 @@ final class EmlRedactor {
 		return new AnonymisedEmlAttachment(
 			filename: (string)$this->text(text: $attachment->filename),
 			mimeType: $attachment->mimeType,
-			redactedContent: $content,
-			unsupported: false
+			content: new AnonymisedEmlContent(redactedContent: $content)
 		);
 	}//end supported()
 
@@ -346,8 +343,7 @@ final class EmlRedactor {
 		return new AnonymisedEmlAttachment(
 			filename: (string)$this->text(text: $attachment->filename),
 			mimeType: $attachment->mimeType,
-			redactedContent: null,
-			unsupported: true
+			content: new AnonymisedEmlContent(unsupported: true)
 		);
 	}//end unsupported()
 

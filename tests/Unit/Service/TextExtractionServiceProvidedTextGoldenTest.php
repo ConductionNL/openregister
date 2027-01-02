@@ -18,6 +18,7 @@ use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Files\Service\ProvidedText;
 use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
 use OCA\OpenRegister\Files\Service\RiskLevelService;
 use OCA\OpenRegister\Service\SettingsService;
@@ -187,7 +188,7 @@ class TextExtractionServiceProvidedTextGoldenTest extends TestCase {
 	public function testExtractFromProvidedTextGolden(array $s): void {
 		$service = $this->service($s);
 		try {
-			$service->extractFromProvidedText(new ProvidedTextRequest(fileId: 42, text: $s['text'], entityTypes: $s['types'], method: 'ocr'));
+			$service->extractFromProvidedText(new ProvidedTextRequest(fileId: 42, provided: new ProvidedText(text: $s['text'], method: 'ocr'), entityTypes: $s['types']));
 			$this->calls[] = ['returned'];
 		} catch (Exception $e) {
 			$this->calls[] = ['thrown', get_class($e), $e->getMessage()];

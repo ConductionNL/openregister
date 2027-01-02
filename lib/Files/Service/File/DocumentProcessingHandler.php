@@ -1662,6 +1662,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			return;
 		}
 
-		$this->lastSanitization = new SanitizationReport(unmaskableFields: $mask->unmaskable());
+		$this->lastSanitization = new SanitizationReport(removed: new SanitizationRemovedContent(unmaskableFields: $mask->unmaskable()));
 	}//end reportUnmaskablePdfFields()
 }//end class
