@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\FlowClaim;
 use OCA\OpenRegister\Db\FlowClaimMapperInterface;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
+use OCA\OpenRegister\Db\FlowRunStepMapperInterface;
 use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
@@ -197,6 +198,28 @@ final class FlowRunWorkerHousekeepingTest extends TestCase {
 
 		$this->assertSame([], $this->logger->trail);
 	}//end testNothingPrunedIsNotLoggedButOrphanRowsAreStillCleared()
+
+	public function testThePruneRemovesTheStepsOfRunsPastTheWindowAndNoNewerOnes(): void {
+		$this->config['flow_run_retention_days'] = '3';
+		$this->mapper->method('findQueued')->willReturn([]);
+		$this->mapper->method('findDue')->willReturn([]);
+		$this->mapper->method('pruneBefore')->willReturn(4);
+		$steps = $this->createMock(FlowRunStepMapperInterface::class);
+		$steps->expects($this->once())->method('deleteOrphansBefore')->with(
+			$this->callback(static fn (\DateTimeInterface $before): bool => abs($before->getTimestamp() - (time() - (3 * 86400))) < 120)
+		)->willReturn(10);
+
+		$this->pass(new FlowRunRecoveryServices(steps: $steps));
+	}//end testThePruneRemovesTheStepsOfRunsPastTheWindowAndNoNewerOnes()
+
+	public function testNoStepsAreSweptWhenRetentionIsOff(): void {
+		$this->mapper->method('findQueued')->willReturn([]);
+		$this->mapper->method('findDue')->willReturn([]);
+		$steps = $this->createMock(FlowRunStepMapperInterface::class);
+		$steps->expects($this->never())->method('deleteOrphansBefore');
+
+		$this->pass(new FlowRunRecoveryServices(steps: $steps));
+	}//end testNoStepsAreSweptWhenRetentionIsOff()
 
 	public function testTheOrphanedLockSweepReportsWhatItReleased(): void {
 		$this->mapper->method('findQueued')->willReturn([]);

@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 final class CalendarLinkServiceTailTest extends TestCase {
 
 	/**

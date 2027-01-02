@@ -52,18 +52,18 @@ final class FlowDryRunWalkTest extends TestCase {
 	private function walker(?IUserSession $session=null): FlowDryRunWalk {
 		$this->mail = new DryRunCountingNode('mail');
 		$nodes      = ['mail' => $this->mail, 'set' => new DryRunPureNode('set')];
-		$registry   = $this->createMock(FlowNodeRegistry::class);
+		$registry   = $this->createMock(type: FlowNodeRegistry::class);
 		$registry->method('get')->willReturnCallback(static fn (string $type): IFlowNode => $nodes[$type]);
 
 		return new FlowDryRunWalk(
 			walk: new FlowRunWalkServices(
-				engine: new FlowEngine(new FlowDefinitionBuilder(), $this->createMock(LoggerInterface::class)),
+				engine: new FlowEngine(builder: new FlowDefinitionBuilder(), logger: $this->createMock(type: LoggerInterface::class)),
 				registry: $registry
 			),
 			lookups: new FlowDryRunLookups(
-				flows: $this->createMock(FlowServiceInterface::class),
-				locator: $this->createMock(FlowLocator::class),
-				objects: $this->createMock(ObjectOperationsInterface::class),
+				flows: $this->createMock(type: FlowServiceInterface::class),
+				locator: $this->createMock(type: FlowLocator::class),
+				objects: $this->createMock(type: ObjectOperationsInterface::class),
 				session: $session
 			)
 		);
@@ -80,34 +80,34 @@ final class FlowDryRunWalkTest extends TestCase {
 	public function testReportsEveryStepWithItsLabelAndPreviewAndPerformsNoSideEffect(): void {
 		$answer = $this->walker()->walk(flow: new FlowDryRunDocument(document: self::DOCUMENT, pins: []), object: self::object());
 
-		self::assertSame('completed', $answer['status']);
-		self::assertSame(['check', 'tell'], array_column($answer['steps'], 'nodeId'));
-		self::assertSame(['Check', 'Tell the controller'], array_column($answer['steps'], 'label'));
-		self::assertSame(['performed' => false, 'summary' => 'Counting mail would run'], $answer['steps'][1]['preview']);
-		self::assertSame(0, $this->mail->runs);
-		self::assertArrayNotHasKey('error', $answer);
+		self::assertSame(expected: 'completed', actual: $answer['status']);
+		self::assertSame(expected: ['check', 'tell'], actual: array_column($answer['steps'], 'nodeId'));
+		self::assertSame(expected: ['Check', 'Tell the controller'], actual: array_column($answer['steps'], 'label'));
+		self::assertSame(expected: ['performed' => false, 'summary' => 'Counting mail would run'], actual: $answer['steps'][1]['preview']);
+		self::assertSame(expected: 0, actual: $this->mail->runs);
+		self::assertArrayNotHasKey(key: 'error', array: $answer);
 	}
 
 	public function testAPinnedStepIsNotWalkedAndReportsAsPinned(): void {
 		$flow   = new FlowDryRunDocument(document: self::DOCUMENT, pins: ['tell' => [['json' => ['sent' => true]]]]);
 		$answer = $this->walker()->walk(flow: $flow, object: self::object());
 
-		self::assertSame('pinned', $answer['steps'][1]['status']);
-		self::assertNull($answer['steps'][1]['preview']);
-		self::assertSame(1, $answer['steps'][1]['itemsOut']);
+		self::assertSame(expected: 'pinned', actual: $answer['steps'][1]['status']);
+		self::assertNull(actual: $answer['steps'][1]['preview']);
+		self::assertSame(expected: 1, actual: $answer['steps'][1]['itemsOut']);
 	}
 
 	public function testWalksAsTheSignedInCallerAndWithoutOneWhenNobodyIsSignedIn(): void {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$signedIn  = $this->walker(session: $session)->walk(flow: new FlowDryRunDocument(document: self::DOCUMENT, pins: []), object: self::object());
 		$anonymous = $this->walker()->walk(flow: new FlowDryRunDocument(document: self::DOCUMENT, pins: []), object: self::object());
 
-		self::assertSame('completed', $signedIn['status']);
-		self::assertSame('completed', $anonymous['status']);
-		self::assertSame(array_column($signedIn['steps'], 'nodeId'), array_column($anonymous['steps'], 'nodeId'));
+		self::assertSame(expected: 'completed', actual: $signedIn['status']);
+		self::assertSame(expected: 'completed', actual: $anonymous['status']);
+		self::assertSame(expected: array_column($signedIn['steps'], 'nodeId'), actual: array_column($anonymous['steps'], 'nodeId'));
 	}
 }//end class

@@ -72,8 +72,8 @@ class RegisterSchemaLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlugsBecomeIdsAndAMissingOneIsWarnedAbout(): void {
-		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->exactly(2))->method('debug');
+		$logger = $this->createMock(type: LoggerInterface::class);
+		$logger->expects($this->exactly(count: 2))->method('debug');
 		$logger->expects($this->once())->method('warning')->with(
 			'[ImportHandler] Schema with slug gone not found in schemasMap during register import. '
 			.'It was REJECTED by the schema import phase (bad type). This register will be created without this schema reference.',
@@ -84,7 +84,7 @@ class RegisterSchemaLinksTest extends TestCase {
 		$component = new ImportComponent(key: 'pub', data: ['schemas' => ['page', 'gone', 'menu']]);
 		$links->prepare(run: self::importRun(failedSchemas: [['slug' => 'gone', 'key' => 'gone', 'error' => 'bad type']]), component: $component);
 
-		self::assertSame([3, 4], $component->data['schemas']);
+		self::assertSame(expected: [3, 4], actual: $component->data['schemas']);
 	}//end testSlugsBecomeIdsAndAMissingOneIsWarnedAbout()
 
 	/**
@@ -93,11 +93,11 @@ class RegisterSchemaLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testARegisterWithoutSchemasInheritsTheConfigurationType(): void {
-		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(LoggerInterface::class));
+		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(type: LoggerInterface::class));
 		$component = new ImportComponent(key: 'pub', data: ['slug' => 'pub']);
 		$links->prepare(run: self::importRun(data: ['x-openregister' => ['type' => 'mock']]), component: $component);
 
-		self::assertSame(['slug' => 'pub', 'type' => 'mock'], $component->data);
+		self::assertSame(expected: ['slug' => 'pub', 'type' => 'mock'], actual: $component->data);
 	}//end testARegisterWithoutSchemasInheritsTheConfigurationType()
 
 	/**
@@ -106,15 +106,15 @@ class RegisterSchemaLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnOwnTypeWinsAndAnEmptyTypeIsNotInherited(): void {
-		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(LoggerInterface::class));
+		$links = new RegisterSchemaLinks(schemasMap: [], logger: $this->createMock(type: LoggerInterface::class));
 
 		$own = new ImportComponent(key: 'a', data: ['type' => 'production']);
 		$links->prepare(run: self::importRun(data: ['x-openregister' => ['type' => 'mock']]), component: $own);
-		self::assertSame('production', $own->data['type']);
+		self::assertSame(expected: 'production', actual: $own->data['type']);
 
 		$none = new ImportComponent(key: 'b', data: []);
 		$links->prepare(run: self::importRun(data: ['x-openregister' => ['type' => '']]), component: $none);
-		self::assertArrayNotHasKey('type', $none->data);
+		self::assertArrayNotHasKey(key: 'type', array: $none->data);
 	}//end testAnOwnTypeWinsAndAnEmptyTypeIsNotInherited()
 
 	/**
@@ -125,8 +125,8 @@ class RegisterSchemaLinksTest extends TestCase {
 	public function testMissingSchemaReason(): void {
 		$run = self::importRun(failedSchemas: [['slug' => 'x', 'key' => 'person', 'error' => 'bad type']]);
 
-		self::assertSame('It was REJECTED by the schema import phase (bad type). ', RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'person'));
-		self::assertSame('It was REJECTED by the schema import phase (bad type). ', RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'x'));
-		self::assertSame('This schema should have been created in the TWO-PASS schema import phase. ', RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'other'));
+		self::assertSame(expected: 'It was REJECTED by the schema import phase (bad type). ', actual: RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'person'));
+		self::assertSame(expected: 'It was REJECTED by the schema import phase (bad type). ', actual: RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'x'));
+		self::assertSame(expected: 'This schema should have been created in the TWO-PASS schema import phase. ', actual: RegisterSchemaLinks::missingSchemaReason(run: $run, schemaSlug: 'other'));
 	}//end testMissingSchemaReason()
 }//end class

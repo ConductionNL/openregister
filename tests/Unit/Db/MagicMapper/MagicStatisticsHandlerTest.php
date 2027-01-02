@@ -140,6 +140,33 @@ class MagicStatisticsHandlerTest extends TestCase {
 	}//end testEmptyStringDatePropertyRendersAsNull()
 
 	/**
+	 * A NULL stored date stays null on read rather than becoming today.
+	 *
+	 * @spec openspec/specs/datetime-input-handling/spec.md#scenario-null-stored-date-on-read
+	 */
+	public function testNullStoredDatePropertyRendersAsNull(): void {
+		$register = $this->makeRegister();
+		$schema = $this->makeSchema(
+			properties: ['birthDate' => ['type' => 'string', 'format' => 'date']]
+		);
+
+		$row = [
+			'_uuid' => 'test-uuid-5',
+			'_id' => 5,
+			'_register' => 1,
+			'_schema' => 1,
+			'birth_date' => null,
+		];
+
+		$entity = $this->handler->toObjectEntity($row, new RegisterSchema($register, $schema));
+
+		$this->assertNotNull($entity, 'Row should convert to an ObjectEntity');
+		$data = $entity->getObject();
+		$this->assertNull($data['birthDate'] ?? null, 'a NULL stored date must render as null');
+		$this->assertNotSame((new \DateTime())->format('Y-m-d'), $data['birthDate'] ?? null);
+	}//end testNullStoredDatePropertyRendersAsNull()
+
+	/**
 	 * Valid stored date-time value still round-trips correctly in ISO 8601
 	 * format. Guards against an over-zealous fix that would null-out good data.
 	 */

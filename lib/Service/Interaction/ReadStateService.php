@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Db\ObjectReadStateMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\UnreadCountsInterface;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;

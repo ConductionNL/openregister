@@ -21,3 +21,10 @@ organisations it created) SHALL NOT make a set read as installed; the list SHALL
 - **WHEN** I run `example-set:list`
 - **THEN** it SHALL read "installed", as before
 - @e2e exclude {no screen: the list runs only as an occ command; asserted by ExampleSetListCommandBehaviourTest::testEachSetIsListedWithItsStateAndApps and ExampleSetRecordInstalledTest}
+
+#### Scenario: The daily refresh skips a set holding only prerequisites
+- **GIVEN** a set marked for the daily refresh whose record holds only imported registers and created organisations (a refused install)
+- **WHEN** the daily refresh runs
+- **THEN** the set SHALL be skipped as "not installed", the same answer `example-set:list` gives
+- **AND** a set whose record holds its own accounts or objects SHALL still be refreshed
+- @e2e exclude {no screen: the refresh runs only as a background job; asserted by ExampleSetDailyRefreshTest::testAMarkedSetHoldingOnlyPrerequisitesIsSkippedAsNotInstalled and ExampleSetDailyRefreshTest::testAMarkedSetIsRefreshedAgainstTheDayOfTheRun}

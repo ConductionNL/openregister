@@ -74,11 +74,11 @@ final class CompiledShapesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheTreeIsCompiledOnceAndCached(): void {
-		$compiled = $this->shapes()->for(7, 3, [self::SLICE]);
+		$compiled = $this->shapes()->for(['id' => 7, 'version' => 3], [self::SLICE]);
 
 		$this->assertArrayHasKey('http://example.org/s', $compiled['shapes']);
 		$this->assertCount(1, $this->stored);
-		$this->assertSame($compiled, $this->shapes()->for(7, 3, [self::SLICE]));
+		$this->assertSame($compiled, $this->shapes()->for(['id' => 7, 'version' => 3], [self::SLICE]));
 		$this->assertCount(1, $this->stored);
 	}//end testTheTreeIsCompiledOnceAndCached()
 
@@ -89,9 +89,9 @@ final class CompiledShapesTest extends TestCase {
 	 */
 	public function testAVersionOrBodyChangeCompilesAgain(): void {
 		$shapes = $this->shapes();
-		$shapes->for(7, 3, [self::SLICE]);
-		$shapes->for(7, 4, [self::SLICE]);
-		$shapes->for(7, 4, [['format' => 'turtle', 'body' => self::SLICE['body'].' ']]);
+		$shapes->for(['id' => 7, 'version' => 3], [self::SLICE]);
+		$shapes->for(['id' => 7, 'version' => 4], [self::SLICE]);
+		$shapes->for(['id' => 7, 'version' => 4], [['format' => 'turtle', 'body' => self::SLICE['body'].' ']]);
 
 		$this->assertCount(3, $this->stored);
 		$this->assertStringStartsWith('shapes-7-3-'.ShapeGraph::fingerprintOf([self::SLICE]), array_key_first($this->stored));

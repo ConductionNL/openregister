@@ -59,6 +59,7 @@ use OCA\OpenRegister\Listener\Support\PushSlugResolver;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCA\OpenRegister\Listener\Support\NotifyPushPlatform;
+use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 
 /**
  * Pushes object lifecycle events to browser clients via notify_push.

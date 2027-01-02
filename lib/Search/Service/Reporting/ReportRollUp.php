@@ -46,7 +46,7 @@ final class ReportRollUp {
 	private const ROOTS = "\0roots";
 
 	/**
-	 * Child keys by parent key, in node order; roots under ROOTS.
+	 * Child keys by parent key, in natural key order; roots under ROOTS.
 	 *
 	 * @var array<string, list<string>>
 	 */
@@ -80,7 +80,8 @@ final class ReportRollUp {
 	 * The roll-up rows for a tree and the amounts booked on it.
 	 *
 	 * @param array<string, mixed> $tree    `nodes` (list of {key, parent?, label?}) and `amounts` (amount by node key).
-	 * @param array<string, mixed> $options `signs` (node key to 1 or -1) and `depth` (levels shown, null for all).
+	 * @param array<string, mixed> $options `sign` (1 or -1 for the whole tree, default 1), `signs` (node key to 1 or -1),
+	 *                             and `depth` (levels shown, null for all).
 	 *
 	 * @return list<array{key: string, label: string, level: int, value: float}> The node rows in depth-first order, then the total at level 0.
 	 *
@@ -92,7 +93,7 @@ final class ReportRollUp {
 		$rows  = [];
 		$total = 0.0;
 		foreach ($rollUp->children[self::ROOTS] ?? [] as $root) {
-			$total += $rollUp->walk(node: ['key' => $root, 'level' => 1, 'sign' => 1], rows: $rows);
+			$total += $rollUp->walk(node: ['key' => $root, 'level' => 1, 'sign' => ($options['sign'] ?? 1)], rows: $rows);
 		}
 
 		$rows[] = ['key' => self::TOTAL, 'label' => self::TOTAL, 'level' => 0, 'value' => $total];
@@ -145,12 +146,29 @@ final class ReportRollUp {
 				continue;
 			}
 
-			$this->labels[$key] = (string)($node['label'] ?? $key);
+			$this->labels[$key] = self::labelOf(node: $node, key: $key);
 			$parents[$key]      = (string)($node['parent'] ?? '');
 		}
 
 		return $parents;
 	}//end indexNodes()
+
+	/**
+	 * A node's caption: its label, or its key when the label is empty.
+	 *
+	 * @param array<string, mixed> $node The node.
+	 * @param string               $key  The node's key.
+	 *
+	 * @return string The caption.
+	 */
+	private static function labelOf(array $node, string $key): string {
+		$label = (string)($node['label'] ?? '');
+		if ($label === '') {
+			return $key;
+		}
+
+		return $label;
+	}//end labelOf()
 
 	/**
 	 * Keep each amount; a booked key the tree lacks becomes a root labelled with its key.
@@ -189,7 +207,20 @@ final class ReportRollUp {
 
 			$this->children[$parent][] = $key;
 		}
+
+		$this->sortSiblings();
 	}//end link()
+
+	/**
+	 * Sort every child list in natural key order: 2 before 10, so a chart of accounts reads the way its users expect.
+	 *
+	 * @return void
+	 */
+	private function sortSiblings(): void {
+		foreach (array_keys($this->children) as $parent) {
+			usort($this->children[$parent], static fn (string $a, string $b): int => strnatcmp($a, $b));
+		}
+	}//end sortSiblings()
 
 	/**
 	 * Whether following the parents from a node comes back to it.
@@ -203,8 +234,13 @@ final class ReportRollUp {
 		$seen = [$key => true];
 		$at   = $parents[$key] ?? '';
 		while ($at !== '' && isset($parents[$at]) === true) {
-			if (isset($seen[$at]) === true) {
+			if ($at === $key) {
 				return true;
+			}
+
+			if (isset($seen[$at]) === true) {
+				// A cycle further up: this node only hangs below it and keeps its parent.
+				return false;
 			}
 
 			$seen[$at] = true;

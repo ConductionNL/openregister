@@ -21,12 +21,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 
 use OCA\OpenRegister\Service\Credential\CredentialKind;
 use OCA\OpenRegister\Service\Credential\OutsideCustody;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialKind
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
 class CredentialKindTest extends TestCase {
 
 	/**

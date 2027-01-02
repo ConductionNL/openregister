@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Schemas;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface;
+
 /**
  * Checks the `x-openregister-extends-form` declarations a schema save carries.
  *

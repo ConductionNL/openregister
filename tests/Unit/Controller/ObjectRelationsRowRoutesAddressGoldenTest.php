@@ -58,7 +58,12 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationGraphDownload::class)]
 class ObjectRelationsRowRoutesAddressGoldenTest extends TestCase {
 
 	/**

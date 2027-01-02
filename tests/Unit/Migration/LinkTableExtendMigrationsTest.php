@@ -125,7 +125,7 @@ final class LinkTableExtendMigrationsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('stepProvider')]
-	public function testOnlyTheMissingColumnsAreAdded(string $class, string $name, array $columns): void {
+	public function testOnlyTheMissingColumnsAreAdded(string $class, string $name, array $columns, string $index): void {
 		$added = [];
 		$table = $this->createTableMock();
 		$table->method('hasColumn')->willReturnCallback(fn (string $column): bool => $column !== end($columns));

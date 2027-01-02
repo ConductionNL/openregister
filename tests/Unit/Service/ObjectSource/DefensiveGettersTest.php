@@ -26,11 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\ObjectSource\DefensiveGetters;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\DefensiveGetters::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ObjectSource\DefensiveGetters::class)]
 class DefensiveGettersTest extends TestCase {
 
 	/**

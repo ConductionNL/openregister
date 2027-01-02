@@ -34,23 +34,23 @@ use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\McpScope;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleBlock
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks
- * @covers \OCA\OpenRegister\Service\Audit\ReadRuleRequests
- * @uses \OCA\OpenRegister\Service\Audit\ReadRuleCaller
- * @uses \OCA\OpenRegister\Service\Audit\RuleDigest
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleEntries
- * @uses \OCA\OpenRegister\Service\Object\GroupRuleRequest
- * @uses \OCA\OpenRegister\Service\Rbac\McpScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleBlock::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleRequests::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadRuleCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\RuleDigest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ReadRuleBlockTest extends TestCase {
 
 	private function object(string $owner = 'eigenaar', ?string $schema = '7'): ObjectEntity {

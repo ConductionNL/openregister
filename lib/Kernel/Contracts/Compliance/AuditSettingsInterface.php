@@ -19,6 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Compliance;
 
+use OCP\IAppConfig;
+
 /**
  * What the settings pages ask the audit trail about the settings it watches.
  *
@@ -90,4 +92,44 @@ interface AuditSettingsInterface {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function readEventGroups(string $raw): array;
+
+	/**
+	 * The domain retention floor and the reason recorded for a floor below the default.
+	 *
+	 * @param IAppConfig $appConfig Where the floor is stored.
+	 *
+	 * @return array{period: string, reason: string} The floor as an ISO 8601 duration, and its reason ('' when none).
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function domainFloor(IAppConfig $appConfig): array;
+
+	/**
+	 * Refuse a domain retention floor that cannot be stored; nothing is written.
+	 *
+	 * @param string $period The floor, an ISO 8601 duration.
+	 * @param string $reason Why the floor is lowered.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the period cannot be parsed, or is below the default without a reason.
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function assertDomainFloorAllowed(string $period, string $reason): void;
+
+	/**
+	 * Store a domain retention floor with its reason.
+	 *
+	 * @param IAppConfig $appConfig Where the floor is stored.
+	 * @param string     $period    The floor, an ISO 8601 duration.
+	 * @param string     $reason    Why the floor is lowered.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the floor is refused as in assertDomainFloorAllowed().
+	 *
+	 * @spec openspec/changes/audit-retention-default-floor/specs/audit-trail-immutable/spec.md
+	 */
+	public function storeDomainFloor(IAppConfig $appConfig, string $period, string $reason): void;
 }//end interface

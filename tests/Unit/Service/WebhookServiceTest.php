@@ -375,9 +375,10 @@ class WebhookServiceTest extends TestCase {
 		$sender = new \OCA\OpenRegister\Service\Webhook\WebhookRequestSender(
 			client: (new \ReflectionProperty(class: $service, property: 'client'))->getValue($service),
 			guard: $call('urlGuard'),
-			capBody: static fn (string $body): string => $call('deliveryRecorder')->capResponseBody(body: $body)
+			capBody: static fn (string $body): string => $call('deliveryRecorder')->capResponseBody(body: $body),
+			allowPrivate: $call('allowsPrivateTargets', ['webhook' => $delivery->webhook])
 		);
-		return $sender->send(delivery: $delivery, payload: $payload, allowPrivate: $call('allowsPrivateTargets', ['webhook' => $delivery->webhook]));
+		return $sender->send(delivery: $delivery, payload: $payload);
 	}//end sendThroughSender()
 
 	/**

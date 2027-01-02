@@ -11,7 +11,6 @@ use OCA\OpenRegister\Migration\Version1Date20251222000000;
 use OCP\DB\ISchemaWrapper;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -20,7 +19,6 @@ use RuntimeException;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20251222000000::class)]
 class Version1Date20251222000000Test extends TestCase {
 
 	/**

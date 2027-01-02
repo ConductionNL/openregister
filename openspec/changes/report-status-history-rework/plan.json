@@ -1,0 +1,11 @@
+{
+  "change": "report-status-history-rework",
+  "tracking_issue": 23597,
+  "feature_branch": "feature/23597/report-status-history-rework",
+  "tasks": [
+    {"id": 1, "title": "Spec delta", "status": "done"},
+    {"id": 2, "title": "Rework flag on transitions and the rework count metric", "status": "done"},
+    {"id": 3, "title": "Unit tests", "status": "done"},
+    {"id": 4, "title": "Template schema and docs", "status": "done"}
+  ]
+}

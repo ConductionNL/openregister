@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 
 use DateTimeImmutable;
 use DateTimeZone;
+use OCP\IConfig;
 use Throwable;
 
 /**
@@ -46,15 +47,39 @@ final class LifecycleFireMoment {
 	/**
 	 * Constructor.
 	 *
-	 * @param string $zone The zone a `date` and a `date-time` without offset are read in; empty is the server's.
+	 * Nextcloud's container builds this reader itself (with an empty zone) wherever it is
+	 * type-hinted, so the instance's `default_timezone` is read here: PHP's own default zone
+	 * is UTC under Nextcloud, and a `date` would otherwise fire at UTC midnight.
+	 *
+	 * @param string       $zone   The zone a `date` and a `date-time` without offset are read in; empty is the instance's.
+	 * @param IConfig|null $config Holds the instance's `default_timezone`; without it, or when it is unset, the server's zone.
 	 */
-	public function __construct(string $zone = '') {
-		if ($zone === '') {
-			$zone = date_default_timezone_get();
+	public function __construct(string $zone = '', ?IConfig $config = null) {
+		if ($zone === '' && $config !== null) {
+			$zone = $config->getSystemValueString('default_timezone', '');
 		}
 
-		$this->zone = new DateTimeZone($zone);
+		$this->zone = self::zoneOrServer(zone: $zone);
 	}//end __construct()
+
+	/**
+	 * The named zone, or the server's when the name is empty or no zone PHP knows.
+	 *
+	 * @param string $zone The zone name.
+	 *
+	 * @return DateTimeZone The zone.
+	 */
+	private static function zoneOrServer(string $zone): DateTimeZone {
+		if ($zone !== '') {
+			try {
+				return new DateTimeZone($zone);
+			} catch (\Exception $unknown) {
+				// An unknown zone name reads values in the server's zone instead of failing every save.
+			}
+		}
+
+		return new DateTimeZone(date_default_timezone_get());
+	}//end zoneOrServer()
 
 	/**
 	 * The moment a date value fires at, or null when it holds no date.

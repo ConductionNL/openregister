@@ -65,21 +65,21 @@ class FederatedShareScopeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->objects = $this->createMock(ObjectOperationsInterface::class);
+		$this->objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$this->scope   = new FederatedShareScope(
-			new FederationControllerServices(
+			services: new FederationControllerServices(
 				shares: new FederationShares(
 					store: new FederationShareStore(
-						shareMapper: $this->createMock(FederatedShareMapperInterface::class),
-						shareService: $this->createMock(FederationShareServiceInterface::class)
+						shareMapper: $this->createMock(type: FederatedShareMapperInterface::class),
+						shareService: $this->createMock(type: FederationShareServiceInterface::class)
 					),
 					objectService: $this->objects
 				),
 				limits: new FederationShareLimits(
-					throttler: $this->createMock(IThrottler::class),
+					throttler: $this->createMock(type: IThrottler::class),
 					principals: new FederationSharePrincipals(
-						creatorProperties: $this->createMock(SharedObjectPropertiesInterface::class),
-						remoteRecipients: $this->createMock(RemoteRecipientGate::class)
+						creatorProperties: $this->createMock(type: SharedObjectPropertiesInterface::class),
+						remoteRecipients: $this->createMock(type: RemoteRecipientGate::class)
 					)
 				)
 			)
@@ -112,10 +112,10 @@ class FederatedShareScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testScopeConfig(): void {
-		$this->assertSame(['filters' => ['uuid' => 'u-1']], $this->scope->scopeConfig($this->share('object', 'https://remote/objects/u-1')));
-		$this->assertSame(['filters' => []], $this->scope->scopeConfig($this->share('object')));
-		$this->assertSame(['filters' => []], $this->scope->scopeConfig($this->share('schema')));
-		$this->assertSame(['filters' => []], $this->scope->scopeConfig($this->share('query')));
+		$this->assertSame(expected: ['filters' => ['uuid' => 'u-1']], actual: $this->scope->scopeConfig($this->share(scope: 'object', objectUri: 'https://remote/objects/u-1')));
+		$this->assertSame(expected: ['filters' => []], actual: $this->scope->scopeConfig($this->share(scope: 'object')));
+		$this->assertSame(expected: ['filters' => []], actual: $this->scope->scopeConfig($this->share(scope: 'schema')));
+		$this->assertSame(expected: ['filters' => []], actual: $this->scope->scopeConfig($this->share(scope: 'query')));
 	}
 
 	/**
@@ -124,9 +124,9 @@ class FederatedShareScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAQueryShareAddsItsFilterWithoutRegisterAndSchema(): void {
-		$share = $this->share('query', null, ['status' => 'open', 'register' => 'other', 'schema' => 'other']);
+		$share = $this->share(scope: 'query', objectUri: null, queryFilter: ['status' => 'open', 'register' => 'other', 'schema' => 'other']);
 
-		$this->assertSame(['filters' => ['status' => 'open']], $this->scope->scopeConfig($share));
+		$this->assertSame(expected: ['filters' => ['status' => 'open']], actual: $this->scope->scopeConfig($share));
 	}
 
 	/**
@@ -137,7 +137,7 @@ class FederatedShareScopeTest extends TestCase {
 	public function testServeContextSetsRegisterAndSchema(): void {
 		$this->objects->expects($this->once())->method('setRegister')->with('r');
 		$this->objects->expects($this->once())->method('setSchema')->with('s');
-		$this->scope->setServeContext($this->share('schema'));
+		$this->scope->setServeContext($this->share(scope: 'schema'));
 	}
 
 	/**
@@ -146,7 +146,7 @@ class FederatedShareScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testServeContextSkipsAnEmptySchema(): void {
-		$share = $this->share('schema');
+		$share = $this->share(scope: 'schema');
 		$share->setSchema('');
 		$this->objects->expects($this->once())->method('setRegister')->with('r');
 		$this->objects->expects($this->never())->method('setSchema');
@@ -159,7 +159,7 @@ class FederatedShareScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testUuidFromUri(): void {
-		$this->assertSame('u-9', FederatedShareScope::uuidFromUri(uri: 'https://remote/objects/u-9/'));
-		$this->assertSame('u-9', FederatedShareScope::uuidFromUri(uri: 'u-9'));
+		$this->assertSame(expected: 'u-9', actual: FederatedShareScope::uuidFromUri(uri: 'https://remote/objects/u-9/'));
+		$this->assertSame(expected: 'u-9', actual: FederatedShareScope::uuidFromUri(uri: 'u-9'));
 	}
 }

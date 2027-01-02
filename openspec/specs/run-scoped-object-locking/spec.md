@@ -217,6 +217,7 @@ An empty firing SHALL take no lock and SHALL NOT suspend the run.
 - **GIVEN** a lock step whose wait budget is not a positive number
 - **WHEN** its configuration is validated
 - **THEN** validation MUST be refused with a message saying what to correct
+- @e2e exclude flow-step validation with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes\LockObjectNodeTest::testANonPositiveWaitBudgetIsRefused (seen red with the wait-budget check removed)
 
 ### Requirement: Every lock a run holds is released when the run ends
 
@@ -354,7 +355,7 @@ place. The caller's `process` SHALL reach the stored payload.
 - **GIVEN** a caller locking an object with a process tag
 - **WHEN** the lock payload is read back
 - **THEN** it MUST carry that tag
-- @e2e exclude behaviour with no screen of its own, asserted by the unit test named after this scenario; asserted by phpunit:Db\ObjectEntityRunLockTest::testTheProcessTagSurvives
+- @e2e exclude a lock field on the stored object, no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\ObjectEntityRunLockTest::testTheProcessTagSurvives
 
 #### Scenario: A lock without a process names none
 - **GIVEN** a caller locking an object without a process tag

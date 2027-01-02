@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\ProcessingPurpose;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Kernel\Contracts\Value\NamedIdentifier;
 use OCA\OpenRegister\Service\Audit\PurposeAttribution;
 use OCA\OpenRegister\Service\Audit\PurposeContext;
@@ -77,7 +77,7 @@ final class AuditAttributionGoldenTest extends TestCase {
 		$purpose->setCode($code);
 		$activity = null;
 		if ($withActivity === true) {
-			$activity = new Verwerkingsactiviteit();
+			$activity = new ProcessingActivity();
 			$activity->setUuid('activity-uuid');
 			$activity->setCode('VA-01');
 		}

@@ -164,7 +164,7 @@ class ObjectCollectionsController extends Controller {
 
 		[$actor, $object] = $checked;
 
-		return $this->refusalFor(outcome: $change(actor: $actor, object: $object)) ?? new JSONResponse(
+		return $this->refusalFor(outcome: $change($actor, $object)) ?? new JSONResponse(
 			['results' => $this->services->collections->forObject(object: $object, reader: $actor)]
 		);
 	}//end changed()

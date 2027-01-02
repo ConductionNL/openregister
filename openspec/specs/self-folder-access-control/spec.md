@@ -82,6 +82,7 @@ When `ObjectEntity::getFolder()` is empty OR is a non-numeric string (legacy pat
 #### Scenario: Save without @self.folder auto-creates a folder
 - **WHEN** a user POSTs an object without setting `@self.folder`
 - **THEN** the system creates a new folder under the register folder, stores its node ID on the entity, and the save succeeds
+- @e2e exclude no screen: no editor sends @self.folder, it is an API field; asserted by phpunit:Service\File\FolderManagementHandlerFolderBindGoldenTest::testAutoCreateRecordsTheFolderAgainstTheValueRead with data set "no folder yet" (the folder is made under the register folder, its id 123 is recorded and set on the object, no access check or audit runs, and the folder is returned)
 
 #### Scenario: Legacy non-numeric folder string falls through to auto-create
 - **GIVEN** an entity with `folder = "legacy/path/string"` (non-numeric)

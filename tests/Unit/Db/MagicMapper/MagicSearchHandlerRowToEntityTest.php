@@ -131,7 +131,8 @@ class MagicSearchHandlerRowToEntityTest extends TestCase {
 					'tags'         => '["a","b"]',
 					'meta'         => '{"k":"v"}',
 					'other_format' => 'x@y.nl',
-					'untyped'      => '5',
+					// An untyped property's column holds JSON: the string "5" is stored as '"5"'.
+					'untyped'      => '"5"',
 				],
 			],
 			'properties null'         => ['row' => ['title' => null, 'count' => null, 'occurred_at' => null, 'close_date' => null]],

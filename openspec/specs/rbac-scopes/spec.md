@@ -1547,7 +1547,6 @@ SHALL report the same provenance, and a denial log entry SHALL name the
 rule and not only the decision.
 
 #### Scenario: a grant says where it came from
-@e2e exclude an HTTP contract (effective scopes name the rule behind each grant) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who may `read` a schema through a role on the register
 - **WHEN** the client requests the effective scopes
@@ -1555,7 +1554,6 @@ rule and not only the decision.
 - **AND** its provenance names the role and the register
 
 #### Scenario: an absence says which rule removed it
-@e2e exclude an HTTP contract (effective scopes name the rule that removed an absent verb) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who would hold `update` through a schema rule, with `update` denied for their role
 - **WHEN** the client requests the effective scopes
@@ -1606,7 +1604,6 @@ contain the verbs the caller actually holds, deny included, so a client
 does not have to guess and does not discover a refusal by attempting it.
 
 #### Scenario: the page renders only what is allowed
-@e2e exclude an HTTP contract (an object read lists the reader's allowed actions) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** a user who may read and update an object but may not delete it
 - **WHEN** the object is read
@@ -1628,7 +1625,6 @@ moment and which rule changed it. Two roles SHALL be readable side by side
 against the catalogue, showing which permissions differ.
 
 #### Scenario: an auditor asks who could open a dossier
-@e2e exclude an HTTP contract (an object's effective permissions list each principal with its rule); no screen exists yet for an object's effective permissions
 
 - **GIVEN** an object reachable by one role grant, one per-object grant and one inherited grant
 - **WHEN** the object's effective permissions are read
@@ -1702,7 +1698,6 @@ different modes within one request. The save-time refusals of REQ-PPD-002
 and REQ-PPD-003 SHALL apply in every mode.
 
 #### Scenario: a new deny refuses nobody on the day it is written
-@e2e exclude an authorisation rule (a staged deny refuses nobody) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** an instance that has never set the deny enforcement mode
 - **AND** a deny of `read` for the group `waarnemers` on a schema they may read
@@ -1711,7 +1706,6 @@ and REQ-PPD-003 SHALL apply in every mode.
 - **AND** the system records that the deny would have refused it, naming the rule
 
 #### Scenario: the list is unchanged while staging
-@e2e exclude an HTTP contract (the list is unchanged while a deny is staging) with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the same instance, the same deny and a schema holding 100 readable objects
 - **WHEN** the caller lists the schema

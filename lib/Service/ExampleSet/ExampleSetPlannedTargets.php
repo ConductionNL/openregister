@@ -53,17 +53,14 @@ final class ExampleSetPlannedTargets {
 		}
 
 		// Matched the way the instance's rows are matched (ExampleSetStore::rowsMatching).
-		$values = new ExampleSetRowValues();
-		$found  = [];
-		foreach ($planned as $object) {
-			$row = (array) ($object['row'] ?? []);
-			if ($this->inTable(object: $object, change: $change) === true && $values->rowMatches(row: $row, where: $where) === true) {
-				unset($row[ExampleSetValues::PLANNED], $row['uuid']);
-				$found[] = $row;
-			}
-		}
+		$values  = new ExampleSetRowValues();
+		$inTable = array_filter($planned, fn (array $object): bool => $this->inTable(object: $object, change: $change) === true);
+		$rows    = array_map(static fn (array $object): array => (array) ($object['row'] ?? []), $inTable);
+		$matched = array_filter($rows, static fn (array $row): bool => $values->rowMatches(row: $row, where: $where) === true);
 
-		return $found;
+		$markers = [ExampleSetValues::PLANNED => true, 'uuid' => true];
+
+		return array_values(array_map(static fn (array $row): array => array_diff_key($row, $markers), $matched));
 	}//end matching()
 
 	/**

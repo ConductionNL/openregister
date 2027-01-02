@@ -29,13 +29,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Exception\InvalidTransitionInputException;
 use OCA\OpenRegister\Service\Lifecycle\GraphMoveForms;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\GraphMoveForms
- * @uses   \OCA\OpenRegister\Exception\InvalidTransitionInputException
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveForms::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\InvalidTransitionInputException::class)]
 class GraphMoveFormsTest extends TestCase {
 
 	/**

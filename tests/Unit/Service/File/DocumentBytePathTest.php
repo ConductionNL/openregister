@@ -43,6 +43,7 @@ class DocumentBytePathTest extends TestCase {
 		'Service/Configuration/ConfigurationServiceFactories.php' => 'builds the appdata_openregister configuration cache path, which holds no documents',
 		'Middleware/Support/LeanBaseCopy.php' => 'caches a stripped copy of lib/base.php under the data directory for the lean entry (ADR-015), which holds no documents',
 		'Middleware/Support/LeanServerRoot.php' => 'caches a config file with OC::$SERVERROOT written out beside that copy for the lean entry (ADR-015), which holds no documents',
+		'Service/BugReport/ServerTermSource.php' => 'names the data directory so a support log can redact it; it reads no file and holds no documents',
 	];
 
 	/**

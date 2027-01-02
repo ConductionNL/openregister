@@ -64,8 +64,6 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\OpenRegister\Exception\SchemaNotFoundException::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LockTerms::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]

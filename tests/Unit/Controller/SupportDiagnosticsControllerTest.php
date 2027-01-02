@@ -43,21 +43,21 @@ final class SupportDiagnosticsControllerTest extends TestCase {
 	 * @return array{int, mixed} The status and the data
 	 */
 	private function call(?string $uid, bool $isAdmin): array {
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$user    = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(type: IUser::class);
 			$user->method('getUID')->willReturn($uid);
 		}
 
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->with($uid)->willReturn($isAdmin);
-		$service = $this->createMock(originalClassName: DiagnosticsService::class);
+		$service = $this->createMock(type: DiagnosticsService::class);
 		$service->expects($this->once())->method('report')->willReturnCallback(static fn (bool $isAdmin): array => ['isAdmin' => $isAdmin]);
 
 		$response = (new SupportDiagnosticsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(type: IRequest::class),
 			services: new SupportDiagnosticsControllerServices(userSession: $session, groupManager: $groups, diagnostics: $service)
 		))->diagnostics();
 

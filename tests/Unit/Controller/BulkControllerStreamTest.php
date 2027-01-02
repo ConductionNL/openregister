@@ -63,8 +63,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacCollaborators::class)]
 #[UsesClass(\OCA\OpenRegister\Dto\StreamedRowCount::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]

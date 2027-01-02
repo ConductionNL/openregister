@@ -32,16 +32,16 @@ use OCA\OpenRegister\Service\PropertyRuleEvaluation;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\PropertyRuleEvaluation
- * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses   \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses   \OCA\OpenRegister\Service\PropertyRbacRules
- */
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRuleEvaluation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
 final class PropertyRuleEvaluationTest extends TestCase {
 
 	/** @var ConditionMatcher&MockObject */

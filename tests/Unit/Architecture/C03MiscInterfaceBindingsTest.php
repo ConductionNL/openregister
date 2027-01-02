@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionFactoryInterface;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCA\OpenRegister\Service\Geo\PdokGeocoderInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
-use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationService;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaObjectReader;
@@ -46,14 +46,13 @@ use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolver;
 use OCA\OpenRegister\Service\Vocabulary\VocabularyDeclarationResolverInterface;
 use OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilder;
 use OCA\OpenRegister\Service\WellKnown\SecurityTxtBuilderInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C03MiscInterfaceBindingsTest extends TestCase {
 
 	/**

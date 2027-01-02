@@ -79,9 +79,13 @@ class ObjectFilterRunAndScopesTest extends TestCase {
 		$this->assertTrue($filter?->translatable);
 	}//end testTheFilterCarriesTypeDialectAndTranslatableFlag()
 
-	public function testAPropertyWithoutATypeIsFilteredAsAString(): void {
-		$this->assertSame('string', $this->filters(['note' => []])->fieldFilter('note')?->propertyType);
-	}//end testAPropertyWithoutATypeIsFilteredAsAString()
+	public function testAPropertyWithoutATypeIsFilteredAsUntyped(): void {
+		$this->assertSame('untyped', $this->filters(['note' => []])->fieldFilter('note')?->propertyType);
+	}//end testAPropertyWithoutATypeIsFilteredAsUntyped()
+
+	public function testAPropertyWithAFormatButNoTypeIsFilteredAsAString(): void {
+		$this->assertSame('string', $this->filters(['note' => ['format' => 'date']])->fieldFilter('note')?->propertyType);
+	}//end testAPropertyWithAFormatButNoTypeIsFilteredAsAString()
 
 	public function testOnlyATrueTranslatableFlagCounts(): void {
 		$this->assertFalse($this->filters(['title' => ['translatable' => 'yes']])->fieldFilter('title')?->translatable);

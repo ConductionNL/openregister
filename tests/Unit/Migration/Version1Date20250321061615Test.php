@@ -22,13 +22,11 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Mock-driven test of the 2025-03-21 column additions.
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20250321061615::class)]
 class Version1Date20250321061615Test extends TestCase {
 	use SchemaTableMockTrait;
 

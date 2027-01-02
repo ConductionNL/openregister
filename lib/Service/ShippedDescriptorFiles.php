@@ -57,6 +57,17 @@ final class ShippedDescriptorFiles {
 	}//end __construct()
 
 	/**
+	 * The ids of the installed apps whose descriptors can be read.
+	 *
+	 * @return list<string> The app ids.
+	 *
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
+	 */
+	public function installedApps(): array {
+		return array_values($this->appManager->getInstalledApps());
+	}//end installedApps()
+
+	/**
 	 * Every register descriptor one app ships.
 	 *
 	 * A descriptor is recognised by SHAPE — an OpenAPI document carrying

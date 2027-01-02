@@ -35,6 +35,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use OCP\Http\Client\IClientService;
 use OCP\IConfig;
 use OCP\IServerContainer;
@@ -188,7 +189,7 @@ class TalkSender implements TalkSenderInterface {
 	#[\Override]
 	public function postAsUser(TalkMessage $talkMessage, string $actorUid): string {
 		if ($talkMessage->token === '') {
-			throw new TalkSendException('No Talk conversation token was given.');
+			throw new TalkSendException(message: 'No Talk conversation token was given.');
 		}
 
 		if ($this->talkIsSwitchedOff() === true) {
@@ -243,13 +244,13 @@ class TalkSender implements TalkSenderInterface {
 	 */
 	private function talkManager(): object {
 		if ($this->serverContainer === null) {
-			throw new TalkSendException('Talk posting is unavailable: no server container to reach the Talk app.');
+			throw new TalkSendException(message: 'Talk posting is unavailable: no server container to reach the Talk app.');
 		}
 
 		try {
 			return $this->serverContainer->get('OCA\\Talk\\Manager');
 		} catch (\Throwable $e) {
-			throw new TalkSendException('Talk (spreed) is not installed, so no Talk message can be sent.');
+			throw new TalkSendException(message: 'Talk (spreed) is not installed, so no Talk message can be sent.');
 		}
 	}//end talkManager()
 

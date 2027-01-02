@@ -66,7 +66,7 @@ class MagicFacetQueryInterfaceTest extends TestCase {
 		$register = new Register();
 		$register->setId(3);
 
-		$source = $this->createMock(originalClassName: MagicFacetQueryInterface::class);
+		$source = $this->createMock(type: MagicFacetQueryInterface::class);
 		$source->expects($this->once())
 			->method('referenceFacetQuery')
 			->willReturnCallback(
@@ -96,7 +96,7 @@ class MagicFacetQueryInterfaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAUnionFacetIsRefusedByTheQuerySource(): void {
-		$source = $this->createMock(originalClassName: MagicFacetQueryInterface::class);
+		$source = $this->createMock(type: MagicFacetQueryInterface::class);
 		$source->expects($this->once())
 			->method('refuseRelatedRowFilters')
 			->with(['_related' => 'abc'])
@@ -121,8 +121,8 @@ class MagicFacetQueryInterfaceTest extends TestCase {
 	 */
 	private function handler(MagicFacetQueryInterface $source): MagicFacetHandler {
 		return new MagicFacetHandler(
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			db: $this->createMock(type: IDBConnection::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			searchHandler: $source
 		);
 	}//end handler()

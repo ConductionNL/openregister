@@ -13,12 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\OpenRegister\Service\Task\SequenceAnchor;
 use OCA\OpenRegister\Service\Task\SequenceProvenance;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\SequenceAnchor
- * @uses   \OCA\OpenRegister\Service\Task\SequenceProvenance
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\SequenceAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\SequenceProvenance::class)]
 final class SequenceAnchorTest extends TestCase {
 
 	/**
@@ -30,10 +30,10 @@ final class SequenceAnchorTest extends TestCase {
 		$provenance = new SequenceProvenance(runUuid: 'run-1', nodeId: 'node-2');
 		$anchor     = (new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'jan', provenance: $provenance))->inRegister(registerId: 7);
 
-		$this->assertSame('obj-1', $anchor->objectUuid);
-		$this->assertSame('jan', $anchor->requesterId);
-		$this->assertSame(7, $anchor->registerId);
-		$this->assertSame($provenance, $anchor->provenance);
+		$this->assertSame(expected: 'obj-1', actual: $anchor->objectUuid);
+		$this->assertSame(expected: 'jan', actual: $anchor->requesterId);
+		$this->assertSame(expected: 7, actual: $anchor->registerId);
+		$this->assertSame(expected: $provenance, actual: $anchor->provenance);
 	}//end testTheRegisterIsSetAndTheRestKept()
 
 	/**
@@ -46,9 +46,9 @@ final class SequenceAnchorTest extends TestCase {
 
 		$cleared = $original->inRegister(registerId: null);
 
-		$this->assertNull($cleared->registerId);
-		$this->assertNull($cleared->requesterId);
-		$this->assertSame(3, $original->registerId);
-		$this->assertNotSame($original, $cleared);
+		$this->assertNull(actual: $cleared->registerId);
+		$this->assertNull(actual: $cleared->requesterId);
+		$this->assertSame(expected: 3, actual: $original->registerId);
+		$this->assertNotSame(expected: $original, actual: $cleared);
 	}//end testANullRegisterClearsItOnACopyOnly()
 }//end class

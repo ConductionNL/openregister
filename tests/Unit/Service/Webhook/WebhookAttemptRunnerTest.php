@@ -107,7 +107,7 @@ final class WebhookAttemptRunnerTest extends TestCase {
 	 *
 	 * @return WebhookDeliveryAttempt
 	 */
-	private static function attempt(): WebhookDeliveryAttempt {
+	private static function deliveryAttempt(): WebhookDeliveryAttempt {
 		$webhook = new Webhook();
 		$webhook->setId(4);
 		$webhook->setUrl('https://hooks.example.com/in');
@@ -130,7 +130,7 @@ final class WebhookAttemptRunnerTest extends TestCase {
 		$sent = false;
 
 		$result = $this->runner()->run(
-			attempt: self::attempt(),
+			attempt: self::deliveryAttempt(),
 			send: static function () use (&$sent): array {
 				$sent = true;
 				return ['status_code' => 200, 'body' => ''];
@@ -149,7 +149,7 @@ final class WebhookAttemptRunnerTest extends TestCase {
 	public function testAnAcceptedResponseIsCountedAndRecorded(): void {
 		$this->breakers->expects($this->once())->method('recordSuccess')->with('webhook:hooks.example.com');
 		$this->breakers->expects($this->never())->method('recordFailure');
-		$attempt = self::attempt();
+		$attempt = self::deliveryAttempt();
 
 		$result = $this->runner()->run(attempt: $attempt, send: static fn (): array => ['status_code' => 200, 'body' => 'ok']);
 
@@ -164,7 +164,7 @@ final class WebhookAttemptRunnerTest extends TestCase {
 	 */
 	public function testAFailedRequestCountsTheCallbacksStatus(): void {
 		$this->breakers->expects($this->once())->method('recordFailure')->with('webhook:hooks.example.com');
-		$attempt = self::attempt();
+		$attempt = self::deliveryAttempt();
 		$request = new GuzzleRequest('POST', 'https://hooks.example.com/in');
 
 		$result = $this->runner()->run(
@@ -186,7 +186,7 @@ final class WebhookAttemptRunnerTest extends TestCase {
 		$request = new GuzzleRequest('POST', 'https://hooks.example.com/in');
 
 		$result = $this->runner()->run(
-			attempt: self::attempt(),
+			attempt: self::deliveryAttempt(),
 			send: static fn (): array => throw new ConnectException('refused', $request)
 		);
 
@@ -201,7 +201,7 @@ final class WebhookAttemptRunnerTest extends TestCase {
 	public function testAnUnexpectedExceptionIsRecordedWithoutCounting(): void {
 		$this->breakers->expects($this->never())->method('recordFailure');
 		$this->breakers->expects($this->never())->method('recordSuccess');
-		$attempt = self::attempt();
+		$attempt = self::deliveryAttempt();
 
 		$result = $this->runner()->run(attempt: $attempt, send: static fn (): array => throw new RuntimeException('boom'));
 

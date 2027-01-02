@@ -45,8 +45,8 @@ class ImportedMappingsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->store = $this->createMock(MappingImportStoreInterface::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->store = $this->createMock(type: MappingImportStoreInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->mappings = new ImportedMappings(mappings: $this->store, logger: $this->logger);
 	}//end setUp()
 
@@ -97,7 +97,7 @@ class ImportedMappingsTest extends TestCase {
 			->with(['slug' => 'adres', 'configurations' => ['conf-1'], 'version' => '2.0.0'])
 			->willReturn($created);
 
-		self::assertSame($created, $this->mappings->importOne(run: self::importRun(version: '2.0.0'), data: ['slug' => 'adres']));
+		self::assertSame(expected: $created, actual: $this->mappings->importOne(run: self::importRun(version: '2.0.0'), data: ['slug' => 'adres']));
 	}//end testANewMappingIsCreatedWithTheRunDefaults()
 
 	/**
@@ -109,7 +109,7 @@ class ImportedMappingsTest extends TestCase {
 		$this->store->expects($this->never())->method('createFromArray');
 		$this->logger->expects($this->once())->method('warning');
 
-		self::assertNull($this->mappings->importOne(run: self::importRun(), data: ['version' => '1.0.0']));
+		self::assertNull(actual: $this->mappings->importOne(run: self::importRun(), data: ['version' => '1.0.0']));
 	}//end testAMappingWithoutSlugOrNameIsSkipped()
 
 	/**
@@ -125,11 +125,11 @@ class ImportedMappingsTest extends TestCase {
 
 		$run = self::importRun();
 		$run->slugsAndIdsMap = ['own' => 5];
-		self::assertSame($existing, $this->mappings->importOne(run: $run, data: ['slug' => 'own', 'version' => '1.0.0']));
+		self::assertSame(expected: $existing, actual: $this->mappings->importOne(run: $run, data: ['slug' => 'own', 'version' => '1.0.0']));
 
 		$forced = self::importRun(force: true);
 		$forced->slugsAndIdsMap = ['own' => 5];
-		self::assertSame($updated, $this->mappings->importOne(run: $forced, data: ['slug' => 'own', 'version' => '1.0.0']));
+		self::assertSame(expected: $updated, actual: $this->mappings->importOne(run: $forced, data: ['slug' => 'own', 'version' => '1.0.0']));
 	}//end testACurrentMappingIsKeptUnlessForced()
 
 	/**
@@ -146,7 +146,7 @@ class ImportedMappingsTest extends TestCase {
 
 		$run = self::importRun();
 		$run->slugsAndIdsMap = ['own' => 5];
-		self::assertSame($updated, $this->mappings->importOne(run: $run, data: ['slug' => 'own', 'version' => '1.1.0']));
+		self::assertSame(expected: $updated, actual: $this->mappings->importOne(run: $run, data: ['slug' => 'own', 'version' => '1.1.0']));
 	}//end testANewerVersionUpdatesTheStoredMapping()
 
 	/**
@@ -161,7 +161,7 @@ class ImportedMappingsTest extends TestCase {
 
 		$run = self::importRun();
 		$run->slugsAndIdsMap = ['own' => 5];
-		self::assertSame($created, $this->mappings->importOne(run: $run, data: ['name' => 'own']));
+		self::assertSame(expected: $created, actual: $this->mappings->importOne(run: $run, data: ['name' => 'own']));
 	}//end testAFailedLookupCreatesTheMappingAnew()
 
 	/**
@@ -188,8 +188,8 @@ class ImportedMappingsTest extends TestCase {
 		$run = self::importRun();
 		$this->mappings->importAll(run: $run, mappings: ['adres' => [], 'broken' => [], 'given' => ['name' => 'Own name']]);
 
-		self::assertSame(['adres', 'broken', 'Own name'], $names);
-		self::assertSame([$created, $created], $run->result['mappings']);
-		self::assertSame([], $run->slugsAndIdsMap);
+		self::assertSame(expected: ['adres', 'broken', 'Own name'], actual: $names);
+		self::assertSame(expected: [$created, $created], actual: $run->result['mappings']);
+		self::assertSame(expected: [], actual: $run->slugsAndIdsMap);
 	}//end testImportAllNamesByKeyAndSkipsAFailingMapping()
 }//end class

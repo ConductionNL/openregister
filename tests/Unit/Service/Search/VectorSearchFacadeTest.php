@@ -60,7 +60,6 @@ use RuntimeException;
 #[UsesClass(SemanticSearchRequest::class)]
 #[UsesClass(HybridSearchRequest::class)]
 #[UsesClass(KeywordChunkSearch::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\VectorSearchAvailability::class)]
 class VectorSearchFacadeTest extends TestCase {
 

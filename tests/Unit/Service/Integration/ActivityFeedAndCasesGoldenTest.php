@@ -56,8 +56,8 @@ class ActivityFeedAndCasesGoldenTest extends TestCase {
 
 		$result = (new ContactCasesPanel())->group(rows: $rows);
 
-		$this->assertSame(3, $result['unreadable']);
-		$this->assertSame(17, $result['total']);
+		$this->assertArrayNotHasKey('unreadable', $result);
+		$this->assertSame(14, $result['total']);
 		$this->assertSame(['c', 'a', 'b'], array_column($result['groups'], 'schema'));
 		$this->assertSame([11, 2, 1], array_column($result['groups'], 'count'));
 		$this->assertCount(10, $result['groups'][0]['rows']);
@@ -81,7 +81,7 @@ class ActivityFeedAndCasesGoldenTest extends TestCase {
 			]
 		);
 		$this->assertSame(['y', 'x'], array_column($result['groups'], 'schema'));
-		$this->assertSame(['groups' => [], 'unreadable' => 0, 'total' => 0], (new ContactCasesPanel())->group(rows: []));
+		$this->assertSame(['groups' => [], 'total' => 0], (new ContactCasesPanel())->group(rows: []));
 	}//end testGroupTiesSortByLabelIgnoringCase()
 
 	public function testPageCountsKindsAndCursor(): void {

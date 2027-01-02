@@ -19,11 +19,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\MagicNameTable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\MagicNameTable
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\MagicNameTable::class)]
 class MagicNameTableTest extends TestCase
 {
     public function testTableNameJoinsRegisterAndSchemaIds(): void

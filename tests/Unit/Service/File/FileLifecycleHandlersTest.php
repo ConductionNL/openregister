@@ -45,23 +45,23 @@ final class FileLifecycleHandlersTest extends TestCase {
 	 * @return void
 	 */
 	public function testGettersReturnTheWiredHandlers(): void {
-		$versioning = $this->createMock(FileVersioningHandler::class);
-		$batch = $this->createMock(FileBatchHandler::class);
-		$preview = $this->createMock(FilePreviewHandler::class);
+		$versioning = $this->createMock(type: FileVersioningHandler::class);
+		$batch = $this->createMock(type: FileBatchHandler::class);
+		$preview = $this->createMock(type: FilePreviewHandler::class);
 		$handlers = new FileLifecycleHandlers(
 			history: new FileHistoryHandlers(
 				fileVerHandler: $versioning,
-				fileLockHandler: $this->createMock(FileLockHandler::class),
-				fileAuditHandler: $this->createMock(FileAuditHandlerInterface::class),
+				fileLockHandler: $this->createMock(type: FileLockHandler::class),
+				fileAuditHandler: $this->createMock(type: FileAuditHandlerInterface::class),
 			),
 			fileBatchHandler: $batch,
 			filePreviewHandler: $preview,
 		);
 
-		$this->assertInstanceOf(FileActionHandlersInterface::class, $handlers);
-		$this->assertSame($versioning, $handlers->getVersioningHandler());
-		$this->assertSame($batch, $handlers->getBatchHandler());
-		$this->assertSame($preview, $handlers->getPreviewHandler());
+		$this->assertInstanceOf(expected: FileActionHandlersInterface::class, actual: $handlers);
+		$this->assertSame(expected: $versioning, actual: $handlers->getVersioningHandler());
+		$this->assertSame(expected: $batch, actual: $handlers->getBatchHandler());
+		$this->assertSame(expected: $preview, actual: $handlers->getPreviewHandler());
 	}//end testGettersReturnTheWiredHandlers()
 
 	/**
@@ -70,7 +70,7 @@ final class FileLifecycleHandlersTest extends TestCase {
 	 * @return void
 	 */
 	public function testInterfaceIsBoundToTheBundle(): void {
-		$this->assertSame(FileLifecycleHandlers::class, FilesRegistrar::bindings()[FileActionHandlersInterface::class]);
+		$this->assertSame(expected: FileLifecycleHandlers::class, actual: FilesRegistrar::bindings()[FileActionHandlersInterface::class]);
 	}//end testInterfaceIsBoundToTheBundle()
 
 	/**
@@ -80,7 +80,7 @@ final class FileLifecycleHandlersTest extends TestCase {
 	 */
 	public function testFileServiceNoLongerExposesTheActionHandlers(): void {
 		foreach (['getBatchHandler', 'getPreviewHandler', 'getVersioningHandler'] as $method) {
-			$this->assertFalse(method_exists(FileService::class, $method), $method);
+			$this->assertFalse(condition: method_exists(FileService::class, $method), message: $method);
 		}
 	}//end testFileServiceNoLongerExposesTheActionHandlers()
 }//end class

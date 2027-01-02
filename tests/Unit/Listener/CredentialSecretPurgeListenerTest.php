@@ -54,7 +54,7 @@ class CredentialSecretPurgeListenerTest extends TestCase {
 	 * @return CredentialSecretPurgeListener
 	 */
 	private function listener(?LoggerInterface $logger = null, bool $fail = false): CredentialSecretPurgeListener {
-		$store = $this->createMock(originalClassName: CredentialStore::class);
+		$store = $this->createMock(type: CredentialStore::class);
 		$store->method('delete')->willReturnCallback(
 			function (string $uuid, string $scope = 'personal') use ($fail): void {
 				if ($fail === true) {
@@ -64,14 +64,14 @@ class CredentialSecretPurgeListenerTest extends TestCase {
 				$this->deleted[] = [$uuid, $scope];
 			}
 		);
-		$slugs = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$slugs = $this->createMock(type: SchemaMapperInterface::class);
 		$slugs->method('getIdToSlugMap')->willReturn([7 => 'brokeredcredential', 8 => 'person']);
 
 		return new CredentialSecretPurgeListener(
 			schemaSlugs: $slugs,
 			removal: new CredentialSecretRemoval(
 				store: $store,
-				logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+				logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 			)
 		);
 	}//end listener()
@@ -135,7 +135,7 @@ class CredentialSecretPurgeListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoreFailureIsLoggedNotThrown(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			$this->stringContains(string: 'could not be removed'),
 			['uuid' => 'c0ffee00-0000-4000-8000-000000000001', 'class' => RuntimeException::class]

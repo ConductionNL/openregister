@@ -44,7 +44,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
 final class AuditTrailMapperIntegrityActionTest extends TestCase {
@@ -153,6 +152,7 @@ final class AuditTrailMapperIntegrityActionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-audittrail-entries-for-all-referential-integrity-actions-must-include-the-initiating-user-context
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-api-consumer-context-via-jwt
 	 */
 	public function testEveryRowOfTheChainCarriesTheDeletersNameAndRequest(): void {
 		$admin = $this->createMock(IUser::class);

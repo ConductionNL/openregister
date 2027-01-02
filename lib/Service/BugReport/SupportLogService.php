@@ -25,8 +25,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\BugReport;
 
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\IConfig;
-use OCP\IUserManager;
 
 /**
  * Selects the log lines a bug report may carry and redacts them.
@@ -48,8 +46,7 @@ class SupportLogService {
 	 *
 	 * @param NextcloudLogReader $reader      Reads the newest log entries
 	 * @param LogMessageRedactor $redactor    Redacts one message
-	 * @param IUserManager       $userManager Resolves display names to redact
-	 * @param IConfig            $config      Holds the data directory
+	 * @param ServerTermSource   $terms       The user names and data directory to redact
 	 * @param ITimeFactory       $timeFactory The clock for the time window
 	 *
 	 * @spec openspec/changes/support-diagnostics/specs/support-diagnostics/spec.md
@@ -57,8 +54,7 @@ class SupportLogService {
 	public function __construct(
 		private readonly NextcloudLogReader $reader,
 		private readonly LogMessageRedactor $redactor,
-		private readonly IUserManager $userManager,
-		private readonly IConfig $config,
+		private readonly ServerTermSource $terms,
 		private readonly ITimeFactory $timeFactory,
 	) {
 	}//end __construct()
@@ -80,8 +76,8 @@ class SupportLogService {
 			fn (array $entry): bool => $this->matches(entry: $entry, query: $query) && $this->isAfter(entry: $entry, since: $since)
 		);
 		$base    = new RedactionTerms(
-			names: $this->userNames(uid: $requesterUid),
-			dataDirectory: $this->config->getSystemValueString('datadirectory', '')
+			names: $this->terms->userNames(uid: $requesterUid),
+			dataDirectory: $this->terms->dataDirectory()
 		);
 
 		return array_map(
@@ -136,21 +132,6 @@ class SupportLogService {
 	}//end isAfter()
 
 	/**
-	 * The uid and display name of a user, as redaction names.
-	 *
-	 * @param string $uid The uid, '' for none
-	 *
-	 * @return list<string> The names
-	 */
-	private function userNames(string $uid): array {
-		if ($uid === '' || $uid === '--') {
-			return [];
-		}
-
-		return array_values(array_filter([$uid, (string)$this->userManager->getDisplayName($uid)]));
-	}//end userNames()
-
-	/**
 	 * The redaction terms for one entry: the requester's names plus the entry user's names.
 	 *
 	 * @param array<string, mixed> $entry The log entry
@@ -159,7 +140,7 @@ class SupportLogService {
 	 * @return RedactionTerms The terms
 	 */
 	private function termsFor(array $entry, RedactionTerms $base): RedactionTerms {
-		$names = array_merge($base->names, $this->userNames(uid: (string)($entry['user'] ?? '')));
+		$names = array_merge($base->names, $this->terms->userNames(uid: (string)($entry['user'] ?? '')));
 
 		return new RedactionTerms(names: $names, dataDirectory: $base->dataDirectory);
 	}//end termsFor()

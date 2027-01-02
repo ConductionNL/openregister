@@ -53,8 +53,6 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysOnList::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\EmptyValueStripper::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]

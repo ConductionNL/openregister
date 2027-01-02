@@ -51,8 +51,6 @@ use UnexpectedValueException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]

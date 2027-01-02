@@ -20,6 +20,7 @@ SHALL resolve to nothing rather than error.
 - **GIVEN** a flow object (with nodes and edges) in the flow store
 - **WHEN** its id is resolved
 - **THEN** its flow document is returned
+- @e2e exclude a service lookup with no screen of its own; asserted by phpunit:Service\Flow\FlowNativeStoreScenariosTest::testAStoredFlowResolvesToItsNodesAndEdges (the document carries the flow id, its nodes and its edges)
 
 #### Scenario: A non-flow object is not a flow
 
@@ -32,6 +33,7 @@ SHALL resolve to nothing rather than error.
 - **GIVEN** no flow register exists
 - **WHEN** flows for an event are listed
 - **THEN** the result is empty and no error is raised
+- @e2e exclude a service lookup with no screen of its own; asserted by phpunit:Service\Flow\FlowNativeStoreScenariosTest::testWithoutAFlowStoreAnEventListsNoFlows (a store that cannot be read lists no flows and throws nothing)
 
 live-verified on 8080 (resolved a real flow-shaped object through the OR resolver;
 absent store returned null); the flow-authoring UI is a separate change

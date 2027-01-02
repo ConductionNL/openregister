@@ -40,12 +40,12 @@ final class ConfigurationJsonImportTest extends TestCase {
 	public function testOnlyTheDataIsRequiredAndTheRestDefaultsAsImportFromJsonDoes(): void {
 		$import = new ConfigurationJsonImport(data: ['components' => []]);
 
-		self::assertSame(['components' => []], $import->data);
-		self::assertNull($import->configuration);
-		self::assertNull($import->owner());
-		self::assertNull($import->appId());
-		self::assertNull($import->version());
-		self::assertFalse($import->force());
+		self::assertSame(expected: ['components' => []], actual: $import->data);
+		self::assertNull(actual: $import->configuration);
+		self::assertNull(actual: $import->owner());
+		self::assertNull(actual: $import->appId());
+		self::assertNull(actual: $import->version());
+		self::assertFalse(condition: $import->force());
 	}//end testOnlyTheDataIsRequiredAndTheRestDefaultsAsImportFromJsonDoes()
 
 	/**
@@ -58,10 +58,10 @@ final class ConfigurationJsonImportTest extends TestCase {
 		$base          = new ConfigurationJsonImport(data: ['x' => 1], configuration: $configuration);
 		$import        = $base->ownedBy(owner: 'owner')->forApp(appId: 'app')->atVersion(version: '1.2.3')->forced(force: true);
 
-		self::assertNotSame($base, $import);
-		self::assertSame(['x' => 1], $import->data);
-		self::assertSame($configuration, $import->configuration);
-		self::assertSame(['owner', 'app', '1.2.3', true], [$import->owner(), $import->appId(), $import->version(), $import->force()]);
-		self::assertSame([null, null, null, false], [$base->owner(), $base->appId(), $base->version(), $base->force()]);
+		self::assertNotSame(expected: $base, actual: $import);
+		self::assertSame(expected: ['x' => 1], actual: $import->data);
+		self::assertSame(expected: $configuration, actual: $import->configuration);
+		self::assertSame(expected: ['owner', 'app', '1.2.3', true], actual: [$import->owner(), $import->appId(), $import->version(), $import->force()]);
+		self::assertSame(expected: [null, null, null, false], actual: [$base->owner(), $base->appId(), $base->version(), $base->force()]);
 	}//end testEachWitherSetsItsValueOnACopy()
 }//end class

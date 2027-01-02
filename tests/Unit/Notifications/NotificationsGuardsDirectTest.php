@@ -264,12 +264,12 @@ class NotificationsGuardsDirectTest extends TestCase
             visibility: (new \ReflectionClass(TimelineVisibilityService::class))->newInstanceWithoutConstructor(),
             guards: new TimelineEntryGuards(
                 audience: new TimelineAudience(
-                    userSession: $this->createMock(originalClassName: IUserSession::class),
+                    userSession: $this->createMock(type: IUserSession::class),
                     groups: null
                 ),
                 closures: $closures
             ),
-            logger: $this->createMock(originalClassName: LoggerInterface::class)
+            logger: $this->createMock(type: LoggerInterface::class)
         );
     }//end timeline()
 

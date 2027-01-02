@@ -45,6 +45,7 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Service\ContactPlacement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\NewContactCard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactCardReader::class)]
 class ContactServiceListingGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/contact-service-listing-golden.json';

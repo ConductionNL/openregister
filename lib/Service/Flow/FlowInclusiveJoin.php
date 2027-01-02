@@ -107,10 +107,9 @@ final class FlowInclusiveJoin {
 		$own        = array_map('strval', $transition->getFroms());
 		$next       = $this->successors(definition: $this->workflow->getDefinition());
 		$downstream = $this->reachable(from: array_map('strval', $transition->getTos()), next: $next);
+		$upstream   = $this->reachable(from: $own, next: $this->predecessors(next: $next));
 		foreach ($marked as $place) {
-			if (in_array($place, $own, true) === false && isset($downstream[$place]) === false
-				&& $this->reachesJoin(place: $place, own: $own, next: $next) === true
-			) {
+			if (in_array($place, $own, true) === false && isset($downstream[$place]) === false && isset($upstream[$place]) === true) {
 				return true;
 			}
 		}
@@ -119,17 +118,22 @@ final class FlowInclusiveJoin {
 	}//end waits()
 
 	/**
-	 * Whether a token on a place can still reach one of the join's own places.
+	 * Place => the places one firing earlier: the successor map reversed.
 	 *
-	 * @param string                           $place The place holding the token.
-	 * @param array<int, string>               $own   The join's own places.
-	 * @param array<string, array<int,string>> $next  The successor places of every place.
+	 * @param array<string, array<int, string>> $next The successor places of every place.
 	 *
-	 * @return bool True when one of the join's own places is reachable.
+	 * @return array<string, array<int, string>> The predecessor places of every place.
 	 */
-	private function reachesJoin(string $place, array $own, array $next): bool {
-		return array_intersect_key($this->reachable(from: [$place], next: $next), array_flip($own)) !== [];
-	}//end reachesJoin()
+	private function predecessors(array $next): array {
+		$previous = [];
+		foreach ($next as $from => $tos) {
+			foreach ($tos as $to) {
+				$previous[$to][] = (string)$from;
+			}
+		}
+
+		return $previous;
+	}//end predecessors()
 
 	/**
 	 * Place => the places one firing further, read from the transitions.

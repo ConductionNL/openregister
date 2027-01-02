@@ -30,7 +30,7 @@ class HtmlReportWriterBodyGoldenTest extends TestCase {
 	 * @return string The HTML of the report grid, without the stylesheet.
 	 */
 	private function render(array $widget, ?array $data): string {
-		$html = (new HtmlReportWriter())->write(['titel' => 'T'], [['widget' => $widget, 'data' => $data]]);
+		$html = (new HtmlReportWriter())->write(['title' => 'T'], [['widget' => $widget, 'data' => $data]]);
 
 		return (string)strstr($html, '<main class="report-grid">');
 	}//end render()

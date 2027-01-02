@@ -107,14 +107,9 @@ final class ImportedSchemaTables
 		try {
 			return $this->registerMapper->getAllRegisterIdsWithSchema(schemaId: $schemaId);
 		} catch (\Exception $e) {
-			$this->logger->warning(
+			$this->warn(
 				message: '[ImportHandler] Could not resolve registers for imported schema; magic table not reconciled',
-				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => $schemaId,
-					'error' => $e->getMessage(),
-				]
+				context: ['line' => __LINE__, 'schema_id' => $schemaId, 'error' => $e->getMessage()]
 			);
 			return null;
 		}
@@ -132,24 +127,28 @@ final class ImportedSchemaTables
 	 */
 	private function reconcileTable(Schema $schema, mixed $registerId): void {
 		try {
-			$register = $this->registerMapper->find(
-				id: (int)$registerId,
-				_rbac: false,
-				_multitenancy: false
-			);
+			$register = $this->registerMapper->find(id: (int)$registerId, _rbac: false, _multitenancy: false);
 			$this->magicMapper->ensureTableForRegisterSchema(register: $register, schema: $schema);
 		} catch (\Exception $e) {
-			$this->logger->warning(
+			$this->warn(
 				message: '[ImportHandler] Failed to reconcile magic table for imported schema',
 				context: [
-					'file' => __FILE__,
-					'line' => __LINE__,
-					'schema_id' => (int)$schema->getId(),
-					'schema_slug' => $schema->getSlug(),
-					'register_id' => $registerId,
-					'error' => $e->getMessage(),
+					'line' => __LINE__, 'schema_id' => (int)$schema->getId(), 'schema_slug' => $schema->getSlug(),
+					'register_id' => $registerId, 'error' => $e->getMessage(),
 				]
 			);
 		}
 	}//end reconcileTable()
+
+	/**
+	 * Log a warning with this file as its source.
+	 *
+	 * @param string               $message The message.
+	 * @param array<string, mixed> $context The context; `line` is where the caller logged it.
+	 *
+	 * @return void
+	 */
+	private function warn(string $message, array $context): void {
+		$this->logger->warning(message: $message, context: (['file' => __FILE__] + $context));
+	}//end warn()
 }//end class

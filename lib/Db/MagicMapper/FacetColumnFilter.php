@@ -69,6 +69,28 @@ final class FacetColumnFilter {
 	}//end equals()
 
 	/**
+	 * Require the JSON column of an untyped property to hold the JSON text, or one of the texts of a list.
+	 *
+	 * Like the containment filter of an array column, this fallback query is PostgreSQL's.
+	 *
+	 * @param mixed $value The JSON text or texts.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	public function equalsJsonText(mixed $value): void {
+		$queryBuilder = $this->queryBuilder;
+		$column       = $queryBuilder->createFunction("{$this->columnName}::text");
+		if (is_array($value) === true) {
+			$queryBuilder->andWhere($queryBuilder->expr()->in($column, $queryBuilder->createNamedParameter($value, IQueryBuilder::PARAM_STR_ARRAY)));
+			return;
+		}
+
+		$queryBuilder->andWhere($queryBuilder->expr()->eq($column, $queryBuilder->createNamedParameter($value)));
+	}//end equalsJsonText()
+
+	/**
 	 * Filter the column as a schema property of the given type.
 	 *
 	 * An array property must contain every value; any other property is
@@ -80,6 +102,11 @@ final class FacetColumnFilter {
 	 * @return void
 	 */
 	public function matchesProperty(mixed $value, string $propertyType): void {
+		if ($propertyType === 'untyped') {
+			$this->equalsJsonText(value: (new ComparableFilterValue())->of(value: $value, propertyType: $propertyType));
+			return;
+		}
+
 		if ($propertyType === 'array') {
 			// Handle JSON array field filtering using containment operator.
 			$this->containsAll(value: $value);

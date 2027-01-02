@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The endpoints and endpoint logs tables.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251128120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251128120000Test extends TestCase {

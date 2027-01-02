@@ -26,6 +26,7 @@ Link table SHALL include `lat`, `lon`, `address`, `address_source`. Rendering SH
 - **GIVEN** 20 linked locations on a dashboard
 - **WHEN** `CnMapCard` renders
 - **THEN** NO geocoding API calls MUST be made
+- @e2e exclude a provider rule with no screen of its own; asserted by phpunit:Service\Integration\Providers\MapsProviderCachedRowsTest::testRowsCarryTheCachedCoordinates (twenty links become twenty rows from their cached coordinates) and ::testTheProviderHasNoWayToGeocode (the provider has no HTTP client or geocoder to call)
 
 ### Requirement: Two Add Flows
 

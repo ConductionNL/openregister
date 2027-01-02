@@ -46,6 +46,8 @@ use RuntimeException;
 #[UsesClass(WriteCause::class)]
 #[UsesClass(CauseFrame::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\SeedFileEntry::class)]
 class SeedDirectoryImporterTest extends TestCase {
 
 	/** The seed directory of one test. */
@@ -307,6 +309,14 @@ class SeedDirectoryImporterTest extends TestCase {
 		self::assertSame([], $this->imports);
 		self::assertSame([], $this->store);
 	}//end testNoSettingDoesNothing()
+
+	public function testTheConfiguredDirectoryIsTrimmedAndNullWhenUnset(): void {
+		$this->setting = '  ';
+		self::assertNull($this->importer()->configuredDirectory());
+
+		$this->setting = ' /srv/seed ';
+		self::assertSame('/srv/seed', $this->importer()->configuredDirectory());
+	}//end testTheConfiguredDirectoryIsTrimmedAndNullWhenUnset()
 
 	public function testARelativePathIsReported(): void {
 		$this->setting = 'seed';

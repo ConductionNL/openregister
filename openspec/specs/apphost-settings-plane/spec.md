@@ -24,6 +24,7 @@ be recorded with both values masked. Per-user preferences SHALL NOT be audited.
 - **GIVEN** an app with `retentionDays` 30
 - **WHEN** an administrator sets it to 90
 - **THEN** the audit trail holds a `settings.updated` entry with app, `retentionDays`, 30, 90 and the administrator, verifiable on the chain
+- @e2e exclude an audit row with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\SettingsChangeAuditorTest::testAChangedKeyBecomesOneRow (one settings.updated row with app, key, old and new value; seen red with the old value recorded as the new one), the actor by testWithNoSessionTheActorIsTheSystem
 
 #### Scenario: a rotated secret is recorded but not readable
 
@@ -50,6 +51,7 @@ export.
 - **GIVEN** an audit trail with object and settings rows
 - **WHEN** the officer filters on kind `settings`
 - **THEN** only settings rows are listed, each with app, key and diff
+- @e2e exclude {a list filter with no screen of its own beyond the audit list; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\AuditTrailSettingsKindFilterTest::testFilteringOnTheSettingsKindListsOnlySettingsRowsWithAppKeyAndDiff (action=settings.* over object and settings rows lists only the settings rows, each with app, key, old and new) and vitest:src/store/modules/auditTrail.category.spec.js (the settings kind asks for action=settings.*)}
 
 ### Requirement: An app declares feature toggles and the plane administers them
 
@@ -97,6 +99,7 @@ for any consuming app, using the ADR-050 response envelope.
 #### Scenario: Canonical settings round-trip
 - **WHEN** a consuming app's settings are read via `index`, modified via `update`, and re-read
 - **THEN** the returned envelope reflects the persisted values and no other endpoint shape is required by the consumer
+- @e2e exclude an HTTP contract with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\AppHost\Controller\GenericSettingsControllerRoundTripTest::testSettingsReadModifiedAndReReadReflectThePersistedValues (index, update and index again return the written value)
 
 #### Scenario: Foundation missing is explicit
 - **WHEN** OpenRegister services are unavailable to a consumer of the generic settings service

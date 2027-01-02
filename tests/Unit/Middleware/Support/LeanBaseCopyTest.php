@@ -34,9 +34,9 @@ class LeanBaseCopyTest extends TestCase {
 	 */
 	public function testStripRemovesOnlyTheTrailingInit(): void {
 		$stripped = LeanBaseCopy::strip(source: self::BASE);
-		$this->assertStringNotContainsString('OC::init();', $stripped);
-		$this->assertStringContainsString('public static function init(): void', $stripped);
-		$this->assertStringStartsWith("<?php\nclass OC {", $stripped);
+		$this->assertStringNotContainsString(needle: 'OC::init();', haystack: $stripped);
+		$this->assertStringContainsString(needle: 'public static function init(): void', haystack: $stripped);
+		$this->assertStringStartsWith(prefix: "<?php\nclass OC {", string: $stripped);
 	}//end testStripRemovesOnlyTheTrailingInit()
 
 	/**
@@ -53,11 +53,11 @@ class LeanBaseCopyTest extends TestCase {
 		file_put_contents($root . '/lib/side.php', "<?php\n\$GLOBALS['leanBootSide'] = __FILE__;\n");
 		$source = "<?php\nrequire_once 'side.php';\nclass " . $class . " {\n\tpublic const DIR = __DIR__;\n}\n\nOC::init();\n";
 
-		$this->assertTrue(LeanBaseCopy::loadOcClass(root: $root, request: ['config' => ['datadirectory' => $root . '/data'], 'baseSource' => $source]));
-		$this->assertTrue(class_exists($class, false));
-		$this->assertSame($root . '/lib', constant($class . '::DIR'));
-		$this->assertSame($root . '/lib/side.php', $GLOBALS['leanBootSide']);
-		$this->assertCount(1, (array)glob($root . '/data/openregister_lean/base-*.php'));
+		$this->assertTrue(condition: LeanBaseCopy::loadOcClass(root: $root, request: ['config' => ['datadirectory' => $root . '/data'], 'baseSource' => $source]));
+		$this->assertTrue(condition: class_exists($class, false));
+		$this->assertSame(expected: $root . '/lib', actual: constant($class . '::DIR'));
+		$this->assertSame(expected: $root . '/lib/side.php', actual: $GLOBALS['leanBootSide']);
+		$this->assertCount(expectedCount: 1, haystack: (array)glob($root . '/data/openregister_lean/base-*.php'));
 	}//end testLoadsTheCopyWithoutRunningInit()
 
 	/**
@@ -67,7 +67,7 @@ class LeanBaseCopyTest extends TestCase {
 	 */
 	public function testRefusesAnUnwritableDataDirectory(): void {
 		$this->assertFalse(
-			LeanBaseCopy::loadOcClass(root: '/nonexistent-root', request: ['config' => ['datadirectory' => '/nonexistent-root/data'], 'baseSource' => self::BASE])
+			condition: LeanBaseCopy::loadOcClass(root: '/nonexistent-root', request: ['config' => ['datadirectory' => '/nonexistent-root/data'], 'baseSource' => self::BASE])
 		);
 	}//end testRefusesAnUnwritableDataDirectory()
 
@@ -91,9 +91,9 @@ class LeanBaseCopyTest extends TestCase {
 			rmdir($root);
 		}
 
-		$this->assertTrue($written);
-		$this->assertSame("<?php\nreturn 1;\n", $content);
-		$this->assertSame(['.', '..', 'copy.php'], array_values($entries));
+		$this->assertTrue(condition: $written);
+		$this->assertSame(expected: "<?php\nreturn 1;\n", actual: $content);
+		$this->assertSame(expected: ['.', '..', 'copy.php'], actual: array_values($entries));
 	}//end testWriteCopyCreatesTheDirectoryAndLeavesNoTemporaryFile()
 
 	/**
@@ -102,7 +102,7 @@ class LeanBaseCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testWriteCopyRefusesADirectoryItCannotCreate(): void {
-		$this->assertFalse(LeanBaseCopy::writeCopy(file: '/proc/no-such-dir/openregister_lean/copy.php', content: 'x'));
-		$this->assertDirectoryDoesNotExist('/proc/no-such-dir/openregister_lean');
+		$this->assertFalse(condition: LeanBaseCopy::writeCopy(file: '/proc/no-such-dir/openregister_lean/copy.php', content: 'x'));
+		$this->assertDirectoryDoesNotExist(directory: '/proc/no-such-dir/openregister_lean');
 	}//end testWriteCopyRefusesADirectoryItCannotCreate()
 }//end class

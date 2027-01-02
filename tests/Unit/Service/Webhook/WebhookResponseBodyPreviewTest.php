@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Webhook;
 
 use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview
- */
+#[CoversClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 final class WebhookResponseBodyPreviewTest extends TestCase {
 
 	/**

@@ -483,7 +483,7 @@ class ObjectFilesArchiveControllerTest extends TestCase {
 				return $real(...$args);
 			}
 		);
-		$archive = $this->createMock(originalClassName: ObjectFilesArchiveInterface::class);
+		$archive = $this->createMock(type: ObjectFilesArchiveInterface::class);
 		$archive->method('createPublishedFilesZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
 		$archive->method('createAllFilesZip')->willReturn(['path' => $tempZip, 'filename' => 'files.zip', 'mimeType' => 'application/zip']);
 		$archive->expects($this->never())->method('recordDownload');

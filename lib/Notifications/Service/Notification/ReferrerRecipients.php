@@ -125,15 +125,25 @@ class ReferrerRecipients {
 			return ['uids' => [], 'unresolved' => [$this->unresolved(id: (string)$location, reason: 'register or schema not found')]];
 		}
 
-		$against = static fn (ObjectEntity $referrer): array => $nested(
-			(array)($entry['recipients'] ?? []),
-			new RecipientSource(data: ($referrer->getObject() ?? []), object: $referrer, context: $source->context, roleGroups: [])
-		);
+		$recipients = (array)($entry['recipients'] ?? []);
+		$against    = fn (ObjectEntity $referrer): array => $nested($recipients, $this->referrerSource(referrer: $referrer, source: $source));
 		$found   = $this->referrers(uuids: $this->referredUuids(entry: $entry, source: $source), location: $location);
 		$reached = $this->reachedThrough(found: $found, against: $against);
 
 		return ['uids' => $this->readers(uids: $reached['uids'], object: $object), 'unresolved' => $reached['unresolved']];
 	}//end resolve()
+
+	/**
+	 * A referring object as the source its nested recipients block resolves against, in the triggering source's context.
+	 *
+	 * @param ObjectEntity    $referrer The referring object.
+	 * @param RecipientSource $source   The triggering source, whose context is kept.
+	 *
+	 * @return RecipientSource
+	 */
+	private function referrerSource(ObjectEntity $referrer, RecipientSource $source): RecipientSource {
+		return new RecipientSource(data: $referrer->getObject(), object: $referrer, context: $source->context, roleGroups: []);
+	}//end referrerSource()
 
 	/**
 	 * The uids the nested block reaches through the referring objects, and what did not resolve.

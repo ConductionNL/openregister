@@ -16,7 +16,6 @@ use OCA\OpenRegister\Migration\Version1Date20261121170000;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,7 +23,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/api-client-libraries/tasks.md#task-1.1
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261121170000::class)]
 class Version1Date20261121170000Test extends TestCase {
 	use SchemaTableMockTrait;
 

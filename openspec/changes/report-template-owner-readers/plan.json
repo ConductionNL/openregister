@@ -1,0 +1,14 @@
+{
+  "change": "report-template-owner-readers",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 17750,
+  "feature_branch": "feature/17750/report-template-owner-readers",
+  "created": "2026-12-26",
+  "tasks": [
+    {"id": 1, "title": "Declare the four sharing properties on `report-templates`", "status": "done"},
+    {"id": 2, "title": "Add the authorization block and its tests", "status": "done"},
+    {"id": 3, "title": "Check that render and export go through the same read check", "status": "done"}
+  ]
+}

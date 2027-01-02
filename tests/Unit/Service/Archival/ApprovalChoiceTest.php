@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Archival\ApprovalChoice
- */
+#[CoversClass(\OCA\OpenRegister\Service\Archival\ApprovalChoice::class)]
 final class ApprovalChoiceTest extends TestCase {
 
 	/**

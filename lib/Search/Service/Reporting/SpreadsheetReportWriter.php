@@ -77,8 +77,8 @@ class SpreadsheetReportWriter {
 	private function newWorkbook(array $dashboard): Spreadsheet {
 		$spreadsheet = new Spreadsheet();
 		$spreadsheet->getProperties()
-			->setTitle((string)($dashboard['titel'] ?? 'Dashboard'))
-			->setDescription((string)($dashboard['beschrijving'] ?? ''))
+			->setTitle((string)($dashboard['title'] ?? 'Dashboard'))
+			->setDescription((string)($dashboard['description'] ?? ''))
 			->setCreator('OpenRegister rapportage');
 		return $spreadsheet;
 	}//end newWorkbook()
@@ -93,8 +93,8 @@ class SpreadsheetReportWriter {
 	 */
 	private function writeOverviewSheet(Worksheet $sheet, array $dashboard): void {
 		$sheet->setTitle('Overview');
-		$title = (string)($dashboard['titel'] ?? 'Dashboard');
-		$this->writeHeading(sheet: $sheet, heading: new SheetHeading(title: $title, subtitle: ($dashboard['beschrijving'] ?? null), fontSize: 16));
+		$title = (string)($dashboard['title'] ?? 'Dashboard');
+		$this->writeHeading(sheet: $sheet, heading: new SheetHeading(title: $title, subtitle: ($dashboard['description'] ?? null), fontSize: 16));
 		$this->writeCells(
 			sheet: $sheet,
 			cells: [

@@ -63,7 +63,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\StoredEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\AccessLinkUse::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\LinkAct::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\TrimmedRequestParam::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkControllerDownloadTest extends TestCase {
 

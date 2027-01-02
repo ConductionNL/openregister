@@ -229,6 +229,17 @@ class MagicMapperDelegationAndGuardTest extends TestCase {
 		self::assertFalse($mapper->publicReadLiftsOrganisationFilter($schema));
 	}
 
+	public function testTheCrossOrganisationBranchSqlIsTheRbacHandlersAnswer(): void {
+		$mapper = $this->makeMapper();
+		$schema = $this->schema(5);
+
+		$handler = $this->createMock(MagicRbacHandler::class);
+		$handler->expects($this->once())->method('getCrossOrganisationBranchSql')->with($schema)->willReturn('("tenant" = \'B\')');
+		$this->inject($mapper, 'rbacHandler', $handler);
+
+		self::assertSame('("tenant" = \'B\')', $mapper->organisationBoundaryCrossOrganisationBranchSql($schema));
+	}
+
 	public function testSearchHandlerDelegationsPassThrough(): void {
 		$mapper = $this->makeMapper();
 		$schema = $this->schema(4);

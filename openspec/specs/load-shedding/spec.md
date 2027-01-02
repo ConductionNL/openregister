@@ -54,6 +54,7 @@ Open Register SHALL treat its database as under pressure when, over the last 60 
 - **WHEN** a data steward starts an export with `GET /api/objects/zaken/zaak/export` and a caseworker saves one case with `PUT /api/objects/zaken/zaak/{id}`
 - **THEN** the export gets 503 with `Retry-After: 30` and `dependency` `database`
 - **AND** the save succeeds with 200
+- @e2e exclude database pressure cannot be produced on demand in the e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Middleware\LoadSheddingSheddableTest::testAnExportIsRefusedUnderPressureWithRetryAfterThirty and ::testASingleObjectSavePassesUnderPressure (the save test seen red with every method shed under pressure)
 
 ### Requirement: A webhook to a failing receiver waits for it
 
@@ -65,6 +66,7 @@ When the breaker for a webhook receiver's host is open, Open Register SHALL NOT 
 - **WHEN** caseworkers update 200 records in the next minute
 - **THEN** the receiver gets no request until the cool-down ends
 - **AND** the 200 deliveries are queued for retry with their attempt count unchanged
+- @e2e exclude a webhook receiver failing on demand is not part of the e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\WebhookServiceBreakerTest::testAnOpenBreakerDefersTheDeliveryWithoutSendingOrCountingAnAttempt (seen red with the breaker check removed from the delivery)
 
 ### Requirement: Administrators see and reset breakers
 

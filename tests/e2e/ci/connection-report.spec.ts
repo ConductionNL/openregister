@@ -22,6 +22,8 @@ import type { APIRequestContext, Page } from '@playwright/test'
  * count from the subject.
  *
  * Hermetic: it switches the report off again at the end.
+ *
+ * @e2e scheduled-report-jobs::an-administrator-switches-the-daily-report-on
  */
 import { expect, request as pwRequest, test } from '@playwright/test'
 import { execSync } from 'child_process'
@@ -187,8 +189,16 @@ test.describe('connection report by e-mail', () => {
 			kind?: string
 			lastStatus?: string
 			recipients?: unknown
+			scheduleType?: string
+			scheduleHour?: number
 		}>
 		const report = reports.find((r) => r.kind === 'connection-health')
+		// The saved report is daily, at the default 07:00, to every administrator.
+		expect(report?.scheduleType, 'the report runs daily').toBe('daily')
+		expect(report?.scheduleHour, 'the report runs at 07:00').toBe(7)
+		expect(report?.recipients, 'the report goes to all administrators').toContain(
+			'@admins',
+		)
 		expect(report?.lastStatus, 'the run record says the mail went out').toBe(
 			'success',
 		)

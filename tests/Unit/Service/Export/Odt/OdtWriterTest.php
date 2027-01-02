@@ -156,7 +156,7 @@ class OdtWriterTest extends TestCase {
 	 */
 	public function testReportBecomesHeadingsTablesAndHeadlines(): void {
 		$html = (new HtmlReportWriter())->write(
-			dashboard: ['titel' => 'Kwartaal', 'beschrijving' => 'Overzicht Q3'],
+			dashboard: ['title' => 'Kwartaal', 'description' => 'Overzicht Q3'],
 			resolvedWidgets: [
 				['widget' => ['title' => 'Open zaken', 'type' => 'kpi'], 'data' => ['value' => 42]],
 				['widget' => ['title' => 'Per status', 'type' => 'table'], 'data' => ['groups' => [['key' => 'open', 'count' => 3], ['key' => 'dicht', 'count' => 9]]]],

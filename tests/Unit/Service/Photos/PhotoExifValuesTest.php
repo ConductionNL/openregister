@@ -45,13 +45,13 @@ final class PhotoExifValuesTest extends TestCase {
 		$stamp = new PhotoExifStamp(fileId: 42, etag: 'etag-1');
 		$this->assertSame(expected: [42, 'etag-1'], actual: [$stamp->fileId, $stamp->etag]);
 
-		$store   = $this->createMock(PhotoExifStore::class);
-		$reader  = $this->createMock(PhotoExifReader::class);
+		$store   = $this->createMock(type: PhotoExifStore::class);
+		$reader  = $this->createMock(type: PhotoExifReader::class);
 		$sources = new PhotoExifSources(store: $store, reader: $reader);
 		$this->assertSame(expected: [$store, $reader], actual: [$sources->store, $sources->reader]);
 
-		$files = $this->createMock(AlbumPhotoFile::class);
-		$cache = $this->createMock(PhotoExifCache::class);
+		$files = $this->createMock(type: AlbumPhotoFile::class);
+		$cache = $this->createMock(type: PhotoExifCache::class);
 		$reach = new PhotoExifReach(photoFiles: $files, exifCache: $cache);
 		$this->assertSame(expected: [$files, $cache], actual: [$reach->photoFiles, $reach->exifCache]);
 	}//end testTheValuesKeepTheirParts()

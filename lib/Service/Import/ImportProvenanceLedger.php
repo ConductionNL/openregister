@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCP\DB\Exception as DbException;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -89,7 +90,7 @@ class ImportProvenanceLedger {
 	 * @param IQueryBuilder                        $qb       The query the parameters belong to.
 	 * @param array{0: int, 1: int, 2: Provenance} $identity The destination register, the destination schema and the record's foreign identity.
 	 *
-	 * @return array<string, string> The parameter placeholders by column.
+	 * @return array<string, IParameter> The parameter placeholders by column.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */

@@ -1182,13 +1182,15 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 */
 	private function persistAnonymisationLog(Node $node, int $replacements): void {
 		$this->logWriter->persist(
-			fileId: $this->sourceFileId(node: $node),
-			mimeType: $this->logMimeType(node: $node),
-			replacements: $replacements,
-			stepsRan: $this->stepsRan,
-			sanitization: $this->lastSanitization,
-			profile: $this->runProfile,
-			verification: $this->lastVerification,
+			run: new AnonymisationRunRecord(
+				fileId: $this->sourceFileId(node: $node),
+				mimeType: $this->logMimeType(node: $node),
+				replacements: $replacements,
+				stepsRan: $this->stepsRan,
+				sanitization: $this->lastSanitization,
+				profile: $this->runProfile,
+				verification: $this->lastVerification,
+			)
 		);
 	}//end persistAnonymisationLog()
 

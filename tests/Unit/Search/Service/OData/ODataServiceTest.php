@@ -36,7 +36,7 @@ use OCA\OpenRegister\Search\Service\OData\ODataPageSearch;
 use OCA\OpenRegister\Search\Service\OData\ODataReadablePairs;
 use OCA\OpenRegister\Search\Service\OData\ODataService;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 

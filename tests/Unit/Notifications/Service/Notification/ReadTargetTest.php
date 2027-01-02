@@ -33,9 +33,9 @@ class ReadTargetTest extends TestCase {
 
 		$target = new ReadTarget(object: $object, schema: $schema);
 
-		$this->assertSame($object, $target->object);
-		$this->assertSame($schema, $target->schema);
-		$this->assertSame('o-7', $target->object->getUuid());
-		$this->assertSame('case', $target->schema->getSlug());
+		$this->assertSame(expected: $object, actual: $target->object);
+		$this->assertSame(expected: $schema, actual: $target->schema);
+		$this->assertSame(expected: 'o-7', actual: $target->object->getUuid());
+		$this->assertSame(expected: 'case', actual: $target->schema->getSlug());
 	}
 }//end class

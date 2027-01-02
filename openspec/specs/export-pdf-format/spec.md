@@ -12,11 +12,13 @@ TBD - created by archiving change export-pdf-format. Update Purpose after archiv
 - **THEN** `ExportService::exportToPdf()` returns bytes beginning with the `%PDF` magic header
 - **AND** the document is A4 landscape with a title section naming the register and schema, the export timestamp, and "12" as the object count
 - **AND** the table contains one row per object with columns `id`, `titel`, `status`, `locatie` matching the same header set `getHeaders()` produces for CSV/Excel
+- @e2e exclude a PDF export of the export service with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testExportToPdfProducesValidPdfMagicBytes (the `%PDF` header), ::testExportToPdfIsMadeFromAnA4LandscapeDocumentOfTheObjects (A4 landscape page and the count of 12) and ::testBuildPdfSectionNamesTheSchemaCountsTheObjectsAndHasOneRowPerObject (title, timestamp, count, one row per object and the columns); also asserted end to end by ::testAnExportOfTwelveObjectsIsALandscapeTableWithOneRowEach (register, schema, count 12, the property columns as headers and one row per object)
 
 #### Scenario: Column selection and property-RBAC parity with CSV/Excel
 - **GIVEN** a schema property is hidden via `hideOnCollection: true` or denied by `PropertyRbacHandler::canReadProperty()` for the current user
 - **WHEN** the same register/schema is exported to `pdf`, `csv`, and `excel` for that user
 - **THEN** the hidden/denied property SHALL be absent from all three outputs' header sets identically
+- @e2e exclude a column rule of the export service with no screen of its own; asserted by phpunit:Service\ExportServicePdfTest::testBuildPdfSectionOmitsHiddenOnCollectionProperties and ::testBuildPdfSectionOmitsPropertyDeniedByRbac (PDF), Service\ExportServiceTest::testExportToCsvSkipsHiddenOnCollectionProperties and ::testExportToCsvWithRbacRestrictions (CSV), and Service\ExportServiceTest::testExportToExcelSkipsHiddenOnCollectionProperties and ::testExportToExcelSkipsRbacRestrictedProperties (Excel)
 
 #### Scenario: Empty result set still yields a valid PDF
 - **GIVEN** a schema with zero matching objects for the given filters
@@ -113,6 +115,7 @@ NOT fail the export.
 - **GIVEN** an instance without thematiq
 - **WHEN** the same export runs
 - **THEN** the file has the current layout and the export succeeds
+- @e2e exclude the absence of an app on the instance, not drivable on the shared CI stack that has thematiq; asserted by phpunit:Service\ExportServicePdfTest::testWithoutAProfileTheExportKeepsThePlainLayout (no house-style profile: the plain layout, and the export succeeds)
 
 ### Requirement: A single record exports as a PDF
 

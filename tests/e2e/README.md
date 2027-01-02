@@ -28,7 +28,7 @@ NEXTCLOUD_URL=http://localhost:8080 npm run test:e2e
 | `manifest-shell.spec.ts` | CnAppRoot manifest shell mounts; registry dispatch for index/detail/dashboard routes; nav sections + order; no deprecation warning | UI (manifest) |
 | `ui-navigation.spec.ts` | All main nav routes load the app-content shell | UI (nav) |
 | `core-crud.spec.ts` | Register/schema/object create + edit through the real UI modals | UI (CRUD) |
-| `leaf-screenshots.spec.ts` | One PNG per provider tab — via the **isolated** `IntegrationsView` | UI (screenshots) |
+| `leaf-screenshots.spec.ts` | One PNG per provider tab — via the object detail page's integrations tab | UI (screenshots) |
 | **`integration-mount.spec.ts`** | **Each advertised provider tab MOUNTS a component on the real `ObjectDetails.vue` page** | **UI (mount)** |
 | `docs-screenshots.spec.ts` | Journeydoc tutorial screenshots (`--project docs-capture`) | UI (screenshots) |
 
@@ -62,8 +62,8 @@ empty). The API-only specs above could not catch this — they never open
 an object detail page in a browser.
 
 `integration-mount.spec.ts` navigates to a **real object detail page**
-(the `ObjectDetails.vue` surface, *not* the isolated `IntegrationsView`
-used by `leaf-screenshots.spec.ts`), opens the Integrations tab, walks
+(the `ObjectDetails.vue` surface, the same page `leaf-screenshots.spec.ts`
+drives), opens the Integrations tab, walks
 every advertised provider's inner sub-tab, and asserts each one mounts a
 non-empty component.
 

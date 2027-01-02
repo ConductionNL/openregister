@@ -22,9 +22,9 @@ namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 
 use OCA\OpenRegister\Capabilities\UrnCapability;
 use OCA\OpenRegister\Kernel\Contracts\Core\UrnInstanceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\UrnService;
-use OCA\OpenRegister\Service\UrnServiceInterface;
 use PHPUnit\Framework\TestCase;
 
 /**

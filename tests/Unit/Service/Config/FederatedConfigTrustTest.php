@@ -48,7 +48,7 @@ class FederatedConfigTrustTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->stored = [];
-		$appConfig    = $this->createMock(IAppConfig::class);
+		$appConfig    = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($app === 'openregister' ? ($this->stored[$key] ?? $default) : $default)
 		);
@@ -58,7 +58,7 @@ class FederatedConfigTrustTest extends TestCase {
 				return true;
 			}
 		);
-		$this->signer = $this->createMock(BundleSigner::class);
+		$this->signer = $this->createMock(type: BundleSigner::class);
 		$this->trust  = new FederatedConfigTrust(appConfig: $appConfig, signer: $this->signer);
 	}
 
@@ -72,26 +72,26 @@ class FederatedConfigTrustTest extends TestCase {
 		];
 
 		$this->assertSame(
-			[
+			expected: [
 				'sourceAllowlist' => 'ConductionNL',
 				'trustedKeys' => 'k1,k2',
 				'publishGroups' => 'admin',
 				'installGroups' => 'editors',
 				'allowUnverifiedBundles' => 'true',
 			],
-			$this->trust->config()
+			actual: $this->trust->config()
 		);
 	}
 
 	public function testSetTrimsAndStoresUnderTheFieldsKey(): void {
 		$this->trust->set(field: 'publishGroups', value: '  admin,editors ');
 
-		$this->assertSame(['federated_config_publish_groups' => 'admin,editors'], $this->stored);
+		$this->assertSame(expected: ['federated_config_publish_groups' => 'admin,editors'], actual: $this->stored);
 	}
 
 	public function testSetRefusesAnUnknownField(): void {
-		$this->expectException(UnexpectedValueException::class);
-		$this->expectExceptionMessage('Unknown trust setting "nope".');
+		$this->expectException(exception: UnexpectedValueException::class);
+		$this->expectExceptionMessage(message: 'Unknown trust setting "nope".');
 
 		$this->trust->set(field: 'nope', value: 'x');
 	}
@@ -113,7 +113,7 @@ class FederatedConfigTrustTest extends TestCase {
 	public function testSetStoresTheAllowanceAsTrueOrEmpty(string $sent, string $stored): void {
 		$this->trust->set(field: 'allowUnverifiedBundles', value: $sent);
 
-		$this->assertSame($stored, $this->stored['federated_config_allow_unverified_bundles']);
+		$this->assertSame(expected: $stored, actual: $this->stored['federated_config_allow_unverified_bundles']);
 	}
 
 	public function testTrustKeyAppendsOnceAndIgnoresBlanks(): void {
@@ -123,7 +123,7 @@ class FederatedConfigTrustTest extends TestCase {
 		$this->trust->trustKey(publicKey: 'k1');
 		$this->trust->trustKey(publicKey: '   ');
 
-		$this->assertSame('k1,k2,k3', $this->stored['federated_config_trusted_keys']);
+		$this->assertSame(expected: 'k1,k2,k3', actual: $this->stored['federated_config_trusted_keys']);
 	}
 
 	/**
@@ -144,14 +144,14 @@ class FederatedConfigTrustTest extends TestCase {
 	public function testAllowsFollowsTheAllowlist(string $allowlist, string $source, bool $allowed): void {
 		$this->stored['federated_config_source_allowlist'] = $allowlist;
 
-		$this->assertSame($allowed, $this->trust->allows(source: $source));
+		$this->assertSame(expected: $allowed, actual: $this->trust->allows(source: $source));
 	}
 
 	public function testVouchForRefusesASourceOffTheAllowlistBeforeVerifying(): void {
 		$this->signer->expects($this->never())->method('verify');
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Source "Someone/else" is not on this organisation\'s allowlist.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Source "Someone/else" is not on this organisation\'s allowlist.');
 
 		$this->trust->vouchFor(bundle: ['a' => 1], source: 'Someone/else');
 	}
@@ -160,8 +160,8 @@ class FederatedConfigTrustTest extends TestCase {
 		$this->stored['federated_config_source_allowlist'] = 'ConductionNL';
 		$this->signer->method('verify')->willReturn(['signed' => true, 'valid' => false, 'trusted' => true]);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Bundle signature is invalid');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Bundle signature is invalid');
 
 		$this->trust->vouchFor(bundle: ['a' => 1], source: 'ConductionNL/a');
 	}
@@ -170,8 +170,8 @@ class FederatedConfigTrustTest extends TestCase {
 		$this->stored['federated_config_source_allowlist'] = 'ConductionNL';
 		$this->signer->method('verify')->willReturn(['signed' => true, 'valid' => true, 'trusted' => false]);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Bundle publisher key is not trusted by this organisation.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Bundle publisher key is not trusted by this organisation.');
 
 		$this->trust->vouchFor(bundle: ['a' => 1], source: 'ConductionNL/a');
 	}
@@ -181,8 +181,8 @@ class FederatedConfigTrustTest extends TestCase {
 		$this->signer->method('verify')->willReturn(['signed' => false, 'valid' => false, 'trusted' => true]);
 		$this->signer->method('enforced')->willReturn(false);
 
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('This organisation has no trusted publisher keys');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'This organisation has no trusted publisher keys');
 
 		$this->trust->vouchFor(bundle: ['a' => 1], source: 'ConductionNL/a');
 	}
@@ -195,7 +195,7 @@ class FederatedConfigTrustTest extends TestCase {
 
 		$this->trust->vouchFor(bundle: ['a' => 1], source: 'ConductionNL/a');
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}
 
 	public function testVouchForPassesAVerifiedBundleWhenKeysAreEnforced(): void {
@@ -205,6 +205,6 @@ class FederatedConfigTrustTest extends TestCase {
 
 		$this->trust->vouchFor(bundle: ['a' => 1], source: 'ConductionNL/a');
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}
 }

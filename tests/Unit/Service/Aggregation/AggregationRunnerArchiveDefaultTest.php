@@ -240,6 +240,38 @@ class AggregationRunnerArchiveDefaultTest extends TestCase {
 		$this->assertStringNotContainsString('_status', (string)$captured['sql']);
 	}//end testADegradedTableGetsNoDraftClause()
 
+	/**
+	 * A bare count on MariaDB/MySQL is one COUNT statement whose answer is the value; no object is read into PHP.
+	 *
+	 * @spec openspec/specs/aggregation-api/spec.md#scenario-a-count-on-mariadb-is-a-count-statement
+	 *
+	 * @return void
+	 */
+	public function testABareCountOnMysqlIsOneCountStatement(): void {
+		$this->wirePlatform(platform: $this->createMock(MySQLPlatform::class));
+		$statements = [];
+		$stmt = $this->createMock(IPreparedStatement::class);
+		$stmt->method('execute')->willReturn($this->createMock(IResult::class));
+		$stmt->method('fetch')->willReturn(['agg' => '4864']);
+		$this->db->method('prepare')->willReturnCallback(
+			function (string $sql) use ($stmt, &$statements) {
+				$statements[] = $sql;
+				return $stmt;
+			}
+		);
+
+		$answer = $this->makeRunner()->runAdhoc(
+			register: $this->makeRegister(),
+			schema: $this->makeSchema(),
+			query: AggregationQuery::create(metric: 'count')
+		);
+
+		$this->assertSame('mysql', $answer['backend']);
+		$this->assertSame(4864, $answer['value']);
+		$this->assertCount(1, $statements, 'one statement answers the count');
+		$this->assertStringStartsWith('SELECT COUNT(*) AS agg FROM `*PREFIX*register_1_schema_zaak`', $statements[0]);
+	}//end testABareCountOnMysqlIsOneCountStatement()
+
 	// -----------------------------------------------------------------------
 	// Helpers.
 	// -----------------------------------------------------------------------

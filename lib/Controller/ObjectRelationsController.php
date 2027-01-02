@@ -34,25 +34,17 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use InvalidArgumentException;
-use OCA\OpenRegister\Controller\Support\DerivedLineage;
 use OCA\OpenRegister\Controller\Support\ObjectDerivation;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices;
-use OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver;
+use OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
+use OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight;
 use OCA\OpenRegister\Controller\Support\ProseReference;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\ObjectRelation;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
-use OCA\OpenRegister\Service\Relation\Derivation;
-use OCA\OpenRegister\Service\Relation\ExternalLink;
 use OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface;
-use OCA\OpenRegister\Service\Relation\ProseMention;
-use OCA\OpenRegister\Service\Relation\ProvenanceLink;
-use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -85,13 +77,6 @@ class ObjectRelationsController extends Controller {
 	private readonly ObjectReadAccessInterface $access;
 
 	/**
-	 * Asks the object's update right before a relation row is written onto it or withdrawn from it.
-	 *
-	 * @var PermissionCheckInterface
-	 */
-	private readonly PermissionCheckInterface $permissions;
-
-	/**
 	 * The request parameters these routes read.
 	 *
 	 * @var ObjectRelationsRequest
@@ -99,11 +84,18 @@ class ObjectRelationsController extends Controller {
 	private readonly ObjectRelationsRequest $params;
 
 	/**
-	 * Creates a derived object and records its provenance.
+	 * Writes and renders the relation rows.
 	 *
-	 * @var ObjectRelationsDeriver
+	 * @var ObjectRelationsRecordings
 	 */
-	private readonly ObjectRelationsDeriver $deriver;
+	private readonly ObjectRelationsRecordings $recordings;
+
+	/**
+	 * Asks the update right an object's relation rows hang off.
+	 *
+	 * @var ObjectRelationsUpdateRight
+	 */
+	private readonly ObjectRelationsUpdateRight $updateRight;
 
 	/**
 	 * Constructor.
@@ -118,9 +110,9 @@ class ObjectRelationsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->relations = $services->graph->relations;
 		$this->access = $services->guards->access;
-		$this->permissions = $services->guards->permissions;
+		$this->updateRight = new ObjectRelationsUpdateRight(access: $this->access, permissions: $services->guards->permissions);
 		$this->params = new ObjectRelationsRequest(request: $request);
-		$this->deriver = new ObjectRelationsDeriver(graph: $services->graph, params: $this->params);
+		$this->recordings = new ObjectRelationsRecordings(graph: $services->graph, params: $this->params);
 	}//end __construct()
 
 	/**
@@ -215,7 +207,7 @@ class ObjectRelationsController extends Controller {
 			);
 		}
 
-		return $this->addExternalLink(object: $object);
+		return $this->recordings->addExternalLink(object: $object, url: (string)$this->request->getParam('url', ''));
 	}//end addLinkFor()
 
 	/**
@@ -231,54 +223,12 @@ class ObjectRelationsController extends Controller {
 			return $this->access->notReadable();
 		}
 
-		if ($this->mayUpdate(object: $object) === false) {
-			// 403, not 404: the caller can already see the object, so the
-			// refusal confirms nothing they do not know.
+		if ($this->updateRight->allows(object: $object) === false) {
 			return new JSONResponse(data: ['error' => 'You may not change this object.'], statusCode: 403);
 		}
 
 		return $object;
 	}//end changeableObject()
-
-	/**
-	 * Add an external address to an object.
-	 *
-	 * @param ObjectEntity $object The object the link hangs off.
-	 *
-	 * @return JSONResponse The row, or the refusal.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	private function addExternalLink(ObjectEntity $object): JSONResponse {
-		try {
-			$row = $this->externalLink(object: $object);
-		} catch (InvalidArgumentException $e) {
-			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 422);
-		}
-
-		return new JSONResponse(data: $this->renderOutgoing(row: $row), statusCode: 201);
-	}//end addExternalLink()
-
-	/**
-	 * Write the external address the request names onto an object.
-	 *
-	 * @param ObjectEntity $object The object the link hangs off.
-	 *
-	 * @return ObjectRelation The row.
-	 *
-	 * @throws InvalidArgumentException When the store refuses the address.
-	 */
-	private function externalLink(ObjectEntity $object): ObjectRelation {
-		return $this->relations->addExternalLink(
-			source: $this->params->endpointOf(object: $object),
-			link: new ExternalLink(
-				url: (string)$this->request->getParam('url', ''),
-				title: $this->params->stringParam(name: 'title'),
-				relationType: $this->params->stringParam(name: 'type'),
-				label: $this->params->stringParam(name: 'label')
-			)
-		);
-	}//end externalLink()
 
 	/**
 	 * Record a reference written in prose, on both sides.
@@ -311,55 +261,8 @@ class ObjectRelationsController extends Controller {
 			return $this->access->notReadable();
 		}
 
-		return $this->proseAnswer(rendered: $this->recordProse(reference: new ProseReference(source: $source, far: $named, anchor: $anchor)));
+		return $this->recordings->proseAnswer(reference: new ProseReference(source: $source, far: $named, anchor: $anchor));
 	}//end addProseReference()
-
-	/**
-	 * Write the rows of one prose reference and render them.
-	 *
-	 * @param ProseReference $reference The two ends, the far one already read under the caller's RBAC, and the anchor.
-	 *
-	 * @return array<int, array<string, mixed>> The rendered rows written; none when the mention was already there.
-	 */
-	private function recordProse(ProseReference $reference): array {
-		$rows = $this->relations->recordProseReference(
-			mention: new ProseMention(
-				source: $this->params->endpointOf(object: $reference->source),
-				target: $this->params->endpointOf(object: $reference->far),
-				anchor: $reference->anchor,
-				relationType: $this->params->stringParam(name: 'type')
-			)
-		);
-
-		$rendered = [];
-		foreach ($rows as $row) {
-			$rendered[] = $this->renderOutgoing(row: $row);
-		}
-
-		return $rendered;
-	}//end recordProse()
-
-	/**
-	 * The answer to a recorded prose reference.
-	 *
-	 * @param array<int, array<string, mixed>> $rendered The rendered rows written.
-	 *
-	 * @return JSONResponse 201 with the rows, or 200 when nothing was written.
-	 */
-	private function proseAnswer(array $rendered): JSONResponse {
-		// 200 rather than 201 when the mention was already there: saving the
-		// same text twice writes nothing, and answering 201 would tell the
-		// caller a row was created when none was.
-		$status = 201;
-		if ($rendered === []) {
-			$status = 200;
-		}
-
-		return new JSONResponse(
-			data: ['results' => $rendered, 'total' => count($rendered)],
-			statusCode: $status
-		);
-	}//end proseAnswer()
 
 	/**
 	 * Withdraw every relation row one piece of text wrote, on both sides.
@@ -440,7 +343,7 @@ class ObjectRelationsController extends Controller {
 		// A row uuid is not a capability. Without the ownership check the route
 		// would delete any row on any object for anybody who could read one
 		// object, which is the shape of every IDOR that ever shipped.
-		if ($this->ownsRelation(objectUuid: (string)$object->getUuid(), relationId: $relationId) === false
+		if ($this->recordings->ownsRelation(objectUuid: (string)$object->getUuid(), relationId: $relationId) === false
 			|| $this->relations->remove(uuid: $relationId) === false
 		) {
 			return new JSONResponse(data: ['error' => 'No such relation on this object'], statusCode: 404);
@@ -448,24 +351,6 @@ class ObjectRelationsController extends Controller {
 
 		return new JSONResponse(data: ['removed' => $relationId]);
 	}//end removeLinkFor()
-
-	/**
-	 * Whether a relation row is one of an object's own.
-	 *
-	 * @param string $objectUuid The object's uuid.
-	 * @param string $relationId The row's uuid.
-	 *
-	 * @return bool True when the object carries the row.
-	 */
-	private function ownsRelation(string $objectUuid, string $relationId): bool {
-		foreach ($this->relations->relationsFor(objectUuid: $objectUuid) as $row) {
-			if (($row['uuid'] ?? null) === $relationId) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end ownsRelation()
 
 	/**
 	 * Create a new object out of this one, keeping the provenance.
@@ -506,113 +391,14 @@ class ObjectRelationsController extends Controller {
 
 		$data = $this->request->getParam('object');
 		if (is_array($data) === false) {
-			return self::noObjectBody();
+			return new JSONResponse(data: ['error' => 'A derived object needs an "object" body to start from'], statusCode: 422);
 		}
 
-		return $this->deriveFrom(
+		return $this->recordings->derive(
 			derivation: new ObjectDerivation(source: $source, register: (string)$ref->register, schema: (string)$ref->schema),
 			data: $data
 		);
 	}//end deriveFor()
-
-	/**
-	 * The 422 for a derive without an `object` body.
-	 *
-	 * @return JSONResponse
-	 */
-	private static function noObjectBody(): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => 'A derived object needs an "object" body to start from'],
-			statusCode: 422
-		);
-	}//end noObjectBody()
-
-	/**
-	 * Create the derived object and record where it came from.
-	 *
-	 * @param ObjectDerivation     $derivation The object it comes out of, already read under the caller's RBAC, and where the new one goes.
-	 * @param array<string, mixed> $data       The body the new object starts from.
-	 *
-	 * @return JSONResponse The created object and the relation row, or the refusal.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	private function deriveFrom(ObjectDerivation $derivation, array $data): JSONResponse {
-		$derived = $this->deriver->derive(derivation: $derivation, data: $data);
-		if (is_string($derived) === true) {
-			return new JSONResponse(data: ['error' => $derived], statusCode: 422);
-		}
-
-		$row = $this->recordProvenance(
-			lineage: new DerivedLineage(source: $derivation->source, created: $derived['created'], inherited: $derived['inherited']),
-			link: $derived['link']
-		);
-
-		return $this->derivedAnswer(created: $derived['created'], row: $row);
-	}//end deriveFrom()
-
-	/**
-	 * The answer to a derive: the created object and its provenance row.
-	 *
-	 * @param ObjectEntity   $created The created object.
-	 * @param ObjectRelation $row     The provenance row.
-	 *
-	 * @return JSONResponse The 201 answer.
-	 */
-	private function derivedAnswer(ObjectEntity $created, ObjectRelation $row): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'object' => $created->jsonSerialize(),
-				'relation' => $this->renderOutgoing(row: $row),
-			],
-			statusCode: 201
-		);
-	}//end derivedAnswer()
-
-	/**
-	 * Record where a newly created object came from: one row, not two.
-	 *
-	 * A derive that inherited something is a derivation; one that only names
-	 * where it came from is a split. Both carry the entry, because a
-	 * derivation and a split are the same act seen twice and a sub-case
-	 * started from a timeline entry is both. Writing the split row and then
-	 * mutating it into a derivation was two writes for one act, and left
-	 * recordDerived() with no caller at all: a write capability nobody
-	 * reaches is a capability nobody can exercise, which is the shape
-	 * gate-orphaned-write-capability exists to catch.
-	 *
-	 * @param DerivedLineage       $lineage The object it came out of, the new object and what that inherited.
-	 * @param array<string, mixed> $link    The link: the entry it came out of and the vocabulary key naming it.
-	 *
-	 * @return ObjectRelation The provenance row.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	private function recordProvenance(DerivedLineage $lineage, array $link): ObjectRelation {
-		$provenance = new ProvenanceLink(entry: $link['entry'], relationType: $link['type']);
-		if ($lineage->inherited !== []) {
-			return $this->relations->recordDerived(
-				derivation: new Derivation(parent: $lineage->source, child: $lineage->created, link: $provenance, inherited: $lineage->inherited)
-			);
-		}
-
-		return $this->relations->recordSplit(source: $lineage->source, created: $lineage->created, link: $provenance);
-	}//end recordProvenance()
-
-	/**
-	 * One relation row as the API answers it, seen from the object it hangs off.
-	 *
-	 * @param ObjectRelation $row The row.
-	 *
-	 * @return array<string, mixed> The rendered row.
-	 */
-	private function renderOutgoing(ObjectRelation $row): array {
-		return $this->relations->render(
-			row: $row,
-			direction: RelationTypeResolverInterface::DIRECTION_OUTGOING,
-			language: $this->params->language()
-		);
-	}//end renderOutgoing()
 
 	/**
 	 * The object a route names, read under the caller's RBAC, or null when the caller may not read it.
@@ -624,30 +410,4 @@ class ObjectRelationsController extends Controller {
 	private function readableObject(ObjectRef $ref): ?ObjectEntity {
 		return $this->access->readable(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id);
 	}//end readableObject()
-
-	/**
-	 * Whether the caller holds the update right on an object they can already read.
-	 *
-	 * Reading an object is not enough to change what hangs off it: a relation
-	 * row written onto it, or a prose reference withdrawn from it, is a change
-	 * to that object. A schema that does not resolve refuses.
-	 *
-	 * @param ObjectEntity $object The object, already read under the caller's RBAC.
-	 *
-	 * @return bool True when the caller may update it.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	private function mayUpdate(ObjectEntity $object): bool {
-		$schema = $this->access->schemaOf(object: $object);
-		if ($schema === null) {
-			return false;
-		}
-
-		return $this->permissions->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: 'update'))
-				->askedBy(userId: null, objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		);
-	}//end mayUpdate()
 }//end class

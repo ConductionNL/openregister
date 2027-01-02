@@ -71,7 +71,9 @@ class FlowEmailAnnouncer {
 	public function announce(FlowSend $send, FlowSendItem $item): void {
 		try {
 			$sender = new FlowEmailSender(stepName: $this->stepName(fallback: $send->stepName), actingUser: $send->actor);
-			$this->eventDispatcher->dispatchTyped((new FlowEmailSentEventComposer())->compose(item: $item, context: $send->context, sender: $sender));
+			$composer = new FlowEmailSentEventComposer();
+			$origin   = $composer->origin(context: $send->context, sender: $sender);
+			$this->eventDispatcher->dispatchTyped($composer->compose(item: $item, origin: $origin));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				sprintf('[FlowEmailAnnouncer] a FlowEmailSentEvent listener failed after the email was sent: %s', $e->getMessage()),

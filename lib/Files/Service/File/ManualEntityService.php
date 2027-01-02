@@ -76,20 +76,33 @@ class ManualEntityService {
 		ManualEntityRecording $recording,
 		ManualEntityContext $context,
 	) {
-		$this->chunkMatches = new ManualEntityChunkMatches(
-			chunkMapper: $catalogue->chunkMapper,
-			matcher: $catalogue->matcher,
-			entityOrganisation: $context->entityOrganisation
-		);
+		$this->chunkMatches = self::chunkMatches(catalogue: $catalogue, context: $context);
 		$this->write = new ManualEntityWrite(
 			db: $recording->db,
 			logger: $context->logger,
 			catalogueEntry: new ManualEntityCatalogueEntry(gdprEntityMapper: $catalogue->gdprEntityMapper),
-			relationRows: new ManualEntityRelationRows(entityRelationMapper: $catalogue->entityRelationMapper, personCapacity: $context->personCapacity),
-			auditRows: new ManualEntityAuditRows(auditTrailMapper: $recording->auditTrailMapper),
+			rows: ManualEntityRows::of(catalogue: $catalogue, recording: $recording, context: $context),
 		);
 		$this->fileAccess = new ManualEntityFileAccess(recording: $recording, logger: $context->logger);
 	}//end __construct()
+
+	/**
+	 * The matches finder over a manual entity call's chunk reader, matcher and organisation resolver.
+	 *
+	 * @param ManualEntityCatalogue $catalogue The chunk reader and the chunk text matcher.
+	 * @param ManualEntityContext   $context   The resolver that names a new entity's organisation.
+	 *
+	 * @return ManualEntityChunkMatches The finder.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
+	 */
+	private static function chunkMatches(ManualEntityCatalogue $catalogue, ManualEntityContext $context): ManualEntityChunkMatches {
+		return new ManualEntityChunkMatches(
+			chunkMapper: $catalogue->chunkMapper,
+			matcher: $catalogue->matcher,
+			entityOrganisation: $context->entityOrganisation
+		);
+	}//end chunkMatches()
 
 	/**
 	 * Add an operator-supplied manual entity to a file.

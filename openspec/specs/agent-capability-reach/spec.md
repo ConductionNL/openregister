@@ -217,6 +217,7 @@ The system MUST treat `#noapproval` as suppressing the human-approval gate for t
 - **WHEN** the agent invokes it
 - **THEN** OpenRegister RBAC MUST still deny the invocation at invoke time
 - **AND** the waiver MUST NOT be used to obtain access the RBAC layer would refuse
+- @e2e exclude {an invoke-time check with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\McpAgentLimitsTest::testAWaiverDoesNotBypassRbacAtInvokeTime (a waived delete that the RBAC layer refuses comes back as an error naming the denial, and no tool result is returned)}
 
 #### Scenario: A waived, granted, conforming invocation runs without an approval
 

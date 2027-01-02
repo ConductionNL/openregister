@@ -46,7 +46,6 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Mcp\Listener\ContextChatSubmissionListener::class)]
-#[UsesClass(\OCA\OpenRegister\BackgroundJob\IntegrationsJobHandlesInterface::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
@@ -147,6 +146,9 @@ class ContextChatSubmissionDeferralTest extends TestCase {
 		$this->listener->handle($event);
 	}
 
+	/**
+	 * @spec openspec/specs/context-chat-provider/spec.md#requirement-only-opted-in-published-objects-are-submitted-to-context-chat
+	 */
 	public function testAnOptedOutSchemaEnqueuesNothing(): void {
 		$this->deferral->method('isDeferralEnabled')->willReturn(true);
 		$this->schemaMapper->method('find')->willReturn($this->schema(optedIn: false));

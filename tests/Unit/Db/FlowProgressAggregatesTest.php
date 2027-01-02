@@ -41,13 +41,14 @@ use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Db\FlowRunStepMapper::class)]
 #[CoversClass(\OCA\OpenRegister\Db\TaskMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Db\StoredMomentTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\StoredMomentTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
@@ -58,6 +59,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunRetentionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunStoredColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTableParts::class)]
 class FlowProgressAggregatesTest extends TestCase {
 	use FluentQueryBuilderTrait;
 

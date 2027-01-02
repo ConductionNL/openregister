@@ -99,22 +99,31 @@ class StateDeleteGuardListener implements IEventListener {
 			return;
 		}
 
-		$object = $event->getObject();
-		$block  = $this->refusingBlockOf(object: $object);
-		if ($block === null) {
-			return;
+		$block = $this->refusingBlockOf(object: $event->getObject());
+		if ($block !== null) {
+			$this->refuse(event: $event, block: $block);
 		}
+	}//end handle()
 
+	/**
+	 * Veto the delete as a conflict, naming the state that refuses it.
+	 *
+	 * @param ObjectDeletingEvent                   $event The delete about to happen.
+	 * @param array{state: string, message: string} $block The refusing state and its message.
+	 *
+	 * @return void
+	 */
+	private function refuse(ObjectDeletingEvent $event, array $block): void {
 		$this->vetoAsConflict(
 			event: $event,
 			refusal: [
 				'code' => self::ERROR_CODE,
 				'message' => $block['message'],
 				'state' => $block['state'],
-				'uuid' => $object->getUuid(),
+				'uuid' => $event->getObject()->getUuid(),
 			]
 		);
-	}//end handle()
+	}//end refuse()
 
 	/**
 	 * The lifecycle block that refuses deleting the object in its current state, or null.

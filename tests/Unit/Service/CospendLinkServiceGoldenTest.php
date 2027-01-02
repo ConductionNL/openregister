@@ -148,6 +148,11 @@ class CospendLinkServiceGoldenTest extends TestCase {
 		];
 	}//end cases()
 
+	/**
+	 * Every case matches its recorded result; a linked project row has no bill id and a linked bill row has one.
+	 *
+	 * @spec openspec/specs/integration-cospend/spec.md#scenario-link-row-carries-a-single-link-type
+	 */
 	public function testCospendLinkServiceMatchesGolden(): void {
 		$actual = [];
 		foreach (self::cases() as $name => [$method, $args, $over]) {
