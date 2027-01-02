@@ -38,7 +38,8 @@ class Next(unittest.TestCase):
             if a.story.endswith("#1"):
                 raise SystemExit(3)
         pick.cmd_claim = claim
-        pick.gh = lambda path, *args, data=None: {"title": "two", "body": "As a user ..."}
+        pick.gh = lambda path, *args, data=None: {"title": "two", "body": "As a user ...", "state": "open",
+                                                 "labels": [{"name": "status:ready"}]}
         pick.cmd_next(Args())
         self.assertEqual(tried[:2], ["ConductionNL/dossiq#1", "ConductionNL/dossiq#2"])
 
@@ -51,9 +52,32 @@ class Next(unittest.TestCase):
             if a.story.endswith("#1"):
                 raise RuntimeError("HTTP 403: Resource not accessible by personal access token")
         pick.cmd_claim = claim
-        pick.gh = lambda path, *args, data=None: {"title": "two", "body": ""}
+        pick.gh = lambda path, *args, data=None: {"title": "two", "body": "", "state": "open",
+                                                 "labels": [{"name": "status:ready"}]}
         pick.cmd_next(Args())
         self.assertEqual(tried[:2], ["ConductionNL/dossiq#1", "ConductionNL/dossiq#2"])
+
+    def test_a_story_no_longer_ready_is_skipped_before_the_claim(self):
+        self.assertFalse(pick.still_ready({"state": "open", "labels": [{"name": "status:ready"}, {"name": "status:claimed"}]}))
+        self.assertFalse(pick.still_ready({"state": "closed", "labels": [{"name": "status:ready"}]}))
+        self.assertFalse(pick.still_ready({"state": "open", "labels": [{"name": "status:ready"}, {"name": "needs-triage"}]}))
+        self.assertTrue(pick.still_ready({"state": "open", "labels": [{"name": "status:ready"}]}))
+
+    def test_ready_reads_a_fresh_cache_instead_of_searching(self):
+        import json, tempfile
+        from datetime import datetime, timezone
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+            json.dump({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                       "items": [dict(story(1, 5, 3), assignees=[]),
+                                 dict(story(2, 5, 2), assignees=[{"login": "algorithm-conduction"}])]}, f)
+        saved, pick.CACHE = pick.CACHE, f.name
+        pick.search = lambda q, pages=10: self.fail("searched although the cache is fresh")
+        try:
+            self.assertEqual([i["number"] for i in pick.ready("no:assignee")], [1])
+            self.assertEqual([i["number"] for i in pick.ready("assignee:algorithm-conduction")], [2])
+        finally:
+            pick.CACHE = saved
+            os.unlink(f.name)
 
     def test_next_exits_2_when_nothing_is_left(self):
         pick.search = lambda q, pages=10: []
