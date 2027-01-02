@@ -1523,7 +1523,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			$target = self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
 		}
 
-		$upload = self::uploadFor(upload: $upload, fileName: $fileName, unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, rest: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
 		if ($target === null || $upload === null) {
 			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
 		}
@@ -1553,16 +1553,16 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @param FileUpload|string|null $upload   The FileUpload, or the positional file name.
 	 * @param string|null            $fileName The file name passed by name.
-	 * @param FileUpload             $unnamed  The content, share toggle and tags of the published contract, without a name.
+	 * @param FileUpload             $rest     The content, share toggle and tags of the published contract, without a name.
 	 *
 	 * @return FileUpload|null Null when no file name was given.
 	 */
-	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, FileUpload $unnamed): ?FileUpload {
+	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, FileUpload $rest): ?FileUpload {
 		if ($upload instanceof FileUpload) {
 			return $upload;
 		}
 
-		return self::namedUpload(name: $fileName ?? $upload, unnamed: $unnamed);
+		return self::namedUpload(name: $fileName ?? $upload, unnamed: $rest);
 	}//end uploadFor()
 
 	/**
@@ -1617,7 +1617,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		$upload = self::uploadFor(upload: $upload, fileName: $fileName, unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, rest: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}
