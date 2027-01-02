@@ -193,9 +193,9 @@ async function openMergeWizard(registerId: string, schemaId: string): Promise<vo
 		{ waitUntil: 'domcontentloaded' },
 	)
 	await dismissSetupWizard(handlerPage)
-	const row = handlerPage.getByTestId('mdm-duplicate-row')
+	const row = handlerPage.getByTestId('cn-object-row')
 	await expect(row).toHaveCount(1, { timeout: 30_000 })
-	await row.getByTestId('mdm-merge-launch').click()
+	await row.getByRole('button', { name: 'Merge' }).click()
 	await expect(
 		handlerPage.getByRole('dialog', { name: 'Merge objects' }),
 	).toBeVisible()

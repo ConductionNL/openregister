@@ -25,6 +25,7 @@ SHALL restore what the target instance can hold.
 - **GIVEN** a user holding personal API tokens
 - **WHEN** their account is exported
 - **THEN** the export names the tokens and carries no secret value
+- @e2e exclude covered by tests/Unit/Service/UserMigration/PersonalStateMigratorTest.php::testFeedTokenDetailsAreExportedWithoutTheirValue (phpunit), which asserts the exported tokens are exactly their details, no secret value is written and `secretsIncluded` is false
 
 ### Requirement: Objects are not exported, and both ends say so (REQ-PUM-002)
 

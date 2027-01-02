@@ -153,12 +153,14 @@ export default {
 		 * @spec exclude UI plumbing — restores the persisted picker selection on mount
 		 */
 		async restoreSelection() {
-			this.registerModel = this.registerOptionFor(
-				qualityStore.selectedRegister,
-			)
-			await qualityStore.fetchSchemasForRegister(qualityStore.selectedRegister)
+			// The remembered pick may name a register by slug (a library picker page wrote it).
+			const register = findByIdOrSlug(qualityStore.registers, qualityStore.selectedRegister)
+			const registerId = register ? register.id : qualityStore.selectedRegister
+			this.registerModel = this.registerOptionFor(registerId)
+			await qualityStore.fetchSchemasForRegister(registerId)
 			if (qualityStore.selectedSchema) {
-				this.schemaModel = this.schemaOptionFor(qualityStore.selectedSchema)
+				const schema = findByIdOrSlug(qualityStore.schemas, qualityStore.selectedSchema)
+				this.schemaModel = this.schemaOptionFor(schema ? schema.id : qualityStore.selectedSchema)
 			}
 			this.syncRoute(
 				qualityStore.selectedRegister,
