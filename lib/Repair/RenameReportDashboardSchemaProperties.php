@@ -128,20 +128,49 @@ class RenameReportDashboardSchemaProperties implements IRepairStep {
 		}
 
 		try {
-			$schema->setProperties(self::renamedProperties(properties: $schema->getProperties()));
-			$schema->setRequired(self::renamedList(names: $schema->getRequired()));
-			$schema->setConfiguration(self::renamedConfiguration(configuration: (array)$schema->getConfiguration()));
-			$this->schemaMapper->update($schema);
+			$this->write(schema: $schema);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'RenameReportDashboardSchemaProperties: the dashboard schema could not be rewritten.',
-				['exception' => $e->getMessage()]
-			);
-			return 0;
+			return $this->refused(error: $e);
 		}
 
 		return 1;
 	}//end rewrite()
+
+	/**
+	 * Log a refused write.
+	 *
+	 * @param Throwable $error What went wrong.
+	 *
+	 * @return int Always 0: nothing was rewritten.
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
+	 */
+	private function refused(Throwable $error): int {
+		$this->logger->warning(
+			'RenameReportDashboardSchemaProperties: the dashboard schema could not be rewritten.',
+			['exception' => $error->getMessage()]
+		);
+
+		return 0;
+	}//end refused()
+
+	/**
+	 * Store the schema with its properties, required list and object name field renamed.
+	 *
+	 * @param Schema $schema The Dutch dashboard schema.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When the write is refused.
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
+	 */
+	private function write(Schema $schema): void {
+		$schema->setProperties(self::renamedProperties(properties: $schema->getProperties()));
+		$schema->setRequired(self::renamedList(names: $schema->getRequired()));
+		$schema->setConfiguration(self::renamedConfiguration(configuration: (array)$schema->getConfiguration()));
+		$this->schemaMapper->update($schema);
+	}//end write()
 
 	/**
 	 * Whether the schema is the reports dashboard schema that still names Dutch properties.
