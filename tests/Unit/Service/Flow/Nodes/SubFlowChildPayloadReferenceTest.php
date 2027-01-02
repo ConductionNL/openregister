@@ -27,7 +27,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @spec openspec/changes/flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
+ * @spec openspec/changes/archive/2027-01-01-flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
  */
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowChildRuns::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\SubFlowPayloadUse::class)]
