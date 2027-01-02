@@ -7341,6 +7341,7 @@ Controller/Support/SetupControllerServices.php,,Controller,,,,,Configuration
 Listener/Support/NotifyPushPlatform.php,,Listener,,,,,Platform
 Listener/Support/PushSlugResolver.php,,Listener,,,,,Platform
 Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core
+Search/Service/Reporting/ReportReadLog.php,,Search,,,,,Search
 Service/Rbac/RecordOwnerAssignment.php,29,Service,Access,Access/Service/Rbac/RecordOwnerAssignment.php,0,,Core
 Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
@@ -7605,6 +7606,7 @@ Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Search/Service/Reporting/ReportAuditTrailUse.php,,Search,,,,,Search
 Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
 Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
 Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
