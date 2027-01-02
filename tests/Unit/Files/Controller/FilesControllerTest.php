@@ -11,6 +11,7 @@ use OCA\OpenRegister\Files\Controller\FilesController;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\FilesControllerFactory;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -257,8 +258,7 @@ class FilesControllerTest extends TestCase {
 						schemaSlug: (string)$schema,
 						registerId: self::SLUG_FIXTURE[$current]['id'],
 						registerSlug: $current,
-						candidatesElsewhere: $candidates,
-						registerSchemaCount: count($schemas)
+						counts: new SchemaSlugCounts(candidatesElsewhere: $candidates, registerSchemaCount: count($schemas))
 					);
 				}//end if
 
