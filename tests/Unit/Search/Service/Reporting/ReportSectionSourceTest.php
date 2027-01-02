@@ -40,6 +40,16 @@ class ReportSectionSourceTest extends TestCase {
 		$this->assertSame(['status' => 'open', 'type' => 'klacht'], $source->filter);
 	}
 
+	public function testAnEmptySectionDateFieldFallsBackToTheTemplateLikeTheValidator(): void {
+		$template = ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen'], 'dateField' => 'none'];
+		$section  = ['dateField' => ''];
+
+		$source = new ReportSectionSource(template: $template, section: $section);
+
+		$this->assertSame('none', $source->dateField);
+		$this->assertTrue(\OCA\OpenRegister\Search\Service\Reporting\ReportDateWindow::hasNoWindow(template: $template, section: $section));
+	}
+
 	public function testASectionNamingItsOwnSchemaDropsTheTemplatesFilters(): void {
 		$source = new ReportSectionSource(
 			template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'filters' => ['status' => 'open']]],
