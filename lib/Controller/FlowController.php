@@ -1529,7 +1529,7 @@ class FlowController extends Controller {
 	 *
 	 * @return callable The guarded action
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	private function ownersOnly(callable $then): callable {
 		return function (Flow $flow) use ($then): JSONResponse {

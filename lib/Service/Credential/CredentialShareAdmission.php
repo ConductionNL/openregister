@@ -84,7 +84,7 @@ final readonly class CredentialShareAdmission {
 	 *
 	 * @return bool True when a share admits the acting identity.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
+	 * @spec openspec/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
 	 */
 	public function sharedPrincipalAdmits(array $data, ?string $uid, ?string $actingOrganisationId = null): bool {
 		$sharedWith = $this->sharesFor(data: $data, uid: $uid);

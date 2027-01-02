@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
+ * @spec openspec/specs/credential-broker/spec.md#requirement-share-principal-broker-guard
  */
 
 declare(strict_types=1);

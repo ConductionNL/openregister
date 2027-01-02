@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use InvalidArgumentException;
  * a permission principal only; the organisation scoping of every flow query
  * still applies, so a share never crosses a tenant (ADR-002 Rule 1).
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final class FlowShares {
 
@@ -87,7 +87,7 @@ final class FlowShares {
 	 *
 	 * @throws InvalidArgumentException When the list or an entry is malformed.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public static function normalise(mixed $entries): array {
 		if (is_array($entries) === false || array_is_list($entries) === false) {
@@ -207,7 +207,7 @@ final class FlowShares {
 	 *
 	 * @return string|null The column value.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public static function column(array $entries, string $type): ?string {
 		$ids = [];
@@ -235,7 +235,7 @@ final class FlowShares {
 	 *
 	 * @return bool True when granted.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public static function grants(?array $entries, array $ask): bool {
 		if ($ask['uid'] === '' || is_array($entries) === false) {
@@ -272,7 +272,7 @@ final class FlowShares {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public static function withEveryone(array $groupIds): array {
 		$groups   = array_values(array_filter($groupIds, static fn (mixed $groupId): bool => is_string($groupId) === true && $groupId !== ''));

@@ -111,10 +111,10 @@
     "slug": "schema-import",
     "title": "Schema import",
     "title_nl": "Schema importeren",
-    "summary": "You import Schema.org, OpenAPI, or GGM models with automatic dialect detection.",
-    "summary_nl": "Je importeert Schema.org-, OpenAPI- of GGM-modellen met automatische dialectherkenning.",
+    "summary": "You import schemas from schema providers (Objecttypen API instances today; DON, JSON Schema URLs, GitHub folders and OpenAPI documents are in progress), Schema.org and GGM, with a reference plan and a guarded update from source.",
+    "summary_nl": "Je importeert schema's uit schemaproviders (nu Objecttypen-API-instanties; DON, JSON Schema-URL's, GitHub-mappen en OpenAPI-documenten volgen), Schema.org en GGM, met een verwijzingsplan en een beveiligde update vanaf de bron.",
     "status": "stable",
-    "docsUrl": "openspec/specs/schema-import/spec.md"
+    "docsUrl": "docs/Features/schema-import.md"
   },
   {
     "slug": "oas-generation",

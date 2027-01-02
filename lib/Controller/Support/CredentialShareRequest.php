@@ -55,7 +55,7 @@ final class CredentialShareRequest {
 	 *
 	 * @return array<int, array<string, mixed>>|JSONResponse The entries, or the static 400.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
 	 */
 	public function requestedShareEntries(): array|JSONResponse {
 		$requested = $this->request->getParam(SharePrincipalsInterface::PROP_SHARED_WITH);
@@ -84,7 +84,7 @@ final class CredentialShareRequest {
 	 *
 	 * @return array<int, array<string, mixed>> The entries, each with a permission.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-a-brokered-credential-carries-a-principal-share-list
 	 */
 	private function withDefaultPermission(array $entries): array {
 		foreach ($entries as $index => $entry) {
@@ -102,7 +102,7 @@ final class CredentialShareRequest {
 	 *
 	 * @return array<string, mixed> `{sharedWith, sharedUsers, sharedGroups}`.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	public function sharePayload(mixed $sharedWith, array $data): array {
 		return [

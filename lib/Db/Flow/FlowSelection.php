@@ -119,7 +119,7 @@ final class FlowSelection {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	private function applyViewer(IQueryBuilder $qb, IDBConnection $db): void {
 		$viewer = $this->viewer;

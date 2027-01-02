@@ -88,7 +88,7 @@ interface FlowAuthoringInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\FlowEditRefused When a share recipient tries to edit.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function assertEditable(Flow $flow): void;
 

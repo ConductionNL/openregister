@@ -56,7 +56,7 @@ final class CredentialsSharedWithCaller {
 	 *
 	 * @throws Throwable When the credential read fails.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	public function listFor(string $uid): array {
 		$caller = new CredentialCaller(uid: $uid, groups: $this->callerGroups());
@@ -78,7 +78,7 @@ final class CredentialsSharedWithCaller {
 	 *
 	 * @throws Throwable When the read fails.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	private function credentialsWithoutRbac(): array {
 		// Register/schema come from the setter context, as in index().
@@ -94,7 +94,7 @@ final class CredentialsSharedWithCaller {
 	 *
 	 * @return string[] The group ids.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	private function callerGroups(): array {
 		$user = $this->services->session->userSession->getUser();
@@ -113,7 +113,7 @@ final class CredentialsSharedWithCaller {
 	 *
 	 * @return array<int, array<string, mixed>> The shared credentials.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	private function sharedWithCaller(array $all, CredentialCaller $caller): array {
 		$shared = [];
@@ -137,7 +137,7 @@ final class CredentialsSharedWithCaller {
 	 *
 	 * @return bool True when the share list grants the caller `use`.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
+	 * @spec openspec/specs/credential-sharing/spec.md#requirement-shares-are-discoverable-by-owner-and-recipient
 	 */
 	private function sharedForUse(ObjectEntity $object, CredentialCaller $caller): bool {
 		if ($object->getOwner() === $caller->uid) {

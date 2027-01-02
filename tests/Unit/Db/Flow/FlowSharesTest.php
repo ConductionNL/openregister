@@ -30,7 +30,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * FlowShares, FlowViewer and FlowCredentialIdentity.
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final class FlowSharesTest extends TestCase {
 

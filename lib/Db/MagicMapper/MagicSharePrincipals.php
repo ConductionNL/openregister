@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+ * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * such a schema is written and the deriver cannot be resolved, the write is
  * refused rather than stored with lists nobody recomputed.
  *
- * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+ * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
  */
 final class MagicSharePrincipals {
 
@@ -54,7 +54,7 @@ final class MagicSharePrincipals {
 	 *
 	 * @param ContainerInterface $container Resolves the share-principal deriver.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	public function __construct(private readonly ContainerInterface $container) {
 	}//end __construct()
@@ -66,7 +66,7 @@ final class MagicSharePrincipals {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	public static function declares(Schema $schema): bool {
 		$properties = $schema->getProperties();
@@ -86,7 +86,7 @@ final class MagicSharePrincipals {
 	 *
 	 * @throws RuntimeException When the schema declares the lists and no deriver is available.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	public function forObject(array $data, Schema $schema): array {
 		if (self::declares(schema: $schema) === false) {
@@ -109,7 +109,7 @@ final class MagicSharePrincipals {
 	 *
 	 * @throws RuntimeException When the schema declares the lists and no deriver is available.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	public function forRows(array $objects, Schema $schema): array {
 		if (self::declares(schema: $schema) === false) {

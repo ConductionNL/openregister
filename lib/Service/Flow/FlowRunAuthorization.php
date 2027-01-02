@@ -197,7 +197,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 * @return string The verdict.
 	 *
 	 * @spec openspec/specs/flow-engine/spec.md
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	private function verdictForOwnedFlow(IUser $user, Flow $flow): string {
 		$adminVerdict = $this->adminVerdict();
@@ -240,7 +240,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 *
 	 * @return string The verdict.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	private function shareVerdict(IUser $user, Flow $flow): string {
 		try {
@@ -265,7 +265,7 @@ class FlowRunAuthorization implements FlowRunAuthorizationInterface {
 	 *
 	 * @return FlowViewer|null The caller's viewer; null means every flow.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function viewer(): ?FlowViewer {
 		if ($this->access === null) {

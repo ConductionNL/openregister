@@ -128,7 +128,7 @@ final class FlowEditableFields {
 	 * @throws \InvalidArgumentException When the value is neither.
 	 * @throws FlowEditRefused When somebody other than the owner changes it.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	private function applyCredentialIdentity(Flow $flow, mixed $value): void {
 		$value ??= Flow::CREDENTIAL_IDENTITY_RUNNER;

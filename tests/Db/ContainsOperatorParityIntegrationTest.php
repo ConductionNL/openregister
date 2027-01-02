@@ -45,7 +45,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
+ * @spec openspec/specs/flow-sharing/spec.md#requirement-the-single-object-and-list-access-decisions-agree
  */
 
 declare(strict_types=1);

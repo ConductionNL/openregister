@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\FlowRun;
  * Split from {@see FlowRunService}, which builds the guard and hands it here.
  *
  * @spec openspec/specs/flow-runs/spec.md
- * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+ * @spec openspec/specs/flow-sharing/spec.md
  */
 final class FlowNodeContext {
 

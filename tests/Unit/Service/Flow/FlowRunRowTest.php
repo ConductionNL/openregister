@@ -99,7 +99,7 @@ final class FlowRunRowTest extends TestCase {
 	/**
 	 * The run records whose credentials it resolves as, apart from who triggered it (7.3, 7.4).
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 *
 	 * @return void
 	 */

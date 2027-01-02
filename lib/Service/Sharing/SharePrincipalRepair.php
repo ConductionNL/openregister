@@ -21,7 +21,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+ * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
  */
 
 declare(strict_types=1);
@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Walks stored objects page by page and rewrites those whose derived share lists are stale.
  *
- * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+ * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
  */
 final class SharePrincipalRepair {
 
@@ -62,7 +62,7 @@ final class SharePrincipalRepair {
 	 *
 	 * @return array{checked: int, repaired: int, failed: array<int, string>} What was done; failed names the uuids.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	public function repair(Closure $page, Closure $write): array {
 		$report = ['checked' => 0, 'repaired' => 0, 'failed' => []];
@@ -92,7 +92,7 @@ final class SharePrincipalRepair {
 	 *
 	 * @return bool True when the lists are stale.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	public function isStale(array $data): bool {
 		$derived = $this->deriver->apply(object: $data);
@@ -109,7 +109,7 @@ final class SharePrincipalRepair {
 	 *
 	 * @return array{checked: int, repaired: int, failed: array<int, string>} This object's share of the report.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	private function repairOne(ObjectEntity $object, Closure $write): array {
 		$outcome = ['checked' => 1, 'repaired' => 0, 'failed' => []];
@@ -136,7 +136,7 @@ final class SharePrincipalRepair {
 	 *
 	 * @return array{checked: int, repaired: int, failed: array<int, string>} The report with the outcome added.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/tasks.md
+	 * @spec openspec/changes/archive/2026-12-27-shared-credentials-and-flows/tasks.md
 	 */
 	private static function merged(array $report, array $outcome): array {
 		return [

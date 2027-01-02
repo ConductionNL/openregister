@@ -64,7 +64,7 @@ class FlowRunViewerScopeTest extends TestCase {
 	/**
 	 * A recipient of a shared flow owns nothing, so the history is only the runs they triggered.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md#scenario-recipient-sees-only-their-own-runs
+	 * @spec openspec/specs/flow-sharing/spec.md#scenario-recipient-sees-only-their-own-runs
 	 */
 	public function testARequesterSeesOnlyRunsTheyTriggered(): void {
 		$this->assertSame(["andWhere(orX(eq(triggered_by, 'ann')))"], $this->filtersFor('ann', []));

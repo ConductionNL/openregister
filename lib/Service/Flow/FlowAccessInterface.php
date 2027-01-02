@@ -79,7 +79,7 @@ interface FlowAccessInterface {
 	 *
 	 * @return array<int, string> Group ids.
 	 *
-	 * @spec openspec/changes/shared-credentials-and-flows/specs/flow-sharing/spec.md
+	 * @spec openspec/specs/flow-sharing/spec.md
 	 */
 	public function groupIdsOf(IUser $user): array;
 }//end interface
