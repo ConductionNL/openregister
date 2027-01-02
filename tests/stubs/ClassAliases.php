@@ -66,6 +66,11 @@ namespace OCA\OpenRegister\Service\Aggregation {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface AnalyticsSeriesServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\AnalyticsSeriesServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\ApiVersion {
 	interface ApiVersionInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
 	}

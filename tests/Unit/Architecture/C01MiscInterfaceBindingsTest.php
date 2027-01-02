@@ -29,7 +29,7 @@ use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\FeedbackMapper;
 use OCA\OpenRegister\Db\FeedbackMapperInterface;
 use OCA\OpenRegister\Service\AnalyticsSeriesService;
-use OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\AnalyticsSeriesServiceInterface;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\Object\CorrectionService;
