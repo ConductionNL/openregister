@@ -368,3 +368,16 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-01T20:57:18Z rc-1 end ConductionNL/thematiq#4652 slice PR thematiq#4693 (create button type by tokens); reviewed decidiq#3762 CHANGES (branch name fix/ blocks check-branch, 4 risky tests)
 - 2027-01-01T20:57:18Z rc-1 run-end 33m reason:other: one review blocked by auto mode (shillinq#5537 approval, unclaimed), slice of 4652 opened as PR, pick returned only the story already held stories:ConductionNL/thematiq#4652
 2027-01-01T23:28:38Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/dossiq#11346 PR dossiq#11378 (English names in the decision specs)
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/dossiq#10911 PR dossiq#11379
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/dossiq#10910 PR dossiq#11380
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/dossiq#10979 PR dossiq#11381
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/shillinq#5030 PR shillinq#5552
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/pipelinq#6429 PR pipelinq#7120
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/openregister#21939 PR openregister#24409
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/integriq#5799 PR integriq#6310
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/openregister#21287 PR openregister#24412
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/decidiq#3754 slice PR decidiq#3780 (Refs, claim released)
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/shillinq#5044 closed, already passes on the stream
+- 2027-01-02T00:04:15Z rc-1 end ConductionNL/stackiq#3591 released not-buildable (babel part already done, rest needs a dependency decision)
+- 2027-01-02T00:04:15Z rc-1 run-end 42m reason:other: 11 stories worked and 9 PRs opened; review queue left (promotion #24397 had no checks yet, opencatalogi#4232 red gates, the rest over the time or size left); one review posted (thematiq#4719) stories:dossiq#11346,dossiq#10911,dossiq#10910,dossiq#10979,shillinq#5030,pipelinq#6429,openregister#21939,integriq#5799,openregister#21287,decidiq#3754,shillinq#5044,stackiq#3591
