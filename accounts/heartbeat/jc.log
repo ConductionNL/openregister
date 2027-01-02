@@ -3057,3 +3057,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T12:11:30Z jc-8 note: revert openregister#24631 merged; main 064536e56a passes the CI-style modularity check again.
 2027-01-02T12:08:29Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:16:09Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T12:33:26Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T12:42:41Z jc-2 end ConductionNL/dossiq#11325 two unit-size slices (PRs 11606, 11610); rest of list found stale
+2027-01-02T12:42:41Z jc-2 run-end 18m reason:other: review queue held by others, story list mostly stale, context spent stories:ConductionNL/dossiq#11325
