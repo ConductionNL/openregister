@@ -2265,5 +2265,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T04:13:38Z cx-6 end ConductionNL/openregister#21813 merged main in (ReportSourceReaders folded into main's ReportTrailSources), fixed the seeded hardening template's missing columns, posted FIXED
 2027-01-02T04:13:38Z cx-6 opened ConductionNL/openregister#24467 hotfix: main's ReportTemplatesRegisterTest asserted schema 1.4.0 against 1.5.0
 2027-01-02T03:54:04Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T04:15:02Z cx-8 ci-fix ConductionNL/openregister#24454 head 9fb2e420c: phpcs inline IFs and phpmd complexity/static access fixed by splitting ReportDifference; ratchet red on main too (Organisation events), commented
 2027-01-02T04:10:42Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T04:15:23Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
