@@ -28,7 +28,6 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\TalkLinksControllerServices;
 use OCA\OpenRegister\Controller\Support\TalkRoomLinks;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -168,7 +167,7 @@ class TalkLinksController extends Controller {
 	 *   RBAC + multitenancy); the delete is scoped to that object's uuid (ObjectKeyLinkTrait::deleteObjectLinks).
 	 */
 	public function destroy(string $register, string $schema, string $id, string $roomToken): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->unlink(
+		$action = $this->linkActions()->unlink(
 			unlink: fn (string $uuid) => $this->roomLinks->unlink($uuid, $roomToken)
 		);
 
@@ -190,7 +189,7 @@ class TalkLinksController extends Controller {
 	public function rooms(): JSONResponse {
 		return $this->whenTalkInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->roomLinks->availableFor((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->roomLinks->availableFor($this->linkActions()->search())
 			)
 		);
 	}//end rooms()
@@ -233,7 +232,7 @@ class TalkLinksController extends Controller {
 		$link = $this->roomLinks->create(
 			object: $object,
 			name: $name,
-			description: (new LinkedSourceActions(request: $this->request))->optionalString(param: 'description'),
+			description: $this->linkActions()->optionalString(param: 'description'),
 			roomType: $this->roomType()
 		);
 

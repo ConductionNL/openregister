@@ -7697,3 +7697,5 @@ Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
 Service/BulkJob/BulkJobSchemaVersions.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Processes
 Files/Service/File/AnonymisationRunRecords.php,,Files,Files,Files/Service/File/AnonymisationRunRecords.php,0,,Files
+Search/Controller/Support/ViewResponsesInterface.php,,Search,,,,,Search
+Controller/Support/LinkedSourceActionsInterface.php,,Controller,,,,,Integrations

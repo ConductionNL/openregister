@@ -45,9 +45,9 @@ final class TimeTrackerLinkActions {
 	/**
 	 * Reads the request for the linked-source actions.
 	 *
-	 * @var LinkedSourceActions
+	 * @var LinkedSourceActionsInterface
 	 */
-	private readonly LinkedSourceActions $sourceActions;
+	private readonly LinkedSourceActionsInterface $sourceActions;
 
 	/**
 	 * Constructor.

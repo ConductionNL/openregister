@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\PollLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\PollDraftRequest;
@@ -150,7 +149,7 @@ class PollLinksController extends Controller {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $route,
-				action: (new LinkedSourceActions(request: $this->request))->linkById(
+				action: $this->linkActions()->linkById(
 					param: 'pollId',
 					link: fn (ObjectEntity $object, int $pollId) => $this->pollLinkService->linkPoll($this->linkTargetOf(object: $object), $pollId)
 				)
@@ -230,7 +229,7 @@ class PollLinksController extends Controller {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $route,
-				action: (new LinkedSourceActions(request: $this->request))->unlink(
+				action: $this->linkActions()->unlink(
 					unlink: fn (string $uuid) => $this->pollLinkService->unlinkPoll($uuid, (int)$pollId)
 				)
 			)
@@ -253,7 +252,7 @@ class PollLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenPollsInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->pollLinkService->getAvailablePolls((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->pollLinkService->getAvailablePolls($this->linkActions()->search())
 			)
 		);
 	}//end available()

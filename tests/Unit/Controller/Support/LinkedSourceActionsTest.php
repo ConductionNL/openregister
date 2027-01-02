@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use JsonSerializable;
 use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
+use OCA\OpenRegister\Controller\Support\LinkedSourceActionsInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -171,5 +172,17 @@ class LinkedSourceActionsTest extends TestCase {
 
 		$this->assertSame('uuid-1', $seen);
 		$this->assertSame(['success' => true], $response->getData());
+	}
+
+	public function testTheLinkControllersAndTimeTrackerReachTheActionsThroughTheInterface(): void {
+		$builder = new \ReflectionMethod(\OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait::class, 'linkActions');
+		$this->assertSame(LinkedSourceActionsInterface::class, (string) $builder->getReturnType());
+
+		$holder = new \ReflectionProperty(\OCA\OpenRegister\Controller\Support\TimeTrackerLinkActions::class, 'sourceActions');
+		$this->assertSame(LinkedSourceActionsInterface::class, (string) $holder->getType());
+
+		$actions = new LinkedSourceActions(request: $this->request(['search' => 'plan']));
+		$this->assertInstanceOf(LinkedSourceActionsInterface::class, $actions);
+		$this->assertSame('plan', $actions->search());
 	}
 }

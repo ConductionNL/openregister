@@ -20,6 +20,8 @@ namespace OCA\OpenRegister\Controller\Trait;
 
 use Closure;
 use Exception;
+use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
+use OCA\OpenRegister\Controller\Support\LinkedSourceActionsInterface;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
@@ -39,6 +41,17 @@ use OCP\AppFramework\Http\JSONResponse;
 trait ObjectLinkActionsTrait
 {
 	use ResolvesLinkedObjectTrait;
+
+	/**
+	 * The link steps and picker params of the current request.
+	 *
+	 * @return LinkedSourceActionsInterface The steps, reading this request.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	private function linkActions(): LinkedSourceActionsInterface {
+		return new LinkedSourceActions(request: $this->request);
+	}//end linkActions()
 
 	/**
 	 * The 501 answer when the linked Nextcloud app is not installed.

@@ -38,7 +38,6 @@ use Closure;
 use Exception;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\AnalyticsLinksControllerServices;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -166,7 +165,7 @@ class AnalyticsLinksController extends Controller {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $route,
-				action: (new LinkedSourceActions(request: $this->request))->linkById(
+				action: $this->linkActions()->linkById(
 					param: 'reportId',
 					link: fn (ObjectEntity $object, int $reportId) => $this->analyticsLinkService->linkReport($this->linkTargetOf(object: $object), $reportId)
 				)
@@ -267,7 +266,7 @@ class AnalyticsLinksController extends Controller {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $route,
-				action: (new LinkedSourceActions(request: $this->request))->unlink(
+				action: $this->linkActions()->unlink(
 					unlink: fn (string $uuid) => $this->analyticsLinkService->unlinkReport($uuid, (int)$reportId)
 				)
 			)
@@ -291,7 +290,7 @@ class AnalyticsLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenAnalyticsInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->analyticsLinkService->getAvailableReports((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->analyticsLinkService->getAvailableReports($this->linkActions()->search())
 			)
 		);
 	}//end available()

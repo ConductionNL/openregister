@@ -36,7 +36,7 @@ use OCP\IRequest;
  *
  * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
  */
-final class LinkedSourceActions {
+final class LinkedSourceActions implements LinkedSourceActionsInterface {
 
 	/**
 	 * Constructor.
@@ -55,6 +55,7 @@ final class LinkedSourceActions {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
+	#[\Override]
 	public function search(): ?string {
 		return $this->optionalString(param: 'search');
 	}//end search()
@@ -67,6 +68,7 @@ final class LinkedSourceActions {
 	 *
 	 * @spec openspec/specs/integration-xwiki/spec.md
 	 */
+	#[\Override]
 	public function searchPage(): ListQuery {
 		$query = ($this->optionalString(param: 'q') ?? $this->search());
 
@@ -86,6 +88,7 @@ final class LinkedSourceActions {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
+	#[\Override]
 	public function optionalString(string $param): ?string {
 		$value = $this->request->getParam($param);
 		if ($value === null) {
@@ -105,6 +108,7 @@ final class LinkedSourceActions {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
+	#[\Override]
 	public function linkById(string $param, Closure $link): Closure {
 		$request = $this->request;
 
@@ -128,6 +132,7 @@ final class LinkedSourceActions {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
+	#[\Override]
 	public function linkByTexts(array $params, Closure $link): Closure {
 		$request = $this->request;
 
@@ -153,6 +158,7 @@ final class LinkedSourceActions {
 	 *
 	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
 	 */
+	#[\Override]
 	public function unlink(Closure $unlink): Closure {
 		return static function (ObjectEntity $object) use ($unlink): JSONResponse {
 			$unlink($object->getUuid());

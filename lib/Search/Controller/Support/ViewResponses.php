@@ -31,7 +31,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/saved-search-views/spec.md
  */
-final class ViewResponses {
+final class ViewResponses implements ViewResponsesInterface {
 
 	/**
 	 * Constructor.
@@ -54,6 +54,7 @@ final class ViewResponses {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function invalidShares(array $findings): JSONResponse {
 		return new JSONResponse(
 			data: [
@@ -73,6 +74,7 @@ final class ViewResponses {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function refusalFor(InvalidArgumentException $e): JSONResponse {
 		if ($e instanceof InvalidViewAlertException) {
 			return new JSONResponse(data: ['error' => $e->getMessage(), 'field' => $e->getField()] + $e->getDetails(), statusCode: $e->getStatus());
@@ -90,6 +92,7 @@ final class ViewResponses {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function forbiddenFields(array $refused): JSONResponse {
 		$data = [
 			'error'  => 'You may not change these fields on this view: '.implode(', ', $refused),
@@ -106,6 +109,7 @@ final class ViewResponses {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function unauthenticated(): JSONResponse {
 		return new JSONResponse(data: ['error' => 'User not authenticated'], statusCode: 401);
 	}//end unauthenticated()
@@ -117,6 +121,7 @@ final class ViewResponses {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function rangeRequired(): JSONResponse {
 		return new JSONResponse(
 			data: [
@@ -133,6 +138,7 @@ final class ViewResponses {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function viewNotFound(): JSONResponse {
 		return new JSONResponse(
 			data: [
@@ -153,6 +159,7 @@ final class ViewResponses {
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
+	#[\Override]
 	public function failed(array $what, \Exception $e): JSONResponse {
 		$context = ['file' => __FILE__, 'line' => __LINE__];
 		if (isset($what['id']) === true) {
