@@ -424,3 +424,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T19:39:29Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-01T19:46:21Z jc-3 end ConductionNL/hermiq#3282 branch pushed (84b7aef9) with OpenSpec change, claim kept
 - 2027-01-01T19:46:21Z jc-3 run-end 38m reason:other: time used on a red-gate diagnosis (shillinq#5082, commented) and one story slice; planninq#2068 needs a 3-way split, left stories:ConductionNL/hermiq#3282
+2027-01-01T23:39:46Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:09:33Z jc-3 end ConductionNL/buildiq#2748 PR buildiq#2980 (import test memory 1.98 GB to 232 MB)
+2027-01-02T00:09:33Z jc-3 end ConductionNL/buildiq#2981 PR buildiq#2982 (unit suite runs with no errors or warnings with #2980)
+- 2027-01-02T00:09:33Z jc-3 run-end 37m reason:other: queue emptied and no further buildable ready story (portaliq#6042 blocked on decidiq#3781; filinq coverage story list stale, scenario already covered); reviews posted: filinq#3591, pipelinq#7104, learniq#4658, learniq#4676, thematiq#4720; unclaimed: shillinq#5546 (required eslint red), learniq#4677 (phpunit red, cause unknown) stories:ConductionNL/buildiq#2748,ConductionNL/buildiq#2981
