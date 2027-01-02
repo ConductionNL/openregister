@@ -136,7 +136,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 		$object->setUuid(self::STATUS);
 		$object->setRegister('1');
 		$object->setSchema('7');
-		$object->setObject(['name' => 'Open', 'next' => self::STATUS]);
+		$object->setObject(['name' => 'Open', 'next' => self::STATUS, 'others' => [self::STATUS]]);
 
 		return $object;
 	}
@@ -189,7 +189,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 			static function ($id): Schema {
 				return match ((string)$id) {
 					'1' => self::schema(1, ['status' => ['type' => 'string', '$ref' => 'statusType']]),
-					'7', 'statusType' => self::schema(7, ['name' => ['type' => 'string'], 'next' => ['type' => 'string', '$ref' => 'statusType']]),
+					'7', 'statusType' => self::schema(7, ['name' => ['type' => 'string'], 'next' => ['type' => 'string', '$ref' => 'statusType'], 'others' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'statusType']]]),
 					default => throw new DoesNotExistException('no schema ' . $id),
 				};
 			}
@@ -324,5 +324,41 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 		$renderer->render(entity: $this->rows(count: 1)[0], request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame(2, $this->statusRenders);
+	}
+
+	/**
+	 * A two-level extend of a single reference answers the referenced object, as a one-level extend does.
+	 *
+	 * @return void
+	 */
+	public function testATwoLevelExtendOfASingleReferenceKeepsTheReferencedObject(): void {
+		$row = $this->renderer()->render(
+			entity: $this->rows(count: 1)[0],
+			request: RenderRequest::nested(extend: ['status', 'status.next'], path: new RenderPath(depth: 0, visitedIds: []))
+		)->jsonSerialize();
+
+		$next = $row['status']['next'];
+		$this->assertIsArray($next);
+		$this->assertFalse(array_is_list($next), 'A single reference stays one object, not a list of its fields.');
+		$this->assertSame(self::STATUS, $next['id'] ?? ($next['@self']['id'] ?? null));
+		$this->assertNotContains('Open', $next, 'The fields of the object are not turned into list entries.');
+	}
+
+	/**
+	 * A two-level extend of a list of references still answers a list of rendered objects.
+	 *
+	 * @return void
+	 */
+	public function testATwoLevelExtendOfAListOfReferencesStaysAList(): void {
+		$row = $this->renderer()->render(
+			entity: $this->rows(count: 1)[0],
+			request: RenderRequest::nested(extend: ['status', 'status.others'], path: new RenderPath(depth: 0, visitedIds: []))
+		)->jsonSerialize();
+
+		$others = $row['status']['others'];
+		$this->assertTrue(array_is_list($others));
+		$this->assertCount(1, $others);
+		$this->assertIsArray($others[0]);
+		$this->assertSame(self::STATUS, $others[0]['id'] ?? ($others[0]['@self']['id'] ?? null));
 	}
 }

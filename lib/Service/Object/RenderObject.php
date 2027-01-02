@@ -4722,6 +4722,12 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 			return;
 		}
 
+		if (is_array($value) === true && self::isRenderedObject(value: $value) === true) {
+			// A single reference the nested render already extended: keep the object, not a list of its fields.
+			self::storeExtended(run: $run, value: $this->applyLinkExposure(rendered: $value, descriptor: $run->descriptor));
+			return;
+		}
+
 		if (is_array($value) === true) {
 			$this->extendDotList(run: $run, value: $value);
 			return;
@@ -4729,6 +4735,17 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 
 		$this->extendDotSingle(run: $run, value: $value);
 	}//end extendDotKey()
+
+	/**
+	 * Whether a value is one rendered object (keyed, with an id or @self) and not a list of references.
+	 *
+	 * @param array $value The value at the extended key.
+	 *
+	 * @return bool True for a rendered object.
+	 */
+	private static function isRenderedObject(array $value): bool {
+		return array_is_list($value) === false && (isset($value['id']) === true || isset($value['@self']) === true);
+	}//end isRenderedObject()
 
 	/**
 	 * Put an extended value where the run's extend entry sends it: its non-numeric list key, else the dot path.
