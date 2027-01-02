@@ -474,7 +474,8 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 		// The widget and the picker list the same pages on every page load; a
 		// failure is never cached, so a recovered source shows at once.
 		$cache    = $this->searchCache();
-		$cacheKey = hash('sha256', json_encode(['available', (string)($this->runtime->userSession()->getUser()?->getUID() ?? ''), $filters], JSON_THROW_ON_ERROR));
+		$userId   = (string)($this->runtime->userSession()->getUser()?->getUID() ?? '');
+		$cacheKey = hash('sha256', json_encode(['available', $userId, $filters], JSON_THROW_ON_ERROR));
 		$cached   = $cache?->get($cacheKey);
 		if (is_array($cached) === true) {
 			return $cached;
