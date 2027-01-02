@@ -937,3 +937,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T11:51:04Z rc-3 end ConductionNL/portaliq#6192 six duplicate blocks merged in PR #6414 into feature/refactoring; story kept claimed
 - 2027-01-02T11:51:04Z rc-3 run-end 14m reason:other: review queue held only promotion PRs; continued portaliq#6192 until the remaining listed blocks were file headers or stale line ranges; no refused calls stories:ConductionNL/portaliq#6192
 2027-01-02T12:42:38Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:13:54Z rc-3 end ConductionNL/opencatalogi#4225 built the Catalogs page as manifest config, PR opencatalogi#4254
+2027-01-02T13:13:54Z rc-3 end ConductionNL/pipelinq#6977 one clone pair slice (ticket backfill batch walk), PR pipelinq#7271 into feature/refactoring, Refs
+2027-01-02T13:13:54Z rc-3 end ConductionNL/portaliq#6426 closed: Hydra Gates already green on the promotion head
+- 2027-01-02T13:13:54Z rc-3 run-end 38m reason:other: review queue blocked (required checks pending or red, review script does not recognise feature/promote snapshot heads) and the time was used on stories; reviews posted: openregister#24608, integriq#6342; PRs fixed: humaniq#2323, shillinq#5582 stories:ConductionNL/opencatalogi#4225,ConductionNL/pipelinq#6977,ConductionNL/portaliq#6426
