@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(LogQuery::class)]
 #[UsesClass(RedactionTerms::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BugReport\ServerTermSource::class)]
 final class SupportLogServiceTest extends TestCase {
 
 	private const NOW = 1767225600;
