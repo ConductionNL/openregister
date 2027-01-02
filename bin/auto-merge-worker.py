@@ -49,9 +49,10 @@ SHARD0_ONLY = {("openregister", "feature/refactoring")}
 
 
 def frozen():
-    """Repos whose merges are frozen (accounts/merge-freeze.txt on the state branch: `<repo> <until UTC ISO> <reason>`,
-    one per line, # for comments): nothing merges into them until that time (2 Jan 2027: a rename of the Tables
-    prototype's proto/integration needed an exclusive window, and merges landed in the middle of it)."""
+    """Repos whose merges are frozen (accounts/merge-freeze.txt on the state branch: `<repo> <until UTC ISO>
+    [from=<UTC ISO>] <reason>`, one per line, # for comments): nothing merges into them from `from` (default now) until
+    `until` (2 Jan 2027: a rename of the Tables prototype's proto/integration needed an exclusive window, and merges
+    landed in the middle of it)."""
     out = {}
     try:
         for line in open(os.path.join(rq.ST, "accounts", "merge-freeze.txt")):
@@ -61,7 +62,13 @@ def frozen():
                     until = rq.ts(parts[1])
                 except ValueError:
                     continue
-                if until > datetime.now(timezone.utc):
+                now = datetime.now(timezone.utc)
+                start = next((p[5:] for p in parts[2:] if p.startswith("from=")), None)
+                try:
+                    start = rq.ts(start) if start else now
+                except ValueError:
+                    continue
+                if start <= now < until:
                     out[parts[0]] = until
     except OSError:
         pass
