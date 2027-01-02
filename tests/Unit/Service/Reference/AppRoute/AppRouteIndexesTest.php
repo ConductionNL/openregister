@@ -140,4 +140,23 @@ final class AppRouteIndexesTest extends TestCase {
 		unlink($this->appPath.'/src/manifest.json');
 		self::assertNull(actual: $this->indexes()->forPath(path: '/apps/dossiq/cases/'.self::UUID));
 	}//end testNoIndexWithoutAnEnabledAppAndAManifest()
+
+	/**
+	 * A changed manifest builds a new index instead of serving the cached one.
+	 *
+	 * @return void
+	 */
+	public function testAChangedManifestBuildsANewIndex(): void {
+		$indexes = $this->indexes();
+		$indexes->forPath(path: '/apps/dossiq/cases/'.self::UUID);
+
+		$manifest = ['deepLinks' => [['registerSlug' => 'dossiq', 'schemaSlug' => 'case', 'urlTemplate' => '/apps/dossiq/dossiers/{uuid}']]];
+		file_put_contents($this->appPath.'/src/manifest.json', json_encode($manifest));
+		touch($this->appPath.'/src/manifest.json', time() + 60);
+
+		$index = $indexes->forPath(path: '/apps/dossiq/dossiers/'.self::UUID);
+
+		self::assertSame(expected: self::UUID, actual: $index?->match('/apps/dossiq/dossiers/'.self::UUID)?->identifier);
+		self::assertCount(expectedCount: 2, haystack: $this->stored);
+	}//end testAChangedManifestBuildsANewIndex()
 }//end class
