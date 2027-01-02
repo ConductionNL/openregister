@@ -415,15 +415,15 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	private function buildBackendInfo(string $method, ProbeResult $probe): BackendInfo {
-		$detector = $this->detectorFor(method: $method, probe: $probe);
+		$detector   = $this->detectorFor(method: $method, probe: $probe);
+		$evaluation = (new DetectorEvaluationStore(appConfig: $this->appConfig))->reportFor(method: $method, current: $detector);
+		$disclosure = new BackendDisclosure(detector: $detector, statement: $this->statementFor(backend: $method), evaluation: $evaluation);
 
 		return new BackendInfo(
 			name: $method,
 			configured: $this->isConfigured(method: $method, probe: $probe),
 			probe: $probe,
-			detector: $detector,
-			statement: $this->statementFor(backend: $method),
-			evaluation: (new DetectorEvaluationStore(appConfig: $this->appConfig))->reportFor(method: $method, current: $detector),
+			disclosure: $disclosure,
 		);
 	}//end buildBackendInfo()
 
@@ -503,10 +503,25 @@ class AnonymisationBackendService implements AnonymisationBackendServiceInterfac
 			name: BackendState::METHOD_HYBRID,
 			configured: $configured,
 			probe: $probe,
+			disclosure: $this->hybridDisclosure(probe: $probe),
+		);
+	}//end buildHybridInfo()
+
+	/**
+	 * The hybrid method's detector and statement; hybrid carries no evaluation of its own.
+	 *
+	 * @param ProbeResult $probe The hybrid probe result.
+	 *
+	 * @return BackendDisclosure The hybrid disclosure.
+	 *
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-training-use-and-retention-are-stated-per-backend-req-adi-003
+	 */
+	private function hybridDisclosure(ProbeResult $probe): BackendDisclosure {
+		return new BackendDisclosure(
 			detector: $this->detectorFor(method: BackendState::METHOD_HYBRID, probe: $probe),
 			statement: $this->statementFor(backend: BackendState::METHOD_HYBRID),
 		);
-	}//end buildHybridInfo()
+	}//end hybridDisclosure()
 
 	/**
 	 * Determine whether a method has usable configuration.
