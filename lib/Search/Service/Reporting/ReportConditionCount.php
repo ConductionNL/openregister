@@ -199,6 +199,51 @@ class ReportConditionCount {
 	}//end linkedIds()
 
 	/**
+	 * The readable objects of a read that meet a condition, keyed by their group key.
+	 *
+	 * The keys repeat: iterate with `foreach ($rows as $groupKey => $row)`.
+	 *
+	 * @param ReportReadScope                                                $scope Where and when to read, grouped or not.
+	 * @param array{fields: array<int, string>, condition: ?ReportCondition} $read  The fields the caller reads, and the
+	 *                                                                             condition a row must meet (null: every row).
+	 *
+	 * @return iterable<string, array<string, mixed>> The rows by group key ('' when not grouped).
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
+	 */
+	public function matchingRows(ReportReadScope $scope, array $read): iterable {
+		$fields    = $read['fields'];
+		$condition = $read['condition'];
+		if ($condition !== null) {
+			$condition = $condition->forReader(reader: $this->readerId());
+			$condition = $condition->withLinked(linked: $this->linkedIds(scope: $scope, condition: $condition));
+			$fields    = array_merge($fields, $condition->fields());
+		}
+
+		foreach ($this->rowsOf(scope: $scope, fields: array_values(array_unique($fields))) as $row) {
+			if ($condition === null || $condition->matches(row: $row, today: $scope->today()) === true) {
+				yield self::groupKey(row: $row, groupBy: $scope->groupBy()) => $row;
+			}
+		}
+	}//end matchingRows()
+
+	/**
+	 * Every object of a schema the reader may read, in any period.
+	 *
+	 * @param array{schema: string, register: string} $source The schema and register references.
+	 * @param array<int, string>                      $fields The fields to read.
+	 *
+	 * @return iterable<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
+	 */
+	public function readableRows(array $source, array $fields): iterable {
+		[$register, $schema] = $this->reader->pair(registerRef: $source['register'], schemaRef: $source['schema']);
+
+		return $this->readRows(source: new ReportRelationSource(register: $register, schema: $schema), read: ['filter' => [], 'fields' => $fields]);
+	}//end readableRows()
+
+	/**
 	 * The number of objects per group and per label of a classifier.
 	 *
 	 * Every object counts under exactly one label, so the counts of a group add up

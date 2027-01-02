@@ -25,7 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Quality;
 
-use OCA\OpenRegister\Service\Quality\UniqueHintAnnotationValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface;
 
 /**
  * Shape validator for the `x-openregister-unique-hint` annotation.
