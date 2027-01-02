@@ -48,7 +48,6 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLinkMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
 use OCP\IURLGenerator;
 use OCP\Security\ISecureRandom;
 use Symfony\Component\Uid\Uuid;

@@ -3600,7 +3600,6 @@ Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.
 Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
 Kernel/Contracts/Value/NewDraft.php,,Kernel,,,,,Kernel
-Kernel/Contracts/Value/AccessLinkTerms.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Value/ObjectFolderOptions.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Value/PlannedAccountsCheck.php,,Kernel,,,,,Kernel
 Service/Object/MovedObjectLookup.php,71,Service,Service,Service/Object/MovedObjectLookup.php,0,,Core

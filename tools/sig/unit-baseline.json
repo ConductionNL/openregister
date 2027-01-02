@@ -11471,7 +11471,7 @@
   "lib/Service/Sharing/AccessLinkServiceInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "66619423259a"},
   "lib/Service/Sharing/AccessLinkSubject.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 24, "s": [0, 0, 0], "sha": "992d564920c6"},
   "lib/Service/Sharing/AccessLinkSubjectLinks.php": {"c": [0, 0, 0], "i": [43, 0, 0], "lang": "php", "loc": 53, "s": [16, 0, 0], "sha": "ee4ea03161c6"},
-  "lib/Kernel/Contracts/Value/AccessLinkTerms.php": {"c": [0, 0, 0], "i": [13, 13, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "7960a383355c"},
+  "lib/Service/Sharing/AccessLinkTerms.php": {"c": [0, 0, 0], "i": [13, 13, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "7960a383355c"},
   "lib/Service/Sharing/AccessLinkTermsValidator.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 95, "s": [0, 0, 0], "sha": "b8a0f4982f52"},
   "lib/Service/Sharing/AccessLinkUsageInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "65444e6e31f6"},
   "lib/Service/Sharing/AccessLinkUse.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 7, "s": [0, 0, 0], "sha": "9a7a3dfe12f4"},

@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
  * @category Service
- * @package  OCA\OpenRegister\Kernel\Contracts\Value
+ * @package  OCA\OpenRegister\Service\Sharing
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,7 +20,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Kernel\Contracts\Value;
+namespace OCA\OpenRegister\Service\Sharing;
 
 /**
  * The declared capabilities, the expiry, the password and the label of a link, as asked.

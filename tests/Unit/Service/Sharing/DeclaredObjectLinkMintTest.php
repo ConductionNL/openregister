@@ -20,8 +20,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 
 use OCA\OpenRegister\Db\AccessLink;
+use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;

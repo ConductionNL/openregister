@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
+use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use Psr\Container\ContainerInterface;
 
 /**

@@ -26,7 +26,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\HeldAccessLinks;
 use ArrayObject;
 use DateTime;
@@ -65,6 +64,7 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\DeclaredObjectLinkMint;
 use OCA\OpenRegister\Kernel\Contracts\Core\DeclaredObjectLinkMintInterface;
+use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCA\OpenRegister\Service\Audit\AccessLinkUseRecorder;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUseLog;

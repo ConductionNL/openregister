@@ -27,7 +27,6 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\AccessLinkTerms;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 
 /**
