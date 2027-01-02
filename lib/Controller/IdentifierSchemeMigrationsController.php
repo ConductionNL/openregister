@@ -32,6 +32,7 @@ use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRequest;
+use OCA\OpenRegister\Service\IdentifierSchemeProperty;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationService;
 use OCP\AppFramework\Controller;
@@ -125,10 +126,14 @@ class IdentifierSchemeMigrationsController extends Controller {
 	 * @return IdentifierSchemeMigrationRequest
 	 */
 	private function migrationRequest(int $schemaId): IdentifierSchemeMigrationRequest {
-		return new IdentifierSchemeMigrationRequest(
+		$target = new IdentifierSchemeProperty(
 			registerId: (int)$this->request->getParam('register', 0),
 			schemaId: $schemaId,
-			property: trim((string)$this->request->getParam('property', '')),
+			property: trim((string)$this->request->getParam('property', ''))
+		);
+
+		return new IdentifierSchemeMigrationRequest(
+			target: $target,
 			previousFormat: (string)$this->request->getParam('previousFormat', ''),
 			startedBy: $this->userSession->getUser()?->getUID()
 		);

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Controller\IdentifierSchemeMigrationsController;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Db\IdentifierSchemeRun;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRequest;
+use OCA\OpenRegister\Service\IdentifierSchemeProperty;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRunningException;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -88,7 +89,7 @@ class IdentifierSchemeMigrationsControllerTest extends TestCase {
 		$run = new IdentifierSchemeRun();
 		$run->setId(4);
 		$this->migrations->expects($this->once())->method('start')
-			->with(new IdentifierSchemeMigrationRequest(registerId: 3, schemaId: 9, property: 'identifier', previousFormat: '{year}-{seq:4}', startedBy: 'admin'))->willReturn($run);
+			->with(new IdentifierSchemeMigrationRequest(target: new IdentifierSchemeProperty(registerId: 3, schemaId: 9, property: 'identifier'), previousFormat: '{year}-{seq:4}', startedBy: 'admin'))->willReturn($run);
 
 		$response = $this->controller(admin: true)->create(id: 9);
 
