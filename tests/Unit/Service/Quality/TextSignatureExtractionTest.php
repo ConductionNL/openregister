@@ -206,8 +206,9 @@ final class TextSignatureExtractionTest extends TestCase {
 		);
 		$sources = $args[0];
 		$args[0] = new TextExtractionSources(
-			new TextExtractionStorage($fileMapper, $rootFolder, $db, null, new TextSignatureStore($mapper, $logger)),
-			$sources->objects
+			new TextExtractionStorage($fileMapper, $rootFolder, $db),
+			$sources->objects,
+			signatures: new TextSignatureStore($mapper, $logger)
 		);
 
 		(new TextExtractionService(...$args))->extractFile(91);

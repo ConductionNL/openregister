@@ -165,7 +165,7 @@ class TextExtractionService implements TextExtractionServiceInterface, TextExtra
 	/**
 	 * Constructor
 	 *
-	 * @param TextExtractionSources  $sources     The file stores and the object mappers.
+	 * @param TextExtractionSources  $sources     The file stores, the object mappers, the archive reader and the signature store.
 	 * @param ChunkMapper            $chunkMapper The chunk store, passed on to ObjectHandler.
 	 * @param TextExtractionAnalysis $analysis    Entity recognition, settings, risk level and logging.
 	 * @param TextExtractionReaders  $readers     The document readers.
@@ -224,7 +224,7 @@ class TextExtractionService implements TextExtractionServiceInterface, TextExtra
 	 * @return void
 	 */
 	private function indexOpenedFile(OpenedFile $file, FileExtractionOptions $options): void {
-		if ($this->readers->archives?->handles(mimeType: (string)($file->source->sourceMeta['mimetype'] ?? '')) === true) {
+		if ($this->sources->archives?->handles(mimeType: (string)($file->source->sourceMeta['mimetype'] ?? '')) === true) {
 			$this->indexArchive(file: $file, options: $options);
 			return;
 		}
@@ -406,7 +406,7 @@ class TextExtractionService implements TextExtractionServiceInterface, TextExtra
 
 		// Persist textual chunks and include the metadata chunk at the end.
 		$this->persistChunksForSource(text: $text, chunks: $chunks);
-		$this->sources->storage->signatures?->store(fileId: (int)$fileId, text: (string)($text->payload['text'] ?? ''));
+		$this->sources->signatures?->store(fileId: (int)$fileId, text: (string)($text->payload['text'] ?? ''));
 
 		if ($this->extractFileEntities(fileId: $fileId, options: $options) === false) {
 			return;
@@ -439,7 +439,7 @@ class TextExtractionService implements TextExtractionServiceInterface, TextExtra
 
 		$payload = [...$this->archivePayload(source: $source, text: implode("\n\n", $texts)), 'archive' => $extraction->report()];
 		$this->persistChunksForSource(text: $file->text(payload: $payload), chunks: $chunks);
-		$this->sources->storage->signatures?->store(fileId: $source->sourceId, text: (string)($payload['text'] ?? ''));
+		$this->sources->signatures?->store(fileId: $source->sourceId, text: (string)($payload['text'] ?? ''));
 
 		$this->analysis->logger->debug(
 			message: '[TextExtractionService] Archive indexed',
@@ -479,12 +479,12 @@ class TextExtractionService implements TextExtractionServiceInterface, TextExtra
 	private function archiveExtraction(ExtractionSource $source): ArchiveExtraction {
 		$ncFile = $source->sourceMeta;
 		$mimeType = (string)($ncFile['mimetype'] ?? '');
-		if ($this->readers->archives?->opens(mimeType: $mimeType) !== true) {
+		if ($this->sources->archives?->opens(mimeType: $mimeType) !== true) {
 			return new ArchiveExtraction(archiveType: $mimeType, supported: false);
 		}
 
 		$file = $this->resolveFileNode(fileId: $source->sourceId, owner: $this->homeStorageOwner(storageId: $ncFile['storage_id'] ?? null));
-		return $this->readers->archives->extractFile(file: $file);
+		return $this->sources->archives->extractFile(file: $file);
 	}//end archiveExtraction()
 
 	/**
@@ -1502,7 +1502,7 @@ class TextExtractionService implements TextExtractionServiceInterface, TextExtra
 	 */
 	private function forgetSignatureOf(ChunkSource $source): void {
 		if ($source->sourceType === 'file') {
-			$this->sources->storage->signatures?->forget(fileId: $source->sourceId);
+			$this->sources->signatures?->forget(fileId: $source->sourceId);
 		}
 	}//end forgetSignatureOf()
 
