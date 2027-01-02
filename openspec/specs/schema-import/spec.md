@@ -251,6 +251,28 @@ A schema property that an imported descriptor declares without a `type` SHALL be
 - AND a schema stored before this change with the defaulted `type: string` is left as it is: a stored `string` cannot be told apart from a declared one
 - @e2e exclude a DDL step with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicColumnRetyperTest::testAnUntypedTextColumnBecomesJsonKeepingItsValues
 
+#### Scenario: equality on an untyped property matches its JSON value
+
+- **GIVEN** objects whose untyped `lts` is `true`, `false` and `"2024-11-01"`
+- **WHEN** a search filters `lts=true`, `lts=false` and `lts=2024-11-01`
+- **THEN** each returns exactly the object with that value, because the column is compared as its JSON text
+- AND a stored string that spells `true` is found through a typed string property only
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\MagicMapper\MagicSearchHandlerUntypedFilterTest::testEqualityOnAnUntypedPropertyComparesTheJsonTextOnPostgres
+
+#### Scenario: a facet on an untyped property counts each JSON value
+
+- **GIVEN** the same objects
+- **WHEN** `lts` is faceted
+- **THEN** the buckets are `true`, `false` and `2024-11-01`, one each
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\MagicMapper\UntypedPropertyFilterTest::testAFacetBucketKeyIsTheValueTheJsonTextHolds
+
+#### Scenario: no btree index is declared on an untyped JSON column
+
+- **GIVEN** a schema with an untyped property
+- **WHEN** its magic table is created or synced
+- **THEN** no index is declared for that column
+- @e2e exclude behaviour with no screen of its own; asserted by phpunit:Db\MagicMapper\UntypedPropertyStorageTest::testARequiredUntypedPropertyGetsNoEqualityIndex
+
 ### Requirement: A schema retired from a descriptor MUST be removable from the instance
 
 Removing a schema from an app's register descriptor does not remove it from the
@@ -386,6 +408,7 @@ An import an administrator asked for (the occ re-import, the register descriptor
 - **WHEN** an administrator runs `occ openregister:descriptors:list --app=portaliq --import=portaliq`
 - **THEN** `portalAccount` gets `{read: [portaliq-medewerkers], export: [portaliq-medewerkers]}`
 - **AND** the audit trail records `configuration.conflict.decided` for `authorization` with `via: occ openregister:descriptors:list --import`
+- @e2e exclude an occ import with no screen of its own; asserted by phpunit:Service\ShippedBaseline\ShippedConfigurationGuardTest::testAnAdministratorsReimportTakesTheShippedAuthorization (the shipped block replaces the local one whole under the administrator's re-import) and Service\ShippedBaseline\ShippedConfigurationGuardAuditGoldenTest::testAReplacedBlockRowCarriesVia (the `configuration.conflict.decided` row for `authorization` carries `via`; seen red with the `via` key dropped)
 
 #### Scenario: The decision ends with the import
 

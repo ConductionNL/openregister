@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use Closure;
+use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
@@ -41,10 +42,13 @@ final class ReportGroupedSection {
 	 * @param Closure      $run      Runs an AggregationQuery with the caller's rights and answers the runner's envelope.
 	 * @param Closure|null $products `fn(array $factors, array $filter, string $groupBy): array<string, float>`, the SUMPRODUCT per group
 	 *                               with the caller's rights; null leaves SUMPRODUCT out of calculated columns.
+	 * @param Closure|null $lookups  `fn(array $lookup, array $filter, string $groupBy): array<string, float>`, the keyed sum of one
+	 *                               declared lookup per group with the caller's rights; null leaves LOOKUP out of calculated columns.
 	 */
 	public function __construct(
 		private readonly Closure $run,
 		private readonly ?Closure $products = null,
+		private readonly ?Closure $lookups = null,
 	) {
 	}//end __construct()
 
@@ -58,7 +62,7 @@ final class ReportGroupedSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function applies(array $section): bool {
-		return ($section['type'] ?? 'grouped') === 'grouped' && ReportGroupedTable::applies(section: $section);
+		return in_array(($section['type'] ?? 'grouped'), ['grouped', 'total'], true) === true && ReportGroupedTable::applies(section: $section);
 	}//end applies()
 
 	/**
@@ -73,6 +77,11 @@ final class ReportGroupedSection {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertValid(array $section): void {
+		if (($section['type'] ?? 'grouped') === 'total') {
+			$this->assertTotalMetrics(metrics: ReportGroupedTable::metrics(section: $section));
+			return;
+		}
+
 		ReportGroupedColumns::assertValid(section: $section, metrics: ReportGroupedTable::metrics(section: $section));
 	}//end assertValid()
 
@@ -90,6 +99,10 @@ final class ReportGroupedSection {
 	 */
 	public function data(array $section, array $filter): array {
 		$metrics = ReportGroupedTable::metrics(section: $section);
+		if (($section['type'] ?? 'grouped') === 'total') {
+			return $this->totalData(section: $section, filter: $filter);
+		}
+
 		$ranked  = ReportGroupedColumns::ranked(
 			groups: $this->groupsOf(request: ['section' => $section, 'filter' => $filter], metrics: $metrics),
 			section: $section
@@ -101,6 +114,52 @@ final class ReportGroupedSection {
 			'groupCount' => $ranked['total'],
 		];
 	}//end data()
+
+	/**
+	 * A total section's one row: each listed metric answered by its own ungrouped query, the row headed by the section title.
+	 *
+	 * @param array<string, mixed> $section The total section.
+	 * @param array<string, mixed> $filter  The source filter, narrowed to the period.
+	 *
+	 * @return array{groups: array<int, array<string, mixed>>, table: array<string, mixed>, groupCount: int}
+	 *
+	 * @throws \InvalidArgumentException When a metric is calculated, which a total section cannot evaluate.
+	 */
+	private function totalData(array $section, array $filter): array {
+		$metrics = ReportGroupedTable::metrics(section: $section);
+		$this->assertTotalMetrics(metrics: $metrics);
+		$values = [];
+		foreach ($metrics as $metric) {
+			$answer = ($this->run)(AggregationQuery::create(metric: $metric['metric'], field: $metric['field'], filter: $filter));
+			$values[$metric['as']] = ($answer['value'] ?? $answer['count'] ?? 0);
+		}
+
+		$group = ['key' => (string)($section['title'] ?? 'Total'), 'values' => $values];
+
+		return [
+			'groups'     => [['key' => $group['key'], 'value' => $values[$metrics[0]['as']]]],
+			'table'      => ReportGroupedTable::metricsTable(section: $section, groups: [$group]),
+			'groupCount' => 1,
+		];
+	}//end totalData()
+
+	/**
+	 * Refuse a calculated column on a total section: its expression is evaluated over grouped aggregations.
+	 *
+	 * @param array<int, array<string, mixed>> $metrics The section's checked metrics.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When a metric is calculated.
+	 */
+	private function assertTotalMetrics(array $metrics): void {
+		foreach ($metrics as $metric) {
+			if ($metric['metric'] === ReportGroupedTable::EXPRESSION) {
+				$message = 'The calculated column `%s` needs a grouped section; a total section lists plain metrics only.';
+				throw new InvalidArgumentException(sprintf($message, $metric['as']));
+			}
+		}
+	}//end assertTotalMetrics()
 
 	/**
 	 * The runner's groups for the section, with the calculated columns added when it has any.
@@ -236,7 +295,8 @@ final class ReportGroupedSection {
 		return new ReportMetricGroups(
 			run: $this->groupedRun(filter: $request['filter']),
 			groupBy: (string)($request['section']['groupBy'] ?? ''),
-			products: $this->groupedProducts(filter: $request['filter'])
+			products: $this->groupedProducts(filter: $request['filter']),
+			lookups: $this->groupedLookups(request: $request)
 		);
 	}//end evaluator()
 
@@ -285,6 +345,33 @@ final class ReportGroupedSection {
 
 		return static fn (array $factors, array $extra, string $groupBy): array => $products($factors, array_merge($filter, $extra), $groupBy);
 	}//end groupedProducts()
+
+	/**
+	 * The keyed sum of a lookup the section declares under `lookups`, per group; null when no reader is wired.
+	 *
+	 * The section's filter narrows the counted objects; the lookup's own `filters` narrows the objects it sums.
+	 *
+	 * @param array<string, mixed> $request `{section, filter}`: the section and the period-narrowed source filter.
+	 *
+	 * @return Closure|null `fn(string $name, array $extra, string $groupBy): array<string, float>`
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function groupedLookups(array $request): ?Closure {
+		if ($this->lookups === null) {
+			return null;
+		}
+
+		$lookups  = $this->lookups;
+		$declared = (array) ($request['section']['lookups'] ?? []);
+		$filter   = $request['filter'];
+
+		return static fn (string $name, array $extra, string $groupBy): array => $lookups(
+			(array) ($declared[$name] ?? throw new InvalidArgumentException(sprintf('LOOKUP(%s) names no lookup of this section', $name))),
+			array_merge($filter, $extra),
+			$groupBy
+		);
+	}//end groupedLookups()
 
 	/**
 	 * The query layout: grouped by the section's field, with every metric when there is more than one.

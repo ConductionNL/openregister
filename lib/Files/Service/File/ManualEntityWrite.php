@@ -43,15 +43,13 @@ class ManualEntityWrite {
 	 * @param IDBConnection              $db             Connection for explicit transaction control.
 	 * @param LoggerInterface            $logger         Structured log sink for forensic context on rollback paths.
 	 * @param ManualEntityCatalogueEntry $catalogueEntry Finds or creates the catalogue entry a call marks.
-	 * @param ManualEntityRelationRows   $relationRows   Writes a relation row per new match position.
-	 * @param ManualEntityAuditRows      $auditRows      Writes the audit-trail rows of a call.
+	 * @param ManualEntityRows           $rows           Writes the relation and audit-trail rows of a call.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly ManualEntityCatalogueEntry $catalogueEntry,
-		private readonly ManualEntityRelationRows $relationRows,
-		private readonly ManualEntityAuditRows $auditRows,
+		private readonly ManualEntityRows $rows,
 	) {
 	}//end __construct()
 
@@ -71,7 +69,7 @@ class ManualEntityWrite {
 		$this->db->beginTransaction();
 		try {
 			$result = $this->writeEntityAndRelations(request: $request, found: $found);
-			$this->auditRows->write(request: $request, result: $result);
+			$this->rows->audit->write(request: $request, result: $result);
 
 			$this->db->commit();
 		} catch (Throwable $error) {
@@ -98,7 +96,7 @@ class ManualEntityWrite {
 	private function writeEntityAndRelations(ManualEntityRequest $request, FileChunkMatches $found): ManualEntityResult {
 		[$entity, $entityWasNew] = $this->catalogueEntry->lookupOrCreate(request: $request, organisation: $found->organisation);
 		$placement = new EntityPlacement(fileId: $request->fileId, entity: $entity);
-		[$insertedRelations, $matchesSkipped] = $this->relationRows->insertForMatches(placement: $placement, matches: $found->matches);
+		[$insertedRelations, $matchesSkipped] = $this->rows->relations->insertForMatches(placement: $placement, matches: $found->matches);
 
 		return new ManualEntityResult(
 			entity: $entity,
@@ -127,7 +125,7 @@ class ManualEntityWrite {
 	private function transactionFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
 		$this->logger->error(
 			'[ManualEntityService] Transactional manual-entity write failed; rolled back',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + self::errorFields(error: $error)
+			['file' => __FILE__, 'line' => __LINE__] + $request->logFields() + self::errorFields(error: $error)
 		);
 
 		return new ManualEntityException(
@@ -153,19 +151,4 @@ class ManualEntityWrite {
 		];
 
 	}//end errorFields()
-
-	/**
-	 * The file id and acting user the access log lines carry.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return array{fileId: int, actor: string}
-	 */
-	private function actorFields(ManualEntityRequest $request): array {
-		return [
-			'fileId' => $request->fileId,
-			'actor' => $request->actor->getUID(),
-		];
-
-	}//end actorFields()
 }//end class

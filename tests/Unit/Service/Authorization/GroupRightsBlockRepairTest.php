@@ -111,6 +111,28 @@ final class GroupRightsBlockRepairTest extends TestCase {
 	}//end testNonListActionsAndUnchangedBlocks()
 
 	/**
+	 * Only changed actions are written: an unchanged one keeps its place, an undeclared one that empties
+	 * goes, and a declared action the block lacks comes after the live ones.
+	 *
+	 * @return void
+	 */
+	public function testOnlyChangedActionsAreWrittenInLiveOrderFirst(): void {
+		$out = self::repair()->repairBlock(
+			live: ['read' => ['woo-redactie'], 'update' => ['woo-extra']],
+			want: ['declared' => ['create' => ['woo-redactie'], 'read' => ['woo-redactie']], 'groups' => ['woo-redactie', 'woo-extra']]
+		);
+
+		$this->assertSame(['read' => ['woo-redactie'], 'create' => ['woo-redactie']], $out['block']);
+		$this->assertSame(
+			[
+				['group' => 'woo-extra', 'action' => 'update', 'direction' => GroupRightsReconciler::REMOVED],
+				['group' => 'woo-redactie', 'action' => 'create', 'direction' => GroupRightsReconciler::RESTORED],
+			],
+			$out['changes']
+		);
+	}//end testOnlyChangedActionsAreWrittenInLiveOrderFirst()
+
+	/**
 	 * One rule list: a missing declared rule is restored, an undeclared managed one removed, others kept.
 	 *
 	 * @return void

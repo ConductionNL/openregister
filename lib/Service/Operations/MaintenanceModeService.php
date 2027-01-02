@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Operations;
 
 use DateTime;
+use OCA\OpenRegister\Kernel\Contracts\MaintenanceModeHoldInterface;
 use OCP\IConfig;
 
 /**

@@ -111,21 +111,20 @@ final class LifecycleActionListing {
 			return [];
 		}
 
-		return $this->actionsFromAnnotation(annotation: $annotation, object: $object, schema: $schema);
+		return $this->actionsFromAnnotation(annotation: $annotation, subject: new LifecycleActionSubject(object: $object, schema: $schema));
 	}//end actions()
 
 	/**
 	 * The actions a lifecycle annotation offers on an object the caller may read.
 	 *
-	 * @param array<string, mixed> $annotation The schema's lifecycle annotation.
-	 * @param ObjectEntity         $object     The object the actions are asked for.
-	 * @param Schema               $schema     The object's schema, which a move's `authorization` list is checked under.
+	 * @param array<string, mixed>   $annotation The schema's lifecycle annotation.
+	 * @param LifecycleActionSubject $subject    The object the actions are asked for, with its schema.
 	 *
 	 * @return list<array<string, mixed>> The actions, in the shape availableActions() returns.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	private function actionsFromAnnotation(array $annotation, ObjectEntity $object, Schema $schema): array {
+	private function actionsFromAnnotation(array $annotation, LifecycleActionSubject $subject): array {
 		$field = (string)($annotation['field'] ?? ($annotation['property'] ?? ''));
 		$transitions = (array)($annotation['transitions'] ?? []);
 
@@ -136,19 +135,18 @@ final class LifecycleActionListing {
 		// static map keeps it, whatever else it says, so an annotation that
 		// grows a second mode never silently loses the transitions it had.
 		if ($transitions === []) {
-			$delegated = $this->delegatedActions(annotation: $annotation, object: $object);
+			$delegated = $this->delegatedActions(annotation: $annotation, object: $subject->object);
 			if ($delegated !== null) {
 				return $delegated;
 			}
 		}
 
-		$data = $object->getObject();
 		$available = $this->staticMode->actions(
-			transitions: $this->movesTheCallerMayMake(transitions: $transitions, schema: $schema),
-			current: (string)($data[$field] ?? '')
+			transitions: $this->movesTheCallerMayMake(transitions: $transitions, schema: $subject->schema),
+			current: $subject->current(field: $field)
 		);
 
-		return $this->edges->withVerdicts(annotation: $annotation, listing: ['available' => $available, 'object' => $data]);
+		return $this->edges->withVerdicts(annotation: $annotation, listing: ['available' => $available, 'object' => $subject->object->getObject()]);
 	}//end actionsFromAnnotation()
 
 	/**

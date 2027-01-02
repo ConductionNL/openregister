@@ -55,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\UnlockRequest;
 use OCA\OpenRegister\Service\Object\MergeHandler;
 use OCA\OpenRegister\Service\Object\MetadataHandler;
 use OCA\OpenRegister\Service\Object\MigrationHandler;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\QueryHandler;
@@ -1784,7 +1785,7 @@ class ObjectServiceTest extends TestCase {
 			->expects($this->once())
 			->method('findSilent')
 			->with(
-				new ObjectFindRequest(id: 'test-uuid', extend: ['owner'], files: true, rbac: false, multitenancy: false, audit: false),
+				new ObjectFindRequest(id: 'test-uuid', extend: ['owner'], files: true, checks: new ObjectReadChecks(rbac: false, multitenancy: false, audit: false)),
 				$this->anything()
 			)
 			->willReturn($entity);

@@ -1155,15 +1155,31 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		}
 
 		$result = $this->importSelectedPart(configuration: $configuration, data: $data);
-		$remoteVersion = $this->versionOf(document: $remoteData);
-		if ($whole === true && $remoteVersion !== null) {
-			$configuration->setLocalVersion((string)$remoteVersion);
+		if ($whole === true) {
+			$this->adoptRemoteVersion(configuration: $configuration, remoteData: $remoteData);
 		}
 
 		$this->trackImported(configuration: $configuration, result: $result);
 		$this->logImported(configuration: $configuration, context: (['whole' => $whole] + $this->importCounts(result: $result)));
 		return $result;
 	}//end importConfigurationWithSelection()
+
+	/**
+	 * After a whole import, move the configuration's `localVersion` to the remote document's version, when it has one.
+	 *
+	 * @param Configuration $configuration The configuration.
+	 * @param array         $remoteData    The remote document that was imported whole.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-selective-configuration-import-and-auto-update-must-import-what-they-name
+	 */
+	private function adoptRemoteVersion(Configuration $configuration, array $remoteData): void {
+		$remoteVersion = $this->versionOf(document: $remoteData);
+		if ($remoteVersion !== null) {
+			$configuration->setLocalVersion((string)$remoteVersion);
+		}
+	}//end adoptRemoteVersion()
 
 	/**
 	 * Import a configuration document under the configuration's app, with the schemas whose local edits were kept.
