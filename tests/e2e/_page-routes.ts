@@ -36,10 +36,13 @@
  * the component without renaming the const silently removes that component's
  * only machine-readable coverage reference.
  *
- * THE ROUTER RUNS IN HISTORY MODE (`createWebHistory` in `src/main.js`).
- * These are path routes under the app's base: a deep link is
- * `…/apps/openregister${route}`, with no `#`. Every `gotoPage`/`gotoApp`/`go`
- * helper in this suite composes them that way.
+ * ⚠️ THE ROUTER RUNS IN HISTORY MODE (`src/main.js`, `createWebHistory`). These are
+ * path routes: the browser address is `…/apps/openregister${route}`. An old
+ * hash-form link (`/apps/openregister/#/schemas/5`) is rewritten to its path
+ * once on load, but specs should use the path form directly. Callers must
+ * compose them as `…/apps/openregister${route}` — which every
+ * `gotoPage`/`gotoApp`/`go`
+ * helper in this suite already does.
  */
 
 /** `src/views/schema/SchemasIndex.vue` — schema list. */
@@ -84,7 +87,7 @@ export const AuditTrailIndex = '/audit-trails'
 /** The `files` manifest page (type `files`) — files surface. */
 export const FilesIndex = '/files'
 
-/** The declared AVG / GDPR page (`src/manifest.d/avg-page.json`). */
+/** `src/views/avg/AvgIndex.vue` — AVG / GDPR surface. */
 export const AvgIndex = '/avg'
 
 /** The shared `type: "reports"` page — report dashboards as cards. */
@@ -166,10 +169,9 @@ export function FlowRunPage(uuid: string): string {
 export const ReportView = (id: string | number): string => `/reports/${id}`
 
 /**
- * The `objectDetail` page: one object, whose integrations tab shows the
- * registry-driven integration widget. `tests/e2e/leaf-screenshots.spec.ts`
- * drives it. The router runs in history mode, so a link to it is the app's
- * base followed by this path, with no `#`.
+ * The `objectDetail` page: one object, whose object sidebar shows one tab
+ * per registry provider. `tests/e2e/leaf-screenshots.spec.ts`
+ * drives it. The router runs in history mode, so the address is `/apps/openregister` + this path.
  */
 export function ObjectDetail(
 	register: string | number,
@@ -184,8 +186,7 @@ export function ObjectDetail(
  * task address. Also the deep link every VTODO URL and notification button
  * carries, so the FULL-PAGE load of this route is itself a scenario:
  * `tests/e2e/task-inbox-page.spec.ts` reloads it cold and asserts the task
- * renders (not the dashboard, which is where a redirect under the former
- * hash router used to land).
+ * renders (not the dashboard, which is where the old hash-mode redirect landed).
  */
 export const FlowTaskDetail = (uuid: string): string => `/flow-tasks/${uuid}`
 

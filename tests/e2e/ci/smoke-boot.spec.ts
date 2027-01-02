@@ -38,7 +38,7 @@ import * as path from 'path'
 
 const STORAGE_STATE = path.resolve(__dirname, '../.auth/admin.json')
 
-// Two routes: the app root, and one sub-route reached through the hash router.
+// Two routes: the app root, and one sub-route reached through the history router.
 // A sub-route additionally proves the lazy view chunks resolve — a wrong
 // `publicPath` returns 200 with `text/html`, not a 404, so a chunk failure
 // shows up as a MIME refusal here and nowhere else.
