@@ -81,7 +81,7 @@ final class CascadeItemFactory {
 	 */
 	public function destroyed(string $uuid, ?string $schema): CascadeRestoreItem {
 		return new CascadeRestoreItem(
-			class: CascadeRestoreService::CLASS_GONE,
+			class: CascadeRestoreTerms::CLASS_GONE,
 			reason: 'destroyed',
 			subject: new CascadeRestoreSubject(uuid: $uuid, schema: $schema)
 		);
@@ -103,7 +103,7 @@ final class CascadeItemFactory {
 		}
 
 		return new CascadeRestoreItem(
-			class: CascadeRestoreService::CLASS_FORBIDDEN,
+			class: CascadeRestoreTerms::CLASS_FORBIDDEN,
 			reason: 'you may not update it',
 			subject: new CascadeRestoreSubject(uuid: $item->subject->uuid, schema: $item->subject->schema, visible: false)
 		);

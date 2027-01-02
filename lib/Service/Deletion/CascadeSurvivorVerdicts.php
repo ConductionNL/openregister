@@ -47,11 +47,11 @@ class CascadeSurvivorVerdicts {
 		$changed  = ($row->getChanged() ?? []);
 		$property = (string)($changed['property'] ?? '');
 		if ($property === '' || ($changed['previousValue'] ?? null) === null) {
-			return new CascadeVerdict(class: CascadeRestoreService::CLASS_GONE, reason: 'the entry does not record the reference', property: $property);
+			return new CascadeVerdict(class: CascadeRestoreTerms::CLASS_GONE, reason: 'the entry does not record the reference', property: $property);
 		}
 
 		if ($object->isSoftDeleted() === true) {
-			return new CascadeVerdict(class: CascadeRestoreService::CLASS_CHANGED, reason: 'deleted since', property: $property);
+			return new CascadeVerdict(class: CascadeRestoreTerms::CLASS_CHANGED, reason: 'deleted since', property: $property);
 		}
 
 		return $this->fieldVerdict(row: $row, object: $object);
@@ -75,7 +75,7 @@ class CascadeSurvivorVerdicts {
 		}
 
 		return new CascadeVerdict(
-			class: CascadeRestoreService::CLASS_RELINK,
+			class: CascadeRestoreTerms::CLASS_RELINK,
 			reason: 'the field still holds what the delete wrote',
 			property: $property,
 			relinkTo: $relinkTo
@@ -106,10 +106,10 @@ class CascadeSurvivorVerdicts {
 	 */
 	private function notRelinked(mixed $current, mixed $previous): array {
 		if ($this->alreadyLinked(current: $current, previous: $previous) === true) {
-			return [CascadeRestoreService::CLASS_ALREADY, 'the reference is back already'];
+			return [CascadeRestoreTerms::CLASS_ALREADY, 'the reference is back already'];
 		}
 
-		return [CascadeRestoreService::CLASS_CHANGED, 'the field was changed since the delete'];
+		return [CascadeRestoreTerms::CLASS_CHANGED, 'the field was changed since the delete'];
 	}//end notRelinked()
 
 	/**
@@ -128,7 +128,7 @@ class CascadeSurvivorVerdicts {
 		}
 
 		$written = null;
-		if ((string)$row->getAction() === CascadeRestoreService::ACTION_SET_DEFAULT) {
+		if ((string)$row->getAction() === CascadeRestoreTerms::ACTION_SET_DEFAULT) {
 			$written = ($changed['defaultValue'] ?? null);
 		}
 

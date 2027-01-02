@@ -100,11 +100,11 @@ final class CascadeRestoreWriter {
 	private function restorePlan(ObjectEntity $root, CascadeRestorePlan $plan): CascadeRestoreResult {
 		$this->store->objects->restoreObject(uuid: (string)$root->getUuid());
 		$dependants = [];
-		foreach ($plan->ofClass(class: CascadeRestoreService::CLASS_RESTORE) as $item) {
+		foreach ($plan->ofClass(class: CascadeRestoreTerms::CLASS_RESTORE) as $item) {
 			$dependants[] = $this->store->objects->restoreObject(uuid: $item->subject->uuid);
 		}
 
-		$relinks = $plan->ofClass(class: CascadeRestoreService::CLASS_RELINK);
+		$relinks = $plan->ofClass(class: CascadeRestoreTerms::CLASS_RELINK);
 		foreach ($relinks as $item) {
 			$this->relink(item: $item);
 		}
