@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteEditing;
 use OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices;
+use OCA\OpenRegister\Notifications\Controller\Support\NotesOptionalServices;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteVisibilityGuard;
 use OCA\OpenRegister\Notifications\Controller\Support\ObjectNote;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
@@ -108,7 +109,7 @@ final class NoteSourceLinkingTest extends TestCase {
 			objectService: $this->createMock(ObjectOperationsInterface::class),
 			visibility: $this->createMock(TimelineVisibilityService::class),
 			timeline: $this->createMock(TimelineWriteService::class),
-			audience: $administrators
+			optional: new NotesOptionalServices(audience: $administrators)
 		);
 
 		return new NoteEditing(services: $services, guard: new NoteVisibilityGuard(services: $services));

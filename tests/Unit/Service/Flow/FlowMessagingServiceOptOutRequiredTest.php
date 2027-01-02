@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannelSettings;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use LogicException;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderInterface;
@@ -99,8 +100,7 @@ final class FlowMessagingServiceOptOutRequiredTest extends TestCase {
 					emailSender: $this->createMock(EmailSenderInterface::class),
 					inAppSender: $this->createMock(NcNotificationSenderInterface::class),
 					talkSender: $this->createMock(TalkSenderInterface::class),
-					channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class),
-					templating: $this->createMock(NotificationTemplatingInterface::class)
+					settings: new MessageChannelSettings(channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class), templating: $this->createMock(NotificationTemplatingInterface::class))
 				)
 			),
 			new FlowMessagingRecipients(

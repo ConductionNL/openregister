@@ -37,6 +37,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DispatchRunNotes;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
@@ -243,7 +244,7 @@ class AnnotationNotificationDispatcherRuleReachTest extends TestCase {
 				httpClient: $this->createMock(IClientService::class),
 				serverContainer: $this->createMock(IServerContainer::class)
 			),
-			ledger: new DeliveryLedger(logger: new NullLogger(), reachRecorder: new RuleReachRecorder(logger: new NullLogger(), ledger: $this->reachLedger())),
+			ledger: new DeliveryLedger(logger: new NullLogger(), runNotes: new DispatchRunNotes(reachRecorder: new RuleReachRecorder(logger: new NullLogger(), ledger: $this->reachLedger()))),
 			audience: new RuleAudience(
 				schemaMapper: $this->createMock(SchemaMapper::class),
 				recipientResolver: new NotificationRecipientResolver(

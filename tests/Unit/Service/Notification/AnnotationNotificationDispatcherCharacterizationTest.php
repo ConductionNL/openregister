@@ -37,6 +37,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DispatchRunNotes;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
 use OCA\OpenRegister\Notifications\Service\Notification\AudienceContext;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
@@ -707,7 +708,7 @@ class AnnotationNotificationDispatcherCharacterizationTest extends TestCase {
 				logger: $logger,
 				historyMapper: $history,
 				dispatchLogMapper: $dispatchLog,
-				reachRecorder: $reach
+				runNotes: new DispatchRunNotes(reachRecorder: $reach)
 			),
 			audience: new RuleAudience(
 				schemaMapper: $this->createMock(SchemaMapper::class),

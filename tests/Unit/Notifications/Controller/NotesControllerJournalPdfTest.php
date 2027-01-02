@@ -41,6 +41,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Notifications\Controller\NotesController;
 use OCA\OpenRegister\Notifications\Controller\Support\NotePath;
 use OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices;
+use OCA\OpenRegister\Notifications\Controller\Support\NotesOptionalServices;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -105,7 +106,7 @@ class NotesControllerJournalPdfTest extends TestCase {
 				$objects,
 				$visibility,
 				$this->createMock(TimelineWriteService::class),
-				$withExport === true ? $this->export : null
+				new NotesOptionalServices(export: $withExport === true ? $this->export : null)
 			)
 		);
 	}

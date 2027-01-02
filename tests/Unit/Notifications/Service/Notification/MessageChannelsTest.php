@@ -26,6 +26,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\InAppNotice;
 use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannelSettings;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicyInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplatingInterface;
@@ -66,8 +67,7 @@ final class MessageChannelsTest extends TestCase {
 			emailSender: $this->email,
 			inAppSender: $this->inApp,
 			talkSender: $this->talk,
-			channelPolicy: $this->policy,
-			templating: $this->templating,
+			settings: new MessageChannelSettings(channelPolicy: $this->policy, templating: $this->templating),
 		);
 	}//end setUp()
 

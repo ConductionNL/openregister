@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteAudienceCheck;
 use OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices;
+use OCA\OpenRegister\Notifications\Controller\Support\NotesOptionalServices;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
@@ -58,7 +59,7 @@ class NoteAudienceCheckTest extends TestCase {
 			objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
 			visibility: $visibilities,
 			timeline: $this->createMock(originalClassName: TimelineWriteService::class),
-			audience: $audience
+			optional: new NotesOptionalServices(audience: $audience)
 		);
 
 		return new NoteAudienceCheck(services: $services, visibility: $visibility);

@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Db\EmailLink;
 use OCA\OpenRegister\Db\EmailLinkMapperInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderOptions;
 use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 use OCA\OpenRegister\Kernel\Contracts\MailObjectBinding;
@@ -81,7 +82,7 @@ class EmailSenderOutboundLinkTest extends TestCase {
 			userManager: $this->createMock(IUserManager::class),
 			mailer: $mailer,
 			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
-			outboundLinks: new OutboundMailLinkWriter(links: $links)
+			options: new EmailSenderOptions(outboundLinks: new OutboundMailLinkWriter(links: $links))
 		);
 	}
 

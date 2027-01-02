@@ -58,21 +58,35 @@ class EmailSender implements EmailSenderInterface {
 	private ?UnsubscribeHeaders $unsubscribeHeaders = null;
 
 	/**
+	 * The subsystem's per-channel kill switches; null means enabled.
+	 *
+	 * @var NotificationChannelPolicy|null
+	 */
+	private readonly ?NotificationChannelPolicy $channelPolicy;
+
+	/**
+	 * Writes the outbound link of a mail bound to an object; null writes none.
+	 *
+	 * @var OutboundMailLinkRecorderInterface|null
+	 */
+	private readonly ?OutboundMailLinkRecorderInterface $outboundLinks;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager $userManager User resolver for the recipient's address.
-	 * @param IMailer $mailer The mailer.
-	 * @param LoggerInterface $logger Logger for handoff diagnostics.
-	 * @param NotificationChannelPolicy|null $channelPolicy The subsystem's per-channel kill switches; null means enabled.
-	 * @param OutboundMailLinkRecorderInterface|null $outboundLinks Writes the outbound link of a mail bound to an object; null writes none.
+	 * @param IUserManager            $userManager User resolver for the recipient's address.
+	 * @param IMailer                 $mailer      The mailer.
+	 * @param LoggerInterface         $logger      Logger for handoff diagnostics.
+	 * @param EmailSenderOptions|null $options     The channel kill switch and the outbound link writer; neither when null.
 	 */
 	public function __construct(
 		private readonly IUserManager $userManager,
 		private readonly IMailer $mailer,
 		private readonly LoggerInterface $logger,
-		private readonly ?NotificationChannelPolicy $channelPolicy = null,
-		private readonly ?OutboundMailLinkRecorderInterface $outboundLinks = null,
+		?EmailSenderOptions $options = null,
 	) {
+		$this->channelPolicy = $options?->channelPolicy;
+		$this->outboundLinks = $options?->outboundLinks;
 	}//end __construct()
 
 	/**

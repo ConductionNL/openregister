@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DispatchRunNotes;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
@@ -160,7 +161,7 @@ final class NotificationRunRecordTest extends TestCase {
 			ledger: new DeliveryLedger(
 				logger: $this->createMock(LoggerInterface::class),
 				dispatchLogMapper: $dedup,
-				runRecords: new AutomationRecordWriter($store, $this->createMock(LoggerInterface::class))
+				runNotes: new DispatchRunNotes(runRecords: new AutomationRecordWriter($store, $this->createMock(LoggerInterface::class)))
 			),
 			audience: new RuleAudience(schemaMapper: $this->createMock(SchemaMapper::class), recipientResolver: $resolver),
 			rendering: new MessageRendering(templating: new NotificationTemplating(logger: $this->createMock(LoggerInterface::class)))

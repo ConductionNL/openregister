@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannelSettings;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\MessageSend;
@@ -231,8 +232,7 @@ class FlowMessagingEquivalenceTest extends TestCase {
 					httpClient: $this->createMock(IClientService::class),
 					logger: $this->logger
 				),
-					channelPolicy: new NotificationChannelPolicy(appConfig: $this->appConfig, logger: $this->logger),
-					templating: new NotificationTemplating(logger: $this->logger)
+					settings: new MessageChannelSettings(channelPolicy: new NotificationChannelPolicy(appConfig: $this->appConfig, logger: $this->logger), templating: new NotificationTemplating(logger: $this->logger))
 				)
 			),
 			recipients: new FlowMessagingRecipients(

@@ -36,6 +36,7 @@ use OCA\OpenRegister\Listener\ViewAlertMail;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannelSettings;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSenderInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicyInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceServiceInterface;
@@ -231,8 +232,7 @@ class ViewAlertCrossedListenerTest extends TestCase {
 					emailSender: new EmailSender(userManager: $userManager, mailer: $mailer, logger: $logger),
 					inAppSender: $this->createMock(NcNotificationSenderInterface::class),
 					talkSender: $this->createMock(TalkSenderInterface::class),
-					channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class),
-					templating: $this->createMock(NotificationTemplatingInterface::class)
+					settings: new MessageChannelSettings(channelPolicy: $this->createMock(NotificationChannelPolicyInterface::class), templating: $this->createMock(NotificationTemplatingInterface::class))
 				),
 				l10nFactory: $factory,
 				userManager: $userManager

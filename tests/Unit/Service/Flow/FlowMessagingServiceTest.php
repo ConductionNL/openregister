@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannelSettings;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Flow\FlowItems;
@@ -38,6 +39,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Service\Flow\MessageSend;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityFactory;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderOptions;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
@@ -263,7 +265,7 @@ class FlowMessagingServiceTest extends TestCase {
 					userManager: $this->userManager,
 					mailer: $this->mailer,
 					logger: $logger,
-					channelPolicy: $this->channelPolicy()
+					options: new EmailSenderOptions(channelPolicy: $this->channelPolicy())
 				),
 					inAppSender: new NcNotificationSender(
 					notificationManager: $this->notificationManager,
@@ -272,8 +274,7 @@ class FlowMessagingServiceTest extends TestCase {
 					channelPolicy: $this->channelPolicy()
 				),
 					talkSender: $this->talkSender,
-					channelPolicy: $this->channelPolicy(),
-					templating: new NotificationTemplating(logger: $logger)
+					settings: new MessageChannelSettings(channelPolicy: $this->channelPolicy(), templating: new NotificationTemplating(logger: $logger))
 				)
 			),
 			recipients: new FlowMessagingRecipients(
