@@ -1,7 +1,8 @@
 <?php
 
 /**
- * CalculationMomentMapper's reads and writes, run on a migrated in-memory SQLite table.
+ * Calculation moments on the FlowTimer table: armed as `moment` rows without
+ * a calendar or legal effect, replaced per subject, claimed once, retried.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -20,180 +21,136 @@
 
 declare(strict_types=1);
 
-// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
-// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
-
 namespace OCA\OpenRegister\Tests\Unit\Db;
+
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions and mock expectations.
 
 use DateTime;
 use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Db\CalculationMoment;
 use OCA\OpenRegister\Db\CalculationMomentMapper;
+use OCA\OpenRegister\Db\FlowTimer;
+use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
-use OCP\AppFramework\Db\Entity;
-use OCP\DB\Exception as DbException;
-use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
+/**
+ * A moment is a FlowTimer row with purpose `moment`, written through the mapper only.
+ *
+ * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+ */
 #[CoversClass(CalculationMomentMapper::class)]
 #[CoversClass(CalculationMoment::class)]
+#[UsesClass(FlowTimer::class)]
+#[UsesClass(ObjectEntity::class)]
 final class CalculationMomentMapperTest extends TestCase {
 
-	private MigratedSqliteDatabase $database;
-
-	private CalculationMomentMapper $mapper;
-
-	protected function setUp(): void {
-		$this->database = new MigratedSqliteDatabase(test: $this, tables: [CalculationMomentMapper::TABLE]);
-		$this->mapper   = new CalculationMomentMapper($this->database->idbConnection());
-	}//end setUp()
-
-	private function object(string $uuid): ObjectEntity {
-		$object = new ObjectEntity();
-		$object->setUuid($uuid);
-		$object->setRegister('7');
-		$object->setSchema('12');
-		return $object;
-	}//end object()
-
-	public function testArmingStoresTheMomentInUtc(): void {
-		$moment = $this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-01-05T18:00:00+01:00')));
-
-		$this->assertTrue($moment->isCalculation());
-		$this->assertSame('isOverdue', $moment->subjectName());
-		$this->assertSame(7, $moment->getRegisterId());
-		$this->assertSame(12, $moment->getSchemaId());
-
-		$due = $this->mapper->findDue(new DateTimeImmutable('2027-01-05T17:00:00+00:00'), 10);
-		$this->assertCount(1, $due);
-		$this->assertSame('case-1', $due[0]->getObjectUuid());
-		$this->assertSame([], $this->mapper->findDue(new DateTimeImmutable('2027-01-05T16:59:59+00:00'), 10));
-	}//end testArmingStoresTheMomentInUtc()
-
-	public function testReArmingReplacesTheEarlierMoment(): void {
-		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'rule:due-soon')->at(new DateTimeImmutable('2027-01-02T00:00:00+00:00')));
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'rule:due-soon')->at(new DateTimeImmutable('2027-02-02T00:00:00+00:00')));
-
-		$due = $this->mapper->findDue(new DateTimeImmutable('2028-01-01T00:00:00+00:00'), 10);
-		$this->assertCount(1, $due);
-		$this->assertSame('2027-02-02', $due[0]->getDueAt()->format('Y-m-d'));
-		$this->assertFalse($due[0]->isCalculation());
-		$this->assertSame('due-soon', $due[0]->subjectName());
-	}//end testReArmingReplacesTheEarlierMoment()
+	/**
+	 * The timer table.
+	 *
+	 * @var FlowTimerMapperInterface&MockObject
+	 */
+	private FlowTimerMapperInterface&MockObject $timers;
 
 	/**
-	 * A mapper whose first insert loses to a concurrent arm of the same subject, then fails with this reason.
+	 * Set up a timer table that returns what it is given.
 	 *
-	 * @param int $reason The `OCP\DB\Exception` reason the lost insert reports.
-	 *
-	 * @return CalculationMomentMapper The mapper.
+	 * @return void
 	 */
-	private function mapperLosingTheFirstInsert(int $reason): CalculationMomentMapper {
-		$violation = $this->createMock(DbException::class);
-		$violation->method('getReason')->willReturn($reason);
-		$competing = (new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-01-02T00:00:00+00:00'));
+	protected function setUp(): void {
+		$this->timers = $this->createMock(FlowTimerMapperInterface::class);
+		$this->timers->method('insert')->willReturnArgument(0);
+	}//end setUp()
 
-		return new class($this->database->idbConnection(), $competing, $violation) extends CalculationMomentMapper {
+	/**
+	 * A moment for `calc:isOverdue` of case-1 in register 3, schema 7, due at the given instant.
+	 *
+	 * @param string $at The instant.
+	 *
+	 * @return CalculationMoment The moment.
+	 */
+	private static function moment(string $at): CalculationMoment {
+		$object = new ObjectEntity();
+		$object->setUuid('case-1');
+		$object->setRegister('3');
+		$object->setSchema('7');
 
-			/**
-			 * Whether the first insert has been lost.
-			 *
-			 * @var boolean
-			 */
-			private bool $lost = false;
+		return (new CalculationMoment())->about($object, CalculationMoment::CALCULATION . 'isOverdue')->at(new DateTimeImmutable($at));
+	}//end moment()
 
-			public function __construct(IDBConnection $db, private readonly CalculationMoment $competing, private readonly DbException $violation) {
-				parent::__construct($db);
-			}
+	public function testArmingWritesAMomentRowWithoutCalendarOrLegalEffect(): void {
+		$inserted = null;
+		$this->timers = $this->createMock(FlowTimerMapperInterface::class);
+		$this->timers->expects($this->once())->method('deleteMoments')->with('case-1', 'calc:isOverdue');
+		$this->timers->method('insert')->willReturnCallback(static function (FlowTimer $timer) use (&$inserted): FlowTimer {
+			$inserted = $timer;
+			return $timer;
+		});
 
-			public function insert(Entity $entity): Entity {
-				if ($this->lost === false) {
-					$this->lost = true;
-					$this->competing->setArmedAt(new DateTime('now', new DateTimeZone('UTC')));
-					parent::insert($this->competing);
+		$stored = (new CalculationMomentMapper($this->timers))->arm(self::moment('2027-01-03T18:00:00+01:00'));
 
-					throw $this->violation;
-				}
+		self::assertInstanceOf(FlowTimer::class, $inserted);
+		self::assertSame(FlowTimer::PURPOSE_MOMENT, $inserted->getPurpose());
+		self::assertSame(FlowTimer::LEGAL_NONE, $inserted->getLegalEffect());
+		self::assertSame(FlowTimer::STATE_ARMED, $inserted->getState());
+		self::assertNull($inserted->getCalendarSlug());
+		self::assertNull($inserted->getLadderSlug());
+		self::assertSame(['object', 'case-1', 'calc:isOverdue'], [$inserted->getSubjectType(), $inserted->getSubjectUuid(), $inserted->getNodeId()]);
+		self::assertSame(['registerId' => 3, 'schemaId' => 7], $inserted->getMetadata());
+		self::assertSame('2027-01-03T17:00:00+00:00', $inserted->getFireAt()->format(DATE_ATOM), 'the instant is kept in UTC');
+		self::assertNotSame('', (string) $stored->getId());
+		self::assertSame(7, $stored->getSchemaId());
+	}//end testArmingWritesAMomentRowWithoutCalendarOrLegalEffect()
 
-				return parent::insert($entity);
-			}
-		};
-	}//end mapperLosingTheFirstInsert()
+	public function testDueMomentsAreReadFromTheMomentScan(): void {
+		$timer = self::moment('2027-01-03T17:00:00Z')->toTimer('t-1', new DateTime('2027-01-02T10:00:00Z'));
+		$this->timers->expects($this->once())->method('findDueMoments')->with($this->anything(), 50)->willReturn([$timer]);
 
-	public function testArmingBesideAConcurrentArmReplacesItInsteadOfFailing(): void {
-		$mapper = $this->mapperLosingTheFirstInsert(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
+		$due = (new CalculationMomentMapper($this->timers))->findDue(new DateTimeImmutable('2027-01-03T17:05:00Z'), 50);
 
-		$mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-02-02T00:00:00+00:00')));
+		self::assertCount(1, $due);
+		self::assertSame('t-1', $due[0]->getId());
+		self::assertSame('calc:isOverdue', $due[0]->getSubject());
+		self::assertSame('isOverdue', $due[0]->subjectName());
+		self::assertTrue($due[0]->isCalculation());
+		self::assertSame(3, $due[0]->getRegisterId());
+	}//end testDueMomentsAreReadFromTheMomentScan()
 
-		$due = $this->mapper->findDue(new DateTimeImmutable('2028-01-01T00:00:00+00:00'), 10);
-		$this->assertCount(1, $due);
-		$this->assertSame('2027-02-02', $due[0]->getDueAt()->format('Y-m-d'));
-	}//end testArmingBesideAConcurrentArmReplacesItInsteadOfFailing()
+	public function testAMomentIsClaimedOnceAndThenDeleted(): void {
+		$moment = self::moment('2027-01-03T17:00:00Z');
+		$moment->setId('t-1');
+		$this->timers->expects($this->exactly(2))->method('claimFired')->with('t-1', $this->anything())->willReturnOnConsecutiveCalls(true, false);
+		$this->timers->expects($this->once())->method('deleteMoments')->with('case-1', 'calc:isOverdue');
 
-	public function testAnyOtherDatabaseFailureWhileArmingPropagates(): void {
-		$mapper = $this->mapperLosingTheFirstInsert(DbException::REASON_CONNECTION_LOST);
+		$mapper = new CalculationMomentMapper($this->timers);
+		self::assertTrue($mapper->claim($moment));
+		self::assertFalse($mapper->claim($moment), 'a second runner loses the claim');
+	}//end testAMomentIsClaimedOnceAndThenDeleted()
 
-		$this->expectException(DbException::class);
-		$mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at(new DateTimeImmutable('2027-02-02T00:00:00+00:00')));
-	}//end testAnyOtherDatabaseFailureWhileArmingPropagates()
+	public function testAMomentNeverStoredIsNotClaimed(): void {
+		$this->timers->expects($this->never())->method('claimFired');
 
-	public function testDueMomentsComeEarliestFirstWithinTheLimit(): void {
-		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-2'), 'calc:a')->at(new DateTimeImmutable('2027-01-03T00:00:00+00:00')));
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:a')->at(new DateTimeImmutable('2027-01-02T00:00:00+00:00')));
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-3'), 'calc:a')->at(new DateTimeImmutable('2027-01-04T00:00:00+00:00')));
-
-		$due = $this->mapper->findDue(new DateTimeImmutable('2027-01-05T00:00:00+00:00'), 2);
-		$this->assertSame(['case-1', 'case-2'], array_map(static fn (CalculationMoment $m): string => $m->getObjectUuid(), $due));
-	}//end testDueMomentsComeEarliestFirstWithinTheLimit()
-
-	public function testAMomentIsClaimedOnce(): void {
-		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
-		$due = $this->mapper->findDue($now, 10);
-
-		$this->assertTrue($this->mapper->claim($due[0]));
-		$this->assertFalse($this->mapper->claim($due[0]));
-		$this->assertSame([], $this->mapper->findDue($now, 10));
-	}//end testAMomentIsClaimedOnce()
-
-	public function testAMomentReArmedAfterItWasReadIsNotClaimed(): void {
-		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
-		$read = $this->mapper->findDue($now, 10)[0];
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now->modify('+1 day')));
-
-		$this->assertFalse($this->mapper->claim($read));
-		$this->assertCount(1, $this->mapper->findDue($now->modify('+2 days'), 10));
-	}//end testAMomentReArmedAfterItWasReadIsNotClaimed()
+		self::assertFalse((new CalculationMomentMapper($this->timers))->claim(self::moment('2027-01-03T17:00:00Z')));
+	}//end testAMomentNeverStoredIsNotClaimed()
 
 	public function testAFailedMomentIsArmedAgainAtTheRetryTime(): void {
-		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
-		$claimed = $this->mapper->findDue($now, 10)[0];
-		$this->mapper->claim($claimed);
+		$moment = self::moment('2027-01-03T17:00:00Z');
+		$moment->setId('t-1');
 
-		$this->mapper->retry($claimed, $now->modify('+1 hour'));
+		$again = (new CalculationMomentMapper($this->timers))->retry($moment, new DateTimeImmutable('2027-01-03T18:00:00Z'));
 
-		$this->assertSame([], $this->mapper->findDue($now, 10));
-		$again = $this->mapper->findDue($now->modify('+1 hour'), 10);
-		$this->assertCount(1, $again);
-		$this->assertSame('calc:isOverdue', $again[0]->getSubject());
-		$this->assertSame(12, $again[0]->getSchemaId());
+		self::assertSame('calc:isOverdue', $again->getSubject());
+		self::assertSame('2027-01-03T18:00:00+00:00', $again->getDueAt()->format(DATE_ATOM));
+		self::assertNotSame('t-1', $again->getId());
 	}//end testAFailedMomentIsArmedAgainAtTheRetryTime()
 
 	public function testAClosedObjectLosesEveryMoment(): void {
-		$now = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'calc:isOverdue')->at($now));
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-1'), 'rule:due-soon')->at($now));
-		$this->mapper->arm((new CalculationMoment())->about($this->object('case-2'), 'calc:isOverdue')->at($now));
+		$this->timers->expects($this->once())->method('deleteMoments')->with('case-1', null)->willReturn(2);
 
-		$this->assertSame(2, $this->mapper->deleteForObject('case-1'));
-		$this->assertSame(1, $this->mapper->disarm('case-2', 'calc:isOverdue'));
-		$this->assertSame([], $this->mapper->findDue($now, 10));
+		self::assertSame(2, (new CalculationMomentMapper($this->timers))->deleteForObject('case-1'));
 	}//end testAClosedObjectLosesEveryMoment()
 }//end class

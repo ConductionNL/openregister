@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Arms, finds and claims the moments at which temporal values cross.
+ * The calculation moments, stored as FlowTimer rows with purpose `moment`.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,70 +25,55 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use DateTimeInterface;
 use DateTimeZone;
-use OCP\AppFramework\Db\QBMapper;
-use OCP\DB\Exception as DbException;
-use OCP\DB\QueryBuilder\IQueryBuilder;
-use OCP\IDBConnection;
+use Symfony\Component\Uid\Uuid;
 
 /**
- * Mapper of `openregister_calculation_moments` (design D-4).
+ * Arms, reads and claims calculation moments on the FlowTimer table (design D-4).
  *
- * One moment per object and subject: arming replaces the earlier one. The worker reads the due moments,
- * earliest first, and claims each by deleting it, so two cron runners never fire one moment twice.
+ * Every write goes straight through the timer mapper, never through
+ * FlowTimerService, so a moment writes no ledger row, gets no calendar and no
+ * projection, and raises no FlowTimerFiredEvent. At most one armed moment
+ * exists per object and subject: arming replaces the earlier one.
  *
- * @template-extends QBMapper<CalculationMoment>
+ * @SuppressWarnings(PHPMD.StaticAccess) Uuid::v4() is the codebase's uuid generator.
  *
  * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
  */
-class CalculationMomentMapper extends QBMapper {
-
-	public const TABLE = 'openregister_calculation_moments';
+class CalculationMomentMapper {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection $db Database connection.
+	 * @param FlowTimerMapperInterface $timers The timer table.
 	 */
-	public function __construct(IDBConnection $db) {
-		parent::__construct(db: $db, tableName: self::TABLE, entityClass: CalculationMoment::class);
+	public function __construct(private readonly FlowTimerMapperInterface $timers) {
 	}//end __construct()
 
 	/**
-	 * Arm a moment, replacing the earlier one of the same object and subject; it is stamped armed now.
+	 * Arm a moment, replacing the armed one for the same object and subject.
 	 *
-	 * @param CalculationMoment $moment The moment, due at its instant (see (new CalculationMoment())->about()).
+	 * @param CalculationMoment $moment The moment, with its object, subject and instant.
 	 *
 	 * @return CalculationMoment The stored moment.
-	 *
-	 * @throws DbException On any database failure other than a unique violation from a concurrent arm.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function arm(CalculationMoment $moment): CalculationMoment {
 		$this->disarm(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
-		$moment->setArmedAt(new DateTime('now', new DateTimeZone('UTC')));
+		$stored = $this->timers->insert(
+			$moment->toTimer(uuid: Uuid::v4()->toRfc4122(), armedAt: new DateTime('now', new DateTimeZone('UTC')))
+		);
 
-		try {
-			return $this->insert(entity: $moment);
-		} catch (DbException $e) {
-			// A save of the same object armed this subject between our delete and our insert: the later arm wins.
-			if ($e->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-				throw $e;
-			}
-
-			$this->disarm(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
-
-			return $this->insert(entity: $moment);
-		}
+		return CalculationMoment::fromTimer(timer: $stored);
 	}//end arm()
 
 	/**
-	 * Arm a claimed moment again at another time, for a firing that failed.
+	 * Arm a failed moment again at a later instant.
 	 *
-	 * @param CalculationMoment $moment The claimed moment.
+	 * @param CalculationMoment $moment The moment that failed.
 	 * @param DateTimeInterface $dueAt  When to try again.
 	 *
-	 * @return CalculationMoment The stored moment.
+	 * @return CalculationMoment The re-armed moment.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
@@ -103,99 +88,70 @@ class CalculationMomentMapper extends QBMapper {
 	}//end retry()
 
 	/**
-	 * Remove the moment of one subject of one object, if armed.
+	 * Delete the moment of one object and subject.
 	 *
-	 * @param string $objectUuid The object.
-	 * @param string $subject    The subject.
+	 * @param string $objectUuid The object's uuid.
+	 * @param string $subject    `calc:<name>` or `rule:<key>`.
 	 *
-	 * @return int The rows removed.
+	 * @return int How many rows were deleted.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function disarm(string $objectUuid, string $subject): int {
-		return $this->deleteWhere(columns: ['object_uuid' => $objectUuid, 'subject' => $subject]);
+		return $this->timers->deleteMoments(objectUuid: $objectUuid, subject: $subject);
 	}//end disarm()
 
 	/**
-	 * Remove every moment of one object: it reached a terminal state or was deleted.
+	 * Delete every moment of an object (terminal state, deletion).
 	 *
-	 * @param string $objectUuid The object.
+	 * @param string $objectUuid The object's uuid.
 	 *
-	 * @return int The rows removed.
+	 * @return int How many rows were deleted.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function deleteForObject(string $objectUuid): int {
-		return $this->deleteWhere(columns: ['object_uuid' => $objectUuid]);
+		return $this->timers->deleteMoments(objectUuid: $objectUuid);
 	}//end deleteForObject()
 
 	/**
-	 * The moments that have come due, earliest first.
+	 * The armed moments whose instant has passed, earliest first.
 	 *
-	 * @param DateTimeInterface $now   The clock.
-	 * @param int               $limit At most this many.
+	 * @param DateTimeInterface $now   The worker instant.
+	 * @param int               $limit The batch limit.
 	 *
-	 * @return list<CalculationMoment>
+	 * @return array<int, CalculationMoment> The due moments.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function findDue(DateTimeInterface $now, int $limit): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->lte('due_at', $qb->createNamedParameter(self::utc(clock: $now), IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->orderBy('due_at', 'ASC')
-			->addOrderBy('id', 'ASC')
-			->setMaxResults($limit);
+		$utc = DateTime::createFromInterface($now)->setTimezone(new DateTimeZone('UTC'));
 
-		return $this->findEntities(query: $qb);
+		return array_map(
+			static fn (FlowTimer $timer): CalculationMoment => CalculationMoment::fromTimer(timer: $timer),
+			$this->timers->findDueMoments(now: $utc, limit: $limit)
+		);
 	}//end findDue()
 
 	/**
-	 * Claim a due moment for firing by deleting it; only the call that deletes the row claims it.
+	 * Claim a due moment once, then delete its row: a moment keeps no history.
 	 *
-	 * Re-arming replaces a row with a new id, so a moment read before it was re-armed is no longer claimable.
+	 * A moment re-armed after it was read has a new row, so the old claim fails.
 	 *
-	 * @param CalculationMoment $moment The moment as read by findDue().
+	 * @param CalculationMoment $moment The due moment, as read.
 	 *
-	 * @return bool True when this call claimed it.
+	 * @return bool True when this caller won the claim.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function claim(CalculationMoment $moment): bool {
-		return $this->deleteWhere(columns: ['id' => $moment->getId()]) === 1;
-	}//end claim()
-
-	/**
-	 * Delete the rows whose columns all equal the given values.
-	 *
-	 * @param array<string, int|string> $columns Value by column name.
-	 *
-	 * @return int The rows removed.
-	 */
-	private function deleteWhere(array $columns): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete($this->getTableName());
-		foreach ($columns as $column => $value) {
-			$type = IQueryBuilder::PARAM_STR;
-			if (is_int($value) === true) {
-				$type = IQueryBuilder::PARAM_INT;
-			}
-
-			$qb->andWhere($qb->expr()->eq($column, $qb->createNamedParameter($value, $type)));
+		$uuid = (string) $moment->getId();
+		if ($uuid === '' || $this->timers->claimFired(uuid: $uuid, firedAt: new DateTime('now', new DateTimeZone('UTC'))) === false) {
+			return false;
 		}
 
-		return $qb->executeStatement();
-	}//end deleteWhere()
+		$this->timers->deleteMoments(objectUuid: $moment->getObjectUuid(), subject: $moment->getSubject());
 
-	/**
-	 * A mutable UTC copy of a clock, as the query builder's date parameter requires.
-	 *
-	 * @param DateTimeInterface $clock The clock.
-	 *
-	 * @return DateTime The UTC instant.
-	 */
-	private static function utc(DateTimeInterface $clock): DateTime {
-		return DateTime::createFromInterface($clock)->setTimezone(new DateTimeZone('UTC'));
-	}//end utc()
+		return true;
+	}//end claim()
 }//end class

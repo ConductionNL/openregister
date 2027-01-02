@@ -24,101 +24,129 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use DateTimeInterface;
-use OCP\AppFramework\Db\Entity;
-use OCP\DB\Types;
+use DateTimeZone;
 
 /**
- * A row of `openregister_calculation_moments` (design D-4).
+ * A calculation moment, stored as a FlowTimer row with purpose `moment` (design D-4).
  *
- * @method string getObjectUuid()
- * @method void setObjectUuid(string $objectUuid)
- * @method int getRegisterId()
- * @method void setRegisterId(int $registerId)
- * @method int getSchemaId()
- * @method void setSchemaId(int $schemaId)
- * @method string getSubject()
- * @method void setSubject(string $subject)
- * @method DateTime getDueAt()
- * @method void setDueAt(DateTime $dueAt)
- * @method DateTime getArmedAt()
- * @method void setArmedAt(DateTime $armedAt)
- *
- * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
+ * The object is the timer's subject, the moment's subject (`calc:<name>` or
+ * `rule:<key>`) is its node id, and the instant is its fire moment. It carries
+ * no calendar and no legal effect.
  *
  * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
  */
-class CalculationMoment extends Entity {
+final class CalculationMoment {
 
 	/**
-	 * The subject prefix of a materialised calculation.
+	 * Subject prefix of a materialised step calculation.
 	 */
 	public const CALCULATION = 'calc:';
 
 	/**
-	 * The subject prefix of a `calculatedChange` notification rule.
+	 * Subject prefix of a `calculatedChange` rule.
 	 */
 	public const RULE = 'rule:';
 
 	/**
-	 * The object whose value crosses.
+	 * The timer row's uuid, once stored.
 	 *
 	 * @var string|null
 	 */
-	protected ?string $objectUuid = null;
+	private ?string $id = null;
 
 	/**
-	 * The object's register.
+	 * The object's uuid.
 	 *
-	 * @var integer|null
+	 * @var string
 	 */
-	protected ?int $registerId = null;
+	private string $objectUuid = '';
 
 	/**
-	 * The object's schema.
+	 * The object's register id.
 	 *
-	 * @var integer|null
+	 * @var integer
 	 */
-	protected ?int $schemaId = null;
+	private int $registerId = 0;
+
+	/**
+	 * The object's schema id.
+	 *
+	 * @var integer
+	 */
+	private int $schemaId = 0;
 
 	/**
 	 * `calc:<name>` or `rule:<key>`.
 	 *
-	 * @var string|null
+	 * @var string
 	 */
-	protected ?string $subject = null;
+	private string $subject = '';
 
 	/**
-	 * When the value crosses (UTC).
+	 * The crossing instant, in UTC.
 	 *
 	 * @var DateTime|null
 	 */
-	protected ?DateTime $dueAt = null;
+	private ?DateTime $dueAt = null;
 
 	/**
-	 * When the moment was armed.
+	 * The moment stored in a timer row.
 	 *
-	 * @var DateTime|null
-	 */
-	protected ?DateTime $armedAt = null;
-
-	/**
-	 * Declare the column types.
+	 * @param FlowTimer $timer A timer row with purpose `moment`.
+	 *
+	 * @return self The moment.
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
-	public function __construct() {
-		$this->addType(fieldName: 'objectUuid', type: Types::STRING);
-		$this->addType(fieldName: 'registerId', type: Types::INTEGER);
-		$this->addType(fieldName: 'schemaId', type: Types::INTEGER);
-		$this->addType(fieldName: 'subject', type: Types::STRING);
-		$this->addType(fieldName: 'dueAt', type: Types::DATETIME);
-		$this->addType(fieldName: 'armedAt', type: Types::DATETIME);
-	}//end __construct()
+	public static function fromTimer(FlowTimer $timer): self {
+		$metadata = (array) ($timer->getMetadata() ?? []);
+		$moment   = new self();
+		$moment->setId($timer->getUuid());
+		$moment->setObjectUuid((string) $timer->getSubjectUuid());
+		$moment->setRegisterId((int) ($metadata['registerId'] ?? 0));
+		$moment->setSchemaId((int) ($metadata['schemaId'] ?? 0));
+		$moment->setSubject((string) $timer->getNodeId());
+		if ($timer->getFireAt() !== null) {
+			$moment->at(dueAt: $timer->getFireAt());
+		}
+
+		return $moment;
+	}//end fromTimer()
 
 	/**
-	 * This moment about one subject of one object, with the object's uuid, register and schema; not yet due.
+	 * This moment as an unsaved timer row: no calendar, no ladder, no legal effect.
 	 *
-	 * @param ObjectEntity $object  The object.
+	 * @param string            $uuid    The new row's uuid.
+	 * @param DateTimeInterface $armedAt When it is armed.
+	 *
+	 * @return FlowTimer The row to insert.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	public function toTimer(string $uuid, DateTimeInterface $armedAt): FlowTimer {
+		$armed = new DateTime('@' . $armedAt->getTimestamp());
+		$timer = new FlowTimer();
+		$timer->setUuid($uuid);
+		$timer->setTitle('Calculation moment ' . $this->subject);
+		$timer->setPurpose(FlowTimer::PURPOSE_MOMENT);
+		$timer->setLegalEffect(FlowTimer::LEGAL_NONE);
+		$timer->setState(FlowTimer::STATE_ARMED);
+		$timer->setSubjectType('object');
+		$timer->setSubjectUuid($this->objectUuid);
+		$timer->setNodeId($this->subject);
+		$timer->setAppId('openregister');
+		$timer->setMetadata(['registerId' => $this->registerId, 'schemaId' => $this->schemaId]);
+		$timer->setAnchorAt($armed);
+		$timer->setRunningSince($armed);
+		$timer->setFireAt($this->dueAt);
+
+		return $timer;
+	}//end toTimer()
+
+	/**
+	 * Point this moment at a subject of an object.
+	 *
+	 * @param ObjectEntity $object  The saved object.
 	 * @param string       $subject `calc:<name>` or `rule:<key>`.
 	 *
 	 * @return self This moment.
@@ -126,18 +154,18 @@ class CalculationMoment extends Entity {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function about(ObjectEntity $object, string $subject): self {
-		$this->setObjectUuid((string) $object->getUuid());
-		$this->setRegisterId((int) $object->getRegister());
-		$this->setSchemaId((int) $object->getSchema());
-		$this->setSubject($subject);
+		$this->setObjectUuid(objectUuid: (string) $object->getUuid());
+		$this->setRegisterId(registerId: (int) $object->getRegister());
+		$this->setSchemaId(schemaId: (int) $object->getSchema());
+		$this->setSubject(subject: $subject);
 
 		return $this;
 	}//end about()
 
 	/**
-	 * This moment due at an instant, stored in UTC.
+	 * Set the crossing instant, kept in UTC.
 	 *
-	 * @param DateTimeInterface $dueAt When the value crosses.
+	 * @param DateTimeInterface $dueAt The instant.
 	 *
 	 * @return self This moment.
 	 *
@@ -145,37 +173,136 @@ class CalculationMoment extends Entity {
 	 */
 	public function at(DateTimeInterface $dueAt): self {
 		// A DateTime built from a Unix timestamp is in UTC.
-		$this->setDueAt(new DateTime('@' . $dueAt->getTimestamp()));
+		$this->setDueAt(dueAt: new DateTime('@' . $dueAt->getTimestamp()));
 
 		return $this;
 	}//end at()
 
 	/**
-	 * Whether this moment re-saves a materialised calculation (rather than dispatching a rule).
+	 * Whether the moment is for a materialised calculation rather than a rule.
 	 *
-	 * @return bool True for a `calc:` subject.
+	 * @return boolean
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function isCalculation(): bool {
-		return str_starts_with((string) $this->subject, self::CALCULATION);
+		return str_starts_with($this->subject, self::CALCULATION);
 	}//end isCalculation()
 
 	/**
-	 * The calculation name or rule key, without its prefix.
+	 * The calculation name or rule key without its prefix.
 	 *
-	 * @return string The name.
+	 * @return string
 	 *
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function subjectName(): string {
-		$subject = (string) $this->subject;
-		$colon   = strpos($subject, ':');
-
+		$colon = strpos($this->subject, ':');
 		if ($colon === false) {
-			return $subject;
+			return $this->subject;
 		}
 
-		return substr($subject, $colon + 1);
+		return substr($this->subject, $colon + 1);
 	}//end subjectName()
+
+	/**
+	 * @return string|null The timer row's uuid, once stored.
+	 */
+	public function getId(): ?string {
+		return $this->id;
+	}//end getId()
+
+	/**
+	 * @param string|int|null $id The timer row's uuid.
+	 *
+	 * @return void
+	 */
+	public function setId(string|int|null $id): void {
+		if ($id === null) {
+			$this->id = null;
+			return;
+		}
+
+		$this->id = (string) $id;
+	}//end setId()
+
+	/**
+	 * @return string The object's uuid.
+	 */
+	public function getObjectUuid(): string {
+		return $this->objectUuid;
+	}//end getObjectUuid()
+
+	/**
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return void
+	 */
+	public function setObjectUuid(string $objectUuid): void {
+		$this->objectUuid = $objectUuid;
+	}//end setObjectUuid()
+
+	/**
+	 * @return integer The register id.
+	 */
+	public function getRegisterId(): int {
+		return $this->registerId;
+	}//end getRegisterId()
+
+	/**
+	 * @param integer $registerId The register id.
+	 *
+	 * @return void
+	 */
+	public function setRegisterId(int $registerId): void {
+		$this->registerId = $registerId;
+	}//end setRegisterId()
+
+	/**
+	 * @return integer The schema id.
+	 */
+	public function getSchemaId(): int {
+		return $this->schemaId;
+	}//end getSchemaId()
+
+	/**
+	 * @param integer $schemaId The schema id.
+	 *
+	 * @return void
+	 */
+	public function setSchemaId(int $schemaId): void {
+		$this->schemaId = $schemaId;
+	}//end setSchemaId()
+
+	/**
+	 * @return string `calc:<name>` or `rule:<key>`.
+	 */
+	public function getSubject(): string {
+		return $this->subject;
+	}//end getSubject()
+
+	/**
+	 * @param string $subject `calc:<name>` or `rule:<key>`.
+	 *
+	 * @return void
+	 */
+	public function setSubject(string $subject): void {
+		$this->subject = $subject;
+	}//end setSubject()
+
+	/**
+	 * @return DateTime|null The crossing instant, in UTC.
+	 */
+	public function getDueAt(): ?DateTime {
+		return $this->dueAt;
+	}//end getDueAt()
+
+	/**
+	 * @param DateTime $dueAt The crossing instant.
+	 *
+	 * @return void
+	 */
+	public function setDueAt(DateTime $dueAt): void {
+		$this->dueAt = (clone $dueAt)->setTimezone(new DateTimeZone('UTC'));
+	}//end setDueAt()
 }//end class
