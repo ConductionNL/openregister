@@ -2136,6 +2136,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Oas\\OasRequestValidatorInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\OasRequestValidatorInterface",
 			"eager": false,
