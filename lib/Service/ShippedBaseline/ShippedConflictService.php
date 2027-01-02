@@ -112,16 +112,30 @@ class ShippedConflictService implements ShippedConflictServiceInterface {
 
 		$leaf = new LeafReset(segments: explode(DescriptorParts::SEPARATOR, $path), to: ($conflict['shipped'] ?? null));
 		$from = $this->applyLeaf(entity: $entity, leaf: $leaf);
-		$this->settlement->settle(
-			slug: $outcome['schema'],
-			record: (array) $record,
-			remaining: self::remainingConflicts(record: (array) $record, path: $path),
-			leaf: $leaf
-		);
-		$this->trail->recordAcceptedConflict(slug: $outcome['schema'], accepted: new PartReset(path: $path, from: $from, to: $leaf->to));
+		$this->settleAccepted(outcome: $outcome, record: (array) $record, leaf: $leaf, from: $from);
 
 		return array_merge($outcome, ['applied' => true, 'from' => $from, 'to' => $leaf->to]);
 	}//end accept()
+
+	/**
+	 * Settle the accepted part in the pending conflicts record and write it to the audit trail.
+	 *
+	 * @param array<string, mixed> $outcome The outcome so far: the schema slug and the dotted path.
+	 * @param array<string, mixed> $record  The schema's pending conflicts record.
+	 * @param LeafReset            $leaf    The part that was reset to its shipped value.
+	 * @param mixed                $from    The local value the part had before.
+	 *
+	 * @return void
+	 */
+	private function settleAccepted(array $outcome, array $record, LeafReset $leaf, mixed $from): void {
+		$this->settlement->settle(
+			slug: $outcome['schema'],
+			record: $record,
+			remaining: self::remainingConflicts(record: $record, path: $outcome['path']),
+			leaf: $leaf
+		);
+		$this->trail->recordAcceptedConflict(slug: $outcome['schema'], accepted: new PartReset(path: $outcome['path'], from: $from, to: $leaf->to));
+	}//end settleAccepted()
 
 	/**
 	 * The outcome of an accept before anything is applied: not applied, no reason, no values.
