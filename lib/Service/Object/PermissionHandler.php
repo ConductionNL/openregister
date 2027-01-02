@@ -40,7 +40,6 @@ use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
 use OCA\OpenRegister\Service\Rbac\ClassificationScale;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
@@ -49,7 +48,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCP\IUser;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
@@ -77,7 +75,6 @@ use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\McpScope;
 use OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantResolver;
-use OCA\OpenRegister\Service\Rbac\DerivedGrantStore;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolver;
@@ -94,7 +91,6 @@ use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use OCA\OpenRegister\Service\Rbac\StagedDenial;
 use OCA\OpenRegister\Service\Rbac\RoleBlockExpander;
 use OCA\OpenRegister\Service\Rbac\NarrowedAuthorization;
-use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Rbac\TokenGrantTarget;
 use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
 use OCA\OpenRegister\Service\SystemOperationContext;
@@ -102,8 +98,6 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -253,51 +247,43 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	private ?MatrixRowsFromApps $matrixRowsFromApps = null;
 
 	/**
-	 * The five canonical action verbs the static rule chain knows.
+	 * The canonical action verbs the static rule chain knows.
 	 * Anything outside this set is treated as a custom verb and
 	 * routed through `CustomScopeEvaluatingEvent` so consuming apps
 	 * can contribute a verdict (per the rbac-scopes change, decision
 	 * 2026-05-02 option A).
 	 *
+	 * `destroy` is a SECOND, narrower right than `delete`. Deleting puts an
+	 * object in the trash, where it can come back; destroying ends it. They
+	 * were one check until the delete window landed, which is why "admin
+	 * SHOULD be enforced" was the only thing the spec could say about the
+	 * destructive verb. See DestroyRightService.
+	 *
+	 * `export` is a SECOND, narrower right than `read`. Reading a record and
+	 * taking the set off the instance are different acts, and an export
+	 * gated behind `read` is an export every reader holds. Deliberately NOT
+	 * in the fail-closed write lists below: an export reads, and shipping it
+	 * denied would break every instance on upgrade (design D-2). See
+	 * ExportRightServiceInterface for the read fallback that keeps that promise.
+	 *
+	 * `assign` joins the canonical set HERE as well as in
+	 * PermissionCatalogue, and the duplication is the point: this list
+	 * decides whether a verb dispatches a custom-scope evaluation, and
+	 * the catalogue decides whether a block may name it. A verb in one
+	 * and not the other is canonical on one path and custom on the
+	 * other, which is two answers to "what kind of verb is this" and
+	 * exactly the divergence the catalogue exists to end (row 13.40).
+	 *
+	 * The file verbs (`readFiles`, `addFiles`, `deleteFiles`) are canonical on
+	 * this path for the same reason. So is `readGrants`, the grants list of an
+	 * object; it never resolves default-open: AccessReviewGate only asks when the
+	 * cascaded block writes it. So is `noteAs`, filing a note under another account.
+	 *
 	 * @var string[]
 	 */
 	private const CANONICAL_ACTIONS = [
-		'read',
-		'create',
-		'update',
-		'delete',
-		'list',
-		// `destroy` is a SECOND, narrower right than `delete`. Deleting puts an
-		// object in the trash, where it can come back; destroying ends it. They
-		// were one check until the delete window landed, which is why "admin
-		// SHOULD be enforced" was the only thing the spec could say about the
-		// destructive verb. See DestroyRightService.
-		'destroy',
-		// `export` is a SECOND, narrower right than `read`. Reading a record and
-		// taking the set off the instance are different acts, and an export
-		// gated behind `read` is an export every reader holds. Deliberately NOT
-		// in the fail-closed write lists below: an export reads, and shipping it
-		// denied would break every instance on upgrade (design D-2). See
-		// ExportRightServiceInterface for the read fallback that keeps that promise.
-		'export',
-		// `assign` joins the canonical set HERE as well as in
-		// PermissionCatalogue, and the duplication is the point: this list
-		// decides whether a verb dispatches a custom-scope evaluation, and
-		// the catalogue decides whether a block may name it. A verb in one
-		// and not the other is canonical on one path and custom on the
-		// other, which is two answers to "what kind of verb is this" and
-		// exactly the divergence the catalogue exists to end (row 13.40).
-		'assign',
-		// The file verbs, canonical on this path for the same reason.
-		'readFiles',
-		'addFiles',
-		'deleteFiles',
-		// The grants list of an object, canonical on this path for the same
-		// reason. It never resolves default-open: AccessReviewGate only asks
-		// when the cascaded block writes it.
-		'readGrants',
-		// Filing a note under another account, canonical on this path for the same reason.
-		'noteAs',
+		'read', 'create', 'update', 'delete', 'list', 'destroy', 'export', 'assign',
+		'readFiles', 'addFiles', 'deleteFiles', 'readGrants', 'noteAs',
 	];
 
 	/**
@@ -340,12 +326,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @var string[]
 	 */
-	private const DEFAULT_CLOSED_WRITE_ACTIONS = [
-		'create',
-		'update',
-		'delete',
-		'destroy',
-	];
+	private const DEFAULT_CLOSED_WRITE_ACTIONS = ['create', 'update', 'delete', 'destroy'];
 
 	/**
 	 * App identifier used for `IAppConfig` lookups.
@@ -368,10 +349,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 *
 	 * @var string[]
 	 */
-	private const DEFAULT_CLOSED_READ_ACTIONS = [
-		'read',
-		'list',
-	];
+	private const DEFAULT_CLOSED_READ_ACTIONS = ['read', 'list'];
 
 	/**
 	 * `IAppConfig` key for the opt-in that closes reads on schemas without rules.
