@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnNullability;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
 use OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -117,7 +118,7 @@ class MagicColumnNullabilityTest extends TestCase {
 			'gone' => ['type' => 'text', 'nullable' => false],
 		];
 
-		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), $isPostgres);
+		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform($isPostgres));
 	}//end sync()
 
 	public function testRequiringAColumnOnMySqlModifiesItNotNull(): void {
@@ -144,8 +145,7 @@ class MagicColumnNullabilityTest extends TestCase {
 				['tags' => ['type' => 'mediumtext', 'nullable' => true], 'meta' => ['type' => 'mediumtext', 'nullable' => false]],
 				['tags' => ['type' => 'json', 'nullable' => false], 'meta' => ['type' => 'json_ordered']]
 			),
-			false,
-			true
+			new MagicTablePlatform(false, true)
 		);
 
 		$this->nullability()->apply(new MagicNullabilityChange($sync, false));

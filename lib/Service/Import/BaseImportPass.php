@@ -48,23 +48,51 @@ final class BaseImportPass {
 	private array $pendingLinks = [];
 
 	/**
+	 * The register written.
+	 *
+	 * @var int
+	 */
+	public readonly int $registerId;
+
+	/**
+	 * The schema written per table.
+	 *
+	 * @var array<string, int>
+	 */
+	public readonly array $schemaIds;
+
+	/**
+	 * The conflict policy.
+	 *
+	 * @var string
+	 */
+	public readonly string $policy;
+
+	/**
+	 * The actor.
+	 *
+	 * @var IUser|null
+	 */
+	public readonly ?IUser $user;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BaseSet              $set        The base.
 	 * @param array<string, mixed> $proposal   The confirmed proposal.
-	 * @param int                  $registerId The register written.
-	 * @param array<string, int>   $schemaIds  The schema written per table.
-	 * @param string               $policy     The conflict policy.
-	 * @param IUser|null           $user       The actor.
+	 * @param BaseImportTarget     $target     The register and the schema per table written.
+	 * @param BaseImportWriteMode  $mode       The conflict policy and the actor.
 	 */
 	public function __construct(
 		public readonly BaseSet $set,
 		public readonly array $proposal,
-		public readonly int $registerId,
-		public readonly array $schemaIds,
-		public readonly string $policy,
-		public readonly ?IUser $user,
+		BaseImportTarget $target,
+		BaseImportWriteMode $mode,
 	) {
+		$this->registerId = $target->registerId;
+		$this->schemaIds  = $target->schemaIds;
+		$this->policy     = $mode->policy;
+		$this->user       = $mode->user;
 	}//end __construct()
 
 	/**

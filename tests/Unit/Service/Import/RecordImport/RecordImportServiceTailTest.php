@@ -17,7 +17,9 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Import\RecordImport\ColumnMapper;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader;
+use OCA\OpenRegister\Service\Import\RecordImport\RecordFile;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest;
+use OCA\OpenRegister\Service\Import\RecordImport\RecordImportTarget;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportService;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
@@ -36,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
@@ -76,7 +80,7 @@ class RecordImportServiceTailTest extends TestCase {
 
 		try {
 			$result = (new RecordImportService($objects))->import(
-				new RecordImportRequest($path, RecordFileReader::CSV, $register, $schema, $mapping)
+				new RecordImportRequest(new RecordFile($path, RecordFileReader::CSV), new RecordImportTarget($register, $schema), $mapping)
 			);
 		} finally {
 			@unlink($path);
@@ -119,7 +123,7 @@ class RecordImportServiceTailTest extends TestCase {
 
 		try {
 			$result = (new RecordImportService($objects))->import(
-				new RecordImportRequest($path, RecordFileReader::CSV, $register, $schema, $mapping)
+				new RecordImportRequest(new RecordFile($path, RecordFileReader::CSV), new RecordImportTarget($register, $schema), $mapping)
 			);
 		} finally {
 			@unlink($path);

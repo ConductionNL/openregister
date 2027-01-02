@@ -30,6 +30,7 @@ use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Service\File\DetectionRunLog;
 use OCA\OpenRegister\Service\File\ImageDetection;
+use OCA\OpenRegister\Service\File\ImageRedactionBookkeeping;
 use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCP\Files\File;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ final class DetectionRunLogTest extends TestCase {
 			chunks: $this->createMock(ChunkSourceReaderInterface::class),
 			relations: $this->createMock(EntityRelationMapperInterface::class),
 			entities: $this->createMock(GdprEntityMapperInterface::class),
-			runs: $runs
+			bookkeeping: new ImageRedactionBookkeeping(runs: $runs)
 		));
 	}
 

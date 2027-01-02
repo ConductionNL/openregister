@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -100,7 +101,7 @@ class DateHistogramUnionIntervalTest extends TestCase {
 		$handler = new MagicFacetHandler(
 			db: $db,
 			logger: $this->createMock(LoggerInterface::class),
-			container: $container
+			lazy: new MagicFacetLazyParts(container: $container)
 		);
 		$schema = new Schema();
 		$schema->setId(2);

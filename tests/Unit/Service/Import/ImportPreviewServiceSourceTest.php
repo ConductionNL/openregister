@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Import\ConflictPolicy;
 use OCA\OpenRegister\Service\Import\ImportPreviewMatching;
+use OCA\OpenRegister\Service\Import\ImportSavedMappings;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
@@ -65,6 +66,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Import\ConflictPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportDestination::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewMatching::class)]
+#[UsesClass(ImportSavedMappings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportRowPayload::class)]
@@ -172,8 +174,7 @@ class ImportPreviewServiceSourceTest extends TestCase {
 			new ImportPreviewStore($this->previewMapper, $rowMapper, $this->logger),
 			new ImportPreviewMatching(
 				$matchResolver,
-				$this->createMock(MappingEngine::class),
-				$this->createMock(MigrationPackService::class),
+				new ImportSavedMappings($this->createMock(MappingEngine::class), $this->createMock(MigrationPackService::class)),
 				$importService
 			),
 			new ImportPreviewTargets(

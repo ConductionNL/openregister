@@ -84,6 +84,7 @@ use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Repair\Support\PhantomFlowSources;
@@ -303,7 +304,7 @@ class PurgePhantomMigratedFlows implements IRepairStep {
 	 */
 	private function migratedPage(int $offset): array {
 		return $this->flowMapper->findAllFlows(
-			selection: new FlowSelection(app: self::MIGRATED_APP),
+			selection: new FlowSelection(columns: new FlowColumns(app: self::MIGRATED_APP)),
 			query: new ListQuery(limit: self::PAGE, offset: $offset)
 		);
 	}//end migratedPage()

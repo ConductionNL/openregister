@@ -24,6 +24,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Import\ImportPreviewLookup;
 use OCA\OpenRegister\Service\Import\ImportPreviewMatching;
+use OCA\OpenRegister\Service\Import\ImportSavedMappings;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
 use OCA\OpenRegister\Service\Import\MatchResolver;
 use OCA\OpenRegister\Service\ImportService;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewMatching::class)]
+#[UsesClass(ImportSavedMappings::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ImportPreviewTargets::class)]
 final class ImportPreviewLookupPackTest extends TestCase {
 
@@ -68,8 +70,7 @@ final class ImportPreviewLookupPackTest extends TestCase {
 			),
 			matching: new ImportPreviewMatching(
 				matchResolver: $this->createMock(MatchResolver::class),
-				mappingEngine: $this->createMock(MappingEngine::class),
-				packService: $packs,
+				mappings: new ImportSavedMappings($this->createMock(MappingEngine::class), $packs),
 				importService: $this->createMock(ImportService::class)
 			)
 		);

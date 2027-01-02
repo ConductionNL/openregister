@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Import\ConflictPolicy;
 use OCA\OpenRegister\Service\Import\ImportPreviewMatching;
+use OCA\OpenRegister\Service\Import\ImportSavedMappings;
 use OCA\OpenRegister\Service\Import\ImportPreviewRefusedException;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewStore;
@@ -230,7 +231,7 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 
 		$this->service = new ImportPreviewService(
 			new ImportPreviewStore($previewMapper, $rowMapper, new NullLogger()),
-			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
+			new ImportPreviewMatching($this->matchResolver, new ImportSavedMappings($this->mappingEngine, $this->packService), $this->importService),
 			new ImportPreviewTargets(
 				$this->registerMapper,
 				$this->schemaMapper,
@@ -363,7 +364,7 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 				$this->createMock(ImportPreviewRowMapper::class),
 				new NullLogger()
 			),
-			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
+			new ImportPreviewMatching($this->matchResolver, new ImportSavedMappings($this->mappingEngine, $this->packService), $this->importService),
 			new ImportPreviewTargets(
 				$this->registerMapper,
 				$throwing,
@@ -609,7 +610,7 @@ final class ImportPreviewServiceBranchesTest extends TestCase {
 				$broken,
 				new NullLogger()
 			),
-			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService),
+			new ImportPreviewMatching($this->matchResolver, new ImportSavedMappings($this->mappingEngine, $this->packService), $this->importService),
 			new ImportPreviewTargets(
 				$this->registerMapper,
 				$this->schemaMapper,

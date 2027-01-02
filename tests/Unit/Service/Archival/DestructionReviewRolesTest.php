@@ -68,7 +68,7 @@ final class DestructionReviewRolesTest extends TestCase {
 	}//end testTheAnswersKeepTheirValues()
 
 	public function testTheMethodRolesAreBoundToTheService(): void {
-		self::assertSame(DestructionReviewService::class, ComplianceServiceBindings::BINDINGS[DestructionReviewEntriesInterface::class] ?? null);
-		self::assertSame(DestructionReviewService::class, ComplianceServiceBindings::BINDINGS[DestructionReviewRecordingInterface::class] ?? null);
+		self::assertSame(DestructionReviewService::class, ComplianceServiceBindings::bindings()[DestructionReviewEntriesInterface::class] ?? null);
+		self::assertSame(DestructionReviewService::class, ComplianceServiceBindings::bindings()[DestructionReviewRecordingInterface::class] ?? null);
 	}//end testTheMethodRolesAreBoundToTheService()
 }//end class

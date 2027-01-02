@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseColumnLink;
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
 use OCA\OpenRegister\Service\Import\BaserowBaseReader;
 use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
@@ -41,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\AirtableBaseReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(BaseColumnLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryTables::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportFiles::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
@@ -88,8 +90,8 @@ class BaseImportPlannerTest extends TestCase {
 			name: 'b',
 			source: 'baserow',
 			tables: [
-				new BaseTable(name: 'Taken', columns: [new BaseColumn(name: 'project', type: BaseColumn::TYPE_LINK, linkTable: 'Projecten')], rows: []),
-				new BaseTable(name: 'Projecten', columns: [new BaseColumn(name: 'klant', type: BaseColumn::TYPE_LINK, linkTable: 'Klanten')], rows: []),
+				new BaseTable(name: 'Taken', columns: [new BaseColumn(name: 'project', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Projecten'))], rows: []),
+				new BaseTable(name: 'Projecten', columns: [new BaseColumn(name: 'klant', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Klanten'))], rows: []),
 				new BaseTable(name: 'Klanten', columns: [new BaseColumn(name: 'naam', type: BaseColumn::TYPE_STRING)], rows: []),
 			]
 		);
@@ -107,9 +109,9 @@ class BaseImportPlannerTest extends TestCase {
 			name: 'b',
 			source: 'baserow',
 			tables: [
-				new BaseTable(name: 'A', columns: [new BaseColumn(name: 'b', type: BaseColumn::TYPE_LINK, linkTable: 'B')], rows: []),
-				new BaseTable(name: 'B', columns: [new BaseColumn(name: 'a', type: BaseColumn::TYPE_LINK, linkTable: 'A')], rows: []),
-				new BaseTable(name: 'Boom', columns: [new BaseColumn(name: 'ouder', type: BaseColumn::TYPE_LINK, linkTable: 'Boom')], rows: []),
+				new BaseTable(name: 'A', columns: [new BaseColumn(name: 'b', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'B'))], rows: []),
+				new BaseTable(name: 'B', columns: [new BaseColumn(name: 'a', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'A'))], rows: []),
+				new BaseTable(name: 'Boom', columns: [new BaseColumn(name: 'ouder', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Boom'))], rows: []),
 			]
 		);
 

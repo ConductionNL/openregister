@@ -23,6 +23,7 @@
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
 use OCA\OpenRegister\Dto\DeletionEffects;
 
@@ -168,6 +169,21 @@ final class CascadeShapes {
 			'setDefaultCount' => count($analysis->defaultTargets),
 		];
 	}//end cascadeCounts()
+
+	/**
+	 * A link from a root's table through the cascade property with this name and definition, with no child yet.
+	 *
+	 * @param RegisterSchema       $owner      The root's table.
+	 * @param string               $name       The property's name.
+	 * @param array<string, mixed> $definition The property's definition.
+	 *
+	 * @return CascadeLink The link.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function cascadeLink(RegisterSchema $owner, string $name, array $definition): CascadeLink {
+		return new CascadeLink(owner: $owner, property: new CascadeProperty(name: $name, definition: $definition));
+	}//end cascadeLink()
 
 	/**
 	 * Whether a schema property declares `cascade: true`.

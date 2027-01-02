@@ -229,7 +229,7 @@ class RelatedRowFilterParser {
 				schema: $schemaSlug,
 				foreignKey: $key,
 				conditions: $this->conditions(raw: $conditions, path: sprintf('%s[%s][%s]', $this->key, $schemaSlug, $key)),
-				direction: $this->direction()
+				link: new RelatedRowLink(direction: $this->direction())
 			);
 		}
 

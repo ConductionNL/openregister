@@ -27,7 +27,6 @@ use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
-use OCP\Notification\INotification;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -363,7 +362,9 @@ class SchemaChangeNoticeService {
 	 */
 	private function notify(string $uid, SchemaChangeNoticeMessage $message): bool {
 		try {
-			$this->delivery->notifications->notify($this->notificationFor(uid: $uid, message: $message));
+			$this->delivery->notifications->notify(
+				$message->addressedTo(notification: $this->delivery->notifications->createNotification(), uid: $uid, subject: self::SUBJECT)
+			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaChangeNoticeService] A breaking-change notice could not be sent',
@@ -374,25 +375,6 @@ class SchemaChangeNoticeService {
 
 		return true;
 	}//end notify()
-
-	/**
-	 * The breaking-change notification for one recipient.
-	 *
-	 * @param string                    $uid     The recipient.
-	 * @param SchemaChangeNoticeMessage $message The schema, changelog entry and note.
-	 *
-	 * @return INotification The notification, ready to send.
-	 */
-	private function notificationFor(string $uid, SchemaChangeNoticeMessage $message): INotification {
-		$notification = $this->delivery->notifications->createNotification();
-		$notification->setApp('openregister')
-			->setUser($uid)
-			->setDateTime(new DateTime())
-			->setObject('schema_changelog', $message->objectId())
-			->setSubject(self::SUBJECT, $message->parameters());
-
-		return $notification;
-	}//end notificationFor()
 
 	/**
 	 * The start of the caller window.

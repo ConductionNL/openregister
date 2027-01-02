@@ -16,7 +16,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Migration;
 
 use Closure;
-use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexNames;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 
@@ -52,14 +52,14 @@ class Version1Date20261205150000 extends TargetedMigrationStep {
 	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 
-		if ($schema->hasTable(ObjectIndexMapper::TABLE) === true) {
+		if ($schema->hasTable(ObjectIndexNames::TABLE) === true) {
 			return $schema;
 		}
 
 		$definition = (new MigrationData())->read(file: self::TABLE_FILE);
 		$blueprint  = new TableBlueprint(columns: $definition['columns'], indexes: $definition['indexes']);
-		$blueprint->createIn(schema: $schema, tableName: ObjectIndexMapper::TABLE);
-		$output->info('Created ' . ObjectIndexMapper::TABLE . ' table');
+		$blueprint->createIn(schema: $schema, tableName: ObjectIndexNames::TABLE);
+		$output->info('Created ' . ObjectIndexNames::TABLE . ' table');
 
 		return $schema;
 	}//end changeTargetedSchema()

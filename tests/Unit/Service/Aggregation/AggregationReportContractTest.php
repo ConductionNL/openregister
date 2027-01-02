@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
 use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
@@ -411,15 +412,17 @@ class AggregationReportContractTest extends TestCase {
 		$languageService->method('shouldReturnAllTranslations')->willReturn(false);
 
 		return new AggregationRunner(
-			sources: new AggregationSources(
-				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(
-					registers: $this->createMock(RegisterMapper::class),
-					schemas: $this->createMock(SchemaMapper::class),
-					tables: $magicMapper
+			reads: new AggregationReads(
+				sources: new AggregationSources(
+					catalog: new \OCA\OpenRegister\Db\SchemaCatalog(
+						registers: $this->createMock(RegisterMapper::class),
+						schemas: $this->createMock(SchemaMapper::class),
+						tables: $magicMapper
+					),
+					db: $db
 				),
-				db: $db
+				cache: $cache
 			),
-			cache: $cache,
 			access: new AggregationAccess(
 				permissionHandler: $permissionHandler,
 				organizationHandler: $this->orgHandlerScopedTo(self::ORG)

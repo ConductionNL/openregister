@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantMoments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedPrincipal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkInvitation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkProtection::class)]

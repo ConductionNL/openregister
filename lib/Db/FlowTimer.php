@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Db;
 use DateTime;
 use JsonSerializable;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerFieldTypes;
+use OCA\OpenRegister\Db\FlowTimer\FlowTimerVocabulary;
 use OCA\OpenRegister\Kernel\Contracts\FlowTimerInterface;
 use OCP\AppFramework\Db\Entity;
 
@@ -140,89 +141,8 @@ use OCP\AppFramework\Db\Entity;
  * @method string|null getCreatedBy()
  * @method void setCreatedBy(?string $createdBy)
  */
-class FlowTimer extends Entity implements JsonSerializable, FlowTimerInterface {
+class FlowTimer extends Entity implements JsonSerializable, FlowTimerInterface, FlowTimerVocabulary {
 	use TypedFieldsJsonTrait;
-
-	/**
-	 * Lifecycle states. Nothing else is persistable; there is NO overdue state.
-	 */
-	public const STATE_ARMED = 'armed';
-
-	public const STATE_SUSPENDED = 'suspended';
-
-	public const STATE_FIRED = 'fired';
-
-	public const STATE_CANCELLED = 'cancelled';
-
-	public const STATE_SUPERSEDED = 'superseded';
-
-	/**
-	 * Every persistable state.
-	 *
-	 * @var array<int, string>
-	 */
-	public const STATES = [
-		self::STATE_ARMED,
-		self::STATE_SUSPENDED,
-		self::STATE_FIRED,
-		self::STATE_CANCELLED,
-		self::STATE_SUPERSEDED,
-	];
-
-	/**
-	 * States from which a timer never moves again.
-	 *
-	 * @var array<int, string>
-	 */
-	public const TERMINAL_STATES = [
-		self::STATE_FIRED,
-		self::STATE_CANCELLED,
-		self::STATE_SUPERSEDED,
-	];
-
-	/**
-	 * Purposes: `due` advises, `expiry` enforces.
-	 */
-	public const PURPOSE_DUE = 'due';
-
-	public const PURPOSE_EXPIRY = 'expiry';
-
-	/**
-	 * The two purposes.
-	 *
-	 * @var array<int, string>
-	 */
-	public const PURPOSES = [self::PURPOSE_DUE, self::PURPOSE_EXPIRY];
-
-	/**
-	 * Legal effect. Only `wettelijk` may carry an enforcing outcome.
-	 */
-	public const LEGAL_NONE = 'none';
-
-	public const LEGAL_SERVICENORM = 'servicenorm';
-
-	public const LEGAL_WETTELIJK = 'wettelijk';
-
-	/**
-	 * The legal-effect vocabulary.
-	 *
-	 * @var array<int, string>
-	 */
-	public const LEGAL_EFFECTS = [self::LEGAL_NONE, self::LEGAL_SERVICENORM, self::LEGAL_WETTELIJK];
-
-	/**
-	 * Subject types a timer can be bound to.
-	 *
-	 * @var array<int, string>
-	 */
-	public const SUBJECT_TYPES = ['task', 'object', 'run', 'case-item'];
-
-	/**
-	 * The three reserved enforcing outcomes; `transition:<action>` is the fourth shape.
-	 *
-	 * @var array<int, string>
-	 */
-	public const RESERVED_OUTCOMES = ['skip', 'error', 'dead_letter'];
 
 	/**
 	 * Public identifier.

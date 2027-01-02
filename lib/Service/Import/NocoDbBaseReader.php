@@ -294,8 +294,10 @@ final class NocoDbBaseReader implements BaseSetReaderInterface {
 		return new BaseColumn(
 			name: self::title(item: $column),
 			type: BaseColumn::TYPE_LINK,
-			linkTable: ($namesById[(string) ($options['fk_related_model_id'] ?? '')] ?? null),
-			multiple: (($options['type'] ?? 'mm') !== 'bt'),
+			link: new BaseColumnLink(
+				table: ($namesById[(string) ($options['fk_related_model_id'] ?? '')] ?? null),
+				multiple: (($options['type'] ?? 'mm') !== 'bt')
+			),
 			primary: self::isPrimary(column: $column)
 		);
 	}//end linkColumn()

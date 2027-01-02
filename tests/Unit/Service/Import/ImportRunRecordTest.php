@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Import\ConflictPolicy;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\Service\Import\ImportPreviewMatching;
+use OCA\OpenRegister\Service\Import\ImportSavedMappings;
 use OCA\OpenRegister\Service\Import\ImportPreviewService;
 use OCA\OpenRegister\Service\Import\ImportPreviewStore;
 use OCA\OpenRegister\Service\Import\ImportPreviewTargets;
@@ -140,8 +141,7 @@ final class ImportRunRecordTest extends TestCase {
 			new ImportPreviewStore($this->previewMapper, $rowMapper, new NullLogger()),
 			new ImportPreviewMatching(
 				$this->matchResolver,
-				$this->createMock(MappingEngine::class),
-				$this->createMock(MigrationPackService::class),
+				new ImportSavedMappings($this->createMock(MappingEngine::class), $this->createMock(MigrationPackService::class)),
 				$importService
 			),
 			new ImportPreviewTargets(

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * How TimelineEntriesController reads the visibility, withdrawn flag and withdrawal reason of a request.
+ * How TimelineEntryParams reads the visibility, withdrawn flag and withdrawal reason of a request.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -13,19 +13,20 @@ declare(strict_types=1);
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller;
+namespace OCA\OpenRegister\Tests\Unit\Notifications\Controller\Support;
 
-use OCA\OpenRegister\Notifications\Controller\TimelineEntriesController;
+use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntryParams;
+use OCA\OpenRegister\Notifications\Service\TimelineVisibilityServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-#[CoversClass(\OCA\OpenRegister\Notifications\Controller\TimelineEntriesController::class)]
-final class TimelineEntriesRequestReadersTest extends TestCase {
+#[CoversClass(TimelineEntryParams::class)]
+final class TimelineEntryParamsTest extends TestCase {
 
 	/**
-	 * Call one private static reader.
+	 * Call one reader (public or private) on a TimelineEntryParams.
 	 *
 	 * @param string $name The method.
 	 * @param mixed  $arg  Its one argument.
@@ -33,7 +34,9 @@ final class TimelineEntriesRequestReadersTest extends TestCase {
 	 * @return mixed
 	 */
 	private static function read(string $name, mixed $arg): mixed {
-		return (new ReflectionMethod(TimelineEntriesController::class, $name))->invoke(null, $arg);
+		$params = new TimelineEntryParams(visibility: (new self('reader'))->createMock(TimelineVisibilityServiceInterface::class));
+
+		return (new ReflectionMethod(TimelineEntryParams::class, $name))->invoke($params, $arg);
 	}//end read()
 
 	/**

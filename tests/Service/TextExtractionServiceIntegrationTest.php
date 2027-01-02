@@ -1570,7 +1570,7 @@ class TextExtractionServiceIntegrationTest extends TestCase {
 	 */
 	public function testPostAnalyzeRequestInvalidUrl(): void {
 		$result = $this->invokePrivate($this->entityHandler, 'postAnalyzeRequest', [
-			new AnalyzeCall('http://localhost:99999/nonexistent', ['text' => 'test'], 'TestService'),
+			new AnalyzeCall(new \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeEndpoint('http://localhost:99999/nonexistent', 'TestService'), ['text' => 'test']),
 		]);
 
 		$this->assertNull($result);

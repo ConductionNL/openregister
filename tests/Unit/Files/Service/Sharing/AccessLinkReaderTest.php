@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
@@ -111,10 +112,13 @@ class AccessLinkReaderTest extends TestCase {
 			filters: new AccessLinkReaderFilters(
 				schemas: $this->schemas,
 				properties: $this->properties,
-				timeline: $this->timeline
+				timeline: $this->timeline,
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
-			logger: $this->logger,
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			fileFinder: new AccessLinkFileFinder(
+				logger: $this->logger
+			),
+			logger: $this->logger
 		);
 	}
 
@@ -177,10 +181,13 @@ class AccessLinkReaderTest extends TestCase {
 			filters: new AccessLinkReaderFilters(
 				schemas: $schemas,
 				properties: $this->properties,
-				timeline: $this->timeline
+				timeline: $this->timeline,
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
-			logger: $this->logger,
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			fileFinder: new AccessLinkFileFinder(
+				logger: $this->logger
+			),
+			logger: $this->logger
 		);
 
 		$this->objects->method('find')->willReturn($this->object());
@@ -532,10 +539,13 @@ class AccessLinkReaderTest extends TestCase {
 			filters: new AccessLinkReaderFilters(
 				schemas: $this->schemas,
 				properties: $this->properties,
-				timeline: $this->timeline
+				timeline: $this->timeline,
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
-			logger: $this->logger,
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			fileFinder: new AccessLinkFileFinder(
+				logger: $this->logger
+			),
+			logger: $this->logger
 		);
 	}
 

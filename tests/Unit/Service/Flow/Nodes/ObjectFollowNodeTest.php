@@ -22,6 +22,7 @@ use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowRunActor;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadCheck;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectFollowNode;
 use OCP\IGroupManager;
@@ -100,7 +101,7 @@ final class ObjectFollowNodeTest extends TestCase {
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => $this->user($uid));
 
 		return new ObjectFollowNode(
-			new ObjectStepRights($objects, $rights, $readRights, $schemas),
+			new ObjectStepRights($objects, $rights, new ObjectReadCheck($readRights, $schemas)),
 			new FlowRunActor($users, $this->createMock(IGroupManager::class)),
 			$follows,
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))

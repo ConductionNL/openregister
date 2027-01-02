@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCA\OpenRegister\Service\Flow\MacroActionBinding;
 use OCA\OpenRegister\Service\ObjectAction\ObjectActionDeclarations;
@@ -47,7 +48,7 @@ use PHPUnit\Framework\TestCase;
 class TableStructureColumnSqlTest extends TestCase {
 
 	private static function sync(bool $isPostgres, bool $jsonAsText=false, bool $orderedJsonAsText=false): TableStructureSync {
-		return new TableStructureSync('or_r1_s2', 'oc_or_r1_s2', new MagicColumnDrift([], []), $isPostgres, $jsonAsText, $orderedJsonAsText);
+		return new TableStructureSync('or_r1_s2', 'oc_or_r1_s2', new MagicColumnDrift([], []), new MagicTablePlatform($isPostgres, $jsonAsText, $orderedJsonAsText));
 	}//end sync()
 
 	public function testTheColumnSqlQuotesForTheSyncsDialect(): void {

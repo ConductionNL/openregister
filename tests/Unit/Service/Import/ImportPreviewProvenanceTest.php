@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Import\ConflictPolicy;
 use OCA\OpenRegister\Service\Import\ImportPreviewMatching;
+use OCA\OpenRegister\Service\Import\ImportSavedMappings;
 use OCA\OpenRegister\Service\Import\ImportProvenanceLedger;
 use OCA\OpenRegister\Service\Import\Provenance;
 use OCA\OpenRegister\Service\Import\ImportPreviewRefusedException;
@@ -243,7 +244,7 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->store = new ImportPreviewStore($previewMapper, $rowMapper, new NullLogger());
 		$this->service = new ImportPreviewService(
 			$this->store,
-			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService, $this->ledger),
+			new ImportPreviewMatching($this->matchResolver, new ImportSavedMappings($this->mappingEngine, $this->packService), $this->importService, $this->ledger),
 			new ImportPreviewTargets(
 				$this->registerMapper,
 				$this->schemaMapper,
@@ -414,7 +415,7 @@ final class ImportPreviewProvenanceTest extends TestCase {
 		$this->valid();
 		$service = new ImportPreviewService(
 			$this->store,
-			new ImportPreviewMatching($this->matchResolver, $this->mappingEngine, $this->packService, $this->importService, null),
+			new ImportPreviewMatching($this->matchResolver, new ImportSavedMappings($this->mappingEngine, $this->packService), $this->importService, null),
 			new ImportPreviewTargets(
 				$this->registerMapper,
 				$this->schemaMapper,

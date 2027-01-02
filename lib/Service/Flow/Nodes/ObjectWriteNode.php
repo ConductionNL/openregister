@@ -126,16 +126,13 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowItemOptions;
 use OCA\OpenRegister\Service\Flow\FlowItems;
 use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunSubjectRecorder;
 use OCA\OpenRegister\Service\Flow\FlowSubjectCandidates;
-use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\FlowWriteOutcomes;
 use OCA\OpenRegister\Service\Flow\IFlowNode;
 use OCA\OpenRegister\Service\Flow\IFlowNodeConfigForm;
@@ -145,11 +142,9 @@ use OCA\OpenRegister\Service\Flow\IFlowNodeRequiresRight;
 use OCA\OpenRegister\Service\Flow\IFlowNodeTaxonomy;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\IFlowWriteSimulation;
-use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
-use OCP\IUserManager;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use RuntimeException;
@@ -170,9 +165,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) One branch per named configuration key and one per operation; collapsing it hides the guards.
  * @SuppressWarnings(PHPMD.TooManyMethods)           One small, named method per guard and per operation; merging them would bury the delete guards.
  */
-class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNodeInterface,
-	IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, IFlowNodePreview, IFlowNodeRequiresRight, IFlowWriteSimulation
-{
+class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNodeInterface, IFlowNodeConfigKeys, IFlowNodeConfigForm,
+	IFlowNodeTaxonomy, IFlowNodePreview, IFlowNodeRequiresRight, IFlowWriteSimulation {
 
 	/**
 	 * Insert a new object; never look for an existing one.
@@ -229,58 +223,10 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 * @var string[]
 	 */
 	private const CONFIG_KEYS = [
-		'register',
-		'schema',
-		'operation',
-		'fields',
-		'payloadFrom',
-		'match',
-		'replace',
-		'bulk',
-		'skipWhen',
-		'output',
-		'confirmDelete',
-		'permanent',
-		'maxWrites',
-		'onConflict',
-		'onMissing',
-		'onNoMatch',
-		'subjectRole',
-		'keep',
-		'compare',
-		'lifecycle',
-		'itemOutcomes',
-		'inputs',
-		'owner',
+		'register', 'schema', 'operation', 'fields', 'payloadFrom', 'match', 'replace', 'bulk', 'skipWhen', 'output', 'confirmDelete',
+		'permanent', 'maxWrites', 'onConflict', 'onMissing', 'onNoMatch', 'subjectRole', 'keep', 'compare', 'lifecycle', 'itemOutcomes',
+		'inputs', 'owner',
 	];
-
-	/**
-	 * Writes one step execution may perform when it declares no `maxWrites`.
-	 *
-	 * Matches `FlowEngine::MAX_TRANSITIONS`'s order of magnitude so the two
-	 * ceilings read as a pair. It is load-bearing rather than decorative:
-	 * `openregister.synchronization-run` emits one item per synchronised object,
-	 * so `sync -> object-write` is a pipeline whose item count comes from an
-	 * external source. Without a cap that pair is a write amplifier bounded only
-	 * by the size of someone else's API.
-	 *
-	 * @var integer
-	 */
-	private const DEFAULT_MAX_WRITES = 1000;
-
-	/**
-	 * App id the instance-wide cap default is read from.
-	 *
-	 * @var string
-	 */
-	private const APP_ID = 'openregister';
-
-	/**
-	 * App-config key holding the instance-wide cap default.
-	 *
-	 * @var string
-	 */
-	private const MAX_WRITES_KEY = 'flowObjectWriteMaxWrites';
 
 	/**
 	 * Performs every write, with all its ordinary semantics.
@@ -290,32 +236,18 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	private readonly ObjectOperationsInterface $objects;
 
 	/**
-	 * Resolves the configured register (id, uuid or slug).
+	 * Resolves the configured register and schema (id, uuid or slug).
 	 *
-	 * @var RegisterMapperInterface
+	 * @var ObjectWriteStores
 	 */
-	private readonly RegisterMapperInterface $registers;
+	private readonly ObjectWriteStores $stores;
 
 	/**
-	 * Resolves the configured schema (id, uuid or slug).
+	 * Resolves the run owner to an account, and holds the instance-wide write-cap default.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var ObjectWritePlatform
 	 */
-	private readonly SchemaMapperInterface $schemas;
-
-	/**
-	 * Resolves the run owner to an account.
-	 *
-	 * @var IUserManager
-	 */
-	private readonly IUserManager $userManager;
-
-	/**
-	 * Holds the instance-wide write-cap default.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
+	private readonly ObjectWritePlatform $platform;
 
 	/**
 	 * Translations.
@@ -369,10 +301,8 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		private readonly ?FlowRunSubjectRecorder $subjects = null,
 	) {
 		$this->objects     = $stores->objects;
-		$this->registers   = $stores->registers;
-		$this->schemas     = $stores->schemas;
-		$this->userManager = $platform->userManager;
-		$this->appConfig   = $platform->appConfig;
+		$this->stores      = $stores;
+		$this->platform    = $platform;
 		$this->l10n        = $presentation->l10n;
 		$this->urls        = $presentation->urls;
 		$this->wirePlatformServices(platform: $platform, l10n: $presentation->l10n);
@@ -1413,12 +1343,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			return $configured;
 		}
 
-		$default = $this->appConfig->getValueInt(self::APP_ID, self::MAX_WRITES_KEY, self::DEFAULT_MAX_WRITES);
-		if ($default < 1) {
-			return self::DEFAULT_MAX_WRITES;
-		}
-
-		return $default;
+		return $this->platform->defaultWriteCap();
 	}//end writeCap()
 
 	/**
@@ -1445,7 +1370,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		// identity is the user the trigger declares — and reading provenance here
 		// is what made a scheduled write execute as whoever authored the flow.
 		$uid = $this->ownerUid(context: $context);
-		$user = $this->userManager->get($uid);
+		$user = $this->platform->userManager->get($uid);
 		if ($user === null) {
 			throw new RuntimeException(
 				$this->l10n->t(
@@ -1529,7 +1454,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 		}
 
 		try {
-			return $this->registers->find(id: $identifier, _rbac: false, _multitenancy: false);
+			return $this->stores->registers->find(id: $identifier, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			throw new UnexpectedValueException(
 				$this->l10n->t('The register "%s" could not be resolved.', [$identifier]),
@@ -1585,7 +1510,7 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 */
 	private function schemaById(string $identifier): Schema {
 		try {
-			return $this->schemas->find(id: $identifier, _rbac: false, _multitenancy: false);
+			return $this->stores->schemas->find(id: $identifier, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			throw new UnexpectedValueException(
 				$this->l10n->t('The schema "%s" could not be resolved.', [$identifier]),
@@ -1607,17 +1532,16 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 	 */
 	private function schemaInRegister(string $slug, Register $register): Schema {
 		$registerSchemaIds = (array)($register->getSchemas());
-		$scoped            = $this->schemas->findBySlugInIds(slug: $slug, schemaIds: $registerSchemaIds);
+		$scoped            = $this->stores->schemas->findBySlugInIds(slug: $slug, schemaIds: $registerSchemaIds);
 		if ($scoped !== null) {
 			return $scoped;
 		}
 
 		throw new SchemaNotInRegisterException(
 			schemaSlug: $slug,
-			registerId: $register->getId(),
-			registerSlug: $register->getSlug(),
+			registerId: $register->getId(), registerSlug: $register->getSlug(),
 			counts: new SchemaSlugCounts(
-				candidatesElsewhere: $this->schemas->countBySlug(slug: $slug),
+				candidatesElsewhere: $this->stores->schemas->countBySlug(slug: $slug),
 				registerSchemaCount: count($registerSchemaIds)
 			)
 		);

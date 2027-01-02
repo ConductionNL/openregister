@@ -115,6 +115,13 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	private readonly IConfig $config;
 
 	/**
+	 * The select queries on this mapper's table.
+	 *
+	 * @var OrganisationQueries
+	 */
+	private readonly OrganisationQueries $queries;
+
+	/**
 	 * OrganisationMapper constructor
 	 *
 	 * @param IDBConnection $db Database connection
@@ -133,25 +140,18 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 		$this->activeSelection = new OrganisationActiveSelection($logger, $this->config, $this->getDefaultOrganisationFromConfig(...));
 		$this->saveChecks = new OrganisationSaveChecks($this->findBySlug(...), $this->uuidExists(...));
 		$this->mergeChain = new OrganisationMergeChain($logger, $this->findByUuid(...));
-		$this->hierarchy = $this->hierarchyOf(logger: $logger);
-	}//end __construct()
-
-	/**
-	 * The hierarchy of this mapper's organisations table.
-	 *
-	 * @param LoggerInterface $logger The logger of hierarchy failures.
-	 *
-	 * @return OrganisationHierarchy
-	 */
-	private function hierarchyOf(LoggerInterface $logger): OrganisationHierarchy {
-		$database = new OrganisationHierarchyDatabase(db: $this->db, config: $this->config);
-		$lookups = new OrganisationHierarchyLookups(mapper: $this, reads: $this->reads);
-
-		return new OrganisationHierarchy(
-			storage: new OrganisationHierarchyStorage(database: $database, table: $this->tableName),
-			reading: new OrganisationHierarchyReading(logger: $logger, lookups: $lookups)
+		$this->queries   = new OrganisationQueries(db: $db, table: $this->tableName);
+		$this->hierarchy = new OrganisationHierarchy(
+			storage: new OrganisationHierarchyStorage(
+				database: new OrganisationHierarchyDatabase(db: $this->db, config: $this->config),
+				table: $this->tableName
+			),
+			reading: new OrganisationHierarchyReading(
+				logger: $logger,
+				lookups: new OrganisationHierarchyLookups(mapper: $this, reads: $this->reads)
+			)
 		);
-	}//end hierarchyOf()
+	}//end __construct()
 
 	/**
 	 * Insert a new organisation
@@ -267,29 +267,11 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	public function findByUuid(string $uuid): Organisation {
 		// The row is shared across requests until an organisation is written; a
 		// missing organisation throws and is not held.
-		$read = fn (): array => $this->findOneQuery(query: $this->uuidQuery(uuid: $uuid));
+		$read = fn (): array => $this->findOneQuery(query: $this->queries->byUuid(uuid: $uuid));
 		$row  = $this->reads?->remember(question: 'uuid ' . $uuid, read: $read) ?? $read();
 
 		return $this->mapRowToEntity(row: $row);
 	}//end findByUuid()
-
-
-	/**
-	 * The query for one organisation by UUID.
-	 *
-	 * @param string $uuid The organisation UUID.
-	 *
-	 * @return IQueryBuilder The query.
-	 */
-	private function uuidQuery(string $uuid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
-
-		return $qb;
-	}//end uuidQuery()
 
 	/**
 	 * Find multiple organisations by UUIDs using a single optimized query
@@ -316,24 +298,8 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 				$qb->expr()->in('uuid', $qb->createNamedParameter($uuids, IQueryBuilder::PARAM_STR_ARRAY))
 			);
 
-		return self::keyedByUuid(result: $qb->executeQuery());
+		return $this->queries->keyedByUuid(result: $qb->executeQuery());
 	}//end findMultipleByUuid()
-
-	/**
-	 * The organisations of a query result, keyed by UUID.
-	 *
-	 * @param \OCP\DB\IResult $result The query result.
-	 *
-	 * @return array<string, Organisation> The organisations.
-	 */
-	private static function keyedByUuid(\OCP\DB\IResult $result): array {
-		$organisations = [];
-		while (($row = $result->fetch()) !== false) {
-			$organisations[$row['uuid']] = (new Organisation())->fromRow($row);
-		}
-
-		return $organisations;
-	}//end keyedByUuid()
 
 
 	/**
@@ -513,7 +479,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function findLocalTenantList(ListQuery $query): array {
-		$qb = $this->orderedPage(query: $query);
+		$qb = $this->queries->orderedPage(query: $query);
 
 		$qb->andWhere(
 			$qb->expr()->orX(
@@ -563,7 +529,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function findList(ListQuery $query): array {
-		$qb = $this->orderedPage(query: $query);
+		$qb = $this->queries->orderedPage(query: $query);
 		$this->applyColumnFilters(qb: $qb, filters: $query->filters);
 
 		return $this->findEntities(query: $qb);
@@ -581,30 +547,11 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	 */
 	#[\Override]
 	public function findListByName(string $name, ListQuery $query): array {
-		$qb = $this->orderedPage(query: $query);
+		$qb = $this->queries->orderedPage(query: $query);
 		$qb->where($qb->expr()->like('name', $qb->createNamedParameter('%' . $name . '%')));
 
 		return $this->findEntities(query: $qb);
 	}//end findListByName()
-
-	/**
-	 * Start a select of this table ordered by name and paged as the list query asks.
-	 *
-	 * @param ListQuery $query The limit and offset.
-	 *
-	 * @return IQueryBuilder
-	 */
-	private function orderedPage(ListQuery $query): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-
-		$qb->select('*')
-			->from($this->getTableName())
-			->orderBy('name', 'ASC')
-			->setMaxResults($query->limitOrNull())
-			->setFirstResult(($query->offset ?? 0));
-
-		return $qb;
-	}//end orderedPage()
 
 	/**
 	 * Find an organisation by its slug
@@ -665,7 +612,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	#[\Override]
 	public function addUserToOrganisation(string $organisationUuid, string $userId): Organisation {
 		// Read-modify-write of the member list: always the stored row, never a shared copy.
-		$organisation = $this->findEntity(query: $this->uuidQuery(uuid: $organisationUuid));
+		$organisation = $this->findEntity(query: $this->queries->byUuid(uuid: $organisationUuid));
 		$organisation->addUser($userId);
 		return $this->update(entity: $organisation);
 	}//end addUserToOrganisation()
@@ -685,7 +632,7 @@ class OrganisationMapper extends QBMapper implements OrganisationMapperInterface
 	#[\Override]
 	public function removeUserFromOrganisation(string $organisationUuid, string $userId): Organisation {
 		// Read-modify-write of the member list: always the stored row, never a shared copy.
-		$organisation = $this->findEntity(query: $this->uuidQuery(uuid: $organisationUuid));
+		$organisation = $this->findEntity(query: $this->queries->byUuid(uuid: $organisationUuid));
 		$organisation->removeUser($userId);
 		return $this->update(entity: $organisation);
 	}//end removeUserFromOrganisation()

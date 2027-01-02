@@ -35,20 +35,34 @@ use OCA\OpenRegister\Service\MigrationPackService;
 final readonly class ImportPreviewMatching {
 
 	/**
+	 * The saved column mapping.
+	 *
+	 * @var MappingEngine
+	 */
+	public MappingEngine $mappingEngine;
+
+	/**
+	 * Saved mappings.
+	 *
+	 * @var MigrationPackService
+	 */
+	public MigrationPackService $packService;
+
+	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param MatchLookupInterface $matchResolver The match lookup.
-	 * @param MappingEngine $mappingEngine The saved column mapping.
-	 * @param MigrationPackService $packService Saved mappings.
-	 * @param ImportService $importService The row transform the write path uses.
-	 * @param ImportProvenanceLedger|null $provenance Which object a migration record became (#4167).
+	 * @param MatchLookupInterface        $matchResolver The match lookup.
+	 * @param ImportSavedMappings         $mappings      The saved column mappings and the engine that applies them.
+	 * @param ImportService               $importService The row transform the write path uses.
+	 * @param ImportProvenanceLedger|null $provenance    Which object a migration record became (#4167).
 	 */
 	public function __construct(
 		public MatchLookupInterface $matchResolver,
-		public MappingEngine $mappingEngine,
-		public MigrationPackService $packService,
+		ImportSavedMappings $mappings,
 		public ImportService $importService,
 		public ?ImportProvenanceLedger $provenance=null,
 	) {
+		$this->mappingEngine = $mappings->mappingEngine;
+		$this->packService   = $mappings->packService;
 	}//end __construct()
 }//end class

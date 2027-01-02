@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Files\Service\Sharing;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -81,16 +80,14 @@ class AccessLinkProjector {
 	/**
 	 * Constructor.
 	 *
-	 * @param AccessLinkReaderSources       $sources The object read path, used to run the property filter as nobody.
-	 * @param AccessLinkReaderFilters       $filters Schema mapper and property RBAC handler.
-	 * @param LoggerInterface               $logger  PSR logger.
-	 * @param ExplicitRevealMaskerInterface $masks   Masks the explicit-reveal values a link never reveals.
+	 * @param AccessLinkReaderSources $sources The object read path, used to run the property filter as nobody.
+	 * @param AccessLinkReaderFilters $filters Schema mapper, property RBAC handler and explicit-reveal masker.
+	 * @param LoggerInterface         $logger  PSR logger.
 	 */
 	public function __construct(
 		private readonly AccessLinkReaderSources $sources,
 		private readonly AccessLinkReaderFilters $filters,
 		private readonly LoggerInterface $logger,
-		private readonly ExplicitRevealMaskerInterface $masks,
 	) {
 	}//end __construct()
 
@@ -225,7 +222,7 @@ class AccessLinkProjector {
 		}
 
 		// A link never reveals an explicit-reveal value: it reads masked.
-		return $this->masks->masked(schema: $schema, object: $this->readableAsNobody(object: $object, schema: $schema));
+		return $this->filters->masks->masked(schema: $schema, object: $this->readableAsNobody(object: $object, schema: $schema));
 	}//end filteredProperties()
 
 	/**

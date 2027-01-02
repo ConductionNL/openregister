@@ -73,12 +73,12 @@ class PublicTimeline implements PublicTimelineInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param TimelineEntryService $entries Reads the timeline records.
+	 * @param TimelineEntryActions $entries Reads the timeline records.
 	 * @param NoteReaderInterface  $notes   Reads the notes a record may not exist for yet.
 	 * @param LoggerInterface      $logger  PSR logger.
 	 */
 	public function __construct(
-		private readonly TimelineEntryService $entries,
+		private readonly TimelineEntryActions $entries,
 		private readonly NoteReaderInterface $notes,
 		private readonly LoggerInterface $logger,
 	) {
