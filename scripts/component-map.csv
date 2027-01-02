@@ -7822,3 +7822,4 @@ Service/Object/SaveObject/TwigVariableScan.php,,Service,,,,,Core
 Db/Task/TaskProvenanceFields.php,,Db,,,,,Processes
 Db/Task/TaskRoutingFields.php,,Db,,,,,Processes
 Db/Task/TaskWorkFields.php,,Db,,,,,Processes
+Service/Object/SaveObject/RegisterContextKey.php,,Service,,,,,Core
