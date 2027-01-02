@@ -240,6 +240,9 @@ class ExportServicePdfTest extends TestCase {
 
 	// --- exportToPdf: happy path ---
 
+	/**
+	 * @spec openspec/specs/export-pdf-format/spec.md#scenario-export-a-single-schemas-objects-to-pdf
+	 */
 	public function testExportToPdfProducesValidPdfMagicBytes(): void {
 		$schema = new Schema();
 		$schema->setSlug('test-schema');
@@ -613,6 +616,52 @@ class ExportServicePdfTest extends TestCase {
 		$this->assertStringContainsString(str_repeat('a', 200) . '…', $html);
 	}
 
+	/**
+	 * Twelve objects export as an A4 landscape document with the register and schema
+	 * named, the count 12, the property columns and one row per object.
+	 *
+	 * @spec openspec/specs/export-pdf-format/spec.md#scenario-export-a-single-schemas-objects-to-pdf
+	 */
+	public function testAnExportOfTwelveObjectsIsALandscapeTableWithOneRowEach(): void {
+		$register = new Register();
+		$register->setSlug('meldingen-register');
+		$register->setTitle('Meldingen register');
+		$schema = new Schema();
+		$schema->setSlug('meldingen');
+		$schema->setTitle('Meldingen');
+		$schema->setProperties(['titel' => ['type' => 'string'], 'status' => ['type' => 'string'], 'locatie' => ['type' => 'string']]);
+		$objects = [];
+		for ($i = 1; $i <= 12; $i++) {
+			$objects[] = $this->createObjectEntity('uuid-'.$i, 'Melding '.$i, ['titel' => 'Melding '.$i, 'status' => 'open', 'locatie' => 'Plein '.$i]);
+		}
+
+		$this->propertyRbacHandler->method('canReadProperty')->willReturn(true);
+		$this->objectService->method('searchObjects')->willReturn($objects);
+
+		$pdf = $this->service->exportToPdf(request: new ObjectExportRequest(register: $register, schema: $schema));
+
+		$this->assertStringStartsWith('%PDF', $pdf);
+		$file = tempnam(sys_get_temp_dir(), 'odt');
+		file_put_contents($file, $this->converter->lastOdt);
+		$zip = new \ZipArchive();
+		$zip->open($file);
+		$styles = (string) $zip->getFromName('styles.xml');
+		$zip->close();
+		unlink($file);
+		$this->assertStringContainsString('style:print-orientation="landscape"', $styles);
+
+		$text = $this->convertedOdtText();
+		$this->assertStringContainsString('Meldingen register', $text);
+		$this->assertStringContainsString('Meldingen', $text);
+		$this->assertStringContainsString('Objects: 12', $text);
+		$this->assertStringContainsString('titel', $text);
+		$this->assertStringContainsString('locatie', $text);
+		$this->assertSame(12, substr_count($text, 'Plein '));
+	}
+
+	/**
+	 * @spec openspec/specs/export-pdf-format/spec.md#scenario-export-a-single-schemas-objects-to-pdf
+	 */
 	public function testBuildPdfSectionIncludesTitleTimestampAndObjectCount(): void {
 		$register = new Register();
 		$register->setSlug('my-register');

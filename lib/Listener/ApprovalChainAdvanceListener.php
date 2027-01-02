@@ -149,7 +149,8 @@ class ApprovalChainAdvanceListener implements IEventListener {
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaId, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			return null;
 		}
