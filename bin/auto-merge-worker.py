@@ -34,7 +34,7 @@ spec.loader.exec_module(rq)
 DRY = bool(os.environ.get("DRY"))
 sys.stdout.reconfigure(line_buffering=True)  # every line reaches the log, even when a run is cut off
 NEVER_LAND = {("openregister", n) for n in (9880, 10464, 10466, 10280, 10281, 11622)}
-BASES = ("feature/test-coverage", "feature/refactoring", "feature/performance", "main", "development")
+BASES = ("feature/test-coverage", "feature/refactoring", "feature/performance", "main", "development") + rq.PROTO_BASES
 
 
 def helper(cmd, ref):
@@ -171,7 +171,7 @@ def main():
         live = "development" if r == "nextcloud-vue" else "main"
         if pr["state"] != "open" or pr["draft"] or pr["user"]["login"] not in trusted \
                 or any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]) \
-                or not ((b == live and rq.INTO_MAIN.match(h)) or rq.STREAMS.match(b)):
+                or not rq.accepted(r, b, h):
             return "skipped"
         # A conflict is skipped before the review lookup, which costs several calls (the review queue hands it to a worker).
         mg = pr.get("mergeable_state")

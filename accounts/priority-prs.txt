@@ -1,6 +1,20 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
 ConductionNL/decidiq#3769  # FIRST: MT blocker part 2 of 3 (stacked on part 1, 887 lines): membership accounts listener + repair, beta.6; base becomes main after part 1 merges (reopened from feature/, was #3763; reviews not carried over)
+ConductionNL/tables#204  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#203  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#187  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#186  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#184  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#183  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#182  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#181  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#180  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#179  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#178  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#177  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#172  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#165  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
 ConductionNL/openregister#24608  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#24599  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/integriq#6342  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
