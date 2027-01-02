@@ -131,7 +131,7 @@ use OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugStore;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 use OCA\OpenRegister\Service\Organisation\OrganisationFromProperty;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Quality\UniqueHintChecker;
 use OCA\OpenRegister\Service\Quality\UniqueHintCandidate;
 use OCA\OpenRegister\Service\Quality\UniqueHintScope;
@@ -377,17 +377,17 @@ class SaveObject implements SaveObjectInterface {
 	 * The access guards are taken directly; every other collaborator comes in
 	 * the services bundle and is kept on its own typed property.
 	 *
-	 * @param SaveObjectServices         $services                Mappers, records, runtime, handlers, platform and tenancy.
-	 * @param PropertyRbacHandler        $propertyRbacHandler     Property-level RBAC handler.
-	 * @param PermissionHandlerInterface $permissionHandler       Checks the caller's create rights for each nested object a cascade creates.
-	 * @param FolderBindingCheckInterface $folderManagementHandler Checks a folder the caller supplies before the object is bound to it.
+	 * @param SaveObjectServices           $services                Mappers, records, runtime, handlers, platform and tenancy.
+	 * @param PropertyRbacHandlerInterface $propertyRbacHandler     Property-level RBAC handler.
+	 * @param PermissionHandlerInterface   $permissionHandler       Checks the caller's create rights for each nested object a cascade create
+	 * @param FolderBindingCheckInterface  $folderManagementHandler Checks a folder the caller supplies before the object is bound to it.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 * @spec openspec/specs/field-level-encryption/spec.md#requirement-flagged-properties-are-encrypted-on-save
 	 */
 	public function __construct(
 		SaveObjectServices $services,
-		private readonly PropertyRbacHandler $propertyRbacHandler,
+		private readonly PropertyRbacHandlerInterface $propertyRbacHandler,
 		private readonly PermissionHandlerInterface $permissionHandler,
 		private readonly FolderBindingCheckInterface $folderManagementHandler,
 	) {

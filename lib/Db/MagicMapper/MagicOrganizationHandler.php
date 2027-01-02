@@ -122,6 +122,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
+	#[\Override]
 	public function applyOrganizationFilter(IQueryBuilder $qb, OrganisationBoundary $boundary): void {
 		$scope = $this->resolveOrganizationScope(
 			adminBypassEnabled: $this->isAdminOverrideEnabled(),
@@ -221,6 +222,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
+	#[\Override]
 	public function resolveWriteScope(
 		bool $adminBypassEnabled = false,
 		?int $registerId = null,
@@ -270,6 +272,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @spec openspec/specs/organisation-tenancy-scope/spec.md#requirement-req-ots-004-reads-admit-the-default-organisations-shipped-configuration
 	 */
+	#[\Override]
 	public function defaultOrganisation(): string|null {
 		return $this->defaultOrganisation->uuid();
 	}//end defaultOrganisation()
@@ -593,6 +596,7 @@ class MagicOrganizationHandler implements OrganisationScopeResolverInterface {
 	 *
 	 * @return bool True if admin users can bypass organization filtering
 	 */
+	#[\Override]
 	public function isAdminOverrideEnabled(): bool {
 		return $this->switches->adminOverrideEnabled();
 	}//end isAdminOverrideEnabled()

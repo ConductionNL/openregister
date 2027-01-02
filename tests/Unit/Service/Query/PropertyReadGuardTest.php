@@ -24,6 +24,7 @@ use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -87,7 +88,7 @@ class PropertyReadGuardTest extends TestCase {
 			->with($this->callback(static fn (SchemaProperty $read): bool => $read->schema === $schema), new PropertyAccessRequest([]))
 			->willReturnCallback(static fn (SchemaProperty $read, PropertyAccessRequest $request): bool => $read->name !== 'salary');
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(PropertyRbacHandler::class)->willReturn($rbac);
+		$container->method('get')->with(PropertyRbacHandlerInterface::class)->willReturn($rbac);
 
 		$guard = new PropertyReadGuard(container: $container, logger: new NullLogger());
 

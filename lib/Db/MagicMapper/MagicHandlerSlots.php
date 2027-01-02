@@ -65,7 +65,7 @@ final class MagicHandlerSlots {
 	 *
 	 * @var MagicOrganizationHandler|null
 	 */
-	public ?MagicOrganizationHandler $organizationHandler = null;
+	public ?OrganisationScopeResolverInterface $organizationHandler = null;
 
 	/**
 	 * The facet handler: aggregations and facets.

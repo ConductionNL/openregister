@@ -134,6 +134,8 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 		\OCA\OpenRegister\Service\WebhookService::class => \OCA\OpenRegister\Service\WebhookServiceInterface::class,
 		\OCA\OpenRegister\Files\Service\TextExtractionService::class => \OCA\OpenRegister\Files\Service\TextExtractionRunsInterface::class,
 		\OCA\OpenRegister\Service\Flow\FlowTaskBridge::class => \OCA\OpenRegister\Service\Flow\FlowTaskNodeBridgeInterface::class,
+		\OCA\OpenRegister\Service\PropertyRbacHandler::class => \OCA\OpenRegister\Service\PropertyRbacHandlerInterface::class,
+		\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class => \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeResolverInterface::class,
 	];
 
 	/**
