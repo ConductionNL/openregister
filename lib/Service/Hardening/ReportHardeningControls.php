@@ -81,7 +81,7 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 	 *                              for a total section.
 	 *
 	 * @throws NotAuthorizedException When the reader is not an administrator.
-	 * @throws InvalidArgumentException When the section type or a filter field is not one the controls have.
+	 * @throws InvalidArgumentException When the section type or a filter field is not one the controls have, or the section is grouped.
 	 *
 	 * @spec openspec/changes/hardening-report-engine-template/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-list-the-instances-hardening-controls
 	 */
@@ -104,7 +104,7 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 	 *
 	 * @return string
 	 *
-	 * @throws InvalidArgumentException When the section type is not one of SECTION_TYPES.
+	 * @throws InvalidArgumentException When the section type is not one of SECTION_TYPES, or the section is grouped.
 	 */
 	private static function sectionType(ReportSectionRun $run): string {
 		$type = $run->type();
@@ -112,6 +112,10 @@ class ReportHardeningControls implements ReportHardeningControlsSource {
 			throw new InvalidArgumentException(
 				sprintf('A hardeningControls section MUST be one of: %s; `%s` is not', implode(', ', self::SECTION_TYPES), $type)
 			);
+		}
+
+		if (($run->section['groupBy'] ?? null) !== null && $run->section['groupBy'] !== '') {
+			throw new InvalidArgumentException('A hardeningControls section cannot be grouped; remove its `groupBy`');
 		}
 
 		return $type;

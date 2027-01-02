@@ -145,6 +145,20 @@ class ReportHardeningControlsTest extends TestCase {
 		$this->source()->data(run: $this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'category']));
 	}
 
+	public function testARowsSectionWithAGroupingIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`groupBy`');
+
+		$this->source()->data(run: $this->sectionRun(section: ['type' => 'rows', 'groupBy' => 'category']));
+	}
+
+	public function testATotalSectionWithAGroupingIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`groupBy`');
+
+		$this->source()->data(run: $this->sectionRun(section: ['type' => 'total', 'groupBy' => 'state']));
+	}
+
 	public function testOnlyAdministratorsReadTheControls(): void {
 		$this->expectException(NotAuthorizedException::class);
 
