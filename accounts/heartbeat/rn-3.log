@@ -189,3 +189,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T16:49:15Z rn-3 budget-stop n/a/99
 - 2026-12-30T16:49:15Z rn-3 run-end 0m reason:other: budget-stop week 99% stories:none
 2027-01-02T10:49:02Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T11:22:37Z rn-3 end ConductionNL/dossiq#11332,#11334 six refactoring slices as PRs #11559 #11560 #11562 #11563 #11565 #11566 into feature/refactoring; reviews posted: pipelinq#7206 CHANGES, shillinq#5599 CHANGES
+- 2027-01-02T11:22:37Z rn-3 run-end 40m reason:other: no budget stop; ran out of slices I could split (QueueItem and ServiceAccount need a decision, PreSaveBlock and CaseTypeHandling held by a lock I could not find) stories:ConductionNL/dossiq#11332,ConductionNL/dossiq#11334
+- 2027-01-02T11:26:14Z rn-3 run-end 38m reason:other: no budget stop; the remaining classes of the two stories need a decision (QueueItem, ServiceAccount) or were locked by a holder I could not find (PreSaveBlock, CaseTypeHandling), and the review queue held only promotion PRs the review script refuses (feature/promote/* heads) stories:ConductionNL/dossiq#11332,ConductionNL/dossiq#11334
