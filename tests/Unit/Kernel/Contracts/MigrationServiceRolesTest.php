@@ -24,7 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use OCA\OpenRegister\Service\MigrationService;
-use OCA\OpenRegister\Service\MigrationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface;
 use OCA\OpenRegister\Service\BlobStorageMigrationInterface;
 use OCA\OpenRegister\Service\MagicTableMigrationInterface;
 use OCA\OpenRegister\Service\StorageMigrationStatusInterface;
