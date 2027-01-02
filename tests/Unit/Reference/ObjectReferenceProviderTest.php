@@ -407,11 +407,11 @@ class ObjectReferenceProviderTest extends TestCase {
 		$this->objectService->method('find')->willReturn(null);
 
 		$reference = $this->provider->resolveReference($url);
-		$this->assertNull($reference);
+		$this->assertSame('conduction-no-access', $reference->getRichObjectType());
 	}//end testResolveReferenceObjectNotFound()
 
 	/**
-	 * Test resolveReference returns null on authorization exception.
+	 * Test resolveReference gives the No access card on an authorization exception.
 	 *
 	 * @return void
 	 */
@@ -422,7 +422,7 @@ class ObjectReferenceProviderTest extends TestCase {
 			->willThrowException(new \RuntimeException('Access denied'));
 
 		$reference = $this->provider->resolveReference($url);
-		$this->assertNull($reference);
+		$this->assertSame('conduction-no-access', $reference->getRichObjectType());
 	}//end testResolveReferenceAuthorizationException()
 
 	/**
@@ -508,7 +508,7 @@ class ObjectReferenceProviderTest extends TestCase {
 		$this->objectService->method('find')->willReturn(null);
 
 		$reference = $this->provider->resolveReferencePublic($url, 'some-token');
-		$this->assertNull($reference);
+		$this->assertSame('conduction-no-access', $reference->getRichObjectType());
 	}//end testResolveReferencePublicDelegatesToResolveReference()
 
 	/**
@@ -574,6 +574,6 @@ class ObjectReferenceProviderTest extends TestCase {
 
 		$anonymous = new ObjectReferenceProvider($this->urlGenerator, $this->l10n, $this->formatterContainer(), null);
 
-		$this->assertNull($anonymous->resolveReferencePublic($url, 'share-token'));
+		$this->assertSame('conduction-no-access', $anonymous->resolveReferencePublic($url, 'share-token')->getRichObjectType());
 	}//end testAPrivateObjectShowsAnAnonymousViewerNoPreview()
 }//end class

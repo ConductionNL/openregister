@@ -56,7 +56,20 @@
         }
     },
     "deep link throws": {
-        "reference": null,
+        "reference": {
+            "richObjectType": "conduction-no-access",
+            "richObject": {
+                "app": "openregister"
+            },
+            "openGraphObject": {
+                "id": "https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000",
+                "name": "l10n:No access",
+                "description": null,
+                "thumb": null,
+                "link": "https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000"
+            },
+            "accessible": true
+        },
         "record": {
             "find": [
                 [
@@ -560,7 +573,20 @@
         }
     },
     "lookup refused": {
-        "reference": null,
+        "reference": {
+            "richObjectType": "conduction-no-access",
+            "richObject": {
+                "app": "openregister"
+            },
+            "openGraphObject": {
+                "id": "https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000",
+                "name": "l10n:No access",
+                "description": null,
+                "thumb": null,
+                "link": "https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000"
+            },
+            "accessible": true
+        },
         "record": {
             "find": [
                 [
@@ -657,7 +683,20 @@
         }
     },
     "object absent": {
-        "reference": null,
+        "reference": {
+            "richObjectType": "conduction-no-access",
+            "richObject": {
+                "app": "openregister"
+            },
+            "openGraphObject": {
+                "id": "https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000",
+                "name": "l10n:No access",
+                "description": null,
+                "thumb": null,
+                "link": "https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000"
+            },
+            "accessible": true
+        },
         "record": {
             "find": [
                 [

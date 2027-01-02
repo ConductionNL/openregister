@@ -234,15 +234,17 @@ class ObjectPreviewFormatterBuildReferenceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * Mutation check: a refused lookup that slipped through would surface a
-	 * reference; the golden for "lookup refused" must therefore be null.
+	 * Mutation check: a refused or absent lookup must give the "No access" card,
+	 * never the object's own card and never null.
 	 *
 	 * @return void
 	 */
-	public function testRefusedLookupGoldenIsNull(): void {
+	public function testRefusedAndAbsentLookupGoldenIsNoAccess(): void {
 		$golden = json_decode((string) file_get_contents(self::FIXTURE), true);
-		$this->assertNull($golden['lookup refused']['reference']);
-		$this->assertNull($golden['object absent']['reference']);
+		foreach (['lookup refused', 'object absent'] as $case) {
+			$this->assertSame('l10n:No access', $golden[$case]['reference']['openGraphObject']['name']);
+			$this->assertSame('conduction-no-access', $golden[$case]['reference']['richObjectType']);
+		}
 		$this->assertNotNull($golden['self name']['reference']);
 	}
 

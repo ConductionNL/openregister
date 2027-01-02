@@ -423,21 +423,21 @@ class ObjectPreviewFormatterTest extends TestCase {
 		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
 		$this->objectService->method('find')->willReturn(null);
 
-		$this->assertNull($this->formatter->buildReference($url));
+		$this->assertSame('conduction-no-access', $this->formatter->buildReference($url)->getRichObjectType());
 	}//end testBuildReferenceObjectNotFound()
 
 	/**
-	 * Test buildReference returns null (never leaks metadata) on an RBAC
+	 * Test buildReference gives the No access card (never leaks metadata) on an RBAC
 	 * denial or any other exception from ObjectService::find().
 	 *
 	 * @return void
 	 */
-	public function testBuildReferenceReturnsNullOnException(): void {
+	public function testBuildReferenceGivesNoAccessOnException(): void {
 		$url = 'https://cloud.example.com/apps/openregister/#/registers/5/schemas/12/objects/550e8400-e29b-41d4-a716-446655440000';
 		$this->objectService->method('find')->willThrowException(new \RuntimeException('Access denied'));
 
-		$this->assertNull($this->formatter->buildReference($url));
-	}//end testBuildReferenceReturnsNullOnException()
+		$this->assertSame('conduction-no-access', $this->formatter->buildReference($url)->getRichObjectType());
+	}//end testBuildReferenceGivesNoAccessOnException()
 
 	// --- Icon resolution helpers ---------------------------------------------
 

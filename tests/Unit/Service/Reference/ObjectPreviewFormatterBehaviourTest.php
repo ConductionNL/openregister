@@ -217,15 +217,18 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 		$this->assertSame('Kort', $this->formatter->buildReference(self::URL)->getDescription());
 	}
 
-	public function testAMissingObjectOrAFailingLookupGivesNoReference(): void {
+	public function testAMissingObjectOrAFailingLookupGivesTheNoAccessCard(): void {
 		$this->objects->method('find')->willReturnOnConsecutiveCalls(null, $this->throwException(new RuntimeException('db down')));
 		$this->logger->expects($this->once())->method('debug')->with(
 			'[ObjectPreviewFormatter] Failed to resolve reference: {error}',
 			['error' => 'db down', 'reference' => self::URL]
 		);
 
-		$this->assertNull($this->formatter->buildReference(self::URL));
-		$this->assertNull($this->formatter->buildReference(self::URL));
+		foreach ([1, 2] as $attempt) {
+			$reference = $this->formatter->buildReference(self::URL);
+			$this->assertSame('conduction-no-access', $reference->getRichObjectType());
+			$this->assertSame(self::URL, $reference->getUrl());
+		}
 	}
 
 	public function testAnUnrecognisedUrlIsNeitherFetchedNorCollapsed(): void {

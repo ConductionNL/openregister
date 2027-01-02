@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\MdiIconRenderer;
+use OCA\OpenRegister\Service\Reference\AppRoute\NoAccessReference;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\Collaboration\Reference\IReference;
@@ -252,14 +253,33 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 		}
 
 		try {
-			return $this->referenceFor(parsed: $parsed, referenceText: $referenceText);
+			$reference = $this->referenceFor(parsed: $parsed, referenceText: $referenceText);
 		} catch (\Exception $exception) {
-			// Catch all exceptions including authorization errors.
-			// Return null to prevent metadata leakage on RBAC failures.
+			// Authorization errors and failures look the same as a missing object: the "No access" card leaks nothing.
 			$this->logUnresolved(exception: $exception, referenceText: $referenceText);
-			return null;
+			$reference = null;
 		}
+
+		return ($reference ?? $this->noAccess(referenceText: $referenceText));
 	}//end buildReference()
+
+	/**
+	 * The "No access" reference of a link whose target is hidden, missing or unreadable.
+	 *
+	 * @param string $referenceText The matched URL.
+	 *
+	 * @return IReference The card, with the app the link points into.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	private function noAccess(string $referenceText): IReference {
+		$appId = 'openregister';
+		if (preg_match('#/apps/([^/?\#]+)#', $referenceText, $found) === 1) {
+			$appId = $found[1];
+		}
+
+		return (new NoAccessReference(l10n: $this->l10n))->for(url: $referenceText, appId: $appId);
+	}//end noAccess()
 
 	/**
 	 * Log, at debug level, why a reference did not resolve.
