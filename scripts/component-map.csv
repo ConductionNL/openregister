@@ -7744,3 +7744,6 @@ Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
+Db/Task/TaskProvenanceFields.php,,Db,,,,,Processes
+Db/Task/TaskRoutingFields.php,,Db,,,,,Processes
+Db/Task/TaskWorkFields.php,,Db,,,,,Processes
