@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Files\Service\File\ObjectFileAccess;
 use OCA\OpenRegister\Files\Service\NoteVersionService;
-use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
+use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
@@ -79,7 +79,7 @@ final class FilesCoreCallerPortsTest extends TestCase {
 		return [
 			'file access'     => [ObjectFileAccess::class, 'permissionHandler', ObjectAccessInterface::class],
 			'note versions'   => [NoteVersionService::class, 'auditTrail', ObjectAuditRecorderInterface::class],
-			'link reader'     => [AccessLinkReader::class, 'masks', ExplicitRevealMaskerInterface::class],
+			'link reader'     => [AccessLinkReaderFilters::class, 'masks', ExplicitRevealMaskerInterface::class],
 			'text extraction' => [TextExtractionAnalysis::class, 'settingsService', AppSettingsInterface::class],
 		];
 	}

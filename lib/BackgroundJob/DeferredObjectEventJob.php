@@ -47,7 +47,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use OCP\IUser;
@@ -324,7 +323,7 @@ class DeferredObjectEventJob extends QueuedJob {
 		}
 
 		// A soft delete is an update too; its new state is the deleted row.
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->updated(new: $this->reRead(ref: $ref, includeDeleted: true), old: $old);
+		$this->platform->gate()->updated(new: $this->reRead(ref: $ref, includeDeleted: true), old: $old);
 	}//end dispatchUpdated()
 
 	/**
@@ -344,7 +343,7 @@ class DeferredObjectEventJob extends QueuedJob {
 			return;
 		}
 
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->deleted(object: $deleted);
+		$this->platform->gate()->deleted(object: $deleted);
 	}//end dispatchDeleted()
 
 	/**
@@ -357,7 +356,7 @@ class DeferredObjectEventJob extends QueuedJob {
 	 * @spec openspec/specs/object-events/spec.md#requirement-creation-side-effects-must-be-held-for-a-draft-and-run-once-when-it-leaves-draft
 	 */
 	private function dispatchCreated(ObjectRef $ref): void {
-		(new ObjectEventGate(events: $this->platform->eventDispatcher))->created(object: $this->reRead(ref: $ref, includeDeleted: false));
+		$this->platform->gate()->created(object: $this->reRead(ref: $ref, includeDeleted: false));
 	}//end dispatchCreated()
 
 	/**

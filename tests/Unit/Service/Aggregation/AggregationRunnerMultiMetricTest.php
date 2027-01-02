@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
 use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
@@ -474,11 +475,13 @@ class AggregationRunnerMultiMetricTest extends TestCase {
 		$languageService->method('shouldReturnAllTranslations')->willReturn(false);
 
 		return new AggregationRunner(
-			sources: new AggregationSources(
-				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
-				db: $db
+			reads: new AggregationReads(
+				sources: new AggregationSources(
+					catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
+					db: $db
+				),
+				cache: $cache
 			),
-			cache: $cache,
 			access: new AggregationAccess(
 				permissionHandler: $permissionHandler,
 				organizationHandler: $this->orgHandlerScopedTo('__no_active_org__')

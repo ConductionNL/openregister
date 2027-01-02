@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
 use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
@@ -270,11 +271,13 @@ class AggregationRunnerNativeMultiMetricGoldenTest extends TestCase {
 		$userSession->method('getUser')->willReturn(null);
 
 		return new AggregationRunner(
-			sources: new AggregationSources(
-				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
-				db: $db
+			reads: new AggregationReads(
+				sources: new AggregationSources(
+					catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $magicMapper),
+					db: $db
+				),
+				cache: $this->createMock(AggregationCache::class)
 			),
-			cache: $this->createMock(AggregationCache::class),
 			access: new AggregationAccess(
 				permissionHandler: $this->createMock(PermissionHandler::class),
 				organizationHandler: $orgHandler

@@ -90,6 +90,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
@@ -104,6 +106,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
@@ -139,6 +142,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
@@ -1033,9 +1037,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			sql: $this->tableSql(),
 			appConfig: $this->appConfig,
 			magicMapper: $this,
-			metadataColumns: $this->slots()->metadataColumnHealer,
-			catalogue: $this->catalogue(),
-			buildLocks: fn (): ?IMemcache => $this->buildLocks()
+			options: new MagicTableHandlerOptions(
+				metadataColumns: $this->slots()->metadataColumnHealer,
+				catalogue: $this->catalogue(),
+				buildLocks: fn (): ?IMemcache => $this->buildLocks()
+			)
 		);
 	}//end initializeTableHandler()
 
@@ -1139,8 +1145,10 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			searchHandler: $this->slots()->searchHandler,
-			container: $this->container,
-			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+			lazy: new MagicFacetLazyParts(
+				container: $this->container,
+				tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+			)
 		);
 	}//end initializeFacetHandler()
 
@@ -4622,7 +4630,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			options: new MagicPostgresIndexOptions(textSearchConfig: $this->textSearch?->active())
 		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createTableIndexes()
@@ -4648,7 +4656,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			options: new MagicPostgresIndexOptions(textSearchConfig: $this->textSearch?->active())
 		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
@@ -5705,9 +5713,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			tableName: $tableName,
 			fullTableName: $this->getFullTableName(tableName: $tableName),
 			columns: $columns,
-			isPostgres: $this->onPostgres(),
-			jsonAsText: ($platform instanceof MariaDBPlatform),
-			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform)
+			platform: new MagicTablePlatform(
+				isPostgres: $this->onPostgres(),
+				jsonAsText: ($platform instanceof MariaDBPlatform),
+				orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform)
+			)
 		);
 	}//end tableSync()
 

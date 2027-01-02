@@ -29,13 +29,26 @@ namespace OCA\OpenRegister\Service\Rbac;
  */
 final class ProvenanceOptions {
 	/**
+	 * The party roles the caller occupies on the object, for a grant to a slot.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $heldSlots;
+
+	/**
+	 * The current party relationship granting each verb, where one does.
+	 *
+	 * @var array<string, array>
+	 */
+	public readonly array $relationships;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed>      $blocks   Keys: object, schema, register, roleDefinitions.
 	 * @param array<string, array|null> $denials  The denial per action, where there is one.
 	 * @param bool                      $enforced Whether a denial changes an answer yet.
-	 * @param array<int, string>        $heldSlots The party roles the caller occupies on the object, for a grant to a slot.
-	 * @param array<string, array>      $relationships The current party relationship granting each verb, where one does.
+	 * @param ProvenanceParty           $party    What the caller is to the object: their party roles and relationships.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
@@ -43,8 +56,9 @@ final class ProvenanceOptions {
 		public readonly array $blocks = [],
 		public readonly array $denials = [],
 		public readonly bool $enforced = true,
-		public readonly array $heldSlots = [],
-		public readonly array $relationships = [],
+		ProvenanceParty $party = new ProvenanceParty(),
 	) {
+		$this->heldSlots     = $party->heldSlots;
+		$this->relationships = $party->relationships;
 	}//end __construct()
 }//end class

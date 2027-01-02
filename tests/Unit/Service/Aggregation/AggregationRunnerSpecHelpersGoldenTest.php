@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
 use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
@@ -218,11 +219,13 @@ class AggregationRunnerSpecHelpersGoldenTest extends TestCase {
 	private function runner(): AggregationRunner {
 		$session = $this->createMock(IUserSession::class);
 		return new AggregationRunner(
-			sources: new AggregationSources(
-				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
-				db: $this->createMock(IDBConnection::class)
+			reads: new AggregationReads(
+				sources: new AggregationSources(
+					catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
+					db: $this->createMock(IDBConnection::class)
+				),
+				cache: $this->createMock(AggregationCache::class)
 			),
-			cache: $this->createMock(AggregationCache::class),
 			access: new AggregationAccess(
 				permissionHandler: $this->createMock(PermissionHandler::class),
 				organizationHandler: $this->createMock(MagicOrganizationHandler::class)

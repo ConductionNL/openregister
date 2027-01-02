@@ -34,21 +34,37 @@ namespace OCA\OpenRegister\Service\Query;
 final readonly class RelatedRowSqlTarget {
 
 	/**
+	 * Whether the related rows are JSON in the objects table or columns in a magic table.
+	 *
+	 * @var string
+	 */
+	public string $storage;
+
+	/**
+	 * The properties a magic table stores as text: an ordering on a number compares them as numbers.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $textColumns;
+
+	/**
 	 * Bundle the target.
 	 *
-	 * @param string $engine     The database engine (`RelatedRowExistsClause::ENGINE_*`).
-	 * @param string $table      The related table as SQL names it, `*PREFIX*`-qualified.
-	 * @param string $outerAlias The alias of the outer object row.
-	 * @param string $storage    Whether the related rows are JSON in the objects table or columns in a magic table.
-	 * @param array<int, string> $textColumns The properties a magic table stores as text: an ordering on a number compares them as numbers.
+	 * @param string            $engine     The database engine (`RelatedRowExistsClause::ENGINE_*`).
+	 * @param string            $table      The related table as SQL names it, `*PREFIX*`-qualified.
+	 * @param string            $outerAlias The alias of the outer object row.
+	 * @param RelatedRowStorage $layout     How the related rows are stored: the storage shape and the text columns.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public string $engine,
 		public string $table,
 		public string $outerAlias,
-		public string $storage = RelatedRowExistsClause::STORAGE_JSON,
-		public array $textColumns = [],
+		RelatedRowStorage $layout = new RelatedRowStorage(),
 	) {
+		$this->storage     = $layout->shape;
+		$this->textColumns = $layout->textColumns;
 	}//end __construct()
 
 	/**

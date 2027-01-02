@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Throwable;
@@ -152,7 +153,8 @@ class DeclaredFlowImporter {
 	 * @spec openspec/changes/flow-engine-unification/specs/flow-storage/spec.md
 	 */
 	private function findDeclared(DeclaredFlowRun $run): ?Flow {
-		foreach ($this->flows->findAllFlows(selection: new FlowSelection(app: $run->app), query: new ListQuery(limit: 500)) as $candidate) {
+		$selection = new FlowSelection(columns: new FlowColumns(app: $run->app));
+		foreach ($this->flows->findAllFlows(selection: $selection, query: new ListQuery(limit: 500)) as $candidate) {
 			if ($candidate->getName() === $run->name && (string)$candidate->getTriggerSchema() === $run->schemaSlug) {
 				return $candidate;
 			}

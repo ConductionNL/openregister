@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\WhereClauseRequest;
@@ -191,7 +192,7 @@ class MagicFacetHandlerTermsUnionTest extends TestCase {
 			db: $db,
 			logger: $logger,
 			searchHandler: $searchHandler,
-			container: $container
+			lazy: new MagicFacetLazyParts(container: $container)
 		);
 	}//end handler()
 

@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 final class PdfImageBurnerTest extends TestCase {
 
 	private static function region(?int $page = 1, float $x = 0.0, float $y = 0.0): ImageRegion {
-		return new ImageRegion($page, ['x' => $x, 'y' => $y, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
+		return new ImageRegion(page: $page, box: ['x' => $x, 'y' => $y, 'w' => 0.25, 'h' => 0.25], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 	}//end region()
 
 	private static function burn(string $pdf, array $regions): string {

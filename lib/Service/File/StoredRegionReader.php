@@ -107,9 +107,11 @@ final class StoredRegionReader {
 			page: $relation->getPage(),
 			box: OcrWords::box(value: $box, label: 'relation.box'),
 			entityType: $this->entityTypeOf(relation: $relation),
-			confidence: (float)$relation->getConfidence(),
-			source: (string)$relation->getDetectionMethod(),
-			relationId: $relation->getId()
+			finding: new RegionFinding(
+				confidence: (float)$relation->getConfidence(),
+				source: (string)$relation->getDetectionMethod(),
+				relationId: $relation->getId()
+			)
 		);
 	}//end decidedRegion()
 

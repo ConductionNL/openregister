@@ -129,7 +129,7 @@ final class BindingsInOneMapTest extends TestCase {
 	 */
 	public function testTheAuditEntryWriterIsBoundByCompliance(): void {
 		$contract = \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface::class;
-		$this->assertSame(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class, ComplianceServiceBindings::BINDINGS[$contract]);
+		$this->assertSame(\OCA\OpenRegister\Service\Audit\AuditEntryWriter::class, ComplianceServiceBindings::bindings()[$contract]);
 		$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 	}//end testTheAuditEntryWriterIsBoundByCompliance()
 

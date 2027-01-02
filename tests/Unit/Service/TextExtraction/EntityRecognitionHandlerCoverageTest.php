@@ -547,7 +547,7 @@ class EntityRecognitionHandlerCoverageTest extends TestCase {
 	 */
 	public function testPostAnalyzeRequestReturnsNullOnCurlError(): void {
 		$result = $this->invokePrivate('postAnalyzeRequest', [
-			new AnalyzeCall('http://256.256.256.256:99999/analyze', ['text' => 'hello'], 'TestService'),
+			new AnalyzeCall(new \OCA\OpenRegister\Files\Service\TextExtraction\AnalyzeEndpoint('http://256.256.256.256:99999/analyze', 'TestService'), ['text' => 'hello']),
 		]);
 
 		$this->assertNull($result);

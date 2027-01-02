@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\StoredEntity;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
@@ -113,10 +114,21 @@ class AccessLinkReaderEdgeTest extends TestCase {
 		$this->properties->method('filterReadableProperties')->willReturnArgument(1);
 
 		$this->reader = new AccessLinkReader(
-			sources: new AccessLinkReaderSources(objects: $this->objects, subjects: new AccessLinkSubject(), users: $this->users),
-			filters: new AccessLinkReaderFilters(schemas: $this->schemas, properties: $this->properties, timeline: $timeline),
-			logger: new NullLogger(),
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			sources: new AccessLinkReaderSources(
+				objects: $this->objects,
+				subjects: new AccessLinkSubject(),
+				users: $this->users
+			),
+			filters: new AccessLinkReaderFilters(
+				schemas: $this->schemas,
+				properties: $this->properties,
+				timeline: $timeline,
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			),
+			fileFinder: new AccessLinkFileFinder(
+				logger: new NullLogger()
+			),
+			logger: new NullLogger()
 		);
 	}//end setUp()
 

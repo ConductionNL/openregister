@@ -23,6 +23,7 @@ use OCP\IConfig;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableAlterer;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -111,7 +112,7 @@ class MagicTableAltererTest extends TestCase {
 			'flag' => ['name' => 'flag', 'type' => 'boolean'],
 		];
 
-		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), true);
+		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform(true));
 	}//end driftedSync()
 
 	/**
@@ -153,7 +154,7 @@ class MagicTableAltererTest extends TestCase {
 	 */
 	public function testUpdateIsLoggedWithTheChanges(): void {
 		$alterer = $this->alterer();
-		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift(['a' => ['type' => 'text']], ['a' => ['name' => 'a', 'type' => 'text']]), false);
+		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift(['a' => ['type' => 'text']], ['a' => ['name' => 'a', 'type' => 'text']]), new MagicTablePlatform(false));
 		$this->logger->expects($this->once())->method('info')->with(
 			'[MagicMapper] Successfully updated table structure',
 			[

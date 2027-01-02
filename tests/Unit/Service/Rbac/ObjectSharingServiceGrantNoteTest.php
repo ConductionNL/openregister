@@ -56,6 +56,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\ObjectSharingService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\GrantMoments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]

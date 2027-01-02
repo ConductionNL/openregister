@@ -193,9 +193,8 @@ class PresidioDetector implements EntityVocabulary {
 		// Make HTTP request and parse response.
 		return $this->client->post(
 			call: new AnalyzeCall(
-				url: $endpoint . '/analyze',
+				endpoint: new AnalyzeEndpoint(url: $endpoint . '/analyze', serviceName: 'Presidio'),
 				requestBody: $this->mapping->requestBody(request: $request),
-				serviceName: 'Presidio',
 				source: $request->query->source
 			)
 		);

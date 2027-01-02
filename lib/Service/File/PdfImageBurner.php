@@ -250,9 +250,7 @@ class PdfImageBurner implements PdfPageImagesInterface {
 			page: null,
 			box: $region->box,
 			entityType: $region->entityType,
-			confidence: $region->confidence,
-			source: $region->source,
-			relationId: $region->relationId
+			finding: new RegionFinding(confidence: $region->confidence, source: $region->source, relationId: $region->relationId)
 		);
 	}//end standalone()
 
