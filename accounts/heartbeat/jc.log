@@ -3069,3 +3069,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T12:57:23Z jc-5 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 2027-01-02T13:05:13Z jc-5 end ConductionNL/decidiq#3570 voting round list + Participation column as decidiq#3807; claim kept
 - 2027-01-02T13:05:13Z jc-5 run-end 28m reason:other: review queue held only promotions that pool-body refuses, one story built, budget not reached but context of the run spent; shillinq#5543 red waits on .github#1515 schema vendor (reran gates) stories:ConductionNL/decidiq#3570
+2027-01-02T13:02:56Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
