@@ -36,6 +36,7 @@ use OCA\OpenRegister\Listener\Support\StateFieldRequired;
 use OCA\OpenRegister\Listener\Support\StateFieldWrite;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionEvaluatorInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateCrossing;
+use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolverInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateSave;
@@ -283,7 +284,7 @@ class StateFieldRuleListener implements IEventListener {
 			return null;
 		}
 
-		$rules = $this->resolver->resolveFromAnnotation(annotation: $write->annotation, data: $write->oldData(), state: $state);
+		$rules = $this->resolver->resolveInState(annotation: $write->annotation, object: new ObjectInState(data: $write->oldData(), state: $state));
 		return ($this->readOnlyRefusal(rules: $rules, write: $write) ?? $this->hiddenRefusal(rules: $rules, write: $write));
 	}//end frozenRefusal()
 
@@ -348,7 +349,7 @@ class StateFieldRuleListener implements IEventListener {
 			return null;
 		}
 
-		$rules = $this->resolver->resolveFromAnnotation(annotation: $write->annotation, data: $write->newData, state: $state);
+		$rules = $this->resolver->resolveInState(annotation: $write->annotation, object: new ObjectInState(data: $write->newData, state: $state));
 		return (new StateFieldRequired())->refusal(rules: $rules, write: $write);
 	}//end requiredRefusal()
 
@@ -444,7 +445,8 @@ class StateFieldRuleListener implements IEventListener {
 		}
 
 		try {
-			return $this->platform->schemaMapper->find($schemaRef, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->platform->schemaMapper->find($schemaRef, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				sprintf('State field rule listener could not load schema "%s": %s', (string)$schemaRef, $e->getMessage())

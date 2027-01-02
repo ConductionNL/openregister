@@ -49,6 +49,7 @@ final class ConfigurationMapperBindings {
 		ConfigurationDraftSetMapperInterface::class       => ConfigurationDraftSetMapper::class,
 		ConfigurationMapperInterface::class               => ConfigurationMapper::class,
 		ExportProfileMapperInterface::class               => ExportProfileMapper::class,
+		ExportRunMapperInterface::class                   => ExportRunMapper::class,
 		ImportPreviewFinderInterface::class               => ImportPreviewMapper::class,
 		ImportPreviewMapperInterface::class               => ImportPreviewMapper::class,
 		ImportPreviewRowMapperInterface::class            => ImportPreviewRowMapper::class,

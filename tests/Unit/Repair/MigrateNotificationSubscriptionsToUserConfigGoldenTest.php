@@ -225,11 +225,14 @@ class MigrateNotificationSubscriptionsToUserConfigGoldenTest extends TestCase {
 			/**
 			 * Find.
 			 *
-			 * @param int $id The id.
+			 * @param int        $id            The id.
+			 * @param array|null $_extend       Unused, as on SchemaMapper::find().
+			 * @param bool       $_rbac         Unused, as on SchemaMapper::find().
+			 * @param bool       $_multitenancy Unused, as on SchemaMapper::find().
 			 *
 			 * @return mixed The schema or a non-schema.
 			 */
-			public function find(int $id): mixed {
+			public function find(int $id, array|null $_extend = [], bool $_rbac = true, bool $_multitenancy = true): mixed {
 				if ($id === 99) {
 					throw new RuntimeException('gone');
 				}

@@ -1,4 +1,4 @@
-/**
+/*!
  * The import wizard's step logic: which step may move on, the include map,
  * the reference plan and the payload the import route reads.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	canLeaveStep,
 	importedReferenceCount,
@@ -13,6 +14,7 @@ import {
 	includedProperties,
 	initialInclude,
 	initialPlan,
+	isNotice,
 	planToSend,
 	propertyWarnings,
 	resultRows,
@@ -120,6 +122,19 @@ describe('include and plan', () => {
 		expect(importedReferenceCount(plan)).toBe(1)
 	})
 
+	it('offers an allOf parent as a reference that starts on link and can be inlined', () => {
+		const parent = {
+			kind: 'allOf',
+			property: 'allOf:Problem details',
+			resolvedUrl: 'https://static.example/adr/problem-details',
+			suggested: 'imported',
+		}
+		const plan = initialPlan([parent])
+		expect(plan).toEqual({ 'allOf:Problem details': { mode: 'imported' } })
+		expect(planToSend(plan, true)).toEqual(plan)
+		expect(planToSend(plan, false)).toEqual({ 'allOf:Problem details': { mode: 'inline' } })
+	})
+
 	it('sends imported references as inline when the user does not import them too', () => {
 		const plan = { owner: { mode: 'imported' }, other: { mode: null } }
 		expect(planToSend(plan, true)).toEqual({ owner: { mode: 'imported' } })
@@ -209,5 +224,13 @@ describe('result and warnings', () => {
 		)
 		expect(warningText('plain')).toBe('plain')
 		expect(warningText({ message: 'm' })).toBe('m')
+	})
+
+	it('tells a repository note from a warning', () => {
+		expect(isNotice({ code: 'served_from_repository', message: 'm' })).toBe(true)
+		expect(isNotice({ code: 'other', message: 'm' })).toBe(false)
+		expect(isNotice({ path: 'name', message: 'm' })).toBe(false)
+		expect(isNotice('served_from_repository')).toBe(false)
+		expect(isNotice(null)).toBe(false)
 	})
 })

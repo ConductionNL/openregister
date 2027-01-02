@@ -44,13 +44,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -87,7 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 class ArchivalRetentionTask extends TimedJob {
 
@@ -296,7 +297,8 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function loadSchema(mixed $schemaId): ?Schema {
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (Exception $error) {
 			$this->warn(message: sprintf('Schema #%s not loadable: %s', (string)$schemaId, $error->getMessage()));
 			return null;
@@ -598,7 +600,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 * @return IUser[]
 	 */
 	private function archivists(): array {
-		$group = $this->container->get(IGroupManager::class)->get('archivaris');
+		$group = $this->container->get(IGroupManager::class)->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

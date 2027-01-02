@@ -100,20 +100,43 @@ class ReachRevocationService implements ReachRevocationServiceInterface {
 		$this->removeDelegations(principal: $principal, record: $record);
 		$this->retainGroups(entries: $listing['entries'], record: $record);
 
+		$record = self::withCounts(record: $record);
+		$this->logRevoked(record: $record);
+
+		return $record;
+	}//end revokeAll()
+
+	/**
+	 * The record with a count beside each of its buckets.
+	 *
+	 * @param array<string, mixed> $record The record, its buckets filled.
+	 *
+	 * @return array<string, mixed> The record with `removedCount`, `retainedCount` and `failedCount`.
+	 */
+	private static function withCounts(array $record): array {
 		foreach (['removed', 'retained', 'failed'] as $bucket) {
 			$record[$bucket . 'Count'] = count($record[$bucket]);
 		}
 
+		return $record;
+	}//end withCounts()
+
+	/**
+	 * Write the one audit entry that names everything the revocation touched.
+	 *
+	 * @param array<string, mixed> $record The finished record.
+	 *
+	 * @return void
+	 */
+	private function logRevoked(array $record): void {
 		// ONE ENTRY NAMES ALL OF THEM. Per-grant lines would let a reader
 		// believe a partial act was a whole one, and the question this answers
 		// is "what did this person still have on the day they left".
 		$this->log->logger->warning(
 			message: '[ReachRevocation] A principal\'s whole reach was revoked in one act',
-            context: array_merge(['event_type' => SchemaAccessChangeLogInterface::EVENT_TYPE], $record)
+			context: array_merge(['event_type' => SchemaAccessChangeLogInterface::EVENT_TYPE], $record)
 		);
-
-		return $record;
-	}//end revokeAll()
+	}//end logRevoked()
 
 	/**
 	 * The record of one revocation before anything is removed.

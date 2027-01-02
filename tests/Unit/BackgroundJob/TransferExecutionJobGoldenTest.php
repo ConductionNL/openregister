@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\TransferExecutionJob;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferService;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListService;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
@@ -119,8 +120,8 @@ class TransferExecutionJobGoldenTest extends TestCase {
 
 		$transfer = $this->createMock(EdepotTransferService::class);
 		$transfer->method('executeAttempt')->willReturnCallback(
-			function (array $list, TransportInterface $transport, int $attempt): array {
-				$this->calls[] = ['execute', $list['uuid'], $this->transportName(transport: $transport), $attempt];
+			function (array $list, TransferAttempt $attempt): array {
+				$this->calls[] = ['execute', $list['uuid'], $this->transportName(transport: $attempt->transport), $attempt->number];
 				if ($this->outcome === null) {
 					throw new \RuntimeException('transport down');
 				}

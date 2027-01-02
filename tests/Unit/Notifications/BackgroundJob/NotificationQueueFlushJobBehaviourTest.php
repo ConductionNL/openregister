@@ -180,7 +180,7 @@ class NotificationQueueFlushJobBehaviourTest extends TestCase
         $row = $this->row(id: 5);
         $this->queued->method('findAll')->willReturn([$row]);
         $this->windows->method('getForUser')->willReturn(null);
-        $this->schemas->expects($this->once())->method('find')->with(3, [], true, false)
+        $this->schemas->expects($this->once())->method('find')->with(3, [], false, false)
             ->willReturn($this->schema(configuration: $configuration));
         $this->digests->expects($specUnchecked === true ? $this->never() : $this->once())
             ->method('isValidDigestSpec')->willReturn(false);

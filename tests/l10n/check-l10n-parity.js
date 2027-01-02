@@ -1,6 +1,6 @@
 #!/usr/bin/env node
  
-/**
+/*!
  * l10n translation-PARITY gate.
  *
  * Guards that every REQUIRED locale carries a real translation for every

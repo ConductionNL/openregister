@@ -39,8 +39,9 @@ use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -54,7 +55,7 @@ if (class_exists('OCA\\Analytics\\Service\\ReportService') === false) {
 
 #[CoversClass(\OCA\OpenRegister\Service\AnalyticsLinkService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AnalyticsLink::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectLinkTypesTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\ObjectLinkTypesTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnalyticsReportDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]

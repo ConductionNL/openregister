@@ -70,6 +70,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\TaskSequenceCompletedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\TaskSequenceUndecidedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceCloser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceProgress::class)]
 class TaskSequenceServiceGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/task-sequence-service-golden.json';
 

@@ -3,14 +3,10 @@
 /**
  * What a contact is involved in, grouped the way the panel asks.
  *
- * 🔴 AN OBJECT THE READER MAY NOT SEE MUST NOT VANISH FROM THE COUNT. Dropping
- * it makes the panel say a contact is involved in two cases when they are
- * involved in five, and nothing on screen says so: the reader is quietly told
- * something false rather than told less. It is counted apart instead.
- *
- * 🔴 AND THE COUNT MUST NOT BE BROKEN DOWN BY SCHEMA. "Two objects you may not
- * read, one of them a bezwaar" is most of what the reader was not allowed to
- * know, so the unreadable tally is deliberately flat.
+ * 🔴 AN OBJECT THE READER MAY NOT SEE LEAVES NO TRACE. It is not named and not
+ * counted: "two objects you may not read" already tells the reader that a
+ * contact appears in a register they have no access to. The total covers only
+ * what the reader can read.
  *
  * 🔴 A GROUP IS A SUMMARY, NOT A LIST. A contact linked to four hundred
  * objects must not render four hundred rows into a sidebar; the count above
@@ -28,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +40,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The grouping behind the cases panel.
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 class ContactCasesPanelTest extends TestCase {
 
@@ -97,28 +93,28 @@ class ContactCasesPanelTest extends TestCase {
 		$this->assertStringContainsString('/cases/', $row['url']);
 	}//end testTheRowsCarryWhatAReaderNeedsToRecogniseThem()
 
-	public function testAnObjectTheReaderMayNotSeeIsCountedAndNeverNamed(): void {
+	public function testAnObjectTheReaderMayNotSeeLeavesNoTraceInThePanel(): void {
 		$result = $this->panel->group([
 			$this->row('case', 'Zaak A'),
 			$this->row('bezwaar', 'Geheim bezwaar', false),
 		]);
 
-		$this->assertSame(1, $result['unreadable']);
-		$this->assertSame(2, $result['total'], 'the reader is told there are two, not one');
+		$this->assertArrayNotHasKey('unreadable', $result);
+		$this->assertSame(1, $result['total'], 'only the readable row is counted');
 
 		$rendered = json_encode($result['groups']);
 		$this->assertStringNotContainsString('Geheim bezwaar', (string)$rendered);
-		// And not broken down by schema either: which register somebody
-		// appears in is most of what the reader was not allowed to know.
+		// Nor as a group of its own: which register somebody appears in is
+		// most of what the reader was not allowed to know.
 		$this->assertSame(['case'], array_column($result['groups'], 'schema'));
-	}//end testAnObjectTheReaderMayNotSeeIsCountedAndNeverNamed()
+	}//end testAnObjectTheReaderMayNotSeeLeavesNoTraceInThePanel()
 
-	public function testALinkWithNoSchemaIsCountedRatherThanInventedIntoAGroup(): void {
+	public function testALinkWithNoSchemaIsLeftOutRatherThanInventedIntoAGroup(): void {
 		$result = $this->panel->group([['objectUuid' => 'x', 'title' => 'Ergens', 'readable' => true]]);
 
 		$this->assertSame([], $result['groups']);
-		$this->assertSame(1, $result['unreadable']);
-	}//end testALinkWithNoSchemaIsCountedRatherThanInventedIntoAGroup()
+		$this->assertSame(0, $result['total']);
+	}//end testALinkWithNoSchemaIsLeftOutRatherThanInventedIntoAGroup()
 
 	public function testTheBiggestGroupComesFirstAndTiesAreStable(): void {
 		$rows = array_merge(
@@ -158,6 +154,6 @@ class ContactCasesPanelTest extends TestCase {
 	public function testAContactWithNoLinksAnswersEmptyRatherThanNothing(): void {
 		$result = $this->panel->group([]);
 
-		$this->assertSame(['groups' => [], 'unreadable' => 0, 'total' => 0], $result);
+		$this->assertSame(['groups' => [], 'total' => 0], $result);
 	}//end testAContactWithNoLinksAnswersEmptyRatherThanNothing()
 }//end class

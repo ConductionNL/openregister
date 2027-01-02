@@ -36,6 +36,8 @@ use OCA\OpenRegister\Service\ContactPlacement;
 #[UsesClass(\OCA\OpenRegister\Service\ContactCardRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ContactPlacement::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContactCardReader::class)]
 class ContactServiceLinkContactGoldenTest extends TestCase {
 
 	/**

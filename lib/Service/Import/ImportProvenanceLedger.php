@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ImportPreview;
 use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCP\DB\Exception as DbException;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -72,15 +73,48 @@ class ImportProvenanceLedger {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
 	 */
 	public function objectOf(int $registerId, int $schemaId, Provenance $provenance): ?string {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('object_uuid')
-			->from(self::TABLE)
-			->where($qb->expr()->eq('register_id', $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('schema_id', $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('provider', $qb->createNamedParameter($provenance->provider)))
-			->andWhere($qb->expr()->eq('source_identifier', $qb->createNamedParameter($provenance->sourceIdentifier)))
-			->setMaxResults(1);
+		$qb         = $this->db->getQueryBuilder();
+		$conditions = [];
+		foreach ($this->identityParameters(qb: $qb, identity: [$registerId, $schemaId, $provenance]) as $column => $parameter) {
+			$conditions[] = $qb->expr()->eq($column, $parameter);
+		}
 
+		$qb->select('object_uuid')->from(self::TABLE)->where(...$conditions)->setMaxResults(1);
+
+		return $this->fetchUuid(qb: $qb);
+	}//end objectOf()
+
+	/**
+	 * The named parameters of a record's identity in the ledger, by column, in the table's column order.
+	 *
+	 * @param IQueryBuilder                        $qb       The query the parameters belong to.
+	 * @param array{0: int, 1: int, 2: Provenance} $identity The destination register, the destination schema and the record's foreign identity.
+	 *
+	 * @return array<string, IParameter> The parameter placeholders by column.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
+	 */
+	private function identityParameters(IQueryBuilder $qb, array $identity): array {
+		[$registerId, $schemaId, $provenance] = $identity;
+
+		return [
+			'register_id' => $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT),
+			'schema_id' => $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT),
+			'provider' => $qb->createNamedParameter($provenance->provider),
+			'source_identifier' => $qb->createNamedParameter($provenance->sourceIdentifier),
+		];
+	}//end identityParameters()
+
+	/**
+	 * Run the prepared lookup and answer the uuid it found.
+	 *
+	 * @param IQueryBuilder $qb The prepared lookup.
+	 *
+	 * @return string|null The object's uuid, or null for no row or an empty uuid.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-migration-record-is-matched-on-its-provenance
+	 */
+	private function fetchUuid(IQueryBuilder $qb): ?string {
 		$result = $qb->executeQuery();
 		$uuid   = $result->fetchOne();
 		$result->closeCursor();
@@ -90,7 +124,7 @@ class ImportProvenanceLedger {
 		}
 
 		return $uuid;
-	}//end objectOf()
+	}//end fetchUuid()
 
 	/**
 	 * Remember that a record became this object; a record already remembered is left alone.
@@ -109,15 +143,11 @@ class ImportProvenanceLedger {
 			return false;
 		}
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->insert(self::TABLE)->values([
-			'register_id' => $qb->createNamedParameter($registerId, IQueryBuilder::PARAM_INT),
-			'schema_id' => $qb->createNamedParameter($schemaId, IQueryBuilder::PARAM_INT),
-			'provider' => $qb->createNamedParameter($provenance->provider),
-			'source_identifier' => $qb->createNamedParameter($provenance->sourceIdentifier),
-			'object_uuid' => $qb->createNamedParameter($objectUuid),
-			'created' => $qb->createNamedParameter(new DateTime(), IQueryBuilder::PARAM_DATE),
-		]);
+		$qb     = $this->db->getQueryBuilder();
+		$values = $this->identityParameters(qb: $qb, identity: [$registerId, $schemaId, $provenance]);
+		$values['object_uuid'] = $qb->createNamedParameter($objectUuid);
+		$values['created']     = $qb->createNamedParameter(new DateTime(), IQueryBuilder::PARAM_DATE);
+		$qb->insert(self::TABLE)->values($values);
 
 		return $this->insert(qb: $qb);
 	}//end record()

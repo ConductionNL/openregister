@@ -34,7 +34,7 @@ use OCA\OpenRegister\Listener\NotifyPushListener;
 use OCA\OpenRegister\Listener\NotifyPushBatch;
 use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
 use OCA\OpenRegister\Listener\PlatformListenerBindings;
-use OCA\OpenRegister\Listener\PresencePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 use OCA\OpenRegister\Listener\ReferencedCalculationListener;
 use OCA\OpenRegister\Listener\RegisterFlowWriteThroughListener;
 use OCA\OpenRegister\Service\ProcessesServiceBindings;

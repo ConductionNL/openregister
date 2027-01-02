@@ -310,6 +310,27 @@ class RegisterConfigurationLocator {
 	 * @return array<string, mixed>|null The decoded document, or null when unreadable.
 	 */
 	private function readJson(string $path): ?array {
+		$raw = $this->rawOf(path: $path);
+		if ($raw === null) {
+			return null;
+		}
+
+		$data = json_decode($raw, true);
+		if (is_array($data) === false) {
+			return $this->unreadable(path: $path);
+		}
+
+		return $data;
+	}//end readJson()
+
+	/**
+	 * The contents of a file, or null when it cannot be read.
+	 *
+	 * @param string $path The absolute path.
+	 *
+	 * @return string|null The contents.
+	 */
+	private function rawOf(string $path): ?string {
 		if (is_readable($path) === false) {
 			return null;
 		}
@@ -319,15 +340,21 @@ class RegisterConfigurationLocator {
 			return null;
 		}
 
-		$data = json_decode($raw, true);
-		if (is_array($data) === false) {
-			$this->logger->warning(
-				message: '[SharedSchemaDedupe] Unreadable configuration document ' . $path,
-				context: ['file' => __FILE__, 'line' => __LINE__],
-			);
-			return null;
-		}
+		return $raw;
+	}//end rawOf()
 
-		return $data;
-	}//end readJson()
+	/**
+	 * Log a document that is not valid JSON and answer null for it.
+	 *
+	 * @param string $path The absolute path.
+	 *
+	 * @return null Always null: there is no document.
+	 */
+	private function unreadable(string $path): null {
+		$this->logger->warning(
+			message: '[SharedSchemaDedupe] Unreadable configuration document ' . $path,
+			context: ['file' => __FILE__, 'line' => __LINE__],
+		);
+		return null;
+	}//end unreadable()
 }//end class

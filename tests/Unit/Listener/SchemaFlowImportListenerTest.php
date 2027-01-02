@@ -16,7 +16,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Listener\SchemaFlowImportListener;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightRefused;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use PHPUnit\Framework\TestCase;
@@ -373,7 +373,7 @@ class SchemaFlowImportListenerTest extends TestCase {
 	 * shipped graph is published; a first import does not (it publishes
 	 * version 1 itself). Without this call an upgrade's fix never runs.
 	 *
-	 * @spec openspec/changes/shipped-flow-update-is-published/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#requirement-a-changed-shipped-flow-is-published-as-the-next-version
 	 */
 	public function testAReimportAsksForTheShippedUpdateToBePublished(): void {
 		$existing = new Flow();

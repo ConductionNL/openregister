@@ -30,9 +30,9 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolverInterface;
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddingsInterface;
 use OCA\OpenRegister\Search\Service\VectorizationService;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy;
-use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
-use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\SearchWiring::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SearchRegistrarTest extends TestCase {
 
 	/**
@@ -91,7 +92,8 @@ final class SearchRegistrarTest extends TestCase {
 			$expected[] = ['alias' => $contract, 'target' => $service];
 		}
 
-		$this->assertCount(34, $expected);
+		$this->assertCount(35, $expected);
+		$this->assertSame(\OCA\OpenRegister\Service\Quality\TextSignatureStore::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PersonalViews::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Search\PersonalViewsInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\ViewSeeding::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\Search\ViewSeedInterface::class]);
 		$this->assertSame(\OCA\OpenRegister\Search\Service\PrivateViewCreator::class, SearchRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\PrivateViewCreatorInterface::class]);

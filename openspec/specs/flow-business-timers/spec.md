@@ -169,6 +169,7 @@ tolerable condition.
 - **GIVEN** a standalone subject with no run and no node
 - **WHEN** a timer is armed against it
 - **THEN** the timer MUST be accepted and behave identically to a run-bound one
+- @e2e exclude a backend timer with no screen of its own; asserted by phpunit:Service\Flow\Timer\FlowTimerServiceTest::testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne (a timer armed with no run and no node is armed, keeps both empty, and gets the same deadline, next rung and ledger row as a run-bound timer on the same subject)
 
 ### Requirement: An advisory due date notifies; an enforcing expiry transitions
 
@@ -697,7 +698,6 @@ endpoint SHALL create no timer, no ledger event and no audit entry.
 - **GIVEN** `nl-national`, an anchor on the Thursday before Easter and `2 businessDays`
 - **WHEN** the diagnostic is called
 - **THEN** the walk lists Goede Vrijdag, Saturday, Sunday and Tweede Paasdag as skipped with their names and the fire moment is the following Wednesday
-- @e2e exclude covered by tests/Unit/Service/Flow/Timer/TermDiagnosticTest.php::testTheWorkingOfATermAcrossEasterIsPrinted (phpunit)
 
 #### Scenario: the diagnostic leaves no trace
 
@@ -851,7 +851,6 @@ calendar consisting only of enumerated dates SHALL be refused at write time.
 - **GIVEN** a request body with `workingWeekdays`, `hoursPerWorkingDay`, an empty `rules` list and twenty `exceptions`
 - **WHEN** it is posted to `/api/objects/flow-timers/working-calendar`
 - **THEN** the response is 422 and names the missing rules
-- @e2e exclude {API contract, covered by Newman (`tests/integration/openregister-working-calendars.postman_collection.json`, request 2) and by `WorkingCalendarGuardListenersTest::testAnEnumeratedOnlyCalendarIsRefusedOnCreate`; the admin form's half is additionally asserted in `tests/e2e/ci/working-calendar-admin.spec.ts`}
 
 ### Requirement: Only an administrator writes a calendar, and a referenced one cannot be deleted
 
@@ -878,6 +877,8 @@ API documentation SHALL name the register and schema.
 - **GIVEN** an administrator's API credentials and a calendar `gemeente-x`
 - **WHEN** the script PUTs the calendar with three added `exceptions`
 - **THEN** the next timer armed for that organisation skips the three dates
+- @e2e exclude a timer calculation with no screen of its own, over the generic object PUT; asserted by phpunit:Service\Flow\Timer\SlaCalculatorTest::testThreeAddedExceptionDatesAreSkippedByTheNextTimer (a calendar with three added exceptions lands three business days from 3 September on Friday 11 September, not Tuesday 8 September)
+- @e2e exclude timer arithmetic with no screen of its own; asserted by phpunit:Service\Flow\Timer\CalendarPushedExceptionsTest::testThePushedExceptionsAreSkippedWhenATimerIsArmed (a calendar with three pushed exceptions moves a one business day timer past them; seen red with the exceptions dropped)
 
 ### Requirement: A working calendar resolves per record type, unit and instance (REQ-WCA-005)
 

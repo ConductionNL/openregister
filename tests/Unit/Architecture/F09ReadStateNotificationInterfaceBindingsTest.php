@@ -23,25 +23,25 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReadStateCleanupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectUnreadMarkerInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
 use OCA\OpenRegister\Service\NotificationsServiceBindings;
 use OCA\OpenRegister\Service\Interaction\ReadStateService;
-use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface;
 use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstaller;
 use OCA\OpenRegister\Service\Notification\NotificationsAnnotationInstallerInterface;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifier;
 use OCA\OpenRegister\Service\Notification\ReferencedAddressNotifierInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 
 	/**
@@ -212,4 +212,19 @@ final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 		$this->assertArrayNotHasKey(ObjectUnreadMarkerInterface::class, FlowWiring::bindings());
 		$this->assertContains(ObjectUnreadMarkerInterface::class, class_implements(ReadStateService::class));
 	}//end testCoreBindsTheUnreadMarkerPortToItsReadState()
+
+	/**
+	 * The prune listener (Processes) reaches the read-state cleanup through a Core port, bound in Core's wiring.
+	 *
+	 * @return void
+	 */
+	public function testCoreBindsTheReadStateCleanupPortToItsReadState(): void {
+		$this->assertSame(ReadStateService::class, CoreServiceBindings::BINDINGS[ObjectReadStateCleanupInterface::class] ?? null);
+		$this->assertArrayNotHasKey(ObjectReadStateCleanupInterface::class, FlowWiring::bindings());
+		$this->assertContains(ObjectReadStateCleanupInterface::class, class_implements(ReadStateService::class));
+		$this->assertSame(
+			ObjectReadStateCleanupInterface::class,
+			(string)(new \ReflectionClass(\OCA\OpenRegister\Listener\ReadStatePruneListener::class))->getConstructor()->getParameters()[0]->getType()
+		);
+	}//end testCoreBindsTheReadStateCleanupPortToItsReadState()
 }//end class

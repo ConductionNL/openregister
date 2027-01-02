@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use InvalidArgumentException;
  * field the schema points at. A schedule must be a cron expression, and a scheduled source needs a
  * runAs that names an existing, enabled account.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 final class SourceWriteChecks {
 
@@ -54,7 +54,7 @@ final class SourceWriteChecks {
 	 * @param string $type   The source type.
 	 * @param mixed  $config The config.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 *
 	 * @return void
 	 *
@@ -69,18 +69,30 @@ final class SourceWriteChecks {
 			throw new SourceRefused(field: 'config', message: 'config must be an object');
 		}
 
-		$schema = $this->configSchemaOf(type: $type);
-		if ($schema === null) {
-			return;
-		}
-
-		$errors = $this->validators->schemas->validate(body: (object)$config, schema: $schema);
+		$errors = $this->configErrors(type: $type, config: $config);
 		if ($errors === []) {
 			return;
 		}
 
 		throw $this->configRefusal(error: $this->deepestError(errors: $errors));
 	}//end config()
+
+	/**
+	 * The schema errors of a config against its type's schema; none when the type declares no schema.
+	 *
+	 * @param string               $type   The source type.
+	 * @param array<string, mixed> $config The submitted config.
+	 *
+	 * @return array<int, array<string, mixed>> The errors.
+	 */
+	private function configErrors(string $type, array $config): array {
+		$schema = $this->configSchemaOf(type: $type);
+		if ($schema === null) {
+			return [];
+		}
+
+		return $this->validators->schemas->validate(body: (object)$config, schema: $schema);
+	}//end configErrors()
 
 	/**
 	 * The config schema of a type's fetcher; null when there is nothing to check.
@@ -144,7 +156,7 @@ final class SourceWriteChecks {
 	 * @param mixed $schedule The cron expression.
 	 * @param mixed $runAs    The user id the harvest runs as.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 *
 	 * @return void
 	 *

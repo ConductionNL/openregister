@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Symfony\Component\Workflow\Workflow;
  * single in-memory stream every unit test and the flow tester use, and FlowStreamPassWalker
  * for the persisted streams a worker pass walks.
  *
- * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowEngine {
 
@@ -185,7 +185,7 @@ class FlowEngine {
 	 *
 	 * @return array The run result: `{status, log: [], context: [], items: []}`.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -203,7 +203,7 @@ class FlowEngine {
 	 *
 	 * @return array The run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function startRun(FlowRunStart $start): array {
 		try {
@@ -232,7 +232,7 @@ class FlowEngine {
 	 *
 	 * @return array The failed run result.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	private function refuseMalformedFlow(FlowRunStart $start, InvalidArgumentException $error): array {
 		$this->logger->warning(

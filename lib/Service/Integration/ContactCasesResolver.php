@@ -35,7 +35,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Throwable;
 /**
  * Turns a contact's links into resolved, grouped panel rows.
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 class ContactCasesResolver {
 
@@ -89,10 +89,10 @@ class ContactCasesResolver {
 	 * @param array<int,array<string,mixed>> $links   The contact's links, already scoped to the caller's address books.
 	 * @param callable                       $resolve `fn(string $register, string $schema, string $uuid): ?array` — the object, or null.
 	 *
-	 * @return array{groups:array<int,array<string,mixed>>,unreadable:int,total:int,truncated:bool}
+	 * @return array{groups:array<int,array<string,mixed>>,total:int,truncated:bool}
 	 *         The grouped panel, plus whether the link list itself was cut.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/specs/integration-contacts/spec.md
 	 */
 	public function panelFor(array $links, callable $resolve): array {
 		$truncated = (count($links) > self::MAX_LINKS);

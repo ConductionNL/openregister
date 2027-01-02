@@ -44,6 +44,8 @@ interface CredentialBrokerRequestInterface {
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When a guard fails closed.
 	 * @throws \OCA\OpenRegister\Service\Credential\CredentialUpstreamException When the call fails at the transport level.
 	 *
+	 * @deprecated Use send() with a BrokerCaller and a BrokerOutboundCall; request() leaves in the next major release.
+	 *
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function request(
@@ -55,4 +57,19 @@ interface CredentialBrokerRequestInterface {
 		?string $body=null,
 		?string $actingUserId=null,
 	): array;
+
+	/**
+	 * Broker a single constrained outbound call: the typed form of request(), with every guard.
+	 *
+	 * @param BrokerCaller       $caller The credential, the calling app and the acting user (null: a system call).
+	 * @param BrokerOutboundCall $call   The method, the provider-relative path, extra headers and the raw body.
+	 *
+	 * @return array{status: int, headers: array<string, mixed>, body: string} The upstream status, headers and body.
+	 *
+	 * @throws \OCA\OpenRegister\Service\Credential\CredentialAccessDeniedException When a guard fails closed.
+	 * @throws \OCA\OpenRegister\Service\Credential\CredentialUpstreamException When the call fails at the transport level.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array;
 }//end interface

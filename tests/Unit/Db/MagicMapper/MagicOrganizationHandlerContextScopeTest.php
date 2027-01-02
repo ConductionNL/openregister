@@ -45,7 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMapperIdentity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable::class)]
-#[UsesClass(\OCA\OpenRegister\Service\DeclaredPair::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

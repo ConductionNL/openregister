@@ -53,6 +53,10 @@ jest.mock('./customComponents.js', () => ({
 	__esModule: true,
 	default: { AddIntegration: 'x' },
 }))
+jest.mock('./modalEntries.js', () => ({
+	__esModule: true,
+	default: { SharedDialog: { kind: 'modal', component: { name: 'SharedDialog' } } },
+}))
 jest.mock('./icons.js', () => ({ __esModule: true, default: { Database: 'icon' } }))
 jest.mock('./integrations/bootstrap.js', () => ({
 	__esModule: true,
@@ -217,6 +221,7 @@ describe('main entry', () => {
 			)
 			expect(rendered.props.registry).toEqual({
 				Dashboard: { kind: 'page' },
+				SharedDialog: { kind: 'modal', component: { name: 'SharedDialog' } },
 				AddIntegration: { kind: 'handler', handler: 'x' },
 			})
 			expect(rendered.props).not.toHaveProperty('customComponents')
@@ -268,7 +273,12 @@ describe('main entry', () => {
 				name: 'flow-progress',
 				props: true,
 			})
-			expect(routerOpts.routes).toHaveLength(7)
+			expect(
+				byPath['/integrations/:register/:schema/:objectId'],
+			).toMatchObject({
+				redirect: expect.any(Function),
+			})
+			expect(routerOpts.routes).toHaveLength(8)
 		})
 
 		it('lazily loads each deep-link view', async () => {

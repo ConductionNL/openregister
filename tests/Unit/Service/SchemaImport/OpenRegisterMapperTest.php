@@ -145,6 +145,24 @@ class OpenRegisterMapperTest extends TestCase {
 		$this->assertSame(['tags.items', 'address.zip'], array_column($guarded->warnings, 'path'));
 	}
 
+	public function testANestedRequiredFlagSurvivesAndAFlagThatIsNotTrueDoesNot(): void {
+		$guarded = $this->mapper->guard([
+			'contact' => ['type' => 'object', 'properties' => [
+				'email' => ['type' => 'string', 'required' => true],
+				'name'  => ['type' => 'string', 'required' => false],
+				'url'   => ['type' => 'string'],
+			]],
+			'servers' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['url' => ['type' => 'string', 'required' => true]]]],
+		]);
+
+		$contact = $guarded->properties['contact']['properties'];
+		$this->assertTrue($contact['email']['required']);
+		$this->assertArrayNotHasKey('required', $contact['name']);
+		$this->assertArrayNotHasKey('required', $contact['url']);
+		$this->assertTrue($guarded->properties['servers']['items']['properties']['url']['required']);
+		$this->assertArrayNotHasKey('required', $guarded->properties['contact']);
+	}
+
 	public function testRequiredComesOnlyFromTheSourceAndOnlyForPropertiesThatExist(): void {
 		$guarded = $this->mapper->guard(['a' => ['type' => 'string'], 'b' => ['type' => 'string']], ['b', 'missing', 3, 'b']);
 
