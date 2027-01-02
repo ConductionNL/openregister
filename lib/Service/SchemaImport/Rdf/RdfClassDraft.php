@@ -56,7 +56,8 @@ class RdfClassDraft {
 		private readonly RdfDraftOptions $options=new RdfDraftOptions(),
 	) {
 		$labels        = $this->options->labels;
-		$this->shapes  = new RdfShapeMapper(properties: new RdfShapeProperty(labels: $labels), labels: $labels);
+		$properties  = new RdfShapeProperty(labels: $labels, arraysWhenUnbounded: $this->options->arraysWhenUnbounded);
+		$this->shapes = new RdfShapeMapper(properties: $properties, labels: $labels);
 		$this->classes = new RdfsClassMapper(labels: $labels, cardinality: $this->options->cardinality());
 	}//end __construct()
 
@@ -74,7 +75,7 @@ class RdfClassDraft {
 		$rdfs   = $this->rdfs(graph: $graph, classIri: $classIri) + ['required' => []];
 		$shaped = null;
 		if ($this->options->preferShapes === true) {
-			$shaped = $this->shapes->map(graph: $this->options->shapes ?? $graph, classIri: $classIri);
+			$shaped = $this->shapes->map(graph: $this->options->shapes ?? $graph, classIri: $classIri, vocabulary: $graph);
 		}
 
 		if ($shaped !== null) {

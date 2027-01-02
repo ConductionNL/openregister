@@ -62,10 +62,12 @@ class RdfShapeProperty {
 	 *
 	 * @param XsdDatatypeMap $datatypes The XSD table.
 	 * @param RdfLabels      $labels    Titles and descriptions in the provider's language order.
+	 * @param boolean        $arraysWhenUnbounded Whether a property without sh:maxCount is an array.
 	 */
 	public function __construct(
 		private readonly XsdDatatypeMap $datatypes=new XsdDatatypeMap(),
 		private readonly RdfLabels $labels=new RdfLabels(),
+		private readonly bool $arraysWhenUnbounded=true,
 	) {
 	}//end __construct()
 
@@ -85,7 +87,7 @@ class RdfShapeProperty {
 		}
 
 		$typed  = $this->type(shape: $shape);
-		$many   = $this->number(shape: $shape, term: 'maxCount') !== 1;
+		$many   = $this->isMany(shape: $shape);
 		$schema = $typed['schema'] + $this->constraints(shape: $shape) + $this->headings(shape: $shape, path: $path);
 		$iri    = (string) $path->getUri();
 		$fields = ['name' => (new RdfLocalName())->of(iri: $iri), 'iri' => $iri, 'array' => $many, 'schema' => $this->wrap(schema: $schema, many: $many)];
@@ -184,6 +186,22 @@ class RdfShapeProperty {
 			static fn (?string $value): bool => $value !== null && $value !== ''
 		);
 	}//end headings()
+
+	/**
+	 * Whether the property holds several values: sh:maxCount above 1, or no sh:maxCount while arraysWhenUnbounded is on.
+	 *
+	 * @param Resource $shape The property shape.
+	 *
+	 * @return bool True when the property is an array.
+	 */
+	private function isMany(Resource $shape): bool {
+		$max = $this->number(shape: $shape, term: 'maxCount');
+		if ($max === null) {
+			return $this->arraysWhenUnbounded;
+		}
+
+		return $max !== 1;
+	}//end isMany()
 
 	/**
 	 * An integer constraint (sh:minCount, sh:maxCount), or null when absent.

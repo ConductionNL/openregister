@@ -64,6 +64,10 @@ class RdfRangeType {
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
 	public function of(Resource $property): array {
+		if ($this->hasBlankRange(property: $property) === true) {
+			return $this->text(warning: 'The range is a blank node (for example an owl:unionOf); imported as text.');
+		}
+
 		[$classes, $datatypes] = $this->ranges(property: $property);
 		if ($classes !== [] && $datatypes !== []) {
 			return $this->text(warning: 'The range mixes datatypes and classes; imported as text.');
@@ -88,12 +92,35 @@ class RdfRangeType {
 	 */
 	private function classRange(Resource $property, array $classes): array {
 		$members = (new RdfEnumeration())->members(class: $property->getGraph()->resource($classes[0]));
+		if ($members === []) {
+			return $this->text(warning: 'The range is an enumeration but its members were not found; imported as text.');
+		}
+
 		if (count($classes) === 1 && $members !== null) {
 			return ['class' => null, 'schema' => ['type' => 'string', 'enum' => $members], 'warnings' => []];
 		}
 
 		return ['class' => $classes[0], 'schema' => [], 'warnings' => $this->firstClassWarning(classes: $classes)];
 	}//end classRange()
+
+	/**
+	 * Whether any range of the property is a blank node.
+	 *
+	 * @param Resource $property The property.
+	 *
+	 * @return bool True when a range is a blank node.
+	 */
+	private function hasBlankRange(Resource $property): bool {
+		foreach (['rdfs:range', '<http://schema.org/rangeIncludes>', '<https://schema.org/rangeIncludes>'] as $predicate) {
+			foreach ($property->allResources($predicate) as $range) {
+				if ($range->isBNode() === true) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end hasBlankRange()
 
 	/**
 	 * The range IRIs, split into classes and datatypes, each sorted.

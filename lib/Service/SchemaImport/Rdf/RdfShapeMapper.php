@@ -69,19 +69,20 @@ class RdfShapeMapper {
 	}//end shapeFor()
 
 	/**
-	 * The draft from a class's shape, or null without one.
+	 * The draft from a class's shape, or null without one or when the shape has no properties.
 	 *
-	 * @param Graph  $graph    The graph.
-	 * @param string $classIri The class IRI.
+	 * @param Graph      $graph      The graph holding the shape.
+	 * @param string     $classIri   The class IRI.
+	 * @param Graph|null $vocabulary The graph that describes the class itself, when it is not the shape graph.
 	 *
 	 * @return array<string, mixed>|null The draft: title, description, properties, required, references,
 	 *                                   warnings and configuration (x-rdf-class).
 	 *
 	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-010
 	 */
-	public function map(Graph $graph, string $classIri): ?array {
+	public function map(Graph $graph, string $classIri, ?Graph $vocabulary=null): ?array {
 		$shape = $this->shapeFor(graph: $graph, classIri: $classIri);
-		if ($shape === null) {
+		if ($shape === null || $shape->allResources('<'.RdfShapeProperty::SH.'property>') === []) {
 			return null;
 		}
 
@@ -94,7 +95,7 @@ class RdfShapeMapper {
 		$draft['jsonld'] = ['@vocab' => $vocab, 'type' => $classIri, 'properties' => $draft['terms']];
 		unset($draft['terms']);
 
-		return $this->heading(class: $graph->resource($classIri), shape: $shape) + $draft;
+		return $this->heading(class: ($vocabulary ?? $graph)->resource($classIri), shape: $shape) + $draft;
 	}//end map()
 
 	/**
