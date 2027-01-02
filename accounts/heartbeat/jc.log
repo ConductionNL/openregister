@@ -2974,3 +2974,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T07:09Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:15:15Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:32:48Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T07:41:17Z jc-2 end ConductionNL/.github#1517 PR opened on ConductionNL/tables fix/review-P01
+- 2027-01-02T07:41:17Z jc-2 run-end 25m reason:other: one story built, review claim lost, no further budget used stories:ConductionNL/.github#1517
