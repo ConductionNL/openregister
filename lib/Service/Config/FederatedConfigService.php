@@ -486,7 +486,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @return GitHubTreeCommitter
 	 */
 	private function treeCommitter(): GitHubTreeCommitter {
-		return ($this->repoTools?->treeCommitter ?? new GitHubTreeCommitter(transport: $this->transport, logger: $this->logger));
+		return ($this->repoTools->treeCommitter ?? new GitHubTreeCommitter(transport: $this->transport, logger: $this->logger));
 	}//end treeCommitter()
 
 	/**
@@ -629,7 +629,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private function repoReader(): GitHubRepoReader {
-		return ($this->repoTools?->repoReader ?? new GitHubRepoReader(
+		return ($this->repoTools->repoReader ?? new GitHubRepoReader(
 			transport: $this->transport,
 			extractor: new GitHubArchiveExtractor(),
 			logger: $this->logger,
