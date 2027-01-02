@@ -120,7 +120,6 @@
   "lib/Db/ManagedByConfigurationTrait.php",
   "lib/Db/MapperRegistrar.php",
   "lib/Db/ObjectEntity.php",
-  "lib/Db/ObjectHandling.php",
   "lib/Db/OrganisationFieldTrait.php",
   "lib/Db/OrganisationMapperInterface.php",
   "lib/Db/OutcomeFilter.php",
