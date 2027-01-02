@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ShareLinkService: a share change the audit trail refuses is logged, not thrown.
+ * ShareChangeAudit: a share change the audit trail refuses is logged, not thrown.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -9,11 +9,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Tests\Unit\Service;
+namespace OCA\OpenRegister\Tests\Unit\Service\Sharing;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditor;
-use OCA\OpenRegister\Service\ShareLinkService;
+use OCA\OpenRegister\Service\Sharing\ObjectShareLookup;
+use OCA\OpenRegister\Service\Sharing\ShareChangeAudit;
 use OCP\Share\IShare;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -23,10 +24,10 @@ use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-#[CoversClass(\OCA\OpenRegister\Service\ShareLinkService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sharing\ShareChangeAudit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\ObjectShareLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-class ShareLinkServiceAuditFailureTest extends TestCase {
+class ShareChangeAuditTest extends TestCase {
 
 	/**
 	 * A container that serves only the given auditor.
@@ -70,18 +71,16 @@ class ShareLinkServiceAuditFailureTest extends TestCase {
 	}//end share()
 
 	/**
-	 * Invoke a private audit method.
+	 * The audit under test, resolving the auditor from the given container.
 	 *
-	 * @param ShareLinkService $service The service
-	 * @param string           $method  auditGrant or auditRevoke
-	 * @param ObjectEntity     $entity  The object
-	 * @param IShare           $share   The share
+	 * @param LoggerInterface    $logger    The logger
+	 * @param ContainerInterface $container The container
 	 *
-	 * @return void
+	 * @return ShareChangeAudit
 	 */
-	private function invoke(ShareLinkService $service, string $method, ObjectEntity $entity, IShare $share): void {
-		(new \ReflectionMethod(ShareLinkService::class, $method))->invoke($service, $entity, $share);
-	}//end invoke()
+	private function audit(LoggerInterface $logger, ContainerInterface $container): ShareChangeAudit {
+		return new ShareChangeAudit(shares: new ObjectShareLookup(container: $container), logger: $logger);
+	}//end audit()
 
 	/**
 	 * A failing grant entry is logged with its reason and the call returns normally.
@@ -103,7 +102,7 @@ class ShareLinkServiceAuditFailureTest extends TestCase {
 		$logger->expects($this->once())->method('error')
 			->with('ShareLinkService: a share change was not audited: trail locked', ['app' => 'openregister']);
 
-		$this->invoke(new ShareLinkService($logger, $this->container($auditor)), 'auditGrant', $entity, $this->share());
+		$this->audit($logger, $this->container($auditor))->recordGrant($entity, $this->share());
 	}//end testFailedGrantAuditIsLogged()
 
 	/**
@@ -122,6 +121,6 @@ class ShareLinkServiceAuditFailureTest extends TestCase {
 		$logger->expects($this->once())->method('error')
 			->with('ShareLinkService: a share change was not audited: broken', ['app' => 'openregister']);
 
-		$this->invoke(new ShareLinkService($logger, $this->container($auditor)), 'auditRevoke', $entity, $this->share());
+		$this->audit($logger, $this->container($auditor))->recordRevoke($entity, $this->share());
 	}//end testFailedRevokeAuditIsLogged()
 }//end class
