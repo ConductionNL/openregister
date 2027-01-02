@@ -557,9 +557,9 @@ class ImportHandlerTest extends TestCase {
 	}//end testImportSchemaUpdatesWhenVersionIsNewer()
 
 	/**
-	 * importSchema() defaults a property's type to 'string' when absent.
+	 * importSchema() keeps a property without a type untyped, so values of several shapes stay valid.
 	 */
-	public function testImportSchemaDefaultsPropertyTypeToString(): void {
+	public function testImportSchemaKeepsAnUntypedPropertyUntyped(): void {
 		$schema = $this->makeSchema(10, 'typed-schema');
 
 		$this->schemaMapper->method('find')
@@ -590,9 +590,10 @@ class ImportHandlerTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 
-		$this->assertSame('string', $capturedData['properties']['name']['type']);
+		$this->assertArrayNotHasKey('type', $capturedData['properties']['name']);
+		$this->assertSame('Name', $capturedData['properties']['name']['title']);
 
-	}//end testImportSchemaDefaultsPropertyTypeToString()
+	}//end testImportSchemaKeepsAnUntypedPropertyUntyped()
 
 	/**
 	 * importSchema() removes invalid 'string' format values from properties.

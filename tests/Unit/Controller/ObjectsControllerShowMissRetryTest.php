@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ImportService;
+use OCA\OpenRegister\Service\Object\MovedObjectLookupInterface;
 use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -65,10 +66,11 @@ class ObjectsControllerShowMissRetryTest extends TestCase {
 	 *
 	 * @param ObjectService&MockObject $objectService The object service.
 	 * @param MagicMapper&MockObject   $magicMapper   The mapper the trash lookup uses.
+	 * @param MovedObjectLookupInterface|null $movedLookup The moved-object lookup, when the test needs one.
 	 *
 	 * @return ObjectsController
 	 */
-	private function controller(ObjectService&MockObject $objectService, MagicMapper&MockObject $magicMapper): ObjectsController {
+	private function controller(ObjectService&MockObject $objectService, MagicMapper&MockObject $magicMapper, ?MovedObjectLookupInterface $movedLookup=null): ObjectsController {
 		$register = new Register();
 		$register->setId(7);
 		$register->setSlug('zaken');
@@ -81,7 +83,9 @@ class ObjectsControllerShowMissRetryTest extends TestCase {
 		$objectService->method('getCurrentSchemaEntity')->willReturn($schema);
 
 		$container = $this->createStub(ContainerInterface::class);
-		$container->method('get')->willReturn($magicMapper);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => (($id === MovedObjectLookupInterface::class && $movedLookup !== null) ? $movedLookup : $magicMapper)
+		);
 
 		$userSession = $this->createStub(IUserSession::class);
 		$userSession->method('getUser')->willReturn($this->createStub(IUser::class));
@@ -138,6 +142,34 @@ class ObjectsControllerShowMissRetryTest extends TestCase {
 		$this->assertSame('persoon', $seen['schema']);
 		$this->assertTrue($seen['scoped'], 'a miss must not be searched for again in the register');
 	}//end testTheScopedReadAsksForNoSchemaRetry()
+
+	/**
+	 * A live object of another schema that did not move from here is still a 404.
+	 *
+	 * The cross-table search of the miss finds it, but it never lived at this address, so the
+	 * URL's register and schema bound the answer and nothing of the other object is shown.
+	 *
+	 * @return void
+	 */
+	public function testALiveObjectOfAnotherSchemaThatDidNotMoveAnswersNotFound(): void {
+		$objectService = $this->createMock(ObjectService::class);
+		$objectService->expects($this->once())->method('find')->willThrowException(new DoesNotExistException('miss'));
+
+		$other = new ObjectEntity();
+		$other->setUuid('00000000-0000-4000-8000-000000000001');
+		$magicMapper = $this->createMock(MagicMapper::class);
+		$magicMapper->expects($this->once())->method('findAcross')->willReturn(['object' => $other]);
+
+		$movedLookup = $this->createMock(MovedObjectLookupInterface::class);
+		$movedLookup->expects($this->once())->method('movedFrom')->willReturn(null);
+
+		$response = $this->controller(objectService: $objectService, magicMapper: $magicMapper, movedLookup: $movedLookup)
+			->show('00000000-0000-4000-8000-000000000001', 'zaken', 'persoon', $objectService);
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertStringContainsString('not found', (string)($response->getData()['error'] ?? ''));
+		$this->assertArrayNotHasKey('@self', (array)$response->getData());
+	}//end testALiveObjectOfAnotherSchemaThatDidNotMoveAnswersNotFound()
 
 	/**
 	 * The scoped options carry the same fields as the published options they extend.

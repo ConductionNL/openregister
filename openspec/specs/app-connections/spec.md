@@ -53,8 +53,15 @@ OpenRegister SHALL render a Connections page as an `index` page over
 and `visibleIf.appInstalled: integriq`, and SHALL sit in the settings foldout so
 the main menu does not grow. The page SHALL NOT offer the generic Add button. Its
 Add integration header action SHALL open
-`/apps/integriq/connections?app=openregister&link=1`. The existing Integrations
-page (`integrationsView`) SHALL keep its id, route and component.
+`/apps/integriq/connections?app=openregister&link=1`. The standalone Integrations
+page (`integrationsView`) SHALL NOT exist as a manifest page; its old route SHALL
+redirect to the object detail page.
+
+#### Scenario: an old integrations link opens the object detail page
+- **GIVEN** a link to `/integrations/3/7/abc-123`
+- **WHEN** the router resolves it
+- **THEN** it SHALL redirect to the `objectDetail` route with register 3, schema 7 and id `abc-123`
+- @e2e exclude a router redirect with no screen of its own, asserted by jest: src/router/redirects.spec.js
 
 #### Scenario: the page opens on OpenRegister's own rows
 @e2e tests/e2e/connections-page.spec.ts

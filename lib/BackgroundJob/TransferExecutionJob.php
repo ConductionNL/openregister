@@ -321,6 +321,7 @@ class TransferExecutionJob extends QueuedJob {
 	 * Save the list as in progress before the transport is called, so the audit trail holds the status.
 	 *
 	 * A list already in progress (a retry, saved by reschedule) is not written again.
+	 * A failed save is logged and the attempt goes ahead.
 	 *
 	 * @param TransferAttemptRun $run The run; its list gets the in-progress status.
 	 *
@@ -334,11 +335,34 @@ class TransferExecutionJob extends QueuedJob {
 		}
 
 		$run->list['status'] = TransferListServiceInterface::STATUS_IN_PROGRESS;
-		$saved = $this->transferRecords->saveTransferList($run->list);
+		$saved = $this->saveInProgress(list: $run->list);
 		if ($saved !== []) {
 			$run->list = $saved;
 		}
 	}//end markInProgress()
+
+	/**
+	 * Save a list that is now in progress; a failed save is logged and yields no list.
+	 *
+	 * The attempt goes ahead after a failed save: the list is saved again when the attempt settles.
+	 *
+	 * @param array<string, mixed> $list The list with the in-progress status.
+	 *
+	 * @return array<string, mixed> The saved list, or an empty array when the save failed or returned nothing.
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function saveInProgress(array $list): array {
+		try {
+			return $this->transferRecords->saveTransferList($list);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[TransferExecutionJob] Could not save the list as in progress: '.$e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => ($list['uuid'] ?? '')]
+			);
+			return [];
+		}
+	}//end saveInProgress()
 
 	/**
 	 * Run one attempt; an unexpected throw counts as a partially failed attempt.

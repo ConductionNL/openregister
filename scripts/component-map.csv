@@ -970,6 +970,9 @@ Db/MagicMapper/MagicNumberColumn.php,106,Db,Service,Service/Db/MagicMapper/Magic
 Db/MagicMapper/MagicNumberColumnSizes.php,34,Db,Service,Service/Db/MagicMapper/MagicNumberColumnSizes.php,0,,Core
 Db/MagicMapper/MagicObjectLookup.php,19,Db,Service,Service/Db/MagicMapper/MagicObjectLookup.php,0,,Core
 Db/MagicMapper/MagicOrganizationHandler.php,203,Db,Service,Service/Db/MagicMapper/MagicOrganizationHandler.php,4,,Core
+Db/MagicMapper/DefaultOrganisationLookup.php,,Db,,,,,Core
+Db/MagicMapper/MultitenancySwitches.php,,Db,,,,,Core
+Db/MagicMapper/SharedHolderLookup.php,,Db,,,,,Core
 Db/MagicMapper/MagicRbacHandler.php,1574,Db,Service,Service/Db/MagicMapper/MagicRbacHandler.php,5,,Core
 Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/MagicRbacQueryInterface.php,0,,Core
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
@@ -1232,6 +1235,7 @@ Event/ObjectUpdatingEvent.php,17,Event,Event,Event/ObjectUpdatingEvent.php,1321,
 Event/ObjectsMergedEvent.php,26,Event,Event,Event/ObjectsMergedEvent.php,12,,Kernel
 Event/OrganisationCreatedEvent.php,15,Event,Event,Event/OrganisationCreatedEvent.php,3,,Kernel
 Event/OrganisationDeletedEvent.php,14,Event,Event,Event/OrganisationDeletedEvent.php,0,,Kernel
+Event/OrganisationDeprovisioningEvent.php,,Event,,,,,Kernel
 Event/OrganisationUpdatedEvent.php,22,Event,Event,Event/OrganisationUpdatedEvent.php,8,,Kernel
 Event/PermissionsDeclaringEvent.php,46,Event,Event,Event/PermissionsDeclaringEvent.php,0,,Core
 Event/PersonLinkUpdatedEvent.php,15,Event,Event,Event/PersonLinkUpdatedEvent.php,8,,Kernel
@@ -2642,6 +2646,7 @@ Service/Credential/BrokerCallDispatch.php,123,Service,Integrations,Integrations/
 Service/Credential/BrokerCallGuard.php,60,Service,Integrations,Integrations/Service/Credential/BrokerCallGuard.php,0,,Integrations
 Service/Credential/BrokerHttpCall.php,45,Service,Integrations,Integrations/Service/Credential/BrokerHttpCall.php,0,,Integrations
 Service/Credential/CredentialAccessDeniedException.php,6,Service,Integrations,Integrations/Service/Credential/CredentialAccessDeniedException.php,22,,Integrations
+Service/Credential/CredentialDenial.php,20,Service,Integrations,Integrations/Service/Credential/CredentialDenial.php,0,,Integrations
 Service/Credential/CredentialAppTokenService.php,113,Service,Integrations,Integrations/Service/Credential/CredentialAppTokenService.php,2,253,Integrations
 Service/Credential/CredentialAdmission.php,140,Service,Integrations,Integrations/Service/Credential/CredentialAdmission.php,0,,Integrations
 Service/Credential/CredentialAdmissionRequest.php,15,Service,Integrations,Integrations/Service/Credential/CredentialAdmissionRequest.php,0,,Integrations
@@ -3390,7 +3395,6 @@ Service/Interaction/FavouriteService.php,25,Service,Work,Work/Service/Interactio
 Service/Interaction/ReadHistoryService.php,125,Service,Compliance,Compliance/Service/Interaction/ReadHistoryService.php,0,335,Compliance
 Service/Interaction/ProcessingListRead.php,,Service,,,,,Compliance
 Service/Interaction/ReadStateService.php,141,Service,Work,Work/Service/Interaction/ReadStateService.php,1,208,Core
-Service/Interaction/ReadStateServiceInterface.php,,Service,,,,,Core
 Service/Interaction/SeenMoments.php,,Service,,,,,Processes
 Service/Interaction/SubstantiveChangeEvaluator.php,136,Service,Work,Work/Service/Interaction/SubstantiveChangeEvaluator.php,0,,Processes
 Service/Interaction/UnreadCountCalculator.php,106,Service,Work,Work/Service/Interaction/UnreadCountCalculator.php,0,,Processes
@@ -3425,6 +3429,7 @@ Service/Lifecycle/LifecycleGraphCandidates.php,0,Service,Flows,Flows/Service/Lif
 Service/Lifecycle/LifecycleEdgeMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleEdgeMode.php,0,,Processes
 Service/Lifecycle/LifecycleGraphMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphMode.php,0,,Processes
 Service/Lifecycle/LifecycleActionListing.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleActionListing.php,0,,Processes
+Service/Lifecycle/LifecycleActionSubject.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleActionSubject.php,0,,Processes
 Service/Lifecycle/LifecycleStaticMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleStaticMode.php,0,,Processes
 Service/Lifecycle/LifecycleProviderMode.php,0,Service,Flows,Flows/Service/Lifecycle/LifecycleProviderMode.php,0,,Processes
 Service/Lifecycle/LifecycleGraphValidator.php,63,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphValidator.php,0,,Processes
@@ -3592,6 +3597,8 @@ Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.
 Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
 Kernel/Contracts/Value/NewDraft.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Value/ObjectFolderOptions.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Value/PlannedAccountsCheck.php,,Kernel,,,,,Kernel
 Service/Object/MovedObjectLookup.php,71,Service,Service,Service/Object/MovedObjectLookup.php,0,,Core
 Service/Object/MovedObjectLookupInterface.php,6,Service,Service,Service/Object/MovedObjectLookupInterface.php,0,,Core
 Service/Object/NameLookupRun.php,6,Service,Service,Service/Object/NameLookupRun.php,0,,Core
@@ -3600,6 +3607,7 @@ Service/Object/NotSuppliedHandler.php,140,Service,Service,Service/Object/NotSupp
 Service/Object/ObjectDeleteRequest.php,17,Service,Service,Service/Object/ObjectDeleteRequest.php,0,,Core
 Service/Object/ObjectEventGate.php,50,Service,Service,Service/Object/ObjectEventGate.php,0,394,Core
 Service/Object/ObjectFindRequest.php,13,Service,Service,Service/Object/ObjectFindRequest.php,0,,Core
+Service/Object/ObjectReadChecks.php,10,Service,Service,Service/Object/ObjectReadChecks.php,0,,Core
 Service/Object/ObjectFindScope.php,11,Service,Service,Service/Object/ObjectFindScope.php,0,,Core
 Service/Object/ObjectMove.php,22,Service,Service,Service/Object/ObjectMove.php,0,,Core
 Service/Object/ObjectReadAccess.php,73,Service,Service,Service/Object/ObjectReadAccess.php,0,,Core
@@ -5036,7 +5044,7 @@ Listener/ObjectStateDeleteGuardListener.php,,Listener,,,,,Core
 Listener/PartyAddressUnionRun.php,,Listener,,,,,Processes
 Listener/Support/PartyMergeMemos.php,,Listener,,,,,Processes
 Listener/Support/PartyMergeReversal.php,,Listener,,,,,Processes
-Listener/PresencePushInterface.php,,Listener,,,,,Core
+Kernel/Contracts/Core/PresencePushInterface.php,,Kernel,,,,,Core
 Listener/SchemaFlowImportListenerInterface.php,,Listener,,,,,Kernel
 Listener/StateFieldSaveRun.php,,Listener,,,,,Processes
 Listener/SurvivorshipRecomputeRun.php,,Listener,,,,,Core
@@ -5123,7 +5131,7 @@ Service/DeckCardRun.php,,Service,,,,,Integrations
 Service/DeckCardServiceInterface.php,,Service,,,,,Integrations
 Service/DeckLinkServiceInterface.php,,Service,,,,,Integrations
 Service/DeckPlatform.php,,Service,,,,,Integrations
-Service/DeclaredPair.php,,Service,,,,,Core
+Kernel/Contracts/Value/DeclaredPair.php,,Kernel,,,,,Kernel
 Service/DeclaredRow.php,,Service,,,,,Core
 Kernel/Contracts/Core/DeepLinkRegistryServiceInterface.php,,Kernel,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
@@ -5265,6 +5273,7 @@ Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
 Service/RetentionRules.php,,Service,,,,,Compliance
+Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/RetentionStores.php,,Service,,,,,Compliance
 Service/ScheduledReportDelivery.php,,Service,,,,,Configuration
 Service/ScheduledReportExportQuery.php,,Service,,,,,Configuration
@@ -6643,7 +6652,6 @@ Service/Registers/RegisterCacheHandlerInterface.php,,Service,,,,,Kernel
 Search/Service/ViewAudience.php,,Search,,,,,Search
 Search/Service/ViewDefinition.php,,Search,,,,,Search
 Search/Service/ViewEdit.php,,Search,,,,,Search
-Service/Schemas/ExtendingFormDeclarationInterface.php,,Service,,,,,Kernel
 Service/Object/DeletionOptions.php,,Service,,,,,Core
 Service/Rbac/AppDeclaredVerbs.php,,Service,,,,,Core
 Db/MagicMapper/MagicTableRowReaderInterface.php,,Db,,,,,Kernel
@@ -7025,6 +7033,7 @@ Service/Lifecycle/LifecycleScheduleReconciler.php,267,Service,Flows,Flows/Servic
 Service/Lifecycle/LifecycleScheduleStep.php,55,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleStep.php,0,,Processes
 Service/Lifecycle/LifecycleScheduleTimers.php,167,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleTimers.php,0,,Processes
 Service/Lifecycle/LifecycleScheduleWrite.php,50,Service,Flows,Flows/Service/Lifecycle/LifecycleScheduleWrite.php,0,,Processes
+Service/Lifecycle/LifecycleStepTiming.php,47,Service,Flows,Flows/Service/Lifecycle/LifecycleStepTiming.php,0,,Processes
 Service/Object/SearchQueryHandlerServices.php,,Service,,,,,Core
 Service/Object/SearchQuerySchemaLookup.php,,Service,,,,,Core
 Service/Object/SearchQueryLensServices.php,,Service,,,,,Core
@@ -7205,6 +7214,7 @@ Db/FlowRun/FlowRunConditions.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Event/OrganisationSuspendedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
 Files/Controller/Support/FileExtractionStatsReader.php,,Files,,,,,Files
@@ -7601,10 +7611,12 @@ Kernel/Contracts/Notifications/OutboundMessage.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Notifications/MessageDispatcherInterface.php,,Kernel,,,,,Notifications
 Kernel/Contracts/Configuration/DescriptorConfigIdsInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Core/SettingsServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ReadStateServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SharedMasterDataServiceInterface.php,,Kernel,,,,,Core
 Service/Archival/ArchivistRole.php,,Service,,,,,Compliance
 Service/Aggregation/AggregationPeriod.php,,Service,,,,,Core
 Service/BugReport/,,Service,,,,,Platform
+Service/NewContactCard.php,,Service,,,,,Integrations
 Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/CredentialProviderGuard.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
@@ -7642,6 +7654,12 @@ Service/TimeManagerNewRow.php,,Service,,,,,Integrations
 Service/TimeManagerOwnedRow.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UrnServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesCatalogueInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ExtendingFormDeclarationInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/TablesSchemaReconcilerInterface.php,,Kernel,,,,,Core
 Service/Rbac/ProvenanceGrantAsk.php,,Service,,,,,Core
 Service/File/EmbeddedImageDocument.php,,Service,,,,,Files
+Db/FlowRunFlows.php,,Db,,,,,Processes
+Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
+Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
+Service/Object/RouteUrls.php,,Service,,,,,Core
+Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core

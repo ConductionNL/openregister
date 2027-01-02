@@ -56,12 +56,7 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationPaths::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationRowFilter::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows::class)]
-#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\SchemaNotInRegisterException::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders::class)]
-#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportInstanceObjectsTest extends TestCase {
 
 	/**
@@ -199,7 +194,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static function (string $registerRef, string $schemaRef): array {
 				if ($schemaRef === '99') {
-					throw new RuntimeException('Schema 99 not found');
+					throw new RuntimeException('Schema 99 not found', 0, new SchemaNotInRegisterException(schemaSlug: '99', registerId: 1));
 				}
 
 				return ['count' => 6];

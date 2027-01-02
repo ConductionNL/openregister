@@ -178,6 +178,7 @@ and refusal SHALL be audited.
 - **GIVEN** an administered inbound lockout of 1800 seconds
 - **WHEN** the capabilities endpoint and the hardening report are both read
 - **THEN** both name 1800, and a client locked out is locked out for 1800 seconds
+- @e2e exclude a limiter with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\SecurityServiceEnforcedLockoutTest::testThePublishedLockoutIsTheEnforcedLockout (a real hardening policy administering 1800 seconds is published by the service and sets the lockout 1800 seconds out; seen red with a fixed 900 second lockout; the capabilities and report endpoints are covered by their own tests)
 
 #### Scenario: an origin off the allowlist reads nothing
 

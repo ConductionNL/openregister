@@ -38,22 +38,42 @@ use OCA\OpenRegister\Service\Sparql\PropertyShape;
 final class TripleSlot {
 
 	/**
+	 * The nested node's shape, or null for a plain value.
+	 *
+	 * @var NodeShape|null
+	 */
+	public private(set) ?NodeShape $child = null;
+
+	/**
 	 * Name the slot.
 	 *
 	 * @param ObjectPatch                    $patch  The object's patch.
 	 * @param array<int,array<string,mixed>> $triple The triple.
 	 * @param string                         $path   The property's JSON pointer.
 	 * @param PropertyShape                  $shape  The property's shape.
-	 * @param NodeShape|null                 $child  The nested node's shape, or null for a plain value.
 	 */
 	public function __construct(
 		public readonly ObjectPatch $patch,
 		public readonly array $triple,
 		public readonly string $path,
 		public readonly PropertyShape $shape,
-		public readonly ?NodeShape $child=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * This slot for a property that holds nested nodes of the given shape.
+	 *
+	 * @param NodeShape|null $child The nested node's shape, or null for a plain value.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-H.2
+	 */
+	public function withChild(?NodeShape $child): self {
+		$slot        = clone $this;
+		$slot->child = $child;
+		return $slot;
+	}//end withChild()
 
 	/**
 	 * Whether the property is a list.

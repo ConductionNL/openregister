@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
 use OCA\OpenRegister\Files\Service\UploadService;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -94,6 +95,9 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 	/** @var array<string, mixed> */
 	private static array $golden = [];
 
+	/** @var array<int, string|null> The callers of SchemaMapper::find(). */
+	private array $findCallers = [];
+
 	/**
 	 * @return array<string, array{0: array<string, mixed>}>
 	 */
@@ -125,7 +129,51 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testIndexMatchesTheRecording(array $case): void {
+		$response = $this->index(case: $case);
+		$actual = ['calls' => $this->calls, 'status' => $response->getStatus(), 'data' => $response->getData()];
+		$this->compare($this->dataName(), $actual);
+	}
+
+	/**
+	 * The controller expands no schema itself: no SchemaMapper::find() comes from RegistersController.
+	 *
+	 * @param array<string, mixed> $case The request case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 */
+	#[DataProvider('cases')]
+	public function testTheControllerContainsNoExpansionLogic(array $case): void {
+		$response = $this->index(case: $case);
+
+		$this->assertNotContains(RegistersController::class, $this->findCallers, 'RegistersController reads a schema with SchemaMapper::find()');
+		$this->assertSame(200, $response->getStatus());
+	}
+
+	/**
+	 * No method of RegistersController writes a register's `schemas` field: expansion is the serializer's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 */
+	public function testTheControllerWritesNoSchemasField(): void {
+		$source = (string) file_get_contents((string) (new \ReflectionClass(RegistersController::class))->getFileName());
+
+		$this->assertDoesNotMatchRegularExpression('/\[\s*[\'"]schemas[\'"]\s*\]\s*=[^=>]/', $source);
+	}
+
+	/**
+	 * The index response for one case, recording the mapper calls.
+	 *
+	 * @param array<string, mixed> $case The request case.
+	 *
+	 * @return JSONResponse
+	 */
+	private function index(array $case): JSONResponse {
 		$this->calls = [];
+		$this->findCallers = [];
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($case['params']);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => $case['params'][$key] ?? $default);
@@ -164,6 +212,7 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 		});
 		$schemaMapper->method('find')->willReturnCallback(function ($id) {
 			$this->calls[] = ['schemaMapper.find' => $id];
+			$this->findCallers[] = self::callerOutsideTheMock();
 			return $this->schema((int)$id);
 		});
 
@@ -215,10 +264,26 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			$this->createMock(MigrationPackService::class)
 		);
 
-		$response = $controller->index();
-		$actual = ['calls' => $this->calls, 'status' => $response->getStatus(), 'data' => $response->getData()];
-		$this->compare($this->dataName(), $actual);
+		return $controller->index();
 	}
+
+	/**
+	 * The class of the first frame below the mock that called SchemaMapper::find().
+	 *
+	 * @return string|null
+	 */
+	private static function callerOutsideTheMock(): ?string {
+		foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+			$class = $frame['class'] ?? null;
+			$ours = $class !== null && str_starts_with($class, 'OCA\\OpenRegister\\') === true;
+			if ($ours === true && $class !== self::class && str_contains($class, 'Mock') === false) {
+				return $class;
+			}
+		}
+
+		return null;
+	}
+
 
 	private function registerService(): RegisterService {
 		$service = $this->createMock(RegisterService::class);

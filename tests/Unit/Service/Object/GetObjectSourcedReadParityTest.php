@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\GetObjectSources;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Object\ReadScope;
@@ -162,7 +163,7 @@ class GetObjectSourcedReadParityTest extends TestCase {
 	 */
 	private static function read(GetObject $getObject, string $id, bool $rbac = true): string {
 		try {
-			return (string) $getObject->find(request: new ObjectFindRequest(id: $id, extend: null, files: false, rbac: $rbac, multitenancy: true, audit: false), scope: self::scope())->getUuid();
+			return (string) $getObject->find(request: new ObjectFindRequest(id: $id, extend: null, files: false, checks: new ObjectReadChecks(rbac: $rbac, multitenancy: true, audit: false)), scope: self::scope())->getUuid();
 		} catch (DoesNotExistException $e) {
 			return '404: ' . $e->getMessage();
 		}

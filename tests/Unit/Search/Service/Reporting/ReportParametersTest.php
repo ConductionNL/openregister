@@ -60,7 +60,7 @@ final class ReportParametersTest extends TestCase {
 		$this->assertSame('{"$ne":"x"}', $bound['dataSource']['filters']['type']);
 	}
 
-	public function testAnOptionalParameterWithoutAValueLeavesItsFilterOut(): void {
+	public function testAnOptionalUserFilterWithoutAValueLeavesTheAuditTrailFilterOut(): void {
 		$template = [
 			'parameters' => [['name' => 'user', 'type' => 'string', 'required' => false]],
 			'dataSource' => ['type' => 'auditTrail', 'filters' => ['user' => ['$param' => 'user'], 'action' => 'update']],
@@ -161,5 +161,61 @@ final class ReportParametersTest extends TestCase {
 		$bound = (new ReportParameters())->bind(template: $template, values: ['b' => 'true', 'd' => '2026-01-31', 'n' => '1.5']);
 
 		$this->assertSame(['b' => true, 'd' => '2026-01-31', 'n' => 1.5], $bound['dataSource']['filters']);
+	}
+
+	/**
+	 * A template with an optional `pipeline` (no default) used in a section filter and a roll-up filter.
+	 *
+	 * @param bool $required Whether `pipeline` is required.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function pipelineTemplate(bool $required = false): array {
+		return [
+			'parameters' => [['name' => 'pipeline', 'type' => 'string', 'required' => $required]],
+			'sections'   => [
+				[
+					'type'    => 'total',
+					'filters' => ['pipeline' => ['$param' => 'pipeline'], 'open' => true],
+					'rollUp'  => ['key' => 'code', 'filters' => ['pipeline' => ['$param' => 'pipeline']]],
+				],
+			],
+		];
+	}
+
+	/**
+	 * An optional parameter without a value leaves its filter out, in the section and the roll-up.
+	 *
+	 * @return void
+	 */
+	public function testAnOptionalParameterWithoutAValueLeavesItsFilterOut(): void {
+		$bound = (new ReportParameters())->bind(template: $this->pipelineTemplate(), values: []);
+
+		$this->assertSame(expected: ['open' => true], actual: $bound['sections'][0]['filters']);
+		$this->assertSame(expected: [], actual: $bound['sections'][0]['rollUp']['filters']);
+	}
+
+	/**
+	 * An optional parameter with a value filters on it.
+	 *
+	 * @return void
+	 */
+	public function testAnOptionalParameterWithAValueFiltersOnIt(): void {
+		$bound = (new ReportParameters())->bind(template: $this->pipelineTemplate(), values: ['pipeline' => 'sales']);
+
+		$this->assertSame(expected: ['pipeline' => 'sales', 'open' => true], actual: $bound['sections'][0]['filters']);
+		$this->assertSame(expected: ['pipeline' => 'sales'], actual: $bound['sections'][0]['rollUp']['filters']);
+	}
+
+	/**
+	 * A required parameter without a value is refused as before.
+	 *
+	 * @return void
+	 */
+	public function testARequiredParameterWithoutAValueIsStillRefused(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'Parameter `pipeline` is required');
+
+		(new ReportParameters())->bind(template: $this->pipelineTemplate(required: true), values: []);
 	}
 }

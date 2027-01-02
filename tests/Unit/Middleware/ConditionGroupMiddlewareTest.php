@@ -56,7 +56,7 @@ class ConditionGroupMiddlewareTest extends TestCase {
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
 	 */
 	public function testAnUntranslatableCalculationAnswers400NamingIt(): void {
-		$refusal = new UntranslatableCalculationException('score', 'it reads no date.');
+		$refusal = new UntranslatableCalculationException(calculation: 'score', reason: 'it reads no date.');
 
 		$response = (new ConditionGroupMiddleware())->afterException($this->createMock(Controller::class), 'index', $refusal);
 
