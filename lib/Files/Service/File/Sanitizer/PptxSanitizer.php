@@ -28,6 +28,7 @@ use DOMDocument;
 use DOMElement;
 use OCA\OpenRegister\Files\Service\File\PresentationHiddenCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts;
+use OCA\OpenRegister\Files\Service\File\SanitizationRemovedContent;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts;
@@ -139,10 +140,12 @@ final class PptxSanitizer implements MetadataMaskingSanitizerInterface {
 			revisions: new SanitizationRevisionCounts(commentsRemoved: $slides['comments']),
 			structure: new SanitizationStructureCounts(metadataFieldsScrubbed: $metadata, customXmlPartsDropped: $customXml),
 			sentinelApplied: $this->sentinel,
-			hidden: new SanitizationHiddenCounts(
-				presentation: new PresentationHiddenCounts(slidesRemoved: $slides['hidden'], speakerNotesRemoved: $slides['notes'])
-			),
-			unmaskableFields: $mask->reported()
+			removed: new SanitizationRemovedContent(
+				hidden: new SanitizationHiddenCounts(
+					presentation: new PresentationHiddenCounts(slidesRemoved: $slides['hidden'], speakerNotesRemoved: $slides['notes'])
+				),
+				unmaskableFields: $mask->reported()
+			)
 		);
 	}//end sanitizeMasked()
 

@@ -33,6 +33,7 @@ use DOMDocument;
 use DOMElement;
 use DOMXPath;
 use OCA\OpenRegister\Exception\SanitizationException;
+use OCA\OpenRegister\Files\Service\File\SanitizationRemovedContent;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts;
@@ -159,7 +160,7 @@ class OdtSanitizer implements MetadataMaskingSanitizerInterface {
 			),
 			structure: self::structureCounts(counts: $counts),
 			sentinelApplied: $this->sentinel,
-			unmaskableFields: $mask->reported()
+			removed: new SanitizationRemovedContent(unmaskableFields: $mask->reported())
 		);
 	}//end report()
 

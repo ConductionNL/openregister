@@ -7712,3 +7712,4 @@ Files/Service/File/SpreadsheetHiddenCounts.php,,Files,,,,,Files
 Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
+Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files

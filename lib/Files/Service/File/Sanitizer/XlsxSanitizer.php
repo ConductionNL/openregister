@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\File\Sanitizer;
 
 use OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts;
+use OCA\OpenRegister\Files\Service\File\SanitizationRemovedContent;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts;
@@ -212,14 +213,16 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			revisions: new SanitizationRevisionCounts(commentsRemoved: $counts['comments'], trackedChangesDropped: $counts['revisions']),
 			structure: new SanitizationStructureCounts(metadataFieldsScrubbed: $counts['metadata'], customXmlPartsDropped: $counts['customXml']),
 			sentinelApplied: $this->sentinel,
-			hidden: new SanitizationHiddenCounts(
-				spreadsheet: new SpreadsheetHiddenCounts(
-					sheetsRemoved: $counts['sheets'],
-					rowsCleared: $counts['rows'],
-					columnsCleared: $counts['columns']
-				)
-			),
-			unmaskableFields: $mask->reported()
+			removed: new SanitizationRemovedContent(
+				hidden: new SanitizationHiddenCounts(
+					spreadsheet: new SpreadsheetHiddenCounts(
+						sheetsRemoved: $counts['sheets'],
+						rowsCleared: $counts['rows'],
+						columnsCleared: $counts['columns']
+					)
+				),
+				unmaskableFields: $mask->reported()
+			)
 		);
 	}//end report()
 
