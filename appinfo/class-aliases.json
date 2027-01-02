@@ -2066,6 +2066,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\TranslationProjectionServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationProjectionServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\AuditRetentionResolverInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\AuditRetentionResolverInterface",
 			"eager": false,
