@@ -693,10 +693,37 @@
     {
       "id": "duplicates",
       "route": "/duplicates",
-      "type": "custom",
+      "type": "index",
       "title": "Duplicate candidates",
-      "component": "DuplicatesIndex",
-      "_note": "MDM steward surface (ADR-045 #3): read-only duplicate-candidate pair listing over duplicate#index; no merge/write control."
+      "_note": "MDM steward surface (ADR-045 #3): a shared index over duplicate#index through the `endpoint` source, not a custom page (openregister#21763). The reader picks the register and schema (`sourcePicker`, kept in the address as ?register=&schema=), and the endpoint url takes them as path tokens. Merge opens MdmMergeWizardModal for the row's pair; the modal signals cn:page:refresh after a merge, so the merged pair leaves the list.",
+      "config": {
+        "sourcePicker": true,
+        "entitySource": "endpoint",
+        "sourceConfig": {
+          "url": "/apps/openregister/api/objects/duplicates/{register}/{schema}",
+          "rowsPath": "items",
+          "totalPath": "total",
+          "pages": true
+        },
+        "showAdd": false,
+        "description": "Candidate duplicate pairs detected for a register and schema. Launch the merge wizard on a pair to review and execute a reversible merge.",
+        "emptyText": "No candidate pairs were detected for this register and schema.",
+        "columns": [
+          { "key": "objectA", "label": "Object A" },
+          { "key": "objectB", "label": "Object B" },
+          { "key": "score", "label": "Score", "type": "number" },
+          { "key": "matchedOn", "label": "Matched on" }
+        ],
+        "actions": [
+          { "id": "merge", "label": "Merge", "type": "open-modal", "target": "MdmMergeWizardModal" }
+        ],
+        "rowInlineActions": 1,
+        "showViewAction": false,
+        "showEditAction": false,
+        "showCopyAction": false,
+        "showDeleteAction": false,
+        "selectable": false
+      }
     },
     {
       "id": "masterEntities",
