@@ -25,11 +25,9 @@ namespace OCA\OpenRegister\Service\File;
 use OCP\Files\IRootFolder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
-use OCP\Share\IManager as IShareManager;
-use OCP\SystemTag\ISystemTagObjectMapper;
 
 /**
- * Files, app config, database, shares and system tags.
+ * Files, app config, database, and the shares and system tags a move carries.
  *
  * @spec openspec/specs/file-actions/spec.md
  */
@@ -41,8 +39,7 @@ final class DocumentStoreMovePlatform {
 	 * @param IRootFolder            $rootFolder Reaches the openregister account's home.
 	 * @param IAppConfig             $appConfig  Holds the root and the renamed old root.
 	 * @param IDBConnection          $db         Rewrites the reference columns.
-	 * @param IShareManager          $shares     Reads and recreates shares.
-	 * @param ISystemTagObjectMapper $tags       Reads and copies system tags.
+	 * @param DocumentShareTagAccess $sharing    Reads and recreates shares, reads and copies system tags.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -50,8 +47,7 @@ final class DocumentStoreMovePlatform {
 		public readonly IRootFolder $rootFolder,
 		public readonly IAppConfig $appConfig,
 		public readonly IDBConnection $db,
-		public readonly IShareManager $shares,
-		public readonly ISystemTagObjectMapper $tags,
+		public readonly DocumentShareTagAccess $sharing,
 	) {
 	}//end __construct()
 }//end class
