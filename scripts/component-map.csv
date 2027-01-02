@@ -5332,7 +5332,7 @@ Service/TenantLifecycleServiceInterface.php,,Service,,,,,Core
 Service/TenantEnvironmentInterface.php,,Service,,,,,Core
 Kernel/Contracts/Core/TenantStatusInterface.php,,Service,,,,,Core
 Service/TenantTransitionsInterface.php,,Service,,,,,Core
-Service/TenantLogRedactorInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TenantLogRedactorInterface.php,,Kernel,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
 Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
