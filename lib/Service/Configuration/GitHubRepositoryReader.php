@@ -69,11 +69,11 @@ final class GitHubRepositoryReader
 	];
 
 	/**
-	 * Reads a configuration's details, through the cache.
+	 * Turns a Code Search hit into a configuration result, and reads a configuration's details.
 	 *
-	 * @var GitHubConfigDetails
+	 * @var GitHubSearchResult
 	 */
-	private readonly GitHubConfigDetails $details;
+	private readonly GitHubSearchResult $searchResult;
 
 	/**
 	 * Constructor.
@@ -89,7 +89,7 @@ final class GitHubRepositoryReader
 		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->details = new GitHubConfigDetails(client: $client, cacheFactory: $cacheFactory, logger: $logger);
+		$this->searchResult = new GitHubSearchResult(client: $client, cacheFactory: $cacheFactory, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -187,7 +187,7 @@ final class GitHubRepositoryReader
 			// GitHub max is 100.
 			$query = ['q' => self::configurationSearchQuery(search: $search), 'page' => $page->page, 'per_page' => min($page->perPage, 100)];
 			$data = $this->codeSearchPage(query: $query);
-			$allResults = array_map(fn (array $item): array => $this->configurationSearchResult(item: $item), $data['items'] ?? []);
+			$allResults = array_map(fn (array $item): array => $this->searchResult->fromItem(item: $item), $data['items'] ?? []);
 			$this->logSearchComplete(data: $data, returned: count($allResults));
 
 			return ['total_count' => $data['total_count'] ?? 0, 'results' => $allResults, 'page' => $page->page, 'per_page' => $page->perPage];
@@ -272,72 +272,6 @@ final class GitHubRepositoryReader
 			'incomplete_results' => $data['incomplete_results'] ?? false,
 		];
 	}//end searchResponseSummary()
-
-	/**
-	 * One search hit as a configuration result, with details read from the file.
-	 *
-	 * The details come from the cache or from raw.githubusercontent.com, which
-	 * does not count against the API rate limit.
-	 *
-	 * @param array<string, mixed> $item The Code Search item.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
-	 */
-	private function configurationSearchResult(array $item): array {
-		$repository = $item['repository'];
-		$location = new GitHubFileLocation(
-			owner: $repository['owner']['login'],
-			repo: $repository['name'],
-			path: $item['path'],
-			branch: $repository['default_branch'] ?? 'main'
-		);
-		$fileSha = $item['sha'] ?? null;
-		$configDetails = $this->details->getEnrichedConfigDetails(location: $location, fileSha: $fileSha);
-
-		return self::searchResultFields(item: $item, location: $location) + ['config' => $configDetails];
-	}//end configurationSearchResult()
-
-	/**
-	 * The fields of a search result that come from the Code Search item itself.
-	 *
-	 * @param array<string, mixed> $item     The Code Search item; its `sha` is the file's blob SHA, if given.
-	 * @param GitHubFileLocation   $location The file the item points at.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function searchResultFields(array $item, GitHubFileLocation $location): array {
-		$repository = $item['repository'];
-		$rawUrl = "https://raw.githubusercontent.com/{$location->owner}/{$location->repo}/{$location->branch}/{$location->path}";
-		return [
-			'repository' => $repository['full_name'], 'owner' => $location->owner, 'repo' => $location->repo, 'path' => $location->path,
-			'url' => $item['html_url'],
-			'stars' => $repository['stargazers_count'] ?? 0,
-			'description' => $repository['description'] ?? '',
-			'name' => basename($location->path, '.json'),
-			'branch' => $location->branch,
-			'raw_url' => $rawUrl,
-			'sha' => $item['sha'] ?? null,
-			'organization' => self::searchResultOrganization(owner: $repository['owner']),
-		];
-	}//end searchResultFields()
-
-	/**
-	 * The organization block of a search result.
-	 *
-	 * @param array<string, mixed> $owner The repository owner from the Code Search item.
-	 *
-	 * @return array{name: mixed, avatar_url: mixed, type: mixed, url: mixed}
-	 */
-	private static function searchResultOrganization(array $owner): array {
-		return [
-			'name' => $owner['login'],
-			'avatar_url' => $owner['avatar_url'] ?? '',
-			'type' => $owner['type'] ?? 'User',
-			'url' => $owner['html_url'] ?? '',
-		];
-	}//end searchResultOrganization()
 
 	/**
 	 * Log a failed search and turn it into an exception with a user-facing message.
@@ -438,7 +372,7 @@ final class GitHubRepositoryReader
 	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-non-aggregated-facet-isolation
 	 */
 	public function enrichConfigurationDetails(GitHubFileLocation $location): ?array {
-		return $this->details->enrichConfigurationDetails(location: $location);
+		return $this->searchResult->enrich(location: $location);
 	}//end enrichConfigurationDetails()
 
 	/**
