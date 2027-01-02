@@ -2854,3 +2854,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T00:50:29Z jc-8 end ConductionNL/shillinq#4289 OpenSpec change and draft template pushed on feature/4289/iv3-statement-report-template, claim kept
 - 2027-01-02T00:50:29Z jc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/pipelinq#6877,ConductionNL/dossiq#10845,ConductionNL/shillinq#4298,ConductionNL/shillinq#4289
 2027-01-02T00:41:08Z jc-7 note: openregister#24397 (promotion) conflicts with main and has no checks; claimed and released unreviewed, not enough time left to merge main into it
+2027-01-02T01:10:37Z jc-3 end ConductionNL/integriq#5996 PR integriq#6311 open (Sync runs column names its synchronization)
+2027-01-02T01:10:37Z jc-3 end ConductionNL/integriq#6080 PR integriq#6313 (Refs) open, follow-up story integriq#6312 drafted
+2027-01-02T01:10:37Z jc-3 end ConductionNL/integriq#6045 and ConductionNL/openregister#23735 were already built by siblings (PRs integriq#6314, openregister#24422); my duplicate branches not pushed; labelled both status:in-review. Reviews: thematiq#4726, launchpad#5401, launchpad#5404, launchpad#5405, thematiq#4723 APPROVE; opencatalogi#4232 CHANGES (red sig-floor gate)
+2027-01-02T01:10:37Z jc-3 run-end 35m reason:other: no ready story left that a sibling had not built or claimed; review queue down to large PRs and a Dependabot bump that needs a dependabot.yml decision stories:ConductionNL/integriq#5996,ConductionNL/integriq#6080
