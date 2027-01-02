@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterUpdate;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterAccessChangeLogInterface;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 

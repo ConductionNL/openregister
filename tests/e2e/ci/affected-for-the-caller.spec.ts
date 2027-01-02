@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,6 +13,7 @@
  *
  * Uses the seeded account e2e-other (tests/e2e/ci/seed.sh). SELF-CLEANING.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

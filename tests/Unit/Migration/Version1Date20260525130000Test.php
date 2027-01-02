@@ -12,7 +12,6 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,7 +20,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-#[CoversClass(Version1Date20260525130000::class)]
 class Version1Date20260525130000Test extends TestCase {
 	use SchemaTableMockTrait;
 
@@ -57,14 +55,14 @@ class Version1Date20260525130000Test extends TestCase {
 	private array $messages = [];
 
 	/**
-	 * Run the step on an existing table that already holds the given columns and indexes.
+	 * A table mock that holds the given columns and indexes and records what is added to it.
 	 *
 	 * @param array<int, string> $columns Columns the table has.
 	 * @param array<int, string> $indexes Indexes the table has.
 	 *
-	 * @return ISchemaWrapper|null What the step returned.
+	 * @return \PHPUnit\Framework\MockObject\MockObject The table mock.
 	 */
-	private function runOnExistingTable(array $columns, array $indexes): ?ISchemaWrapper {
+	private function recordingTable(array $columns, array $indexes): \PHPUnit\Framework\MockObject\MockObject {
 		$table = $this->createTableMock();
 		$table->method('hasColumn')->willReturnCallback(
 			fn (string $name): bool => in_array($name, $columns, true) || array_key_exists($name, $this->addedColumns)
@@ -90,6 +88,20 @@ class Version1Date20260525130000Test extends TestCase {
 				return $table;
 			}
 		);
+
+		return $table;
+	}//end recordingTable()
+
+	/**
+	 * Run the step on an existing table that already holds the given columns and indexes.
+	 *
+	 * @param array<int, string> $columns Columns the table has.
+	 * @param array<int, string> $indexes Indexes the table has.
+	 *
+	 * @return ISchemaWrapper|null What the step returned.
+	 */
+	private function runOnExistingTable(array $columns, array $indexes): ?ISchemaWrapper {
+		$table = $this->recordingTable(columns: $columns, indexes: $indexes);
 
 		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with('openregister_poll_links')->willReturn(true);
@@ -140,4 +152,44 @@ class Version1Date20260525130000Test extends TestCase {
 		$this->assertSame(['idx_poll_schema'], $this->addedIndexes);
 	}
 
+	public function testAMissingTableIsCreatedWithEveryColumnAndIndex(): void {
+		$table = $this->recordingTable(columns: [], indexes: []);
+		$table->expects($this->once())->method('setPrimaryKey')->with(['id']);
+
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->with('openregister_poll_links')->willReturnOnConsecutiveCalls(false, true);
+		$schema->expects($this->once())->method('createTable')->with('openregister_poll_links')->willReturn($table);
+		$schema->method('getTable')->with('openregister_poll_links')->willReturn($table);
+
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(
+			function (string $message): void {
+				$this->messages[] = $message;
+			}
+		);
+
+		$result = (new Version1Date20260525130000())->changeSchema($output, static fn () => $schema, []);
+
+		$this->assertSame($schema, $result);
+		$this->assertSame(
+			[
+				'id'           => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+				'object_uuid'  => [Types::STRING, ['notnull' => true, 'length' => 36]],
+				'register_id'  => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				'schema_id'    => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+				'poll_id'      => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+				'poll_title'   => [Types::STRING, ['notnull' => false, 'length' => 255, 'default' => null]],
+				'poll_type'    => [Types::STRING, ['notnull' => false, 'length' => 64, 'default' => null]],
+				'deadline'     => [Types::DATETIME, ['notnull' => false, 'default' => null]],
+				'voter_count'  => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+				'option_count' => [Types::BIGINT, ['notnull' => false, 'unsigned' => true, 'default' => null]],
+				'closed'       => [Types::BOOLEAN, ['notnull' => true, 'default' => false]],
+				'linked_by'    => [Types::STRING, ['notnull' => true, 'length' => 64]],
+				'linked_at'    => [Types::DATETIME, ['notnull' => true]],
+			],
+			$this->addedColumns
+		);
+		$this->assertSame(['idx_poll_object_poll', 'idx_poll_object', 'idx_poll_poll', 'idx_poll_schema'], $this->addedIndexes);
+		$this->assertSame(['Created openregister_poll_links table (Tier-2 schema)'], $this->messages);
+	}
 }//end class

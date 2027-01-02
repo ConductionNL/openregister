@@ -1,4 +1,4 @@
-/**
+/*!
  * `@nextcloud/axios` as the global script's own compilation sees it.
  *
  * The global script (openregister-integration-global.js) runs on every
@@ -14,6 +14,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios-actual'
 import { withoutXsrfCookieRead } from '../services/xsrfCookieRead.js'
 

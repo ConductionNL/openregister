@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCA\OpenRegister\Service\WebhookDelivery;
+use OCA\OpenRegister\Service\WebhookDeliveryGuards;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookService;
@@ -302,7 +303,7 @@ final class OwnedWebhookViewTest extends TestCase {
 
 		$service = new WebhookService(
 			stores: new WebhookStores(webhookMapper: $mapper, webhookLogMapper: $logs, mappingMapper: $this->createMock(MappingMapper::class), mappingService: $this->createMock(MappingService::class)),
-			dispatch: new WebhookDispatchServices(jobList: ($jobs ?? $this->createMock(IJobList::class)), ownedView: $view),
+			dispatch: new WebhookDispatchServices(jobList: ($jobs ?? $this->createMock(IJobList::class)), guards: new WebhookDeliveryGuards(ownedView: $view)),
 			logger: new NullLogger()
 		);
 

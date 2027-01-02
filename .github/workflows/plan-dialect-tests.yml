@@ -1,0 +1,100 @@
+##
+# plan-dialect-tests.yml: the grouping plan runs on a real PostgreSQL and a real MariaDB.
+#
+# openspec/changes/sparql-endpoint task E.3 ("Tests per dialect"). PlanGroupDialectTest
+# compiles a grouping plan for each dialect and, when OR_PLAN_PGSQL_DSN or OR_PLAN_MYSQL_DSN
+# is set, runs the same plan on that server. Without a DSN its database cases skip, so on
+# their own they prove nothing in CI. This job starts PostgreSQL 16 and MariaDB 10.11, sets
+# both variables and runs the test with --fail-on-skipped, so a database case that does not
+# run fails the job instead of passing as skipped.
+#
+# It needs no Nextcloud: the test uses the standalone PHPUnit configuration. The tests create
+# and drop their own tables in the throwaway `plan` databases of the two services.
+#
+# The plan timing harness (tests/perf/plan-join-timing.php) is not run here: timings on shared
+# runners are noisy and would not belong in a required check.
+##
+
+name: Plan dialect tests
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [main, beta, 'stable*']
+    paths:
+      - 'lib/Db/MagicMapper/**'
+      - 'tests/Unit/Db/MagicMapper/**'
+      - 'phpunit-standalone.xml'
+      - 'tests/bootstrap-standalone.php'
+      - 'composer.json'
+      - 'composer.lock'
+      - '.github/workflows/plan-dialect-tests.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: plan-dialect-tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  plan-dialects:
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    name: "PlanGroupDialectTest on PostgreSQL 16 and MariaDB 10.11"
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: plan
+          POSTGRES_PASSWORD: plan
+          POSTGRES_DB: plan
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U plan -d plan"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: plan
+          MARIADB_DATABASE: plan
+          MARIADB_USER: plan
+          MARIADB_PASSWORD: plan
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
+        with:
+          php-version: '8.4'
+          extensions: mbstring, intl, pdo_pgsql, pdo_mysql
+          tools: composer:v2
+          coverage: none
+
+      - name: Install dependencies
+        env:
+          COMPOSER_AUTH: '{"github-oauth":{"github.com":"${{ github.token }}"}}'
+        run: composer install --no-interaction --prefer-dist --no-progress --no-scripts
+
+      - name: Run PlanGroupDialectTest on both databases
+        env:
+          OR_PLAN_PGSQL_DSN: 'pgsql:host=127.0.0.1;port=5432;dbname=plan;user=plan;password=plan'
+          OR_PLAN_MYSQL_DSN: 'mysql:host=127.0.0.1;port=3306;dbname=plan'
+          OR_PLAN_MYSQL_USER: plan
+          OR_PLAN_MYSQL_PASSWORD: plan
+        run: vendor/bin/phpunit --no-coverage --fail-on-skipped --colors=never -c phpunit-standalone.xml tests/Unit/Db/MagicMapper/PlanGroupDialectTest.php

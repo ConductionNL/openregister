@@ -260,7 +260,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return float The threshold.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	private function confidenceThreshold(array $options): float {
 		if (isset($options['confidence_threshold']) === true) {
@@ -293,7 +293,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @psalm-return array{chunks_processed: int<0, max>, entities_found: int<0, max>, relations_created: int<0, max>}
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function processSourceChunks(string $sourceType, int $sourceId, array $options = []): array {
 		return $this->extractEntities(request: new EntityExtractionRequest(sourceType: $sourceType, sourceId: $sourceId, options: $options));
@@ -310,7 +310,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @psalm-return array{chunks_processed: int<0, max>, entities_found: int<0, max>, relations_created: int<0, max>}
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function extractEntities(EntityExtractionRequest $request): array {
 		$this->logExtractionStart(request: $request);
@@ -450,7 +450,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @throws Exception When extraction fails.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw-svc-mid2/tasks.md#task-14
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public function extractFromChunk(Chunk $chunk, array $options = []): array {
 		$this->logChunkStart(chunk: $chunk);
@@ -550,7 +550,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return array The detections with the policy applied.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.2
+	 * @spec openspec/specs/redaction-policy/spec.md
 	 */
 	private function applyPolicy(ChunkDetection $found, array $options): array {
 		if ($this->policy === null) {
@@ -567,7 +567,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-002
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-002
 	 */
 	private static function requestRef(array $options): ?string {
 		$context = ($options['policyContext'] ?? ($options['policy_context'] ?? []));
@@ -695,7 +695,7 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	 *
 	 * @return array<int, array> Detected entities with type, value, category, position and confidence.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	#[\Override]
 	public function detectInText(string $text, string $method): array {

@@ -22,7 +22,9 @@ namespace OCA\OpenRegister\Db\Tenancy;
 
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\IGroupManager;
 use OCP\IUser;
+use OCP\IUserSession;
 
 /**
  * The read-scoping half of MultiTenancyTrait, behind applyOrganisationScope().
@@ -88,12 +90,13 @@ trait OrganisationFilterTrait {
 	 * @return mixed|null The user object or null
 	 */
 	private function getUserFromSession(): mixed {
-		if (isset($this->userSession) === false) {
+		$userSession = $this->optionalHostProperty(name: 'userSession');
+		if (($userSession instanceof IUserSession) === false) {
 			$this->debugTenancy(message: '[MultiTenancyTrait] UserSession not available, skipping filter');
 			return null;
 		}
 
-		$user = $this->userSession->getUser();
+		$user = $userSession->getUser();
 		if ($user === null) {
 			$this->debugTenancy(message: '[MultiTenancyTrait] Unauthenticated request, no automatic access');
 		}
@@ -127,11 +130,12 @@ trait OrganisationFilterTrait {
 	 * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
 	 */
 	private function isUserAdmin(mixed $user): bool {
-		if ($user === null || isset($this->groupManager) === false) {
+		$groupManager = $this->optionalHostProperty(name: 'groupManager');
+		if ($user === null || ($groupManager instanceof IGroupManager) === false) {
 			return false;
 		}
 
-		return ($user instanceof IUser && AdministratorCheck::isAdministrator(groupManager: $this->groupManager, user: $user) === true);
+		return ($user instanceof IUser && AdministratorCheck::isAdministrator(groupManager: $groupManager, user: $user) === true);
 	}//end isUserAdmin()
 
 	/**

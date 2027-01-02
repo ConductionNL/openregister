@@ -55,6 +55,12 @@ jest.mock('./TermDiagnosticPanel.vue', () => ({
  * pinned here so the record does not depend on the machine's ICU or TZ.
  */
 beforeEach(() => {
+	// The form seeds its preview year from today's date; pin the clock so the
+	// record holds across a new year. Only Date is faked, the timers stay real.
+	jest.useFakeTimers({
+		now: new Date('2026-06-15T12:00:00Z'),
+		doNotFake: ['Intl', 'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'requestIdleCallback', 'cancelIdleCallback', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'],
+	})
 	jest.spyOn(Intl, 'supportedValuesOf').mockReturnValue([
 		'Europe/Amsterdam',
 		'Europe/London',
@@ -66,6 +72,7 @@ beforeEach(() => {
 
 afterEach(() => {
 	jest.restoreAllMocks()
+	jest.useRealTimers()
 })
 
 const CALENDAR = {
@@ -100,6 +107,8 @@ describe('EditWorkingCalendarModal form', () => {
 	])('renders %s', (label, calendar) => {
 		const wrapper = mount(EditWorkingCalendarModal, {
 			props: { show: true, calendar },
+			// The preview year defaults to the current year; pinned so the record does not change each January.
+			data: () => ({ previewYear: '2026' }),
 			global: {
 				mocks: {
 					t: (app, text, vars) =>

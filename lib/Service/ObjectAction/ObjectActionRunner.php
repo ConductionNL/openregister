@@ -29,7 +29,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
  *   gate, the inputs, the three bodies and the audit; splitting it would make two run paths.
  * @SuppressWarnings(PHPMD.StaticAccess) ObjectActionDefinition is a stateless reader.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+ * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
  */
 class ObjectActionRunner implements ObjectActionRunnerInterface {
 
@@ -104,24 +104,35 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 *
 	 * @return ObjectActionDefinition|null The action, or null when nothing answers to the key.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	public function resolve(ObjectActionCall $call): ?ObjectActionDefinition {
 		$declared = $this->declared(call: $call);
-		if ($declared !== null) {
-			if ($declared->isRunnable() === false) {
-				return null;
-			}
-
-			return $declared;
+		if ($declared === null) {
+			return $this->bareTransition(call: $call);
 		}
 
+		if ($declared->isRunnable() === false) {
+			return null;
+		}
+
+		return $declared;
+	}//end resolve()
+
+	/**
+	 * The action of a state transition the schema does not declare as an action, when the key is one.
+	 *
+	 * @param ObjectActionCall $call The subject and the action key.
+	 *
+	 * @return ObjectActionDefinition|null The transition as an action, or null when the key is none.
+	 */
+	private function bareTransition(ObjectActionCall $call): ?ObjectActionDefinition {
 		if ($this->isTransition(call: $call) === false) {
 			return null;
 		}
 
 		return ObjectActionDefinition::fromDeclaration(key: $call->key, definition: ['name' => $call->key, 'transition' => $call->key]);
-	}//end resolve()
+	}//end bareTransition()
 
 	/**
 	 * Run an action on one object.
@@ -131,7 +142,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 *
 	 * @return array{status: int, body: array<string, mixed>} The HTTP status and body.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	#[\Override]
 	public function run(ObjectActionTarget $target, ObjectActionRequest $request): array {
@@ -176,7 +187,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 * @return array{refusal: array{status: int, body: array<string, mixed>}|null, definition: ObjectActionDefinition|null, inputs: array<string, mixed>}
 	 *         The refusal, or the action and its inputs with defaults resolved.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
+	 * @spec openspec/specs/object-actions/spec.md#requirement-running-an-action-validates-inputs-checks-the-right-and-the-precondition-then-executes-its-body
 	 */
 	#[\Override]
 	public function rehearse(ObjectActionCall $call, array $given): array {
@@ -185,19 +196,31 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 			return $this->refused(answer: $this->answer(status: Http::STATUS_NOT_FOUND, body: ['error' => sprintf(self::NOT_FOUND, $call->key)]));
 		}
 
-		$refusal = $this->rightRefusal(call: $call, definition: $definition);
+		return $this->rehearseDefined(call: $call, asked: new ObjectActionInvocation(definition: $definition, inputs: $given));
+	}//end rehearse()
+
+	/**
+	 * The rehearsal of an action that resolved: its right, its `when` and its inputs.
+	 *
+	 * @param ObjectActionCall       $call  The subject and the action key.
+	 * @param ObjectActionInvocation $asked The resolved action and the inputs the caller sent.
+	 *
+	 * @return array The check: the refusal, or the definition with its inputs.
+	 */
+	private function rehearseDefined(ObjectActionCall $call, ObjectActionInvocation $asked): array {
+		$refusal = $this->rightRefusal(call: $call, definition: $asked->definition);
 		if ($refusal !== null) {
 			return $this->refused(answer: $refusal);
 		}
 
-		$invocation = $this->withDefaults(call: $call, asked: new ObjectActionInvocation(definition: $definition, inputs: $given));
+		$invocation = $this->withDefaults(call: $call, asked: $asked);
 		$refusal    = $this->inputRefusal(call: $call, invocation: $invocation);
 		if ($refusal !== null) {
 			return $this->refused(answer: $refusal);
 		}
 
-		return ['refusal' => null, 'definition' => $definition, 'inputs' => $invocation->inputs];
-	}//end rehearse()
+		return ['refusal' => null, 'definition' => $asked->definition, 'inputs' => $invocation->inputs];
+	}//end rehearseDefined()
 
 	/**
 	 * The invocation with every declared default the caller left out filled in.
@@ -225,12 +248,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 	 * @return array{status: int, body: array<string, mixed>}|null The refusal, or null when the right holds.
 	 */
 	private function rightRefusal(ObjectActionCall $call, ObjectActionDefinition $definition): ?array {
-		$right = $call->key;
-		if ($this->declared(call: $call) === null) {
-			$right = 'update';
-		}
-
-		$check = new RightCheck(schema: $call->schema, right: $right, object: $call->object);
+		$check = new RightCheck(schema: $call->schema, right: $this->rightFor(call: $call), object: $call->object);
 		if ($this->checks->gate->mayRun(check: $check, definition: $definition) === false) {
 			return $this->answer(status: Http::STATUS_FORBIDDEN, body: ['error' => sprintf('You may not perform "%s" on this object.', $call->key)]);
 		}
@@ -241,6 +259,21 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 
 		return null;
 	}//end rightRefusal()
+
+	/**
+	 * The right an action asks: its own key when declared, else `update` (a bare transition).
+	 *
+	 * @param ObjectActionCall $call The subject and the action key.
+	 *
+	 * @return string The right.
+	 */
+	private function rightFor(ObjectActionCall $call): string {
+		if ($this->declared(call: $call) === null) {
+			return 'update';
+		}
+
+		return $call->key;
+	}//end rightFor()
 
 	/**
 	 * Steps 3 and 4: the refusal when `when` does not hold, or the inputs do not fit.
@@ -258,14 +291,26 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 
 		$errors = $this->inputErrors(definition: $definition, inputs: $invocation->inputs);
 		if ($errors !== []) {
-			return $this->answer(
-				status: Http::STATUS_UNPROCESSABLE_ENTITY,
-				body: ['error' => 'invalid-inputs', 'message' => 'The inputs do not fit this action.', 'errors' => $errors, 'action' => $call->key]
-			);
+			return $this->invalidInputs(errors: $errors, key: $call->key);
 		}
 
 		return null;
 	}//end inputRefusal()
+
+	/**
+	 * The 422 of inputs that do not fit the action.
+	 *
+	 * @param array<int|string, mixed> $errors The input errors.
+	 * @param string                   $key    The action key.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The answer.
+	 */
+	private function invalidInputs(array $errors, string $key): array {
+		return $this->answer(
+			status: Http::STATUS_UNPROCESSABLE_ENTITY,
+			body: ['error' => 'invalid-inputs', 'message' => 'The inputs do not fit this action.', 'errors' => $errors, 'action' => $key]
+		);
+	}//end invalidInputs()
 
 	/**
 	 * A check that refused.
@@ -331,10 +376,8 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 		$inputs     = $invocation->inputs;
 		try {
 			$saved = $this->writers->transitions->transition(objectId: (string)$object->getUuid(), action: (string)$definition->body, data: $inputs);
-		} catch (NotAuthorizedException $e) {
-			return $this->answer(status: Http::STATUS_FORBIDDEN, body: ['error' => $e->getMessage(), 'action' => $definition->key]);
 		} catch (Throwable $e) {
-			return $this->answer(status: Http::STATUS_UNPROCESSABLE_ENTITY, body: ['error' => $e->getMessage(), 'action' => $definition->key]);
+			return $this->transitionFailure(error: $e, key: $definition->key);
 		}
 
 		$completed = new ObjectActionRunOutcome(run: null, changes: [], outcome: FlowRun::STATUS_COMPLETED);
@@ -342,6 +385,23 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 
 		return $this->savedAnswer(definition: $definition, saved: $saved);
 	}//end runTransition()
+
+	/**
+	 * The answer to a transition that failed: 403 when the caller may not make it, else 422.
+	 *
+	 * @param Throwable $error The failure.
+	 * @param string    $key   The action key.
+	 *
+	 * @return array{status: int, body: array<string, mixed>} The answer.
+	 */
+	private function transitionFailure(Throwable $error, string $key): array {
+		$status = Http::STATUS_UNPROCESSABLE_ENTITY;
+		if ($error instanceof NotAuthorizedException) {
+			$status = Http::STATUS_FORBIDDEN;
+		}
+
+		return $this->answer(status: $status, body: ['error' => $error->getMessage(), 'action' => $key]);
+	}//end transitionFailure()
 
 	/**
 	 * Run a `selfAssign` body: the caller's uid into the one declared property.
@@ -403,6 +463,17 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 			return true;
 		}
 
+		return $this->offersMove(call: $call);
+	}//end isTransition()
+
+	/**
+	 * Whether the object's available transitions include the action key; a failed lookup says no.
+	 *
+	 * @param ObjectActionCall $call The subject and the action key.
+	 *
+	 * @return bool True when the key is an available move.
+	 */
+	private function offersMove(ObjectActionCall $call): bool {
 		try {
 			foreach ($this->writers->transitions->availableActions((string)$call->object->getUuid()) as $move) {
 				if ((string)($move['action'] ?? '') === $call->key) {
@@ -414,7 +485,7 @@ class ObjectActionRunner implements ObjectActionRunnerInterface {
 		}
 
 		return false;
-	}//end isTransition()
+	}//end offersMove()
 
 	/**
 	 * The 409 of a precondition that does not hold.

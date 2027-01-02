@@ -1,4 +1,4 @@
-/**
+/*!
  * The register model turned into the diagram: nodes laid out with saved
  * positions winning, edges with their markers, broken links drawn rather than
  * hidden, the table rows, the per-user layout key and the SVG download.
@@ -10,6 +10,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import {
 	applyPositionChanges,
 	COMPACT_ABOVE,

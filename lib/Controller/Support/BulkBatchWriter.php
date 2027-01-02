@@ -87,15 +87,8 @@ final class BulkBatchWriter {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function streamed(BulkSaveBatch $batch): JSONResponse {
-		$status  = $this->streamRows(batch: $batch);
-		$summary = BulkSaveResponses::streamedSummary(status: $status, requestedCount: count($batch->objects));
-
 		return BulkSaveResponses::bulkSaveResponse(
-			report: new BulkSaveReport(
-				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $status, summary: $summary),
-				partial: $batch->partial
-			)
+			report: BulkSaveSummaries::streamedReport(status: $this->streamRows(batch: $batch), batch: $batch)
 		);
 	}//end streamed()
 
@@ -109,15 +102,8 @@ final class BulkBatchWriter {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function checked(BulkSaveBatch $batch): JSONResponse {
-		$savedObjects = $this->saveChecked(batch: $batch);
-		$summary      = BulkSaveResponses::checkedSummary(savedObjects: $savedObjects, requestedCount: count($batch->objects));
-
 		return BulkSaveResponses::bulkSaveResponse(
-			report: new BulkSaveReport(
-				summary: $summary,
-				outcome: BulkSaveResponses::saveOutcome(result: $savedObjects, summary: $summary),
-				partial: $batch->partial
-			)
+			report: BulkSaveSummaries::checkedReport(savedObjects: $this->saveChecked(batch: $batch), batch: $batch)
 		);
 	}//end checked()
 

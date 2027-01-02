@@ -314,6 +314,31 @@ class FormDestinationValidatorDestinationBehaviourTest extends TestCase {
 	}//end testAnExtendingFormAcceptsAFieldItsSchemaDoesNotDeclare()
 
 	/**
+	 * A fixed value for a name the schema does not declare is no `property-unknown` when the schema declares
+	 * where answers go; without the declaration the same fixed value is still reported.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md
+	 */
+	public function testAFixedValueAnswersADefinitionOfAnExtendingSchema(): void {
+		$extending = $this->schema(
+			[
+				'caseType' => [
+					'type' => 'string',
+					'x-openregister-extends-form' => ['values' => ['mode' => 'array', 'arrayKey' => 'properties', 'nameKey' => 'name', 'valueKey' => 'value']],
+				],
+				'properties' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['value' => ['type' => 'string']]]],
+			]
+		);
+		$plain = $this->schema(['caseType' => ['type' => 'string'], 'properties' => ['type' => 'array']]);
+		$mapping = ['fixed' => ['caseType' => 'kvk-verhuizing', 'kvkNummer' => '90001234']];
+
+		$this->assertSame([], $this->judge($mapping, $extending));
+		$this->assertSame(['property-unknown'], self::codes($this->judge($mapping, $plain)));
+	}//end testAFixedValueAnswersADefinitionOfAnExtendingSchema()
+
+	/**
 	 * Judge a mapping against a schema, for the given audience.
 	 *
 	 * @param array<string, mixed> $mapping  The mapping.

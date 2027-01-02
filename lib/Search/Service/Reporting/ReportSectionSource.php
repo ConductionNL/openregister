@@ -34,10 +34,10 @@ final class ReportSectionSource {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TYPES = ['objects', 'auditTrail'];
+	public const TYPES = ['objects', 'auditTrail', 'searchTrail'];
 
 	/**
-	 * What the section counts: `objects` or `auditTrail`.
+	 * What the section counts: `objects`, `auditTrail` or `searchTrail`.
 	 *
 	 * @var string
 	 */
@@ -79,6 +79,13 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * The working-hours clock durations are measured on (`workingClock`), null for calendar time.
+	 *
+	 * @var ReportWorkingClock|null
+	 */
+	public readonly ?ReportWorkingClock $workingClock;
+
+	/**
 	 * Whether an `objects` section counts across every register and schema the reader may read (`scope: instance`).
 	 *
 	 * @var bool
@@ -113,6 +120,7 @@ final class ReportSectionSource {
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+		$this->workingClock = self::clockOf(value: ($section['workingClock'] ?? $dataSource['workingClock'] ?? null));
 	}//end __construct()
 
 	/**
@@ -167,6 +175,23 @@ final class ReportSectionSource {
 
 		return $copy;
 	}//end inPeriod()
+
+	/**
+	 * The working clock a `workingClock` declares; null for calendar time.
+	 *
+	 * @param mixed $value The raw `workingClock`.
+	 *
+	 * @return ReportWorkingClock|null
+	 *
+	 * @throws InvalidArgumentException When the declaration is not a usable clock.
+	 */
+	private static function clockOf(mixed $value): ?ReportWorkingClock {
+		if ($value === null) {
+			return null;
+		}
+
+		return new ReportWorkingClock(declaration: $value);
+	}//end clockOf()
 
 	/**
 	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.

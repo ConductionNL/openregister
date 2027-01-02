@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Form;
 /**
  * The journey and step, the step's writes, the answers, who runs it and the run's reference.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-repeated-items-may-hang-under-one-bundle-and-must-commit-and-retry-per-item-req-fjr-010
  */
 final readonly class JourneyStepCommit {
 

@@ -1,0 +1,11 @@
+{
+  "change": "report-status-history-bottleneck",
+  "tracking_issue": 23619,
+  "feature_branch": "feature/23619/report-status-history-bottleneck",
+  "tasks": [
+    {"id": 1, "title": "OpenSpec change with the two scenarios", "status": "done"},
+    {"id": 2, "title": "Bottleneck metric in the status history", "status": "done"},
+    {"id": 3, "title": "Unit tests", "status": "done"},
+    {"id": 4, "title": "Template docs", "status": "done"}
+  ]
+}

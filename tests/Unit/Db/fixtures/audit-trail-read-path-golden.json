@@ -114,98 +114,30 @@
             "#1 executeQuery()"
         ]
     },
-    "purpose: none": {
-        "result": {
-            "zaakbehandeling": 9,
-            "null": 3,
-            "0": 1
-        },
-        "queries": [
-            "#1 select(purpose)",
-            "#1 selectAlias(COUNT(*), entry_count)",
-            "#1 from(openregister_audit_trails, NULL)",
-            "#1 groupBy(purpose)",
-            "#1 executeQuery()"
-        ]
-    },
-    "purpose: from": {
-        "result": {
-            "zaakbehandeling": 9,
-            "null": 3,
-            "0": 1
-        },
-        "queries": [
-            "#1 select(purpose)",
-            "#1 selectAlias(COUNT(*), entry_count)",
-            "#1 from(openregister_audit_trails, NULL)",
-            "#1 groupBy(purpose)",
-            "#1 param :p1 = DateTime, datetime",
-            "#1 expr.gte(created, :p1, NULL)",
-            "#1 andWhere(gte(created, :p1, NULL))",
-            "#1 executeQuery()"
-        ]
-    },
-    "purpose: to": {
-        "result": {
-            "zaakbehandeling": 9,
-            "null": 3,
-            "0": 1
-        },
-        "queries": [
-            "#1 select(purpose)",
-            "#1 selectAlias(COUNT(*), entry_count)",
-            "#1 from(openregister_audit_trails, NULL)",
-            "#1 groupBy(purpose)",
-            "#1 param :p1 = DateTime, datetime",
-            "#1 expr.lte(created, :p1, NULL)",
-            "#1 andWhere(lte(created, :p1, NULL))",
-            "#1 executeQuery()"
-        ]
-    },
-    "purpose: both": {
-        "result": {
-            "zaakbehandeling": 9,
-            "null": 3,
-            "0": 1
-        },
-        "queries": [
-            "#1 select(purpose)",
-            "#1 selectAlias(COUNT(*), entry_count)",
-            "#1 from(openregister_audit_trails, NULL)",
-            "#1 groupBy(purpose)",
-            "#1 param :p1 = DateTime, datetime",
-            "#1 expr.gte(created, :p1, NULL)",
-            "#1 andWhere(gte(created, :p1, NULL))",
-            "#1 param :p2 = DateTime, datetime",
-            "#1 expr.lte(created, :p2, NULL)",
-            "#1 andWhere(lte(created, :p2, NULL))",
-            "#1 executeQuery()"
-        ]
-    },
     "tag: mapper unavailable": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)"
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)"
         ]
     },
     "tag: override resolves": {
         "result": "uuid-code",
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "resolveReference(pa-code)"
         ]
     },
     "tag: override resolves without a uuid": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "resolveReference(pa-nouuid)"
         ]
     },
     "tag: override misses, schema resolves": {
         "result": "uuid-schema",
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "resolveReference(typo)",
             "debug: [AVG] Per-action processing-activity override did not resolve {\"reference\":\"typo\"}",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
@@ -216,7 +148,7 @@
     "tag: empty override, schema resolves": {
         "result": "uuid-schema",
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
             "schema.find('schema-uuid', rbac=false, mt=false)",
             "resolveReference(pa-schema)"
@@ -225,7 +157,7 @@
     "tag: schema misses, register resolves": {
         "result": "uuid-register",
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
             "schema.find('3', rbac=false, mt=false)",
             "resolveReference(typo)",
@@ -238,7 +170,7 @@
     "tag: schema has no annotation": {
         "result": "uuid-register",
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
             "schema.find('3', rbac=false, mt=false)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
@@ -249,7 +181,7 @@
     "tag: schema annotation not a string": {
         "result": "uuid-register",
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
             "schema.find('3', rbac=false, mt=false)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
@@ -260,7 +192,7 @@
     "tag: schema annotation empty": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
             "schema.find('3', rbac=false, mt=false)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
@@ -270,7 +202,7 @@
     "tag: schema lookup refused": {
         "result": "uuid-register",
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
             "schema.find('3', rbac=false, mt=false)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
@@ -281,7 +213,7 @@
     "tag: schema id zero string": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\SchemaMapperInterface)",
             "schema.find('0', rbac=false, mt=false)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
@@ -291,7 +223,7 @@
     "tag: schema empty, register misses": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
             "register.find('4', rbac=false, mt=false)",
             "resolveReference(typo)",
@@ -301,7 +233,7 @@
     "tag: register lookup refused": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
             "register.find('4', rbac=false, mt=false)"
         ]
@@ -309,7 +241,7 @@
     "tag: register resolves without a uuid": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)",
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)",
             "container.get(OCA\\OpenRegister\\Db\\RegisterMapperInterface)",
             "register.find('4', rbac=false, mt=false)",
             "resolveReference(pa-nouuid)"
@@ -318,7 +250,7 @@
     "tag: nothing set": {
         "result": null,
         "calls": [
-            "container.get(OCA\\OpenRegister\\Db\\VerwerkingsactiviteitMapper)"
+            "container.get(OCA\\OpenRegister\\Db\\ProcessingActivityMapper)"
         ]
     },
     "revert: no entries, no point": {
