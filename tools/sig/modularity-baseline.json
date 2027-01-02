@@ -63,8 +63,6 @@
   "lib/Controller/Support/RetentionPlatform.php",
   "lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/TasksPlatform.php",
-  "lib/Search/AppPickerSearchProvider.php",
-  "lib/Service/Reference/AppRoute/AppPickerCatalog.php",
   "lib/Controller/Trait/AnswersResourceWrites.php",
   "lib/Controller/Trait/HandlesExceptionsTrait.php",
   "lib/Controller/Trait/RequiresJsonBodyTrait.php",
@@ -1190,7 +1188,9 @@
   "lib/Support/NameList.php",
   "lib/Support/NumericValue.php",
   "lib/Support/RegisterSlugAliasesInterface.php",
-  "lib/Support/UnknownFilterKeys.php"
+  "lib/Support/UnknownFilterKeys.php",
+  "lib/Search/AppPickerSearchProvider.php",
+  "lib/Service/Reference/AppRoute/AppPickerCatalog.php"
  ],
  "exposed_loc": {
   "Compliance": 245,
