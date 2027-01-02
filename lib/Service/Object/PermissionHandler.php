@@ -2999,13 +2999,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @return bool|null Listener verdict, or null when no listener voted.
 	 */
 	private function dispatchCustomScopeEvaluation(PermissionCheck $check): ?bool {
-		$event = new CustomScopeEvaluatingEvent(
-			schema: $check->schema,
-			action: $check->action,
-			userId: $check->userId,
-			userGroups: $check->userGroups,
-			object: $check->object
-		);
+		$event = new CustomScopeEvaluatingEvent(check: $check);
 		if ($this->listenersRan(event: $event) === false) {
 			return false;
 		}

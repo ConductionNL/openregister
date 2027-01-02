@@ -44,12 +44,15 @@ namespace OCA\OpenRegister\Event;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\Object\PermissionCheck;
 use OCP\EventDispatcher\Event;
 
 /**
  * Event dispatched when a custom (non-canonical) action verb is being
  * evaluated against the RBAC rule chain. Listeners MAY contribute a
  * verdict via `allow()` / `deny()`.
+ *
+ * @spec openspec/specs/rbac-scopes/spec.md
  */
 class CustomScopeEvaluatingEvent extends Event {
 	use CustomScopeAccessors;
@@ -62,23 +65,53 @@ class CustomScopeEvaluatingEvent extends Event {
 	private ?bool $verdict = null;
 
 	/**
-	 * Constructor.
+	 * Schema being checked.
 	 *
-	 * @param Schema $schema Schema being checked.
-	 * @param string $action Custom (non-canonical) action verb.
-	 * @param string|null $userId User ID, or null for anonymous.
-	 * @param string[] $userGroups User's group memberships at evaluation time.
-	 * @param ObjectEntity|null $object Object the action is targeting (optional).
+	 * @var Schema
 	 */
-	public function __construct(
-		private readonly Schema $schema,
-		private readonly string $action,
-		private readonly ?string $userId,
-		private readonly array $userGroups,
-		private readonly ?ObjectEntity $object = null,
-	) {
-		parent::__construct();
+	private readonly Schema $schema;
 
+	/**
+	 * Custom (non-canonical) action verb.
+	 *
+	 * @var string
+	 */
+	private readonly string $action;
+
+	/**
+	 * User ID, or null for anonymous.
+	 *
+	 * @var string|null
+	 */
+	private readonly ?string $userId;
+
+	/**
+	 * User's group memberships at evaluation time.
+	 *
+	 * @var string[]
+	 */
+	private readonly array $userGroups;
+
+	/**
+	 * Object the action is targeting, when there is one.
+	 *
+	 * @var ObjectEntity|null
+	 */
+	private readonly ?ObjectEntity $object;
+
+	/**
+	 * Constructor. Reads the schema, action, user, groups and object from the check once, so a later
+	 * change to the check does not change the event.
+	 *
+	 * @param PermissionCheck $check The check being evaluated, its caller's groups resolved.
+	 */
+	public function __construct(PermissionCheck $check) {
+		parent::__construct();
+		$this->schema     = $check->schema;
+		$this->action     = $check->action;
+		$this->userId     = $check->userId;
+		$this->userGroups = $check->userGroups;
+		$this->object     = $check->object;
 	}//end __construct()
 
 	/**
