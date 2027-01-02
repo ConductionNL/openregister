@@ -181,10 +181,9 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			return [];
 		}
 
-		$hits = [];
-		$trimmed = new SubjectQuery(subjectId: $subjectId, type: $query->type, mode: $query->mode);
-		$scope   = new SubjectReadScope(rbac: $rbac, multitenancy: $multitenancy);
-		foreach ($this->discover(query: $trimmed, scope: $scope) as $entry) {
+		$hits  = [];
+		$scope = new SubjectReadScope(rbac: $rbac, multitenancy: $multitenancy);
+		foreach ($this->discover(query: new SubjectQuery(subjectId: $subjectId, type: $query->type, mode: $query->mode), scope: $scope) as $entry) {
 			$object = $this->records->loader->loadEntry(entry: $entry, scope: $scope);
 			if ($object !== null) {
 				$hits[] = ['object' => $object, 'gdprEntities' => $entry['gdprEntities'], 'subjectFields' => $entry['subjectFields']];
