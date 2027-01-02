@@ -3939,3 +3939,8 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T15:34:30Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T15:38:28Z bb-4 end ConductionNL/thematiq#3758 four playground slice PRs (#4788-#4791); ConductionNL/openregister#23782 PR #24704; approved pipelinq#7326
 - 2027-01-02T15:38:28Z bb-4 run-end 37m reason:context-full-or-time stories:ConductionNL/openregister#23782,ConductionNL/thematiq#3758
+- 2027-01-02T15:42:55Z bb-5 run-end 32m reason:tool-limit stories:ConductionNL/dossiq#11386,ConductionNL/pipelinq#7320 (late addendum: dossiq#11659 extended to seven references; the earlier run-end line above is superseded)
+2027-01-02T15:45:19Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T15:52:11Z bb-1 end ConductionNL/thematiq#3758 slice PR #4792 (createMenuWalkthrough split)
+- 2027-01-02T15:52:11Z bb-1 run-end 17m reason:other: one slice built; review queue held only promotion PRs too large for the time; stories:ConductionNL/thematiq#3758
+2027-01-02T15:52:05Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
