@@ -144,25 +144,37 @@ class OcmShareSender {
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	private function ocmShare(FederatedShare $share, string $shareWith): ICloudFederationShare {
-		$owner        = (string)$share->getOwner();
-		$ownerCloudId = $this->localCloudId(user: $owner);
-		$ocmShare     = $this->transport->factory->getCloudFederationShare(
+		$arguments = [
 			$shareWith,
 			$this->resourceName(share: $share),
 			'',
 			(string)$share->getId(),
-			$ownerCloudId,
-			$owner,
-			$ownerCloudId,
-			$owner,
+			...$this->ownerAndSender(share: $share),
 			(string)$share->getShareToken(),
 			'user',
-			self::RESOURCE_TYPE
-		);
+			self::RESOURCE_TYPE,
+		];
+		$ocmShare  = $this->transport->factory->getCloudFederationShare(...$arguments);
 		$ocmShare->setProtocol(['name' => 'webdav', 'options' => $this->protocolOptions(share: $share)]);
 
 		return $ocmShare;
 	}//end ocmShare()
+
+	/**
+	 * The owner and the sender of an outgoing share, both this instance's owner: cloud id, then user id, twice.
+	 *
+	 * @param FederatedShare $share The stored outgoing share.
+	 *
+	 * @return array{0: string, 1: string, 2: string, 3: string} Owner cloud id, owner, sharedBy cloud id, sharedBy.
+	 *
+	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
+	 */
+	private function ownerAndSender(FederatedShare $share): array {
+		$owner        = (string)$share->getOwner();
+		$ownerCloudId = $this->localCloudId(user: $owner);
+
+		return [$ownerCloudId, $owner, $ownerCloudId, $owner];
+	}//end ownerAndSender()
 
 	/**
 	 * What sending a share came to, by the other instance's HTTP status.
