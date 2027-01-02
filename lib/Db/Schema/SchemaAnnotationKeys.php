@@ -59,7 +59,7 @@ trait SchemaAnnotationKeys {
 	 * The annotation by which a schema opts its objects into archiving.
 	 *
 	 * Shape: `{"enabled": true}`. Read through
-	 * {@see self::isArchivingEnabled()}, which is the single definition of
+	 * {@see \OCA\OpenRegister\Db\Schema::isArchivingEnabled()}, which is the single definition of
 	 * "does this schema offer archiving" — no caller should re-read the key.
 	 *
 	 * @var string
