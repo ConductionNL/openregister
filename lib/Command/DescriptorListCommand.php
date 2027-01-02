@@ -34,7 +34,7 @@ namespace OCA\OpenRegister\Command;
 use OCA\OpenRegister\Command\Support\CommandOptions;
 use OCA\OpenRegister\Service\ShippedRegister;
 use OCA\OpenRegister\Service\AppRegisterImportRunnerInterface;
-use OCA\OpenRegister\Service\RegisterDescriptorServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\RegisterDescriptorServiceInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;

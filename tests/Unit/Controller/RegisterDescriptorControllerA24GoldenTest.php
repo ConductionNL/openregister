@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Service\ShippedRegister;
 use OCA\OpenRegister\Controller\RegisterDescriptorController;
-use OCA\OpenRegister\Service\RegisterDescriptorServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\RegisterDescriptorServiceInterface;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;

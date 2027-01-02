@@ -6909,12 +6909,13 @@ class RenderObjectTest extends TestCase {
 	}
 
 	/**
-	 * With the all flag, extended references extend everything below them too.
+	 * With the all flag, extended references extend below them, and an object the nested render already
+	 * extended stays one object instead of having each of its fields extended as a reference.
 	 *
 	 * @return void
 	 */
 	public function testHandleExtendDotWithTheAllFlagExtendsBelowTheReference(): void {
-		$deep = '[["u2","Two","s-u2","u2"],"Two","s-u2",["u2","Two","s-u2","u2"],["u2","u2",null,null]]';
+		$deep = '["u2","Two","s-u2","u2"]';
 		$all = '{"list":[["u1","One","__withheld__","__withheld__"],"missing",["pre","Pre","__withheld__",null],"circular:u3"],'
 			. '"single":["u2","Two","__withheld__","__withheld__"],"under":"_u1","at":"@u1","circ":"circular:u3","gone":"nowhere",'
 			. '"dotted":[["u1","One","s-u1",' . $deep . ']],"plain":"u1","named":["u1","One","s-u1",' . $deep . ']}';
