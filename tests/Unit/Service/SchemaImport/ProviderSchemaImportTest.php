@@ -370,6 +370,46 @@ class ProviderSchemaImportTest extends TestCase {
 	}//end testProvenanceIsRecordedOnImport()
 
 	/**
+	 * The markers an importer sets (here `x-rdf-class`) reach the stored schema beside the provenance block,
+	 * and they cannot replace the provenance or the JSON-LD context.
+	 *
+	 * @return void
+	 */
+	public function testImporterMarkersReachTheStoredSchemaBesideTheProvenance(): void {
+		$imports = $this->createMock(ProviderImportService::class);
+		$imports->method('preview')->willReturn(new ImportedSchema([
+			'heading' => new ImportedSchemaHeading(title: 'Boom', description: 'A tree.'),
+			'definition' => new ImportedSchemaDefinition(
+				properties: ['name' => ['type' => 'string']],
+				jsonld: ['@vocab' => 'https://example.test/', 'type' => 'https://example.test/Boom', 'properties' => ['name' => 'https://example.test/name']]
+			),
+			'importSource' => ['upstream' => ['url' => 'https://example.test/trees.ttl']],
+			'configuration' => [
+				'x-rdf-class' => 'https://example.test/Boom',
+				'jsonld' => 'overwritten',
+				'importSource' => 'overwritten',
+			],
+		]));
+		$writer = $this->createMock(ImportedSchemaWriter::class);
+		$writer->method('slugTaken')->willReturn(false);
+		$writer->method('write')->willReturnCallback(
+			function (array $schema): array {
+				$this->written[] = $schema;
+				return ['id' => 1, 'uuid' => 'u', 'slug' => $schema['slug'], 'register' => null];
+			}
+		);
+		$subject = new ProviderSchemaImport(preview: new ProviderPreview(imports: $imports, mapper: new OpenRegisterMapper()), writer: $writer, referenced: $this->referenced());
+
+		$subject->import(request: $this->request(plan: []), userId: 'sanne');
+		$configuration = $this->written[0]['configuration'];
+
+		$this->assertSame('https://example.test/Boom', $configuration['x-rdf-class']);
+		$this->assertSame('https://example.test/', $configuration['jsonld']['@vocab']);
+		$this->assertIsArray($configuration['importSource']);
+		$this->assertSame('sanne', $configuration['importSource']['importedBy']);
+	}//end testImporterMarkersReachTheStoredSchemaBesideTheProvenance()
+
+	/**
 	 * Scenario "A batch reports what it dropped": a refused schema is dropped with the reason, 422.
 	 *
 	 * @return void

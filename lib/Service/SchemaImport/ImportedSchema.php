@@ -68,7 +68,7 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	 *
 	 * @var array<string, mixed>
 	 */
-	private const DEFAULTS = ['unknownRequested' => [], 'warnings' => [], 'references' => [], 'license' => []];
+	private const DEFAULTS = ['unknownRequested' => [], 'warnings' => [], 'references' => [], 'license' => [], 'configuration' => []];
 
 	/**
 	 * The `configuration.importSource` provenance block.
@@ -106,10 +106,17 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	public readonly array $license;
 
 	/**
+	 * Configuration markers the importer sets on the schema (for example `x-rdf-class`), beside jsonld and importSource.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $configuration;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $record The fields by name: heading, definition, importSource, unknownRequested,
-	 *                                     warnings, references, license (the last four optional).
+	 *                                     warnings, references, license, configuration (the last five optional).
 	 */
 	public function __construct(array $record) {
 		$record = $record + self::DEFAULTS;
@@ -118,6 +125,7 @@ final class ImportedSchema implements ImportedSchemaInterface {
 		$this->warnings = $record['warnings'];
 		$this->references = $record['references'];
 		$this->license = $record['license'];
+		$this->configuration = $record['configuration'];
 		$this->title       = $record['heading']->title;
 		$this->description = $record['heading']->description;
 		$this->properties  = $record['definition']->properties;
@@ -151,7 +159,7 @@ final class ImportedSchema implements ImportedSchemaInterface {
 	 */
 	#[\Override]
 	public function toSchemaArray(array $baseConfiguration = []): array {
-		$configuration = $baseConfiguration;
+		$configuration = array_replace($baseConfiguration, $this->configuration);
 
 		if ($this->jsonld !== []) {
 			$configuration['jsonld'] = $this->jsonld;

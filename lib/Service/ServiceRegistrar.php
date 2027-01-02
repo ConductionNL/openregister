@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
 use OCA\OpenRegister\Service\SchemaImport\DialectDetector;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchBinding;
 use OCA\OpenRegister\Service\SchemaImport\Objecttypen\ObjecttypenImporter;
+use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfImporter;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
 use OCA\OpenRegister\Service\SchemaImport\ThreeWayMerge;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -416,6 +417,7 @@ final class ServiceRegistrar {
 			openApiImporter: $container->get(\OCA\OpenRegister\Service\SchemaImport\OpenApi\OpenApiImporter::class)
 		);
 		$service->register(importer: $container->get(ObjecttypenImporter::class));
+		$service->register(importer: $container->get(RdfImporter::class));
 
 		return $service;
 	}//end buildSchemaImportService()

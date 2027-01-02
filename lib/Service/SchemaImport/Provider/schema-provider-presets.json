@@ -70,7 +70,9 @@
             "preferShapes": true,
             "labelLanguages": [
                 "en"
-            ]
+            ],
+            "versionIndexUrl": "https://schema.org/docs/releases.html",
+            "versionPattern": "/id=\"v([0-9]+(?:\\.[0-9]+)*)\"/"
         },
         "license": {
             "spdx": "CC-BY-SA-3.0",
