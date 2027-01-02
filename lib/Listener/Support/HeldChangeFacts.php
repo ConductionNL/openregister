@@ -51,6 +51,8 @@ final readonly class HeldChangeFacts {
 	 * @param string $action `held` or `rejected`.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
 	public function marks(string $action): array {
 		$marks = ['chain' => $this->chainKey, 'pendingChange' => $this->draftKey];
