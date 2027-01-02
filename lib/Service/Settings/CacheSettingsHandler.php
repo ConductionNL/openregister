@@ -53,102 +53,11 @@ use RuntimeException;
 class CacheSettingsHandler {
 
 	/**
-	 * The cache services each clear type empties, in clearing order.
+	 * The handler's constant tables, read once per process from cache-settings-tables.json beside this class.
 	 *
-	 * @var array<string, array<int, string>>
+	 * @var array<string, array<string, mixed>>|null
 	 */
-	private const CLEAR_TARGETS = [
-		'all' => ['object', 'schema', 'facet', 'distributed', 'names'],
-		'object' => ['object'],
-		'schema' => ['schema'],
-		'facet' => ['facet'],
-		'distributed' => ['distributed'],
-		'names' => ['names'],
-	];
-
-	/**
-	 * The object cache service block: output field => [stats key, default].
-	 *
-	 * @var array<string, array{0: string, 1: int}>
-	 */
-	private const SERVICE_FIELDS = [
-		'entries' => ['entries', 0],
-		'hits' => ['hits', 0],
-		'requests' => ['requests', 0],
-		'memoryUsage' => ['memoryUsage', 0],
-	];
-
-	/**
-	 * The names cache block: output field => [stats key, default].
-	 *
-	 * @var array<string, array{0: string, 1: int|float}>
-	 */
-	private const NAME_FIELDS = [
-		'cache_size' => ['name_cache_size', 0],
-		'hit_rate' => ['name_hit_rate', 0.0],
-		'hits' => ['name_hits', 0],
-		'misses' => ['name_misses', 0],
-		'warmups' => ['name_warmups', 0],
-	];
-
-	/**
-	 * The object cache statistics used when the object cache cannot be read.
-	 *
-	 * @var array<string, int|float>
-	 */
-	private const EMPTY_OBJECT_STATS = [
-		'entries' => 0,
-		'hits' => 0,
-		'requests' => 0,
-		'memoryUsage' => 0,
-		'name_cache_size' => 0,
-		'name_hit_rate' => 0.0,
-		'name_hits' => 0,
-		'name_misses' => 0,
-		'name_warmups' => 0,
-	];
-
-	/**
-	 * A cache whose statistics are not stored in the database: counting them would be a performance issue.
-	 *
-	 * @var array<string, int>
-	 */
-	private const UNTRACKED_SERVICE = ['entries' => 0, 'hits' => 0, 'requests' => 0, 'memoryUsage' => 0];
-
-	/**
-	 * The safe defaults reported when the statistics are unavailable.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const UNAVAILABLE_STATS = [
-		'overview' => [
-			'totalCacheSize' => 0,
-			'totalCacheEntries' => 0,
-			'overallHitRate' => 0.0,
-			'averageResponseTime' => 0.0,
-			'cacheEfficiency' => 0.0,
-		],
-		'services' => [
-			'object' => self::UNTRACKED_SERVICE,
-			'schema' => self::UNTRACKED_SERVICE,
-			'facet' => self::UNTRACKED_SERVICE,
-		],
-		'names' => [
-			'cache_size' => 0,
-			'hit_rate' => 0.0,
-			'hits' => 0,
-			'misses' => 0,
-			'warmups' => 0,
-			'enabled' => false,
-		],
-		'distributed' => ['type' => 'none', 'backend' => 'Unknown', 'available' => false],
-		'performance' => [
-			'averageHitTime' => 0,
-			'averageMissTime' => 0,
-			'performanceGain' => 0,
-			'optimalHitRate' => 85.0,
-		],
-	];
+	private static ?array $tables = null;
 
 	/**
 	 * In-process cache for object cache stats with a short TTL to avoid
@@ -210,7 +119,7 @@ class CacheSettingsHandler {
 				sources: ['distributed' => $this->getDistributedCacheStats(), 'performance' => $this->getCachePerformanceMetrics()]
 			);
 		} catch (Exception $e) {
-			return self::UNAVAILABLE_STATS + [
+			return self::table(name: 'unavailableStats') + [
 				'lastUpdated' => (new DateTime())->format('c'),
 				'error' => 'Cache statistics unavailable: ' . $e->getMessage(),
 			];
@@ -231,11 +140,11 @@ class CacheSettingsHandler {
 		return [
 			'overview' => $this->cacheOverview(objectStats: $objectStats, averageHitTime: $sources['performance']['averageHitTime'] ?? 0.0),
 			'services' => [
-				'object' => $this->countsOf(stats: $objectStats, fields: self::SERVICE_FIELDS),
-				'schema' => self::UNTRACKED_SERVICE,
-				'facet' => self::UNTRACKED_SERVICE,
+				'object' => $this->countsOf(stats: $objectStats, fields: self::table(name: 'serviceFields')),
+				'schema' => self::table(name: 'untrackedService'),
+				'facet' => self::table(name: 'untrackedService'),
 			],
-			'names' => $this->countsOf(stats: $objectStats, fields: self::NAME_FIELDS) + ['enabled' => true],
+			'names' => $this->countsOf(stats: $objectStats, fields: self::table(name: 'nameFields')) + ['enabled' => true],
 			'distributed' => $sources['distributed'],
 			'performance' => $sources['performance'],
 			'lastUpdated' => (new DateTime())->format('c'),
@@ -303,7 +212,7 @@ class CacheSettingsHandler {
 			return $this->objectCacheHandler()->getStats();
 		} catch (Exception $e) {
 			// If no object cache stats available, use defaults.
-			return self::EMPTY_OBJECT_STATS;
+			return self::table(name: 'emptyObjectStats');
 		}
 	}//end freshObjectStats()
 
@@ -443,11 +352,11 @@ class CacheSettingsHandler {
 	public function clearCache(string $type = 'all', ?string $userId = null): array {
 		try {
 			$results = self::emptyClearResults(type: $type, userId: $userId);
-			if (isset(self::CLEAR_TARGETS[$type]) === false) {
+			if (array_key_exists($type, self::table(name: 'clearTargets')) === false) {
 				throw new InvalidArgumentException("Invalid cache type: {$type}");
 			}
 
-			foreach (self::CLEAR_TARGETS[$type] as $service) {
+			foreach (self::table(name: 'clearTargets')[$type] as $service) {
 				$results['results'][$service] = $this->clearService(service: $service, userId: $userId);
 			}
 
@@ -797,4 +706,27 @@ class CacheSettingsHandler {
 			'error' => $error->getMessage(),
 		];
 	}//end clearFailed()
+
+	/**
+	 * One of the handler's constant tables, from cache-settings-tables.json beside this class.
+	 *
+	 * `clearTargets`: the cache services each clear type empties, in clearing order. `serviceFields` and
+	 * `nameFields`: output field => [stats key, default] of the object cache and names cache blocks.
+	 * `emptyObjectStats`: the object cache statistics used when the object cache cannot be read.
+	 * `untrackedService`: a cache whose statistics are not counted (counting them would cost too much).
+	 * `unavailableStats`: the safe defaults reported when the statistics are unavailable.
+	 *
+	 * @param string $name The table's key in the file.
+	 *
+	 * @return array<string, mixed> The table.
+	 *
+	 * @spec exclude handler plumbing: the constant tables moved into JSON, not a capability of its own
+	 */
+	private static function table(string $name): array {
+		if (self::$tables === null) {
+			self::$tables = json_decode((string) file_get_contents(__DIR__ . '/cache-settings-tables.json'), true, 8, JSON_THROW_ON_ERROR);
+		}
+
+		return self::$tables[$name];
+	}//end table()
 }//end class
