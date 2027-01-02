@@ -6373,6 +6373,9 @@ Notifications/Service/Webhook/CloudEventAttributes.php,,Notifications,,,,,Integr
 Notifications/Service/Webhook/WebhookInterceptionCacheInterface.php,,Notifications,,,,,Integrations
 Service/Interaction/FavouriteServiceInterface.php,,Service,,,,,Notifications
 Notifications/Controller/Support/ReadableObject.php,,Notifications,,,,,Kernel
+Notifications/Controller/Support/RelatedTimelineObjects.php,,Notifications,,,,,Notifications
+Notifications/Controller/Support/TimelineEntriesJson.php,,Notifications,,,,,Notifications
+Notifications/Controller/Support/TimelineEntryParams.php,,Notifications,,,,,Notifications
 Db/SchemaMapper/SchemaRowCache.php,,Db,,,,,Core
 Capabilities/SearchCapability.php,,Capabilities,,,,,Platform
 Service/Search/TextSearchConfiguration.php,,Service,,,,,Kernel
