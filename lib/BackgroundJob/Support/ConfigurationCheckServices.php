@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\ConfigurationMapperInterface;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
-use OCA\OpenRegister\Service\NotificationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface;
 
 /**
  * Where the configurations are, the remote version check and import, and the update notification.
