@@ -2312,3 +2312,10 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T06:01:15Z cx-1 end ConductionNL/openregister#23671 PR #24514 brings 7 of 8 SaveObject units within 15 lines (Refs); __construct left for a bundle refactor, claim kept. Reviews: approved openregister#24493; FIXED openregister#24440 (added HeldChangeAuditTest, 04e4210840); #24483 already approved by bb-7 at the same head, unclaimed; promotion #24395 conflict (6 files, ObjectRelationsController refactored two ways) too large for the time left, unclaimed
 - 2027-01-02T06:01:15Z cx-1 run-end 35m reason:other: review queue empty except promotion conflict #24395 (unclaimed, needs a fresh run), own story's last unit needs a larger refactor than the time left stories:ConductionNL/openregister#23671,ConductionNL/openregister#24493,ConductionNL/openregister#24440
 2027-01-02T06:10:36Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:26:57Z cx-4 end ConductionNL/openregister#24512 review APPROVE (gates ran locally, CI queued)
+2027-01-02T06:26:57Z cx-4 end ConductionNL/openregister#21370 conflict review CHANGES: superseded by the base's own BulkController split
+2027-01-02T06:26:57Z cx-4 end ConductionNL/.github#1458 tables#170: relation Playwright case, live check, stylesheet fix, screenshots; story closed
+2027-01-02T06:26:57Z cx-4 end ConductionNL/openregister#23680 PR #24526 into feature/refactoring (5 units within 15 LOC); opened #24527 for the stale modularity baseline
+2027-01-02T06:26:57Z cx-4 end ConductionNL/openregister#23671,#23672 closed after their PRs merged into feature/refactoring; #23683,#23686 relabelled in-review
+2027-01-02T06:26:57Z cx-4 end ConductionNL/openregister#24517 PR #24529 into main (LOOKUP empty keys, non-text weight/register)
+- 2027-01-02T06:26:57Z cx-4 run-end 41m reason:story-done-next-taken stories:ConductionNL/.github#1458,ConductionNL/openregister#23680,ConductionNL/openregister#24517 (left openregister#16499 changes row: needs a split by its author)
