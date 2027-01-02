@@ -7708,3 +7708,4 @@ Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Processes
 Files/Service/File/AnonymisationRunRecords.php,,Files,Files,Files/Service/File/AnonymisationRunRecords.php,0,,Files
 Search/Controller/Support/ViewResponsesInterface.php,,Search,,,,,Search
 Controller/Support/LinkedSourceActionsInterface.php,,Controller,,,,,Integrations
+Files/Service/TextExtraction/AnalyzeEndpoint.php,,Files,,,,,Files
