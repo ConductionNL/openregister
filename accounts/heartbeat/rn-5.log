@@ -277,3 +277,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2026-12-30T17:03:06Z rn-5 budget-stop n/a/99
 - 2026-12-30T17:03:06Z rn-5 run-end 0m reason:other: budget-stop week 99% stories:none
 2027-01-02T12:03:19Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T12:41:08Z rn-5 end ConductionNL/portaliq#6191 four slices up (#6427 #6428 #6430 #6431); reviews: portaliq#6410 #6411 #6414 #6423 approved, dossiq#11578 #11588 approved, dossiq#11573 and #11589 fixed and handed back; dossiq#11597 slice of #11301 (story released not-buildable after re-measure)
+- 2027-01-02T12:41:08Z rn-5 run-end 38m reason:other: no ready review left and the time budget was used; promotion PRs could not be reviewed because pool-body.py rejects a feature/promote/* head (integriq#6331 unclaimed) stories:ConductionNL/portaliq#6191,ConductionNL/dossiq#11301
+2027-01-02T13:03:15Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
