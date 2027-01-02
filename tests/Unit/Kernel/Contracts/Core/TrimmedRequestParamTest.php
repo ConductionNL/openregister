@@ -60,4 +60,14 @@ class TrimmedRequestParamTest extends TestCase {
 		$this->assertTrue(class_exists($former));
 		$this->assertSame('x', $former::read($this->request(['q' => ' x ']), 'q'));
 	}
+
+	public function testAnyValueIsTrimmedOrNull(): void {
+		$this->assertSame('abc', TrimmedRequestParam::value('  abc '));
+		$this->assertSame('a b', TrimmedRequestParam::value('a b'));
+		$this->assertNull(TrimmedRequestParam::value("  \n\t "));
+		$this->assertNull(TrimmedRequestParam::value(''));
+		$this->assertNull(TrimmedRequestParam::value(null));
+		$this->assertNull(TrimmedRequestParam::value(42));
+		$this->assertNull(TrimmedRequestParam::value(['abc']));
+	}
 }
