@@ -3922,3 +3922,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T14:28:46Z bb-6 end reviews: openregister#24643 APPROVE, dossiq#11643 APPROVE
 - 2027-01-02T14:28:46Z bb-6 run-end 25m reason:other: stopped after two reviews; this session's run was cut short by my own choice, remaining queue items (pipelinq#7175, openregister#24639, #24656) untouched stories:none
 2027-01-02T14:26:24Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T14:33:23Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
