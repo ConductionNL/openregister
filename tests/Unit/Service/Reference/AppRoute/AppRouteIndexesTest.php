@@ -111,8 +111,23 @@ final class AppRouteIndexesTest extends TestCase {
 		self::assertNotNull(actual: $index);
 		self::assertSame(expected: self::UUID, actual: $index->match('/apps/dossiq/cases/'.self::UUID)?->identifier);
 		self::assertCount(expectedCount: 1, haystack: $this->stored);
-		self::assertStringStartsWith(prefix: 'dossiq-1.2.3-', string: (string)array_key_first($this->stored));
+		self::assertStringStartsWith(prefix: 'v2-dossiq-1.2.3-', string: (string)array_key_first($this->stored));
 	}//end testALinkIntoAnEnabledAppUsesItsManifestAndCachesIt()
+
+	/**
+	 * An index cached by an older release, without the format version in its key, is not read: the manifest is compiled again.
+	 *
+	 * @return void
+	 */
+	public function testAnIndexCachedByAnOlderReleaseIsCompiledAgain(): void {
+		$indexes = $this->indexes();
+		$indexes->forPath(path: '/apps/dossiq/cases/'.self::UUID);
+		$key = (string)array_key_first($this->stored);
+
+		$this->stored = [substr($key, strlen('v2-')) => ['appId' => 'dossiq', 'routes' => []]];
+
+		self::assertSame(expected: self::UUID, actual: $this->indexes()->forPath(path: '/apps/dossiq/cases/'.self::UUID)?->match('/apps/dossiq/cases/'.self::UUID)?->identifier);
+	}//end testAnIndexCachedByAnOlderReleaseIsCompiledAgain()
 
 	/**
 	 * A cached index is used without reading the manifest again.
