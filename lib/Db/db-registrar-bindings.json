@@ -12,6 +12,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AuditTrailResaveInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\AuditReaderInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\EventRecorderInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\ReadRecorderInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\ObjectActionsInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\Audit\\RowStoreInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Db\\DelegationGrantMapperInterface": "OCA\\OpenRegister\\Db\\DelegationGrantMapper",
