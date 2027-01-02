@@ -74,8 +74,7 @@ class ActorForwardedJobTest extends TestCase {
 		$this->job = new ProbeActorForwardedJob(
 			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $this->userSession,
-				userManager: $this->userManager,
+				users: new \OCA\OpenRegister\BackgroundJob\Support\ActorUsers(session: $this->userSession, manager: $this->userManager),
 				organisation: $this->organisation,
 				logger: $this->logger,
 			),
@@ -264,8 +263,7 @@ class ActorForwardedJobTest extends TestCase {
 		$job = new class(
 			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $this->userSession,
-				userManager: $this->userManager,
+				users: new \OCA\OpenRegister\BackgroundJob\Support\ActorUsers(session: $this->userSession, manager: $this->userManager),
 				organisation: $this->organisation,
 				logger: $this->logger,
 				entryStore: $aside->store,

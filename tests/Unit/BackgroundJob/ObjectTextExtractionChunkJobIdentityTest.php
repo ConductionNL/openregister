@@ -125,8 +125,7 @@ final class ObjectTextExtractionChunkJobIdentityTest extends TestCase {
 		return new ObjectTextExtractionChunkJob(
 			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $session,
-				userManager: $users,
+				users: new \OCA\OpenRegister\BackgroundJob\Support\ActorUsers(session: $session, manager: $users),
 				organisation: $this->createMock(OrganisationServiceInterface::class),
 				logger: new NullLogger()
 			),

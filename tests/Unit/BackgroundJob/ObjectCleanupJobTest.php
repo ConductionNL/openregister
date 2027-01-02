@@ -141,8 +141,7 @@ class ObjectCleanupJobTest extends TestCase {
 		$this->job = new ObjectCleanupJob(
 			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $this->userSession,
-				userManager: $this->userManager,
+				users: new \OCA\OpenRegister\BackgroundJob\Support\ActorUsers(session: $this->userSession, manager: $this->userManager),
 				organisation: $this->createMock(OrganisationService::class),
 				logger: $this->logger
 			),

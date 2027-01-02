@@ -63,8 +63,7 @@ class AggregationThresholdJobTest extends TestCase {
 		return new ForwardedJobRunner(
 			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $this->createMock(IUserSession::class),
-				userManager: $this->userManager,
+				users: new \OCA\OpenRegister\BackgroundJob\Support\ActorUsers(session: $this->createMock(IUserSession::class), manager: $this->userManager),
 				organisation: $this->createMock(OrganisationService::class),
 				logger: $this->logger
 			)

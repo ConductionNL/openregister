@@ -70,8 +70,7 @@ class ContextChatSubmissionJobTest extends TestCase {
 			new \OCA\OpenRegister\BackgroundJob\Support\ContextChatSubmissionWork(forwarded: new ForwardedJobRunner(
 				time: $this->createMock(ITimeFactory::class),
 				actor: new ActorForwardingServices(
-					userSession: $this->userSession,
-					userManager: $this->userManager,
+					users: new \OCA\OpenRegister\BackgroundJob\Support\ActorUsers(session: $this->userSession, manager: $this->userManager),
 					organisation: $this->createMock(OrganisationService::class),
 					logger: $this->logger
 				)

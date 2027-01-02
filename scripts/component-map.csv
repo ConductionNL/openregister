@@ -6123,6 +6123,7 @@ Controller/Support/OperationsConsoleControllerServices.php,,Controller,,,,,Confi
 Controller/Support/OperationsMaintenanceControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/RecordTemplatesControllerServices.php,,Controller,,,,,Configuration
 BackgroundJob/Support/ActorForwardingServices.php,,BackgroundJob,,,,,Core
+BackgroundJob/Support/ActorUsers.php,,BackgroundJob,,,,,Core
 BackgroundJob/Support/ConfigurationCheckServices.php,,BackgroundJob,,,,,Configuration
 AppHost/Listener/ApplicationPublishListener.php,,AppHost,,,,,Processes
 AppHost/Scheduling/CompiledScheduleFlow.php,,AppHost,,,,,Processes

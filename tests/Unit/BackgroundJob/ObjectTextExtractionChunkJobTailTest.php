@@ -51,8 +51,7 @@ final class ObjectTextExtractionChunkJobTailTest extends TestCase {
 		$job = new ObjectTextExtractionChunkJob(
 			time: $this->createMock(ITimeFactory::class),
 			actor: new ActorForwardingServices(
-				userSession: $this->createMock(IUserSession::class),
-				userManager: $this->createMock(IUserManager::class),
+				users: new \OCA\OpenRegister\BackgroundJob\Support\ActorUsers(session: $this->createMock(IUserSession::class), manager: $this->createMock(IUserManager::class)),
 				organisation: $this->createMock(OrganisationServiceInterface::class),
 				logger: new NullLogger()
 			),

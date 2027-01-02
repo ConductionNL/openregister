@@ -35,10 +35,22 @@ use Psr\Log\LoggerInterface;
  */
 final class ActorForwardingServices {
 	/**
+	 * Session to impersonate on / restore.
+	 *
+	 * @var IUserSession
+	 */
+	public readonly IUserSession $userSession;
+
+	/**
+	 * Resolver for the captured user id.
+	 *
+	 * @var IUserManager
+	 */
+	public readonly IUserManager $userManager;
+	/**
 	 * Bundle the services.
 	 *
-	 * @param IUserSession                 $userSession  Session to impersonate on / restore.
-	 * @param IUserManager                 $userManager  Resolver for the captured user id.
+	 * @param ActorUsers                   $users        The session to impersonate on and the manager that resolves the user.
 	 * @param OrganisationServiceInterface $organisation Active-organisation resolver.
 	 * @param LoggerInterface              $logger       PSR logger.
 	 * @param DeferredEntryStore|null      $entryStore   Store of entries too large for a job's arguments.
@@ -46,11 +58,12 @@ final class ActorForwardingServices {
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
-		public readonly IUserSession $userSession,
-		public readonly IUserManager $userManager,
+		ActorUsers $users,
 		public readonly OrganisationServiceInterface $organisation,
 		public readonly LoggerInterface $logger,
 		public readonly ?DeferredEntryStore $entryStore = null,
 	) {
+		$this->userSession = $users->session;
+		$this->userManager = $users->manager;
 	}//end __construct()
 }//end class
