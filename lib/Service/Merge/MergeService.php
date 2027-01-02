@@ -38,15 +38,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
-use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
-use DateInterval;
 use DateTimeImmutable;
-use Exception;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
-use OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent;
-use OCA\OpenRegister\Service\PropertyAccessRequest;
-use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -130,7 +123,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @var string
 	 */
-	private const DEFAULT_STATUS_FIELD = 'status';
+	public const DEFAULT_STATUS_FIELD = 'status';
 
 	/**
 	 * Default value marking the surviving object.
@@ -218,6 +211,20 @@ class MergeService implements ObjectMergerInterface {
 	private readonly MergeReverser $reverser;
 
 	/**
+	 * The per-property choices a merge offers and the overrides a decision map makes of them.
+	 *
+	 * @var MergeFieldDecisions
+	 */
+	private readonly MergeFieldDecisions $decisions;
+
+	/**
+	 * Refuses a merge that touches a property the caller may not read, and audits the attempt.
+	 *
+	 * @var MergeReadabilityGuard
+	 */
+	private readonly MergeReadabilityGuard $readabilityGuard;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object read/write path (RBAC + tenant scoped).
@@ -244,6 +251,12 @@ class MergeService implements ObjectMergerInterface {
 		$this->auditTrailMapper     = $reporting->auditTrailMapper;
 		$this->logger               = $reporting->logger;
 		$this->store                = new MergeObjectStore(objectService: $objectService);
+		$this->decisions            = new MergeFieldDecisions();
+		$this->readabilityGuard     = new MergeReadabilityGuard(
+			unreadable: new MergeUnreadableProperties(objectService: $objectService, propertyRbac: $propertyRbac, logger: $this->logger),
+			auditTrailMapper: $this->auditTrailMapper,
+			logger: $this->logger
+		);
 		$this->reverser             = new MergeReverser(
 			store: $this->store,
 			restorer: new MergeSnapshotRestorer(
@@ -341,7 +354,11 @@ class MergeService implements ObjectMergerInterface {
 			'into' => $into,
 			'postMergeGoldenRecord' => $resolution['goldenRecord'],
 			'attributeProvenance' => $resolution['attributeProvenance'],
-			'fieldChoices' => $this->fieldChoices(pair: $pair, goldenRecord: $resolution['goldenRecord']),
+			'fieldChoices' => $this->decisions->fieldChoices(
+				pair: $pair,
+				goldenRecord: $resolution['goldenRecord'],
+				survivorshipConfig: $this->getSurvivorshipConfig(schema: $pair->schema)
+			),
 			'reversalDeadline' => $this->reversalDeadline(mergedAt: $now->format(DATE_ATOM), config: $config),
 			'references' => $this->referencePreview(from: $from, into: $into),
 		];
@@ -368,7 +385,7 @@ class MergeService implements ObjectMergerInterface {
 		$schema     = $this->loadSchema(object: $intoObject);
 
 		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $this->getMergeConfig(schema: $schema));
-		$this->guardFullyReadable(pair: $pair);
+		$this->readabilityGuard->guardFullyReadable(pair: $pair);
 
 		return $pair;
 	}//end previewPair()
@@ -566,7 +583,7 @@ class MergeService implements ObjectMergerInterface {
 		$schema     = $this->loadSchema(object: $intoObject);
 
 		$pair = new MergePair(fromObject: $fromObject, intoObject: $intoObject, schema: $schema, config: $this->getMergeConfig(schema: $schema));
-		$this->guardFullyReadable(pair: $pair);
+		$this->readabilityGuard->guardFullyReadable(pair: $pair);
 
 		$run = new MergeRun(instruction: $instruction, pair: $pair);
 		$this->refuseAlreadyMerged(config: $pair->config, fromData: $run->fromData);
@@ -604,8 +621,12 @@ class MergeService implements ObjectMergerInterface {
 		$preMergeResolution = $this->recomputeSurvivor(pair: $run->pair);
 		$decision           = new MergeDecision(decisions: $decisions, decidedBy: $run->instruction->mergedBy, reason: $run->instruction->reason);
 
-		return $this->overridesFromDecisions(
-			choices: $this->fieldChoices(pair: $run->pair, goldenRecord: $preMergeResolution['goldenRecord']),
+		return $this->decisions->overridesFromDecisions(
+			choices: $this->decisions->fieldChoices(
+				pair: $run->pair,
+				goldenRecord: $preMergeResolution['goldenRecord'],
+				survivorshipConfig: $this->getSurvivorshipConfig(schema: $run->pair->schema)
+			),
 			decision: $decision
 		);
 	}//end decidedOverrides()
@@ -1282,467 +1303,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return '';
 	}//end sourceUuidOf()
-
-	/**
-	 * Refuse a merge whose objects carry properties the caller may not read.
-	 *
-	 * THE FAILURE THIS CLOSES IS SILENT. `loadReadable()` reads through the
-	 * rendering path, and rendering STRIPS properties field-level security says
-	 * the caller may not read. So before this guard a handler without the
-	 * medical domain could merge two client records and the medical field
-	 * simply was not in the payload the merge worked from: no error, no
-	 * warning, and a domain quietly decided by somebody who could not see it.
-	 *
-	 * The check therefore reads the objects UNRENDERED — row-level RBAC still
-	 * applies, so an object the caller cannot open at all is still refused
-	 * upstream — and compares what they actually carry against what the caller
-	 * may read. The refusal names the properties and never their values.
-	 *
-	 * @param MergePair $pair The object that would be merged away, the one that
-	 *                        would survive, and the schema both are read under.
-	 *
-	 * @return void
-	 *
-	 * @throws MergeNotFullyReadableException When either object carries an unreadable property.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 */
-	private function guardFullyReadable(MergePair $pair): void {
-		$schema = $pair->schema;
-		if ($schema === null || (new PropertyAuthorization())->hasAny(properties: $schema->getProperties()) === false) {
-			return;
-		}
-
-		$unreadable = $this->unreadableInPair(pair: $pair, schema: $schema);
-		if (count($unreadable) === 0) {
-			return;
-		}
-
-		// Recorded on BOTH objects: a supervisor looking at either record has
-		// to be able to see that somebody tried to merge it and was refused,
-		// and an attempt recorded only on the loser is invisible from the one
-		// that survived.
-		$this->auditAttemptedMerge(pair: $pair, properties: $unreadable);
-
-		throw new MergeNotFullyReadableException(
-			message: sprintf('This merge touches properties you may not read: %s.', implode(', ', $unreadable)),
-			properties: $unreadable
-		);
-	}//end guardFullyReadable()
-
-	/**
-	 * The properties either object of the pair carries that the caller may not read, sorted and unique.
-	 *
-	 * @param MergePair $pair   The pair.
-	 * @param Schema    $schema The schema both are read under.
-	 *
-	 * @return array<int, string> Property names, never values.
-	 */
-	private function unreadableInPair(MergePair $pair, Schema $schema): array {
-		$unreadable = array_merge(
-			$this->unreadablePropertiesOf(object: $pair->fromObject, schema: $schema),
-			$this->unreadablePropertiesOf(object: $pair->intoObject, schema: $schema)
-		);
-
-		$unreadable = array_values(array_unique($unreadable));
-		sort($unreadable, SORT_STRING);
-
-		return $unreadable;
-	}//end unreadableInPair()
-
-	/**
-	 * The properties one object carries that the caller may not read.
-	 *
-	 * @param ObjectEntity $object The object to inspect.
-	 * @param Schema $schema The schema it is read under.
-	 *
-	 * @return array<int, string> Property names, never values.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 */
-	private function unreadablePropertiesOf(ObjectEntity $object, Schema $schema): array {
-		$raw = $this->loadUnrendered(uuid: (string)$object->getUuid());
-		if ($raw === null) {
-			return [];
-		}
-
-		return $this->unreadablePropertiesOfRaw(raw: $raw, schema: $schema);
-	}//end unreadablePropertiesOf()
-
-	/**
-	 * The properties an unrendered object carries that the caller may not read.
-	 *
-	 * @param ObjectEntity $raw    The object as stored, unrendered.
-	 * @param Schema       $schema The schema it is read under.
-	 *
-	 * @return array<int, string> Property names, never values.
-	 */
-	private function unreadablePropertiesOfRaw(ObjectEntity $raw, Schema $schema): array {
-		$data   = $raw->getObject();
-		$record = $raw->getMatchEnvelope();
-
-		$unreadable = [];
-		foreach (self::namedProperties(data: $data) as $property) {
-			if ($this->propertyRbac->canReadProperty(
-				property: new SchemaProperty(schema: $schema, name: $property),
-				request: new PropertyAccessRequest(object: $record)
-			) === false) {
-				$unreadable[] = $property;
-			}
-		}
-
-		return $unreadable;
-	}//end unreadablePropertiesOfRaw()
-
-	/**
-	 * The non-empty string keys of a payload, in order.
-	 *
-	 * @param array<mixed> $data The payload.
-	 *
-	 * @return array<int, string> Its property names.
-	 */
-	private static function namedProperties(array $data): array {
-		$names = [];
-		foreach (array_keys($data) as $property) {
-			if (is_string($property) === true && $property !== '') {
-				$names[] = $property;
-			}
-		}
-
-		return $names;
-	}//end namedProperties()
-
-	/**
-	 * Load an object WITHOUT the rendering pass, so field-level security has
-	 * not yet stripped anything from it.
-	 *
-	 * Row-level RBAC and tenancy still apply: this widens what is visible
-	 * about an object the caller may already open, never which objects they
-	 * may open.
-	 *
-	 * @param string $uuid Object uuid.
-	 *
-	 * @return ObjectEntity|null The object, or null when it cannot be read.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 *
-	 */
-	private function loadUnrendered(string $uuid): ?ObjectEntity {
-		try {
-			return (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $uuid,
-				options: new ObjectFindOptions(render: false),
-				_rbac: true,
-				_multitenancy: true
-			));
-		} catch (Throwable $e) {
-			$this->logger->warning('[MergeService] unrendered read failed: ' . $e->getMessage());
-			return null;
-		}
-	}//end loadUnrendered()
-
-	/**
-	 * Record a refused merge on both objects' audit trails.
-	 *
-	 * Best-effort: the merge is refused either way, and an audit writer that
-	 * is briefly unavailable must not turn a clean refusal into a 500.
-	 *
-	 * @param MergePair          $pair       The object that would have been merged away and the one that would have survived.
-	 * @param array<int, string> $properties The properties that caused the refusal.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-is-refused-when-the-merger-cannot-read-everything-being-merged-req-dmd-002
-	 */
-	private function auditAttemptedMerge(MergePair $pair, array $properties): void {
-		$context = [
-			'from' => (string)$pair->fromObject->getUuid(),
-			'into' => (string)$pair->intoObject->getUuid(),
-			'refusedProperties' => $properties,
-		];
-
-		foreach ([$pair->fromObject, $pair->intoObject] as $subject) {
-			$this->auditRefusalOn(subject: $subject, context: $context);
-		}
-	}//end auditAttemptedMerge()
-
-	/**
-	 * Record the refused merge on one object; a failing audit is logged, never thrown.
-	 *
-	 * @param ObjectEntity         $subject The object.
-	 * @param array<string, mixed> $context Both uuids and the refused properties.
-	 *
-	 * @return void
-	 */
-	private function auditRefusalOn(ObjectEntity $subject, array $context): void {
-		try {
-			$this->auditTrailMapper->recordObjectEvent(
-				event: new ObjectAuditEvent(
-					object: $subject,
-					action: self::MERGE_REFUSED_ACTION,
-					context: $context
-				)
-			);
-		} catch (Throwable $e) {
-			$this->logger->warning('[MergeService] attempted-merge audit failed: ' . $e->getMessage());
-		}
-	}//end auditRefusalOn()
-
-	/**
-	 * Build the per-property choice a reviewer is offered.
-	 *
-	 * For every property either object declares a value for, it returns what
-	 * each holds and what `SurvivorshipResolver` proposes. The proposal is the
-	 * resolver's golden-record value where it produced one, and otherwise the
-	 * surviving object's own value — which is exactly what a merge does today,
-	 * so the column a reviewer sees marked "proposed" is a true description of
-	 * what happens if they approve without changing anything.
-	 *
-	 * The merge machinery's own fields are excluded. Offering a reviewer a
-	 * choice between two `attributeProvenance` blobs, or two values of the
-	 * status field the merge is about to overwrite anyway, is noise that makes
-	 * the real choices harder to find.
-	 *
-	 * @param MergePair            $pair         Both objects (their payloads as loaded), the schema
-	 *                                           (its `x-openregister-survivorship` block) and the
-	 *                                           `x-openregister-merge` block.
-	 * @param array<string, mixed> $goldenRecord The resolver's computed record.
-	 *
-	 * @return array<string, array{from: mixed, into: mixed, proposed: mixed, proposedFrom: string}>
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
-	 */
-	private function fieldChoices(MergePair $pair, array $goldenRecord): array {
-		$fromData = $pair->fromObject->getObject();
-		$intoData = $pair->intoObject->getObject();
-
-		$choices = [];
-		foreach ($this->offerableProperties(pair: $pair) as $property) {
-			$choices[$property] = self::choiceFor(
-				property: $property,
-				data: ['from' => $fromData, 'into' => $intoData],
-				goldenRecord: $goldenRecord
-			);
-		}
-
-		return $choices;
-	}//end fieldChoices()
-
-	/**
-	 * One property's choice: both values and the one proposed, from the resolver when it computed one.
-	 *
-	 * @param string                                             $property     The property.
-	 * @param array{from: array<string, mixed>, into: array<string, mixed>} $data         Both objects' payloads.
-	 * @param array<string, mixed>                               $goldenRecord The resolver's computed record.
-	 *
-	 * @return array{from: mixed, into: mixed, proposed: mixed, proposedFrom: string} The choice.
-	 */
-	private static function choiceFor(string $property, array $data, array $goldenRecord): array {
-		$proposed     = ($data['into'][$property] ?? null);
-		$proposedFrom = 'into';
-		if (array_key_exists($property, $goldenRecord) === true) {
-			$proposed     = $goldenRecord[$property];
-			$proposedFrom = 'resolver';
-		}
-
-		return [
-			'from'         => ($data['from'][$property] ?? null),
-			'into'         => ($data['into'][$property] ?? null),
-			'proposed'     => $proposed,
-			'proposedFrom' => $proposedFrom,
-		];
-	}//end choiceFor()
-
-	/**
-	 * The payload keys of either object a reviewer is offered a choice for, sorted.
-	 *
-	 * @param MergePair $pair Both objects, the schema and the merge configuration.
-	 *
-	 * @return list<string> The offerable properties.
-	 */
-	private function offerableProperties(MergePair $pair): array {
-		$excluded = $this->machineryFields(
-			config: $pair->config,
-			survivorshipConfig: $this->getSurvivorshipConfig(schema: $pair->schema)
-		);
-
-		$properties = array_unique(
-			array_merge(array_keys($pair->fromObject->getObject()), array_keys($pair->intoObject->getObject()))
-		);
-		sort($properties, SORT_STRING);
-
-		return array_values(
-			array_filter($properties, static fn (mixed $property): bool => self::isOfferable(property: $property, excluded: $excluded))
-		);
-
-	}//end offerableProperties()
-
-	/**
-	 * Whether a reviewer is offered a choice for this payload key.
-	 *
-	 * @param mixed              $property The payload key.
-	 * @param array<int, string> $excluded The merge machinery's own fields.
-	 *
-	 * @return bool True for a non-empty string key the merge does not own.
-	 */
-	private static function isOfferable(mixed $property, array $excluded): bool {
-		return is_string($property) === true && $property !== '' && in_array($property, $excluded, true) === false;
-	}//end isOfferable()
-
-	/**
-	 * The payload keys the merge owns and a reviewer is therefore not offered.
-	 *
-	 * @param array<string, mixed> $config The `x-openregister-merge` block.
-	 * @param array<string, mixed> $survivorshipConfig The `x-openregister-survivorship` block.
-	 *
-	 * @return array<int, string>
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
-	 */
-	private function machineryFields(array $config, array $survivorshipConfig): array {
-		return array_values(
-			array_unique(
-				array_filter(
-					self::machineryCandidates(config: $config, survivorshipConfig: $survivorshipConfig),
-					static fn (string $field): bool => ($field !== '')
-				)
-			)
-		);
-	}//end machineryFields()
-
-	/**
-	 * Every field the engine writes, as configured; an unconfigured one is ''.
-	 *
-	 * @param array<string, mixed> $config             The `x-openregister-merge` block.
-	 * @param array<string, mixed> $survivorshipConfig The `x-openregister-survivorship` block.
-	 *
-	 * @return array<int, string> The fields, possibly repeated or empty.
-	 */
-	private static function machineryCandidates(array $config, array $survivorshipConfig): array {
-		return [
-			// IDENTITY IS NOT A CHOICE, and this is not theoretical:
-			// `ObjectEntity::getObject()` prepends `id => uuid` to
-			// EVERY payload it returns, so without this the preview
-			// asked a reviewer which record's identity should
-			// survive, and every decision map that sensibly ignored
-			// the question was refused as incomplete. The survivor's
-			// identity is decided by which object is `into`.
-			'id',
-			'uuid',
-			'@self',
-			(string)($config['statusField'] ?? self::DEFAULT_STATUS_FIELD),
-			(string)($config['sourceLinkField'] ?? ''),
-			(string)($survivorshipConfig['sourceLinkField'] ?? ''),
-			(string)($survivorshipConfig['goldenRecordField'] ?? 'goldenRecord'),
-			(string)($survivorshipConfig['provenanceField'] ?? 'attributeProvenance'),
-		];
-	}//end machineryCandidates()
-
-	/**
-	 * Refuse a decision map that does not describe the preview it claims to
-	 * approve.
-	 *
-	 * A map that names a property the preview never offered, or omits one it
-	 * did, is refused with 422 naming the properties, and nothing is written.
-	 * That strictness is the feature: a screen that showed a reviewer five
-	 * properties and then wrote a sixth they never saw is worse than no screen
-	 * at all, and the only way to know the two agreed is to insist that they
-	 * describe the same set.
-	 *
-	 * @param array<string, array<string, mixed>> $choices  The preview's per-property offer.
-	 * @param MergeDecision                       $decision The reviewer's map, author and reason.
-	 *
-	 * @return void
-	 *
-	 * @throws MergeDecisionException When the map and the preview disagree.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
-	 */
-	private function refuseMismatchedDecisions(array $choices, MergeDecision $decision): void {
-		self::refuseProperties(
-			properties: array_values(array_diff(array_keys($decision->decisions), array_keys($choices))),
-			problem: 'The decision map names properties this merge does not offer: '
-		);
-		self::refuseProperties(
-			properties: array_values(array_diff(array_keys($choices), array_keys($decision->decisions))),
-			problem: 'The decision map omits properties this merge offers: '
-		);
-	}//end refuseMismatchedDecisions()
-
-	/**
-	 * Refuse the decision map when it disagrees with the preview on any property, naming them sorted.
-	 *
-	 * @param array<int, string> $properties The properties it disagrees on.
-	 * @param string             $problem    The message, up to the list of properties.
-	 *
-	 * @return void
-	 *
-	 * @throws MergeDecisionException When there is any such property.
-	 */
-	private static function refuseProperties(array $properties, string $problem): void {
-		if (count($properties) === 0) {
-			return;
-		}
-
-		sort($properties, SORT_STRING);
-		throw new MergeDecisionException(
-			message: $problem . implode(', ', $properties) . '.',
-			properties: $properties
-		);
-	}//end refuseProperties()
-
-	/**
-	 * Turn a decision map that describes the preview into resolver overrides.
-	 *
-	 * @param array<string, array<string, mixed>> $choices  The preview's per-property offer.
-	 * @param MergeDecision                       $decision The reviewer's map (property => 'from' | 'into'),
-	 *                                                      recorded with its author and rationale.
-	 *
-	 * @return array<string, array{value: mixed, overriddenBy: string, rationale: string}> Resolver overrides.
-	 *
-	 * @throws MergeDecisionException When the map and the preview disagree, or a decision names neither side.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md#requirement-a-merge-preview-offers-the-choice-per-property-and-execution-applies-the-choice-req-dmd-001
-	 */
-	private function overridesFromDecisions(array $choices, MergeDecision $decision): array {
-		$this->refuseMismatchedDecisions(choices: $choices, decision: $decision);
-		self::refuseUnnamedSides(decision: $decision);
-
-		$overrides = [];
-		foreach ($decision->decisions as $property => $side) {
-			$overrides[(string)$property] = [
-				'value' => $choices[$property][$side],
-				'overriddenBy' => $decision->decidedBy,
-				'rationale' => $decision->reason,
-			];
-		}
-
-		return $overrides;
-	}//end overridesFromDecisions()
-
-	/**
-	 * Refuse a decision map in which a property names neither "from" nor "into".
-	 *
-	 * @param MergeDecision $decision The reviewer's map.
-	 *
-	 * @return void
-	 *
-	 * @throws MergeDecisionException Naming every such property, sorted.
-	 */
-	private static function refuseUnnamedSides(MergeDecision $decision): void {
-		$unnamed = array_filter($decision->decisions, static fn (mixed $side): bool => in_array($side, ['from', 'into'], true) === false);
-		$invalid = array_map('strval', array_keys($unnamed));
-		if ($invalid === []) {
-			return;
-		}
-
-		sort($invalid, SORT_STRING);
-		throw new MergeDecisionException(
-			message: 'A decision must name "from" or "into"; these did not: ' . implode(', ', $invalid) . '.',
-			properties: $invalid
-		);
-
-	}//end refuseUnnamedSides()
 
 	/**
 	 * Load a readable object by uuid, RBAC + tenant scoped.
