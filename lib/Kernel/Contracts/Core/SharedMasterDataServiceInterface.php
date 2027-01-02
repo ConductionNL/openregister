@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
-use OCA\OpenRegister\Service\DeclaredPair;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair;
 use OCA\OpenRegister\Service\DeclaredRow;
 
 /**
