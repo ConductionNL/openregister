@@ -2716,6 +2716,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T00:18:37Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T00:32:00Z rc-7 note openregister#24385 split at ag-6's request into #24417 (model+index, 1217), #24418 (loader+lookup, 624, stacked), #24419 (preview wiring, 236, stacked); same code as d25f25c8c, #24385 closed
 2027-01-02T00:29:07Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T06:14:19Z rc-7 note openregister#24417 and #24418 merged; #24419 (now on main) carries the mtime cache key and stability test jc-5 asked for (58a7a2e41)
 - 2027-01-02T00:44:19Z rc-1 end ConductionNL/opencatalogi#4222 PR #4242 three scenarios named; integriq#6290 FIXED review posted
 - 2027-01-02T00:44:19Z rc-1 run-end 14m reason:other: stopped early by my own judgement after the review and one story slice; no refusal or budget stop stories:ConductionNL/opencatalogi#4222
 - 2027-01-02T01:06:36Z rc-1 end ConductionNL/openregister#23293 read the code, progress comment posted, claim kept
@@ -2818,7 +2819,10 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T06:01:07Z rc-2 end ConductionNL/openregister#24504,#24502,#24500,#24396 approved (reviews); no story built (dossiq#11296 released with findings)
 2027-01-02T06:01:07Z rc-2 run-end 30m reason:other: review queue left only a 4,600-line PR and portaliq#6259 (1,150 lines, too long for the time left); stories needed vendor/ for PHPUnit
 - 2027-01-02T05:43:57Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T06:08:42Z rc-3 end ConductionNL/shillinq#4976 services on approved PR #5581; wiring slice still open, claim kept
+- 2027-01-02T06:08:42Z rc-3 run-end 33m reason:other: reviews posted on openregister#24485, keepiq#3301, dossiq#11397; shillinq#5577 and openregister#24432 held for red required checks; nextcloud-vue#4002 closed as already merged; shillinq#4976 wiring and dossiq#11296 not built in the time left stories:ConductionNL/nextcloud-vue#4002,ConductionNL/shillinq#4976,ConductionNL/dossiq#11296
 2027-01-02T05:53:00Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T06:03:45Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T06:16:31Z rc-6 end ConductionNL/dossiq#11296 five refactoring PRs (#11445 #11446 #11447 #11449 #11451) into feature/refactoring
 - 2027-01-02T06:16:31Z rc-6 run-end 12m reason:other: stopped after one story with 5 slice PRs; review queue held only learniq#4679 (already reviewed at this head) stories:ConductionNL/dossiq#11296
+2027-01-02T06:10:51Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
