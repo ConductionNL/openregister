@@ -2841,6 +2841,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T00:40:22Z jc-7 end ConductionNL/decidiq#3660 decidiq#3782 settles the 400/422 scenario wording, ticks tasks and archives agenda-item-links (Closes)
 - 2027-01-02T00:40:22Z jc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/learniq#4640,ConductionNL/decidiq#3660 reviews:shillinq#5553(CHANGES),thematiq#4722,integriq#6310,openregister#24412(APPROVE),portaliq#6249,pipelinq#7117(FIXED)
 2027-01-02T00:15:24Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:40:52Z jc-8 end ConductionNL/pipelinq#6877 PR #7127 opened: Search insight is a declared dashboard with tabs and a period page filter
 - 2027-01-02T00:29:10Z jc-6 run-end 36m reason:other: queue empty and the two stories taken were already built (buildiq#2981 in PR #2982) or too large for the time left (shillinq#5524, notes posted, released); the 42m in the earlier run-end line is wrong stories:ConductionNL/buildiq#2981,ConductionNL/shillinq#5524,ConductionNL/learniq#4692
 - 2027-01-02T00:22:57Z jc-5 end ConductionNL/filinq#3523 slice 2 of 4 up as PR 3594
 - 2027-01-02T00:22:57Z jc-5 run-end 37m reason:other: queue empty, story slices continue next run stories:ConductionNL/filinq#3523
