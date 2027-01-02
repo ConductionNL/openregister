@@ -2273,3 +2273,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2027-01-02T12:13:02Z rn-4 run-end 20m reason:other: review queue held only promotion PRs whose head feature/promote/* the review script refuses as a promotion, and shillinq#5577 HELD on a red Hydra Gates; the story left was stale stories:ConductionNL/dossiq#11301
 2027-01-02T12:17:29Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:24:10Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T12:35:16Z rn-1 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
