@@ -55,7 +55,7 @@ class TaskServiceProjectionTest extends TestCase {
 	}
 
 	private function service(?TaskVtodoWriteBackGate $gate = null): TaskService {
-		return new TaskService($this->backend, $this->session, new NullLogger(), $this->createMock(IURLGenerator::class), $gate);
+		return new TaskService($this->backend, $this->session, new NullLogger(), (new \OCA\OpenRegister\Service\Task\TaskServiceCollaborators($this->createMock(IURLGenerator::class)))->withGate($gate));
 	}
 
 	private function projected(string $status): string {
