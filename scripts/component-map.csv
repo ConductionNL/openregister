@@ -3767,6 +3767,7 @@ Service/ObjectSource/DbalAggregationShape.php,10,Service,Service,Service/ObjectS
 Service/ObjectSource/DbalIdShape.php,68,Service,Service,Service/ObjectSource/DbalIdShape.php,0,,Core
 Service/ObjectSource/DbalObjectSourceException.php,15,Service,Service,Service/ObjectSource/DbalObjectSourceException.php,0,482,Core
 Service/ObjectSource/DbalObjectSourceProvider.php,760,Service,Service,Service/ObjectSource/DbalObjectSourceProvider.php,0,,Core
+Service/ObjectSource/DbalMetricReader.php,,Service,,,,,Core
 Service/ObjectSource/DbalSourceConfig.php,,Service,,,,,Core
 Service/ObjectSource/DbalWritePayload.php,,Service,,,,,Core
 Service/ObjectSource/DbalInserter.php,,Service,,,,,Core
