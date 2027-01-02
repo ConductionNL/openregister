@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
-use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface;
 
 /**
  * JSON-LD context, schema import and semantic typing; each is null when absent.

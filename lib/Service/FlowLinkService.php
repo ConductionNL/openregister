@@ -424,12 +424,7 @@ class FlowLinkService implements FlowLinkServiceInterface {
 	 */
 	private function fetchOperationRow(int $operationId): ?array {
 		try {
-			$qb = $this->platform->db->getQueryBuilder();
-			$qb->select('id', 'class', 'name', 'entity', 'operation', 'events', 'checks')
-				->from('flow_operations')
-				->where($qb->expr()->eq('id', $qb->createNamedParameter($operationId, IQueryBuilder::PARAM_INT)));
-
-			$row = $qb->executeQuery()->fetch();
+			$row = $this->operationQuery(operationId: $operationId)->executeQuery()->fetch();
 			if ($row === false) {
 				return null;
 			}
@@ -440,4 +435,20 @@ class FlowLinkService implements FlowLinkServiceInterface {
 			return null;
 		}
 	}//end fetchOperationRow()
+
+	/**
+	 * The query that selects one operation row from `flow_operations` by id.
+	 *
+	 * @param int $operationId Operation id.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function operationQuery(int $operationId): IQueryBuilder {
+		$qb = $this->platform->db->getQueryBuilder();
+		$qb->select('id', 'class', 'name', 'entity', 'operation', 'events', 'checks')
+			->from('flow_operations')
+			->where($qb->expr()->eq('id', $qb->createNamedParameter($operationId, IQueryBuilder::PARAM_INT)));
+
+		return $qb;
+	}//end operationQuery()
 }//end class

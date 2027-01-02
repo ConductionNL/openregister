@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\ServiceRegistrar;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
-use OCA\OpenRegister\Service\TranslationProjectionServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionServiceInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;

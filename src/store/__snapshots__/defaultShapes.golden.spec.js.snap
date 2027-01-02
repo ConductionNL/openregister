@@ -947,12 +947,12 @@ exports[`default shapes golden registers every page as an async component 1`] = 
     ],
   ],
   [
-    "DuplicatesIndex",
+    "MdmMergeWizardModal",
     [
       "kind",
       "component",
     ],
-    "page",
+    "modal",
     "object",
     [
       "__asyncHydrate",
