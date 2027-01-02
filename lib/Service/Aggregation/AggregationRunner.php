@@ -63,7 +63,6 @@ use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use OCA\OpenRegister\Service\ObjectSource\DbalAggregationShape;
 use OCA\OpenRegister\Service\ObjectSource\DbalMetricRequest;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectRef;
-use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
@@ -166,32 +165,11 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	private ?array $operatorChecks = null;
 
 	/**
-	 * Permission, organisation-scope, property-RBAC and explicit-reveal checks.
-	 *
-	 * @var AggregationAccess
-	 */
-	private readonly AggregationAccess $access;
-
-	/**
-	 * The caller: session, active organisation and filter placeholders.
-	 *
-	 * @var AggregationCaller
-	 */
-	private readonly AggregationCaller $caller;
-
-	/**
 	 * Database connection for the Postgres-native fast path.
 	 *
 	 * @var IDBConnection
 	 */
 	private readonly IDBConnection $db;
-
-	/**
-	 * 60s aggregation result cache.
-	 *
-	 * @var AggregationCacheInterface
-	 */
-	private readonly AggregationCacheInterface $cache;
 
 	/**
 	 * Resolves translatable group keys to the negotiated language.
@@ -215,13 +193,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	private readonly ?LoggerInterface $logger;
 
 	/**
-	 * Computes aggregations against an external DBAL register; null disables that path.
-	 *
-	 * @var DbalObjectSourceProvider|null
-	 */
-	private readonly ?DbalObjectSourceProvider $dbalSourceProvider;
-
-	/**
 	 * The most rows one PHP fallback read hydrates; the native SQL paths are not capped.
 	 *
 	 * @var integer
@@ -241,21 +212,17 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-18
 	 */
 	public function __construct(
-		AggregationReads $reads,
-		AggregationAccess $access,
-		AggregationCaller $caller,
+		private readonly AggregationReads $reads,
+		private readonly AggregationAccess $access,
+		private readonly AggregationCaller $caller,
 		AggregationPresentation $presentation,
 	) {
 		$sources = $reads->sources;
 		$catalog = $sources->catalog;
-		$this->access = $access;
-		$this->caller = $caller;
 		$this->db = $sources->db;
-		$this->cache = $reads->cache;
 		$this->translationHandler = $presentation->translationHandler;
 		$this->languageService = $presentation->languageService;
 		$this->logger = $presentation->logger;
-		$this->dbalSourceProvider = $sources->dbalSourceProvider;
 		$this->fallbackRowCap = $sources->fallbackRowCap();
 		$this->magicMapper    = $catalog->tables();
 		$this->registerMapper = $catalog->registers();
@@ -266,7 +233,6 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 		);
 		$this->expressions = new MetricExpressionEvaluator();
 	}//end __construct()
-
 
 	/**
 	 * Run the named aggregation on the given (register, schema).
@@ -545,7 +511,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function cachedNamedResult(NamedAggregationRun $run): ?array {
-		$cached = $this->cache->get(
+		$cached = $this->reads->cache->get(
 			slot: new AggregationSlot(
 				registerSlug: (string)$run->register->getSlug(),
 				schemaSlug: (string)$run->schema->getSlug(),
@@ -572,7 +538,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function storeNamedResult(NamedAggregationRun $run, array $result): array {
-		$this->cache->set(
+		$this->reads->cache->set(
 			slot: new AggregationSlot(
 				registerSlug: (string)$run->register->getSlug(),
 				schemaSlug: (string)$run->schema->getSlug(),
@@ -1017,7 +983,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function cachedAdhocEnvelope(AdhocAggregationRun $run): ?array {
-		$cached = $this->cache->get(slot: $this->adhocSlot(run: $run));
+		$cached = $this->reads->cache->get(slot: $this->adhocSlot(run: $run));
 		if ($cached !== null) {
 			$cached['cached'] = true;
 		}
@@ -1038,7 +1004,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function storeAdhocEnvelope(AdhocAggregationRun $run, array $envelope): array {
-		$this->cache->set(slot: $this->adhocSlot(run: $run), result: $envelope);
+		$this->reads->cache->set(slot: $this->adhocSlot(run: $run), result: $envelope);
 		return $envelope;
 	}//end storeAdhocEnvelope()
 
@@ -1187,7 +1153,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private function tryDbalAggregation(AdhocAggregationRun $run): ?array {
-		if ($this->dbalSourceProvider === null) {
+		if ($this->reads->sources->dbalSourceProvider === null) {
 			return null;
 		}
 
@@ -1236,7 +1202,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 */
 	private function dbalProviderAggregate(AdhocAggregationRun $run, array $config): ?array {
 		$query = $run->resolvedQuery;
-		return $this->dbalSourceProvider->aggregateMetric(
+		return $this->reads->sources->dbalSourceProvider->aggregateMetric(
 			ref: new DbalObjectRef(register: $run->register, schema: $run->schema, config: $config),
 			request: new DbalMetricRequest(
 				metric: $query->metric,
@@ -5832,7 +5798,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>|null
 	 */
 	private function cachedCrossResult(CrossSchemaAggregationRun $cross): ?array {
-		$cached = $this->cache->get(
+		$cached = $this->reads->cache->get(
 			slot: new AggregationSlot(
 				registerSlug: (string)$cross->parent->register->getSlug(),
 				schemaSlug: (string)$cross->parent->schema->getSlug(),
@@ -5856,7 +5822,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @return array<string, mixed>
 	 */
 	private function storeCrossResult(CrossSchemaAggregationRun $cross, array $result): array {
-		$this->cache->set(
+		$this->reads->cache->set(
 			slot: new AggregationSlot(
 				registerSlug: (string)$cross->parent->register->getSlug(),
 				schemaSlug: (string)$cross->parent->schema->getSlug(),

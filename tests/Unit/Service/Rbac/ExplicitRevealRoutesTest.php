@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Export\ExportRequest;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\Object\RenderObject;
 use OCA\OpenRegister\Service\Object\RowRedaction;
@@ -42,6 +43,7 @@ use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
 use OCA\OpenRegister\Service\Sharing\AccessLinkSubject;
+use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -73,6 +75,7 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(ExportServiceAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
@@ -184,7 +187,12 @@ class ExplicitRevealRoutesTest extends TestCase {
 	public function testAnExportWritesItMasked(): void {
 		$rbac = $this->createMock(PropertyRbacHandler::class);
 		$rbac->method('canReadProperty')->willReturn(true);
-		$export = $this->bare(ExportService::class, ['propertyRbacHandler' => $rbac, 'reveal' => (new ReflectionClass(ExplicitReveal::class))->newInstanceWithoutConstructor()]);
+		$access = new ExportServiceAccess(
+			groupManager: $this->createMock(IGroupManager::class),
+			propertyRbacHandler: $rbac,
+			reveal: (new ReflectionClass(ExplicitReveal::class))->newInstanceWithoutConstructor()
+		);
+		$export = $this->bare(ExportService::class, ['access' => $access]);
 		$object = new ObjectEntity();
 		$object->setObject(['displayName' => 'Sanne', 'citizenServiceNumber' => self::BSN]);
 
