@@ -38,7 +38,11 @@ class DocumentCopyRunTargetTest extends TestCase {
 	 */
 	public function testTheVersionSwitchesComeFromTheTarget(): void {
 		$keeping  = new DocumentMoveTarget(root: $this->createMock(Folder::class), keepsVersions: true, options: new DocumentStoreMoveOptions(target: 'a'));
-		$dropping = new DocumentMoveTarget(root: $this->createMock(Folder::class), keepsVersions: false, options: new DocumentStoreMoveOptions(target: 'a', withoutVersions: true));
+		$dropping = new DocumentMoveTarget(
+			root: $this->createMock(Folder::class),
+			keepsVersions: false,
+			options: new DocumentStoreMoveOptions(target: 'a', withoutVersions: true)
+		);
 
 		$first  = new DocumentCopyRun(registerId: 1, rows: [], target: $keeping, outcome: new DocumentMoveOutcome(registerId: 1, name: 'r'));
 		$second = new DocumentCopyRun(registerId: 1, rows: [], target: $dropping, outcome: new DocumentMoveOutcome(registerId: 1, name: 'r'));

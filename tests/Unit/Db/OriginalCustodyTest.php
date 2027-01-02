@@ -228,7 +228,10 @@ class OriginalCustodyTest extends TestCase {
 		$fileService->method('getFile')->willReturn($this->file(id: 7, name: $name));
 		$fileService->method('getUser')->willReturn($user);
 
-		$handler = new FilePublishingHandler(new FilePublishingBasics($this->createMock(MagicMapper::class), $fileMapper, $this->createMock(LoggerInterface::class), $container), $this->passThroughDigests());
+		$handler = new FilePublishingHandler(
+			new FilePublishingBasics($this->createMock(MagicMapper::class), $fileMapper, $this->createMock(LoggerInterface::class), $container),
+			$this->passThroughDigests()
+		);
 		$handler->setFileService($fileService);
 
 		$object = new ObjectEntity();

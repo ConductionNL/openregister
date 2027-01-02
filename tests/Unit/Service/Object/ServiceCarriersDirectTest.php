@@ -88,7 +88,12 @@ class ServiceCarriersDirectTest extends TestCase
         $old->method('getId')->willReturn(7);
         $new = $this->createStub(Node::class);
         $new->method('getId')->willReturn(70);
-        $run = new DocumentCopyRun(4, [], new DocumentMoveTarget($this->createMock(Folder::class), true, new DocumentStoreMoveOptions('x')), new DocumentMoveOutcome(4, 'Zaken'));
+        $run = new DocumentCopyRun(
+	4,
+	[],
+	new DocumentMoveTarget($this->createMock(Folder::class), true, new DocumentStoreMoveOptions('x')),
+	new DocumentMoveOutcome(4, 'Zaken')
+);
 
         $run->map([$old, $new], 'attachment');
 

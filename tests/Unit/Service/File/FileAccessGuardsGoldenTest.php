@@ -329,7 +329,15 @@ class FileAccessGuardsGoldenTest extends TestCase {
 		$container = $this->createMock(IServerContainer::class);
 		$container->method('get')->willReturnCallback(fn (string $id): object => $id === FileReadRestrictionInterface::class ? $restrictions : $guard);
 
-		$handler = new FilePublishingHandler(new FilePublishingBasics($this->createMock(MagicMapper::class), $this->shareMapper(), $this->createMock(LoggerInterface::class), $container), $this->passThroughDigests());
+		$handler = new FilePublishingHandler(
+			new FilePublishingBasics(
+				$this->createMock(MagicMapper::class),
+				$this->shareMapper(),
+				$this->createMock(LoggerInterface::class),
+				$container
+			),
+			$this->passThroughDigests()
+		);
 		$handler->setFileService($this->fileService());
 		return $handler;
 	}//end publishing()

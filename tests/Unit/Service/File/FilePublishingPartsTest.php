@@ -43,7 +43,12 @@ final class FilePublishingPartsTest extends TestCase {
 
 	public function testEachPartIsANewInstanceOfItsClass(): void {
 		$parts = new FilePublishingParts(
-			new FilePublishingBasics($this->createMock(MagicObjectFinderInterface::class), $this->createMock(FileMapper::class), $this->createMock(LoggerInterface::class), $this->createMock(IServerContainer::class)),
+			new FilePublishingBasics(
+				$this->createMock(MagicObjectFinderInterface::class),
+				$this->createMock(FileMapper::class),
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(IServerContainer::class)
+			),
 			$this->createMock(FileHandlerSupportInterface::class)
 		);
 		$this->assertInstanceOf(FilePublicationGuard::class, $parts->guard());

@@ -87,7 +87,12 @@ class FilePublishingHandlerZipNameTest extends TestCase {
 		$container = $this->createMock(IServerContainer::class);
 		$container->method('get')->willReturn($restrictions);
 		$handler = new FilePublishingHandler(
-			basics: new FilePublishingBasics(objectEntityMapper: $this->createMock(MagicObjectFinderInterface::class), fileMapper: $this->createMock(FileMapperInterface::class), logger: new NullLogger(), container: $container),
+			basics: new FilePublishingBasics(
+				objectEntityMapper: $this->createMock(MagicObjectFinderInterface::class),
+				fileMapper: $this->createMock(FileMapperInterface::class),
+				logger: new NullLogger(),
+				container: $container
+			),
 			publishedDigests: $this->passThroughDigests()
 		);
 		$handler->setFileService($files);

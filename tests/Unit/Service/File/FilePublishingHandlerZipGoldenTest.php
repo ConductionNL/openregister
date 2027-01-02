@@ -171,7 +171,12 @@ class FilePublishingHandlerZipGoldenTest extends TestCase {
 		$container->method('get')->willReturn($restrictions);
 
 		$handler = new FilePublishingHandler(
-			basics: new FilePublishingBasics(objectEntityMapper: $mapper, fileMapper: $this->createMock(FileMapper::class), logger: $logger, container: $container),
+			basics: new FilePublishingBasics(
+				objectEntityMapper: $mapper,
+				fileMapper: $this->createMock(FileMapper::class),
+				logger: $logger,
+				container: $container
+			),
 			publishedDigests: $this->passThroughDigests()
 		);
 		$handler->setFileService($fileService);

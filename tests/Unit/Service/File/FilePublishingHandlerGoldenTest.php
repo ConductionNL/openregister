@@ -212,7 +212,10 @@ class FilePublishingHandlerGoldenTest extends TestCase {
 			return ['deleted_shares' => $share['deleted'], 'file_id' => $fileId];
 		});
 
-		$handler = new FilePublishingHandler(new FilePublishingBasics($this->createMock(MagicMapper::class), $fileMapper, $logger, $container), $this->passThroughDigests());
+		$handler = new FilePublishingHandler(
+			new FilePublishingBasics($this->createMock(MagicMapper::class), $fileMapper, $logger, $container),
+			$this->passThroughDigests()
+		);
 		$handler->setFileService($this->fileService(folderKind: $folderKind));
 		return $handler;
 	}//end handler()

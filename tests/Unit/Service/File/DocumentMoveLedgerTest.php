@@ -118,7 +118,12 @@ class DocumentMoveLedgerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRecordInsertsThenUpdates(): void {
-		$run = new DocumentCopyRun(registerId: 5, rows: [], target: new DocumentMoveTarget(root: $this->createMock(Folder::class), keepsVersions: true, options: new DocumentStoreMoveOptions(target: 'x')), outcome: new DocumentMoveOutcome(registerId: 5, name: 'r'));
+		$run = new DocumentCopyRun(
+			registerId: 5,
+			rows: [],
+			target: new DocumentMoveTarget(root: $this->createMock(Folder::class), keepsVersions: true, options: new DocumentStoreMoveOptions(target: 'x')),
+			outcome: new DocumentMoveOutcome(registerId: 5, name: 'r')
+		);
 		$this->moves->expects($this->once())->method('insert')->willReturnCallback(
 			static function (DocumentMove $row): DocumentMove {
 				$row->setId(1);
