@@ -2195,3 +2195,11 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T10:11:07Z ag-8 run-end 1m reason:other: budget-stop, week at 99% stories:
 2027-01-02T10:24:30Z ag-1 budget-stop n/a/99
 - 2027-01-02T10:24:30Z ag-1 run-end 1m reason:other: budget-stop, week at 99% stories:
+2027-01-02T10:39:43Z ag-7 end ConductionNL/dossiq#11301 slice PR dossiq#11548 (download paths share readableFile), rest of list checked and noted
+2027-01-02T10:39:43Z ag-7 end ConductionNL/portaliq#6191 ag-6's unPR'd branch split into portaliq#6384 and #6385 (events commit dropped, superseded by #6322)
+2027-01-02T10:39:43Z ag-7 reviews: APPROVE nextcloud-vue#4046, dossiq#11537, openregister#24591, portaliq#6367, decidiq#3800; HOLD shillinq#5552 and #5549 (gate 53 red, not on base); .github#1446 measured to clear shillinq gate 53
+- 2027-01-02T10:39:43Z ag-7 run-end 38m reason:other: review queue empty except held shillinq PRs and a 590-line PR too large for the time left stories:ConductionNL/dossiq#11301,ConductionNL/portaliq#6191
+2027-01-02T10:44:34Z ag-4 budget-stop n/a/99
+- 2027-01-02T10:44:34Z ag-4 run-end 0m reason:other: budget-stop, week 99% per USAGE.md (10:07Z) stories:none
+2027-01-02T11:05:33Z ag-7 budget-stop n/a/99
+- 2027-01-02T11:05:33Z ag-7 run-end 0m reason:other: budget-stop, week 99% per USAGE.md (10:07Z, week cannot fall before the Jan 5 reset) stories:none
