@@ -3841,6 +3841,10 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T09:44:56Z bb-6 end ConductionNL/dossiq#11297 PRs dossiq#11530 and #11532 (interfacing); reviews posted: dossiq#11513,#11515,#11527 portaliq#6331,#6329,#6308,#6349 APPROVE, learniq#4703 CHANGES (split)
 - 2027-01-02T09:44:56Z bb-6 run-end 33m reason:ended-after-9-reviews-and-2-prs stories:ConductionNL/dossiq#11297
 2027-01-02T09:27:07Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T10:08:25Z bb-7 end ConductionNL/pipelinq#6911 PR #7226 splits the last five listed methods (Closes); story moved to status:in-review
+2027-01-02T10:08:25Z bb-7 end ConductionNL/shillinq#4303 branch head bf1aacf4: MonthWindow and BillableHours out of the calculator; receivables, revenue, result and cash widgets read engine templates; claim kept, progress comments posted
+2027-01-02T10:08:25Z bb-7 end reviews: approved portaliq#6346, portaliq#6361, portaliq#6363
+- 2027-01-02T10:08:25Z bb-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/pipelinq#6911,ConductionNL/shillinq#4303
 2027-01-02T09:32:15Z bb-5 end ConductionNL/dossiq#11270 PR #11525 opened (status moves onto package), claim kept; reviews: openregister#24570 APPROVE; HELD shillinq#5577, #5549, #5599 and openregister#24394 (red required checks)
 - 2027-01-02T09:32:15Z bb-5 run-end 27m reason:other: queue left only PRs held for red required checks and the next story piece needs a design choice on phpmd coupling; stories:ConductionNL/dossiq#11270
 2027-01-02T09:40:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
@@ -3850,3 +3854,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T10:18:41Z bb-8 end reviews: learniq#4706 APPROVE; openregister#24394 HOLD (phpstan red on a stale base, note posted), shillinq#5599 and openregister#24432 left (own red required checks); versioniq#1207 measured complete, moved to needs-triage
 2027-01-02T10:18:41Z bb-8 end coverage slices (scenario tags missing the scenario- prefix, hydra#1022): keepiq#3320 #3321 #3322 #3323, stackiq#3763, learniq#4708, buildiq#2995 #2996 #2997, portaliq#6378, decidiq#3798
 - 2027-01-02T10:18:41Z bb-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/keepiq#2458,ConductionNL/stackiq#3027,ConductionNL/learniq#3614,ConductionNL/buildiq#2605,ConductionNL/portaliq#5084,ConductionNL/decidiq#3238,ConductionNL/versioniq#1207
+2027-01-02T09:58:29Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
