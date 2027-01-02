@@ -374,11 +374,11 @@ class ContactsController extends Controller {
 	 * The cases panel of one contact: every object it is linked to, grouped by schema.
 	 *
 	 * Links come only from the caller's own address books; an object the caller
-	 * may not read is counted in `unreadable`, never named.
+	 * may not read is left out and not counted.
 	 *
 	 * @param string $contactUid The contact's vCard UID.
 	 *
-	 * @return JSONResponse `{groups, unreadable, total, truncated}`.
+	 * @return JSONResponse `{groups, total, truncated}`.
 	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
