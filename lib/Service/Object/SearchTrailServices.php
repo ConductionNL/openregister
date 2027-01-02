@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**

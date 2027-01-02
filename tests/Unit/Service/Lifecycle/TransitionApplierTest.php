@@ -37,53 +37,52 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionApplier
- * @uses   \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Event\ObjectTransitionedEvent
- * @uses   \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
- * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
- * @uses   \OCA\OpenRegister\Service\Lifecycle\SystemApproval
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionActor
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionCommand
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputs
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionMove
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionRequest
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionRun
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSave
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubmission
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\WriteCause
- */
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionApplier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\ObjectTransitionedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\SystemApproval::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionCommand::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputPaths::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 final class TransitionApplierTest extends TestCase {
 	private const LIFECYCLE = ['field' => 'status', 'transitions' => ['close' => ['from' => ['open'], 'to' => 'closed']]];
 
@@ -96,8 +95,8 @@ final class TransitionApplierTest extends TestCase {
 	private ?array $annotation;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(ObjectService::class);
-		$this->permissions = $this->createMock(PermissionHandler::class);
+		$this->objects     = $this->createMock(type: ObjectService::class);
+		$this->permissions = $this->createMock(type: PermissionHandler::class);
 		$this->schema      = new Schema();
 		$this->schema->setProperties(['status' => ['type' => 'string'], 'meta' => ['type' => 'string']]);
 		$this->annotation = self::LIFECYCLE;
@@ -110,11 +109,11 @@ final class TransitionApplierTest extends TestCase {
 
 	private function applier(?StringTypedValuesRestorerInterface $restorer = null): TransitionApplier {
 		$services = new TransitionEngineServices(
-			new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->createMock(SchemaMapper::class), $this->createMock(MagicMapperInterface::class))),
-			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
-			new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), new NullLogger()),
-			$this->permissions,
-			$restorer
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(type: RegisterMapper::class), schemas: $this->createMock(type: SchemaMapper::class), tables: $this->createMock(type: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(type: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(type: IUserSession::class), appConfig: $this->createMock(type: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->permissions,
+			stringTypes: $restorer
 		);
 		$loadSchema = fn (ObjectEntity $object): ?Schema => $this->schema;
 
@@ -132,8 +131,8 @@ final class TransitionApplierTest extends TestCase {
 	public function testACallerWithoutUpdatePermissionIsRefusedBeforeAnySave(): void {
 		$this->permissions->method('hasPermission')->willReturn(false);
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(NotAuthorizedException::class);
-		$this->expectExceptionMessage('You do not have permission to transition object "o-1".');
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectExceptionMessage(message: 'You do not have permission to transition object "o-1".');
 
 		$this->applier()->apply(command: self::close());
 	}
@@ -141,8 +140,8 @@ final class TransitionApplierTest extends TestCase {
 	public function testAnObjectWithoutASchemaIsRefused(): void {
 		$this->schema = null;
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Object schema could not be resolved.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Object schema could not be resolved.');
 
 		$this->applier()->apply(command: self::close());
 	}
@@ -152,24 +151,24 @@ final class TransitionApplierTest extends TestCase {
 		$this->annotation = null;
 		$this->schema->setSlug('cases');
 		$this->objects->expects($this->never())->method('saveObject');
-		$this->expectException(RuntimeException::class);
-		$this->expectExceptionMessage('Schema "cases" does not declare x-openregister-lifecycle.');
+		$this->expectException(exception: RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Schema "cases" does not declare x-openregister-lifecycle.');
 
 		$this->applier()->apply(command: self::close());
 	}
 
 	public function testAPermittedStaticMoveIsSavedWithTheUntouchedStringValuesRestored(): void {
 		$this->permissions->method('hasPermission')->willReturn(true);
-		$restorer = $this->createMock(StringTypedValuesRestorerInterface::class);
+		$restorer = $this->createMock(type: StringTypedValuesRestorerInterface::class);
 		$restorer->expects($this->once())->method('restoreStringTypedValues')
 			->with(self::anything(), ['meta' => ['type' => 'string']])
 			->willReturnCallback(static fn (array $data, array $properties): array => ['meta' => '{"a":1}'] + $data);
 		$saved = new ObjectEntity();
 		$this->objects->expects($this->once())->method('saveObject')
-			->with(self::callback(static fn (array $data): bool => $data['status'] === 'closed' && $data['meta'] === '{"a":1}'))
+			->with(self::callback(callback: static fn (array $data): bool => $data['status'] === 'closed' && $data['meta'] === '{"a":1}'))
 			->willReturn($saved);
 
-		self::assertSame($saved, $this->applier(restorer: $restorer)->apply(command: self::close()));
+		self::assertSame(expected: $saved, actual: $this->applier(restorer: $restorer)->apply(command: self::close()));
 	}
 
 	public function testTheSystemPathSkipsTheUpdateCheck(): void {
@@ -177,6 +176,6 @@ final class TransitionApplierTest extends TestCase {
 		$saved = new ObjectEntity();
 		$this->objects->expects($this->once())->method('saveObject')->willReturn($saved);
 
-		self::assertSame($saved, $this->applier()->apply(command: self::close(), asSystemFor: 'learniq'));
+		self::assertSame(expected: $saved, actual: $this->applier()->apply(command: self::close(), asSystemFor: 'learniq'));
 	}
 }

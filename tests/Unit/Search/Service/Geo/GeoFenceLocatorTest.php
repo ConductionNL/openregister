@@ -45,16 +45,16 @@ class GeoFenceLocatorTest extends TestCase {
 	 * @return GeoFenceLocator
 	 */
 	private function locator(array|\Throwable|null $configuration): GeoFenceLocator {
-		$mapper = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$mapper = $this->createMock(type: SchemaMapperInterface::class);
 		if ($configuration instanceof \Throwable) {
 			$mapper->method('find')->willThrowException($configuration);
 		} else {
-			$schema = $this->createMock(originalClassName: Schema::class);
+			$schema = $this->createMock(type: Schema::class);
 			$schema->method('getConfiguration')->willReturn($configuration);
 			$mapper->method('find')->with('reports')->willReturn($schema);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		foreach (['debug', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(function (string $message, array $context) use ($level): void {
 				$this->logged[] = [$level, $context['message']];

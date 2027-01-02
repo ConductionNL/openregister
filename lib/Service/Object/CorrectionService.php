@@ -128,7 +128,8 @@ class CorrectionService implements CorrectionServiceInterface {
 	}//end correct()
 
 	/**
-	 * Write a checked correction through the save path and record it on the audit trail.
+	 * Write a checked correction through the save path and record it on the audit trail,
+	 * with its reason, the right used, the actor and the changed fields.
 	 *
 	 * @param IUser      $user       The correcting user, who holds the right.
 	 * @param Correction $correction The record, the reason and the values.
@@ -139,9 +140,9 @@ class CorrectionService implements CorrectionServiceInterface {
 	 */
 	private function applyCorrection(IUser $user, Correction $correction): array {
 		$existing  = $this->storedRecord(target: $correction->target);
-		$before    = $existing->getObject();
-		$corrected = $this->saveMerged(existing: $existing, correction: $correction, before: $before);
-		$context   = $this->auditContext(user: $user, correction: $correction, before: $before);
+		$fields    = $correction->fieldChanges(before: $existing->getObject());
+		$corrected = $this->saveMerged(existing: $existing, correction: $correction);
+		$context   = ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
 
 		return ['object' => $corrected, 'audit' => $this->auditing->record(object: $corrected, context: $context)];
 	}//end applyCorrection()
@@ -149,36 +150,20 @@ class CorrectionService implements CorrectionServiceInterface {
 	/**
 	 * Save the stored record with the corrected values laid over it.
 	 *
-	 * @param ObjectEntity         $existing   The stored record.
-	 * @param Correction           $correction The record, the reason and the values.
-	 * @param array<string, mixed> $before     The stored record's data.
+	 * @param ObjectEntity $existing   The stored record.
+	 * @param Correction   $correction The record, the reason and the values.
 	 *
 	 * @return ObjectEntity The corrected record.
 	 */
-	private function saveMerged(ObjectEntity $existing, Correction $correction, array $before): ObjectEntity {
+	private function saveMerged(ObjectEntity $existing, Correction $correction): ObjectEntity {
 		return $this->objectService->saveObject(
-			object: array_merge($before, $correction->values),
+			object: array_merge($existing->getObject(), $correction->values),
 			options: new ObjectSaveOptions(
 				target: $correction->target->findTarget(),
 				uuid: $existing->getUuid()
 			)
 		);
 	}//end saveMerged()
-
-	/**
-	 * The audit context of a correction: its reason, the right used, the actor and the changed fields.
-	 *
-	 * @param IUser                $user       The correcting user.
-	 * @param Correction           $correction The record, the reason and the values.
-	 * @param array<string, mixed> $before     The stored record's data.
-	 *
-	 * @return array<string, mixed> The audit context.
-	 */
-	private function auditContext(IUser $user, Correction $correction, array $before): array {
-		$fields = $correction->fieldChanges(before: $before);
-
-		return ['correction' => ['reason' => $correction->reason, 'right' => self::RIGHT, 'actor' => $user->getUID(), 'fields' => $fields]];
-	}//end auditContext()
 
 	/**
 	 * The record as stored, read without RBAC: the right was checked on the caller.

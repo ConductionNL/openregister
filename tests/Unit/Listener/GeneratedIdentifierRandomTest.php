@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\RunningNumbers;
 use OCA\OpenRegister\Service\SequenceService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -56,7 +57,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Event\WriteVetoState::class)]
+#[UsesTrait(\OCA\OpenRegister\Event\WriteVetoState::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\GeneratedIdentifierIssuer::class)]
 final class GeneratedIdentifierRandomTest extends TestCase {

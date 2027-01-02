@@ -18,8 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Version1Date20261113140000: the steps column on the anonymisation log. The text disclosures table it
  * creates is pinned by TableMigrationGoldenTest.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113140000
  */
 class Version1Date20261113140000Test extends TestCase {
 	use SchemaTableMockTrait;

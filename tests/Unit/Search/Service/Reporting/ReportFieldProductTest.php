@@ -28,7 +28,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -143,8 +143,7 @@ final class ReportFieldProductTest extends TestCase {
 
 		$sums = $this->service()->sumByGroup(
 			source: self::source(),
-			call: ['filter' => ['query' => 'nextcloud'], 'args' => ['factors' => ['position', 'impressions']]],
-			groupBy: 'query'
+			call: ['filter' => ['query' => 'nextcloud'], 'args' => ['factors' => ['position', 'impressions']], 'groupBy' => 'query']
 		);
 
 		// 2 * 10 + 8 * 30 for a, 4 * 5 for b; c has no impressions, so its group is listed at 0.
@@ -159,8 +158,7 @@ final class ReportFieldProductTest extends TestCase {
 
 		$this->service()->sumByGroup(
 			source: self::source(),
-			call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']]],
-			groupBy: 'geheim'
+			call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']], 'groupBy' => 'geheim']
 		);
 	}
 
@@ -171,8 +169,7 @@ final class ReportFieldProductTest extends TestCase {
 
 		$this->service()->sumByGroup(
 			source: self::source(),
-			call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']]],
-			groupBy: 'query'
+			call: ['filter' => [], 'args' => ['factors' => ['position', 'impressions']], 'groupBy' => 'query']
 		);
 	}
 }//end class

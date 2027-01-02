@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Formats\FormatFactory;
+use OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -1385,7 +1386,8 @@ class ValidateObject implements ValidateObjectInterface {
 			return $schema;
 		}
 
-		return $this->schemas->schemaMapper->find($schema);
+		// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+		return $this->schemas->schemaMapper->find($schema, _rbac: false);
 	}//end schemaEntity()
 
 	/**
@@ -2038,7 +2040,8 @@ class ValidateObject implements ValidateObjectInterface {
 		if ($local === true && str_contains($path, '/api/schemas') === true) {
 			$exploded = explode('/', $path);
 			// Stays global: the JSON-schema loader is handed only the $ref URI, with no register in scope.
-			$schema   = $this->schemas->schemaMapper->find(end($exploded));
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			$schema   = $this->schemas->schemaMapper->find(end($exploded), _rbac: false);
 
 			return json_encode($schema->getSchemaObject($this->schemas->urlGenerator), JSON_THROW_ON_ERROR);
 		}

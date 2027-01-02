@@ -518,6 +518,13 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 
 	// ---- FlowEmailSentEvent ------------------------------------------------
 
+	/**
+	 * Both a user and an external address that were sent to are announced, each with every field of the event.
+	 *
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#scenario-one-event-per-delivered-email
+	 *
+	 * @return void
+	 */
 	public function testEachSentEmailIsAnnouncedWithTheWholeContract(): void {
 		$this->runContext->push(frame: new FlowRunFrame(runUuid: 'run-7', nodeId: 'mail-the-citizen', sequence: 3));
 		try {

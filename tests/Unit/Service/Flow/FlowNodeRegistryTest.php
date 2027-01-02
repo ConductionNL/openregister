@@ -290,6 +290,8 @@ class FlowNodeRegistryTest extends TestCase {
 	 * is logged.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-iteration/spec.md#scenario-an-old-export-still-imports
 	 */
 	public function testARenamedTypeStillResolvesThroughItsAliasAndIsLogged(): void {
 		$logger = $this->createMock(LoggerInterface::class);

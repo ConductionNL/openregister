@@ -23,16 +23,19 @@ use OCA\OpenRegister\Controller\Support\ResourceWrite;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * The answers for a failed resource write.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ResourceWrite
- * @covers \OCA\OpenRegister\Controller\Trait\AnswersResourceWrites
  */
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ResourceWrite::class)]
+#[CoversTrait(\OCA\OpenRegister\Controller\Trait\AnswersResourceWrites::class)]
 final class ResourceWriteTest extends TestCase {
 
 	/**

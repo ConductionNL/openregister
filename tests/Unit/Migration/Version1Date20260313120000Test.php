@@ -15,7 +15,6 @@ use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -29,7 +28,6 @@ use RuntimeException;
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20260313120000::class)]
 class Version1Date20260313120000Test extends TestCase {
 
 	public function testAnEmptyTableAfterACompleteMigrationIsDropped(): void {

@@ -74,6 +74,10 @@ class FlowRunMapperSupport extends FlowRunConditions {
 			throw new InvalidArgumentException('FlowRunMapper persists FlowRun entities only.');
 		}
 
+		if ($entity->isTerminal() === true && $entity->getFinishedAt() === null) {
+			$entity->setFinishedAt(new DateTime());
+		}
+
 		(new FlowRunTerminalPlaceItems())->compact(run: $entity);
 
 		return $this->withSharedValuesOnce(run: (new FlowRunTerminalItems())->persistable(run: $entity), original: $entity);
@@ -151,12 +155,29 @@ class FlowRunMapperSupport extends FlowRunConditions {
 	 * @spec openspec/specs/flow-runs/spec.md
 	 */
 	public function narrowToFilter(IQueryBuilder $qb, FlowRunFilter $filter): void {
-		$this->narrowToFlow(qb: $qb, flowId: $filter->flowId);
-		$this->narrowToFlowSet(qb: $qb, flowIds: $filter->flowIds);
+		$this->narrowToFlow(qb: $qb, flowId: $filter->flows->flowId);
+		$this->narrowToFlowSet(qb: $qb, flowIds: $filter->flows->flowIds);
 		$this->narrowToSince(qb: $qb, since: $filter->since);
 		$this->narrowToStatus(qb: $qb, status: $filter->status);
+		$this->narrowToParent(qb: $qb, parentRunUuid: $filter->parentRunUuid);
 
 	}//end narrowToFilter()
+
+	/**
+	 * Narrow a run list to the runs one run started.
+	 *
+	 * @param IQueryBuilder $qb            The query being built.
+	 * @param string|null   $parentRunUuid The parent run; null or empty means no restriction.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
+	 */
+	private function narrowToParent(IQueryBuilder $qb, string|null $parentRunUuid): void {
+		if ($parentRunUuid !== null && $parentRunUuid !== '') {
+			$qb->andWhere($qb->expr()->eq('parent_run_uuid', $qb->createNamedParameter($parentRunUuid)));
+		}
+	}//end narrowToParent()
 
 	/**
 	 * Narrow a run list to one flow.

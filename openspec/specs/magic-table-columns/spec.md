@@ -144,6 +144,7 @@ and PostgreSQL SHALL keep their `information_schema` read.
 - **GIVEN** a Nextcloud on SQLite with a register and a schema with a string, an integer and a date property
 - **WHEN** an object is created, updated, listed and deleted, and the trash statistics are asked
 - **THEN** the create answers 201, the update 200, the list returns the object, the delete 204 and the statistics count it, with no "no such table: information_schema" in the log
+- @e2e exclude {covered in part: the catalogue reads that failed on SQLite are asserted by SqliteCatalogueTest (tables, columns and sizes read from sqlite_master and pragma_table_info in the information_schema shape) and MagicStatisticsHandlerSqliteCatalogTest::testSqliteReadsSqliteMasterWithAnEscapeCharacter (the statistics catalogue query names sqlite_master on SQLite); the full create, update, list, delete and statistics round trip on a live SQLite instance and its log are not driven here}
 
 #### Scenario: a decimal column's size on SQLite
 
@@ -151,3 +152,56 @@ and PostgreSQL SHALL keep their `information_schema` read.
 - **WHEN** its columns are read
 - **THEN** the decimal column answers precision 20 and scale 6, and the string column a maximum length of 255
 - @e2e exclude {catalogue read has no screen of its own; covered by SqliteCatalogueTest}
+
+### Requirement: An untyped property keeps the JSON type of its values (REQ-MTC-006)
+
+A property that declares no `type`, `format`, `$ref`, `items`, `properties`, translation or encryption SHALL accept any JSON value. Its column SHALL be a JSON column, nullable unless the property is required. A save, single or bulk, SHALL store the value as its JSON text, and a read SHALL decode that text, so a value reads back with the JSON type it was written with. On PostgreSQL an existing text column of an untyped property is retyped to JSON with every old value kept as a JSON string. Elsewhere a row written before this holds the value as plain text; a read that cannot decode it SHALL return the text as it is.
+
+An empty string SHALL be stored as NULL on both save paths, except in a NOT NULL column (a required property), which SHALL keep it as the JSON string `""` so the save does not fail with a database error. Only a column marked untyped SHALL be retyped this way: an array, object or other JSON-declared column stored as text holds JSON documents and SHALL be left as it is. An untyped property SHALL get no equality index, since PostgreSQL has no btree index on a JSON column.
+
+Required forms: "required" counts the same way it does for an `array` column, so a property listed in the schema's `required` list gets a NOT NULL column, where the earlier text column of an untyped property did not. A table that already holds NULL in such a column can fail that NOT NULL change on sync; the column then stays nullable and the sync logs the refusal (MagicColumnNullability), as for any other property made required later.
+
+Filtering and faceting on an untyped property SHALL compare and group its column as the JSON text it holds, so `lts=true` finds the value `true` and a facet counts `true`, `false` and `"2024-11-01"` once each (ConductionNL/openregister#22635). Free-text `_search` does not include an untyped property, because only `string` properties take part.
+
+#### Scenario: an untyped property gets a JSON column
+
+- **GIVEN** a schema property `lts` with only a title and a description
+- **WHEN** its column is derived
+- **THEN** the column is `json` and nullable, and not nullable when the property is required
+- @e2e exclude {column derivation has no screen of its own; covered by UntypedPropertyTest::testAnUntypedPropertyGetsANullableJsonColumn}
+
+#### Scenario: untyped values of any scalar shape round-trip
+
+- **GIVEN** that property
+- **WHEN** objects are saved with `lts: false`, `lts: true` and `lts: "2024-11-01"`
+- **THEN** the column holds `false`, `true` and `"2024-11-01"`, and a read returns `false`, `true` and `"2024-11-01"`
+- @e2e exclude {storage behaviour with no screen of its own; covered by UntypedPropertyTest::testASaveStoresTheJsonTextAndAReadReturnsTheSameType and testABulkSaveStoresTheSameJsonText}
+
+#### Scenario: an empty string for a required untyped property
+
+- **GIVEN** a required untyped property, whose column is NOT NULL
+- **WHEN** an object is saved with `""` for it, on the single or the bulk save path
+- **THEN** the column holds the JSON string `""`, and the save does not fail
+- **AND** an optional untyped property still stores an empty string as NULL
+- @e2e exclude {storage behaviour with no screen of its own; covered by UntypedPropertyEdgesTest::testARequiredUntypedPropertyKeepsAnEmptyStringOnTheSingleSavePath and testARequiredUntypedPropertyKeepsAnEmptyStringOnTheBulkSavePath}
+
+#### Scenario: a plain-text value from before the JSON column reads as the JSON it spells
+
+- **GIVEN** a row written before the JSON column, on MySQL or SQLite where no retype runs, holding the plain text `5`, `true` or a word that is no JSON
+- **WHEN** it is read
+- **THEN** `5` reads as the number 5, `true` as true and `null` as null, and text that is no JSON reads as that text; this decoded reading is the accepted behaviour, and only PostgreSQL retypes old values to JSON strings
+- @e2e exclude {storage behaviour with no screen of its own; covered by UntypedPropertyEdgesTest::testALegacyPlainTextValueReadsAsTheJsonItSpells and UntypedPropertyStorageTest::testAnOlderPlainTextValueReadsAsStored}
+
+#### Scenario: no btree index on an untyped JSON column
+
+- **GIVEN** an untyped property with `indexed: true`, or named in `x-openregister-indexes`
+- **WHEN** the table is synced on PostgreSQL
+- **THEN** no sort index is declared for the property, and a composite index that names it is left out while the other composite indexes are kept
+- @e2e exclude {DDL declaration with no screen of its own; covered by UntypedPropertyEdgesTest::testAnIndexedUntypedPropertyGetsNoSortIndex and testACompositeIndexNamingAnUntypedPropertyDeclaresNoIndex}
+
+#### Scenario: a row written before reads as its text
+
+- **GIVEN** an untyped column holding the plain text `2024-11-01` from before this change
+- **WHEN** it is read
+- **THEN** the read returns the string `2024-11-01`
+- @e2e exclude {storage behaviour with no screen of its own; covered by UntypedPropertyTest::testARowWrittenBeforeTheChangeReadsAsItsText}

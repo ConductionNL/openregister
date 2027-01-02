@@ -67,7 +67,7 @@ class ShapesParserTest extends TestCase
 			return $refusal;
 		}
 
-		$this->fail('The document was not refused.');
+		$this->fail(message: 'The document was not refused.');
 	}//end refusalOf()
 
 	/**
@@ -79,8 +79,8 @@ class ShapesParserTest extends TestCase
 		$graph = self::parser()->parse(document: new ShapesDocument(body: "@prefix sh: <http://www.w3.org/ns/shacl#> .\n<https://example.org/PersonShape> a sh:NodeShape ; sh:targetClass <https://example.org/Person> .\n", about: ['format' => 'turtle']));
 
 		$this->assertSame(
-			'https://example.org/Person',
-			$graph->resource('https://example.org/PersonShape')->get('<http://www.w3.org/ns/shacl#targetClass>')->getUri()
+			expected: 'https://example.org/Person',
+			actual: $graph->resource('https://example.org/PersonShape')->get('<http://www.w3.org/ns/shacl#targetClass>')->getUri()
 		);
 	}//end testATurtleDocumentParses()
 
@@ -97,11 +97,11 @@ class ShapesParserTest extends TestCase
 
 		$lines[] = '<https://example.org/S42> a sh:NodeShape <https://example.org/x>';
 
-		$refusal = $this->refusalOf(fn () => self::parser()->parse(document: new ShapesDocument(body: implode("\n", $lines)."\n", about: ['format' => 'turtle'])));
+		$refusal = $this->refusalOf(call: fn () => self::parser()->parse(document: new ShapesDocument(body: implode("\n", $lines)."\n", about: ['format' => 'turtle'])));
 
-		$this->assertSame('shapes_parse_failed', $refusal->getErrorCode());
-		$this->assertSame(42, $refusal->getDetail()['line']);
-		$this->assertNotSame('', $refusal->getDetail()['message']);
+		$this->assertSame(expected: 'shapes_parse_failed', actual: $refusal->getErrorCode());
+		$this->assertSame(expected: 42, actual: $refusal->getDetail()['line']);
+		$this->assertNotSame(expected: '', actual: $refusal->getDetail()['message']);
 	}//end testAParseErrorNamesThePosition()
 
 	/**
@@ -112,10 +112,10 @@ class ShapesParserTest extends TestCase
 	public function testADocumentOverEightMibIsRefused(): void {
 		$body = str_repeat('#', (ShapesParser::MAX_DOCUMENT_BYTES + 1));
 
-		$refusal = $this->refusalOf(fn () => self::parser()->parse(document: new ShapesDocument(body: $body)));
+		$refusal = $this->refusalOf(call: fn () => self::parser()->parse(document: new ShapesDocument(body: $body)));
 
-		$this->assertSame('shapes_too_large', $refusal->getErrorCode());
-		$this->assertSame(ShapesParser::MAX_DOCUMENT_BYTES, $refusal->getDetail()['limit']);
+		$this->assertSame(expected: 'shapes_too_large', actual: $refusal->getErrorCode());
+		$this->assertSame(expected: ShapesParser::MAX_DOCUMENT_BYTES, actual: $refusal->getDetail()['limit']);
 	}//end testADocumentOverEightMibIsRefused()
 
 	/**
@@ -126,9 +126,9 @@ class ShapesParserTest extends TestCase
 	public function testARemoteJsonLdContextIsRefused(): void {
 		$body = '{"@context": "https://example.org/context.jsonld", "@id": "https://example.org/S", "@type": "sh:NodeShape"}';
 
-		$refusal = $this->refusalOf(fn () => self::parser()->parse(document: new ShapesDocument(body: $body, about: ['format' => 'jsonld'])));
+		$refusal = $this->refusalOf(call: fn () => self::parser()->parse(document: new ShapesDocument(body: $body, about: ['format' => 'jsonld'])));
 
-		$this->assertSame('shapes_parse_failed', $refusal->getErrorCode());
-		$this->assertStringContainsString('https://example.org/context.jsonld', $refusal->getMessage());
+		$this->assertSame(expected: 'shapes_parse_failed', actual: $refusal->getErrorCode());
+		$this->assertStringContainsString(needle: 'https://example.org/context.jsonld', haystack: $refusal->getMessage());
 	}//end testARemoteJsonLdContextIsRefused()
 }//end class

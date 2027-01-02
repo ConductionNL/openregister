@@ -253,7 +253,8 @@ class SchemaManageGate implements SchemaManageGateInterface {
 	 */
 	private function mayManageNamed(string $schemaId): bool {
 		try {
-			$schema = $this->schemaMapper->find($schemaId);
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find($schemaId, _rbac: false);
 		} catch (Throwable $e) {
 			return false;
 		}

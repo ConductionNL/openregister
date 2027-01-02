@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\ProcessingLogLookups;
 use PHPUnit\Framework\TestCase;
@@ -26,8 +26,8 @@ class ProcessingLogLookupsTest extends TestCase {
 	 * @return void
 	 */
 	public function testKeepsTheCatalogAndTheActivities(): void {
-		$catalog    = $this->createMock(originalClassName: RegisterSchemaCatalogInterface::class);
-		$activities = $this->createMock(originalClassName: VerwerkingsactiviteitMapperInterface::class);
+		$catalog    = $this->createMock(type: RegisterSchemaCatalogInterface::class);
+		$activities = $this->createMock(type: ProcessingActivityMapperInterface::class);
 
 		$lookups = new ProcessingLogLookups(catalog: $catalog, activities: $activities);
 

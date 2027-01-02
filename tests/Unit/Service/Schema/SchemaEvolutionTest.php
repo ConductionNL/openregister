@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\MigrationRequest;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
@@ -35,7 +36,6 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaEvolution;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
-use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 

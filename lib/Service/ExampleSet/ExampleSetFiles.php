@@ -335,11 +335,8 @@ class ExampleSetFiles {
 		}
 
 		if ($stored === null) {
-			if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
-				return;
-			}
-
-			throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+			$this->assertListed(added: $added, objectId: $objectId);
+			return;
 		}
 
 		$kept = (int) $stored->getSize();
@@ -347,6 +344,26 @@ class ExampleSetFiles {
 			throw new RuntimeException(self::REFUSED.'it holds '.$kept.' of the '.$size.' bytes written'.self::HINT);
 		}
 	}//end assertKept()
+
+	/**
+	 * Refuse a file whose id cannot be read back when the object's folder does not list it by its name either.
+	 *
+	 * @param AttachedFile $added    The id the write returned and the file's name.
+	 * @param string       $objectId The object's id.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the folder does not list the file.
+	 *
+	 * @spec openspec/specs/example-sets/spec.md#requirement-an-object-of-a-set-may-carry-files-from-its-fragment-req-exs-013
+	 */
+	private function assertListed(AttachedFile $added, string $objectId): void {
+		if (in_array($added->name, $this->names(objectId: $objectId), true) === true) {
+			return;
+		}
+
+		throw new RuntimeException(self::REFUSED.'it was gone right after it was written'.self::HINT);
+	}//end assertListed()
 
 	/**
 	 * OpenRegister's FileService, as the Core port that reads an object's stored files.

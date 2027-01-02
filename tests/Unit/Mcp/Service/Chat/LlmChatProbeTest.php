@@ -54,15 +54,30 @@ final class LlmChatProbeTest extends TestCase {
 	public function testAnOllamaChatsUsageIsKeptWithTheLlmTime(): void {
 		$chat = self::ollama();
 		if (property_exists($chat, 'lastUsage') === false) {
-			$this->markTestSkipped('LLPhant is installed without the usage-capture patch.');
+			$this->markTestSkipped(message: 'LLPhant is installed without the usage-capture patch.');
 		}
 
 		$chat->lastUsage = ['promptTokens' => 11, 'completionTokens' => 7, 'totalDurationMs' => 5];
 
 		$usage = (new LlmChatProbe())->usageOf(chat: $chat, llmTime: 1.23456);
 
-		$this->assertSame(['promptTokens' => 11, 'completionTokens' => 7, 'totalDurationMs' => 5, 'llmSeconds' => 1.23], $usage);
+		$this->assertSame(expected: ['promptTokens' => 11, 'completionTokens' => 7, 'totalDurationMs' => 5, 'llmSeconds' => 1.23], actual: $usage);
 	}//end testAnOllamaChatsUsageIsKeptWithTheLlmTime()
+
+	/**
+	 * An Ollama chat without its usage (an LLPhant without the usage-capture
+	 * patch, here an unset property) gets the LLM time alone, without an error.
+	 *
+	 * @return void
+	 */
+	public function testAnOllamaChatWithoutItsUsageGetsTheLlmTimeAlone(): void {
+		$chat = self::ollama();
+		if (property_exists($chat, 'lastUsage') === true) {
+			unset($chat->lastUsage);
+		}
+
+		$this->assertSame(expected: ['llmSeconds' => 0.75], actual: (new LlmChatProbe())->usageOf(chat: $chat, llmTime: 0.75));
+	}//end testAnOllamaChatWithoutItsUsageGetsTheLlmTimeAlone()
 
 	/**
 	 * A chat that reports no usage gets the LLM time alone.
@@ -70,8 +85,8 @@ final class LlmChatProbeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherChatGetsTheLlmTimeAlone(): void {
-		$this->assertSame(['llmSeconds' => 0.5], (new LlmChatProbe())->usageOf(chat: new stdClass(), llmTime: 0.5));
-		$this->assertSame(['llmSeconds' => 2.0], (new LlmChatProbe())->usageOf(chat: null, llmTime: 2.0));
+		$this->assertSame(expected: ['llmSeconds' => 0.5], actual: (new LlmChatProbe())->usageOf(chat: new stdClass(), llmTime: 0.5));
+		$this->assertSame(expected: ['llmSeconds' => 2.0], actual: (new LlmChatProbe())->usageOf(chat: null, llmTime: 2.0));
 	}//end testAnotherChatGetsTheLlmTimeAlone()
 
 	/**
@@ -83,10 +98,10 @@ final class LlmChatProbeTest extends TestCase {
 		$chat  = self::ollama();
 		$probe = new LlmChatProbe();
 
-		$this->assertFalse($probe->hasTools(chat: $chat));
+		$this->assertFalse(condition: $probe->hasTools(chat: $chat));
 
 		$chat->addTool(new FunctionInfo('lookup', new stdClass(), 'Looks something up.', []));
 
-		$this->assertTrue($probe->hasTools(chat: $chat));
+		$this->assertTrue(condition: $probe->hasTools(chat: $chat));
 	}//end testAChatHasToolsOnceOneIsRegistered()
 }//end class

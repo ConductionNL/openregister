@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use OCA\OpenRegister\Kernel\Contracts\Configuration\MaintenanceReachableInterface;
-use OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface;
+use OCA\OpenRegister\Kernel\Contracts\MaintenanceModeHoldInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;

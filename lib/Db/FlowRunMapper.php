@@ -49,6 +49,10 @@ use OCP\IDBConnection;
  * change. Most of the length is the docblocks that record WHY each query carries
  * the predicates it does; those predicates are tenant boundaries, and trimming
  * the reasoning to fit a line count is the wrong trade.
+ * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One over the limit: the
+ * value objects it reads (viewer, subject scope, activity window, queue expiry,
+ * listing) each carry one predicate set, so folding them back into loose
+ * arguments would lower the count and lose the type that names the boundary.
  *
  * @template-extends QBMapper<FlowRun>
  *
@@ -173,6 +177,9 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 	 * that transaction. Everything FlowRunCommit writes is computed from the
 	 * row this returns, never from a value read before the lock was taken.
 	 *
+	 * SQLite has no FOR UPDATE and runs one writer at a time, so there the
+	 * plain read inside the transaction is the lock.
+	 *
 	 * @param string $uuid The run uuid.
 	 *
 	 * @return FlowRun The locked run.
@@ -186,8 +193,10 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
-			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)))
-			->forUpdate();
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
+		if ($this->db->getDatabaseProvider() !== IDBConnection::PLATFORM_SQLITE) {
+			$qb->forUpdate();
+		}
 
 		return $this->findEntity(query: $qb);
 	}//end lockByUuid()
@@ -325,7 +334,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		}
 
 		$rows = $this->db->getQueryBuilder();
-		$rows->select('id', 'uuid', 'flow_id', 'status', 'log', 'error', 'created', 'updated')
+		$rows->select('id', 'uuid', 'flow_id', 'status', 'log', 'error', 'created', 'updated', 'finished_at')
 			->from($this->getTableName())
 			->where($this->table->support->hasIdIn(qb: $rows, ids: $latest));
 

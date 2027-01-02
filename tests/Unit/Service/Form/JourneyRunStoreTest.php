@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Form\FormSubmission;
 use OCA\OpenRegister\Service\Form\FormSubmitServiceInterface;
 use OCA\OpenRegister\Service\Form\FormSubmitter;
 use OCA\OpenRegister\Service\Form\JourneyRunStore;
+use OCA\OpenRegister\Service\Form\JourneyStepCommit;
 use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -187,7 +188,7 @@ final class JourneyRunStoreTest extends TestCase {
 	public function testAStepWithoutWritesCommitsNothing(): void {
 		$this->submits->expects($this->never())->method('submit');
 
-		$out = $this->store()->commitStep(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a']), writes: [], submitter: new FormSubmitter());
+		$out = $this->store()->commitStep(step: new JourneyStepCommit(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a']), writes: [], submitter: new FormSubmitter()));
 
 		$this->assertNull($out);
 	}//end testAStepWithoutWritesCommitsNothing()
@@ -207,9 +208,11 @@ final class JourneyRunStoreTest extends TestCase {
 			->willReturn(['committed' => true]);
 
 		$out = $this->store()->commitStep(
-			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a'], reference: 'key-1'),
-			writes: $writes,
-			submitter: new FormSubmitter(scope: 'elsewhere', draftId: 'd-1')
+			step: new JourneyStepCommit(
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a'], reference: 'key-1'),
+				writes: $writes,
+				submitter: new FormSubmitter(scope: 'elsewhere', draftId: 'd-1')
+			)
 		);
 
 		$this->assertSame(['committed' => true], $out);
@@ -227,9 +230,11 @@ final class JourneyRunStoreTest extends TestCase {
 			->willReturn(['id' => 'o-1', 'reference' => 'o-1']);
 
 		$out = $this->store()->commitStep(
-			input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'kids', answers: ['children' => [['name' => 'A']]]),
-			writes: $writes,
-			submitter: new FormSubmitter(scope: 'elsewhere')
+			step: new JourneyStepCommit(
+				input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'kids', answers: ['children' => [['name' => 'A']]]),
+				writes: $writes,
+				submitter: new FormSubmitter(scope: 'elsewhere')
+			)
 		);
 
 		$this->assertTrue($out['complete']);
@@ -248,7 +253,9 @@ final class JourneyRunStoreTest extends TestCase {
 			->with($this->callback(static fn (FormSubmission $s): bool => $s->writes === [$destination] && $s->payload === ['kind' => 'a'] && $s->scope === 'journey-1'))
 			->willReturn(['id' => 'd-2', 'status' => 'draft']);
 
-		$out = $this->store()->saveRunDraft(destination: $destination, answers: ['kind' => 'a'], owner: new FormSubmitter(scope: 'journey-1'));
+		$out = $this->store()->saveRunDraft(
+			draft: new JourneyStepCommit(input: new JourneyStepInput(journeyId: 'journey-1', stepId: 'about', answers: ['kind' => 'a']), writes: [$destination], submitter: new FormSubmitter(scope: 'journey-1'))
+		);
 
 		$this->assertSame(['id' => 'd-2', 'status' => 'draft'], $out);
 	}//end testARunDraftIsSavedIntoTheDestination()

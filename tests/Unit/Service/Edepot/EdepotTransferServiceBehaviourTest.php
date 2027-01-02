@@ -191,7 +191,7 @@ class EdepotTransferServiceBehaviourTest extends TestCase {
 			)
 		)->willReturn([$sip, '/nonexistent/t12/second.zip']);
 		$this->transport->expects($this->exactly(2))->method('send')
-			->with($this->isType('string'), $this->callback(static fn (array $config): bool => $config['endpointUrl'] === 'https://edepot.test/in'))
+			->with($this->isString(), $this->callback(static fn (array $config): bool => $config['endpointUrl'] === 'https://edepot.test/in'))
 			->willReturn(new TransportResult('PKG'));
 		$this->notifications->expects($this->once())->method('notify');
 

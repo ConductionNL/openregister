@@ -242,6 +242,26 @@ class TaskSequenceServiceTest extends TestCase {
 		self::assertSame(1, $sequence->getPositionCursor(), 'the sequence stays on the empty position');
 	}//end testAnEmptyRoleAssignsNobodyAndAdvancesNothing()
 
+	/**
+	 * Spec scenario: a position declared by a role is provisioned as a group
+	 * task offered to that role, with single-role routing and nobody holding it.
+	 *
+	 * @spec openspec/specs/flow-approval-consolidation/spec.md#scenario-a-role-position-is-a-group-task-with-no-assignee
+	 */
+	public function testARolePositionIsAGroupTaskWithNoAssignee(): void {
+		$template = $this->template();
+		$template['positions'][0]['role'] = 'finance-clerks';
+
+		$this->service->provision(chain: new ResolvedChain(template: $template), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));
+
+		$task = $this->imported[0];
+		self::assertSame(Task::PERFORMER_GROUP, $task['performerType']);
+		self::assertSame(['finance-clerks'], $task['candidateGroups']);
+		self::assertSame('single-role', $task['routingStrategy']);
+		self::assertNull($task['assignee'] ?? null, 'nobody holds the task until a member claims it');
+		self::assertNotSame('alice', $task['assignee'] ?? null, 'the requester is not made its performer');
+	}//end testARolePositionIsAGroupTaskWithNoAssignee()
+
 	public function testAResolvedTierIsFrozenOntoTheSequence(): void {
 		$tier = [['order' => 1, 'role' => 'directors', 'minAmount' => 100000]];
 		$sequence = $this->service->provision(chain: new ResolvedChain(template: $this->template(), tierPositions: $tier), anchor: new SequenceAnchor(objectUuid: 'obj-1', requesterId: 'alice'));

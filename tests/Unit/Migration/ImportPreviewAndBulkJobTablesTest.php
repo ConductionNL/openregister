@@ -14,8 +14,6 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
 use OCP\Migration\SimpleMigrationStep;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,11 +23,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec exclude Refactoring test without behaviour of its own (#16961).
  */
-#[CoversClass(Version1Date20260915050000::class)]
-#[CoversClass(Version1Date20260914210000::class)]
-#[UsesClass(\OCA\OpenRegister\Migration\MigrationData::class)]
-#[UsesClass(\OCA\OpenRegister\Migration\TableBlueprint::class)]
-#[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class ImportPreviewAndBulkJobTablesTest extends TestCase {
 	use SchemaTableMockTrait;
 

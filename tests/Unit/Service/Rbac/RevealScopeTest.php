@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Rbac\RevealScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\RevealScope
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\RevealScope::class)]
 final class RevealScopeTest extends TestCase {
 
 	/**

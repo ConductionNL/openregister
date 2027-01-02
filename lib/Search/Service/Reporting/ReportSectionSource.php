@@ -34,10 +34,10 @@ final class ReportSectionSource {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TYPES = ['objects', 'auditTrail'];
+	public const TYPES = ['objects', 'auditTrail', 'searchTrail'];
 
 	/**
-	 * What the section counts: `objects` or `auditTrail`.
+	 * What the section counts: `objects`, `auditTrail` or `searchTrail`.
 	 *
 	 * @var string
 	 */
@@ -79,6 +79,13 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * The working-hours clock durations are measured on (`workingClock`), null for calendar time.
+	 *
+	 * @var ReportWorkingClock|null
+	 */
+	public readonly ?ReportWorkingClock $workingClock;
+
+	/**
 	 * Whether an `objects` section counts across every register and schema the reader may read (`scope: instance`).
 	 *
 	 * @var bool
@@ -103,6 +110,10 @@ final class ReportSectionSource {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $template, array $section) {
+		if (isset($section['difference']) === true) {
+			$section = (new ReportDifference(declaration: $section['difference']))->readFrom(section: $section);
+		}
+
 		$dataSource     = self::map(value: ($template['dataSource'] ?? []));
 		$this->type     = self::typeOf(dataSource: $dataSource);
 		$this->register = self::firstText(key: 'register', sources: [$section, $dataSource]);
@@ -113,10 +124,12 @@ final class ReportSectionSource {
 		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
 		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+		$this->workingClock = self::clockOf(value: ($section['workingClock'] ?? $dataSource['workingClock'] ?? null));
 	}//end __construct()
 
 	/**
-	 * The first non-null value of a key across the sources, as text.
+	 * The first non-empty value of a key across the sources, as text. An empty string falls
+	 * through to the next source, as ReportDateWindow::hasNoWindow reads it.
 	 *
 	 * @param string                            $key     The key.
 	 * @param array<int, array<string, mixed>> $sources The sources, most specific first.
@@ -125,7 +138,7 @@ final class ReportSectionSource {
 	 */
 	private static function firstText(string $key, array $sources): string {
 		foreach ($sources as $source) {
-			if (isset($source[$key]) === true) {
+			if (isset($source[$key]) === true && (string)$source[$key] !== '') {
 				return (string)$source[$key];
 			}
 		}
@@ -167,6 +180,23 @@ final class ReportSectionSource {
 
 		return $copy;
 	}//end inPeriod()
+
+	/**
+	 * The working clock a `workingClock` declares; null for calendar time.
+	 *
+	 * @param mixed $value The raw `workingClock`.
+	 *
+	 * @return ReportWorkingClock|null
+	 *
+	 * @throws InvalidArgumentException When the declaration is not a usable clock.
+	 */
+	private static function clockOf(mixed $value): ?ReportWorkingClock {
+		if ($value === null) {
+			return null;
+		}
+
+		return new ReportWorkingClock(declaration: $value);
+	}//end clockOf()
 
 	/**
 	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.

@@ -69,7 +69,7 @@ class PatternEscapesTest extends TestCase
     {
         $chars = mb_str_split($escape);
 
-        [$pcre, $last] = (new PatternEscapes())->escape($chars, 0, ['inClass' => $inClass, 'pattern' => $escape]);
+        [$pcre, $last] = (new PatternEscapes())->escape(cursor: ['chars' => $chars, 'at' => 0], state: ['inClass' => $inClass, 'pattern' => $escape]);
 
         $this->assertSame($expected, $pcre);
         $this->assertSame(count($chars) - 1, $last);
@@ -102,6 +102,6 @@ class PatternEscapesTest extends TestCase
     {
         $this->expectException(UnsupportedPatternException::class);
 
-        (new PatternEscapes())->escape(mb_str_split($escape), 0, ['inClass' => $inClass, 'pattern' => $escape]);
+        (new PatternEscapes())->escape(cursor: ['chars' => mb_str_split($escape), 'at' => 0], state: ['inClass' => $inClass, 'pattern' => $escape]);
     }//end testEscapeWithoutPcreFormIsRefused()
 }//end class

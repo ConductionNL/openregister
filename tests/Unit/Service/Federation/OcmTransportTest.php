@@ -29,8 +29,8 @@ class OcmTransportTest extends TestCase {
 	 * @return void
 	 */
 	public function testBothServicesAreReachableUnderTheirNames(): void {
-		$providerManager = $this->createMock(originalClassName: ICloudFederationProviderManager::class);
-		$factory         = $this->createMock(originalClassName: ICloudFederationFactory::class);
+		$providerManager = $this->createMock(type: ICloudFederationProviderManager::class);
+		$factory         = $this->createMock(type: ICloudFederationFactory::class);
 
 		$transport = new OcmTransport(providerManager: $providerManager, factory: $factory);
 

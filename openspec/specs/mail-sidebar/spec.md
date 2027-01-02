@@ -226,12 +226,14 @@ Nextcloud's `OCP\Util::addScript()` is the standard mechanism for cross-app scri
 - **WHEN** the user navigates to any page
 - **THEN** no mail sidebar script MUST be registered or loaded
 - **AND** no errors MUST appear in the server log related to the mail sidebar
+- @e2e exclude the CI stack always has the Mail app, so a browser cannot open an instance without it; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\MailAppScriptListenerTest::testIgnoresWhenMailAppNotEnabled (with Mail not enabled for the user, no register is looked up, nothing is injected and no debug, warning or error line is logged)
 
 #### Scenario: Script is NOT injected for users without OpenRegister access
 - **GIVEN** a user who has no access to any OpenRegister registers
 - **WHEN** the user opens the Mail app
 - **THEN** the mail sidebar script MUST NOT be injected
 - **AND** no OpenRegister UI elements MUST appear in the Mail app
+- @e2e exclude a listener decision with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\MailAppScriptListenerTest::testIgnoresWhenUserHasNoRegisters (a Mail user who can reach no register gets no injection and no injection log line) and ::testARegisterLookupThatFailsIsAWarningAndInjectsNothing
 
 ---
 

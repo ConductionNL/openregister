@@ -88,4 +88,13 @@ final class StringFormatGroupsTest extends TestCase {
 		$this->assertTrue(WebStringFormats::all()['email']->validate('info@example.com'));
 		$this->assertFalse(WebStringFormats::all()['email']->validate('not an address'));
 	}//end testTheValidatorsCheckValues()
+
+	/**
+	 * No format name is registered by both groups.
+	 *
+	 * @return void
+	 */
+	public function testNoFormatNameIsInBothGroups(): void {
+		$this->assertSame([], array_intersect_key(DutchStringFormats::all(), WebStringFormats::all()));
+	}//end testNoFormatNameIsInBothGroups()
 }//end class

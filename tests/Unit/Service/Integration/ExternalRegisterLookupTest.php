@@ -121,7 +121,7 @@ final class ExternalRegisterLookupTest extends TestCase {
 		$this->http->expects($this->once())->method('lookup')->with(self::CONFIG, 'k')->willReturn(self::LOOKUP_OK);
 		$this->cache->method('get')->willReturn(null);
 		$this->cache->expects($this->once())->method('set')
-			->with($this->isType('string'), $this->callback(static fn (array $a): bool => $a['state'] === 'ok'), 900);
+			->with($this->isString(), $this->callback(static fn (array $a): bool => $a['state'] === 'ok'), 900);
 
 		$answer = $this->lookup()->read(new ExternalRecordRef('4', 'bag-adres', 'k'), false);
 

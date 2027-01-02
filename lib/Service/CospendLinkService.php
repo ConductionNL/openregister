@@ -721,7 +721,7 @@ class CospendLinkService implements CospendLinkServiceInterface {
 			return $link;
 		}
 
-		$this->refreshEntryFields(link: $link, project: $project, projectId: $projectId);
+		$this->refreshEntryFields(link: $link, project: ['id' => $projectId] + $project);
 		$link->setCurrency($project['currency'] ?? $link->getCurrency());
 		$link->setLinkedAt(new DateTime());
 
@@ -734,19 +734,18 @@ class CospendLinkService implements CospendLinkServiceInterface {
 	 *
 	 * A bill that can no longer be resolved leaves the bill link's name and amount untouched.
 	 *
-	 * @param CospendLink          $link      The link row.
-	 * @param array<string, mixed> $project   The project row.
-	 * @param string               $projectId The project id.
+	 * @param CospendLink          $link    The link row.
+	 * @param array<string, mixed> $project The project row, its `id` the link's project id.
 	 *
 	 * @return void
 	 */
-	private function refreshEntryFields(CospendLink $link, array $project, string $projectId): void {
+	private function refreshEntryFields(CospendLink $link, array $project): void {
 		if ($link->getEntryType() !== self::ENTRY_BILL || $link->getBillId() === null) {
 			$link->setName((string)($project['name'] ?? $link->getName()));
 			return;
 		}
 
-		$bill = $this->getTables()->fetchBill(projectId: $projectId, billId: (int)$link->getBillId());
+		$bill = $this->getTables()->fetchBill(projectId: (string)$project['id'], billId: (int)$link->getBillId());
 		if ($bill !== null) {
 			$link->setName((string)($bill['what'] ?? $link->getName()));
 			$link->setAmount($bill['amount'] ?? $link->getAmount());

@@ -75,12 +75,14 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\ParentInheritance::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsProvenance::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationGraphDownload::class)]
 class ObjectRelationsControllerRouteAddressTest extends TestCase {
 	/**
 	 * The graph, affected, tree and export routes, built from the same arguments as the last controller().

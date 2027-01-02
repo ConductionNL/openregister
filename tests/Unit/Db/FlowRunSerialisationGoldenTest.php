@@ -65,6 +65,7 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'correlationKey' => 'string',
 		'created' => 'datetime',
 		'updated' => 'datetime',
+		'finishedAt' => 'datetime',
 	];
 
 	/**
@@ -101,7 +102,9 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'parentRunUuid' => null,
 		'correlationKey' => null,
 		'created' => null,
-		'updated' => null,		'mode' => 'run',
+		'updated' => null,
+		'finishedAt' => null,
+		'mode' => 'run',
 		'summary' => [
 			'outcomes' => ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'kept' => 0, 'deleted' => 0, 'skipped' => 0, 'failed' => 0],
 			'steps' => [],
@@ -154,7 +157,9 @@ final class FlowRunSerialisationGoldenTest extends TestCase {
 		'parentRunUuid' => 'parentRunUuid-v',
 		'correlationKey' => 'correlationKey-v',
 		'created' => '2026-01-02T03:04:05+00:00',
-		'updated' => '2026-01-02T03:04:05+00:00',		'mode' => 'run',
+		'updated' => '2026-01-02T03:04:05+00:00',
+		'finishedAt' => '2026-01-02T03:04:05+00:00',
+		'mode' => 'run',
 		'summary' => [
 			'outcomes' => ['created' => 0, 'updated' => 0, 'unchanged' => 0, 'kept' => 0, 'deleted' => 0, 'skipped' => 0, 'failed' => 0],
 			'steps' => [],

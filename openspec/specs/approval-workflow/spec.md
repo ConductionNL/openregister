@@ -290,6 +290,8 @@ count or search MUST include it until approval.
 - **THEN** no subsidieaanvraag object with that uuid exists
 - **AND** the audit trail records the submission, the rejection and the reason
 
+@e2e exclude covered by tests/Unit/Listener/ChangeGateListenerRejectedCreateTest.php::testARejectedSubmissionOnACreateGateIsNeverStored (phpunit: no object is written) and ::testTheAuditTrailRecordsTheSubmissionTheRejectionAndItsReason (phpunit: the record's trail gets a held and a rejected entry carrying the submitter, the reviewer and the reason)
+
 ### Requirement: The submitter cannot approve their own change
 
 The approval of a pending change SHALL run as the chain's task sequence with
@@ -302,6 +304,7 @@ anyone acting on the submitter's behalf.
 - **WHEN** the clerk approves the task in their inbox
 - **THEN** the approval is refused with the separation-of-duties reason
 - **AND** the pending change stays open
+- @e2e exclude a decision guard with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\ChangeGateListenerDecisionTest::testTheSubmittersOwnDecisionIsRefusedForSeparationOfDuties (the submitter's decision is refused naming separation of duties, a colleague's passes; seen red with the guard emptied)
 
 ### Requirement: Approval applies the change and rejection discards it
 
@@ -316,4 +319,5 @@ change for the same gate MUST be refused with 409.
 - **WHEN** a colleague in `financieel-beheer` approves it
 - **THEN** `GET` on the supplier returns the new `iban`
 - **AND** the audit trail names the clerk as submitter and the colleague as approver
+- @e2e exclude {an approval decision with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Listener\ChangeGateListenerApplyTest::testAnApprovalAppliesTheChangeThroughTheSavePathAndRemovesIt (the new iban is saved over the stored record through the save path and the pending change is removed) and ChangeGateListenerDecisionTest::testAHeldChangeStartsTheChainsSequenceWithTheSubmitterAsRequester (the sequence records the clerk as requester, the approval event names the approver); seen red with the apply save skipped}
 

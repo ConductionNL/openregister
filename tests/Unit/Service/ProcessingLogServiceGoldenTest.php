@@ -29,8 +29,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
@@ -51,7 +51,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingLogEntry::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Verwerkingsactiviteit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ReadCaptureRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Gdpr\ProcessingAnnotationReader::class)]
@@ -112,14 +112,14 @@ final class ProcessingLogServiceGoldenTest extends TestCase {
 	/**
 	 * Activities by reference.
 	 *
-	 * @var array<string, Verwerkingsactiviteit>
+	 * @var array<string, ProcessingActivity>
 	 */
 	private array $activities = [];
 
 	/**
 	 * Fallback activities inserted.
 	 *
-	 * @var list<Verwerkingsactiviteit>
+	 * @var list<ProcessingActivity>
 	 */
 	private array $inserted = [];
 
@@ -167,7 +167,7 @@ final class ProcessingLogServiceGoldenTest extends TestCase {
 			return count($entries);
 		});
 
-		$vrwMapper = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$vrwMapper = $this->createMock(ProcessingActivityMapper::class);
 		$vrwMapper->method('resolveReference')->willReturnCallback(fn (string $reference) => ($this->activities[$reference] ?? null));
 		$vrwMapper->method('findByCode')->willReturnCallback(fn (string $code) => ($this->activities['code:' . $code] ?? null));
 		$vrwMapper->method('insert')->willReturnCallback(function ($activity) {
@@ -228,10 +228,10 @@ final class ProcessingLogServiceGoldenTest extends TestCase {
 	 * @param string $uuid   The uuid.
 	 * @param string $status The status.
 	 *
-	 * @return Verwerkingsactiviteit
+	 * @return ProcessingActivity
 	 */
-	private function activity(string $uuid, string $status = 'published'): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(string $uuid, string $status = 'published'): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid($uuid);
 		$activity->setStatus($status);
 		return $activity;

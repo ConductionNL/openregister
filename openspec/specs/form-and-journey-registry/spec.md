@@ -22,7 +22,6 @@ the journey writes to. The visitor SHALL see a confirmation, and SHALL NOT see o
 - **GIVEN** a form whose journey declares an access other than `anonymous`
 - **WHEN** a visitor without an account opens its public address
 - **THEN** the form is not shown and nothing is written
-- @e2e exclude covered by tests/Unit/Service/Form/PublicFormDefinitionTest.php::testAFormThatNeedsAnAccountStaysClosed (phpunit)
 
 ### Requirement: A form body MUST validate through the canonical manifest validator
 
@@ -265,6 +264,7 @@ A journey MAY declare `mode: update` with a target schema. It SHALL then be star
 - **GIVEN** the same link and journey, and an object field `status` the journey does not declare
 - **WHEN** a client submits `status: afgehandeld` through the run
 - **THEN** the answer is refused and `status` keeps its value
+- @e2e exclude a client posting a field the form never shows cannot be staged from the form screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Form\LinkUpdateRunTest::testAFieldOutsideTheJourneyIsRefusedAndNothingIsSaved (`status: afgehandeld` is refused with 422 and the finding `out-of-journey` for `status`, and the object is never saved)
 
 ### Requirement: A journey write MAY repeat per list item, each item to its own target (REQ-FJR-009)
 
@@ -342,3 +342,4 @@ keep refusing an unknown property.
 - WHEN the binding is validated
 - THEN no `property-unknown` finding is raised for `kvkNummer`
 - AND the submitted case carries `{name: kvkNummer, value: <the fixed value>}` in `properties`
+- @e2e exclude {no screen: a form binding is judged server-side and the answer folds into the case on submit; asserted by FormDestinationValidatorDestinationBehaviourTest::testAFixedValueAnswersADefinitionOfAnExtendingSchema (no `property-unknown` for the fixed `kvkNummer`) and ExtendingFormValuesTest::testAnswersFoldIntoTheArrayAsText (the answer folds into `properties` as `{name, value}`)}

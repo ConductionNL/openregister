@@ -49,7 +49,7 @@
 							}}</span>
 						</button>
 					</li>
-					<li>
+					<li v-if="uploadAvailable">
 						<button
 							type="button"
 							class="or-import-wizard__card"
@@ -296,6 +296,12 @@
 						</li>
 					</ul>
 				</template>
+				<p
+					v-for="(note, index) in previewNotices"
+					:key="'note-' + index"
+					class="or-import-wizard__note">
+					{{ note }}
+				</p>
 				<ul
 					v-if="generalWarnings.length > 0"
 					class="or-import-wizard__warnings">
@@ -459,10 +465,12 @@ import {
 	importPayload,
 	initialInclude,
 	initialPlan,
+	isNotice,
 	pickFields,
 	propertyWarnings,
 	resultRows,
 	targetFields,
+	UPLOAD_AVAILABLE,
 	UPLOAD_SOURCE,
 	uploadPayload,
 	warningText,
@@ -499,6 +507,7 @@ export default {
 		const transfer = navigationStore.transferData || {}
 		return {
 			UPLOAD_SOURCE,
+			uploadAvailable: UPLOAD_AVAILABLE,
 			navigationStore,
 			importStore: useSchemaImportStore(),
 			...wizardStart(transfer),
@@ -633,7 +642,9 @@ export default {
 		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		warningCount() {
-			const total = (this.preview?.warnings || []).length
+			const total = (this.preview?.warnings || []).filter(
+				(warning) => !isNotice(warning),
+			).length
 			return n('openregister', '{count} warning', '{count} warnings', total, {
 				count: total,
 			})
@@ -685,11 +696,24 @@ export default {
 			return (this.preview?.warnings || [])
 				.filter(
 					(warning) =>
-						!names.some(
+						!isNotice(warning)
+						&& !names.some(
 							(name) => propertyWarnings([warning], name).length > 0,
 						),
 				)
 				.map(warningText)
+		},
+
+		/**
+		 * The notes of the preview, translated: what the import did that is no problem.
+		 *
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
+		 */
+		previewNotices() {
+			const notes = (this.preview?.warnings || []).filter(isNotice)
+			return notes.length === 0
+				? []
+				: [t('openregister', 'Read from the repository, not yet published on the static site')]
 		},
 
 		/**
@@ -1066,6 +1090,7 @@ export default {
 		 * Ask the store for the preview of the own file or the picked reference.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		fetchPreview() {
 			if (this.providerId === UPLOAD_SOURCE) {
@@ -1079,6 +1104,7 @@ export default {
 
 		/**
 		 * Seed the include list, the reference plan, the slug and the title from the preview.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		startFromPreview() {
 			this.include = initialInclude(this.preview)
@@ -1126,6 +1152,7 @@ export default {
 		 * Clear the error and, on the find step of a relink, relink instead of moving on.
 		 *
 		 * @return {boolean} Whether the step relinked.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		relinkInstead() {
 			this.error = ''
@@ -1140,6 +1167,7 @@ export default {
 		 * The work of leaving the current step: search, preview or import.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		async leaveStep() {
 			const work = {
@@ -1156,6 +1184,7 @@ export default {
 		 * Search a provider the first time its step is left; the own file needs no search.
 		 *
 		 * @return {Promise<void>|undefined}
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		searchOnce() {
 			if (this.providerId !== UPLOAD_SOURCE && !this.searched) {
@@ -1168,6 +1197,7 @@ export default {
 		 * Show a failed step: under the own-file picker on its find step, else as the wizard's error.
 		 *
 		 * @param {Error} error The error.
+		 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-008
 		 */
 		showStepError(error) {
 			if (this.step === 'find' && this.providerId === UPLOAD_SOURCE) {
@@ -1260,6 +1290,11 @@ export default {
 	gap: calc(var(--default-grid-baseline) * 2);
 }
 
+.or-import-wizard__note {
+	margin: 0;
+	color: var(--color-text-maxcontrast);
+}
+
 .or-import-wizard__cards {
 	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
 }
@@ -1277,6 +1312,7 @@ export default {
 
 .or-import-wizard__card,
 .or-import-wizard__row {
+	position: relative;
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -1332,7 +1368,17 @@ export default {
 .or-import-wizard__card--selected,
 .or-import-wizard__row--selected {
 	border-color: var(--color-primary-element);
-	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.or-import-wizard__card--selected::before,
+.or-import-wizard__row--selected::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 
 .or-import-wizard__card:disabled {
@@ -1357,12 +1403,22 @@ export default {
 }
 
 .or-import-wizard__licence {
+	position: relative;
 	margin: 0;
 	padding: calc(var(--default-grid-baseline) * 2)
 		calc(var(--default-grid-baseline) * 3);
 	border-radius: var(--border-radius-large);
 	background: var(--color-primary-element-light);
-	box-shadow: inset 3px 0 0 0 var(--color-primary-element);
 	color: var(--color-main-text);
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.or-import-wizard__licence::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius-large);
+	border-inline-start: 3px solid var(--color-primary-element);
+	pointer-events: none;
 }
 </style>

@@ -15,11 +15,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Confidentiality;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Confidentiality\ConfidentialityReader
- */
+#[CoversClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReader::class)]
 final class ConfidentialityReaderTest extends TestCase {
 
 	/**

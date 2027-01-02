@@ -50,3 +50,24 @@ with `autoWhen` on one transition, and `firesAt` on a graph block.
 - **WHEN** the object is moved to another state before the date passes
 - **THEN** the timer MUST be cancelled with a reason and MUST NOT fire
 - @e2e exclude no screen; asserted by LifecycleScheduleReconcilerTest::testAnObjectNoLongerScheduledCancelsItsTimer (phpunit)
+
+#### Scenario: A date fires at the start of the next day in the instance time zone
+
+- **GIVEN** an instance whose configured default time zone is Europe/Amsterdam, and an object with `bookingClosesOn: 2027-03-15` (format `date`) saved in a `firesAt` source state
+- **WHEN** its lifecycle timer is armed
+- **THEN** it fires at 2027-03-16T00:00 Europe/Amsterdam
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleFireMomentTest::testWithoutAZoneTheInstanceDefaultTimeZoneIsRead
+
+#### Scenario: A DST change between anchor and moment does not move the fire time
+
+- **GIVEN** a `date-time` moment the day after a DST change
+- **WHEN** the timer is armed
+- **THEN** its anchor plus one calendar day equals the moment, so the fire time is the moment and a save without a change keeps the timer
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Service\Lifecycle\LifecycleScheduleTimersTest::testTheAnchorPlusOneCalendarDayIsTheMomentAcrossADstChange
+
+#### Scenario: A deleted object's lifecycle timer is cancelled
+
+- **GIVEN** an object with an armed `firesAt` lifecycle timer
+- **WHEN** the object is deleted
+- **THEN** its lifecycle timers are cancelled, and no refused transition is logged when the moment passes
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:Listener\LifecycleScheduleListenerTest::testADeletedObjectHasItsLifecycleTimersCancelled

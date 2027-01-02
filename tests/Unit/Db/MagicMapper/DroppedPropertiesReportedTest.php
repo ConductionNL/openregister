@@ -69,6 +69,25 @@ final class DroppedPropertiesReportedTest extends TestCase {
 	}//end testSingleSaveListsDroppedPropertiesInSelf()
 
 	/**
+	 * A property the schema does not declare is named in the response and is not kept on the object.
+	 *
+	 * @spec openspec/specs/object-save-semantics/spec.md#scenario-single-save
+	 *
+	 * @return void
+	 */
+	public function testAnUndeclaredPropertyIsReportedAndNotStored(): void {
+		$entity = new ObjectEntity();
+		$entity->setUuid(self::UUID);
+		$entity->setObject(['title' => 'T1', 'bogus' => 1]);
+
+		(new MagicDroppedProperties(logger: new NullLogger()))->forgetOn(entity: $entity, schema: self::schema());
+
+		$this->assertSame(['bogus'], $entity->getDroppedProperties());
+		$this->assertArrayNotHasKey('bogus', $entity->getObject());
+		$this->assertSame('T1', $entity->getObject()['title']);
+	}//end testAnUndeclaredPropertyIsReportedAndNotStored()
+
+	/**
 	 * Nothing dropped leaves @self without the key.
 	 *
 	 * @return void

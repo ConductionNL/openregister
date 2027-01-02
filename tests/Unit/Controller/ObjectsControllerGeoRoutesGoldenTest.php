@@ -41,6 +41,7 @@ use ReflectionClass;
 #[CoversClass(\OCA\OpenRegister\Search\Controller\GeoController::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrs::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\GeoServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GeoListingParams::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Geo\FeatureShape::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoResponseCrsFactory::class)]

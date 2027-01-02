@@ -158,9 +158,14 @@ class DuplicateDetectionServiceGoldenTest extends TestCase {
 	}
 
 	/**
+	 * Each sweep, candidate check and threshold case answers as recorded.
+	 *
 	 * @param array<string, mixed> $case The case.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-below-threshold-pairs-are-excluded
+	 * @spec openspec/specs/duplicate-detection/spec.md#scenario-blocking-keys-restrict-comparison
 	 */
 	#[DataProvider('cases')]
 	public function testGolden(array $case): void {

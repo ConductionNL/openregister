@@ -39,7 +39,7 @@ final class ReadRuleRequestsBypassTest extends TestCase {
 	 * @return ObjectEntityInterface
 	 */
 	private function object(?string $owner): ObjectEntityInterface {
-		$object = $this->createMock(ObjectEntityInterface::class);
+		$object = $this->createMock(type: ObjectEntityInterface::class);
 		$object->method('getOwner')->willReturn($owner);
 		return $object;
 	}//end object()
@@ -50,11 +50,11 @@ final class ReadRuleRequestsBypassTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministratorBypassesTheRules(): void {
-		$byFlag  = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'anna', groups: [], administrator: true), object: $this->object('jan'));
-		$byGroup = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'anna', groups: ['admin']), object: $this->object('jan'));
+		$byFlag  = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'anna', groups: [], administrator: true), object: $this->object(owner: 'jan'));
+		$byGroup = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'anna', groups: ['admin']), object: $this->object(owner: 'jan'));
 
-		$this->assertTrue($byFlag->bypassesRules());
-		$this->assertTrue($byGroup->bypassesRules());
+		$this->assertTrue(condition: $byFlag->bypassesRules());
+		$this->assertTrue(condition: $byGroup->bypassesRules());
 	}//end testAnAdministratorBypassesTheRules()
 
 	/**
@@ -63,11 +63,11 @@ final class ReadRuleRequestsBypassTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheOwnerBypassesTheRulesAndAnotherUserDoesNot(): void {
-		$owner = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'jan', groups: ['redactie'], administrator: false), object: $this->object('jan'));
-		$other = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'piet', groups: ['redactie'], administrator: false), object: $this->object('jan'));
+		$owner = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'jan', groups: ['redactie'], administrator: false), object: $this->object(owner: 'jan'));
+		$other = new ReadRuleRequests(caller: new ReadRuleCaller(userId: 'piet', groups: ['redactie'], administrator: false), object: $this->object(owner: 'jan'));
 
-		$this->assertTrue($owner->bypassesRules());
-		$this->assertFalse($other->bypassesRules());
+		$this->assertTrue(condition: $owner->bypassesRules());
+		$this->assertFalse(condition: $other->bypassesRules());
 	}//end testTheOwnerBypassesTheRulesAndAnotherUserDoesNot()
 
 	/**
@@ -76,8 +76,8 @@ final class ReadRuleRequestsBypassTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerWhoIsNotSignedInDoesNotBypass(): void {
-		$anonymous = new ReadRuleRequests(caller: new ReadRuleCaller(userId: null, groups: ['admin'], administrator: true), object: $this->object(null));
+		$anonymous = new ReadRuleRequests(caller: new ReadRuleCaller(userId: null, groups: ['admin'], administrator: true), object: $this->object(owner: null));
 
-		$this->assertFalse($anonymous->bypassesRules());
+		$this->assertFalse(condition: $anonymous->bypassesRules());
 	}//end testACallerWhoIsNotSignedInDoesNotBypass()
 }//end class

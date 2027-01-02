@@ -76,8 +76,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\WritePhase::class)]
 #[UsesClass(\OCA\OpenRegister\Support\UnknownFilterKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\DraftKeysOnList::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ListingSyncParams::class)]

@@ -38,6 +38,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -49,7 +50,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedSourceResponses::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\MapLinksControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectLinkRoute::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
@@ -57,15 +58,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PoiDraft::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Controller\Trait\ResolvesLinkedObjectTrait::class)]
 class MapLinksControllerActionsTest extends TestCase {
 	/**
 	 * The NC Maps link service double.

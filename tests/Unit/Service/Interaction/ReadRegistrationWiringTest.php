@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ReadHistoryInterface;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\ReadScope;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
@@ -60,10 +61,11 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Object\GetObjectSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ReadScope::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ObjectReadChecks::class)]
 class ReadRegistrationWiringTest extends TestCase {
 
 	/**
@@ -102,8 +104,8 @@ class ReadRegistrationWiringTest extends TestCase {
 			)
 		);
 
-		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, rbac: true, multitenancy: true, audit: true));
-		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, rbac: true, multitenancy: true, audit: false));
+		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)));
+		$getObject->find(request: new ObjectFindRequest(id: 'uuid-a', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false)));
 	}//end testGetObjectRegistersTheReadThroughTheAbstraction()
 
 	/**

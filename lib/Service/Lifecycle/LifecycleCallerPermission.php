@@ -55,20 +55,18 @@ final class LifecycleCallerPermission
 	}//end __construct()
 
 	/**
-	 * Whether the caller holds the action on the object under its schema.
+	 * Whether the caller holds the asked action on the object.
 	 *
-	 * @param Schema       $schema The object's schema.
-	 * @param ObjectEntity $object The object.
-	 * @param string       $action The action asked for (read, update, or a declared one).
+	 * @param PermissionAsk $ask    The schema and the action asked for (read, update, or a declared one).
+	 * @param ObjectEntity  $object The object.
 	 *
 	 * @return bool True when the caller holds it.
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function may(Schema $schema, ObjectEntity $object, string $action): bool {
+	public function may(PermissionAsk $ask, ObjectEntity $object): bool {
 		return $this->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: $action))
-				->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
+			ask: $ask->askedBy(userId: $this->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
 				->about(object: $object, register: null)
 		) !== false;
 	}//end may()

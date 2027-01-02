@@ -44,7 +44,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -75,6 +75,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
 #[UsesClass(NotAuthorizedException::class)]
 #[UsesClass(HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowSections::class)]
 class ReportTemplateGeneratorTest extends TestCase {
 
@@ -133,7 +134,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$pdf = $this->createMock(PdfReportWriter::class);
 		$pdf->method('write')->willReturnCallback(
 			static fn (array $dashboard, array $resolvedWidgets): string => json_encode(
-				['title' => $dashboard['titel'], 'organisation' => $dashboard['category'], 'widgets' => $resolvedWidgets]
+				['title' => $dashboard['title'], 'organisation' => $dashboard['category'], 'widgets' => $resolvedWidgets]
 			)
 		);
 		$render = new ReportRenderService(
@@ -245,6 +246,24 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->assertSame('total', $report['widgets'][5]['widget']['type']);
 	}//end testAYearsSectionShowsEachYearOldestFirst()
 
+	/**
+	 * @spec openspec/changes/report-section-comparison-period/specs/rapportage-bi-export/spec.md#requirement-a-widget-reads-a-report-section-of-a-chosen-comparison-period
+	 *
+	 * @return void
+	 */
+	public function testEachComparisonBlockNamesItsComparisonAndTheRequestedBlockNone(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			['key' => 'result', 'type' => 'total', 'years' => 2, 'compareWithPreviousPeriod' => true, 'compareWithPreviousYear' => true],
+		];
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame(
+			['earlier-year', '', 'previous-period', 'previous-year'],
+			array_map(static fn (array $entry): string => (string)($entry['widget']['comparison'] ?? ''), $report['widgets'])
+		);
+	}//end testEachComparisonBlockNamesItsComparisonAndTheRequestedBlockNone()
+
 	public function testAYearsValueOutsideOneToTwentyIsRefused(): void {
 		$template = $this->template();
 		$template['sections'] = [['key' => 'total', 'type' => 'total', 'years' => 21]];
@@ -252,6 +271,54 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 	}//end testAYearsValueOutsideOneToTwentyIsRefused()
+
+	public function testATemplateWithoutADateWindowCountsWithoutAPeriodFilter(): void {
+		$template = $this->template();
+		$template['dateField'] = 'none';
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+
+		$this->assertCount(1, $this->runs);
+		$this->assertArrayNotHasKey('_created', $this->runs[0]['query']->filter);
+		$this->assertArrayNotHasKey('none', $this->runs[0]['query']->filter);
+	}//end testATemplateWithoutADateWindowCountsWithoutAPeriodFilter()
+
+	public function testASectionWithoutADateWindowNamesNoPeriod(): void {
+		$template = $this->template();
+		$template['dateField'] = 'none';
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$report = $this->generatedWidgets($template);
+
+		$this->assertSame('', $report['widgets'][0]['widget']['subtitle']);
+	}//end testASectionWithoutADateWindowNamesNoPeriod()
+
+	public function testADatedSectionStillNamesItsPeriod(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'total', 'type' => 'total']];
+
+		$report = $this->generatedWidgets($template);
+
+		$label = (new ReportPeriod('2026-01-01', '2026-12-31'))->label();
+		$this->assertNotSame('', $label);
+		$this->assertSame($label, $report['widgets'][0]['widget']['subtitle']);
+	}//end testADatedSectionStillNamesItsPeriod()
+
+	public function testATemplateWithoutADateWindowRefusesAComparisonBeforeReading(): void {
+		$template = $this->template();
+		$template['dateField'] = 'none';
+		$template['sections'] = [['key' => 'total', 'type' => 'total', 'compareWithPreviousYear' => true]];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('a comparison without a date window must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('compareWithPreviousYear', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testATemplateWithoutADateWindowRefusesAComparisonBeforeReading()
 
 	public function testAFiscalYearStartOutsideOneToTwelveIsRefusedWhateverThePeriod(): void {
 		$template = $this->template();
@@ -599,7 +666,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, auditTrail: $trail))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
 	/**
@@ -629,7 +696,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, auditTrail: $trail))
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, trails: new \OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources(auditTrail: $trail)))
 			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 

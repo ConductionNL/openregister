@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachPending::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ShapesAttachRequestTest extends TestCase
 {
 
@@ -81,7 +82,7 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return ShaclAttachPending The store.
 	 */
 	private function pending(): ShaclAttachPending {
-		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
 				$this->config[$key] = $value;
@@ -94,7 +95,7 @@ class ShapesAttachRequestTest extends TestCase
 				unset($this->config[$key]);
 			}
 		);
-		$time = $this->createMock(ITimeFactory::class);
+		$time = $this->createMock(type: ITimeFactory::class);
 		$time->method('getTime')->willReturn(1798416000);
 
 		return new ShaclAttachPending(appConfig: $appConfig, time: $time);
@@ -109,7 +110,7 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return ShapesAttachRequest The subject.
 	 */
 	private function request(int $bytes, ShapeAttachment $attachment): ShapesAttachRequest {
-		$sources = $this->createMock(ShapesSource::class);
+		$sources = $this->createMock(type: ShapesSource::class);
 		$sources->method('fromUrl')->willReturnCallback(
 			function (string $url, array $via) use ($bytes): ShapesDocument {
 				$this->fetched[] = [$url, $via];
@@ -117,7 +118,7 @@ class ShapesAttachRequestTest extends TestCase
 				return new ShapesDocument(body: str_repeat('#', $bytes), about: ['format' => 'turtle', 'source' => array_filter($source)]);
 			}
 		);
-		$jobList = $this->createMock(IJobList::class);
+		$jobList = $this->createMock(type: IJobList::class);
 		$jobList->method('add')->willReturnCallback(
 			function (string $job, mixed $argument): void {
 				$this->jobs[] = [$job, $argument];
@@ -148,22 +149,22 @@ class ShapesAttachRequestTest extends TestCase
 	 */
 	public function testASmallDocumentIsAttachedInline(): void {
 		$updated    = self::schema();
-		$attachment = $this->createMock(ShapeAttachment::class);
+		$attachment = $this->createMock(type: ShapeAttachment::class);
 		$attachment->expects($this->once())->method('attach')
 			->with(
 				$this->anything(),
-				$this->callback(static fn (ShapesDocument $document): bool => $document->userId === 'admin' && $document->mode === 'warn')
+				$this->callback(callback: static fn (ShapesDocument $document): bool => $document->userId === 'admin' && $document->mode === 'warn')
 			)
 			->willReturn($updated);
 
 		$result = $this->request(bytes: ShapesAttachRoute::INLINE_LIMIT_BYTES, attachment: $attachment)
 			->attachUrl(schema: self::schema(), request: ['url' => self::URL, 'provider' => 'ggm', 'userId' => 'admin', 'mode' => 'warn']);
 
-		$this->assertFalse($result['queued']);
-		$this->assertSame($updated, $result['schema']);
-		$this->assertSame([[self::URL, ['provider' => 'ggm']]], $this->fetched, 'fetched through the named provider');
-		$this->assertSame([], $this->jobs);
-		$this->assertSame([], $this->config);
+		$this->assertFalse(condition: $result['queued']);
+		$this->assertSame(expected: $updated, actual: $result['schema']);
+		$this->assertSame(expected: [[self::URL, ['provider' => 'ggm']]], actual: $this->fetched, message: 'fetched through the named provider');
+		$this->assertSame(expected: [], actual: $this->jobs);
+		$this->assertSame(expected: [], actual: $this->config);
 	}//end testASmallDocumentIsAttachedInline()
 
 	/**
@@ -172,18 +173,18 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testALargeDocumentIsQueuedAsPreparing(): void {
-		$attachment = $this->createMock(ShapeAttachment::class);
+		$attachment = $this->createMock(type: ShapeAttachment::class);
 		$attachment->expects($this->never())->method('attach');
 
 		$result = $this->request(bytes: (ShapesAttachRoute::INLINE_LIMIT_BYTES + 1), attachment: $attachment)
 			->attachUrl(schema: self::schema(), request: ['url' => self::URL, 'provider' => 'ggm', 'userId' => 'admin', 'other' => 'x']);
 
-		$this->assertTrue($result['queued']);
+		$this->assertTrue(condition: $result['queued']);
 		$this->assertSame(
-			[[ShaclAttachJob::class, ['schemaId' => 7, 'url' => self::URL, 'provider' => 'ggm', 'userId' => 'admin']]],
-			$this->jobs
+			expected: [[ShaclAttachJob::class, ['schemaId' => 7, 'url' => self::URL, 'provider' => 'ggm', 'userId' => 'admin']]],
+			actual: $this->jobs
 		);
-		$this->assertSame(['state' => 'preparing', 'url' => self::URL, 'since' => 1798416000], $this->pending()->of(schemaId: 7));
+		$this->assertSame(expected: ['state' => 'preparing', 'url' => self::URL, 'since' => 1798416000], actual: $this->pending()->of(schemaId: 7));
 	}//end testALargeDocumentIsQueuedAsPreparing()
 
 	/**
@@ -192,14 +193,14 @@ class ShapesAttachRequestTest extends TestCase
 	 * @return void
 	 */
 	public function testAnInlineRequestIsNeverQueued(): void {
-		$attachment = $this->createMock(ShapeAttachment::class);
+		$attachment = $this->createMock(type: ShapeAttachment::class);
 		$attachment->expects($this->once())->method('attach')->willReturn(self::schema());
 
 		$result = $this->request(bytes: (ShapesAttachRoute::INLINE_LIMIT_BYTES + 1), attachment: $attachment)
 			->attachUrl(schema: self::schema(), request: ['url' => self::URL, 'inline' => true]);
 
-		$this->assertFalse($result['queued']);
-		$this->assertSame([], $this->jobs);
+		$this->assertFalse(condition: $result['queued']);
+		$this->assertSame(expected: [], actual: $this->jobs);
 	}//end testAnInlineRequestIsNeverQueued()
 
 	/**
@@ -213,13 +214,13 @@ class ShapesAttachRequestTest extends TestCase
 
 		$pending->failed(schemaId: 7, refusal: ['error' => 'shapes_no_target', 'message' => 'No shape targets it.', 'detail' => ['classIri' => 'https://example.org/P']]);
 		$record = $pending->of(schemaId: 7);
-		$this->assertSame('failed', $record['state']);
-		$this->assertSame('shapes_no_target', $record['error']);
-		$this->assertSame(['classIri' => 'https://example.org/P'], $record['detail']);
-		$this->assertSame(self::URL, $record['url']);
+		$this->assertSame(expected: 'failed', actual: $record['state']);
+		$this->assertSame(expected: 'shapes_no_target', actual: $record['error']);
+		$this->assertSame(expected: ['classIri' => 'https://example.org/P'], actual: $record['detail']);
+		$this->assertSame(expected: self::URL, actual: $record['url']);
 
 		$pending->clear(schemaId: 7);
-		$this->assertNull($pending->of(schemaId: 7));
+		$this->assertNull(actual: $pending->of(schemaId: 7));
 	}//end testThePendingStateRecordsAFailureAndClears()
 
 	/**
@@ -232,11 +233,11 @@ class ShapesAttachRequestTest extends TestCase
 
 		$changed = $document->with(about: ['mode' => 'warn']);
 
-		$this->assertSame(self::URL, $changed->url());
-		$this->assertSame('turtle', $changed->format);
-		$this->assertSame('warn', $changed->mode);
-		$this->assertNull($document->mode, 'the original is unchanged');
-		$this->assertNull((new ShapesDocument(body: '#'))->url(), 'an upload has no URL');
-		$this->assertSame(['kind' => 'upload'], (new ShapesDocument(body: '#'))->source);
+		$this->assertSame(expected: self::URL, actual: $changed->url());
+		$this->assertSame(expected: 'turtle', actual: $changed->format);
+		$this->assertSame(expected: 'warn', actual: $changed->mode);
+		$this->assertNull(actual: $document->mode, message: 'the original is unchanged');
+		$this->assertNull(actual: (new ShapesDocument(body: '#'))->url(), message: 'an upload has no URL');
+		$this->assertSame(expected: ['kind' => 'upload'], actual: (new ShapesDocument(body: '#'))->source);
 	}//end testADocumentKnowsItsUrlAndKeepsItsFacts()
 }//end class

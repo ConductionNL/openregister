@@ -38,7 +38,7 @@ class EntityRelationAnonymiserTest extends TestCase {
 	 * @return EntityRelationAnonymiser
 	 */
 	private function anonymiser(): EntityRelationAnonymiser {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 
 		return new EntityRelationAnonymiser(db: $db, tableName: 'openregister_entity_relations');
@@ -54,15 +54,15 @@ class EntityRelationAnonymiserTest extends TestCase {
 
 		$total = $this->anonymiser()->markWithPlaceholders(fileId: 3, placeholders: [7 => '[PERSOON: 1]', 8 => '[PERSOON: 2]']);
 
-		$this->assertSame(4, $total);
+		$this->assertSame(expected: 4, actual: $total);
 		$log = implode("\n", $this->queryLog);
-		$this->assertSame(2, substr_count($log, 'executeStatement()'), 'one update per entity');
-		$this->assertMatchesRegularExpression('/^#1 param :p\d+ = \[PERSOON: 1\]/m', $log);
-		$this->assertMatchesRegularExpression('/^#2 param :p\d+ = \[PERSOON: 2\]/m', $log);
+		$this->assertSame(expected: 2, actual: substr_count($log, 'executeStatement()'), message: 'one update per entity');
+		$this->assertMatchesRegularExpression(pattern: '/^#1 param :p\d+ = \[PERSOON: 1\]/m', string: $log);
+		$this->assertMatchesRegularExpression(pattern: '/^#2 param :p\d+ = \[PERSOON: 2\]/m', string: $log);
 		foreach (['#1', '#2'] as $builder) {
 			$found = preg_match('/^' . $builder . ' expr\.eq\(skip_anonymization, (:p\d+)/m', $log, $match);
-			$this->assertSame(1, $found, 'the update of ' . $builder . ' excludes skipped rows');
-			$this->assertMatchesRegularExpression('/^' . $builder . ' param ' . $match[1] . ' = false\b/m', $log);
+			$this->assertSame(expected: 1, actual: $found, message: 'the update of ' . $builder . ' excludes skipped rows');
+			$this->assertMatchesRegularExpression(pattern: '/^' . $builder . ' param ' . $match[1] . ' = false\b/m', string: $log);
 		}
 	}//end testEachEntityGetsItsOwnPlaceholderAndTheRowsAreSummed()
 
@@ -72,8 +72,8 @@ class EntityRelationAnonymiserTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoPlaceholdersUpdateNothing(): void {
-		$this->assertSame(0, $this->anonymiser()->markWithPlaceholders(fileId: 3, placeholders: []));
-		$this->assertSame([], $this->queryLog);
+		$this->assertSame(expected: 0, actual: $this->anonymiser()->markWithPlaceholders(fileId: 3, placeholders: []));
+		$this->assertSame(expected: [], actual: $this->queryLog);
 	}//end testNoPlaceholdersUpdateNothing()
 
 	/**
@@ -85,10 +85,10 @@ class EntityRelationAnonymiserTest extends TestCase {
 		$this->anonymiser()->anonymisedRowsQuery(fileId: 3, columns: ['r.id', 'e.value']);
 
 		$log = implode("\n", $this->queryLog);
-		$this->assertStringContainsString('select(r.id, e.value)', $log);
-		$this->assertStringContainsString('from(openregister_entity_relations, r)', $log);
-		$this->assertStringContainsString('expr.eq(r.anonymized,', $log);
-		$this->assertStringContainsString('orderBy(r.position_start, ASC)', $log);
-		$this->assertStringNotContainsString('executeQuery()', $log, 'the caller runs the query');
+		$this->assertStringContainsString(needle: 'select(r.id, e.value)', haystack: $log);
+		$this->assertStringContainsString(needle: 'from(openregister_entity_relations, r)', haystack: $log);
+		$this->assertStringContainsString(needle: 'expr.eq(r.anonymized,', haystack: $log);
+		$this->assertStringContainsString(needle: 'orderBy(r.position_start, ASC)', haystack: $log);
+		$this->assertStringNotContainsString(needle: 'executeQuery()', haystack: $log, message: 'the caller runs the query');
 	}//end testTheAnonymisedRowsQuerySelectsAFilesAnonymizedRowsInOrder()
 }//end class

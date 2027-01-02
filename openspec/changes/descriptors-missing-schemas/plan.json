@@ -1,0 +1,5 @@
+{
+  "change": "descriptors-missing-schemas",
+  "tracking_issue": 22798,
+  "feature_branch": "feature/22798/descriptors-list-incomplete-register"
+}

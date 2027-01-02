@@ -29,21 +29,21 @@ use PHPUnit\Framework\TestCase;
 class ReportUnrankedSectionTest extends TestCase {
 	public function testAPivotNamesItsFirstOrderingOption(): void {
 		$this->assertSame(
-			'`orderBy` cannot order or cut a pivot section (`columnBy`); leave it out',
-			ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'columnBy' => 'b', 'orderBy' => 'key', 'limit' => 2])
+			expected: '`orderBy` cannot order or cut a pivot section (`columnBy`); leave it out',
+			actual: ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'columnBy' => 'b', 'orderBy' => 'key', 'limit' => 2])
 		);
 	}//end testAPivotNamesItsFirstOrderingOption()
 
 	public function testAMetricListNamesTheOption(): void {
 		$this->assertSame(
-			'`limit` cannot order or cut a section with a metric list (`metrics`); leave it out',
-			ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'metrics' => [], 'limit' => 2])
+			expected: '`limit` cannot order or cut a section with a metric list (`metrics`); leave it out',
+			actual: ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'metrics' => [], 'limit' => 2])
 		);
 	}//end testAMetricListNamesTheOption()
 
 	public function testOtherFalseAndARankableSectionPass(): void {
-		$this->assertNull(ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'columnBy' => 'b', 'other' => false]));
-		$this->assertNull(ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'limit' => 2, 'other' => 'Rest']));
-		$this->assertNull(ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'columnBy' => null, 'limit' => 2]));
+		$this->assertNull(actual: ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'columnBy' => 'b', 'other' => false]));
+		$this->assertNull(actual: ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'limit' => 2, 'other' => 'Rest']));
+		$this->assertNull(actual: ReportUnrankedSection::problem(section: ['groupBy' => 'a', 'columnBy' => null, 'limit' => 2]));
 	}//end testOtherFalseAndARankableSectionPass()
 }//end class

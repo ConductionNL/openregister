@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.org/person.json",
+  "title": "Person",
+  "type": "object",
+  "properties": {
+    "name": {"type": "string", "title": "Name", "description": "The full name of the person."},
+    "birthDate": {"type": "string", "format": "date", "title": "Birth date", "description": "The date the person was born."}
+  },
+  "required": ["name"]
+}

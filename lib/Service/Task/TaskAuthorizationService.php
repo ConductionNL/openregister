@@ -82,6 +82,9 @@ class TaskAuthorizationService implements TaskAuthorizationServiceInterface {
 		// Editing the title, description, due date or priority belongs to
 		// whoever works the task: the assignee or a member of its pool.
 		'edit' => 'assertAssigneeOrPoolMember',
+		// Annotating a closed task records a fact the requester's process
+		// learnt afterwards (the advice was processed): the requester's call.
+		'annotate' => 'assertRequester',
 	];
 
 	/**

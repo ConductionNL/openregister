@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use Error;
 use OCA\OpenRegister\Service\Lifecycle\ObjectInState;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The data and the state the field rules are decided for travel together, unchanged.
- *
- * @covers \OCA\OpenRegister\Service\Lifecycle\ObjectInState
  */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\ObjectInState::class)]
 class ObjectInStateTest extends TestCase {
 
 	/**

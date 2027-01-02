@@ -20,15 +20,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Aggregation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRulesInterface;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -47,8 +47,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Aggregation\NamedAggregationRef::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\ThresholdValueReader::class)]
 final class ThresholdEvaluationGoldenTest extends TestCase {
 
 	/**

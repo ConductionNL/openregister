@@ -136,7 +136,7 @@ class InstanceSetJobs {
 
 		$selection = ['path' => $staged];
 		if ($this->isEncryptedFile(path: $staged) === true) {
-			$selection['encryption'] = $this->stagedEncryption(staged: $staged, job: ['name' => 'instance-'.$token, 'uid' => $uid], block: $encryption);
+			$selection['encryption'] = $this->stagedEncryption(job: ['name' => 'instance-'.$token, 'uid' => $uid, 'staged' => $staged], block: $encryption);
 		}
 
 		return $this->queue(job: ['action' => self::ACTION_LOAD, 'startedBy' => $uid, 'selection' => $selection]);
@@ -145,9 +145,8 @@ class InstanceSetJobs {
 	/**
 	 * The encryption entry for a staged encrypted set; the staged file is removed when there is none.
 	 *
-	 * @param string                          $staged The staged file.
-	 * @param array{name: string, uid: string} $job    A name for a one-use key and the administrator asking.
-	 * @param mixed                           $block  The request's `encryption` block, or null.
+	 * @param array{name: string, uid: string, staged: string} $job   A name for a one-use key, the administrator asking and the staged file.
+	 * @param mixed                                            $block The request's `encryption` block, or null.
 	 *
 	 * @return array<string, string> The entry.
 	 *
@@ -155,7 +154,8 @@ class InstanceSetJobs {
 	 *
 	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-005
 	 */
-	private function stagedEncryption(string $staged, array $job, mixed $block): array {
+	private function stagedEncryption(array $job, mixed $block): array {
+		$staged = $job['staged'];
 		try {
 			$job['header'] = $this->services->encryption->headerOf(path: $staged);
 			$entry         = $this->encryptionFor(block: $block, job: $job);

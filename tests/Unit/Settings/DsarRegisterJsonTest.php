@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Settings;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\IdentityVerifyProviderIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\RegulatorEscalateProviderIdsInterface;
+use OCA\OpenRegister\Service\Gdpr\Lifecycle\DenialFinaliseGuard;
 use OCA\OpenRegister\Service\Gdpr\Policy\DsarPolicyPackResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -112,6 +113,8 @@ class DsarRegisterJsonTest extends TestCase {
 	 * The denial ground offers generic kebab-case keys only, with no statutory wording in the schema.
 	 *
 	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-denial-ground-is-a-config-driven-enum-not-hard-coded-wording
+	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-a-denied-case-records-ground-and-regulator-reference
+	 * @spec openspec/specs/dsar-policy-pack/spec.md#scenario-a-denial-ground-shows-jurisdiction-wording-from-the-pack
 	 *
 	 * @return void
 	 */
@@ -320,6 +323,62 @@ class DsarRegisterJsonTest extends TestCase {
 	}//end testTheCaseLifecycleKeepsItsInitialAndFinalStates()
 
 	/**
+	 * A case advanced by `assign` and then `collectEvidence` ends in the declared target states.
+	 *
+	 * The graph is read from the shipped register and walked the way the lifecycle engine
+	 * does: a transition applies only from a state it lists, and moves the case to its `to`.
+	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-case-advances-through-declared-transitions
+	 *
+	 * @return void
+	 */
+	public function testAssignThenCollectEvidenceAdvancesTheCaseThroughItsDeclaredStates(): void {
+		$lifecycle   = ($this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest')['x-openregister-lifecycle'] ?? []);
+		$transitions = ($lifecycle['transitions'] ?? []);
+		$state       = $lifecycle['initial'] ?? null;
+		$this->assertSame('received', $state);
+
+		$visited = [];
+		foreach (['assign', 'collectEvidence'] as $name) {
+			$this->assertArrayHasKey($name, $transitions, 'the lifecycle must declare '.$name);
+			$this->assertContains($state, $transitions[$name]['from'], $name.' must be allowed from '.$state);
+			$state     = $transitions[$name]['to'];
+			$visited[] = $state;
+		}
+
+		$this->assertSame(['verifying', 'evidence-collection'], $visited);
+		$this->assertNotContains('received', $transitions['collectEvidence']['from'], 'a case that was only received cannot collect evidence before it is assigned');
+	}//end testAssignThenCollectEvidenceAdvancesTheCaseThroughItsDeclaredStates()
+
+	/**
+	 * Finalising a drafted denial is the one way into `refused` from a draft, and it runs behind the denial guard.
+	 *
+	 * The guard itself allows the transition once a regulatorReference is recorded
+	 * (DenialFinaliseGuardTest::testFinaliseAllowedWithRegulatorReference); this pins that the
+	 * shipped lifecycle sends finaliseDenial from `denial-drafted` to the final `refused` state
+	 * through that guard, and that drafting leaves the case in `denial-drafted`.
+	 *
+	 * @spec openspec/specs/dsar-case-lifecycle/spec.md#scenario-finalise-denial-succeeds-once-the-reference-is-recorded
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-transition-endpoint-drives-the-declared-lifecycle
+	 *
+	 * @return void
+	 */
+	public function testFinaliseDenialReachesRefusedBehindTheDenialGuard(): void {
+		$lifecycle   = ($this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest')['x-openregister-lifecycle'] ?? []);
+		$transitions = ($lifecycle['transitions'] ?? []);
+
+		$finalise = ($transitions['finaliseDenial'] ?? null);
+		$this->assertIsArray($finalise, 'the lifecycle must declare finaliseDenial');
+		$this->assertSame(['denial-drafted'], $finalise['from'] ?? null, 'only a drafted denial can be finalised');
+		$this->assertSame('refused', $finalise['to'] ?? null);
+		$this->assertContains('refused', $lifecycle['final'] ?? [], 'refused must be a final state');
+		$this->assertSame(DenialFinaliseGuard::class, $finalise['requires'] ?? null, 'finalising must run the denial guard');
+
+		$this->assertSame('denial-drafted', $transitions['draftDenial']['to'] ?? null);
+		$this->assertArrayNotHasKey('requires', $transitions['draftDenial'] ?? [], 'drafting a denial is not gated');
+	}//end testFinaliseDenialReachesRefusedBehindTheDenialGuard()
+
+	/**
 	 * The case-management properties added to dataSubjectRequest are all optional, so existing objects stay valid.
 	 *
 	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-added-properties-are-optional-and-non-breaking
@@ -340,4 +399,32 @@ class DsarRegisterJsonTest extends TestCase {
 			$this->assertArrayHasKey($original, $schema['properties'], $original.' must not be removed or renamed');
 		}
 	}//end testAddedCasePropertiesAreOptional()
+
+	/**
+	 * The case schema stores the handler and the case timestamps, and leaves the case to ObjectService's own scoping.
+	 *
+	 * The case is a plain object of the register: no authorization block or configuration may switch RBAC or
+	 * multitenancy off for it, and no custom Entity or Mapper may stand in for ObjectService (ADR-001).
+	 *
+	 * @spec openspec/specs/dsar-case-entity/spec.md#scenario-case-carries-handler-assignment-and-case-timestamps
+	 *
+	 * @return void
+	 */
+	public function testTheCaseCarriesItsHandlerAndTimestampsUnderObjectServiceScoping(): void {
+		$schema = $this->schema(file: 'data_subject_request_register.json', schema: 'dataSubjectRequest');
+
+		$this->assertSame('string', $schema['properties']['handler']['type'] ?? null, 'the handler is stored as an identifier');
+		foreach (['receivedAt', 'dueAt', 'closedAt'] as $timestamp) {
+			$this->assertSame('string', $schema['properties'][$timestamp]['type'] ?? null, $timestamp.' must be a string');
+			$this->assertSame('date-time', $schema['properties'][$timestamp]['format'] ?? null, $timestamp.' must be a date-time');
+		}
+
+		$this->assertArrayNotHasKey('authorization', $schema, 'the case keeps the default authenticated RBAC');
+		$this->assertArrayNotHasKey('configuration', $schema, 'no schema configuration may switch multitenancy off');
+		$this->assertSame(
+			[],
+			glob(__DIR__.'/../../../lib/Db/*DataSubjectRequest*.php'),
+			'the case is read and written through ObjectService, never a custom Entity or Mapper'
+		);
+	}//end testTheCaseCarriesItsHandlerAndTimestampsUnderObjectServiceScoping()
 }//end class

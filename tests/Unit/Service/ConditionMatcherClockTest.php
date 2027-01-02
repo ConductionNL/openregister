@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
 final class ConditionMatcherClockTest extends TestCase {
 
 	/**

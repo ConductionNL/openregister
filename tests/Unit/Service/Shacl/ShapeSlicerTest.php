@@ -82,13 +82,13 @@ class ShapeSlicerTest extends TestCase
 
 		$slice = (new ShapeSlicer())->slice(shapes: self::graph(turtle: $excerpt), classIri: self::NUMMERAANDUIDING);
 
-		$this->assertSame([self::NUMMERAANDUIDING], $slice['targetIris']);
-		$this->assertSame(23, $slice['shapeCount'], 'measured on GGM v3.0.0: one node shape and 22 property shapes');
-		$this->assertLessThan(50, $slice['shapeCount']);
-		$this->assertLessThan(65536, strlen($slice['body']));
-		$this->assertSame(['https://lod.gemeentelijkgegevensmodel.nl/shapes/kern/bag/nummeraanduiding'], self::namedSubjects(body: $slice['body']));
-		$this->assertStringContainsString('@prefix sh: <http://www.w3.org/ns/shacl#>', $slice['body']);
-		$this->assertStringNotContainsString('shapes/kern/bag/woonplaats>', $slice['body'], 'the excerpt\'s other classes stay out');
+		$this->assertSame(expected: [self::NUMMERAANDUIDING], actual: $slice['targetIris']);
+		$this->assertSame(expected: 23, actual: $slice['shapeCount'], message: 'measured on GGM v3.0.0: one node shape and 22 property shapes');
+		$this->assertLessThan(maximum: 50, actual: $slice['shapeCount']);
+		$this->assertLessThan(maximum: 65536, actual: strlen($slice['body']));
+		$this->assertSame(expected: ['https://lod.gemeentelijkgegevensmodel.nl/shapes/kern/bag/nummeraanduiding'], actual: self::namedSubjects(body: $slice['body']));
+		$this->assertStringContainsString(needle: '@prefix sh: <http://www.w3.org/ns/shacl#>', haystack: $slice['body']);
+		$this->assertStringNotContainsString(needle: 'shapes/kern/bag/woonplaats>', haystack: $slice['body'], message: 'the excerpt\'s other classes stay out');
 	}//end testTheGgmNummeraanduidingSliceKeepsOnlyItsShapes()
 
 	/**
@@ -121,9 +121,9 @@ TTL;
 		$slice = (new ShapeSlicer())->slice(shapes: self::graph(turtle: $turtle), classIri: 'https://example.org/Person');
 
 		$expected = ['AndShape', 'DeepShape', 'NameShape', 'NodeShape', 'NotShape', 'OrA', 'OrB', 'PersonShape', 'QualifiedShape', 'XoneShape'];
-		$this->assertSame(array_map(static fn (string $name): string => 'https://example.org/'.$name, $expected), self::namedSubjects(body: $slice['body']));
-		$this->assertSame(11, $slice['shapeCount'], 'ten named shapes and the blank property shape');
-		$this->assertStringContainsString('"b"', $slice['body'], 'the sh:in list travels with its shape');
+		$this->assertSame(expected: array_map(static fn (string $name): string => 'https://example.org/'.$name, $expected), actual: self::namedSubjects(body: $slice['body']));
+		$this->assertSame(expected: 11, actual: $slice['shapeCount'], message: 'ten named shapes and the blank property shape');
+		$this->assertStringContainsString(needle: '"b"', haystack: $slice['body'], message: 'the sh:in list travels with its shape');
 	}//end testEveryShapeLinkIsFollowed()
 
 	/**
@@ -139,9 +139,26 @@ TTL;
 
 		$slice = (new ShapeSlicer())->slice(shapes: self::graph(turtle: $turtle), classIri: 'https://example.org/Person');
 
-		$this->assertSame(['https://example.org/ExtraShape', 'https://example.org/Person'], self::namedSubjects(body: $slice['body']));
-		$this->assertSame(3, $slice['shapeCount']);
+		$this->assertSame(expected: ['https://example.org/ExtraShape', 'https://example.org/Person'], actual: self::namedSubjects(body: $slice['body']));
+		$this->assertSame(expected: 3, actual: $slice['shapeCount']);
 	}//end testImplicitAndTargetNodeTargetsAreRoots()
+
+	/**
+	 * A shape typed only owl:Class is not its own class target, as the engine reads it (#20888).
+	 *
+	 * @return void
+	 */
+	public function testAnOwlClassAloneIsNotAnImplicitTarget(): void {
+		$turtle = self::PREFIXES.'@prefix owl: <http://www.w3.org/2002/07/owl#> .'."\n"
+			.'ex:Person a owl:Class, sh:NodeShape ; sh:property [ sh:path ex:name ; sh:minCount 1 ] .'."\n";
+
+		try {
+			(new ShapeSlicer())->slice(shapes: self::graph(turtle: $turtle), classIri: 'https://example.org/Person');
+			$this->fail(message: 'A shape that only an owl:Class type makes a target was kept as a root.');
+		} catch (ShaclConfigurationException $refusal) {
+			$this->assertSame(expected: 'shapes_no_target', actual: $refusal->getErrorCode());
+		}
+	}//end testAnOwlClassAloneIsNotAnImplicitTarget()
 
 	/**
 	 * A file that targets another class is refused, naming the class and what it does target.
@@ -153,12 +170,12 @@ TTL;
 
 		try {
 			(new ShapeSlicer())->slice(shapes: self::graph(turtle: $turtle), classIri: 'https://example.org/Person');
-			$this->fail('A file without a shape for the class was sliced.');
+			$this->fail(message: 'A file without a shape for the class was sliced.');
 		} catch (ShaclConfigurationException $refusal) {
-			$this->assertSame('shapes_no_target', $refusal->getErrorCode());
+			$this->assertSame(expected: 'shapes_no_target', actual: $refusal->getErrorCode());
 			$this->assertSame(
-				['classIri' => 'https://example.org/Person', 'targetsFound' => ['https://example.org/Organisation']],
-				$refusal->getDetail()
+				expected: ['classIri' => 'https://example.org/Person', 'targetsFound' => ['https://example.org/Organisation']],
+				actual: $refusal->getDetail()
 			);
 		}
 	}//end testAFileTargetingAnotherClassIsRefused()
@@ -173,6 +190,6 @@ TTL;
 
 		$slice = (new ShapeSlicer())->slice(shapes: self::graph(turtle: $turtle), classIri: 'https://example.org/Person');
 
-		$this->assertSame(2, $slice['shapeCount']);
+		$this->assertSame(expected: 2, actual: $slice['shapeCount']);
 	}//end testACycleOfShapesEnds()
 }//end class

@@ -27,11 +27,11 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectSource\CountsThroughFindAll;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\CountsThroughFindAll::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ObjectSource\CountsThroughFindAll::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]

@@ -55,7 +55,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ProvenanceRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class TaskMandateGuardTest extends TestCase {
 
