@@ -2579,6 +2579,7 @@ Service/Configuration/GitHubIssueCreator.php,,Service,,,,,Configuration
 Service/Configuration/GitHubIssueReader.php,,Service,,,,,Configuration
 Service/Configuration/GitHubPublisher.php,,Service,,,,,Configuration
 Service/Configuration/GitHubRepositoryReader.php,,Service,,,,,Configuration
+Service/Configuration/GitHubSearchResult.php,,Service,,,,,Configuration
 Service/Configuration/GitHubTokens.php,,Service,,,,,Configuration
 Service/Configuration/GitHubIssueQuery.php,88,Service,Configuration,Configuration/Service/Configuration/GitHubIssueQuery.php,0,,Configuration
 Service/Configuration/GitHubRequestValidator.php,73,Service,Configuration,Configuration/Service/Configuration/GitHubRequestValidator.php,0,,Configuration
