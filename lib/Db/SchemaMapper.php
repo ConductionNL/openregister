@@ -29,15 +29,12 @@ use Exception;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
-use OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields;
 use OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads;
 use OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
-use OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationSteps;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
 use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
@@ -47,6 +44,7 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaSavePreparation;
 use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
@@ -2580,13 +2578,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return void
 	 */
 	private function prepareForSave(Schema $schema): void {
-		(new ReferenceNormaliser())->normalise(schema: $schema);
-		$defaults = new SchemaDefaults();
-		$defaults->ensureIdentifiers(schema: $schema);
-		$fields = new ConfigurationFields(schema: $schema);
-		$fields->validate();
-		$defaults->buildRequired(schema: $schema);
-		$fields->populate();
+		SchemaSavePreparation::prepare(schema: $schema);
 	}//end prepareForSave()
 
 	/**
