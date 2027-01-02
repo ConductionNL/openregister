@@ -55,6 +55,7 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportH
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler as ConfigurationUploadHandler;
 use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
@@ -639,9 +640,9 @@ final class ConfigurationServiceFactories {
 	 */
 	private static function buildSettingsService(ContainerInterface $container): SettingsService {
 		return new SettingsService(
-			config: $container->get('OCP\IConfig'),
-			logger: $container->get('Psr\Log\LoggerInterface'),
-			db: $container->get('OCP\IDBConnection'),
+			platform: new SettingsPlatform(
+				config: $container->get('OCP\IConfig'), logger: $container->get('Psr\Log\LoggerInterface'), db: $container->get('OCP\IDBConnection')
+			),
 			container: $container,
 			stores: new SettingsStoreHandlers(
 				llm: $container->get(LlmSettingsHandler::class),

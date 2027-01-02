@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -78,9 +79,7 @@ final class SettingsStraightThroughTest extends TestCase {
 		];
 
 		return new SettingsService(
-			config: $this->createMock(IConfig::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			platform: new SettingsPlatform(config: $this->createMock(IConfig::class), logger: $this->createMock(LoggerInterface::class), db: $this->createMock(IDBConnection::class)),
 			container: null,
 			stores: new SettingsStoreHandlers(
 				llm: $this->handlers['llm'],

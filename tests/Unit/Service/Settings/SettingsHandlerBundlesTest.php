@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -71,9 +72,7 @@ final class SettingsHandlerBundlesTest extends TestCase {
 		$cache->method('getCacheStats')->willReturn(['cache' => true]);
 
 		$service = new SettingsService(
-			config: $this->createMock(IConfig::class),
-			logger: $this->createMock(LoggerInterface::class),
-			db: $this->createMock(IDBConnection::class),
+			platform: new SettingsPlatform(config: $this->createMock(IConfig::class), logger: $this->createMock(LoggerInterface::class), db: $this->createMock(IDBConnection::class)),
 			container: null,
 			stores: new SettingsStoreHandlers(llm: $llm, file: $file, retention: $retention, configuration: $configuration),
 			operations: new SettingsOperationHandlers(

@@ -14,12 +14,15 @@ use OCA\OpenRegister\Kernel\Contracts\MassValidationRequest;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use OCP\IConfig;
+use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use Throwable;
@@ -122,7 +125,7 @@ class SettingsServiceMassValidateGoldenTest extends TestCase {
 		}
 
 		$args = [];
-		$given = ['logger' => $logger, 'container' => $container];
+		$given = ['platform' => new SettingsPlatform(config: $this->createMock(IConfig::class), logger: $logger, db: $this->createMock(IDBConnection::class)), 'container' => $container];
 		foreach ((new ReflectionMethod(SettingsService::class, '__construct'))->getParameters() as $param) {
 			$name = $param->getName();
 			if (isset($given[$name]) === true) {

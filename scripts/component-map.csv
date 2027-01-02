@@ -5288,6 +5288,7 @@ Service/ScheduledReportExportQuery.php,,Service,,,,,Configuration
 Service/ScheduledReportExporters.php,,Service,,,,,Configuration
 Service/ScheduledReportKinds.php,,Service,,,,,Configuration
 Service/ScheduledReportMail.php,,Service,,,,,Configuration
+Service/SettingsPlatform.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration

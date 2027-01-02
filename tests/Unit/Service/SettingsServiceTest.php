@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
 use OCP\IConfig;
@@ -138,9 +139,7 @@ class SettingsServiceTest extends TestCase {
 		// Create SettingsService instance matching the actual constructor.
 		// All handler properties must be injected to avoid null property access.
 		$this->settingsService = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
 				file: $this->fileSettingsHandler,
@@ -1188,9 +1187,7 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			container: $container,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
@@ -1218,9 +1215,7 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			container: $container,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
@@ -1248,9 +1243,7 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			container: $container,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
@@ -1432,9 +1425,7 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			container: $container,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
@@ -1462,9 +1453,7 @@ class SettingsServiceTest extends TestCase {
 		$container = $this->createMock(IAppContainer::class);
 
 		$service = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			container: $container,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
@@ -1755,9 +1744,7 @@ class SettingsServiceTest extends TestCase {
 			->willReturn(json_encode(['active' => 'database', 'available' => ['database']]));
 
 		$service = new SettingsService(
-			config: $config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $config, logger: $this->logger, db: $this->db),
 			container: null,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
@@ -1825,9 +1812,7 @@ class SettingsServiceTest extends TestCase {
 	 */
 	private function createServiceWithContainer($container): SettingsService {
 		return new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			container: $container,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,

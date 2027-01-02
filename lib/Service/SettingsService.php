@@ -188,9 +188,7 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	/**
 	 * Constructor for SettingsService
 	 *
-	 * @param IConfig                        $config     Configuration service
-	 * @param LoggerInterface                $logger     Logger
-	 * @param IDBConnection                  $db         Database connection
+	 * @param SettingsPlatform               $platform   The app configuration, the logger and the database connection
 	 * @param ContainerInterface|null        $container  Container for lazy loading (optional)
 	 * @param SettingsStoreHandlers|null     $stores     The per-domain settings stores (LLM, file, retention, configuration)
 	 * @param SettingsOperationHandlers|null $operations The validation, search backend and cache handlers and the draft gate
@@ -198,17 +196,15 @@ class SettingsService implements SettingsServiceInterface, AppSettingsInterface 
 	 * @return void
 	 */
 	public function __construct(
-		IConfig $config,
-		LoggerInterface $logger,
-		IDBConnection $db,
+		SettingsPlatform $platform,
 		?ContainerInterface $container=null,
 		?SettingsStoreHandlers $stores=null,
 		?SettingsOperationHandlers $operations=null,
 	) {
-		$this->config = $config;
-		$this->logger = $logger;
+		$this->config = $platform->config;
+		$this->logger = $platform->logger;
 		// REMOVED: objectEntityMapper assignment (unused, caused circular dependency).
-		$this->db        = $db;
+		$this->db        = $platform->db;
 		$this->container = $container;
 
 		$this->stores     = ($stores ?? new SettingsStoreHandlers());
