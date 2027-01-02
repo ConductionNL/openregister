@@ -147,6 +147,37 @@ final class RetentionBlockRules {
 		return ((($retention['legalHold'] ?? [])['active'] ?? false) === true) === false;
 	}//end isDueAndNotHeld()
 
+	/**
+	 * Whether a retention block is due for an e-Depot transfer today.
+	 *
+	 * A record already transferred has nothing left to hand over and a
+	 * destroyed one no longer exists, so both are excluded by state rather than
+	 * by requiring the state to be live: a semi-static record is exactly the one
+	 * an archivist expects to see on a transfer list. Only an EXPLICIT
+	 * transferred or destroyed state excludes; an absent, null or empty state
+	 * means nothing has happened to the record yet.
+	 *
+	 * @param array  $retention The object's retention block.
+	 * @param string $today     Today, as Y-m-d.
+	 *
+	 * @return bool True when the appraisal keeps the record forever, it is not frozen, and its action date has passed with no legal hold.
+	 *
+	 * @spec openspec/specs/edepot-transfer/spec.md#requirement-the-system-must-support-transfer-list-management
+	 */
+	public function isTransferable(array $retention, string $today): bool {
+		// Every spelling that means keep forever: `bewaren` from a ZGW
+		// resultaattype, `blijvend_bewaren` from MDTO and the selectielijst.
+		if (in_array(($retention['archiefnominatie'] ?? ''), Appraisal::RETAIN_PERMANENTLY_ALIASES, true) === false) {
+			return false;
+		}
+
+		if (in_array(($retention['archiefstatus'] ?? ''), RecordState::IMMUTABLE_ALIASES, true) === true) {
+			return false;
+		}
+
+		return $this->isDueAndNotHeld(retention: $retention, today: $today);
+	}//end isTransferable()
+
 		/**
 	 * Whether the archiefactiedatum is set and not after today.
 	 *

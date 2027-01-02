@@ -104,4 +104,29 @@ class RetentionBlockRulesTest extends TestCase {
 		$this->assertSame(['archiefactiedatum' => '2027-03-01', 'originalArchiefactiedatum' => '2026-03-01'], $once);
 		$this->assertSame(['archiefactiedatum' => '2027-09-01', 'originalArchiefactiedatum' => '2026-03-01'], $twice);
 	}
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: bool}>
+	 */
+	public static function transferCandidates(): array {
+		$due = '2020-01-01';
+
+		return [
+			'kept forever and due' => [['archiefnominatie' => 'blijvend_bewaren', 'archiefactiedatum' => $due], true],
+			'the ZGW spelling counts too' => [['archiefnominatie' => 'bewaren', 'archiefactiedatum' => $due], true],
+			'an absent state is not frozen' => [['archiefnominatie' => 'blijvend_bewaren', 'archiefactiedatum' => $due, 'archiefstatus' => ''], true],
+			'destroy nominated' => [['archiefnominatie' => 'vernietigen', 'archiefactiedatum' => $due], false],
+			'already transferred' => [['archiefnominatie' => 'blijvend_bewaren', 'archiefactiedatum' => $due, 'archiefstatus' => 'overgebracht'], false],
+			'not yet due' => [['archiefnominatie' => 'blijvend_bewaren', 'archiefactiedatum' => '2027-01-01'], false],
+			'legal hold' => [['archiefnominatie' => 'blijvend_bewaren', 'archiefactiedatum' => $due, 'legalHold' => ['active' => true]], false],
+		];
+	}
+
+	/**
+	 * @param array<string, mixed> $retention The retention block.
+	 */
+	#[DataProvider('transferCandidates')]
+	public function testOnlyAFrozenFreeDueKeepForeverRecordIsTransferable(array $retention, bool $expected): void {
+		$this->assertSame($expected, (new RetentionBlockRules())->isTransferable($retention, self::TODAY));
+	}
 }
