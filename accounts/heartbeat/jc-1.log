@@ -463,3 +463,6 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T05:26:40Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T06:02:52Z jc-1 end ConductionNL/keepiq#3313 fix PR #3314 opened; 14 PRs reviewed (pipelinq 7146-7149,7151,7155,7160,7161; keepiq 3303,3306; openregister 24508,24510; shillinq 5076 CHANGES); portaliq#6042 claimed with progress comment
 - 2027-01-02T06:02:52Z jc-1 run-end 40m reason:other: review queue left only learniq#4702 (large, needs 35m); next story portaliq#6042 needs more than the time left, progress comment posted stories:ConductionNL/keepiq#3313,ConductionNL/portaliq#6042
+2027-01-02T07:27:47Z jc-1 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:40:38Z jc-1 end ConductionNL/dossiq#11337,humaniq#2308 approved; openregister#24543 review post refused by auto mode, unclaimed
+2027-01-02T07:40:38Z jc-1 run-end 20m reason:other: auto mode refused posting a review (review-queue.py post); not retried stories:ConductionNL/dossiq#11337,ConductionNL/humaniq#2308
