@@ -95,13 +95,7 @@ class DraftPromoter {
 		$object = $access->object;
 
 		$live      = self::dataOf(object: $object);
-		$conflicts = self::conflicts(
-			delta: ($draft->getDelta() ?? []),
-			states: new DraftBaseAndLive(base: $this->baseData(object: $object, draft: $draft), live: $live)
-		);
-		if ($conflicts !== [] && $force === false) {
-			throw new DraftConflictException(conflicts: $conflicts);
-		}
+		$conflicts = $this->openConflicts(draft: $draft, object: $object, live: $live, force: $force);
 
 		return $this->store->inTransaction(
 			work: function () use ($draft, $access, $live, $conflicts): ObjectEntity {
@@ -112,6 +106,30 @@ class DraftPromoter {
 			}
 		);
 	}//end promote()
+
+	/**
+	 * The conflicts between a draft's changes and the live object; refused unless the caller forces.
+	 *
+	 * @param DraftVersion         $draft  The draft.
+	 * @param ObjectEntity         $object The live object.
+	 * @param array<string, mixed> $live   The live object's data.
+	 * @param bool                 $force  Whether the caller promotes over conflicts.
+	 *
+	 * @return array<int, array{field: string, draft: mixed, live: mixed}> The conflicts a forced promotion goes over, none otherwise.
+	 *
+	 * @throws DraftConflictException When there are conflicts and the caller does not force.
+	 */
+	private function openConflicts(DraftVersion $draft, ObjectEntity $object, array $live, bool $force): array {
+		$conflicts = self::conflicts(
+			delta: ($draft->getDelta() ?? []),
+			states: new DraftBaseAndLive(base: $this->baseData(object: $object, draft: $draft), live: $live)
+		);
+		if ($conflicts !== [] && $force === false) {
+			throw new DraftConflictException(conflicts: $conflicts);
+		}
+
+		return $conflicts;
+	}//end openConflicts()
 
 	/**
 	 * Refuse a caller who may not change the object, or who forces without being an administrator.

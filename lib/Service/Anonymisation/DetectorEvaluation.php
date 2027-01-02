@@ -167,9 +167,7 @@ final class DetectorEvaluation implements JsonSerializable {
 	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-precision-and-recall-are-measured-over-a-named-corpus-and-published-with-the-detector-version-req-adi-002
 	 */
 	public static function fromStored(mixed $stored): ?self {
-		if (is_array($stored) === false || is_array($stored['types'] ?? null) === false
-			|| is_array($stored['detector'] ?? null) === false
-		) {
+		if (self::isStoredEvaluation(stored: $stored) === false) {
 			return null;
 		}
 
@@ -184,6 +182,21 @@ final class DetectorEvaluation implements JsonSerializable {
 			types: $stored['types']
 		);
 	}//end fromStored()
+
+	/**
+	 * Whether a decoded stored value carries the detector record and the figures per type.
+	 *
+	 * @param mixed $stored The decoded stored value.
+	 *
+	 * @return bool
+	 *
+	 * @psalm-assert-if-true array{types: array<string, mixed>, detector: array<string, mixed>} $stored
+	 */
+	private static function isStoredEvaluation(mixed $stored): bool {
+		return is_array($stored) === true
+			&& is_array($stored['types'] ?? null) === true
+			&& is_array($stored['detector'] ?? null) === true;
+	}//end isStoredEvaluation()
 
 	/**
 	 * Whether these figures describe the given detector: the same record, whatever its changedAt.

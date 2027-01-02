@@ -157,11 +157,7 @@ class PartyAnnotationValidator {
 		}
 
 		$name    = $annotation['profile'];
-		$profile = null;
-		if (is_string($name) === true) {
-			$profile = (new PartyProfiles())->find(name: trim($name));
-		}
-
+		$profile = self::shippedProfile(name: $name);
 		if ($profile === null) {
 			return [
 				[
@@ -173,4 +169,19 @@ class PartyAnnotationValidator {
 
 		return $profile->departures(declared: (array) ($schema['properties'] ?? []));
 	}//end validateProfile()
+
+	/**
+	 * The shipped profile a declared name points at, or null when the name is not a string or not shipped.
+	 *
+	 * @param mixed $name The declared profile name.
+	 *
+	 * @return PartyProfile|null The profile.
+	 */
+	private static function shippedProfile(mixed $name): ?PartyProfile {
+		if (is_string($name) === false) {
+			return null;
+		}
+
+		return (new PartyProfiles())->find(name: trim($name));
+	}//end shippedProfile()
 }//end class

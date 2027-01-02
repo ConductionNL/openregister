@@ -169,6 +169,19 @@ final class InjectableSecretPath {
 		$data         = $credential->jsonSerialize();
 		$this->providers->assertAppAllowed(data: $data, appId: $appId, credentialId: $credentialId);
 
+		return $this->verdict(data: $data, credentialId: $credentialId, matches: $matches);
+	}//end match()
+
+	/**
+	 * The verdict on a candidate for an admitted credential: refused, valid or invalid.
+	 *
+	 * @param array<string, mixed> $data         The admitted credential's document.
+	 * @param string               $credentialId The credential's uuid.
+	 * @param callable             $matches      Gets the stored secret, answers whether it matches.
+	 *
+	 * @return string `valid`, `invalid` or `refused: not an inject-only credential`.
+	 */
+	private function verdict(array $data, string $credentialId, callable $matches): string {
 		if ($this->providers->kindOf(data: $data, credentialId: $credentialId)->readsStoredFields() === false) {
 			return 'refused: not an inject-only credential';
 		}
@@ -179,7 +192,7 @@ final class InjectableSecretPath {
 		}
 
 		return 'invalid';
-	}//end match()
+	}//end verdict()
 
 	/**
 	 * Applies field changes to an admitted credential's document.

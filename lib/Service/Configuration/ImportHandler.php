@@ -1959,6 +1959,19 @@ class ImportHandler {
 			return $config;
 		}
 
+		return $this->resolveStoredRegister(config: $config, registerSlug: $registerSlug, where: $where);
+	}//end resolveConfigurationRegister()
+
+	/**
+	 * Look a register slug up in storage and cache it; drop it from the configuration when it does not exist yet.
+	 *
+	 * @param array  $config       The objectConfiguration.
+	 * @param string $registerSlug The register slug.
+	 * @param string $where        Where the configuration sits, for the log message.
+	 *
+	 * @return array The configuration.
+	 */
+	private function resolveStoredRegister(array $config, string $registerSlug, string $where): array {
 		try {
 			// Import read: the definition serves this step's own work (register-schema-read-rbac).
 			$existingRegister = $this->registerMapper->find($registerSlug, _rbac: false, _multitenancy: false);
@@ -1974,7 +1987,7 @@ class ImportHandler {
 		}
 
 		return $config;
-	}//end resolveConfigurationRegister()
+	}//end resolveStoredRegister()
 
 	/**
 	 * Resolve an objectConfiguration's `schema` slug to an id.

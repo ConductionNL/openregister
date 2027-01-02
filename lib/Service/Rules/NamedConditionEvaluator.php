@@ -275,6 +275,18 @@ class NamedConditionEvaluator {
 			return $this->holdsJunction(node: $node, evaluation: $evaluation);
 		}
 
+		throw $this->refusalForBranch(node: $node, op: $op);
+	}//end holdsBranch()
+
+	/**
+	 * The refusal for a node holding a reference inside an operator this cannot compose.
+	 *
+	 * @param array<string, mixed> $node The node.
+	 * @param string               $op   The operator the reference sits inside.
+	 *
+	 * @return ConditionRefusedException The refusal, naming the conditions it found.
+	 */
+	private function refusalForBranch(array $node, string $op): ConditionRefusedException {
 		$names = $this->library->referencesIn(node: $node);
 		$what  = 'a named condition';
 		if ($names === []) {
@@ -282,11 +294,11 @@ class NamedConditionEvaluator {
 			$what  = 'a relative-time condition';
 		}
 
-		throw new ConditionRefusedException(
+		return new ConditionRefusedException(
 			conditionName: implode(', ', $names),
 			why: sprintf('%s sits inside "%s", which this evaluator cannot compose', $what, $op)
 		);
-	}//end holdsBranch()
+	}//end refusalForBranch()
 
 	/**
 	 * Whether a `not` branch holds.

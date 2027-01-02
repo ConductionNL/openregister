@@ -102,6 +102,23 @@ class OrganisationFromProperty {
 			return;
 		}
 
+		$this->assertNotContradicted(property: $property, named: $named, selfData: $selfData);
+		$this->assertUsable(property: $property, organisation: $named);
+		$object->setOrganisation($named);
+	}//end apply()
+
+	/**
+	 * Refuse a write whose `@self` claims another organisation than the property names.
+	 *
+	 * @param string               $property The property that names the organisation.
+	 * @param string               $named    The organisation the property names.
+	 * @param array<string, mixed> $selfData The `@self` block as the client sent it.
+	 *
+	 * @return void
+	 *
+	 * @throws OrganisationFromPropertyException When `@self` claims a different organisation.
+	 */
+	private function assertNotContradicted(string $property, string $named, array $selfData): void {
 		$claimed = self::contradictingClaim(selfData: $selfData, named: $named);
 		if ($claimed !== null) {
 			throw OrganisationFromPropertyException::contradiction(
@@ -110,10 +127,7 @@ class OrganisationFromProperty {
 				selfSubmission: $claimed
 			);
 		}
-
-		$this->assertUsable(property: $property, organisation: $named);
-		$object->setOrganisation($named);
-	}//end apply()
+	}//end assertNotContradicted()
 
 	/**
 	 * The organisation `@self` claims when it is a different one than the property names.
