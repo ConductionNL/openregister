@@ -51,7 +51,7 @@ When two declarations produce the same pattern, the `deepLinks` entry wins over 
 
 ### D3. The index is built once and cached
 
-`AppRouteIndex` reads the manifests of enabled apps that declare `openregister` as a dependency, compiles every pattern to one anchored regular expression per app, and stores the compiled index in the distributed cache under a key made of the app id, the app version and a hash of the manifest. It is rebuilt when an app is enabled, disabled or upgraded (`AppEnableEvent`, `AppDisableEvent`, `AppUpdateEvent`) and otherwise read once per request. `matchReference()` first compares the URL's `/apps/<id>` segment with the index's app ids, so a URL of a non-fleet app costs one string comparison.
+`AppRouteIndex` reads the manifests of enabled apps that declare `openregister` as a dependency, compiles every pattern to one anchored regular expression per app, and stores the compiled index in the distributed cache under a key made of the app id, the app version and the manifest file's modification time and size, so a cached lookup reads no file. It is rebuilt when an app is enabled, disabled or upgraded (`AppEnableEvent`, `AppDisableEvent`, `AppUpdateEvent`) and otherwise read once per request. `matchReference()` first compares the URL's `/apps/<id>` segment with the index's app ids, so a URL of a non-fleet app costs one string comparison.
 
 Slugs are resolved to ids through the existing memoised slug maps of `DeepLinkRegistryService`, so an index entry never stores a database id (the deep link registry rule: slugs, not ids).
 
@@ -108,7 +108,7 @@ The manifest block is defined in `@conduction/nextcloud-vue` because it owns the
 - [Changing `null` to a "No access" card changes what existing callers see] → the card says nothing about the target; the only visible change is a "No access" card where a bare link or an OpenGraph login preview showed before. Called out in the changelog.
 - [Dynamic picker registration may not work on every Nextcloud version] → spike first (D8), generated classes as fallback.
 - [Sensitive schemas (payslips, journal entries, secrets) showing a summary line] → the summary only shows properties the schema's `x-openregister-card.summary` names, with the viewer's RBAC and property-level RBAC applied by `ObjectService::find()`; adoption stories name which properties stay out.
-- [Index staleness after a manifest edit without a version bump, in development] → the manifest hash is part of the cache key.
+- [Index staleness after a manifest edit without a version bump, in development] → the manifest's modification time and size are part of the cache key. A hand edit that keeps the size and lands in the same second as the cached build keeps the old index until the cache entry expires or the app version changes; this only happens while editing a manifest by hand.
 
 ## Migration Plan
 

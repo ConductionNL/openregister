@@ -3444,6 +3444,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return RawObjectFieldFilter|null The field, or null for an undeclared property
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function rawObjectFieldFilter(ConditionSqlRun $run, int|string $key): ?RawObjectFieldFilter {
 		$properties = $run->schema()->getProperties();
@@ -3453,7 +3455,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		return new RawObjectFieldFilter(
 			quotedCol: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
-			propertyType: $properties[$key]['type'] ?? 'string',
+			propertyType: UntypedProperty::readType(config: $properties[$key]),
 			connection: $run->connection,
 			isPostgres: $run->isPostgres,
 			translatable: (($properties[$key]['translatable'] ?? false) === true)
@@ -8001,9 +8003,15 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param mixed          $value  The filter value (or list of values).
 	 *
 	 * @return string The (optionally text-cast) column reference.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function buildFilterColumnRef(TypedColumnRef $column, mixed $value): string {
 		$columnRef = $column->ref;
+		if ($column->propertyType === 'untyped') {
+			return UntypedProperty::textCast(ref: $columnRef, isPostgres: $column->isPostgres);
+		}
+
 		if ($this->isNumericColumnType(propertyType: $column->propertyType) === false || $this->needsTextCast(value: $value) === false) {
 			return $columnRef;
 		}

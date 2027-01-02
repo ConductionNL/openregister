@@ -7759,8 +7759,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function probeIndexPasses(MagicCrossTableHit $template, array $scope): ?array {
 		[$index, $candidates, $registerIdScope] = $scope;
-		foreach ($this->identifierPasses(identifier: (string)$template->identifier) as $uuidOnly) {
-			$tables = $index->locate((string)$template->identifier, $template->includeDeleted, $registerIdScope, $uuidOnly);
+		$identifier = (string)$template->identifier;
+		$probe      = new ObjectIndexProbe(identifier: $identifier, includeDeleted: $template->includeDeleted, registerIdScope: $registerIdScope);
+		foreach ($this->identifierPasses(identifier: $identifier) as $uuidOnly) {
+			$tables = $index->locate(probe: $probe, uuidOnly: $uuidOnly);
 			$found  = $this->firstHitIn(tables: $tables, lookup: [$template, $uuidOnly, $candidates]);
 			if ($found !== null) {
 				return $found;

@@ -1,7 +1,7 @@
 ## 1. Route resolution (story A)
 
 - [x] 1.1 `AppRouteIndex`: read the manifests of enabled apps that depend on `openregister`, compile `deepLinks` templates and `detail` routes (history and hash form, optional `/index.php`) into one anchored pattern set per app; skip templates without an identifier; log duplicates once
-- [x] 1.2 Cache the compiled index in the distributed cache under app id, app version and manifest hash; rebuild on `AppEnableEvent`, `AppDisableEvent` and `AppUpdateEvent`
+- [x] 1.2 Cache the compiled index in the distributed cache under app id, app version and the manifest file's modification time and size; rebuild on `AppEnableEvent`, `AppDisableEvent` and `AppUpdateEvent`
 - [x] 1.3 Extend `ObjectPreviewFormatter::parseReference()` to consult the index after the four OpenRegister shapes, resolving slugs through `DeepLinkRegistryService`'s memoised maps and register/schema path parameters from the match
 - [x] 1.4 Card url is the link as given; `getCachePrefix()` returns `{registerId}/{schemaId}/{uuid}` for every URL of the object; drop the now redundant deep-link invalidation in `ReferencePreviewInvalidation`
 - [x] 1.5 Page cards for manifest pages without an object identifier, checking `IAppManager::isEnabledForUser()` and the page's visibility rules; honour `references.pages` and `references.excludePages`

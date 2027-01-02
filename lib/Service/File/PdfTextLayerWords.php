@@ -168,50 +168,55 @@ class PdfTextLayerWords {
 		$runs  = $this->runs(rows: $rows);
 		$words = [];
 		foreach (array_keys($runs) as $index) {
-			$words = array_merge($words, $this->runWords(runs: $runs, index: $index, page: $page));
+			foreach ($this->widenedParts(runs: $runs, index: $index) as $part) {
+				$words[] = $this->boxedWord(part: $part, page: $page);
+			}
 		}
 
-		return $words;
+		return array_values(array_filter($words));
 	}//end pageWords()
 
 	/**
-	 * The words of one run, each with its box on the page.
+	 * The words of one run, each widened to the left by one character.
 	 *
-	 * @param list<array{text: string, x: float, y: float, size: float}>              $runs  The page's runs.
-	 * @param int                                                                     $index The run.
-	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page  The page.
+	 * An OCR engine's word box can start at the word's second glyph (Tesseract
+	 * left a BSN's leading 1 outside its box), so every word also reaches one
+	 * character to its left.
 	 *
-	 * @return list<array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}> The words, none when the run cannot be placed.
+	 * @param list<array{text: string, x: float, y: float, size: float}> $runs  The page's runs.
+	 * @param int                                                        $index The run.
+	 *
+	 * @return list<array{0: string, 1: array<string, float|string>, 2: float}> Word, its run and its width; none when the run cannot be measured.
 	 */
-	private function runWords(array $runs, int $index, array $page): array {
+	private function widenedParts(array $runs, int $index): array {
 		$width = $this->lineWidths->measurableWidth(runs: $runs, index: $index);
 		if ($width <= 0.0) {
 			return [];
 		}
 
-		// An OCR engine's word box can start at the word's second glyph (Tesseract
-		// left a BSN's leading 1 outside its box), so every word also reaches one
-		// character to its left.
-		$lead  = $this->lineWidths->charWidthOf(runs: $runs, index: $index);
-		$parts = $this->split(run: $runs[$index], width: $width);
-		$words = array_map(fn (array $part): ?array => $this->boxedWord(part: $part, lead: $lead, page: $page), $parts);
+		$lead = $this->lineWidths->charWidthOf(runs: $runs, index: $index);
 
-		return array_values(array_filter($words));
-	}//end runWords()
+		return array_map(
+			static function (array $part) use ($lead): array {
+				$part[1]['x'] -= $lead;
+				$part[2]      += $lead;
+				return $part;
+			},
+			$this->split(run: $runs[$index], width: $width)
+		);
+	}//end widenedParts()
 
 	/**
-	 * One word of a run with its box widened to the left by the lead, or null when the box has no area.
+	 * One word with its box on the page, or null when the box has no area.
 	 *
 	 * @param array{0: string, 1: array<string, float|string>, 2: float}              $part The token, its run and its width.
-	 * @param float                                                                   $lead The width of one character to reach to the left.
 	 * @param array{number: int, size: array{0: float, 1: float, 2: float, 3: float}} $page The page.
 	 *
 	 * @return array{text: string, page: int, box: array{x: float, y: float, w: float, h: float}}|null The word.
 	 */
-	private function boxedWord(array $part, float $lead, array $page): ?array {
+	private function boxedWord(array $part, array $page): ?array {
 		[$token, $tokenRun, $tokenWidth] = $part;
-		$tokenRun['x']    -= $lead;
-		$tokenRun['width'] = ($tokenWidth + $lead);
+		$tokenRun['width'] = $tokenWidth;
 		$box = $this->box(run: $tokenRun, size: $page['size']);
 		if ($this->hasArea(box: $box) === false) {
 			return null;

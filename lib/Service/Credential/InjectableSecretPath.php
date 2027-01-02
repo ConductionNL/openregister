@@ -39,15 +39,13 @@ final class InjectableSecretPath {
 	 * @param CredentialAdmission     $admission   The access guard, bound to the session user of this call.
 	 * @param CredentialProviderGuard $providers   The allowed-app guard and the provider's kind.
 	 * @param CredentialSecretReader  $secrets     Reads a credential's stored secret.
-	 * @param InjectableSecretRead    $injectables Reads an inject-only secret or its fields.
-	 * @param InjectableSecretWrites  $writes      Writes an inject-only secret or its fields.
+	 * @param InjectableSecretStore   $store       Reads and writes an inject-only secret or its fields.
 	 */
 	public function __construct(
 		private readonly CredentialAdmission $admission,
 		private readonly CredentialProviderGuard $providers,
 		private readonly CredentialSecretReader $secrets,
-		private readonly InjectableSecretRead $injectables,
-		private readonly InjectableSecretWrites $writes,
+		private readonly InjectableSecretStore $store,
 	) {
 	}//end __construct()
 
@@ -65,7 +63,7 @@ final class InjectableSecretPath {
 	public function secret(InjectableSecretRequest $request): ?string {
 		[$request, $data] = $this->admitted(request: $request);
 
-		return $this->injectables->secret(
+		return $this->store->reads->secret(
 			credential: new AdmittedCredential(
 				data: $data,
 				credentialId: $request->credentialId,
@@ -89,8 +87,8 @@ final class InjectableSecretPath {
 	public function rewrite(InjectableSecretRequest $request, #[\SensitiveParameter] string $secret): void {
 		[$request, $data, $uuid] = $this->admitted(request: $request);
 
-		$this->writes->rewrite(
-			slot: $this->writes->slotOf(uuid: $uuid, data: $data),
+		$this->store->writes->rewrite(
+			slot: $this->store->writes->slotOf(uuid: $uuid, data: $data),
 			secret: $secret,
 			plain: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)->isPlainInjectOnly(),
 			appId: $request->appId
@@ -111,7 +109,7 @@ final class InjectableSecretPath {
 	 * @spec openspec/specs/credential-broker/spec.md#requirement-an-allowed-app-updates-fields-of-a-json-document-credential-atomically
 	 */
 	public function updateFields(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
-		return $this->writes->audited(
+		return $this->store->writes->audited(
 			request: $request,
 			changes: $changes,
 			update: fn (): string => $this->applyFieldChanges(request: $request, changes: $changes)
@@ -132,7 +130,7 @@ final class InjectableSecretPath {
 	public function fields(InjectableSecretRequest $request): ?array {
 		[$request, $data] = $this->admitted(request: $request);
 
-		return $this->injectables->fields(
+		return $this->store->reads->fields(
 			credential: new AdmittedCredential(
 				data: $data,
 				credentialId: $request->credentialId,
@@ -191,8 +189,8 @@ final class InjectableSecretPath {
 	private function applyFieldChanges(InjectableSecretRequest $request, CredentialFieldChanges $changes): string {
 		[$request, $data, $uuid] = $this->admitted(request: $request);
 
-		return $this->writes->updateFields(
-			slot: $this->writes->slotOf(uuid: $uuid, data: $data),
+		return $this->store->writes->updateFields(
+			slot: $this->store->writes->slotOf(uuid: $uuid, data: $data),
 			changes: $changes,
 			heldHere: $this->providers->kindOf(data: $data, credentialId: $request->credentialId)->isHeldHereInjectOnly(data: $data),
 			read: fn (): ?string => $this->secrets->secretOf(credentialId: $uuid, data: $data)

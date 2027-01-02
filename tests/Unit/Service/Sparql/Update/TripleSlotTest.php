@@ -89,4 +89,23 @@ class TripleSlotTest extends TestCase {
 		$this->assertSame(expected: '/adres', actual: $visit->pointer);
 		$this->assertSame(expected: [], actual: $visit->triples);
 	}//end testNodeVisitCarriesItsInputs()
+
+	/**
+	 * A slot given a child shape returns a new slot that holds it; the original is unchanged.
+	 *
+	 * @return void
+	 */
+	public function testWithChildReturnsANewSlotHoldingTheChild(): void
+	{
+		$shape = new PropertyShape(definition: ['type' => 'object']);
+		$slot  = new TripleSlot(patch: self::patch(), triple: [], path: '/adres', shape: $shape);
+		$child = new NodeShape(predicates: [], properties: []);
+
+		$with = $slot->withChild(child: $child);
+
+		$this->assertNotSame(expected: $slot, actual: $with);
+		$this->assertSame(expected: $child, actual: $with->child);
+		$this->assertNull(actual: $slot->child);
+		$this->assertSame(expected: '/adres', actual: $with->path);
+	}//end testWithChildReturnsANewSlotHoldingTheChild()
 }//end class

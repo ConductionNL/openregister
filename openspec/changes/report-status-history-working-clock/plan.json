@@ -1,0 +1,12 @@
+{
+  "change": "report-status-history-working-clock",
+  "tracking_issue": 23618,
+  "feature_branch": "feature/23618/report-status-history-working-clock",
+  "tasks": [
+    {"id": 1, "title": "Spec delta with the two scenarios", "status": "done"},
+    {"id": 2, "title": "Working clock option on the status history source", "status": "done"},
+    {"id": 3, "title": "Accept the option in the report template", "status": "done"},
+    {"id": 4, "title": "Unit tests", "status": "done"},
+    {"id": 5, "title": "Template docs", "status": "done"}
+  ]
+}

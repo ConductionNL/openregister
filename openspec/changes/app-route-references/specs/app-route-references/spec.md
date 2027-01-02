@@ -135,7 +135,7 @@ An app SHALL be able to declare `references.picker` in `src/manifest.json`, opti
 
 ### Requirement: Resolution is cached, invalidated on change, and free of N+1 reads
 
-The route index SHALL be built from the manifests once and cached under the app id, app version and manifest hash; it SHALL be rebuilt when an app is enabled, disabled or upgraded and SHALL NOT be read from disk per reference. A URL whose `/apps/<id>` segment names no indexed app SHALL be rejected without a regular expression match.
+The route index SHALL be built from the manifests once and cached under the app id, app version and the manifest file's modification time and size; it SHALL be rebuilt when an app is enabled, disabled or upgraded and SHALL NOT be read from disk per reference. A URL whose `/apps/<id>` segment names no indexed app SHALL be rejected without a regular expression match.
 
 Resolving one link SHALL cost at most one object read. Schema, register, card declaration and slug lookups SHALL be memoised per request. Every URL of an object (the OpenRegister shapes and every app route) SHALL share the cache prefix `{registerId}/{schemaId}/{uuid}`, and the cache key SHALL be the user id, so saving or deleting the object SHALL invalidate every cached card of it with one `invalidateCache()` call.
 

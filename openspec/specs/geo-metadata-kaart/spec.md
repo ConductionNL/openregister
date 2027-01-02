@@ -271,6 +271,13 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **AND** spatial filters MUST compose with all existing filter types (facet, search, date range)
 - @e2e exclude covered by ObjectsControllerGeoListingFilterTest::testTheUnderscoredParametersPhpHandsOverCombine (phpunit): the listing query carries `status` and no `geo` filter, and the spatial post-filter keeps only the open object within the radius; seen red with the geo keys left in the property filters
 
+#### Scenario: A page of a spatial listing is full
+- **GIVEN** 50 objects inside the radius and 50 outside
+- **WHEN** the API receives `GET /api/objects/{register}/{schema}?geo.near=5.12,52.09&geo.radius=1000&_limit=20`
+- **THEN** 20 objects inside the radius MUST be returned and `total` MUST be 50
+- **AND** `pages`, `page`, `limit` and `offset` MUST describe the filtered listing
+- @e2e exclude covered by ObjectsControllerGeoPagingTest::testAPageOfASpatialListingIsFull (phpunit): the search reads every row, the spatial filter narrows them and the page is cut after it; seen red with the page cut before the filter
+
 ### Requirement: REQ-GEO-005 -- Geocoding via PDOK Locatieserver
 The system MUST support forward geocoding (address to coordinates) and reverse geocoding (coordinates to address) using the PDOK Locatieserver API (`https://api.pdok.nl/bzk/locatieserver/search/v3_1/`). This enables users to search for objects by address and automatically enrich objects with coordinates based on Dutch addresses.
 
