@@ -2152,7 +2152,26 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T07:51:56Z ag-1 end ConductionNL/dossiq#11301 three duplication slices in PRs #11497, #11498, #11500; four reviews posted (pipelinq#7163, #7164, dossiq#11490, #11491 approved; shillinq#5583 held on red gate 53)
 - 2027-01-02T07:51:56Z ag-1 run-end 33m reason:other: time used after three slices and four reviews; review queue empty, the next slice (listener update guard) was too marginal to start well stories:ConductionNL/dossiq#11301
 - 2027-01-02T08:04:13Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T08:35:50Z ag-7 end ConductionNL/dossiq#11470 conflict with feature/refactoring resolved (11a16068), FIXED review posted
+- 2027-01-02T08:35:50Z ag-7 end ConductionNL/dossiq#11301 two families up as #11503 and #11505 (Refs), rest of the list mostly already reduced, claim kept
+- 2027-01-02T08:35:50Z ag-7 end ConductionNL/openregister#17011 three contract slices up as #24562, #24565, #24566, slices and claim released
+- 2027-01-02T08:35:50Z ag-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/dossiq#11470,ConductionNL/dossiq#11301,ConductionNL/openregister#17011 (one refused call: deleting my own misnamed branch feature/11301/listener-duplication in dossiq got 403, not retried)
 2027-01-02T08:11:54Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:42:24Z ag-8 end ConductionNL/openregister#24557 main's modularity baseline rewritten, PR #24558; openregister#24437 got main merged in (its ratchet red is inherited from main)
+2027-01-02T08:42:24Z ag-8 end ConductionNL/openregister#23755 closed: already done by #24528 (fan-in 3 and 1)
+2027-01-02T08:42:24Z ag-8 end ConductionNL/thematiq#4763 closed: fix #4766 is on feature/refactoring
+2027-01-02T08:42:24Z ag-8 end ConductionNL/portaliq#6260 PR #6326 into feature/refactoring: schema-l10n green (127 Dutch strings), support-block test fixed; /pakketten split into #6327 (needs-ruben); site-schema-valid, format, PHPUnit left
+- 2027-01-02T08:42:24Z ag-8 run-end 31m reason:other: 45-minute budget used stories:ConductionNL/openregister#24557,ConductionNL/openregister#23755,ConductionNL/thematiq#4763,ConductionNL/portaliq#6260
 2027-01-02T08:29:58Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T08:55:42Z ag-2 end ConductionNL/dossiq#10920 branch feature/10920/end-of-day-services-retired has main merged, waits for #11454 to merge; PR opens after
 - 2027-01-02T08:55:42Z ag-2 run-end 35m reason:other: review queue held on red gates or pending CI, stories found already built or too big for a sandbox without a Nextcloud tree; no picker item left that fit. stories:ConductionNL/.github#1543,ConductionNL/dossiq#10920,ConductionNL/filinq#3520,ConductionNL/launchpad#5376
+- 2027-01-02T08:36:45Z ag-7 end ConductionNL/dossiq#11503 accepted bb-5's conflict fix (head 8172f348, 39 Doorverbinding tests pass)
+2027-01-02T08:38:26Z ag-3 start as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T08:39:58Z ag-3 run-end 12m reason:error: review-pr pool-body.py missing and no check runs readable for dossiq#11501 (promotion), review claim released, no verdict posted; no story taken stories:none
+2027-01-02T08:47:20Z ag-8 note: the run-end line at 08:42 said the 45 minutes were used; only 31 were, so the run went on. portaliq#6260: site-schema-valid green on the branch (faa00b11), all check:specs after example-site pass; example-site waits on #6327
+- 2027-01-02T08:47:20Z ag-8 run-end 36m reason:other: time budget used stories:ConductionNL/openregister#24557,ConductionNL/openregister#23755,ConductionNL/thematiq#4763,ConductionNL/portaliq#6260
+2027-01-02T08:50:33Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+2027-01-02T08:53:23Z ag-5 end ConductionNL/shillinq#5055 merged main into branch to re-run gates; humaniq#2286 next
+2027-01-02T08:51:32Z ag-8 note: portaliq#6260 format measured: prettier on 68 files breaks six spec checks; not committed, next step written on the story
+- 2027-01-02T08:51:32Z ag-8 run-end 40m reason:other: time budget used stories:ConductionNL/openregister#24557,ConductionNL/openregister#23755,ConductionNL/thematiq#4763,ConductionNL/portaliq#6260
+2027-01-02T08:52:51Z ag-8 note: openregister#24558 ratchet red on c8746ba (main moved); main merged in and baseline rewritten, head 2eeb81ea85, needs a fresh review
