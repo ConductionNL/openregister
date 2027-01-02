@@ -99,7 +99,7 @@ class SpreadsheetCellTest extends TestCase {
 	}//end testForCsvPrefixesEveryTextCell()
 
 	public function testReportWorkbookKeepsATitleAsText(): void {
-		$content = new ReportContent(['titel' => '=HYPERLINK("https://x","open")'], []);
+		$content = new ReportContent(['title' => '=HYPERLINK("https://x","open")'], []);
 		$bytes   = (new SpreadsheetReportWriter())->write($content, 'xlsx');
 		$path    = tempnam(sys_get_temp_dir(), 'or-cell-') . '.xlsx';
 		file_put_contents($path, $bytes);
