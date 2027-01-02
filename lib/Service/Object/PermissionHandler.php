@@ -34,11 +34,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Service\Rbac\ReadRuleTenancy;
 use OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator;
-use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
-use OCA\OpenRegister\Service\Rbac\ClassificationReadGate;
-use OCA\OpenRegister\Service\Rbac\SecondFactorReadGate;
-use OCA\OpenRegister\Service\Rbac\ClassificationScale;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -54,8 +49,6 @@ use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
-use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadAsk;
-use OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate;
 use OCA\OpenRegister\Service\Object\Permission\PermissionCallerServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionDataServices;
 use OCA\OpenRegister\Service\Object\Permission\PermissionGrantServices;
@@ -71,6 +64,7 @@ use OCA\OpenRegister\Service\Rbac\DenyResolverInterface;
 use OCA\OpenRegister\Service\Rbac\McpScope;
 use OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps;
 use OCA\OpenRegister\Service\Object\Permission\DepartmentMatrixScopes;
+use OCA\OpenRegister\Service\Object\Permission\ReadRefusalGates;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantResolver;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
@@ -93,8 +87,6 @@ use OCA\OpenRegister\Service\Rbac\UndecidablePosture;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
-use OCP\IUserManager;
-use OCP\IUserSession;
 use Throwable;
 
 /**
@@ -236,6 +228,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @var DepartmentMatrixScopes|null
 	 */
 	private ?DepartmentMatrixScopes $departmentMatrix = null;
+
+	/**
+	 * The final read refusals; built on first use.
+	 *
+	 * @var ReadRefusalGates|null
+	 */
+	private ?ReadRefusalGates $readRefusals = null;
 
 	/**
 	 * The canonical action verbs the static rule chain knows.
@@ -1081,68 +1080,20 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	}//end asksAboutSessionCaller()
 
 	/**
-	 * Whether the schema's classification block refuses this caller this object.
-	 *
-	 * Checked before any grant, so neither a schema rule, a per-object grant nor
-	 * an elevation re-opens it (the refusal is final). Only an ask about one
-	 * object is checked; the list path compiles the same comparison into its query.
+	 * Whether the schema's classification block refuses this caller this object (final).
 	 *
 	 * @param PermissionAsk $ask The question.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function classificationRefuses(PermissionAsk $ask): bool {
-		if ($ask->object === null
-			|| is_array((new SchemaAnnotation(schema: $ask->schema, key: ClassificationScale::ANNOTATION))->value()) === false
-		) {
-			return false;
-		}
-
-		$caller = $this->classificationCaller(ask: $ask);
-
-		return ClassificationReadGate::withLogger(logger: $this->data->logger)->refusal(
-			schema: $ask->schema,
-			object: $ask->object,
-			caller: $caller
-		) !== null;
+		return $this->readRefusals()->classificationRefuses(ask: $ask);
 	}//end classificationRefuses()
 
 	/**
-	 * The caller of a question as the classification gate sees it: user, groups, action and administrator.
-	 *
-	 * @param PermissionAsk $ask The question.
-	 *
-	 * @return ClassificationCaller
-	 *
-	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function classificationCaller(PermissionAsk $ask): ClassificationCaller {
-		$userId = $this->callerId(userId: $ask->userId);
-
-		return new ClassificationCaller(
-			userId: $userId,
-			groups: $this->groupsOf(userId: $userId),
-			action: $ask->action,
-			administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId)
-		);
-	}//end classificationCaller()
-
-	/**
-	 * Why a read of this schema's objects needs a second factor this caller lacks, or null.
-	 *
-	 * A schema or a register holding it may require a verified second factor
-	 * for reading (REQ-IHC-003). The refusal is final like classification:
-	 * no grant, administrator bypass or elevation re-opens it. It applies to a
-	 * read of one object and to a schema-level read alike, since it is about
-	 * the caller, not the object. A container that cannot supply the gate
-	 * (only a test double; the app container autowires it) declares nothing,
-	 * and the read goes on to the grants.
+	 * Why a read of this schema's objects needs a second factor this caller lacks, or null (final).
 	 *
 	 * @param PermissionAsk $ask The question.
 	 *
@@ -1151,58 +1102,40 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/instance-hardening/spec.md#requirement-a-scope-may-require-a-second-factor-and-a-surface-may-be-bound-to-addresses-req-ihc-003
 	 */
 	private function secondFactorRefusal(PermissionAsk $ask): ?string {
-		if ($ask->action !== 'read') {
-			return null;
-		}
-
-		try {
-			$gate = $this->data->container->get(SecondFactorReadGate::class);
-		} catch (\Throwable) {
-			// Autowired in every running instance; only a container double lacks it.
-			return null;
-		}
-
-		if (($gate instanceof SecondFactorReadGate) === false) {
-			return null;
-		}
-
-		return $gate->readRefusal(schema: $ask->schema, userId: $this->callerId(userId: $ask->userId));
+		return $this->readRefusals()->secondFactorRefusal(ask: $ask);
 	}//end secondFactorRefusal()
 
 	/**
-	 * Whether the schema's confidentiality block refuses this caller a read of this object.
-	 *
-	 * The block narrows, it never grants, so its refusal is final like the
-	 * classification one. Owner and administrator pass. Only an ask about one
-	 * object is checked; the list path compiles the same conditions into its query.
+	 * Whether the schema's confidentiality block refuses this caller a read of this object (final).
 	 *
 	 * @param PermissionAsk $ask The question.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/specs/confidentiality-classification/spec.md#requirement-read-access-to-a-classified-object-must-require-tier-clearance-or-a-met-release-condition
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
-	 * ConfidentialityReadGate keeps a request-wide set of already-logged refusals, shared by design.
 	 */
 	private function confidentialityRefuses(PermissionAsk $ask): bool {
-		if ($ask->object === null
-			|| $ask->action !== ConfidentialityReadGate::READ
-			|| ConfidentialityReadGate::declares(schema: $ask->schema) === false
-		) {
-			return false;
-		}
-
-		$userId = $this->callerId(userId: $ask->userId);
-		$gate   = new ConfidentialityReadGate(matcher: $this->rules->conditionMatcher, logger: $this->data->logger);
-
-		$read = (new ConfidentialityReadAsk(schema: $ask->schema, action: $ask->action))
-			->about(envelope: $ask->object->getMatchEnvelope(), owner: ($ask->objectOwner ?? $ask->object->getOwner()))
-			->askedBy(userId: $userId, groups: $this->groupsOf(userId: $userId))
-			->administrator(administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId));
-
-		return $gate->refuses(ask: $read);
+		return $this->readRefusals()->confidentialityRefuses(ask: $ask);
 	}//end confidentialityRefuses()
+
+	/**
+	 * The final read refusals (classification, confidentiality, second factor), built on first use.
+	 *
+	 * @return ReadRefusalGates
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function readRefusals(): ReadRefusalGates {
+		$this->readRefusals ??= new ReadRefusalGates(
+			data: $this->data,
+			caller: $this->caller,
+			rules: $this->rules,
+			callerId: fn (?string $userId): ?string => $this->callerId(userId: $userId),
+			groupsOf: fn (?string $userId): array => $this->groupsOf(userId: $userId)
+		);
+
+		return $this->readRefusals;
+	}//end readRefusals()
 
 	/**
 	 * The chain after the deny pass: the private scope, the caller, the administrator bypass, derived groups, custom verbs and the grants.
