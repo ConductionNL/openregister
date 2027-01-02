@@ -2792,3 +2792,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T04:41:00Z rc-6 run-end 38m reason:other: integriq#6318 review post refused by auto mode (unclaimed); queue then only held PRs too large for the time left; story 19122 continued with consumer PRs, claim kept stories:ConductionNL/openregister#19122
 2027-01-02T04:10:33Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T04:17:41Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T04:44:15Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
