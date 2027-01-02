@@ -7507,7 +7507,6 @@ Controller/Support/RoleGain.php,,Controller,,,,,Core
 BulkAction/ExportSelectionTarget.php,,BulkAction,,,,,Configuration
 Db/FlowMomentKey.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunWindow.php,,Db,,,,,Processes
-Service/LogServiceInterface.php,,Service,,,,,Compliance
 Service/RegisterSchemaObjectCounter.php,,Service,,,,,Core
 Service/Schema/SchemaSlugMove.php,,Service,,,,,Core
 Service/Lifecycle/LifecycleEdgeShape.php,,Service,,,,,Processes
@@ -7675,4 +7674,5 @@ Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Compliance/LogServiceInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Configuration/NotificationServiceInterface.php,,Kernel,,,,,Configuration
