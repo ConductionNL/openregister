@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 /**
- * What the audit trail desks read from a list request: its paging, its filters and its scope.
+ * What the audit trail desks read from a list request: its paging, its filters, its scope and its category.
  *
  * The desks are typed against this contract, so they do not all name the class that reads the request.
  */
@@ -60,4 +60,14 @@ interface AuditListParamsInterface {
 	 * @return array<string, mixed> The filters for AuditTrailPageQuery.
 	 */
 	public function pageFilters(): array;
+
+	/**
+	 * The category the list is asked for: `domain` unless the request names
+	 * `administrative`; null for any other value.
+	 *
+	 * @return string|null The category, or null when the request names an unknown one.
+	 *
+	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-one-trail-separates-administrative-from-domain-history-req-hsa-011
+	 */
+	public function requestedCategory(): ?string;
 }//end interface

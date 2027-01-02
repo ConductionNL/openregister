@@ -35,7 +35,7 @@ use ReflectionClass;
 class AuditListParamsInterfaceTest extends TestCase {
 
 	/**
-	 * The class implements the contract, which holds the four reads the desks make.
+	 * The class implements the contract, which holds the five reads the desks and the controller make.
 	 *
 	 * @return void
 	 */
@@ -48,7 +48,10 @@ class AuditListParamsInterfaceTest extends TestCase {
 			$contract[] = $method->getName();
 		}
 
-		$this->assertEqualsCanonicalizing(expected: ['extractRequestParameters', 'listScope', 'pageFilters', 'wantsCursor'], actual: $contract);
+		$this->assertEqualsCanonicalizing(
+			expected: ['extractRequestParameters', 'listScope', 'pageFilters', 'requestedCategory', 'wantsCursor'],
+			actual: $contract
+		);
 	}//end testTheClassImplementsTheContract()
 
 	/**
