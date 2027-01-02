@@ -2858,11 +2858,12 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T07:50:54Z rc-8 run-end 33m reason:other: the review queue had only medium and large PRs left, which did not fit the minutes remaining; the shillinq#4287 export step needs a period-to-dates design, recorded on the story stories:ConductionNL/shillinq#4287
 2027-01-02T07:29:00Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T07:53:40Z rc-1 end ConductionNL/pipelinq#6922 three slices as PRs #7187, #7191, #7194 (interfacing); reviews approved dossiq#11466, #11476, #11469, portaliq#6264, #6265; shillinq#5570 held (Hydra Gates red on its head, gate 53), pipelinq#7162 released (required checks not reported yet)
-- 2027-01-02T07:53:40Z rc-1 run-end 40m reason:other: time used; the last review needed more time than was left stories:ConductionNL/pipelinq#6922
-2027-01-02T07:47:55Z rc-7 end ConductionNL/.github#1521 tests for the column schema check on update and the create permission order, tables#178
+- 2027-01-02T07:53:40Z 2027-01-02T07:47:55Z rc-7 end ConductionNL/.github#1521 tests for the column schema check on update and the create permission order, tables#178
 2027-01-02T07:47:55Z rc-7 end ConductionNL/.github#1527 file note loads columns once per resource, tables#179
 2027-01-02T07:47:55Z rc-7 end ConductionNL/dossiq#11293 closed: all twenty methods already split on feature/refactoring
 2027-01-02T07:47:55Z rc-7 end ConductionNL/portaliq#6109 mostly on main via #6253; rest blocked on shillinq#5576 (linked)
 2027-01-02T07:47:55Z rc-7 end ConductionNL/pipelinq#6924 slice LetterLog::log in pipelinq#7188
 2027-01-02T07:47:55Z rc-7 reviews: approved opencatalogi#4253, filinq#3614, pipelinq#7117, openregister#24395; resolved conflict and FIXED dossiq#11462; HOLD (no post) shillinq#5577 and .github#1515; answered change request on pipelinq#7106
 - 2027-01-02T07:47:55Z rc-7 run-end 38m reason:other: under 10 minutes left, too short for the next review or slice stories:ConductionNL/.github#1521,ConductionNL/.github#1527,ConductionNL/dossiq#11293,ConductionNL/portaliq#6109,ConductionNL/pipelinq#6924
+- 2027-01-02T07:58:40Z rc-1 end ConductionNL/pipelinq#6922 more slices: PR #7198 (recordListConsent); reviews held pipelinq#7162 and planninq#2075 (required checks not yet reported)
+- 2027-01-02T07:58:40Z rc-1 run-end 37m reason:other: context of the run used; remaining stories need calls the session cannot make more of in the time stories:ConductionNL/pipelinq#6922
