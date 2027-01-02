@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\FederatedShare;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\RemoteRecipientDenialInterface;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -101,40 +102,87 @@ class RemoteRecipientGate {
 	/**
 	 * Whether a deny takes this verb on this object from the share's recipient.
 	 *
-	 * @param FederatedShare $share  The share being served.
-	 * @param ObjectEntity   $object The object.
-	 * @param string         $verb   The verb, `read` for a serve.
+	 * @param FederatedShare $share The share being served.
+	 * @param RecipientAct   $act   The verb on the object, `read` for a serve.
 	 *
 	 * @return bool True when the object must not be served or written for this verb.
 	 *
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
-	public function refuses(FederatedShare $share, ObjectEntity $object, string $verb): bool {
+	public function refuses(FederatedShare $share, RecipientAct $act): bool {
+		$uuid = $act->object->getUuid();
 		try {
-			$schema = $this->schemas->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
-			$denial = $this->permissions->remoteRecipientDenial(
-				schema: $schema,
-				object: $object,
-				principals: self::principalsOf(share: $share),
-				action: $verb
-			);
+			$denial = $this->denialOf(share: $share, act: $act);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[RemoteRecipientGate] Could not judge a federated recipient; the object is not served',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $object->getUuid(), 'error' => $e->getMessage()]
-			);
-			return true;
+			return $this->unjudged(uuid: $uuid, error: $e);
 		}
 
-		if ($denial === null) {
-			return false;
-		}
+		return $denial !== null && $this->denied(
+			context: ['uuid' => $uuid, 'action' => $act->verb, 'principal' => ($denial['principal'] ?? null)]
+		);
+	}//end refuses()
 
+	/**
+	 * The deny that takes this verb on this object from the share's recipient, if any.
+	 *
+	 * @param FederatedShare $share The share being served.
+	 * @param RecipientAct   $act   The verb on the object.
+	 *
+	 * @return array<string, mixed>|null The denial, or null when none applies.
+	 *
+	 * @throws Throwable When the schema or the permission check cannot be read; the caller then refuses.
+	 */
+	private function denialOf(FederatedShare $share, RecipientAct $act): ?array {
+		return $this->permissions->remoteRecipientDenial(
+			schema: $this->schemaOf(object: $act->object),
+			object: $act->object,
+			principals: self::principalsOf(share: $share),
+			action: $act->verb
+		);
+	}//end denialOf()
+
+	/**
+	 * The object's schema, read without RBAC or multitenancy: the gate judges for a remote
+	 * recipient, not for the local user of the request.
+	 *
+	 * @param ObjectEntity $object The object.
+	 *
+	 * @return SchemaInterface The object's schema.
+	 *
+	 * @throws Throwable When the schema cannot be read; the caller then refuses.
+	 */
+	private function schemaOf(ObjectEntity $object): SchemaInterface {
+		return $this->schemas->find(id: (string)$object->getSchema(), _rbac: false, _multitenancy: false);
+	}//end schemaOf()
+
+	/**
+	 * Logs that a recipient could not be judged, and refuses: the gate fails closed.
+	 *
+	 * @param string|null $uuid  The object's uuid.
+	 * @param Throwable   $error Why it could not be judged.
+	 *
+	 * @return true Always: an object that cannot be judged is not served.
+	 */
+	private function unjudged(?string $uuid, Throwable $error): bool {
+		$this->logger->warning(
+			message: '[RemoteRecipientGate] Could not judge a federated recipient; the object is not served',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $uuid, 'error' => $error->getMessage()]
+		);
+		return true;
+	}//end unjudged()
+
+	/**
+	 * Logs that a deny rule took a verb from the recipient, and refuses.
+	 *
+	 * @param array<string, mixed> $context The object's uuid, the verb and the denying principal.
+	 *
+	 * @return true Always: a denied verb is refused.
+	 */
+	private function denied(array $context): bool {
 		$this->logger->info(
 			message: '[RemoteRecipientGate] A deny rule took a verb from a federated recipient',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'uuid' => $object->getUuid(), 'action' => $verb, 'principal' => ($denial['principal'] ?? null)]
+			context: ['file' => __FILE__, 'line' => __LINE__] + $context
 		);
-
 		return true;
-	}//end refuses()
+	}//end denied()
 }//end class

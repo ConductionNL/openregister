@@ -44,7 +44,7 @@ use Symfony\Component\Uid\UuidV4;
  *
  * @psalm-suppress UnusedClass
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 class TransferListService implements TransferListServiceInterface, TransferListRunInterface {
 
@@ -72,7 +72,7 @@ class TransferListService implements TransferListServiceInterface, TransferListR
 	 *
 	 * @return array<string,mixed> The persisted (or in-memory on failure) list.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 *   (Requirement: Durable transfer-list objects served over the API)
 	 */
 	private function persist(array $transferList): array {

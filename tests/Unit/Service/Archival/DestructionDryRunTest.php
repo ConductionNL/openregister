@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Archival\DestructionDryRun;
@@ -90,8 +91,9 @@ class DestructionDryRunTest extends TestCase {
 		);
 
 		$finder = $this->createMock(MagicObjectFinderInterface::class);
-		$finder->method('findAcrossAllSources')->willReturnCallback(
-			function (string|int $identifier, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true): array {
+		$finder->method('findAcross')->willReturnCallback(
+			function (MagicIdentifierFind $find, bool $_rbac=true, bool $_multitenancy=true): array {
+				$identifier = $find->identifier;
 				$this->assertFalse($_rbac);
 				$this->assertFalse($_multitenancy);
 				if (isset($this->ancestors[(string) $identifier]) === false) {

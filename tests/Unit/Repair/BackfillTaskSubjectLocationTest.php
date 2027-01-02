@@ -25,16 +25,16 @@ use OCA\OpenRegister\Service\Task\TaskSubjectLocatorInterface;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\BackfillTaskSubjectLocation
- * @uses \OCA\OpenRegister\Repair\TaskSubjectLocationBackfill
- */
+#[CoversClass(\OCA\OpenRegister\Repair\BackfillTaskSubjectLocation::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\TaskSubjectLocationBackfill::class)]
 final class BackfillTaskSubjectLocationTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -24,6 +24,8 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use Opis\Uri\Uri;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -32,37 +34,41 @@ use Throwable;
  * Walks real schemas and data through validateObject() on the real Opis validator.
  *
  * The recording was made on the code before these units were split.
- *
- * @covers \OCA\OpenRegister\Service\Object\ValidateObject
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\SchemaPropertyDocument
- * @uses \OCA\OpenRegister\Exception\CustomValidationException
- * @uses \OCA\OpenRegister\Exception\ValidationException
- * @uses \OCA\OpenRegister\Formats\BsnFormat
- * @uses \OCA\OpenRegister\Formats\CronFormat
- * @uses \OCA\OpenRegister\Formats\ExtendedFieldTypeValidator
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Formats\FormattedProperty
- * @uses \OCA\OpenRegister\Formats\Iso8601DateTimeFormat
- * @uses \OCA\OpenRegister\Formats\SemVerFormat
- * @uses \OCA\OpenRegister\Formats\FormatFactory
- * @uses \OCA\OpenRegister\Formats\UserFormat
- * @uses \OCA\OpenRegister\Service\Object\ExtendedFieldCheck
- * @uses \OCA\OpenRegister\Service\Object\NotSuppliedHandler
- * @uses \OCA\OpenRegister\Service\Object\PlannedAccountsCheck
- * @uses \OCA\OpenRegister\Service\Object\RefLoopGuardParser
- * @uses \OCA\OpenRegister\Service\Object\ValidationErrorMessages
- * @uses \OCA\OpenRegister\Service\Object\ValidationLookups
- * @uses \OCA\OpenRegister\Service\Object\ValidationSchemaSource
- * @uses \OCA\OpenRegister\Service\Object\DeclaredErrorMessage
- * @uses \OCA\OpenRegister\Service\Object\ErrorEntryIdentity
- * @uses \OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser
- * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser
- * @uses   \OCA\OpenRegister\Formats\IbanFormat
- * @uses \OCA\OpenRegister\Db\Schema\InlineComposition
- * @uses \OCA\OpenRegister\Service\Object\ExactMultipleOfParsers
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\ValidateObject::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\CustomValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\BsnFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\CronFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\ExtendedFieldTypeValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\Iso8601DateTimeFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\NotSuppliedHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationErrorMessages::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeclaredErrorMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ErrorEntryIdentity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalSchemaParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectFlowGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/fixtures/validate-object-flow-golden.json';
@@ -236,7 +242,7 @@ class ValidateObjectFlowGoldenTest extends TestCase {
 			),
 			'planned user'     => (function () use ($handler): array {
 				$schema = $this->schema(['who' => ['type' => 'string', 'format' => 'user']], 10);
-				$result = $handler->validateWithPlannedAccounts(object: ['who' => 'ghost'], check: new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck(schema: $schema, plannedUsers: ['ghost', 5]));
+				$result = $handler->validateWithPlannedAccounts(object: ['who' => 'ghost'], check: new \OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck(schema: $schema, plannedUsers: ['ghost', 5]));
 
 				return [$result->isValid(), $this->outcome($handler, ['object' => ['who' => 'ghost'], 'schema' => $schema])];
 			})(),

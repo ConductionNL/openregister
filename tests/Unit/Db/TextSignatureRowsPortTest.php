@@ -19,6 +19,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\TextSignatureMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureRowsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureWritesInterface;
+use OCA\OpenRegister\Service\Quality\TextSignatureStore;
 use OCA\OpenRegister\Search\Service\Quality\ObjectTextSimilarity;
 use OCA\OpenRegister\Search\Service\Quality\TextGroupFinder;
 use PHPUnit\Framework\TestCase;
@@ -32,7 +34,7 @@ class TextSignatureRowsPortTest extends TestCase {
 
 	public function testTheMapperImplementsThePortAndCoresMapBindsIt(): void {
 		$this->assertTrue(is_subclass_of(TextSignatureMapper::class, TextSignatureRowsInterface::class));
-		$this->assertSame(TextSignatureMapper::class, DbRegistrar::BINDINGS[TextSignatureRowsInterface::class] ?? null);
+		$this->assertSame(TextSignatureMapper::class, DbRegistrar::bindings()[TextSignatureRowsInterface::class] ?? null);
 	}//end testTheMapperImplementsThePortAndCoresMapBindsIt()
 
 	public function testTheSearchReadersTypeAgainstThePort(): void {
@@ -48,4 +50,19 @@ class TextSignatureRowsPortTest extends TestCase {
 			$this->assertSame(TextSignatureRowsInterface::class, $type->getName(), $class);
 		}
 	}//end testTheSearchReadersTypeAgainstThePort()
+
+	public function testTheStoreWritesThroughTheWritePortTheMapperImplements(): void {
+		$this->assertTrue(is_subclass_of(TextSignatureMapper::class, TextSignatureWritesInterface::class));
+		$this->assertSame(TextSignatureMapper::class, DbRegistrar::bindings()[TextSignatureWritesInterface::class] ?? null);
+
+		$type = null;
+		foreach ((new ReflectionClass(TextSignatureStore::class))->getConstructor()?->getParameters() ?? [] as $parameter) {
+			if ($parameter->getName() === 'mapper') {
+				$type = $parameter->getType();
+			}
+		}
+
+		$this->assertInstanceOf(ReflectionNamedType::class, $type);
+		$this->assertSame(TextSignatureWritesInterface::class, $type->getName());
+	}//end testTheStoreWritesThroughTheWritePortTheMapperImplements()
 }//end class

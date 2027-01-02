@@ -121,6 +121,9 @@ class ReportSectionRowsTest extends TestCase {
 			['section' => ['type' => 'total', 'minGroupSize' => 5], 'status' => null],
 			['section' => ['type' => 'metric', 'minGroupSize' => 5], 'status' => null],
 			['section' => ['type' => 'grouped', 'groupBy' => 'x', 'metric' => 'sum', 'minGroupSize' => 5], 'status' => null],
+			['section' => ['type' => 'grouped', 'groupBy' => 'x', 'share' => true, 'minGroupSize' => 5], 'status' => null],
+			['section' => ['type' => 'grouped', 'groupBy' => 'x', 'limit' => 3, 'other' => true, 'minGroupSize' => 5], 'status' => null],
+			['section' => ['type' => 'grouped', 'groupBy' => 'x', 'currentValue' => ['field' => 'status'], 'minGroupSize' => 5], 'status' => null],
 		];
 		foreach ($refused as $case) {
 			try {
@@ -181,4 +184,19 @@ class ReportSectionRowsTest extends TestCase {
 		$this->assertSame(expected: ['b', 'c', 'a', 'd'], actual: array_column($shaped, 'key'));
 		$this->assertSame(expected: [30, 0, '< 5', '< 5'], actual: array_column($shaped, 'value'));
 	}//end testShapedGroupsListRowsAndHideSmallOnes()
+
+	/**
+	 * Small groups are hidden after the groups are ordered, so the order does not move a hidden group's place.
+	 *
+	 * @return void
+	 */
+	public function testSmallGroupsAreHiddenAfterOrdering(): void {
+		$shaped = (new ReportSectionRows())->shaped(
+			groups: [['key' => 'a', 'value' => 2], ['key' => 'b', 'value' => 30], ['key' => 'c', 'value' => 9]],
+			section: ['groupBy' => 'x', 'orderBy' => 'value', 'direction' => 'desc', 'minGroupSize' => 5]
+		);
+
+		$this->assertSame(expected: ['b', 'c', 'a'], actual: array_column($shaped, 'key'));
+		$this->assertSame(expected: [30, '< 5', '< 5'], actual: array_column($shaped, 'value'));
+	}//end testSmallGroupsAreHiddenAfterOrdering()
 }//end class

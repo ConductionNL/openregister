@@ -6,7 +6,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/instance-hardening-controls/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
+ * @spec openspec/specs/instance-hardening/spec.md#requirement-privilege-changes-are-guarded-and-an-expression-reads-only-what-is-allowlisted-req-ihc-005
  */
 
 declare(strict_types=1);
@@ -16,7 +16,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Controller\HardeningHeldGrantController;
+use OCA\OpenRegister\Controller\Support\HardeningAdministrator;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrantServices;
+use OCA\OpenRegister\Controller\Support\HardeningHeldGrants;
 use OCA\OpenRegister\Controller\Support\HeldGrantApplier;
+use OCA\OpenRegister\Controller\Support\HeldGrantChangeLog;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
@@ -26,7 +30,7 @@ use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\GrantHold;
 use OCA\OpenRegister\Service\Hardening\GrantShare;
 use OCA\OpenRegister\Service\Hardening\HardeningAuditWriter;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -159,15 +163,24 @@ class HardeningHeldGrantControllerTest extends TestCase {
 
 		return new HardeningHeldGrantController(
 			request: $this->createMock(IRequest::class),
-			holds: $hold,
-			elevation: $elevation,
-			userSession: $session,
-			applier: new HeldGrantApplier(
+			services: new HardeningHeldGrantServices(
+				grants: new HardeningHeldGrants(
+					holds: $hold,
+					applier: new HeldGrantApplier(
 				registers: $registers,
 				schemas: ($schemas ?? $this->createMock(SchemaMapperInterface::class)),
 				registerCache: $this->createMock(RegisterCacheHandlerInterface::class),
-				accessLog: ($schemaLog ?? $registerLog),
-				logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				changeLog: new HeldGrantChangeLog(
+					registerLog: ($schemaLog ?? $registerLog),
+					schemaLog: ($schemaLog ?? $registerLog),
+					logger: ($logger ?? $this->createMock(LoggerInterface::class))
+				)
+			)
+				),
+				admin: new HardeningAdministrator(
+					userSession: $session,
+					elevation: $elevation
+				)
 			)
 		);
 	}//end controller()
@@ -349,6 +362,27 @@ class HardeningHeldGrantControllerTest extends TestCase {
 		$this->assertSame(['id' => 'h2', 'confirmed' => true, 'kind' => 'schema', 'targetId' => 8], $response->getData());
 		$this->assertSame([], $this->writes);
 	}//end testAConfirmedSchemaGrantIsWrittenToTheSchema()
+
+	/**
+	 * A held grant whose schema was deleted meanwhile is answered 404, not a server error, and is neither applied nor settled.
+	 *
+	 * @return void
+	 */
+	public function testASchemaGrantWhoseSchemaIsGoneIsNotFound(): void {
+		$held = ['id' => 'h3', 'kind' => 'schema', 'targetId' => 9, 'name' => 'Verwijderd', 'authorization' => ['read' => ['iedereen']], 'requestedBy' => 'anna'];
+		$hold = $this->createMock(GrantHold::class);
+		$hold->method('all')->willReturn(['h3' => $held]);
+		$hold->expects($this->never())->method('confirm');
+
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->with(9)->willThrowException(new DoesNotExistException('gone'));
+		$schemas->expects($this->never())->method('updateFromArray');
+
+		$response = $this->controller(hold: $hold, userId: 'bert', schemas: $schemas)->confirm(id: 'h3');
+
+		$this->assertSame(404, $response->getStatus());
+		$this->assertSame(['error' => 'The register or schema this grant targets no longer exists.'], $response->getData());
+	}//end testASchemaGrantWhoseSchemaIsGoneIsNotFound()
 
 	/**
 	 * A failing access change log never undoes the applied grant; it is logged as a warning.

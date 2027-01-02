@@ -28,10 +28,13 @@ use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
 use OCA\OpenRegister\Files\Service\UploadService;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -46,41 +49,40 @@ use Psr\Log\LoggerInterface;
  * fixtures/registers-index-golden.json. Anonymous callers only see registers
  * whose authorization grants read to `public`; a caller-supplied userId does
  * not make a request authenticated. Set UPDATE_GOLDEN=1 to rewrite the fixture.
- *
- * @covers \OCA\OpenRegister\Controller\RegistersController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Controller\Support\RegisterDownloads
- * @uses \OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher
- * @uses \OCA\OpenRegister\Controller\Support\RegisterAccessAudit
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterUpdate
- * @uses \OCA\OpenRegister\Controller\Support\RegisterStatistics
- * @uses \OCA\OpenRegister\Controller\Support\RegistersControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\RegisterMappers
- * @uses \OCA\OpenRegister\Controller\Support\RegisterServices
- * @uses \OCA\OpenRegister\Controller\Support\RegisterIntegrations
- * @uses \OCA\OpenRegister\Controller\Support\ObjectTransfer
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterSerializer
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses \OCA\OpenRegister\Controller\Support\RequestListPage
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterExpansion
- * @uses \OCA\OpenRegister\Service\Serializer\RegisterListExtension
- * @uses \OCA\OpenRegister\Service\Serializer\SchemaObjectCounts
- * @uses \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
- * @uses \OCA\OpenRegister\Controller\Support\LazyObjectTransfer
- * @uses \OCA\OpenRegister\Controller\Support\RevalidatedJson
- * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding
- * @uses \OCA\OpenRegister\Service\Configuration\RegisterBundles
- * @uses \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RegistersController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterDownloads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterAccessAudit::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegistersControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RequestListPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterExpansion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterListExtension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Serializer\SchemaObjectCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EncodedJsonResponse::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RevalidatedJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundleBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\RegisterBundles::class)]
+#[UsesClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RegistersControllerIndexGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/registers-index-golden.json';
 
@@ -92,6 +94,9 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 
 	/** @var array<string, mixed> */
 	private static array $golden = [];
+
+	/** @var array<int, string|null> The callers of SchemaMapper::find(). */
+	private array $findCallers = [];
 
 	/**
 	 * @return array<string, array{0: array<string, mixed>}>
@@ -124,7 +129,51 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testIndexMatchesTheRecording(array $case): void {
+		$response = $this->index(case: $case);
+		$actual = ['calls' => $this->calls, 'status' => $response->getStatus(), 'data' => $response->getData()];
+		$this->compare($this->dataName(), $actual);
+	}
+
+	/**
+	 * The controller expands no schema itself: no SchemaMapper::find() comes from RegistersController.
+	 *
+	 * @param array<string, mixed> $case The request case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 */
+	#[DataProvider('cases')]
+	public function testTheControllerContainsNoExpansionLogic(array $case): void {
+		$response = $this->index(case: $case);
+
+		$this->assertNotContains(RegistersController::class, $this->findCallers, 'RegistersController reads a schema with SchemaMapper::find()');
+		$this->assertSame(200, $response->getStatus());
+	}
+
+	/**
+	 * No method of RegistersController writes a register's `schemas` field: expansion is the serializer's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md
+	 */
+	public function testTheControllerWritesNoSchemasField(): void {
+		$source = (string) file_get_contents((string) (new \ReflectionClass(RegistersController::class))->getFileName());
+
+		$this->assertDoesNotMatchRegularExpression('/\[\s*[\'"]schemas[\'"]\s*\]\s*=[^=>]/', $source);
+	}
+
+	/**
+	 * The index response for one case, recording the mapper calls.
+	 *
+	 * @param array<string, mixed> $case The request case.
+	 *
+	 * @return JSONResponse
+	 */
+	private function index(array $case): JSONResponse {
 		$this->calls = [];
+		$this->findCallers = [];
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($case['params']);
 		$request->method('getParam')->willReturnCallback(fn (string $key, $default = null) => $case['params'][$key] ?? $default);
@@ -163,6 +212,7 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 		});
 		$schemaMapper->method('find')->willReturnCallback(function ($id) {
 			$this->calls[] = ['schemaMapper.find' => $id];
+			$this->findCallers[] = self::callerOutsideTheMock();
 			return $this->schema((int)$id);
 		});
 
@@ -214,10 +264,26 @@ class RegistersControllerIndexGoldenTest extends TestCase {
 			$this->createMock(MigrationPackService::class)
 		);
 
-		$response = $controller->index();
-		$actual = ['calls' => $this->calls, 'status' => $response->getStatus(), 'data' => $response->getData()];
-		$this->compare($this->dataName(), $actual);
+		return $controller->index();
 	}
+
+	/**
+	 * The class of the first frame below the mock that called SchemaMapper::find().
+	 *
+	 * @return string|null
+	 */
+	private static function callerOutsideTheMock(): ?string {
+		foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+			$class = $frame['class'] ?? null;
+			$ours = $class !== null && str_starts_with($class, 'OCA\\OpenRegister\\') === true;
+			if ($ours === true && $class !== self::class && str_contains($class, 'Mock') === false) {
+				return $class;
+			}
+		}
+
+		return null;
+	}
+
 
 	private function registerService(): RegisterService {
 		$service = $this->createMock(RegisterService::class);

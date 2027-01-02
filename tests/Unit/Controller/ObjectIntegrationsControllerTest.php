@@ -67,6 +67,7 @@ class _ControllerStubProvider extends AbstractIntegrationProvider {
 		private bool $listThrowsNotImplemented = false,
 		private bool $createThrowsUnavailable = false,
 		private ?array $listEnvelope = null,
+		private string $unavailableCause = ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN,
 	) {
 	}//end __construct()
 
@@ -115,7 +116,7 @@ class _ControllerStubProvider extends AbstractIntegrationProvider {
 		if ($this->createThrowsUnavailable === true) {
 			throw new ProviderUnavailableException(
 				'upstream down',
-				ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN
+				$this->unavailableCause
 			);
 		}
 		return ['id' => 'new-id'];
@@ -847,6 +848,57 @@ class ObjectIntegrationsControllerTest extends TestCase {
 		$this->assertSame(ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, $body['details']['cause']);
 	}//end testProviderUnavailableReturns503WithCause()
 
+	/**
+	 * A provider refusal (the upstream answered 401 or 403) answers 403, not 503.
+	 *
+	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
+	 */
+	public function testProviderAuthRefusalReturns403WithCause(): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(
+			new _ControllerStubProvider(
+				id: 'stub',
+				createThrowsUnavailable: true,
+				unavailableCause: ProviderUnavailableException::CAUSE_PROVIDER_AUTH
+			)
+		);
+
+		$request = $this->buildRequest([]);
+		$controller = $this->buildController($registry, $request);
+		$response = $controller->create('r', 's', 'o', 'stub');
+
+		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$body = $response->getData();
+		$this->assertSame(Http::STATUS_FORBIDDEN, $body['code']);
+		$this->assertSame(ProviderUnavailableException::CAUSE_PROVIDER_AUTH, $body['details']['cause']);
+	}//end testProviderAuthRefusalReturns403WithCause()
+
+	/**
+	 * Every cause other than provider-auth still answers 503 (AD-23).
+	 *
+	 * @spec openspec/changes/integrations-refusal-403/specs/generic-integrations/spec.md#requirement-the-object-integrations-endpoint-answers-a-provider-refusal-with-403
+	 */
+	public function testOtherUnavailableCausesStill503(): void {
+		$causes = [
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN,
+			ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING,
+			ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN,
+			ProviderUnavailableException::CAUSE_CONNECTOR_CANNOT_WITHHOLD_BODIES,
+		];
+		foreach ($causes as $cause) {
+			$registry = new IntegrationRegistry(new NullLogger());
+			$registry->addProvider(
+				new _ControllerStubProvider(id: 'stub', createThrowsUnavailable: true, unavailableCause: $cause)
+			);
+
+			$controller = $this->buildController($registry, $this->buildRequest([]));
+			$response = $controller->create('r', 's', 'o', 'stub');
+
+			$this->assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus(), $cause);
+			$this->assertSame($cause, $response->getData()['details']['cause']);
+		}
+	}//end testOtherUnavailableCausesStill503()
+
 
 	/**
 	 * The notes leaf, read by someone who cannot update the object, answers
@@ -854,7 +906,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function testATimelineLeafIsFilteredForACallerWithoutUpdate(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -897,7 +949,7 @@ class ObjectIntegrationsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/integration-activity/spec.md
+	 * @spec openspec/specs/integration-activity/spec.md
 	 */
 	public function testANonTimelineLeafIsUntouched(): void {
 		$registry = new IntegrationRegistry(new NullLogger());
@@ -960,6 +1012,51 @@ class ObjectIntegrationsControllerTest extends TestCase {
 
 		return $registry;
 	}//end registryFailingWith()
+
+	/**
+	 * The `visibility` query parameters a timeline listing may receive, and what reaches the filter.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: string|null}>
+	 */
+	public static function requestedVisibilityProvider(): array {
+		return [
+			'a string is passed on' => [['visibility' => 'internal'], 'internal'],
+			'an absent parameter is null' => [[], null],
+			'an array is null' => [['visibility' => ['internal']], null],
+		];
+	}//end requestedVisibilityProvider()
+
+	/**
+	 * A timeline listing hands the visibility filter the `visibility` parameter only when it is a string.
+	 *
+	 * @param array<string, mixed> $params   The query parameters.
+	 * @param string|null          $expected What the filter receives as the requested visibility.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('requestedVisibilityProvider')]
+	public function testATimelineListingPassesTheRequestedVisibilityOnlyAsAString(array $params, ?string $expected): void {
+		$registry = new IntegrationRegistry(new NullLogger());
+		$registry->addProvider(new _ControllerStubProvider(id: 'notes', listEnvelope: [['id' => '1']]));
+
+		$received   = new \ArrayObject();
+		$visibility = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface::class);
+		$visibility->method('isTimelineIntegration')->willReturn(true);
+		$visibility->method('effectiveFilter')->willReturnCallback(
+			function (?\OCA\OpenRegister\Db\ObjectEntity $object, ?string $requested) use ($received): ?string {
+				$received['requested'] = $requested;
+				return null;
+			}
+		);
+		$visibility->method('filterRows')->willReturnArgument(0);
+
+		$controller = $this->buildController($registry, $this->buildRequest($params), null, $visibility);
+		$response   = $controller->index('r', 's', 'o', 'notes');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertTrue($received->offsetExists('requested'), 'the visibility filter must be asked');
+		$this->assertSame($expected, $received['requested']);
+	}//end testATimelineListingPassesTheRequestedVisibilityOnlyAsAString()
 
 	/**
 	 * A provider failure answers a fixed 500 message, never the provider's own text.

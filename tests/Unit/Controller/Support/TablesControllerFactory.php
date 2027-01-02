@@ -43,9 +43,26 @@ final class TablesControllerFactory {
 			$appName,
 			$request,
 			new \OCA\OpenRegister\Controller\Support\TablesControllerServices(
-				magicMapper: $magicMapper,
-				registerMapper: $registerMapper,
-				schemaMapper: $schemaMapper,
+				catalog: new class($magicMapper, $registerMapper, $schemaMapper) implements \OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface {
+					public function __construct(
+						private readonly \OCA\OpenRegister\Db\MagicMapperInterface $tables,
+						private readonly \OCA\OpenRegister\Db\RegisterMapperInterface $registers,
+						private readonly \OCA\OpenRegister\Db\SchemaMapperInterface $schemas,
+					) {
+					}
+
+					public function registers(): \OCA\OpenRegister\Db\RegisterMapperInterface {
+						return $this->registers;
+					}
+
+					public function schemas(): \OCA\OpenRegister\Db\SchemaMapperInterface {
+						return $this->schemas;
+					}
+
+					public function tables(): \OCA\OpenRegister\Db\MagicMapperInterface {
+						return $this->tables;
+					}
+				},
 				userSession: $userSession,
 				groupManager: $groupManager,
 			),

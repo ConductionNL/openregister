@@ -44,9 +44,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Lifecycle\TransitionEngine
- */
 class TransitionEngineInputsTest extends TestCase {
 	private const OBJ = '00000000-0000-0000-0000-0000000000ee';
 

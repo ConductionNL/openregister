@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use DateTimeImmutable;
-
 /**
  * Decides whether a notification's `trigger` block matches one active event.
  *
@@ -86,9 +84,9 @@ final class NotificationTriggerMatcher {
 	 */
 	private function typeMatches(array $triggerSpec): bool {
 		return match ($this->trigger) {
-			'transition' => $this->transitionActionMatches(triggerSpec: $triggerSpec),
-			'created' => $this->createdTriggerMatches(triggerSpec: $triggerSpec),
-			'updated' => $this->updatedTriggerMatches(triggerSpec: $triggerSpec),
+			'transition' => $this->transitionActionMatches(triggerSpec: $triggerSpec) && $this->dataFilterMatches(triggerSpec: $triggerSpec),
+			'created' => $this->dataFilterMatches(triggerSpec: $triggerSpec),
+			'updated' => $this->updatedTriggerMatches(triggerSpec: $triggerSpec) && $this->dataFilterMatches(triggerSpec: $triggerSpec),
 			'calculatedChange' => $this->calculatedChangeMatches(triggerSpec: $triggerSpec),
 			'noteAdded' => $this->noteVisibilityMatches(triggerSpec: $triggerSpec),
 			default => true,
@@ -144,12 +142,16 @@ final class NotificationTriggerMatcher {
 	}//end noteVisibilityMatches()
 
 	/**
-	 * Apply a `created` trigger's optional field `filter`.
+	 * Apply a trigger's optional field `filter` to the object's data.
 	 *
 	 * The rule fires only when the created object's fields, forwarded as
 	 * `_data`, satisfy the filter (e.g. `channel == "telefoon"`). A rule
 	 * without a filter matches on type alone. Fail-closed when the filter is
 	 * malformed or the data is absent.
+	 *
+	 * The same filter narrows an `updated` and a `transition` trigger: it is
+	 * read against the object's data after the change, so a rule can fire on
+	 * a status change of one kind of object only (`type == "callbackRequest"`).
 	 *
 	 * A filter without a `field` key is in the scheduled grammar (a map of
 	 * fields, a list of clauses, `all`/`any`) and is evaluated by the same
@@ -161,26 +163,13 @@ final class NotificationTriggerMatcher {
 	 *
 	 * @return bool
 	 */
-	private function createdTriggerMatches(array $triggerSpec): bool {
+	private function dataFilterMatches(array $triggerSpec): bool {
 		if (isset($triggerSpec['filter']) === false) {
 			return true;
 		}
 
-		$filter = $triggerSpec['filter'];
-		$data = ($this->context['_data'] ?? null);
-		if (is_array($filter) === false || is_array($data) === false) {
-			return false;
-		}
-
-		$types = $this->contextTypes();
-		if (self::isClauseFilter(filter: $filter) === true) {
-			$target = new ScheduledFilterTarget(objectData: $data, now: new DateTimeImmutable(), types: $types);
-
-			return (new ScheduledFilterEvaluator())->matchesTarget(filter: $filter, target: $target);
-		}
-
-		return self::createdFilterMatches(filter: $filter, data: $data, types: $types);
-	}//end createdTriggerMatches()
+		return (new TriggerDataFilter(types: $this->contextTypes()))->holds(filter: $triggerSpec['filter'], data: ($this->context['_data'] ?? null));
+	}//end dataFilterMatches()
 
 	/**
 	 * The declared property types the context carries, or an empty map.
@@ -195,18 +184,6 @@ final class NotificationTriggerMatcher {
 
 		return $types;
 	}//end contextTypes()
-
-	/**
-	 * Whether a filter is in the scheduled grammar (a field map, a clause list, `all`/`any`)
-	 * rather than the single `field`/`operator`/`value` form.
-	 *
-	 * @param array<int|string, mixed> $filter The `trigger.filter` sub-document.
-	 *
-	 * @return bool
-	 */
-	private static function isClauseFilter(array $filter): bool {
-		return array_key_exists('field', $filter) === false && $filter !== [];
-	}//end isClauseFilter()
 
 	/**
 	 * Apply an `updated` trigger's optional non-numeric field-change `condition`.
@@ -230,7 +207,7 @@ final class NotificationTriggerMatcher {
 			return false;
 		}
 
-		return self::fieldChangeConditionMatches(condition: $condition, change: $change);
+		return (new FieldChangeCondition())->matches(condition: $condition, change: $change);
 	}//end updatedTriggerMatches()
 
 	/**
@@ -284,127 +261,4 @@ final class NotificationTriggerMatcher {
 		return ['old' => $oldData, 'new' => $newData];
 	}//end changedObjectData()
 
-	/**
-	 * Evaluate a `created`-trigger field filter against the created object's data.
-	 *
-	 * Supports the contract's single-field shape `{ field, operator, value|values }`
-	 * with operators `equals` (default), `in`, and `notIn`. Both sides are read
-	 * as the field's declared type, else as the filter value's own type
-	 * (notification-created-filter-type-aware-comparison): a string reads a
-	 * missing or null value as '', a number compares numerically and a boolean
-	 * as a boolean. A value that cannot be read as the type is compared as
-	 * text, as before. A filter naming no field fails closed.
-	 *
-	 * @param array<string, mixed>  $filter The `trigger.filter` sub-document.
-	 * @param array<string, mixed>  $data   The created object's data.
-	 * @param array<string, string> $types  Declared property types by name.
-	 *
-	 * @return bool True when the object satisfies the filter.
-	 */
-	private static function createdFilterMatches(array $filter, array $data, array $types = []): bool {
-		$field = (string) ($filter['field'] ?? '');
-		if ($field === '') {
-			return false;
-		}
-
-		$operator = (string) ($filter['operator'] ?? 'equals');
-		$compare = new FilterValueComparison();
-		$type = ($types[$field] ?? $compare->typeOf(value: ($filter['value'] ?? ($filter['values'][0] ?? null))));
-		$actual = ($data[$field] ?? null);
-		if ($operator === 'in' || $operator === 'notIn') {
-			$values = ($filter['values'] ?? []);
-			if (is_array($values) === false) {
-				return false;
-			}
-
-			$present = self::anySame(values: $values, same: static fn (mixed $value): bool => $compare->same(actual: $actual, expected: $value, type: $type));
-
-			return $present === ($operator === 'in');
-		}
-
-		return $compare->same(actual: $actual, expected: ($filter['value'] ?? ''), type: $type);
-	}//end createdFilterMatches()
-
-	/**
-	 * Whether any of the values matches, stopping at the first that does.
-	 *
-	 * @param array<int|string, mixed> $values The listed values.
-	 * @param callable(mixed): bool    $same   Whether one value matches.
-	 *
-	 * @return bool
-	 */
-	private static function anySame(array $values, callable $same): bool {
-		foreach ($values as $value) {
-			if ($same($value) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end anySame()
-
-
-	/**
-	 * Evaluate a non-numeric field-change condition for an `updated` trigger.
-	 *
-	 * Compares one field's value between the old and new object data:
-	 *   - `changed`: matches when old != new.
-	 *   - `equals` (+ `value`): matches when new == value; when optional `from`
-	 *     is present, also requires old == from (a specific `from` -> `value`
-	 *     transition).
-	 *
-	 * Comparison is string-normalised, consistent with `eq`/`ne`. An
-	 * empty/missing `field` returns false.
-	 *
-	 * @param array<string, mixed>          $condition The `condition` sub-document (`field`, `operator`, `value`, `from`).
-	 * @param array{old: array, new: array} $change    The object's data before and after the update.
-	 *
-	 * @return bool True when the declared change occurred.
-	 */
-	private static function fieldChangeConditionMatches(array $condition, array $change): bool {
-		$field = (string) ($condition['field'] ?? '');
-		if ($field === '') {
-			return false;
-		}
-
-		$oldText = self::scalarText(value: ($change['old'][$field] ?? null));
-		$newText = self::scalarText(value: ($change['new'][$field] ?? null));
-
-		return match ((string) ($condition['operator'] ?? 'changed')) {
-			'changed' => $oldText !== $newText,
-			'equals' => self::equalsConditionMatches(condition: $condition, change: ['old' => $oldText, 'new' => $newText]),
-			default => false,
-		};
-	}//end fieldChangeConditionMatches()
-
-	/**
-	 * Evaluate the `equals` operator of a field-change condition.
-	 *
-	 * @param array<string, mixed>            $condition The condition.
-	 * @param array{old: string, new: string} $change    The old and new field value as text.
-	 *
-	 * @return bool
-	 */
-	private static function equalsConditionMatches(array $condition, array $change): bool {
-		if ($change['new'] !== (string) ($condition['value'] ?? '')) {
-			return false;
-		}
-
-		return isset($condition['from']) === false || $change['old'] === (string) $condition['from'];
-	}//end equalsConditionMatches()
-
-	/**
-	 * A scalar as text; anything else as the empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string
-	 */
-	private static function scalarText(mixed $value): string {
-		if (is_scalar($value) === true) {
-			return (string) $value;
-		}
-
-		return '';
-	}//end scalarText()
 }//end class

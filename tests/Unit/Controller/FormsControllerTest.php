@@ -39,6 +39,8 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Security\Bruteforce\IThrottler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -47,21 +49,20 @@ use OCA\OpenRegister\Tests\Unit\Architecture\ControllerSources;
 
 /**
  * Status codes, bodies and the auth posture of each route.
- *
- * @covers \OCA\OpenRegister\Controller\FormsController
- * @uses \OCA\OpenRegister\Controller\Support\FlowNodeRunMappers
- * @uses \OCA\OpenRegister\Controller\Support\FormsDomain
- * @uses \OCA\OpenRegister\Controller\Support\FormsPlatform
- * @uses \OCA\OpenRegister\Controller\Support\FormsControllerServices
- * @uses \OCA\OpenRegister\Exception\FormSubmitRefusedException
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Form\FormSubmission
- * @uses \OCA\OpenRegister\Service\Form\FormSubmitter
- * @uses \OCA\OpenRegister\Service\Form\FormDestination
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\FormsController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FlowNodeRunMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormsDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormsPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FormsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FormSubmitRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormSubmitter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class FormsControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -322,6 +323,23 @@ class FormsControllerTest extends TestCase {
 		$this->assertSame(201, $response->getStatus());
 		$this->assertSame(['token' => 'abc', 'expiresAt' => 1], $response->getData());
 	}//end testAnUploadAnswersAToken()
+
+	/**
+	 * A request without a multipart `file` hands the upload store an empty file, which it then refuses.
+	 */
+	public function testAnUploadWithoutAFileHandsTheStoreAnEmptyFile(): void {
+		$schema = new Schema();
+		$schema->setProperties(['bijlage' => ['type' => 'file']]);
+		$this->params = ['property' => 'bijlage'];
+		$this->request->method('getUploadedFile')->with('file')->willReturn(null);
+		$this->resolver->method('resolve')->willReturn($this->form());
+		$this->schemas->method('find')->willReturn($schema);
+		$this->uploads->expects($this->once())->method('issue')
+			->with('form-1', 'bijlage', ['type' => 'file'], [])
+			->willThrowException(new FormSubmitRefusedException(message: 'No file was uploaded.', status: 422));
+
+		$this->assertSame(422, $this->controller->upload(formId: 'form-1')->getStatus());
+	}//end testAnUploadWithoutAFileHandsTheStoreAnEmptyFile()
 
 	/**
 	 * An anonymous visitor of a sign-in-only form gets a 401 and no token; a signed-in one gets through.

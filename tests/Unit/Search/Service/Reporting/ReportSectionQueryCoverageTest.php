@@ -17,7 +17,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -94,8 +94,10 @@ final class ReportSectionQueryCoverageTest extends TestCase {
 		$dates->expects($this->once())->method('average')
 			->with(
 				$this->isInstanceOf(ReportSectionSource::class),
-				['status' => 'open', 'ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']],
-				$this->callback(static fn (array $d): bool => $d['unit'] === 'days')
+				$this->callback(
+					static fn (array $call): bool => $call['filter'] === ['status' => 'open', 'ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]
+						&& $call['args']['unit'] === 'days'
+				)
 			)
 			->willReturn(4.256);
 

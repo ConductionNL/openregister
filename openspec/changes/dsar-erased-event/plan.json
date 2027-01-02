@@ -1,0 +1,14 @@
+{
+  "change": "dsar-erased-event",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 20891,
+  "feature_branch": "feature/20891/dsar-erased-event",
+  "created": "2026-12-28",
+  "tasks": [
+    {"id": 1, "title": "Add `DataSubjectErasedEvent`", "status": "done"},
+    {"id": 2, "title": "Dispatch it from the erase endpoint after a real run", "status": "done"},
+    {"id": 3, "title": "Test both scenarios", "status": "done"}
+  ]
+}

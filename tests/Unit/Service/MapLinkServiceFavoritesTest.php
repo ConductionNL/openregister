@@ -31,6 +31,8 @@ use OCP\App\IAppManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -44,14 +46,13 @@ if (class_exists('OCA\\Maps\\Service\\FavoritesService') === false) {
 
 /**
  * The branches that need the Maps FavoritesService to be resolvable.
- *
- * @covers \OCA\OpenRegister\Service\MapLinkService
- * @uses \OCA\OpenRegister\Service\LinkServiceRuntime
- * @uses \OCA\OpenRegister\Service\LinkTarget
- * @uses \OCA\OpenRegister\Service\PoiDraft
- * @uses \OCA\OpenRegister\Db\MapLink
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
  */
+#[CoversClass(\OCA\OpenRegister\Service\MapLinkService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PoiDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MapLink::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class MapLinkServiceFavoritesTest extends TestCase {
 
 	/**

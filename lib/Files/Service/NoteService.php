@@ -23,16 +23,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service;
 
 use Exception;
-use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteAuthor;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteDraft;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteSource;
 use OCA\OpenRegister\Kernel\Contracts\Value\NoteEdit;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
+use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Exception\NoteEditForbiddenException;
-use OCA\OpenRegister\Event\ObjectNoteAddedEvent;
 use OCA\OpenRegister\Exception\NoteLockedException;
 use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
@@ -43,15 +43,6 @@ use OCP\Comments\NotFoundException as CommentsNotFoundException;
  *
  * Provides methods to create, list, and delete notes (comments)
  * linked to OpenRegister objects using the objectType "openregister".
- *
- * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Interim, during the four-step
- * NoteService split (#17434 to #17437). main already reports these four on
- * this class; each step lowers them, and step 4, where the constructor takes
- * the role classes, removes this block.
- * @SuppressWarnings(PHPMD.TooManyMethods) Interim, see above.
- * @SuppressWarnings(PHPMD.TooManyPublicMethods) Interim, see above; step 4
- * keeps one, since the facade implements every NoteServiceInterface method.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Interim, see above.
  *
  * @category Service
  * @package  OCA\OpenRegister\Service
@@ -75,6 +66,13 @@ class NoteService implements NoteServiceInterface {
 	public const SYSTEM_ACTOR_ID = 'system';
 
 	/**
+	 * The objectType used for OpenRegister comments.
+	 *
+	 * @var string
+	 */
+	public const OBJECT_TYPE = 'openregister';
+
+	/**
 	 * The comment verb a locked note carries.
 	 *
 	 * The lock is a verb rather than a second table because `ICommentsManager`
@@ -95,24 +93,30 @@ class NoteService implements NoteServiceInterface {
 	private readonly NoteLockService $lockService;
 
 	/**
-	 * The comment side every note operation shares: loading, flags, read rights and the array shape.
+	 * The visibility and audience a note stores on its comment.
 	 *
-	 * @var NoteComments
+	 * @var NoteMetadata
 	 */
-	private readonly NoteComments $comments;
+	private readonly NoteMetadata $metadata;
 
 	/**
-	 * The read side: list, fetch, history, count, audits and the sweep.
+	 * Turns a note's comment into the array the API returns.
 	 *
-	 * @var NoteReading
+	 * @var NoteCommentView
 	 */
-	private readonly NoteReading $reading;
+	private readonly NoteCommentView $view;
+
+	/**
+	 * Stores a new note from its draft and announces it.
+	 *
+	 * @var NotePoster
+	 */
+	private readonly NotePoster $poster;
 
 	/**
 	 * Constructor.
 	 *
-	 * The lock rules of a note are built from the comments manager and the accounts (openregister#5146),
- * by NoteComments. Reads go to NoteReading; the rest of this class follows in the next steps of the split.
+	 * The lock rules of a note are built from the comments manager and the accounts (openregister#5146).
 	 *
 	 * @param ICommentsManager   $commentsManager Comments manager for CRUD operations
 	 * @param NoteAccounts       $accounts        User session and user manager
@@ -127,13 +131,39 @@ class NoteService implements NoteServiceInterface {
 		private readonly NoteVersionService $versions,
 		private readonly NoteTimeline $timeline,
 	) {
-		$this->comments = new NoteComments(
-			store: new NoteStore(commentsManager: $commentsManager, versions: $versions),
-			context: new NoteContext(accounts: $accounts, timeline: $timeline)
-		);
-		$this->lockService = $this->comments->lockService;
-		$this->reading = new NoteReading(comments: $this->comments);
+		$this->lockService = new NoteLockService(commentsManager: $commentsManager, accounts: $accounts);
+		$this->metadata    = new NoteMetadata(visibility: $timeline->visibility);
+		$this->view        = $this->commentView();
+		$this->poster      = $this->notePoster();
 	}//end __construct()
+
+	/**
+	 * The view that turns a comment into a note array, on the lock rules and metadata built above.
+	 *
+	 * @return NoteCommentView
+	 */
+	private function commentView(): NoteCommentView {
+		return new NoteCommentView(
+			accounts: $this->accounts,
+			lockService: $this->lockService,
+			metadata: $this->metadata,
+			replies: $this->replies()
+		);
+	}//end commentView()
+
+	/**
+	 * The poster that writes new notes and replies, on the metadata built above.
+	 *
+	 * @return NotePoster
+	 */
+	private function notePoster(): NotePoster {
+		return new NotePoster(
+			commentsManager: $this->commentsManager,
+			timeline: $this->timeline,
+			metadata: $this->metadata,
+			replies: $this->replies()
+		);
+	}//end notePoster()
 
 	/**
 	 * Get the first page of notes on an OpenRegister object, whatever their visibility.
@@ -144,11 +174,11 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return array Array of note arrays in JSON-friendly format
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNotesForObject(string $objectUuid): array {
-		return $this->reading->getNotesForObject(objectUuid: $objectUuid);
+		return $this->listNotes(query: new ObjectNotesQuery(objectUuid: $objectUuid, page: new ListQuery(limit: 50, offset: 0)));
 	}//end getNotesForObject()
 
 	/**
@@ -162,8 +192,41 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function listNotes(ObjectNotesQuery $query): array {
-		return $this->reading->listNotes(query: $query);
+		$comments = $this->commentsManager->getForObject(
+			self::OBJECT_TYPE,
+			$query->objectUuid,
+			$query->page->limit,
+			($query->page->offset ?? 0)
+		);
+
+		$notes = $this->pageToArray(comments: $comments);
+
+		// One query for the whole page rather than one per note: the edit
+		// marker is the cheapest thing on the row and must not cost fifty
+		// round trips to draw.
+		$notes = $this->withEditSummaries(notes: $notes);
+
+		$notes = array_values(array_filter($notes, fn (array $note): bool => $this->timeline->mayReadNote(note: $note)));
+
+		return $this->timeline->visibility->filterRows(rows: $notes, filter: $query->visibility);
 	}//end listNotes()
+
+	/**
+	 * The notes of one page, each knowing which of the page's notes exist.
+	 *
+	 * @param array<int, IComment> $comments The page.
+	 *
+	 * @return array<int, array<string, mixed>> The notes.
+	 */
+	private function pageToArray(array $comments): array {
+		$notes = [];
+		$pageIds = $this->replies()->idsOf(comments: $comments);
+		foreach ($comments as $comment) {
+			$notes[] = $this->view->commentToArray(comment: $comment, knownIds: $pageIds);
+		}
+
+		return $notes;
+	}//end pageToArray()
 
 	/**
 	 * Read one note by its id.
@@ -177,11 +240,24 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If the note is not found
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function getNote(int $noteId): array {
-		return $this->reading->getNote(noteId: $noteId);
+		try {
+			$comment = $this->commentsManager->get((string)$noteId);
+		} catch (CommentsNotFoundException $e) {
+			throw new Exception('Note not found');
+		}
+
+		$note = $this->view->commentToArray(comment: $comment);
+		if ($this->timeline->mayReadNote(note: $note) === false) {
+			throw new Exception('Note not found', 404);
+		}
+
+		$notes = $this->withEditSummaries(notes: [$note]);
+
+		return $notes[0];
 	}//end getNote()
 
 	/**
@@ -201,7 +277,17 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function noteVersions(int $noteId): array {
-		return $this->reading->noteVersions(noteId: $noteId);
+		try {
+			$comment = $this->commentsManager->get((string)$noteId);
+		} catch (CommentsNotFoundException $e) {
+			throw new Exception('Note not found');
+		}
+
+		if ($this->timeline->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
+			throw new Exception('Note not found', 404);
+		}
+
+		return $this->versions->versions(noteId: $noteId);
 	}//end noteVersions()
 
 	/**
@@ -220,8 +306,23 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function auditEdit(ObjectEntityInterface $object, array $note): bool {
-		return $this->reading->auditEdit(object: $object, note: $note);
+		return $this->versions->auditEdit(object: StoredEntity::object(object: $object), note: $note);
 	}//end auditEdit()
+
+	/**
+	 * Record on the object that a note was created on it.
+	 *
+	 * @param ObjectEntityInterface $object The object the note hangs on
+	 * @param array<string, mixed>  $note   The created note as createNote() returned it
+	 *
+	 * @return bool True when an audit entry was written
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	#[\Override]
+	public function auditCreate(ObjectEntityInterface $object, array $note): bool {
+		return $this->versions->auditCreate(object: StoredEntity::object(object: $object), note: $note);
+	}//end auditCreate()
 
 	/**
 	 * Merge each note's edit summary onto it.
@@ -233,7 +334,20 @@ class NoteService implements NoteServiceInterface {
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function withEditSummaries(array $notes): array {
-		return $this->comments->withEditSummaries(notes: $notes);
+		$ids = [];
+		foreach ($notes as $note) {
+			$ids[] = (int)($note['id'] ?? 0);
+		}
+
+		$summaries = $this->versions->summaries(noteIds: $ids);
+
+		$enriched = [];
+		foreach ($notes as $note) {
+			$summary = ($summaries[(int)($note['id'] ?? 0)] ?? []);
+			$enriched[] = array_merge($note, $summary);
+		}
+
+		return $enriched;
 	}//end withEditSummaries()
 
 	/**
@@ -246,7 +360,7 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @throws Exception If no user is logged in
 	 *
-	 * @spec openspec/changes/timeline-entry-visibility/specs/object-interactions/spec.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	#[\Override]
 	public function createNote(NoteDraft $draft): array {
@@ -291,95 +405,13 @@ class NoteService implements NoteServiceInterface {
 	 * @return array<string, mixed> The created note.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+	 * @spec openspec/specs/notificatie-engine/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[\Override]
 	public function postNote(NoteDraft $draft, NoteAuthor $author): array {
-		$this->assertMayPost(draft: $draft, author: $author);
-		$comment = $this->storedComment(draft: $draft, author: $author);
-
-		// After the save, so a listener never sees a note that is not stored.
-		$this->timeline->events?->dispatchTyped(
-			new ObjectNoteAddedEvent(
-				objectUuid: $draft->objectUuid,
-				noteId: (string) $comment->getId(),
-				actorType: trim($author->type),
-				actorId: trim($author->id),
-				visibility: $this->readVisibility(comment: $comment),
-				audienceGroups: $this->readAudience(comment: $comment),
-				message: $draft->message
-			)
-		);
-
-		return $this->commentToArray(comment: $comment);
+		return $this->view->commentToArray(comment: $this->poster->post(draft: $draft, author: $author));
 	}//end postNote()
-
-	/**
-	 * Refuse a note without an author, and one on a record closed to new entries.
-	 *
-	 * @param NoteDraft  $draft  The note.
-	 * @param NoteAuthor $author Its author.
-	 *
-	 * @throws Exception If the author is blank.
-	 * @throws \OCA\OpenRegister\Exception\EntriesClosedException If the object is closed to new entries.
-	 *
-	 * @return void
-	 */
-	private function assertMayPost(NoteDraft $draft, NoteAuthor $author): void {
-		if (trim($author->type) === '' || trim($author->id) === '') {
-			throw new Exception('A note needs an actor');
-		}
-
-		// Before anything is created: a record closed to new entries takes no note (REQ-OAS-006).
-		$this->timeline->closures?->assertOpen(objectUuid: $draft->objectUuid);
-	}//end assertMayPost()
-
-	/**
-	 * Create and save the comment a draft describes.
-	 *
-	 * @param NoteDraft  $draft  The note.
-	 * @param NoteAuthor $author Its author.
-	 *
-	 * @throws InvalidArgumentException If a note for named groups is asked to be public.
-	 *
-	 * @return IComment The saved comment.
-	 */
-	private function storedComment(NoteDraft $draft, NoteAuthor $author): IComment {
-		$comment = $this->commentsManager->create(trim($author->type), trim($author->id), NoteComments::OBJECT_TYPE, $draft->objectUuid);
-		$this->applyDraft(comment: $comment, draft: $draft);
-		$this->commentsManager->save($comment);
-
-		return $comment;
-	}//end storedComment()
-
-	/**
-	 * Write a draft's place in its conversation, text, visibility and audience onto a new comment.
-	 *
-	 * @param IComment  $comment The new comment.
-	 * @param NoteDraft $draft   The note.
-	 *
-	 * @throws InvalidArgumentException If a note for named groups is asked to be public.
-	 *
-	 * @return void
-	 */
-	private function applyDraft(IComment $comment, NoteDraft $draft): void {
-		$visibility = $draft->visibility;
-		if ($draft->parentId !== null) {
-			$visibility = $this->replies()->attach(reply: $comment, draft: $draft);
-		}
-
-		$comment->setMessage($draft->message);
-		$comment->setVerb('comment');
-		$this->applyVisibility(comment: $comment, visibility: $visibility);
-		$audience = $this->audienceOf(draft: $draft);
-		if ($audience !== [] && $this->timeline->visibility->normalise(value: $visibility) === NoteDraft::PUBLIC_VISIBILITY) {
-			throw new InvalidArgumentException('A note for named groups is internal and cannot be public');
-		}
-
-		$this->applyAudience(comment: $comment, groups: $audience);
-		(new NoteSyncFields())->apply(comment: $comment, draft: $draft);
-	}//end applyDraft()
 
 	/**
 	 * Where a note sits in a conversation, and the checks a reply passes.
@@ -398,7 +430,12 @@ class NoteService implements NoteServiceInterface {
 	 * @return NoteAuthor The author.
 	 */
 	private function sessionAuthor(): NoteAuthor {
-		return $this->comments->sessionAuthor();
+		$user = $this->accounts->userSession->getUser();
+		if ($user === null) {
+			throw new Exception('No user logged in');
+		}
+
+		return new NoteAuthor(type: 'users', id: $user->getUID());
 	}//end sessionAuthor()
 
 	/**
@@ -428,9 +465,7 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function editNote(int $noteId, NoteEdit $edit): array {
-		$userId = $this->sessionAuthor()->id;
-		$comment = $this->readableComment(noteId: $noteId);
-		$this->assertMayEdit(comment: $comment, edit: $edit, userId: $userId, noteId: $noteId);
+		[$comment, $userId] = $this->admittedEdit(noteId: $noteId, edit: $edit);
 
 		if ($edit->message !== null) {
 			$this->versions->record(previous: $comment, editedBy: $userId);
@@ -439,14 +474,40 @@ class NoteService implements NoteServiceInterface {
 		}
 
 		if ($edit->visibility !== null) {
-			$this->applyVisibility(comment: $comment, visibility: $edit->visibility);
+			$this->metadata->applyVisibility(comment: $comment, visibility: $edit->visibility);
 		}
 
 		$this->commentsManager->save($comment);
 		$this->announceEdit(comment: $comment);
 
-		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
+		return $this->withEditSummaries(notes: [$this->view->commentToArray(comment: $comment)])[0];
 	}//end editNote()
+
+	/**
+	 * The note an edit applies to, once the session user may make that edit.
+	 *
+	 * The session user is read first, so a request without a user fails as
+	 * such before the note is looked up.
+	 *
+	 * @param int      $noteId The note to edit.
+	 * @param NoteEdit $edit   The new text, the new visibility and the manage right.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 * @throws NoteLockedException If the note is locked.
+	 * @throws NoteEditForbiddenException If the editor may not rewrite the text.
+	 *
+	 * @return array{0: IComment, 1: string} The note and the editing user's id.
+	 */
+	private function admittedEdit(int $noteId, NoteEdit $edit): array {
+		$userId = $this->sessionAuthor()->id;
+		$comment = $this->readableComment(noteId: $noteId);
+		(new NoteEditAdmission(lockService: $this->lockService, visibility: $this->timeline->visibility))->assertMayEdit(
+			note: ['comment' => $comment, 'audience' => $this->metadata->readAudience(comment: $comment)],
+			editing: ['edit' => $edit, 'userId' => $userId]
+		);
+
+		return [$comment, $userId];
+	}//end admittedEdit()
 
 	/**
 	 * A note the caller may read; one for groups the caller is not in reads as missing.
@@ -458,40 +519,13 @@ class NoteService implements NoteServiceInterface {
 	 * @return IComment The note.
 	 */
 	private function readableComment(int $noteId): IComment {
-		return $this->comments->readable(noteId: $noteId);
+		$comment = $this->loadComment(noteId: $noteId);
+		if ($this->timeline->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
+			throw new Exception('Note not found', 404);
+		}
+
+		return $comment;
 	}//end readableComment()
-
-	/**
-	 * Refuse an edit of a locked note, an edit that makes a group note public, and a text edit by
-	 * someone who neither wrote the note nor manages the object.
-	 *
-	 * @param IComment $comment The note.
-	 * @param NoteEdit $edit    The edit.
-	 * @param string   $userId  The editor.
-	 * @param int      $noteId  The note id.
-	 *
-	 * @return void
-	 *
-	 * @throws NoteLockedException If the note is locked.
-	 * @throws NoteEditForbiddenException If the edit widens a group note or the editor may not rewrite the text.
-	 */
-	private function assertMayEdit(IComment $comment, NoteEdit $edit, string $userId, int $noteId): void {
-		if ($this->lockService->isLocked(comment: $comment) === true) {
-			throw new NoteLockedException(noteId: $noteId);
-		}
-
-		// A note for named groups stays internal: making it public would hand
-		// it to every reader the groups were named to keep out.
-		if ($this->readAudience(comment: $comment) !== [] && $edit->visibility !== null
-			&& $this->timeline->visibility->normalise(value: $edit->visibility) === NoteDraft::PUBLIC_VISIBILITY
-		) {
-			throw new NoteEditForbiddenException();
-		}
-
-		if ($edit->message !== null && (new NoteSyncFields())->writtenBy(comment: $comment, userId: $userId) === false && $edit->mayManage === false) {
-			throw new NoteEditForbiddenException();
-		}
-	}//end assertMayEdit()
 
 	/**
 	 * Lock a note: from now on nobody can edit or delete it. There is no unlock.
@@ -501,22 +535,41 @@ class NoteService implements NoteServiceInterface {
 	 * becomes {@see self::LOCKED_VERB}, which {@see editNote()} and
 	 * {@see deleteNote()} refuse. Locking a locked note changes nothing.
 	 *
-	 * @param int  $noteId    The note to lock.
-	 * @param bool $mayManage Whether the caller manages the object the note hangs on.
+	 * The caller must be the note's author.
+	 *
+	 * @param int $noteId The note to lock.
 	 *
 	 * @throws Exception If no user is logged in or the note does not exist.
-	 * @throws NoteEditForbiddenException If the caller is neither the author nor a manager of the object.
+	 * @throws NoteEditForbiddenException If the caller is not the author of the note.
 	 *
 	 * @return array<string, mixed> The locked note.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	#[\Override]
-	public function lockNote(int $noteId, bool $mayManage): array {
-		$comment = $this->lockService->apply(noteId: $noteId, mayManage: $mayManage);
+	public function lockNote(int $noteId): array {
+		$comment = $this->lockService->apply(noteId: $noteId, mayManage: false);
 
-		return $this->withEditSummaries(notes: [$this->commentToArray(comment: $comment)])[0];
+		return $this->withEditSummaries(notes: [$this->view->commentToArray(comment: $comment)])[0];
 	}//end lockNote()
+
+	/**
+	 * Lock a note as someone who manages the object it hangs on, whoever wrote it.
+	 *
+	 * @param int $noteId The note to lock.
+	 *
+	 * @throws Exception If no user is logged in or the note does not exist.
+	 *
+	 * @return array<string, mixed> The locked note.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 */
+	#[\Override]
+	public function lockNoteAsManager(int $noteId): array {
+		$comment = $this->lockService->apply(noteId: $noteId, mayManage: true);
+
+		return $this->withEditSummaries(notes: [$this->view->commentToArray(comment: $comment)])[0];
+	}//end lockNoteAsManager()
 
 	/**
 	 * Write the note-locked entry on the object's audit trail.
@@ -526,92 +579,12 @@ class NoteService implements NoteServiceInterface {
 	 *
 	 * @return bool True when an audit entry was written
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	#[\Override]
 	public function auditLock(ObjectEntityInterface $object, array $note): bool {
-		return $this->reading->auditLock(object: $object, note: $note);
+		return $this->versions->auditLock(object: StoredEntity::object(object: $object), note: $note);
 	}//end auditLock()
-
-	/**
-	 * Write the flag onto a comment, leaving the rest of its metadata alone.
-	 *
-	 * @param IComment $comment The comment being written
-	 * @param string|null $visibility The requested value; anything unknown lands as internal
-	 *
-	 * @return void
-	 */
-	private function applyVisibility(IComment $comment, ?string $visibility): void {
-		$this->comments->applyVisibility(comment: $comment, visibility: $visibility);
-	}//end applyVisibility()
-
-	/**
-	 * The groups a new note is restricted to: the ones named, else its parent's.
-	 *
-	 * A reply to a note for named groups stays inside those groups, so a
-	 * conversation never leaks out of its audience one reply at a time.
-	 *
-	 * @param NoteDraft $draft The note being written.
-	 *
-	 * @return array<int, string> The groups, empty for none.
-	 */
-	private function audienceOf(NoteDraft $draft): array {
-		if ($draft->audienceGroups !== [] || $draft->parentId === null) {
-			return $draft->audienceGroups;
-		}
-
-		try {
-			$parent = $this->commentsManager->get((string)$draft->parentId);
-		} catch (CommentsNotFoundException $e) {
-			return [];
-		}
-
-		return $this->readAudience(comment: $parent);
-	}//end audienceOf()
-
-	/**
-	 * Write the groups onto a comment's metadata; nothing is written for none.
-	 *
-	 * @param IComment           $comment The comment being written.
-	 * @param array<int, string> $groups  The groups, checked by the caller.
-	 *
-	 * @return void
-	 */
-	private function applyAudience(IComment $comment, array $groups): void {
-		if ($groups === []) {
-			return;
-		}
-
-		$metaData = $comment->getMetaData();
-		if (is_array($metaData) === false) {
-			$metaData = [];
-		}
-
-		$metaData[NoteComments::AUDIENCE_KEY] = array_values($groups);
-		$comment->setMetaData($metaData);
-	}//end applyAudience()
-
-	/**
-	 * Read the groups a comment is restricted to.
-	 *
-	 * @param IComment $comment The comment being read.
-	 *
-	 * @return array<int, string> The groups, empty for none.
-	 */
-	private function readAudience(IComment $comment): array {
-		return $this->comments->readAudience(comment: $comment);
-	}//end readAudience()
-
-	/**
-	 * Read the flag off a comment, defaulting to internal.
-	 *
-	 * @param IComment $comment The comment being read
-	 *
-	 * @return string Either `internal` or `public`
-	 */
-	private function readVisibility(IComment $comment): string {
-		return $this->comments->readVisibility(comment: $comment);
-	}//end readVisibility()
 
 	/**
 	 * Refuse a note that does not hang on the given object.
@@ -627,7 +600,21 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function requireNoteOf(string $objectUuid, int $noteId): void {
-		$this->reading->requireNoteOf(objectUuid: $objectUuid, noteId: $noteId);
+		try {
+			$comment = $this->commentsManager->get((string)$noteId);
+		} catch (CommentsNotFoundException $e) {
+			throw new Exception('Note not found', 404);
+		}
+
+		if ($comment->getObjectType() !== self::OBJECT_TYPE || $comment->getObjectId() !== $objectUuid) {
+			throw new Exception('Note not found', 404);
+		}
+
+		// A note for groups the caller is not in does not exist for them: edit, lock, delete,
+		// history and a reply to it answer 404 like a note that is not there.
+		if ($this->timeline->mayReadNote(note: ['audienceGroups' => $this->metadata->readAudience(comment: $comment)]) === false) {
+			throw new Exception('Note not found', 404);
+		}
 	}//end requireNoteOf()
 
 	/**
@@ -641,7 +628,7 @@ class NoteService implements NoteServiceInterface {
 	 * @throws NoteLockedException If the note is locked.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-9
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	#[\Override]
 	public function deleteNote(int $noteId): void {
@@ -677,8 +664,34 @@ class NoteService implements NoteServiceInterface {
 		(new NoteSyncFields())->link(comment: $comment, source: $source);
 		$this->commentsManager->save($comment);
 
-		return $this->commentToArray(comment: $comment);
+		return $this->view->commentToArray(comment: $comment);
 	}//end linkNote()
+
+	/**
+	 * Remove a note's source link: its source id, the link and the text it was synced to.
+	 *
+	 * The text, author and visibility stay. A note without a source link is returned as it is and
+	 * nothing is saved. For a migration that moves source ids to contracts; flows only.
+	 *
+	 * @param int $noteId The note.
+	 *
+	 * @throws Exception If the note does not exist.
+	 *
+	 * @return array<string, mixed> The note.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	#[\Override]
+	public function unlinkNote(int $noteId): array {
+		$comment = $this->loadComment(noteId: $noteId);
+		$cleared = (new NoteExternalId())->clear(comment: $comment);
+		$cleared = ((new NoteSyncFields())->unlink(comment: $comment) || $cleared);
+		if ($cleared === true) {
+			$this->commentsManager->save($comment);
+		}
+
+		return $this->view->commentToArray(comment: $comment);
+	}//end unlinkNote()
 
 	/**
 	 * A note by id, or a 404 when there is none.
@@ -690,7 +703,11 @@ class NoteService implements NoteServiceInterface {
 	 * @throws Exception With code 404 when the note does not exist.
 	 */
 	private function loadComment(int $noteId): IComment {
-		return $this->comments->load(noteId: $noteId);
+		try {
+			return $this->commentsManager->get((string)$noteId);
+		} catch (CommentsNotFoundException $e) {
+			throw new Exception('Note not found', 404);
+		}
 	}//end loadComment()
 
 	/**
@@ -709,7 +726,10 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function countNotesForObject(string $objectUuid): int {
-		return $this->reading->countNotesForObject(objectUuid: $objectUuid);
+		return $this->commentsManager->getNumberOfCommentsForObject(
+			self::OBJECT_TYPE,
+			$objectUuid
+		);
 	}//end countNotesForObject()
 
 	/**
@@ -725,19 +745,16 @@ class NoteService implements NoteServiceInterface {
 	 */
 	#[\Override]
 	public function deleteNotesForObject(string $objectUuid): void {
-		$this->reading->deleteNotesForObject(objectUuid: $objectUuid);
-	}//end deleteNotesForObject()
+		// Name the notes before they go: after `deleteCommentsAtObject()`
+		// there is no id left to delete a history by, and a prior text that
+		// outlives the object it was written on is exactly the row a
+		// retention review asks about.
+		$this->versions->forget(noteIds: (new NoteObjectSweep(commentsManager: $this->commentsManager))->noteIds(objectUuid: $objectUuid));
 
-	/**
-	 * Convert an IComment to a JSON-friendly array.
-	 *
-	 * @param IComment          $comment  The comment to convert
-	 * @param array<int, mixed> $knownIds Ids of notes known to exist (the page being read), sparing a lookup per reply
-	 *
-	 * @return array The note in JSON-friendly format
-	 */
-	private function commentToArray(IComment $comment, array $knownIds=[]): array {
-		return $this->comments->toArray(comment: $comment, knownIds: $knownIds);
-	}//end commentToArray()
+		$this->commentsManager->deleteCommentsAtObject(
+			self::OBJECT_TYPE,
+			$objectUuid
+		);
+	}//end deleteNotesForObject()
 
 }//end class

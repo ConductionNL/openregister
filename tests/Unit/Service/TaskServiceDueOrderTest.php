@@ -11,19 +11,20 @@ use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Service\TaskService;
 use OCP\IURLGenerator;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The due order of the session user's tasks: instants, not strings; undated last, by priority.
- *
- * @covers \OCA\OpenRegister\Service\TaskService
- * @uses   \OCA\OpenRegister\Service\TaskVtodoDocument
- * @uses   \OCA\OpenRegister\Service\Task\TaskListDirectory
- * @uses   \OCA\OpenRegister\Service\Task\TaskTargetResolver
- * @uses   \OCA\OpenRegister\Service\Task\VtodoCalendarLocator
  */
+#[CoversClass(\OCA\OpenRegister\Service\TaskService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TaskVtodoDocument::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskListDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTargetResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class)]
 class TaskServiceDueOrderTest extends TestCase {
 
 	/**

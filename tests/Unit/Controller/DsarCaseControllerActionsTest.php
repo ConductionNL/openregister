@@ -21,7 +21,6 @@ use OCA\OpenRegister\Controller\DsarCaseController;
 use OCA\OpenRegister\Controller\Support\DsarCaseCases;
 use OCA\OpenRegister\Controller\Support\DsarCaseControllerServices;
 use OCA\OpenRegister\Controller\Support\DsarCaseDisclosure;
-use OCA\OpenRegister\Controller\Support\DsarCasePlatform;
 use OCA\OpenRegister\Controller\Support\DsarCaseRegistries;
 use OCA\OpenRegister\Db\LockTerms;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -63,7 +62,6 @@ use RuntimeException;
 #[UsesClass(DsarCaseCases::class)]
 #[UsesClass(DsarCaseDisclosure::class)]
 #[UsesClass(DsarCaseRegistries::class)]
-#[UsesClass(DsarCasePlatform::class)]
 #[UsesClass(FieldRedaction::class)]
 #[UsesClass(ObjectSaveOptions::class)]
 #[UsesClass(ObjectFindTarget::class)]
@@ -75,10 +73,13 @@ use RuntimeException;
 #[UsesClass(SoftDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DsarCaseOutcomeRecorder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DsarCaseResponses::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DsarCaseSeams::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\DsarNewCasePayload::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 final class DsarCaseControllerActionsTest extends TestCase {
 	/** @var ObjectService&MockObject */
 	private ObjectService $objects;
@@ -350,6 +351,8 @@ final class DsarCaseControllerActionsTest extends TestCase {
 
 	/**
 	 * A transition on a case the caller may not act on is refused before the engine runs.
+	 *
+	 * @spec openspec/specs/dsar-case-api/spec.md#scenario-a-handler-acts-only-on-their-own-cases
 	 *
 	 * @return void
 	 */

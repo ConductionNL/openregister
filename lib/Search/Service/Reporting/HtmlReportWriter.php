@@ -32,93 +32,27 @@ use DateTime;
  */
 class HtmlReportWriter {
 	/**
-	 * The report page, filled with sprintf: title, stylesheet, description, generation time, widget cards.
-	 */
-	private const PAGE = <<<'HTML'
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<title>%1$s</title>
-<style>%2$s</style>
-</head>
-<body>
-<header class="report-header">
-<h1>%1$s</h1>
-<p class="report-description">%3$s</p>
-<p class="report-meta">Generated: %4$s</p>
-</header>
-<main class="report-grid">
-%5$s
-</main>
-</body>
-</html>
-HTML;
-
-	/**
-	 * One widget card, filled with sprintf: type, title, subtitle block, body.
-	 */
-	private const WIDGET = <<<'HTML'
-<section class="widget widget-%1$s">
-<header class="widget-header">
-<h2>%2$s</h2>
-%3$s
-</header>
-<div class="widget-body">%4$s</div>
-</section>
-HTML;
-
-	/**
-	 * The report's inline stylesheet — print-friendly + WCAG-AA contrast.
+	 * The report's three text assets, read once per process: file name => contents.
 	 *
-	 * @var string
+	 * @var array<string, string>
 	 */
-	private const STYLESHEET = <<<CSS
-* { box-sizing: border-box; }
-body {
-    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    margin: 24px;
-    color: #1f1f1f;
-    background: #fff;
-}
-.report-header h1 { margin: 0 0 8px; font-size: 24px; }
-.report-description { color: #555; margin: 0 0 4px; }
-.report-meta { color: #888; font-size: 12px; margin: 0 0 24px; }
-.report-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: 16px;
-}
-.widget {
-    background: #fff;
-    border: 1px solid #d0d0d0;
-    border-radius: 8px;
-    padding: 16px;
-    page-break-inside: avoid;
-}
-.widget-header h2 {
-    margin: 0 0 4px;
-    font-size: 13px;
-    color: #555;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-}
-.widget-subtitle { margin: 0 0 12px; font-size: 12px; color: #888; }
-.widget-headline { font-size: 32px; font-weight: 700; line-height: 1; }
-.widget-error { color: #b30000; font-size: 13px; }
-.widget-empty { color: #888; font-size: 13px; }
-.widget-table { width: 100%; border-collapse: collapse; }
-.widget-table th, .widget-table td { padding: 6px 8px; border-bottom: 1px solid #eee; text-align: left; }
-.widget-table th { color: #555; font-size: 12px; }
-.widget-table td.num, .widget-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
-.widget-stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 0; }
-.widget-stats dt { color: #555; font-size: 12px; text-transform: capitalize; }
-.widget-stats dd { margin: 0; font-weight: 600; font-family: monospace; text-align: right; }
-@media print {
-    body { margin: 12px; }
-    .widget { break-inside: avoid; }
-}
-CSS;
+	private static array $assets = [];
+
+	/**
+	 * One of the report's text assets beside this class: the page and widget templates (sprintf
+	 * formats) and the print-friendly, WCAG-AA stylesheet.
+	 *
+	 * @param string $name File name, such as html-report.css.
+	 *
+	 * @return string The file's contents without its final newline.
+	 */
+	private static function asset(string $name): string {
+		if (isset(self::$assets[$name]) === false) {
+			self::$assets[$name] = rtrim((string) file_get_contents(__DIR__.'/'.$name), "\n");
+		}
+
+		return self::$assets[$name];
+	}//end asset()
 
 	/**
 	 * Render the HTML.
@@ -137,7 +71,7 @@ CSS;
 
 		$widgetsHtml = $this->renderWidgets(resolvedWidgets: $resolvedWidgets);
 
-		return sprintf(self::PAGE, $title, $this->css(), $description, $generated, $widgetsHtml);
+		return sprintf(self::asset(name: 'html-report-page.html'), $title, $this->css(), $description, $generated, $widgetsHtml);
 	}//end write()
 
 	/**
@@ -174,7 +108,8 @@ CSS;
 			$subtitleBlock = "<p class=\"widget-subtitle\">{$subtitle}</p>";
 		}
 
-		return sprintf(self::WIDGET, $this->escape(value: $type), $title, $subtitleBlock, $this->renderBodyOrError(widget: $widget, data: $data));
+		$body = $this->renderBodyOrError(widget: $widget, data: $data);
+		return sprintf(self::asset(name: 'html-report-widget.html'), $this->escape(value: $type), $title, $subtitleBlock, $body);
 	}//end renderWidget()
 
 	/**
@@ -235,9 +170,8 @@ CSS;
 	private function renderGroupTable(array $groups, string $valueField): string {
 		$rows = '';
 		foreach ($groups as $group) {
-			$key = $this->escape(value: (new ReportGroupLabel())->of(group: $group));
 			$value = $group[$valueField] ?? $group['value'] ?? $group['count'] ?? '';
-			$rows .= '<tr><td>' . $key . '</td><td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
+			$rows .= $this->groupCells(group: $group) . '<td class="num">' . $this->escape(value: (string)$value) . '</td></tr>';
 		}
 
 		return <<<HTML
@@ -248,6 +182,29 @@ CSS;
 HTML;
 
 	}//end renderGroupTable()
+
+	/**
+	 * A group row's opening and its key cell: a roll-up row indented by its level, its total in bold.
+	 *
+	 * @param array<string, mixed> $group One group row.
+	 *
+	 * @return string The `<tr>` and the first `<td>`.
+	 *
+	 * @spec openspec/changes/report-hierarchy-rollup/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-may-roll-up-along-a-parent-relation
+	 */
+	private function groupCells(array $group): string {
+		$level = ($group['level'] ?? null);
+		if (is_int($level) === false) {
+			return '<tr><td>' . $this->escape(value: (new ReportGroupLabel())->of(group: $group)) . '</td>';
+		}
+
+		$label = $this->escape(value: (string)($group['label'] ?? $group['key'] ?? ''));
+		if ($level === 0) {
+			return '<tr class="total"><td><strong>' . $label . '</strong></td>';
+		}
+
+		return '<tr><td style="padding-left: ' . number_format(num: (float)(($level - 1) * 3) / 2.0, decimals: 1) . 'em">' . $label . '</td>';
+	}//end groupCells()
 
 	/**
 	 * The note a series section's forecast carries, when it could not project.
@@ -361,7 +318,7 @@ HTML;
 	 * @return string CSS source.
 	 */
 	private function css(): string {
-		return self::STYLESHEET;
+		return self::asset(name: 'html-report.css');
 	}//end css()
 
 	/**

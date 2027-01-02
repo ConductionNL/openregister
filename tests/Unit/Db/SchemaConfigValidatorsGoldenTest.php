@@ -33,22 +33,22 @@ use OCA\OpenRegister\Db\Schema\ConfigurationValueRules;
 use OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck;
 use OCA\OpenRegister\Db\Schema\LinkedTypesRule;
 use OCA\OpenRegister\Db\Schema\VocabularyEntries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use Throwable;
 
-/**
- * @covers \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration
- * @uses \OCA\OpenRegister\Db\Schema\AnnotationVocabulary
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Db\Schema\LinkedTypesRule
- * @uses \OCA\OpenRegister\Db\Schema\VocabularyEntries
- * @uses \OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationCheck
- */
+#[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\LinkedTypesRule::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\VocabularyEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationCheck::class)]
 class SchemaConfigValidatorsGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__.'/fixtures/schema-config-validators-golden.json';
 

@@ -2823,6 +2823,19 @@
 			"key": "altitude",
 			"value": "2",
 			"everyone": true
+		},
+		{
+			"$comment": "Everyone in the set, adopted accounts included, reads the workplace in Dutch (thematiq#4707). pieter had `en` stored; marieke and sanne were already `nl`. Removing the set puts each old value back.",
+			"app": "core",
+			"key": "lang",
+			"value": "nl",
+			"everyone": true
+		},
+		{
+			"app": "core",
+			"key": "locale",
+			"value": "nl_NL",
+			"everyone": true
 		}
 	]
 }

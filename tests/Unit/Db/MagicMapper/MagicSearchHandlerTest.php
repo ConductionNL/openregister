@@ -58,14 +58,20 @@ class MagicSearchHandlerTest extends TestCase {
 		$this->organizationHandler = $this->createMock(MagicOrganizationHandler::class);
 
 		$this->handler = new MagicSearchHandler(
-			db: $this->db,
-			logger: $this->logger,
-			rbacHandler: $this->rbacHandler,
-			organizationHandler: $this->organizationHandler,
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer($this->logger),
-			relatedRows: $this->createMock(RelatedRowQueryApplier::class),
-			searchProfile: new PropertySearchProfile()
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $this->db,
+				logger: $this->logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer($this->logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->rbacHandler,
+				organizationHandler: $this->organizationHandler,
+				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+			),
+			columns: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns(
+				searchProfile: new PropertySearchProfile()
+			)
 		);
 	}//end setUp()
 
@@ -438,6 +444,59 @@ class MagicSearchHandlerTest extends TestCase {
 		$this->assertStringContainsString('_description::text ILIKE', $sql);
 		$this->assertStringContainsString('_summary::text ILIKE', $sql);
 	}//end testBuildSearchConditionSqlEmitsPgTextCastForMetadataOnPostgres()
+
+	/**
+	 * Scenario: Fuzzy search enabled with pg_trgm.
+	 *
+	 * A fuzzy search on PostgreSQL with pg_trgm adds a similarity() condition on `_name`
+	 * with the 0.1 threshold, next to the substring match.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testBuildSearchConditionSqlWithFuzzyOnPostgresAddsASimilarityOnTheName(): void {
+		$probe = new \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe(
+			$this->createMock(type: IDBConnection::class),
+			$this->createMock(type: LoggerInterface::class)
+		);
+		(new \ReflectionProperty($probe, 'available'))->setValue($probe, true);
+		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($this->handler, $probe);
+
+		$sql = $this->invokeBuildSearchConditionSql(
+			search: 'Geluidoverlast',
+			properties: [],
+			isPostgres: true,
+			query: ['_fuzzy' => true]
+		);
+
+		$this->assertNotNull(actual: $sql);
+		$this->assertMatchesRegularExpression(pattern: '/similarity\(_name::text, [^)]*\) > 0\.1/', string: $sql);
+		$this->assertStringContainsString(needle: '_name::text ILIKE', haystack: $sql);
+	}//end testBuildSearchConditionSqlWithFuzzyOnPostgresAddsASimilarityOnTheName()
+
+	/**
+	 * Without `_fuzzy` on PostgreSQL with pg_trgm there is no similarity() in the search.
+	 *
+	 * @return void
+	 */
+	public function testBuildSearchConditionSqlWithoutFuzzyOnPostgresEmitsNoSimilarity(): void {
+		$probe = new \OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe(
+			$this->createMock(type: IDBConnection::class),
+			$this->createMock(type: LoggerInterface::class)
+		);
+		(new \ReflectionProperty($probe, 'available'))->setValue($probe, true);
+		(new \ReflectionProperty(MagicSearchHandler::class, 'trgmProbe'))->setValue($this->handler, $probe);
+
+		$sql = $this->invokeBuildSearchConditionSql(
+			search: 'Geluidoverlast',
+			properties: [],
+			isPostgres: true
+		);
+
+		$this->assertNotNull(actual: $sql);
+		$this->assertStringNotContainsString(needle: 'similarity(', haystack: $sql);
+	}//end testBuildSearchConditionSqlWithoutFuzzyOnPostgresEmitsNoSimilarity()
 
 	public function testBuildSearchConditionSqlWithFuzzyOnMySqlDoesNotEmitSimilarity(): void {
 		// The `_fuzzy=true` param is honoured only when pg_trgm is available.

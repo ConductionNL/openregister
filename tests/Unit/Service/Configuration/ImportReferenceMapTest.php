@@ -26,14 +26,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\ImportReferenceMap;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * ImportReferenceMap.
- *
- * @covers \OCA\OpenRegister\Service\Configuration\ImportReferenceMap
- * @uses \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportReferenceMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ImportReferenceMapTest extends TestCase {
 
 	private function schema(int $id): Schema {

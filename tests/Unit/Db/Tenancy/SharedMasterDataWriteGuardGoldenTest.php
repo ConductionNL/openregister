@@ -31,9 +31,12 @@ use OCA\OpenRegister\Db\MultiTenancyTrait;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Service\DeclaredRow;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
@@ -109,18 +112,17 @@ final class SharedMasterDataGuardHost {
 
 /**
  * Golden outcomes of the shared master data write refusal.
- *
- * @covers \OCA\OpenRegister\Db\MultiTenancyTrait
- * @uses \OCA\OpenRegister\Db\MappingMapper
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Service\DeclaredRow
- * @uses \OCA\OpenRegister\Service\TenancyCollaborators
- * @uses \OCA\OpenRegister\Service\TenantLogRedactor
- * @uses \OCA\OpenRegister\Exception\SharedMasterDataWriteException
- * @uses \OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
  */
+#[CoversTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MappingMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\TenantLogRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 class SharedMasterDataWriteGuardGoldenTest extends TestCase {
 
 	/**

@@ -31,23 +31,23 @@ use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossRegisterReport;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Controller\CrossRegisterReportController
- * @uses   \OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules
- * @uses   \OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Search\Controller\CrossRegisterReportController::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class CrossRegisterReportControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -82,9 +82,23 @@ class CrossRegisterReportControllerTest extends TestCase {
 		);
 	}//end stubParams()
 
+	/**
+	 * A constraint on the query the controller hands to the report.
+	 *
+	 * @param string      $metric The expected metric.
+	 * @param string|null $field  The expected field.
+	 *
+	 * @return \PHPUnit\Framework\Constraint\Callback<mixed>
+	 */
+	private function queryOf(string $metric, ?string $field): \PHPUnit\Framework\Constraint\Callback {
+		return $this->callback(
+			static fn ($query): bool => $query instanceof AggregationQuery && $query->metric === $metric && $query->field === $field
+		);
+	}//end queryOf()
+
 	public function testWithoutARegisterItCountsAcrossAllRegisters(): void {
 		$this->stubParams([]);
-		$this->report->expects($this->once())->method('totals')->with('count', null, [])->willReturn(
+		$this->report->expects($this->once())->method('totals')->with($this->queryOf('count', null), [])->willReturn(
 			['total' => 15000, 'byRegister' => [['register' => 'zaken', 'count' => 8000], ['register' => 'klanten', 'count' => 7000]]]
 		);
 
@@ -105,7 +119,7 @@ class CrossRegisterReportControllerTest extends TestCase {
 	public function testRegistersAndFieldArePassedOn(): void {
 		$this->stubParams(['metric' => 'SUM', 'field' => 'bedrag', 'registers' => 'zaken, klanten,']);
 		$this->report->expects($this->once())->method('totals')
-			->with('sum', 'bedrag', ['zaken', 'klanten'])
+			->with($this->queryOf('sum', 'bedrag'), ['zaken', 'klanten'])
 			->willReturn(['total' => 3, 'byRegister' => []]);
 
 		$response = $this->controller()->aggregate();
@@ -116,7 +130,7 @@ class CrossRegisterReportControllerTest extends TestCase {
 
 	public function testABlankMetricCounts(): void {
 		$this->stubParams(['metric' => '  ']);
-		$this->report->expects($this->once())->method('totals')->with('count', null, [])->willReturn(['total' => 2, 'byRegister' => []]);
+		$this->report->expects($this->once())->method('totals')->with($this->queryOf('count', null), [])->willReturn(['total' => 2, 'byRegister' => []]);
 
 		$this->assertSame('count', $this->controller()->aggregate()->getData()['metric']);
 	}//end testABlankMetricCounts()

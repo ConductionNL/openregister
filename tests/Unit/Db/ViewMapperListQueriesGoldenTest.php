@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
-use OCA\OpenRegister\Db\Tenancy\TenancyServices;
+use OCA\OpenRegister\Kernel\Contracts\Core\MapperTenancyInterface;
 use OCA\OpenRegister\Search\Db\View;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Search\Db\ViewMapperAccess;
@@ -31,23 +31,25 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Golden queries, ordering of the guards and the visible set of the view lists.
- *
- * @covers \OCA\OpenRegister\Search\Db\ViewMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyServices
- * @uses \OCA\OpenRegister\Search\Db\View
- * @uses \OCA\OpenRegister\Search\Db\ViewFormatting
- * @uses \OCA\OpenRegister\Search\Db\ViewMapperAccess
- * @uses \OCA\OpenRegister\Service\Rbac\RbacChecks
- * @uses \OCA\OpenRegister\Service\Rbac\ViewShareResolver
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Search\Db\ViewMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewFormatting::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\ViewMapperAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions::class)]
 final class ViewMapperListQueriesGoldenTest extends TestCase {
 	use RecordsQueries;
 
@@ -66,22 +68,20 @@ final class ViewMapperListQueriesGoldenTest extends TestCase {
 	 * @return ViewMapper&MockObject
 	 */
 	private function mapper(bool $rbacAllows=true): ViewMapper&MockObject {
+		$tenancy = $this->createMock(MapperTenancyInterface::class);
+		$tenancy->method('forTable')->willReturnSelf();
 		$mapper = $this->getMockBuilder(ViewMapper::class)
 			->setConstructorArgs([
 				$this->recordingDb(),
 				new ViewMapperAccess(
-					new TenancyServices(
-						$this->createMock(OrganisationMapper::class),
-						$this->createMock(IUserSession::class),
-						$this->createMock(IGroupManager::class)
-					),
+					$tenancy,
 					$this->createMock(IAppConfig::class)
 				),
 				$this->createMock(IEventDispatcher::class),
 			])
-			->onlyMethods(['verifyRbacPermission', 'applyOrganisationFilter'])
+			->onlyMethods([])
 			->getMock();
-		$mapper->method('verifyRbacPermission')->willReturnCallback(
+		$tenancy->method('verifyRbacPermission')->willReturnCallback(
 			function (string $action, string $entityType) use ($rbacAllows): void {
 				$this->steps[] = 'rbac ' . $action . ' ' . $entityType . ' after ' . count($this->queries) . ' queries';
 				if ($rbacAllows === false) {
@@ -89,7 +89,7 @@ final class ViewMapperListQueriesGoldenTest extends TestCase {
 				}
 			}
 		);
-		$mapper->method('applyOrganisationFilter')->willReturnCallback(
+		$tenancy->method('applyOrganisationScope')->willReturnCallback(
 			function (IQueryBuilder $qb): void {
 				$this->steps[] = 'organisation filter after: ' . implode(' ', end($this->queries));
 			}

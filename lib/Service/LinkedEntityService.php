@@ -24,15 +24,15 @@
 namespace OCA\OpenRegister\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Db\Integration\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\IntegrationIdIndexInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LinkedObjectRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAccessInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationListInterface;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use Psr\Log\LoggerInterface;
 
@@ -57,11 +57,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private const MAX_TABLES_TO_SCAN = 50;
 
 	/**
-	 * Magic mapper for object operations.
+	 * The object rows of the magic tables.
 	 *
-	 * @var MagicMapperInterface
+	 * @var LinkedObjectRowsInterface
 	 */
-	private readonly MagicMapperInterface $magicMapper;
+	private readonly LinkedObjectRowsInterface $magicMapper;
 
 	/**
 	 * Schema mapper.
@@ -78,11 +78,11 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	private readonly RegisterMapperInterface $registerMapper;
 
 	/**
-	 * Organisation mapper.
+	 * The organisation list.
 	 *
-	 * @var OrganisationMapperInterface
+	 * @var OrganisationListInterface
 	 */
-	private readonly OrganisationMapperInterface $organisationMapper;
+	private readonly OrganisationListInterface $organisationMapper;
 
 	/**
 	 * Integration registry, the authoritative type-id source.
@@ -198,7 +198,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		}
 
 		$existingIds[] = $link->entityId;
-		$this->writeObjectIds(object: $object, type: $link->type, ids: $existingIds);
+		$this->writeObjectIds(object: $object, column: new LinkedIdColumn(type: $link->type, ids: $existingIds));
 
 		return $existingIds;
 	}//end addLink()
@@ -228,7 +228,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 			)
 		);
 
-		$this->writeObjectIds(object: $object, type: $link->type, ids: $existingIds);
+		$this->writeObjectIds(object: $object, column: new LinkedIdColumn(type: $link->type, ids: $existingIds));
 
 		return $existingIds;
 	}//end removeLink()
@@ -239,17 +239,16 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 	 * SEC-CTRL-4: the update RBAC check runs before the object is mutated or
 	 * persisted; a refusal throws and nothing is written.
 	 *
-	 * @param ObjectEntity $object The object to update.
-	 * @param string       $type   The linked entity type (its column).
-	 * @param array        $ids    The new linked ids.
+	 * @param ObjectEntity   $object The object to update.
+	 * @param LinkedIdColumn $column The linked entity type (its column) and the new linked ids.
 	 *
 	 * @throws Exception When the schema cannot be resolved or the user lacks write permission.
 	 *
 	 * @return void
 	 */
-	private function writeObjectIds(ObjectEntity $object, string $type, array $ids): void {
+	private function writeObjectIds(ObjectEntity $object, LinkedIdColumn $column): void {
 		$this->assertCanWriteObject(object: $object);
-		$this->storeLinkedIds(entity: $object, type: $type, ids: $ids);
+		$column->storeOn(entity: $object);
 		$this->magicMapper->update($object);
 	}//end writeObjectIds()
 
@@ -265,20 +264,6 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		$getter = 'get' . ucfirst($type);
 		return $entity->$getter() ?? [];
 	}//end linkedIds()
-
-	/**
-	 * Set an entity's linked-type column.
-	 *
-	 * @param object $entity The object, register or schema.
-	 * @param string $type   The linked entity type (its column).
-	 * @param array  $ids    The linked ids.
-	 *
-	 * @return void
-	 */
-	private function storeLinkedIds(object $entity, string $type, array $ids): void {
-		$setter = 'set' . ucfirst($type);
-		$entity->$setter($ids);
-	}//end storeLinkedIds()
 
 	/**
 	 * Add a linked entity ID to a register's metadata column.
@@ -305,7 +290,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		$existingIds = $this->linkedIds(entity: $entity, type: $link->type);
 		if (in_array($link->entityId, $existingIds, true) === false) {
 			$existingIds[] = $link->entityId;
-			$this->storeLinkedIds(entity: $entity, type: $link->type, ids: $existingIds);
+			(new LinkedIdColumn(type: $link->type, ids: $existingIds))->storeOn(entity: $entity);
 			$this->registerMapper->update($entity);
 		}
 
@@ -337,7 +322,7 @@ class LinkedEntityService implements LinkedEntityServiceInterface {
 		$existingIds = $this->linkedIds(entity: $entity, type: $link->type);
 		if (in_array($link->entityId, $existingIds, true) === false) {
 			$existingIds[] = $link->entityId;
-			$this->storeLinkedIds(entity: $entity, type: $link->type, ids: $existingIds);
+			(new LinkedIdColumn(type: $link->type, ids: $existingIds))->storeOn(entity: $entity);
 			$this->schemaMapper->update($entity);
 		}
 

@@ -19,14 +19,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Form\NestedIdentityGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A nested `id` / `@self.id` under a cascading property never survives; other data is untouched.
- *
- * @covers \OCA\OpenRegister\Service\Form\NestedIdentityGuard
- * @uses   \OCA\OpenRegister\Db\Schema
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\NestedIdentityGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class NestedIdentityGuardTest extends TestCase {
 
 	/**

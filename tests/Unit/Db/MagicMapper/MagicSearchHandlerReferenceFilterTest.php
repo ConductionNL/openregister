@@ -37,24 +37,29 @@ use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableFilterRun
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
- * @uses \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses \OCA\OpenRegister\Service\Query\ReferencedField
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\ReferencedField::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
 class MagicSearchHandlerReferenceFilterTest extends TestCase {
 
 	/**
@@ -79,13 +84,17 @@ class MagicSearchHandlerReferenceFilterTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$handler = new MagicSearchHandler(
-			db: $db,
-			logger: $logger,
-			rbacHandler: $this->createMock(MagicRbacHandler::class),
-			organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-			schemaTypeConverter: new SchemaTypeConverter(),
-			dateTimeNormalizer: new DateTimeNormalizer(logger: $logger),
-			relatedRows: $this->related
+			core: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+				db: $db,
+				logger: $logger,
+				schemaTypeConverter: new SchemaTypeConverter(),
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+			),
+			access: new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+				rbacHandler: $this->createMock(MagicRbacHandler::class),
+				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+				relatedRows: $this->related
+			)
 		);
 
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyRelatedRowFilters');
@@ -183,13 +192,17 @@ class MagicSearchHandlerReferenceFilterTest extends TestCase {
 		$handler = $this->getMockBuilder(MagicSearchHandler::class)
 			->setConstructorArgs(
 				[
-					'db' => $db,
-					'logger' => $logger,
-					'rbacHandler' => $this->createMock(MagicRbacHandler::class),
-					'organizationHandler' => $this->createMock(MagicOrganizationHandler::class),
-					'schemaTypeConverter' => new SchemaTypeConverter(),
-					'dateTimeNormalizer' => new DateTimeNormalizer(logger: $logger),
-					'relatedRows' => $this->related,
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchCore(
+						db: $db,
+						logger: $logger,
+						schemaTypeConverter: new SchemaTypeConverter(),
+						dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
+					),
+					new \OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess(
+						rbacHandler: $this->createMock(MagicRbacHandler::class),
+						organizationHandler: $this->createMock(MagicOrganizationHandler::class),
+						relatedRows: $this->related
+					)
 				]
 			)
 			->onlyMethods(['buildFilteredQuery'])

@@ -28,16 +28,20 @@ use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
 use OCA\OpenRegister\Service\Interaction\ReadHistoryService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
-use OCA\OpenRegister\Service\ProcessingRead;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Service\Interaction\ReadHistoryService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Interaction\ReadHistoryService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch::class)]
 class ReadHistoryServiceTest extends TestCase {
 
 	/**
@@ -184,11 +188,57 @@ class ReadHistoryServiceTest extends TestCase {
 	public function testAProcessingReadIsLoggedEvenWithAuditOff(): void {
 		$object = new ObjectEntity();
 		$this->processingLog->expects($this->once())->method('recordRead')->with($object, new ProcessingRead(action: 'read'));
-		$this->processingLog->expects($this->once())->method('flush');
+		$this->processingLog->expects($this->never())->method('flush');
 		$this->auditTrails->expects($this->never())->method('deferRead');
 
 		$this->service(auditOn: false)->registerProcessingRead(object: $object);
 	}//end testAProcessingReadIsLoggedEvenWithAuditOff()
+
+	/**
+	 * A detail read and two relation reads record three entries during rendering
+	 * and write nothing; one flush when the request ends writes the batch.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#scenario-one-request-flushes-as-one-batch
+	 *
+	 * @return void
+	 */
+	public function testOneRequestFlushesTheProcessingLogOnceAfterRendering(): void {
+		$this->processingLog->expects($this->exactly(3))->method('recordRead');
+		$this->processingLog->expects($this->once())->method('flush');
+		$service = $this->service();
+
+		$service->registerProcessingRead(object: new ObjectEntity());
+		$service->registerProcessingRead(object: new ObjectEntity());
+		$service->registerProcessingRead(object: new ObjectEntity());
+		$service->flushProcessingLog();
+	}//end testOneRequestFlushesTheProcessingLogOnceAfterRendering()
+
+	/**
+	 * A long-running process flushes every PENDING_READS_MAX entries instead of
+	 * holding them all until it ends.
+	 *
+	 * @return void
+	 */
+	public function testALongRunFlushesWhenTheCapIsReached(): void {
+		$this->processingLog->expects($this->once())->method('flush');
+		$service = $this->service();
+
+		for ($i = 0; $i < ReadHistoryService::PENDING_READS_MAX; $i++) {
+			$service->registerProcessingRead(object: new ObjectEntity());
+		}
+	}//end testALongRunFlushesWhenTheCapIsReached()
+
+	/**
+	 * A flush that fails when the request ends is swallowed: the response is gone.
+	 *
+	 * @return void
+	 */
+	public function testAFailingEndOfRequestFlushIsSwallowed(): void {
+		$this->processingLog->method('flush')->willThrowException(new \RuntimeException('db down'));
+
+		$this->service()->flushProcessingLog();
+		$this->addToAssertionCount(1);
+	}//end testAFailingEndOfRequestFlushIsSwallowed()
 
 	/**
 	 * A failing processing log never breaks the read.

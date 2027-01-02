@@ -27,6 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectSharingController;
 use OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices;
+use OCA\OpenRegister\Controller\Support\ObjectSharingGranter;
+use OCA\OpenRegister\Controller\Support\ObjectSharingReads;
+use OCA\OpenRegister\Controller\Support\ObjectSharingStores;
+use OCA\OpenRegister\Controller\Support\ObjectSharingTargets;
+use OCA\OpenRegister\Controller\Support\ObjectSharingWrites;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -43,30 +48,36 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ObjectSharingController
- * @covers \OCA\OpenRegister\Service\Authorization\GrantCeiling
- * @covers \OCA\OpenRegister\Service\Authorization\GrantedRight
- * @uses   \OCA\OpenRegister\Exception\GrantExceedsGranterException
- * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck
- * @uses \OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Rbac\GrantRequest
- * @uses \OCA\OpenRegister\Service\Rbac\GrantTerms
- * @uses \OCA\OpenRegister\Service\Rbac\LinkInvitation
- * @uses \OCA\OpenRegister\Service\Rbac\LinkProtection
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectSharingController::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\GrantCeiling::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\GrantedRight::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\GrantExceedsGranterException::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectGrantCeilingCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkInvitation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkProtection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingGranter::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingReads::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingStores::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingTargets::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectSharingRequestParams::class)]
 final class ObjectShareGrantCeilingTest extends TestCase {
 
 	/**
@@ -280,12 +291,22 @@ final class ObjectShareGrantCeilingTest extends TestCase {
 		return new ObjectSharingController(
 			$request,
 			new ObjectSharingControllerServices(
-				objectService: $objectService,
-				catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas),
-				sharing: $this->sharing,
-				logger: new NullLogger(),
-				ceiling: $ceiling,
-				userSession: $session,
+				reads: new ObjectSharingReads(
+					targets: new ObjectSharingTargets(
+						objectService: $objectService,
+						catalog: new MapperBackedSchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $schemas)
+					),
+					logger: new NullLogger()
+				),
+				writes: new ObjectSharingWrites(
+					stores: new ObjectSharingStores(
+						sharing: $this->sharing
+					),
+					granter: new ObjectSharingGranter(
+						ceiling: $ceiling,
+						userSession: $session
+					)
+				)
 			)
 		);
 	}//end controller()

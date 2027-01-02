@@ -1,4 +1,4 @@
-/**
+/*!
  * The closed catalogue vocabularies of a schema, with their labels, for the
  * schema dialog's Catalogue tab and the schemas list (change
  * modelling-type-catalogue-metadata, design D-2). The values are the ones
@@ -7,13 +7,14 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 /**
  * The classifications, in order of restriction.
  *
  * @return {Array<{id: string, label: string}>}
- * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 export function classifications() {
 	return [
@@ -31,7 +32,7 @@ export function classifications() {
  * The update frequencies.
  *
  * @return {Array<{id: string, label: string}>}
- * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 export function updateFrequencies() {
 	return [
@@ -48,7 +49,7 @@ export function updateFrequencies() {
  * Both vocabularies, in the shape CnSchemaFormDialog's `catalogueVocabulary` takes.
  *
  * @return {{classifications: Array<object>, updateFrequencies: Array<object>}}
- * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.1
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 export function catalogueVocabulary() {
 	return {
@@ -62,7 +63,7 @@ export function catalogueVocabulary() {
  * the values the header filter offers.
  *
  * @return {object}
- * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 export function classificationColumn() {
 	const options = classifications()
@@ -82,7 +83,7 @@ export function classificationColumn() {
  *
  * @param {string|null|undefined} id The stored value
  * @return {string}
- * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 export function classificationLabel(id) {
 	if (!id) {
@@ -99,12 +100,12 @@ export function classificationLabel(id) {
  *
  * @param {object|null} schema The schema
  * @return {Array<{key: string, label: string, value: string}>}
- * @spec openspec/changes/archive/2026-12-05-modelling-type-catalogue-metadata/tasks.md#4.2
+ * @spec openspec/specs/schema-catalogue-metadata/spec.md
  */
 export function catalogueRows(schema) {
 	const catalogue = schema?.catalogue || {}
 	const contact = contactValue(catalogue)
-	const source = joinParts(catalogue.sourceSystem)
+	const source = joinParts(catalogue.sourceSystem) || importedFrom(schema)
 	const frequency = frequencyValue(catalogue)
 	const classification = classificationLabel(schema?.classification)
 	return [
@@ -114,6 +115,25 @@ export function catalogueRows(schema) {
 		['updateFrequency', t('openregister', 'Update frequency'), frequency],
 		['classification', t('openregister', 'Confidentiality'), classification],
 	].map(([key, label, value]) => ({ key, label, value }))
+}
+
+/**
+ * Where an imported schema came from, for an empty source system: the host of its upstream URL, else its provider id.
+ *
+ * @param {object|null} schema The schema
+ * @return {string} The origin, or '' for a schema that was not imported
+ * @spec exclude helper of catalogueRows
+ */
+function importedFrom(schema) {
+	const imported = schema?.configuration?.importSource
+	if (!imported) {
+		return ''
+	}
+	try {
+		return new URL(imported.upstream?.url).host
+	} catch {
+		return typeof imported.provider === 'string' ? imported.provider : ''
+	}
 }
 
 /**

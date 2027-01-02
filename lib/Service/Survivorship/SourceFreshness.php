@@ -28,7 +28,7 @@ use DateTimeImmutable;
 /**
  * The freshness of one source's value: decay window, anchor and reference instant.
  *
- * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+ * @spec openspec/specs/mdm-survivorship/spec.md
  */
 final readonly class SourceFreshness {
 
@@ -39,7 +39,7 @@ final readonly class SourceFreshness {
 	 * @param DateTimeImmutable|null $anchor    The source's freshness anchor date, or null.
 	 * @param DateTimeImmutable      $asOf      Reference instant.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function __construct(
 		public ?int $decayDays,

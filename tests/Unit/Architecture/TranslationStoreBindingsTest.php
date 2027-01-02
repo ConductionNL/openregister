@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SourceLanguagesInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\LanguageService;
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Service\PlatformServiceBindings;
 use OCA\OpenRegister\Service\PlatformServiceRegistrar;
 use OCA\OpenRegister\Service\ServiceRegistrar;
@@ -36,7 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionInterface;
 use OCA\OpenRegister\Service\TranslationProjectionService;
 use OCA\OpenRegister\Service\TranslationProjectionServiceInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
-use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -70,7 +70,7 @@ final class TranslationStoreBindingsTest extends TestCase {
 	#[DataProvider('bindings')]
 	public function testNoOtherAreaMapBindsTheInterface(string $contract, string $class): void {
 		$this->assertArrayNotHasKey($contract, PlatformServiceBindings::BINDINGS);
-		$this->assertArrayNotHasKey($contract, ContractBindings::BINDINGS);
+		$this->assertArrayNotHasKey($contract, ContractBindings::bindings());
 	}
 
 	public function testEveryLanguageIdResolvesToTheOneSharedLanguageService(): void {

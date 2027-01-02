@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Bpmn;
 
 use DOMDocument;
 use OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Bpmn\BpmnSchemaValidator::class)]
 class BpmnSchemaValidatorLoaderEdgeTest extends TestCase {
 
 	/**

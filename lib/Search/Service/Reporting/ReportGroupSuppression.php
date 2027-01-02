@@ -91,7 +91,8 @@ final class ReportGroupSuppression {
 		}
 
 		throw new InvalidArgumentException(
-			'`minGroupSize` is only valid on a plain grouped section that counts, not on a pivot, a status history, a series, a total or a metric.'
+			'`minGroupSize` is only valid on a plain grouped section that counts, not on a pivot, a status history, a series, a total, a metric, '
+			. 'or beside `share`, `other` or `currentValue`.'
 		);
 	}//end assertCounts()
 
@@ -134,10 +135,31 @@ final class ReportGroupSuppression {
 	 */
 	private function countsGroups(array $section): bool {
 		$grouped = (string)($section['type'] ?? 'grouped') === 'grouped';
-		$plain   = is_string($section['columnBy'] ?? null) === false;
+		$counts  = (string)($section['metric'] ?? 'count') === 'count';
 
-		return $grouped === true && $plain === true && (string)($section['metric'] ?? 'count') === 'count';
+		return $grouped === true && $counts === true && $this->leaksHiddenCounts(section: $section) === false;
 	}//end countsGroups()
+
+	/**
+	 * Whether the section carries an option that would give a hidden count back.
+	 *
+	 * A pivot adds cells and totals, `share` states each group's part of the total, `other` sums the
+	 * groups dropped by a limit, and `currentValue` is counted by another reader: none of them hides
+	 * small groups, so the option is refused beside them.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function leaksHiddenCounts(array $section): bool {
+		$leaky = ['columnBy', 'share', 'other', 'currentValue'];
+
+		$set = array_filter($leaky, static fn (string $option): bool => isset($section[$option]) === true && $section[$option] !== false);
+
+		return $set !== [];
+	}//end leaksHiddenCounts()
 
 	/**
 	 * The positions of the groups with a count above 0 and below the threshold.

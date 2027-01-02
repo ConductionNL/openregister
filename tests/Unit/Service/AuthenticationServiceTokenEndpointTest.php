@@ -16,14 +16,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Service\AuthenticationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Twig\Loader\ArrayLoader;
 
 require_once __DIR__ . '/LocalHttpStub.php';
 
-/**
- * @covers \OCA\OpenRegister\Service\AuthenticationService
- */
+#[CoversClass(\OCA\OpenRegister\Service\AuthenticationService::class)]
 class AuthenticationServiceTokenEndpointTest extends TestCase {
 	private static string $base = '';
 

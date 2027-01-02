@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema import wizard as it renders: provider cards with the own-file
  * card, no next without a pick, the preview table with include toggles and
  * the reference plan, every select with an input label, the parse error
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import ImportSchemaWizard from './ImportSchemaWizard.vue'
@@ -251,8 +252,15 @@ describe('ImportSchemaWizard', () => {
 		opener.remove()
 	})
 
+	it('does not offer the own file card while the backend cannot read a file', async () => {
+		const wrapper = await mountWizard()
+		expect(wrapper.text()).not.toContain('Own file')
+		expect(wrapper.findAll('.or-import-wizard__card')).toHaveLength(2)
+	})
+
 	it('shows the provider cards, the own file card and a turned-off preset', async () => {
 		const wrapper = await mountWizard()
+		await wrapper.setData({ uploadAvailable: true })
 		const cards = wrapper.findAll('.or-import-wizard__card')
 		expect(cards).toHaveLength(3)
 		expect(cards[0].text()).toContain('Beta: this source may still change')
@@ -327,6 +335,44 @@ describe('ImportSchemaWizard', () => {
 		)
 	})
 
+	it('opens a folder of a tree provider instead of choosing it as the schema', async () => {
+		store.browse = jest.fn(async () => {
+			store.browseResult = {
+				items: [
+					{
+						id: 'don',
+						label: 'don',
+						kind: 'folder',
+						path: 'don',
+						description: 'Schemas of developer.overheid.nl',
+					},
+				],
+				hasMore: false,
+				page: 1,
+			}
+		})
+		const wrapper = await mountWizard()
+		await wrapper.findAll('.or-import-wizard__card')[0].trigger('click')
+		await primary(wrapper).trigger('click')
+		await flushPromises()
+
+		const row = wrapper.find('.or-import-wizard__row')
+		expect(row.classes()).toContain('or-import-wizard__row--folder')
+		expect(row.text()).toContain('Schemas of developer.overheid.nl')
+		expect(row.attributes('aria-pressed')).toBeUndefined()
+
+		await row.trigger('click')
+		await flushPromises()
+		expect(store.browse).toHaveBeenLastCalledWith('don', { path: 'don' })
+		expect(primary(wrapper).attributes('disabled')).toBeDefined()
+		expect(wrapper.find('.or-import-wizard__row').text()).toContain('Folder')
+
+		await wrapper.find('.or-import-wizard__up').trigger('click')
+		await flushPromises()
+		expect(store.browse).toHaveBeenLastCalledWith('don', { q: '', page: 1 })
+		expect(wrapper.find('.or-import-wizard__up').exists()).toBe(false)
+	})
+
 	it('blocks the import while a reference is undecided', async () => {
 		const wrapper = await mountWizard()
 		wrapper.vm.providerId = 'don'
@@ -352,6 +398,54 @@ describe('ImportSchemaWizard', () => {
 		expect(primary(wrapper).attributes('disabled')).toBeUndefined()
 	})
 
+	it('clears a preview error when another item is picked', async () => {
+		store.loadPreview = jest.fn(async () => {
+			throw new Error('This address could not be looked up. Try again in a moment.')
+		})
+		const wrapper = await mountWizard()
+		wrapper.vm.providerId = 'don'
+		wrapper.vm.reference = 'api'
+		wrapper.vm.stepIndex = 1
+		await wrapper.vm.$nextTick()
+		await primary(wrapper).trigger('click')
+		await flushPromises()
+		expect(wrapper.text()).toContain('could not be looked up')
+
+		wrapper.vm.reference = 'another'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.vm.error).toBe('')
+		expect(wrapper.text()).not.toContain('could not be looked up')
+	})
+
+	it('shows the repository fallback as a note and not as a warning', async () => {
+		store.loadPreview = jest.fn(async () => {
+			store.preview = {
+				...preview,
+				warnings: [
+					...preview.warnings,
+					{
+						code: 'served_from_repository',
+						path: '',
+						message: 'served from the repository, not yet published on the static site',
+					},
+				],
+			}
+		})
+		const wrapper = await mountWizard()
+		wrapper.vm.providerId = 'don'
+		wrapper.vm.reference = 'api'
+		wrapper.vm.stepIndex = 1
+		await wrapper.vm.$nextTick()
+		await primary(wrapper).trigger('click')
+		await flushPromises()
+
+		expect(wrapper.find('.or-import-wizard__note').text()).toBe(
+			'Read from the repository, not yet published on the static site',
+		)
+		expect(wrapper.find('.or-import-wizard__counts').text()).toContain('1 warning,')
+		expect(wrapper.find('.or-import-wizard__warnings').exists()).toBe(false)
+	})
+
 	it('shows a parse error under the paste field', async () => {
 		store.loadUploadPreview = jest.fn(async () => {
 			throw new SchemaImportError(
@@ -363,6 +457,7 @@ describe('ImportSchemaWizard', () => {
 			)
 		})
 		const wrapper = await mountWizard()
+		await wrapper.setData({ uploadAvailable: true })
 		await wrapper.findAll('.or-import-wizard__card')[2].trigger('click')
 		await primary(wrapper).trigger('click')
 		wrapper.vm.uploadContent = '@prefix ex: <x> .'

@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core\Audit;
 
-use DateTime;
 use OCA\OpenRegister\Db\AuditTrail;
 
 /**
@@ -104,28 +103,6 @@ interface ActionCountsInterface
 	 * @psalm-return array{objects: list<array{count: int, id: mixed, name: string}>}
 	 */
 	public function mostActiveObjects(AuditTrail\AuditStatisticsScope $scope): array;
-
-	/**
-	 * Count audit rows per purpose over a period.
-	 *
-	 * This is the report the doelbinding requirement exists for: "a month of
-	 * queries under three purposes, each purpose carrying its own count". It
-	 * groups on the `purpose` COLUMN rather than on the sealed copy in
-	 * `result_summary`, because a `GROUP BY` inside a JSON document is not
-	 * portable across the databases this app supports, which is exactly why
-	 * the column exists.
-	 *
-	 * Rows with no purpose are counted too, under the key `null`. An
-	 * unattributed read is a finding, not a row to hide from the report.
-	 *
-	 * @param DateTime|null $from Start of the period, inclusive.
-	 * @param DateTime|null $to   End of the period, inclusive.
-	 *
-	 * @return array<string, int> Purpose code to count, unattributed rows under `null`.
-	 *
-	 * @spec openspec/specs/verwerkingsregister-api/spec.md
-	 */
-	public function countByPurpose(?DateTime $from = null, ?DateTime $to = null): array;
 
 	/**
 	 * Get processing activities from audit trail entries.

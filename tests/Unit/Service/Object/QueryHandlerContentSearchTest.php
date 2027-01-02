@@ -156,7 +156,7 @@ class QueryHandlerContentSearchTest extends TestCase {
 		$seen = [];
 		$this->contentSearchHandler->method('widen')->willReturnCallback(
 			function (ContentSearchWidening $widening) use (&$seen): array {
-				$seen[] = $widening->ids;
+				$seen[] = $widening->reach->ids;
 
 				return ['results' => $this->metadataMatchResults, 'total' => 1];
 			}
@@ -295,7 +295,7 @@ class QueryHandlerContentSearchTest extends TestCase {
 			['results' => $this->metadataMatchResults, 'total' => 1, 'chunkOnlyGroups' => [['fiets']]]
 		);
 		$this->contentSearchHandler->expects($this->once())->method('chunkArmFacetQuery')
-			->with($this->isType('array'), ['fiets'])
+			->with($this->isArray(), ['fiets'])
 			->willReturn(['_facets' => ['status' => ['type' => 'terms']]]);
 		$handler = new QueryHandler(
 			platform: new QueryPlatform(

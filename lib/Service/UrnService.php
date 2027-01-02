@@ -28,15 +28,12 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Urn\UrnCatalogLookup;
 use OCA\OpenRegister\Service\Urn\UrnInstanceSlug;
 use OCA\OpenRegister\Service\Urn\UrnMoveTrail;
-use OCP\IAppConfig;
 use OCP\IURLGenerator;
-use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface;
 
 /**
  * RFC 8141-compliant URN identifiers for OpenRegister objects.
@@ -77,45 +74,19 @@ class UrnService implements UrnServiceInterface {
 	private const URN_REGEX = '/^urn:([a-zA-Z0-9][a-zA-Z0-9-]{1,31}):(.+)$/i';
 
 	/**
-	 * Finds the register and schema a URN names.
-	 *
-	 * @var UrnCatalogLookup
-	 */
-	private readonly UrnCatalogLookup $lookup;
-
-	/**
-	 * Follows a record from the address its URN names to where it lives now.
-	 *
-	 * @var UrnMoveTrail
-	 */
-	private readonly UrnMoveTrail $moves;
-
-	/**
-	 * Derives the instance part of every URN this service builds.
-	 *
-	 * @var UrnInstanceSlug
-	 */
-	private readonly UrnInstanceSlug $instance;
-
-	/**
 	 * Constructor.
 	 *
-	 * @param SchemaCatalogInterface $catalog The register and schema mappers.
-	 * @param IURLGenerator $urlGenerator The URL generator.
-	 * @param IAppConfig $appConfig The app configuration.
-	 * @param LoggerInterface $logger The logger.
-	 * @param AuditHistoryInterface     $trail The objects' `moved` entries, which a URN follows after a move.
+	 * @param UrnCatalogLookup $lookup       Finds the register and schema a URN names.
+	 * @param IURLGenerator    $urlGenerator The URL generator.
+	 * @param UrnMoveTrail     $moves        Follows a record from the address its URN names to where it lives now.
+	 * @param UrnInstanceSlug  $instance     Derives the instance part of every URN this service builds.
 	 */
 	public function __construct(
-		SchemaCatalogInterface $catalog,
+		private readonly UrnCatalogLookup $lookup,
 		private readonly IURLGenerator $urlGenerator,
-		IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
-		AuditHistoryInterface $trail,
+		private readonly UrnMoveTrail $moves,
+		private readonly UrnInstanceSlug $instance,
 	) {
-		$this->lookup   = new UrnCatalogLookup(catalog: $catalog, logger: $logger);
-		$this->moves    = new UrnMoveTrail(trail: $trail, logger: $logger);
-		$this->instance = new UrnInstanceSlug(appConfig: $appConfig, urlGenerator: $urlGenerator);
 	}//end __construct()
 
 	/**

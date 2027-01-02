@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Validates a `sharedWith` list of `{group, mode}` and `{user, mode}` entries.
  *
- * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
  */
 class ViewShareListValidator {
 
@@ -42,7 +42,7 @@ class ViewShareListValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> The findings; empty when the list may be stored.
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
 	 */
 	public function findings(mixed $sharedWith, array $exists): array {
 		if ($sharedWith === null || $sharedWith === []) {
@@ -76,12 +76,8 @@ class ViewShareListValidator {
 				continue;
 			}
 
-			$findings = array_merge(
-				$findings,
-				self::modeFindings(share: $share, id: $target['id']),
-				self::duplicateFindings(target: $target, seen: $seen),
-				self::existenceFindings(target: $target, exists: $exists)
-			);
+			$findings = array_merge($findings, self::modeFindings(share: $share, id: $target['id']), self::duplicateFindings(target: $target, seen: $seen));
+			$findings = array_merge($findings, self::existenceFindings(target: $target, exists: $exists));
 			$seen[$target['kind'].':'.$target['id']] = true;
 		}
 
@@ -152,9 +148,23 @@ class ViewShareListValidator {
 			return ['finding' => ['code' => 'share.not-an-object', 'message' => 'Share '.$index.' is not an object.']];
 		}
 
-		$group = trim((string)($share['group'] ?? ''));
-		$user = trim((string)($share['user'] ?? ''));
+		return $this->namedTarget(
+			user: trim((string)($share['user'] ?? '')),
+			group: trim((string)($share['group'] ?? '')),
+			index: $index
+		);
+	}//end targetOf()
 
+	/**
+	 * The one user or group a share names, or the finding that it names both or neither.
+	 *
+	 * @param string $user  The trimmed user id, or ''.
+	 * @param string $group The trimmed group id, or ''.
+	 * @param string $index Which share it is.
+	 *
+	 * @return array{kind?: string, id?: string, finding?: array{code: string, message: string}}
+	 */
+	private function namedTarget(string $user, string $group, string $index): array {
 		if ($group !== '' && $user !== '') {
 			return ['finding' => ['code' => 'share.user-and-group', 'message' => 'Share '.$index.' names both a user and a group.']];
 		}
@@ -168,5 +178,5 @@ class ViewShareListValidator {
 		}
 
 		return ['finding' => ['code' => 'share.no-group', 'message' => 'Share '.$index.' names no user or group.']];
-	}//end targetOf()
+	}//end namedTarget()
 }//end class

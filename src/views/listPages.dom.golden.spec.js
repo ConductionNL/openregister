@@ -9,7 +9,6 @@ import { flushPromises, mount } from '@vue/test-utils'
  * @copyright 2026 Conduction B.V.
  */
 import EntitiesIndex from './entities/EntitiesIndex.vue'
-import FilesIndex from './files/FilesIndex.vue'
 import TemplatesIndex from './templates/TemplatesIndex.vue'
 import WebhookLogsIndex from './webhooks/WebhookLogsIndex.vue'
 import WebhooksIndex from './webhooks/WebhooksIndex.vue'
@@ -207,23 +206,6 @@ const PAGES = {
 			entitiesList: [{ id: 1, type: 'person', value: 'Jan', category: 'pii' }],
 			totalEntities: 1,
 			selectedEntities: [1],
-		},
-	},
-	files: {
-		component: FilesIndex,
-		total: 'totalFiles',
-		load: 'loadFiles',
-		rows: {
-			filesList: [
-				{
-					id: 1,
-					fileName: 'a.pdf',
-					extractionStatus: 'failed',
-					extractionError: 'bad',
-				},
-				{ id: 2, fileName: 'b.pdf', extractionStatus: 'completed' },
-			],
-			totalFiles: 2,
 		},
 	},
 	templates: {

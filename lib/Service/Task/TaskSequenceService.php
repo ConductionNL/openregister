@@ -119,21 +119,21 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	}//end chain()
 
 	/**
-	 * What a sequence is about: the object, the requester and the register.
+	 * What a sequence is about: the object and the requester.
 	 *
 	 * Built here, so callers outside this component never name the anchor class.
+	 * The register is added with {@see SequenceAnchor::inRegister()}.
 	 *
 	 * @param string      $objectUuid  The object the approval is about.
 	 * @param string|null $requesterId Who attempted the gated transition.
-	 * @param int|null    $registerId  The anchor's register.
 	 *
 	 * @return SequenceAnchor The anchor, to hand to {@see provision()}.
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
 	#[\Override]
-	public function anchorOf(string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor {
-		return new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId);
+	public function anchorOf(string $objectUuid, ?string $requesterId): SequenceAnchor {
+		return new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId);
 	}//end anchorOf()
 
 	/**
@@ -145,11 +145,25 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	 * @return TaskSequence The inserted sequence.
 	 */
 	private function insertWithPositions(TaskSequence $sequence, ResolvedChain $chain): TaskSequence {
-		$positions = $chain->positions();
 		$sequence = $this->services->sequences->insert($sequence);
-		$creator = ($sequence->getRequesterId() ?? self::ACTOR_PREFIX . (string)$sequence->getUuid());
-		$index = 0;
-		$taskData = new PositionTaskData();
+		$this->importPositions(sequence: $sequence, chain: $chain);
+
+		return $sequence;
+	}//end insertWithPositions()
+
+	/**
+	 * Import one task per position of the chain, in order, created by the sequence's requester.
+	 *
+	 * @param TaskSequence  $sequence The inserted sequence.
+	 * @param ResolvedChain $chain    The chain and its template.
+	 *
+	 * @return void
+	 */
+	private function importPositions(TaskSequence $sequence, ResolvedChain $chain): void {
+		$positions = $chain->positions();
+		$creator   = ($sequence->getRequesterId() ?? self::ACTOR_PREFIX . (string)$sequence->getUuid());
+		$index     = 0;
+		$taskData  = new PositionTaskData();
 		foreach ($positions as $position) {
 			$index++;
 			$snapshot = $this->positionSnapshot(position: $position, template: $chain->template);
@@ -158,9 +172,7 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 				actor: $creator
 			);
 		}
-
-		return $sequence;
-	}//end insertWithPositions()
+	}//end importPositions()
 
 	/**
 	 * A position as frozen onto its task, carrying the chain's declared

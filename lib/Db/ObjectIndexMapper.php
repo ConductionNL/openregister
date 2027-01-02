@@ -103,17 +103,31 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	private readonly ObjectIndexQueries $queries;
 
 	/**
+	 * Holds the completeness flag and the backfill cursor.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * Logs a maintenance failure.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IDBConnection   $db        The database.
-	 * @param IAppConfig      $appConfig Holds the completeness flag and the backfill cursor.
-	 * @param LoggerInterface $logger    Logs a maintenance failure.
+	 * @param IDBConnection             $db       The database.
+	 * @param ObjectIndexMapperServices $services The config holding the completeness flag and backfill cursor, and the logger.
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
+		ObjectIndexMapperServices $services,
 	) {
+		$this->appConfig = $services->appConfig;
+		$this->logger    = $services->logger;
 		$this->rows    = new ObjectIndexRows(db: $db);
 		$this->queries = new ObjectIndexQueries();
 	}//end __construct()
@@ -403,22 +417,19 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * slug are probed first (both indexed) and the uri only when they found
 	 * nothing (the uri is unbounded text, like the magic tables' own column).
 	 *
-	 * @param string   $identifier      The uuid, slug or uri.
-	 * @param bool     $includeDeleted  Whether a soft-deleted row counts.
-	 * @param int|null $registerIdScope The register to stay inside, or null for every register.
-	 * @param bool     $uuidOnly        Whether only the uuid may match.
+	 * @param ObjectIndexProbe $probe    The identifier, whether a soft-deleted row counts and the register to stay inside.
+	 * @param bool             $uuidOnly Whether only the uuid may match.
 	 *
 	 * @return string[] Unprefixed magic table names, without duplicates.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the scan's uuid-only pass.
 	 */
-	public function locate(string $identifier, bool $includeDeleted, ?int $registerIdScope, bool $uuidOnly=false): array {
+	public function locate(ObjectIndexProbe $probe, bool $uuidOnly=false): array {
 		$columns = [['uuid', 'slug'], ['uri']];
 		if ($uuidOnly === true) {
 			$columns = [['uuid']];
 		}
 
-		$probe = new ObjectIndexProbe(identifier: $identifier, includeDeleted: $includeDeleted, registerIdScope: $registerIdScope);
 		foreach ($columns as $set) {
 			$tables = $this->locateIn(probe: $probe, columns: $set);
 			if ($tables !== []) {

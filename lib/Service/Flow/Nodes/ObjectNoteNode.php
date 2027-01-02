@@ -9,8 +9,8 @@
  * the right to update each object it writes on: a note is part of the record.
  * A note may be filed under another account (`author`), for a note copied from
  * a system where somebody else wrote it, but only when the run acts as an
- * administrator: putting words in a colleague's mouth is not a right an
- * ordinary flow author holds.
+ * administrator or holds `noteAs` on the object (ObjectNoteAsRights): putting
+ * words in a colleague's mouth is not a right an ordinary flow author holds.
  *
  * IDEMPOTENT ON REQUEST
  * ---------------------
@@ -218,180 +218,8 @@ class ObjectNoteNode implements
 	 */
 	#[\Override]
 	public function configForm(): array {
-		return [...$this->targetFields(), ...$this->dedupeFields(), ...$this->syncFields()];
+		return (new ObjectNoteConfigForm(l10n: $this->l10n))->fields();
 	}//end configForm()
-
-	/**
-	 * The form fields for the object, the text and the visibility of the note.
-	 *
-	 * @return array<int, array<string, mixed>> The fields.
-	 */
-	private function targetFields(): array {
-		return [
-			$this->textField(
-				key: 'uuid',
-				label: $this->l10n->t('Object'),
-				help: $this->l10n->t('Which object gets the note. Leave empty for the object the step receives.')
-			),
-			$this->textField(
-				key: 'message',
-				label: $this->l10n->t('Note'),
-				help: $this->l10n->t('The text of the note. It can use fields of the item, such as {{body}}.')
-			) + ['required' => true],
-			$this->choiceField(
-				key: 'visibility',
-				label: $this->l10n->t('Visibility'),
-				options: ['internal' => $this->l10n->t('Internal (default)'), 'public' => $this->l10n->t('Public')]
-			),
-		];
-	}//end targetFields()
-
-	/**
-	 * The form fields for the source id, the dedupe and the author.
-	 *
-	 * @return array<int, array<string, mixed>> The fields.
-	 */
-	private function dedupeFields(): array {
-		return [
-			$this->textField(
-				key: 'externalId',
-				label: $this->l10n->t('Source id'),
-				help: $this->l10n->t('Optional. The id the note has in the system it is copied from, such as {{comment.id}}.')
-			),
-			$this->choiceField(
-				key: 'dedupe',
-				label: $this->l10n->t('Skip notes already there'),
-				options: [
-					'none' => $this->l10n->t('Never (default)'),
-					'externalId' => $this->l10n->t('When the object has a note with the same source id'),
-					'message' => $this->l10n->t('When the object has a note with the same text'),
-				]
-			),
-			$this->textField(
-				key: 'author',
-				label: $this->l10n->t('Author'),
-				help: $this->l10n->t('Optional. The account the note is filed under. Only a flow that runs as an administrator may set it. '
-					. 'Empty: the account the flow runs as.')
-			),
-		];
-	}//end dedupeFields()
-
-	/**
-	 * The form fields for a note copied from another system.
-	 *
-	 * @return array<int, array<string, mixed>> The fields.
-	 */
-	private function syncFields(): array {
-		$text = ($this->sourceLabels() + $this->copyLabels());
-		$fields = [];
-		foreach ($text as $key => [$label, $help]) {
-			$fields[] = $this->textField(key: $key, label: $label, help: $help);
-		}
-
-		return [...$fields, ...$this->syncChoices()];
-	}//end syncFields()
-
-	/**
-	 * The select fields for adoption and for an author without an account.
-	 *
-	 * @return array<int, array<string, mixed>> The fields.
-	 */
-	private function syncChoices(): array {
-		return [$this->adoptChoice(), $this->unknownAuthorChoice()];
-	}//end syncChoices()
-
-	/**
-	 * The select field for adopting notes without a source id.
-	 *
-	 * @return array<string, mixed> The field.
-	 */
-	private function adoptChoice(): array {
-		return $this->choiceField(
-			key: 'adopt',
-			label: $this->l10n->t('Existing notes without a source id'),
-			options: [
-				'' => $this->l10n->t('Leave them (default)'),
-				'true' => $this->l10n->t('Link the one note with the same text, else write a new note'),
-				'only' => $this->l10n->t('Only link the one note with the same text; write nothing'),
-			]
-		);
-	}//end adoptChoice()
-
-	/**
-	 * The select field for an author without an account.
-	 *
-	 * @return array<string, mixed> The field.
-	 */
-	private function unknownAuthorChoice(): array {
-		return $this->choiceField(
-			key: 'unknownAuthor',
-			label: $this->l10n->t('Author without an account'),
-			options: ['refuse' => $this->l10n->t('Fail the item (default)'), 'external' => $this->l10n->t('Write the note under the author\'s name')]
-		);
-	}//end unknownAuthorChoice()
-
-	/**
-	 * Label and help of the form fields that describe the source.
-	 *
-	 * @return array<string, array{0: string, 1: string}> Config key => [label, help].
-	 */
-	private function sourceLabels(): array {
-		return [
-			'sourceSystem' => [$this->l10n->t('Source system'), $this->l10n->t('Optional. The name of the system the note is copied from.')],
-			'sourceUrl' => [$this->l10n->t('Source link'), $this->l10n->t('Optional. A link to the comment in that system.')],
-			'sourceVersion' => [
-				$this->l10n->t('Source version'),
-				$this->l10n->t('Optional. The comment\'s version or last change there, such as {{comment.updated}}.'),
-			],
-		];
-	}//end sourceLabels()
-
-	/**
-	 * Label and help of the form fields that describe the copied comment.
-	 *
-	 * @return array<string, array{0: string, 1: string}> Config key => [label, help].
-	 */
-	private function copyLabels(): array {
-		return [
-			'createdAt' => [$this->l10n->t('Written at'), $this->l10n->t('Optional. When the comment was written there; the note keeps that time.')],
-			'authorName' => [$this->l10n->t('Author name'), $this->l10n->t('Optional. The name shown for an author without an account here.')],
-			'sourceVisibility' => [
-				$this->l10n->t('Source visibility'),
-				$this->l10n->t('Optional. The comment\'s visibility there, looked up in the visibility map.'),
-			],
-		];
-	}//end copyLabels()
-
-	/**
-	 * A select field of the form.
-	 *
-	 * @param string                $key     The config key.
-	 * @param string                $label   The label.
-	 * @param array<string, string> $options Value => label.
-	 *
-	 * @return array<string, mixed> The field.
-	 */
-	private function choiceField(string $key, string $label, array $options): array {
-		$choices = [];
-		foreach ($options as $value => $text) {
-			$choices[] = ['value' => $value, 'label' => $text];
-		}
-
-		return ['key' => $key, 'label' => $label, 'type' => 'select', 'options' => $choices];
-	}//end choiceField()
-
-	/**
-	 * A text field of the form.
-	 *
-	 * @param string $key   The config key.
-	 * @param string $label The label.
-	 * @param string $help  The help text.
-	 *
-	 * @return array<string, mixed> The field.
-	 */
-	private function textField(string $key, string $label, string $help): array {
-		return ['key' => $key, 'label' => $label, 'type' => 'text', 'help' => $help];
-	}//end textField()
 
 	/**
 	 * Refuse a configuration the run could not act on.
@@ -541,11 +369,12 @@ class ObjectNoteNode implements
 			return $step->failed(failure: $failure);
 		}
 
-		$this->requireUpdateOnce(uuid: $note['uuid'], step: $step);
+		$uuid = (string)$note['uuid'];
+		$this->requireUpdateOnce(uuid: $uuid, step: $step);
 		$note = $this->withStepModes(note: $note, config: $step->call->config);
 		try {
-			$outcome = $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, step: $step));
-			return $step->recorder->recorded(objectUuid: (string)$note['uuid'], outcome: $outcome);
+			$outcome = $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, uuid: $uuid, step: $step));
+			return $step->recorder->recorded(objectUuid: $uuid, outcome: $outcome);
 		} catch (RuntimeException $failure) {
 			return $step->failed(failure: $failure);
 		}
@@ -590,27 +419,36 @@ class ObjectNoteNode implements
 	}//end requireUpdateOnce()
 
 	/**
-	 * Who the note is filed under: the configured author, for an administrator run, else the run identity.
+	 * Who the note is filed under: the configured author, for a run as an administrator or as a holder of `noteAs`, else the run identity.
 	 *
 	 * An author that is no enabled account is refused, or, with `unknownAuthor: external`, becomes
 	 * an external actor named by the author id.
 	 *
 	 * @param array          $json The item's JSON.
+	 * @param string         $uuid The object the note is filed on.
 	 * @param ObjectNoteStep $step The step.
 	 *
 	 * @return NoteAuthor The author.
 	 *
-	 * @throws RuntimeException When the author is set by a run that is no administrator, or is no enabled account.
+	 * @throws RuntimeException When the author is set by a run that is no administrator and holds no `noteAs`, or is no enabled account.
+	 *
+	 * @spec openspec/changes/note-as-another-author-right/specs/flow-object-notes-and-follows/spec.md
 	 */
-	private function authorOf(array $json, ObjectNoteStep $step): NoteAuthor {
+	private function authorOf(array $json, string $uuid, ObjectNoteStep $step): NoteAuthor {
 		$author = ObjectStepTarget::rendered(template: ($step->call->config['author'] ?? null), json: $json);
 		if ($author === '' || $author === $step->actor->getUID()) {
 			return new NoteAuthor(type: 'users', id: $step->actor->getUID());
 		}
 
-		if ($this->people->isAdmin(user: $step->actor) === false) {
+		if ($this->people->isAdmin(user: $step->actor) === false
+			&& $this->rights->mayNoteAs(uuid: $uuid, actor: $step->actor) === false
+		) {
 			throw new RuntimeException(
-				$this->l10n->t('Only a flow that runs as an administrator may file a note under another account ("%s").', [$author])
+				$this->l10n->t(
+					'Only a flow that runs as an administrator, or as an account holding noteAs on the object, '
+					. 'may file a note under another account ("%s").',
+					[$author]
+				)
 			);
 		}
 

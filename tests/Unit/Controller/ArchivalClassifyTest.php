@@ -1,11 +1,13 @@
 <?php
 
 /**
- * The per-record classification endpoint (openregister#2030).
+ * The per-record classification endpoint (openregister#2030), on a schema
+ * that declares no override property, so the category is stored as the
+ * record's classification assignment (openregister#18885).
  *
  * PUT /api/archival/objects/{id}/classification: archivists and admins only,
  * a reason is required, the category must be text or null, an unknown record
- * is 404, an unknown category is 400 with nothing written, a schema that does
+ * is 404, an unknown category is 422 with nothing written, a schema that does
  * not archive is 409 with nothing written, and a change is persisted and
  * audited with the actor's reason.
  *
@@ -18,14 +20,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/archival-destruction-workflow/spec.md
+ * @spec openspec/changes/archival-classification-one-action/specs/archival-destruction-workflow/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
-use OCA\OpenRegister\Controller\ArchivalController;
+use OCA\OpenRegister\Controller\ArchivalClassificationController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -39,6 +41,7 @@ use OCA\OpenRegister\Service\Archival\DestructionReviewService;
 use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\LegalHoldService;
 use OCA\OpenRegister\Service\Archival\NominationRecompute;
+use OCA\OpenRegister\Service\Archival\RecordCategoryWrite;
 use OCA\OpenRegister\Service\Archival\ReviewOutcomeService;
 use OCA\OpenRegister\Tests\Support\AuditTrailEvents;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ArchivalControllerFactory;
@@ -46,29 +49,33 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * Tests for ArchivalController::classify().
- *
- * @covers \OCA\OpenRegister\Controller\ArchivalController
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalDecisions
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalMappers
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalNomination
- * @uses \OCA\OpenRegister\Controller\Support\ArchivalNominationSubject
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent
- * @uses \OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Archival\DestructionReviewService
- * @uses \OCA\OpenRegister\Service\Archival\NominationRecompute
- * @uses \OCA\OpenRegister\Exception\ValidationException
+ * Tests for ArchivalClassificationController::update() when the category is stored as the assignment.
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ArchivalClassificationController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalNominationDesk::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReclassification::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDecisions::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNomination::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalNominationSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\DestructionReviewService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\NominationRecompute::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 class ArchivalClassifyTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -85,7 +92,7 @@ class ArchivalClassifyTest extends TestCase {
 
 	private SchemaMapper&MockObject $schemaMapper;
 
-	private ArchivalController $controller;
+	private ArchivalClassificationController $controller;
 
 	/**
 	 * The request parameters.
@@ -113,8 +120,9 @@ class ArchivalClassifyTest extends TestCase {
 		$this->request->method('getParam')->willReturnCallback(
 			fn (string $key, $default = null) => ($this->params[$key] ?? $default)
 		);
+		$this->request->method('getParams')->willReturnCallback(fn () => $this->params);
 
-		$this->controller = ArchivalControllerFactory::create(
+		$args = ArchivalControllerFactory::args(
 			'openregister',
 			$this->request,
 			$this->createMock(DestructionService::class),
@@ -130,6 +138,19 @@ class ArchivalClassifyTest extends TestCase {
 			$this->nominations,
 			$this->schemaMapper,
 			$this->createMock(DestructionListCreator::class)
+		);
+
+		// The schema names no override property, so every write goes to the assignment.
+		$categories = $this->createMock(type: RecordCategoryWrite::class);
+		$categories->method('allowsOverride')->willReturn(false);
+		$categories->expects($this->never())->method('set');
+
+		$this->controller = new ArchivalClassificationController(
+			request: $this->request,
+			categories: $categories,
+			session: $args[1]->session,
+			nominations: $args[1]->nomination->nominations,
+			mappers: $args[1]->mappers,
 		);
 	}
 
@@ -148,6 +169,20 @@ class ArchivalClassifyTest extends TestCase {
 		$this->groupManager->method('isInGroup')->with($uid, 'archivaris')->willReturn($isArchivist);
 		$this->groupManager->method('isAdmin')->with($uid)->willReturn(false);
 	}
+
+	/**
+	 * A body without a classification key is refused; it does not remove the assignment.
+	 *
+	 * @return void
+	 */
+	public function testAMissingClassificationIsRefused(): void {
+		$this->signIn('els', true);
+		$this->params = ['reason' => 'besluit'];
+		$this->nominations->expects($this->never())->method($this->anything());
+		$this->objectMapper->expects($this->never())->method('update');
+
+		$this->assertSame(400, $this->controller->update('o-1')->getStatus());
+	}//end testAMissingClassificationIsRefused()
 
 	/**
 	 * A stored record of schema 5, found by the mapper.
@@ -170,13 +205,13 @@ class ArchivalClassifyTest extends TestCase {
 		$this->nominations->expects($this->never())->method($this->anything());
 		$this->audit->expects($this->never())->method($this->anything());
 
-		$this->assertSame(403, $this->controller->classify('o-1')->getStatus());
+		$this->assertSame(403, $this->controller->update('o-1')->getStatus());
 	}
 
 	public function testAnAnonymousCallerIsRefused(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$this->assertSame(401, $this->controller->classify('o-1')->getStatus());
+		$this->assertSame(401, $this->controller->update('o-1')->getStatus());
 	}
 
 	public function testAReasonIsRequired(): void {
@@ -184,10 +219,10 @@ class ArchivalClassifyTest extends TestCase {
 		$this->params = ['classification' => '2.3', 'reason' => '  '];
 		$this->nominations->expects($this->never())->method($this->anything());
 
-		$response = $this->controller->classify('o-1');
+		$response = $this->controller->update('o-1');
 
 		$this->assertSame(400, $response->getStatus());
-		$this->assertStringContainsString('reason is required', $response->getData()['error']);
+		$this->assertStringContainsString('a reason are required', $response->getData()['error']);
 	}
 
 	public function testACategoryThatIsNotTextIsRefused(): void {
@@ -195,7 +230,7 @@ class ArchivalClassifyTest extends TestCase {
 		$this->params = ['classification' => ['2.3'], 'reason' => 'besluit'];
 		$this->nominations->expects($this->never())->method($this->anything());
 
-		$this->assertSame(400, $this->controller->classify('o-1')->getStatus());
+		$this->assertSame(400, $this->controller->update('o-1')->getStatus());
 	}
 
 	public function testAnUnknownRecordIs404(): void {
@@ -204,13 +239,13 @@ class ArchivalClassifyTest extends TestCase {
 		$this->objectMapper->method('find')->willThrowException(new \RuntimeException('none'));
 		$this->nominations->expects($this->never())->method($this->anything());
 
-		$response = $this->controller->classify('o-1');
+		$response = $this->controller->update('o-1');
 
 		$this->assertSame(404, $response->getStatus());
 		$this->assertSame(['error' => 'Record not found'], $response->getData());
 	}
 
-	public function testACategoryThatMatchesNoRowIs400AndNothingIsWritten(): void {
+	public function testACategoryThatMatchesNoRowIs422AndNothingIsWritten(): void {
 		$this->signIn('els', true);
 		$this->params = ['classification' => '9.9', 'reason' => 'besluit'];
 		$this->storedRecord();
@@ -218,9 +253,9 @@ class ArchivalClassifyTest extends TestCase {
 		$this->objectMapper->expects($this->never())->method('update');
 		$this->audit->expects($this->never())->method('recordObjectEvent');
 
-		$response = $this->controller->classify('o-1');
+		$response = $this->controller->update('o-1');
 
-		$this->assertSame(400, $response->getStatus());
+		$this->assertSame(422, $response->getStatus());
 		$this->assertStringContainsString('"9.9"', $response->getData()['error']);
 	}
 
@@ -237,7 +272,7 @@ class ArchivalClassifyTest extends TestCase {
 		$this->objectMapper->expects($this->never())->method('update');
 		$this->audit->expects($this->never())->method('recordObjectEvent');
 
-		$response = $this->controller->classify('o-1');
+		$response = $this->controller->update('o-1');
 		$this->assertSame(409, $response->getStatus());
 		$this->assertSame(
 			['error' => 'This schema declares no archiving, so the record has no classification to set'],
@@ -258,9 +293,9 @@ class ArchivalClassifyTest extends TestCase {
 			->willReturn(['status' => 'nominated', 'rule' => 'selectielijst']);
 		$this->objectMapper->expects($this->once())->method('update')->with($object);
 		$this->audit->expects($this->once())->method('recordObjectEvent')
-			->with(AuditTrailEvents::matching([$object, 'archival.classification_changed', ['classification' => '2.3', 'status' => 'nominated', 'rule' => 'selectielijst', 'reason' => 'besluit 12']]));
+			->with(AuditTrailEvents::matching([$object, 'archival.classification_set', ['classification' => '2.3', 'status' => 'nominated', 'rule' => 'selectielijst', 'reason' => 'besluit 12']]));
 
-		$response = $this->controller->classify('o-1');
+		$response = $this->controller->update('o-1');
 
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['classification' => '2.3', 'nomination' => ['status' => 'nominated', 'rule' => 'selectielijst']], $response->getData());
@@ -274,7 +309,7 @@ class ArchivalClassifyTest extends TestCase {
 			->with($this->isInstanceOf(NominationRecompute::class), null)
 			->willReturn(['status' => 'nominated']);
 
-		$this->assertSame(200, $this->controller->classify('o-1')->getStatus());
+		$this->assertSame(200, $this->controller->update('o-1')->getStatus());
 	}
 
 	public function testAFailedSaveIs500AndRecordsNothing(): void {
@@ -285,7 +320,7 @@ class ArchivalClassifyTest extends TestCase {
 		$this->objectMapper->expects($this->once())->method('update')->willThrowException(new \RuntimeException('disk full'));
 		$this->audit->expects($this->never())->method('recordObjectEvent');
 
-		$response = $this->controller->classify('o-1');
+		$response = $this->controller->update('o-1');
 
 		$this->assertSame(500, $response->getStatus());
 		$this->assertSame(['error' => 'The classification could not be changed'], $response->getData());

@@ -42,11 +42,24 @@ use OCA\OpenRegister\Service\Import\BaseSetReader;
 use OCA\OpenRegister\Service\Import\BaseStagedImport;
 use OCA\OpenRegister\Service\Import\ImportPreviewServiceInterface;
 use OCP\BackgroundJob\IJobList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Import\BaseImportExecution
- */
+#[CoversClass(\OCA\OpenRegister\Service\Import\BaseImportExecution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ImportPreviewRow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPlanner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportRunServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseSetReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaseStagedImport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\BaserowBaseReader::class)]
 final class BaseImportExecutionTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/../../../Fixtures/import/baserow-projecten-taken.json';

@@ -26,6 +26,8 @@ use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,10 +35,9 @@ use RuntimeException;
 
 /**
  * An unreadable officer-group setting denies the override and says so; the handler still acts.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Case\CaseAccessControl
- * @uses \OCA\OpenRegister\Service\Gdpr\GdprCallerMembership
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Case\CaseAccessControl::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\GdprCallerMembership::class)]
 final class CaseAccessControlFailClosedTest extends TestCase {
 
 	private IGroupManager&MockObject $groups;

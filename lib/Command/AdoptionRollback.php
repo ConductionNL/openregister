@@ -55,45 +55,92 @@ final class AdoptionRollback {
 	 *
 	 * @param list<string>    $uuids  The uuids of the leaf rows (an adopted Organisation carries the same uuid).
 	 * @param OutputInterface $output Where each decision is reported.
-	 * @param bool            $dryRun True to report only.
 	 *
-	 * @return array{removed: int, kept: int, failed: int} What happened, or would happen on a dry run.
+	 * @return array{removed: int, kept: int, failed: int} What happened.
 	 *
 	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
 	 */
-	public function run(array $uuids, OutputInterface $output, bool $dryRun): array {
-		$tally   = ['removed' => 0, 'kept' => 0, 'failed' => 0];
-		$adopted = $this->organisationMapper->findMultipleByUuid($uuids);
-		$inSet   = array_fill_keys($uuids, true);
-		$merged  = $this->mergedFromOutside(inSet: $inSet);
+	public function run(array $uuids, OutputInterface $output): array {
+		return self::report(
+			decisions: $this->walk(uuids: $uuids, act: fn (Organisation $organisation): array => $this->remove(organisation: $organisation)),
+			output: $output
+		);
+	}//end run()
 
-		foreach ($adopted as $organisation) {
-			$uuid   = (string) $organisation->getUuid();
-			$reason = self::keepReason(organisation: $organisation, mergedFromOutside: isset($merged[$uuid]));
-			if ($reason !== null) {
-				$output->writeln(sprintf('  <comment>KEEP %s: %s</comment>', $uuid, $reason));
-				$tally['kept']++;
-				continue;
-			}
+	/**
+	 * Report what a rollback of these leaf rows would do, and remove nothing.
+	 *
+	 * @param list<string>    $uuids  The uuids of the leaf rows (an adopted Organisation carries the same uuid).
+	 * @param OutputInterface $output Where each decision is reported.
+	 *
+	 * @return array{removed: int, kept: int, failed: int} What would happen.
+	 *
+	 * @spec openspec/changes/virtual-schema-semantic-providers/tasks.md#5-follow-ons-out-of-this-change-one-pr-each
+	 */
+	public function preview(array $uuids, OutputInterface $output): array {
+		return self::report(
+			decisions: $this->walk(
+				uuids: $uuids,
+				act: static fn (Organisation $organisation): array => ['removed', sprintf('  <comment>WOULD REMOVE %s</comment>', $organisation->getUuid())]
+			),
+			output: $output
+		);
+	}//end preview()
 
-			if ($dryRun === true) {
-				$output->writeln(sprintf('  <comment>WOULD REMOVE %s</comment>', $uuid));
-				$tally['removed']++;
-				continue;
-			}
+	/**
+	 * Decide per adopted Organisation whether it stays, and hand each one that goes to $act.
+	 *
+	 * @param list<string> $uuids The uuids of the leaf rows.
+	 * @param callable(Organisation): array{0: string, 1: string} $act What to do with one that goes: its tally kind and report line.
+	 *
+	 * @return iterable<array{0: string, 1: string}> Per Organisation, in turn: its tally kind and its report line.
+	 */
+	private function walk(array $uuids, callable $act): iterable {
+		$merged = $this->mergedFromOutside(inSet: array_fill_keys($uuids, true));
+		foreach ($this->organisationMapper->findMultipleByUuid($uuids) as $organisation) {
+			$reason = self::keepReason(organisation: $organisation, mergedFromOutside: isset($merged[(string) $organisation->getUuid()]));
+			yield match (true) {
+				$reason !== null => ['kept', sprintf('  <comment>KEEP %s: %s</comment>', $organisation->getUuid(), $reason)],
+				default => $act($organisation),
+			};
+		}
+	}//end walk()
 
-			try {
-				$this->organisationMapper->delete($organisation);
-				$output->writeln(sprintf('  <info>REMOVED %s</info>', $uuid));
-				$tally['removed']++;
-			} catch (Throwable $e) {
-				$output->writeln(sprintf('  <error>FAILED %s: %s</error>', $uuid, $e->getMessage()));
-				$tally['failed']++;
-			}
-		}//end foreach
+	/**
+	 * Write each decision's report line as it is made, and count the decisions per kind.
+	 *
+	 * @param iterable<array{0: string, 1: string}> $decisions Per Organisation: its tally kind and its report line.
+	 * @param OutputInterface                       $output    Where each decision is reported.
+	 *
+	 * @return array{removed: int, kept: int, failed: int} The tally.
+	 */
+	private static function report(iterable $decisions, OutputInterface $output): array {
+		$tally = ['removed' => 0, 'kept' => 0, 'failed' => 0];
+		foreach ($decisions as [$kind, $line]) {
+			$output->writeln($line);
+			$tally[$kind]++;
+		}
 
 		return $tally;
-	}//end run()
+	}//end report()
+
+	/**
+	 * Remove one adopted Organisation; a failed delete is reported, not thrown.
+	 *
+	 * @param Organisation $organisation The Organisation the rollback may remove.
+	 *
+	 * @return array{0: 'removed'|'failed', 1: string} The tally to count and the line to report.
+	 */
+	private function remove(Organisation $organisation): array {
+		$uuid = (string) $organisation->getUuid();
+		try {
+			$this->organisationMapper->delete($organisation);
+		} catch (Throwable $e) {
+			return ['failed', sprintf('  <error>FAILED %s: %s</error>', $uuid, $e->getMessage())];
+		}
+
+		return ['removed', sprintf('  <info>REMOVED %s</info>', $uuid)];
+	}//end remove()
 
 	/**
 	 * Why an Organisation stays, or null when the rollback may remove it.

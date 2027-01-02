@@ -46,7 +46,7 @@ use RecursiveIteratorIterator;
  *    in the data file).
  *
  * For every class: it implements its interface, the interface is bound to it
- * in ContractBindings::BINDINGS (so the interface resolves to the same shared
+ * in ContractBindings::bindings() (so the interface resolves to the same shared
  * instance the class does), and no file outside lib/Service names the class.
  */
 final class C12InterfaceBindingsTest extends TestCase {
@@ -96,7 +96,7 @@ final class C12InterfaceBindingsTest extends TestCase {
 	}//end classes()
 
 	/**
-	 * The class lives in lib/Service and implements its interface.
+	 * The class lives in lib/Service and implements its interface, which lives in lib/Service or the Kernel contracts.
 	 *
 	 * @param class-string $class The class.
 	 *
@@ -113,7 +113,11 @@ final class C12InterfaceBindingsTest extends TestCase {
 
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertSame('Service', explode('\\', $contract)[2], $contract . ' is in lib/Service');
+		$this->assertContains(
+			needle: explode('\\', $contract)[2],
+			haystack: ['Service', 'Kernel'],
+			message: $contract . ' is in lib/Service or the Kernel contracts'
+		);
 	}//end testTheClassImplementsItsInterface()
 
 	/**
@@ -127,12 +131,12 @@ final class C12InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		$contract = self::cases()['classes'][$class];
 		if ($contract === null) {
-			$this->assertNotContains($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::BINDINGS), $class . ' is reached through a builder, not bound');
+			$this->assertNotContains($class, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings()), $class . ' is reached through a builder, not bound');
 			return;
 		}
 
-		$this->assertArrayHasKey($contract, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::BINDINGS));
-		$this->assertSame($class, (ContractBindings::BINDINGS + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings()));
+		$this->assertSame($class, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings())[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**

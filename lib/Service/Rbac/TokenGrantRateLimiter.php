@@ -81,9 +81,8 @@ class TokenGrantRateLimiter {
 	 *
 	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
 	 */
-	public function consume(TokenGrant $grant, int $now): ?array {
-		$limit = $grant->rateLimit;
-		if ($limit === null || $limit < 1 || $grant->tokenId === '' || $this->cache === null) {
+	public function consume(TokenGrant $grant, int $now): array|null {
+		if ($this->isCountable(grant: $grant) === false) {
 			return null;
 		}
 
@@ -93,13 +92,40 @@ class TokenGrantRateLimiter {
 			return null;
 		}
 
+		$resetAt = ($windowStart + self::WINDOW_SECONDS);
+		return $this->verdict(used: $used, limit: (int) $grant->rateLimit) + ['resetAt' => $resetAt];
+	}//end consume()
+
+	/**
+	 * The answer for a window with this many calls counted; the caller adds when the window resets.
+	 *
+	 * @param int $used  The calls counted in the window, this one included.
+	 * @param int $limit The grant's calls per window.
+	 *
+	 * @return array{allowed: bool, limit: int, remaining: int}
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	private function verdict(int $used, int $limit): array {
 		return [
 			'allowed'   => ($used <= $limit),
 			'limit'     => $limit,
 			'remaining' => max(0, ($limit - $used)),
-			'resetAt'   => ($windowStart + self::WINDOW_SECONDS),
 		];
-	}//end consume()
+	}//end verdict()
+
+	/**
+	 * Whether a call by this grant can be counted: it carries a positive limit and an id, and the counter has a cache.
+	 *
+	 * @param TokenGrant $grant The grant bound to the call.
+	 *
+	 * @return bool True when the call is counted against the grant's limit.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#scenario-one-runaway-integration-does-not-take-the-balie-down
+	 */
+	private function isCountable(TokenGrant $grant): bool {
+		return $grant->rateLimit !== null && $grant->rateLimit >= 1 && $grant->tokenId !== '' && $this->cache !== null;
+	}//end isCountable()
 
 	/**
 	 * Increment a window's counter, giving it a lifetime on its first call.

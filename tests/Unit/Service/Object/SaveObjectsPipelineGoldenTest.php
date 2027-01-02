@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicBulkSaveGroup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -352,10 +353,10 @@ class SaveObjectsPipelineGoldenTest extends TestCase {
 	 */
 	private function objectMapper(): MagicMapper {
 		$mapper = $this->createMock(MagicMapper::class);
-		$mapper->method('ultraFastBulkSave')->willReturnCallback(
-			function (...$args): array {
+		$mapper->method('ultraFastBulkSaveGroup')->willReturnCallback(
+			function (MagicBulkSaveGroup $group): array {
 				$this->calls[] = 'ultraFastBulkSave '.json_encode(
-					[$args[0], $args[1], ($args[2] ?? null)?->getId(), ($args[3] ?? null)?->getId(), ($args[4] ?? 'default')]
+					[$group->insertObjects, [], $group->register?->getId(), $group->schema?->getId(), $group->needsPreUpdateState]
 				);
 				return ['saved'];
 			}

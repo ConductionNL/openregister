@@ -30,8 +30,8 @@ namespace OCA\OpenRegister\Service\Calculation;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataService;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -66,7 +66,7 @@ class ReferenceTenantGuard {
 	 * Wire the organisation hierarchy and the shared-master-data resolver.
 	 *
 	 * @param OrganisationMapperInterface $organisations Reads an organisation's parent chain.
-	 * @param SharedMasterDataService $sharedMasterData Reads declared master-data shares.
+	 * @param SharedMasterDataServiceInterface $sharedMasterData Reads declared master-data shares.
 	 * @param LoggerInterface $logger PSR logger for refused references.
 	 *
 	 * @return void
@@ -75,7 +75,7 @@ class ReferenceTenantGuard {
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisations,
-		private readonly SharedMasterDataService $sharedMasterData,
+		private readonly SharedMasterDataServiceInterface $sharedMasterData,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -130,14 +130,8 @@ class ReferenceTenantGuard {
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
-	public function admits(?string $savingOrganisation, ObjectEntity $referenced): bool {
-		// Rule 1: no organisation, no tenant.
-		if (in_array($referenced->getOrganisation(), [null, ''], true) === true) {
-			return true;
-		}
-
-		// Rule 5: the Default Organisation's rows are shipped configuration.
-		if ($this->isDefaultOrganisation(organisation: (string)$referenced->getOrganisation()) === true) {
+	public function admits(string|null $savingOrganisation, ObjectEntity $referenced): bool {
+		if ($this->belongsToNoTenant(referenced: $referenced) === true) {
 			return true;
 		}
 
@@ -153,6 +147,25 @@ class ReferenceTenantGuard {
 
 		return $this->refuse(savingOrganisation: $saving, referenced: $referenced);
 	}//end admits()
+
+	/**
+	 * Whether a referenced row belongs to no tenant, so any saver may reference it.
+	 *
+	 * Rule 1: a row without an organisation has no tenant. Rule 5: the Default
+	 * Organisation's rows are shipped configuration.
+	 *
+	 * @param ObjectEntity $referenced The referenced object.
+	 *
+	 * @return bool
+	 */
+	private function belongsToNoTenant(ObjectEntity $referenced): bool {
+		$organisation = $referenced->getOrganisation();
+		if (in_array($organisation, [null, ''], true) === true) {
+			return true;
+		}
+
+		return $this->isDefaultOrganisation(organisation: (string)$organisation);
+	}//end belongsToNoTenant()
 
 	/**
 	 * Whether an organisation is the configured Default Organisation.

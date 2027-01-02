@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Tests for CredentialBrokerService::verifyHmac(): guarded, audited, and the secret never leaves.
+ * Tests for the HMAC check through CredentialHmacVerifier and the broker: guarded, audited, and the secret never leaves.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -16,11 +16,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacCheck;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacScheme;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HmacSignature;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\CredentialBrokerService::verifyHmac
- */
+#[CoversMethod(\OCA\OpenRegister\Service\Credential\CredentialHmacVerifier::class, 'verifyHmac')]
 class CredentialBrokerVerifyHmacTest extends TestCase {
 	private const MESSAGE = '{"action":"opened","id":42}';
 
@@ -37,9 +36,9 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	}//end setUp()
 
 	public function testASignatureMadeWithTheSecretIsValid(): void {
-		$broker = $this->fixture->broker(test: $this);
+		$verifier = $this->fixture->verifier(test: $this);
 
-		$this->assertTrue($broker->verifyHmac(check: $this->check()));
+		$this->assertTrue($verifier->verifyHmac(check: $this->check()));
 		$audit = $this->auditLines();
 		$this->assertCount(1, $audit);
 		$this->assertStringContainsString(HmacBrokerFixture::PLAIN, $audit[0]);
@@ -49,22 +48,29 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	}//end testASignatureMadeWithTheSecretIsValid()
 
 	public function testAWrongSignatureIsInvalid(): void {
-		$broker = $this->fixture->broker(test: $this);
+		$verifier = $this->fixture->verifier(test: $this);
 
-		$this->assertFalse($broker->verifyHmac(check: $this->check(given: hash_hmac('sha256', self::MESSAGE, 'guessed'))));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(message: self::MESSAGE . ' ')));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(given: hash_hmac('sha256', self::MESSAGE, 'guessed'))));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(message: self::MESSAGE . ' ')));
 		$this->assertStringContainsString('"result":"invalid"', $this->auditLines()[0]);
 		$this->assertSecretNeverLogged();
 	}//end testAWrongSignatureIsInvalid()
 
-	public function testWrongCredentialAppAndIdentityAreRefused(): void {
-		$broker = $this->fixture->broker(test: $this);
+	public function testNoStoredSecretMatchesNothing(): void {
+		$verifier = $this->fixture->verifier(test: $this);
 
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: '99999999-9999-9999-9999-999999999999')));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::OTHER_APP)));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(appId: 'another-app')));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(actingUserId: 'bob')));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(actingUserId: ' ')));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::UNSTORED)));
+		$this->assertStringContainsString('"result":"invalid"', $this->auditLines()[0]);
+	}//end testNoStoredSecretMatchesNothing()
+
+	public function testWrongCredentialAppAndIdentityAreRefused(): void {
+		$verifier = $this->fixture->verifier(test: $this);
+
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: '99999999-9999-9999-9999-999999999999')));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::OTHER_APP)));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(appId: 'another-app')));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(actingUserId: 'bob')));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(actingUserId: ' ')));
 
 		$audit = $this->auditLines();
 		$this->assertCount(5, $audit);
@@ -76,21 +82,21 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	}//end testWrongCredentialAppAndIdentityAreRefused()
 
 	public function testASessionDoesNotReplaceTheActingIdentity(): void {
-		$broker = $this->fixture->broker(test: $this, sessionUid: 'bob');
+		$verifier = $this->fixture->verifier(test: $this, sessionUid: 'bob');
 
-		$this->assertTrue($broker->verifyHmac(check: $this->check()));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(actingUserId: 'bob')));
+		$this->assertTrue($verifier->verifyHmac(check: $this->check()));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(actingUserId: 'bob')));
 	}//end testASessionDoesNotReplaceTheActingIdentity()
 
 	public function testAProxyCredentialIsNeverUsed(): void {
-		$broker = $this->fixture->broker(test: $this);
+		$verifier = $this->fixture->verifier(test: $this);
 
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PROXY)));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PROXY)));
 		$this->assertStringContainsString('not an inject-only credential', $this->auditLines()[0]);
 	}//end testAProxyCredentialIsNeverUsed()
 
 	public function testTheSelectorPicksTheKeyOutOfAStoredDocument(): void {
-		$broker  = $this->fixture->broker(test: $this);
+		$verifier  = $this->fixture->verifier(test: $this);
 		$member  = new HmacSignature(
 			scheme: new HmacScheme(secretSelector: 'jsonMember:webhookSecret'),
 			message: self::MESSAGE,
@@ -102,8 +108,8 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 			given: hash_hmac('sha256', self::MESSAGE, HmacBrokerFixture::SEVERAL_SECRETS['second'])
 		);
 
-		$this->assertTrue($broker->verifyHmac(check: new HmacCheck(HmacBrokerFixture::DOCUMENT, 'openregister', 'alice', $member)));
-		$this->assertTrue($broker->verifyHmac(check: new HmacCheck(HmacBrokerFixture::SEVERAL, 'openregister', 'alice', $several)));
+		$this->assertTrue($verifier->verifyHmac(check: new HmacCheck(HmacBrokerFixture::DOCUMENT, 'openregister', 'alice', $member)));
+		$this->assertTrue($verifier->verifyHmac(check: new HmacCheck(HmacBrokerFixture::SEVERAL, 'openregister', 'alice', $several)));
 		$this->assertStringNotContainsString('PEM-KEY-MATERIAL', implode("\n", $this->fixture->logged));
 		$this->assertSecretNeverLogged();
 	}//end testTheSelectorPicksTheKeyOutOfAStoredDocument()
@@ -115,11 +121,11 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	 * @return void
 	 */
 	public function testANameResolvesToTheCredentialTheIdentityMayUse(): void {
-		$broker = $this->fixture->broker(test: $this);
-		$this->assertTrue($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME)));
-		$this->assertTrue($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME, actingUserId: 'bob')));
-		$this->assertTrue($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN)));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME, given: hash_hmac('sha256', self::MESSAGE, 'guessed'))));
+		$verifier = $this->fixture->verifier(test: $this);
+		$this->assertTrue($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME)));
+		$this->assertTrue($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME, actingUserId: 'bob')));
+		$this->assertTrue($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN)));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::PLAIN_NAME, given: hash_hmac('sha256', self::MESSAGE, 'guessed'))));
 		$this->assertSecretNeverLogged();
 	}//end testANameResolvesToTheCredentialTheIdentityMayUse()
 
@@ -129,10 +135,10 @@ class CredentialBrokerVerifyHmacTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAmbiguousOrUnknownNameIsRefused(): void {
-		$broker = $this->fixture->broker(test: $this);
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::TWIN_NAME)));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: 'no-such-credential')));
-		$this->assertFalse($broker->verifyHmac(check: $this->check(credentialId: 'other-app-secret')));
+		$verifier = $this->fixture->verifier(test: $this);
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: HmacBrokerFixture::TWIN_NAME)));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: 'no-such-credential')));
+		$this->assertFalse($verifier->verifyHmac(check: $this->check(credentialId: 'other-app-secret')));
 		foreach ($this->auditLines() as $line) {
 			$this->assertStringContainsString('"result":"refused', $line);
 		}

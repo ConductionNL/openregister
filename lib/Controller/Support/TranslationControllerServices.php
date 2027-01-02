@@ -22,13 +22,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\BulkTranslationServiceInterface;
-use OCA\OpenRegister\Service\TranslationStatusServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\BulkTranslationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface;
 
 /**
  * The services of the translation API.
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 final class TranslationControllerServices {
 	/**
@@ -38,7 +38,7 @@ final class TranslationControllerServices {
 	 * @param BulkTranslationServiceInterface   $bulkService   The bulk translation service.
 	 * @param TranslationMappers                $mappers       The translation, schema and object mappers.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	public function __construct(
 		public readonly TranslationStatusServiceInterface $statusService,

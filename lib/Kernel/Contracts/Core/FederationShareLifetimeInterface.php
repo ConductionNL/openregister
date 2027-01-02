@@ -32,6 +32,13 @@ use DateTime;
 interface FederationShareLifetimeInterface {
 
 	/**
+	 * The days a share is served from its creation or renewal.
+	 *
+	 * @var int
+	 */
+	public const DAYS = 90;
+
+	/**
 	 * The expiry of a share created or renewed now.
 	 *
 	 * @return DateTime

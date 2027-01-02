@@ -39,8 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\BatchOperationStatus::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\StreamingSave::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RecordImportServiceTailTest extends TestCase {
 
 	/**
@@ -74,7 +73,7 @@ class RecordImportServiceTailTest extends TestCase {
 		$mapping = (new ColumnMapper())->confirm(['ref', 'Plaats'], ['reference', 'city'], ['ref' => 'reference', 'Plaats' => 'city'], 'reference');
 
 		try {
-			$result = (new RecordImportService($objects, new RecordFileReader()))->import(
+			$result = (new RecordImportService($objects))->import(
 				new RecordImportRequest($path, RecordFileReader::CSV, $register, $schema, $mapping)
 			);
 		} finally {
@@ -117,7 +116,7 @@ class RecordImportServiceTailTest extends TestCase {
 		$mapping = (new ColumnMapper())->confirm(['ref', 'Plaats'], ['reference', 'city'], ['ref' => 'reference', 'Plaats' => 'city'], 'reference');
 
 		try {
-			$result = (new RecordImportService($objects, new RecordFileReader()))->import(
+			$result = (new RecordImportService($objects))->import(
 				new RecordImportRequest($path, RecordFileReader::CSV, $register, $schema, $mapping)
 			);
 		} finally {

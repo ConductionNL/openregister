@@ -33,7 +33,7 @@ use Opis\JsonSchema\Format;
  * It enforces identically through the UI and the API, because both reach this
  * one format.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
  */
 final class NlPhoneFormat implements Format {
 
@@ -46,7 +46,7 @@ final class NlPhoneFormat implements Format {
 	 *
 	 * @return bool True when the value is a Dutch number.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-named-formats-must-replace-the-app-local-validator-forks
 	 */
 	#[\Override]
 	public function validate(mixed $data): bool {

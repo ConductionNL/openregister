@@ -151,7 +151,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return array{verbs: array<int, string>, tokenId: string, expired: bool, inScope: bool, match?: array<string, mixed>} The marker.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	private static function markerOf(TokenNarrowing $run, array $permitted): array {
 		$marker = [
@@ -161,12 +161,26 @@ class TokenGrantNarrower {
 			'inScope' => $run->grant->covers(schemaSlug: $run->target->schemaSlug, registerSlug: $run->target->registerSlug),
 		];
 
-		if (is_array($run->grant->match) === true && $run->grant->match !== []) {
-			$marker['match'] = self::withSubject(value: $run->grant->match, subject: $run->grant->tokenId);
+		return array_merge($marker, self::rowConditionOf(grant: $run->grant));
+	}//end markerOf()
+
+	/**
+	 * The `match` entry a marker carries for a grant with a row condition, or nothing.
+	 *
+	 * @param TokenGrant $grant The grant being applied.
+	 *
+	 * @return array{match?: array<string, mixed>} The entry, or an empty array when the grant has no condition.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
+	 */
+	private static function rowConditionOf(TokenGrant $grant): array {
+		$condition = $grant->match;
+		if (is_array($condition) === false || $condition === []) {
+			return [];
 		}
 
-		return $marker;
-	}//end markerOf()
+		return ['match' => self::withSubject(value: $condition, subject: $grant->tokenId)];
+	}//end rowConditionOf()
 
 	/**
 	 * A match clause with every {@see TOKEN_SUBJECT} replaced by the token's id.
@@ -176,7 +190,7 @@ class TokenGrantNarrower {
 	 *
 	 * @return mixed The clause with the subject resolved.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
 	private static function withSubject(mixed $value, string $subject): mixed {
 		if (is_array($value) === true) {
@@ -206,21 +220,33 @@ class TokenGrantNarrower {
 	 *
 	 * @return array<string, mixed>|null The condition, or null for none.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-scoped-api-tokens/tasks.md#1-1d
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
 	 */
-	public function markerMatch(?array $authorization): ?array {
+	public function markerMatch(array|null $authorization): array|null {
 		$marker = ($authorization[self::MARKER] ?? null);
 		if (is_array($marker) === false || array_key_exists('match', $marker) === false) {
 			return null;
 		}
 
-		$match = $marker['match'];
-		if (is_array($match) === false || $match === [] || array_is_list($match) === true) {
+		if (self::isApplicableCondition(match: $marker['match']) === false) {
 			return ['_owner' => self::IMPOSSIBLE];
 		}
 
-		return $match;
+		return $marker['match'];
 	}//end markerMatch()
+
+	/**
+	 * Whether a marker's row condition can be applied: a non-empty object, not a list.
+	 *
+	 * @param mixed $match The condition as the marker carries it.
+	 *
+	 * @return bool True when the condition is a non-empty keyed array.
+	 *
+	 * @spec openspec/specs/auth-system/spec.md#requirement-the-rbac-model-must-enforce-schema-level-property-level-and-row-level-access-control-using-nextcloud-groups
+	 */
+	private static function isApplicableCondition(mixed $match): bool {
+		return is_array($match) === true && $match !== [] && array_is_list($match) === false;
+	}//end isApplicableCondition()
 
 	/**
 	 * A block passed through without a token, minus any marker a schema declares.

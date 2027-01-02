@@ -26,18 +26,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Config;
 
 use OCA\OpenRegister\Service\Config\BundleCrossingGuard;
+use OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Config\BundleCrossingGuard
- * @uses   \OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Config\BundleCrossingGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\CrossOrganisationMarkerChange::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class)]
 class BundleCrossingGuardTest extends TestCase {
 
 	private const MARKED = ['read' => [['group' => 'public', 'crossOrganisation' => true]]];
@@ -61,7 +63,7 @@ class BundleCrossingGuardTest extends TestCase {
 		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $asked): bool => $asked === 'root' && $uid === 'root');
 
-		return new BundleCrossingGuard($session, $groups);
+		return new BundleCrossingGuard($session, $groups, new SchemaAuthorizationRules());
 	}//end guardFor()
 
 	/**
