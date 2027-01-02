@@ -29,8 +29,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Notification\NotificationPrepareRun::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectDeepLinks::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Notification\NotificationPrepareRun::class)]
-#[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectDeepLinks::class)]
 final class DeclaredNotificationActionsTest extends TestCase {
 
 	/**
