@@ -968,22 +968,31 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 		try {
 			$model = $this->openAnonymiser->analyze(query: $query);
 		} catch (Exception $e) {
-			$this->logger->error(
-				message: '[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser failed, using the pattern results only: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->logHybridFallback(level: 'error', reason: 'failed: ' . $e->getMessage());
 			return null;
 		}
 
 		if ($model === null) {
-			$this->logger->warning(
-				message: '[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser is not configured, using the pattern results only',
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
+			$this->logHybridFallback(level: 'warning', reason: 'is not configured or not reachable');
 		}
 
 		return $model;
 	}//end hybridModelEntities()
+
+	/**
+	 * Say that a hybrid run continues on the pattern results alone.
+	 *
+	 * @param string $level  The log level, `error` or `warning`.
+	 * @param string $reason What happened to OpenAnonymiser.
+	 *
+	 * @return void
+	 */
+	private function logHybridFallback(string $level, string $reason): void {
+		$this->logger->{$level}(
+			message: '[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser ' . $reason . ', using the pattern results only',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end logHybridFallback()
 
 	/**
 	 * The entities, each marked with the method that found it.
