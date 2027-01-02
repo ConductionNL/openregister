@@ -68,31 +68,40 @@ class ReportApiConformanceCounts {
 	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
 	 */
 	public function data(ReportSectionRun $run): array {
-		$filters  = $run->source->filter;
-		$register = null;
-		if ($run->source->register !== '') {
-			$register = $run->source->register;
-		}
-
-		if (isset($filters['register']) === true && is_scalar($filters['register']) === true) {
-			$register = (string)$filters['register'];
-		}
-
 		// The port narrows to the register, so the rows' own register id is not compared again.
+		$filters = $run->source->filter;
 		unset($filters['register']);
 
-		$rows = $this->filtered(rows: $this->rows->rows(register: $register), filters: $filters);
-		$type = $run->type();
-		if ($type === 'total') {
-			return ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => count($rows)]]];
-		}
+		$rows = $this->filtered(rows: $this->rows->rows(register: $this->register(run: $run)), filters: $filters);
 
-		if ($type === 'entries') {
-			return $this->listed(run: $run, rows: $rows);
-		}
-
-		return ['groups' => $this->grouped(run: $run, rows: $rows)];
+		return match ($run->type()) {
+			'total'   => ['groups' => [['key' => (string)($run->section['title'] ?? 'Total'), 'value' => count($rows)]]],
+			'entries' => $this->listed(run: $run, rows: $rows),
+			default   => ['groups' => $this->grouped(run: $run, rows: $rows)],
+		};
 	}//end data()
+
+	/**
+	 * The register the rows are narrowed to: the template's `register` filter, else the source's register, else none.
+	 *
+	 * @param ReportSectionRun $run The section and its source.
+	 *
+	 * @return string|null
+	 *
+	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
+	 */
+	private function register(ReportSectionRun $run): ?string {
+		$filter = ($run->source->filter['register'] ?? null);
+		if (is_scalar($filter) === true) {
+			return (string)$filter;
+		}
+
+		if ($run->source->register !== '') {
+			return $run->source->register;
+		}
+
+		return null;
+	}//end register()
 
 	/**
 	 * The rule rows as a table of the section's columns.
@@ -130,18 +139,8 @@ class ReportApiConformanceCounts {
 	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
 	 */
 	private function grouped(ReportSectionRun $run, array $rows): array {
-		$field = (string)($run->section['groupBy'] ?? '');
-		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
-			throw new InvalidArgumentException(
-				sprintf('A conformance section MUST be total, entries or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
-			);
-		}
-
-		$counts = [];
-		foreach ($rows as $row) {
-			$key = (string)($row[$field] ?? '');
-			$counts[$key] = (($counts[$key] ?? 0) + 1);
-		}
+		$field  = $this->groupField(run: $run);
+		$counts = array_count_values(array_map(static fn (array $row): string => (string)($row[$field] ?? ''), $rows));
 
 		$groups = [];
 		foreach ($counts as $key => $value) {
@@ -152,6 +151,28 @@ class ReportApiConformanceCounts {
 
 		return $groups;
 	}//end grouped()
+
+	/**
+	 * The field a grouped section groups by.
+	 *
+	 * @param ReportSectionRun $run The section.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the section is not grouped by one of GROUP_FIELDS.
+	 *
+	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
+	 */
+	private function groupField(ReportSectionRun $run): string {
+		$field = (string)($run->section['groupBy'] ?? '');
+		if ($run->type() !== 'grouped' || in_array(needle: $field, haystack: self::GROUP_FIELDS, strict: true) === false) {
+			throw new InvalidArgumentException(
+				sprintf('A conformance section MUST be total, entries or grouped by one of: %s', implode(', ', self::GROUP_FIELDS))
+			);
+		}
+
+		return $field;
+	}//end groupField()
 
 	/**
 	 * Keep the rows that meet the section's filters.
@@ -173,22 +194,28 @@ class ReportApiConformanceCounts {
 			);
 		}
 
-		$columns = ['register' => 'registerId', 'result' => 'result', 'level' => 'level'];
-		$kept    = [];
-		foreach ($rows as $row) {
-			$meets = true;
-			foreach ($filters as $field => $wanted) {
-				$allowed = array_map(static fn (mixed $value): string => (string)$value, (array)$wanted);
-				if (in_array(needle: (string)($row[$columns[$field]] ?? ''), haystack: $allowed, strict: true) === false) {
-					$meets = false;
-				}
-			}
+		return array_values(array_filter($rows, fn (array $row): bool => $this->meets(row: $row, filters: $filters)));
+	}//end filtered()
 
-			if ($meets === true) {
-				$kept[] = $row;
+	/**
+	 * Whether a row meets every filter.
+	 *
+	 * @param array<string, mixed> $row     The row.
+	 * @param array<string, mixed> $filters The filters; a scalar or a list per field.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
+	 */
+	private function meets(array $row, array $filters): bool {
+		$columns = ['register' => 'registerId', 'result' => 'result', 'level' => 'level'];
+		foreach ($filters as $field => $wanted) {
+			$allowed = array_map(static fn (mixed $value): string => (string)$value, (array)$wanted);
+			if (in_array(needle: (string)($row[$columns[$field]] ?? ''), haystack: $allowed, strict: true) === false) {
+				return false;
 			}
 		}
 
-		return $kept;
-	}//end filtered()
+		return true;
+	}//end meets()
 }//end class

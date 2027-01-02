@@ -139,6 +139,40 @@ function rulesByResult(rules) {
 }
 
 /**
+ * One rule of the report from one row of the engine's `rule-list` table.
+ *
+ * @param {object} row The row, keyed by column name
+ * @return {object} The rule
+ * @spec openspec/specs/oas-validation/spec.md
+ */
+function ruleFromRow(row) {
+	return {
+		id: row.id,
+		title: row.title,
+		kind: row.level,
+		result: row.result,
+		deviation: row.deviation || null,
+		findings: findingsFromText(row.findings),
+		ruleset: row.ruleset,
+		probedAt: row.probedAt,
+	}
+}
+
+/**
+ * The findings of a rule from its `findings` column, one finding per line.
+ *
+ * @param {string|undefined} text The column's text
+ * @return {Array<{message: string}>} The findings
+ * @spec openspec/specs/oas-validation/spec.md
+ */
+function findingsFromText(text) {
+	return String(text ?? '')
+		.split('\n')
+		.filter((line) => line !== '')
+		.map((line) => ({ message: line }))
+}
+
+/**
  * The conformance report the dialog shows, from the engine's json document of the
  * register template: its `rule-list` section carries one row per rule.
  *
@@ -151,24 +185,11 @@ export function reportFromDocument(document) {
 		(one) => one?.key === 'rule-list',
 	)
 	const columns = asArray(section?.table?.columns)
-	const rules = asArray(section?.table?.rows).map((cells) => {
-		const row = Object.fromEntries(
-			columns.map((column, index) => [column, cells[index]]),
-		)
-		return {
-			id: row.id,
-			title: row.title,
-			kind: row.level,
-			result: row.result,
-			deviation: row.deviation || null,
-			findings: String(row.findings ?? '')
-				.split('\n')
-				.filter((line) => line !== '')
-				.map((line) => ({ message: line })),
-			ruleset: row.ruleset,
-			probedAt: row.probedAt,
-		}
-	})
+	const rules = asArray(section?.table?.rows).map((cells) =>
+		ruleFromRow(
+			Object.fromEntries(columns.map((column, index) => [column, cells[index]])),
+		),
+	)
 
 	return {
 		ruleset: String(rules[0]?.ruleset ?? ''),
@@ -298,6 +319,24 @@ export default {
 		},
 
 		/**
+		 * Render the register's conformance report template as json and read the report from it.
+		 *
+		 * @return {Promise<object>} The report
+		 * @spec openspec/specs/oas-validation/spec.md
+		 */
+		async fetchReport() {
+			const response = await axios.post(
+				generateUrl('/apps/openregister/api/reports/generate'),
+				{
+					templateId: 'nl-gov-conformance-register-report',
+					format: 'json',
+					parameters: { register: String(this.register.id) },
+				},
+			)
+			return reportFromDocument(response.data)
+		},
+
+		/**
 		 * Read the report.
 		 *
 		 * @return {Promise<void>}
@@ -306,15 +345,7 @@ export default {
 		async load() {
 			Object.assign(this, { loading: true, error: '' })
 			try {
-				const response = await axios.post(
-					generateUrl('/apps/openregister/api/reports/generate'),
-					{
-						templateId: 'nl-gov-conformance-register-report',
-						format: 'json',
-						parameters: { register: String(this.register.id) },
-					},
-				)
-				this.report = reportFromDocument(response.data)
+				this.report = await this.fetchReport()
 			} catch {
 				this.report = null
 				this.error = t(

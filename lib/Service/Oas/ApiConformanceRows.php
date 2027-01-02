@@ -43,24 +43,35 @@ final class ApiConformanceRows {
 	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
 	 */
 	public static function fromReport(array $report, ?string $registerId=null): array {
-		$rows = [];
-		foreach (($report['rules'] ?? []) as $rule) {
-			$rows[] = [
-				'id'           => $rule['id'],
-				'title'        => $rule['title'],
-				'level'        => $rule['kind'],
-				'result'       => $rule['result'],
-				'findingCount' => count($rule['findings'] ?? []),
-				'findings'     => self::findingsText(findings: ($rule['findings'] ?? [])),
-				'deviation'    => (string)($rule['deviation'] ?? ''),
-				'ruleset'      => (string)($report['ruleset'] ?? ''),
-				'probedAt'     => (string)($report['probedAt'] ?? ''),
-				'registerId'   => $registerId,
-			];
-		}
+		$shared = [
+			'ruleset'    => (string)($report['ruleset'] ?? ''),
+			'probedAt'   => (string)($report['probedAt'] ?? ''),
+			'registerId' => $registerId,
+		];
 
-		return $rows;
+		return array_map(static fn (array $rule): array => array_merge(self::ruleRow(rule: $rule), $shared), array_values($report['rules'] ?? []));
 	}//end fromReport()
+
+	/**
+	 * The columns of a row that come from the rule itself.
+	 *
+	 * @param array<string, mixed> $rule The rule, as `build` lists it.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/nl-gov-conformance-report-template/specs/rapportage-bi-export/spec.md
+	 */
+	private static function ruleRow(array $rule): array {
+		return [
+			'id'           => $rule['id'],
+			'title'        => $rule['title'],
+			'level'        => $rule['kind'],
+			'result'       => $rule['result'],
+			'findingCount' => count($rule['findings'] ?? []),
+			'findings'     => self::findingsText(findings: ($rule['findings'] ?? [])),
+			'deviation'    => (string)($rule['deviation'] ?? ''),
+		];
+	}//end ruleRow()
 
 	/**
 	 * The findings of a rule as lines of `path: message`, for a report column.
