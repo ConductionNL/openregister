@@ -27,7 +27,7 @@ final class RegisterDescriptorControllerFactory {
 	 */
 	public static function args(
 		\OCP\IRequest $request,
-		\OCA\OpenRegister\Service\RegisterDescriptorServiceInterface $descriptors,
+		\OCA\OpenRegister\Kernel\Contracts\Configuration\RegisterDescriptorServiceInterface $descriptors,
 		\OCP\IUserSession $userSession,
 		\OCP\IGroupManager $groupManager,
 	): array {

@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\FileServiceInterface;
 use OCA\OpenRegister\Service\LanguageService;
 use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
-use OCA\OpenRegister\Service\RegisterDescriptorServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\RegisterDescriptorServiceInterface;
 use OCA\OpenRegister\Service\RegisterResolverService;
 use OCA\OpenRegister\Service\RegisterResolverServiceInterface;
 use OCA\OpenRegister\Service\UrnService;

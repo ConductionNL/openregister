@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Controller;
 use OCA\OpenRegister\Service\ShippedRegister;
 use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Kernel\Contracts\AdminSettingDelegation;
-use OCA\OpenRegister\Service\RegisterDescriptorServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\RegisterDescriptorServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\JSONResponse;
