@@ -3919,3 +3919,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T14:15:08Z bb-1 end ConductionNL/shillinq#4303 cut into stacked PRs #5602 #5603 #5604 #5605; ConductionNL/pipelinq#6976 slices #7287 #7289 #7290 #7291 #7292 #7293; ConductionNL/openregister#21799 progress review (3 comments, claim kept)
 - 2027-01-02T14:15:08Z bb-1 run-end 30m reason:other: context budget; promotion PRs portaliq#6463 held (phpstan red on head, green on main) and the review skill does not recognise the feature/promote/* head name as a promotion stories:ConductionNL/shillinq#4303,ConductionNL/pipelinq#6976
 2027-01-02T14:22:55Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+2027-01-02T14:28:46Z bb-6 end reviews: openregister#24643 APPROVE, dossiq#11643 APPROVE
+- 2027-01-02T14:28:46Z bb-6 run-end 25m reason:other: stopped after two reviews; this session's run was cut short by my own choice, remaining queue items (pipelinq#7175, openregister#24639, #24656) untouched stories:none
