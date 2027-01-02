@@ -70,20 +70,34 @@ final class SharePrincipalRepair {
 
 		do {
 			$objects = $page($offset, self::PAGE_SIZE);
-			$full = (count($objects) === self::PAGE_SIZE);
-			foreach ($objects as $object) {
-				if (($object instanceof ObjectEntity) === false) {
-					continue;
-				}
-
-				$report = self::merged(report: $report, outcome: $this->repairOne(object: $object, write: $write));
-			}
-
+			$full   = (count($objects) === self::PAGE_SIZE);
+			$report = $this->repairPage(objects: $objects, write: $write, report: $report);
 			$offset += self::PAGE_SIZE;
 		} while ($full === true);
 
 		return $report;
 	}//end repair()
+
+	/**
+	 * Repair the objects of one page and add what was done to the report.
+	 *
+	 * @param array<int, mixed>                                          $objects The page; entries that are not objects are skipped.
+	 * @param Closure(ObjectEntity, array): void                         $write   Writes an object's corrected data.
+	 * @param array{checked: int, repaired: int, failed: array<int, string>} $report  The report so far.
+	 *
+	 * @return array{checked: int, repaired: int, failed: array<int, string>} The report with this page added.
+	 */
+	private function repairPage(array $objects, Closure $write, array $report): array {
+		foreach ($objects as $object) {
+			if (($object instanceof ObjectEntity) === false) {
+				continue;
+			}
+
+			$report = self::merged(report: $report, outcome: $this->repairOne(object: $object, write: $write));
+		}
+
+		return $report;
+	}//end repairPage()
 
 	/**
 	 * Whether an object's stored derived lists differ from what its share list derives.

@@ -28,7 +28,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Sharing;
 
 use OCP\Files\Folder;
-use OCP\Server;
 use OCP\Share\IShare;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -187,41 +186,6 @@ final class ObjectShareLookup {
 			return $this->container;
 		}
 
-		return new class implements ContainerInterface {
-			/**
-			 * Resolve a service from the NC server container.
-			 *
-			 * @param string $id Service id.
-			 *
-			 * @return object
-			 *
-			 * @spec exclude Plumbing: PSR-11 adapter method around Server::get() on an inline anonymous container; no standalone behavioral contract.
-			 */
-			#[\Override]
-			public function get(string $id): object {
-				// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- PSR-11 adapter shim: this IS the container being handed to a collaborator, so there is no container to inject into it.
-				return Server::get($id);
-			}//end get()
-
-			/**
-			 * Whether the NC server container can resolve a service.
-			 *
-			 * @param string $id Service id.
-			 *
-			 * @return bool
-			 *
-			 * @spec exclude Plumbing: PSR-11 adapter method around Server::get() on an inline anonymous container; no standalone behavioral contract.
-			 */
-			#[\Override]
-			public function has(string $id): bool {
-				try {
-					// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- PSR-11 adapter shim: this IS the container being handed to a collaborator, so there is no container to inject into it.
-					Server::get($id);
-					return true;
-				} catch (Throwable $e) {
-					return false;
-				}
-			}//end has()
-		};
+		return new ServerContainer();
 	}//end container()
 }//end class

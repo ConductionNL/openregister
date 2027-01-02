@@ -146,14 +146,9 @@ class RegisterConfigurationLocator {
 	 * @return array<string, array<string, mixed>> Lowercased schema slug => definition.
 	 */
 	private static function schemasForRegisterSlug(array $document, string $registerSlug): array {
-		$components = ($document['components'] ?? []);
-		if (is_array($components) === false) {
-			return [];
-		}
-
-		$registers = ($components['registers'] ?? []);
-		$schemas   = ($components['schemas'] ?? []);
-		if (is_array($registers) === false || is_array($schemas) === false) {
+		$registers = self::componentList(document: $document, key: 'registers');
+		$schemas   = self::componentList(document: $document, key: 'schemas');
+		if ($registers === null || $schemas === null) {
 			return [];
 		}
 
@@ -164,6 +159,28 @@ class RegisterConfigurationLocator {
 
 		return self::pickSchemas(schemas: $schemas, wanted: self::declaredSlugs(declared: $declared));
 	}//end schemasForRegisterSlug()
+
+	/**
+	 * One list under a configuration document's `components`.
+	 *
+	 * @param array<string, mixed> $document The merged configuration document.
+	 * @param string               $key      The list's key, such as `registers` or `schemas`.
+	 *
+	 * @return array|null The list (empty when absent), or null when `components` or the list is not an array.
+	 */
+	private static function componentList(array $document, string $key): ?array {
+		$components = ($document['components'] ?? []);
+		if (is_array($components) === false) {
+			return null;
+		}
+
+		$list = ($components[$key] ?? []);
+		if (is_array($list) === false) {
+			return null;
+		}
+
+		return $list;
+	}//end componentList()
 
 	/**
 	 * Find the register entry whose slug matches.
