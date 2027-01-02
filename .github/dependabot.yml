@@ -97,8 +97,21 @@ updates:
     directories:
       - "/"
       - "/docker/dolphin"
-      - "/exapps/flow-code-runner"
     schedule:
       interval: "weekly"
     cooldown:
       default-days: 2
+
+  # The flow code runner is pinned to Node 22 on purpose: its only dependency,
+  # isolated-vm, is a native V8 module, and package.json declares
+  # engines.node ">=22 <23". Digest bumps within 22 are wanted; a new Node
+  # major is a change to the base image, engines and isolated-vm together.
+  - package-ecosystem: "docker"
+    directory: "/exapps/flow-code-runner"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 2
+    ignore:
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
