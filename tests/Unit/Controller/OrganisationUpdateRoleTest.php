@@ -130,7 +130,7 @@ class OrganisationUpdateRoleTest extends TestCase {
 		$this->organisationMapper->expects($this->never())->method('save');
 		$this->organisationMapper->expects($this->never())->method('update');
 
-		$response = $this->controllerAs('pieter', false, ['name' => 'Waterland-Noord', 'authorization' => ['llm_use' => ['staff']]])->{$verb}('org-1');
+		$response = $this->controllerAs('pieter', false, ['name' => 'Waterland-Noord', 'authorization' => ['llm_use' => ['staff']] + $this->organisation->getAuthorization()])->{$verb}('org-1');
 
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame(
@@ -140,6 +140,37 @@ class OrganisationUpdateRoleTest extends TestCase {
 		$this->assertSame('Gemeente Waterland', $this->organisation->getName());
 		$this->assertSame('Gemeente', $this->organisation->getDescription());
 	}//end testAMemberIsRefusedBeforeAnythingIsWritten()
+
+	/**
+	 * A member may not change the quotas, the active flag, the parent, the groups or the other authorization rules.
+	 *
+	 * @param array<string, mixed> $request The request the member sends.
+	 * @param string               $field   The field the refusal names.
+	 */
+	#[DataProvider('adminOnlyChanges')]
+	public function testAMemberIsRefusedTheFieldsOnlyAnAdministratorChanges(array $request, string $field): void {
+		$this->organisationMapper->expects($this->never())->method('save');
+		$this->organisationMapper->expects($this->never())->method('update');
+
+		$response = $this->controllerAs('pieter', false, $request)->update('org-1');
+
+		$this->assertSame(403, $response->getStatus(), $field);
+		$this->assertStringContainsString($field, $response->getData()['error']);
+	}//end testAMemberIsRefusedTheFieldsOnlyAnAdministratorChanges()
+
+	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: string}>
+	 */
+	public static function adminOnlyChanges(): array {
+		return [
+			'the storage quota' => [['storageQuota' => 1000000], 'quota'],
+			'the object quota' => [['objectQuota' => 5], 'quota'],
+			'the active flag' => [['active' => false], 'active'],
+			'the parent' => [['parent' => 'other-org'], 'parent'],
+			'the groups' => [['groups' => ['everyone']], 'groups'],
+			'the object rules of the authorization block' => [['authorization' => ['object' => ['read' => ['*']]]], 'authorization'],
+		];
+	}//end adminOnlyChanges()
 
 	/**
 	 * A member edits the rest of the organisation: the name and the description.

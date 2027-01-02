@@ -86,6 +86,37 @@ class OrganisationController extends Controller {
 	use HandlesExceptionsTrait;
 
 	/**
+	 * What a member may edit: the descriptive fields of an organisation. Everything else
+	 * (quotas, active, parent, groups, the authorization block) needs an administrator or the owner.
+	 *
+	 * @var array<int, string>
+	 */
+	private const MEMBER_EDITABLE = [
+		'name',
+		'description',
+		'slug',
+		'summary',
+		'oin',
+		'tooi',
+		'rsin',
+		'kvk',
+		'legalName',
+		'pki',
+		'image',
+		'contactEmail',
+		'updated',
+		'created',
+		'authorization',
+	];
+
+	/**
+	 * The authorization keys a member's save may leave out without changing anything: the retired rights.
+	 *
+	 * @var array<int, string>
+	 */
+	private const RETIRED_RIGHTS = ['object_publish', 'dashboard_view'];
+
+	/**
 	 * The flat quota fields an update reads, and the setter each one calls.
 	 *
 	 * @var array<string, string>
@@ -2021,7 +2052,11 @@ class OrganisationController extends Controller {
 			return null;
 		}
 
-		$keys = $this->changedSpecialRights(organisation: $this->organisationMapper->findByUuid($uuid), data: $data);
+		$organisation = $this->organisationMapper->findByUuid($uuid);
+		$keys = array_merge(
+			$this->changedSpecialRights(organisation: $organisation, data: $data),
+			$this->changedAdminFields(organisation: $organisation, data: $data)
+		);
 		if ($keys === []) {
 			return null;
 		}
@@ -2057,6 +2092,70 @@ class OrganisationController extends Controller {
 			)
 		);
 	}//end changedSpecialRights()
+
+	/**
+	 * The fields a request would change that only an administrator or the owner may change.
+	 *
+	 * The request is applied to a copy and compared with the stored organisation, so a form that
+	 * sends the whole organisation back changes nothing it did not edit.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $data         The request data.
+	 *
+	 * @return string[] The names of the changed fields.
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+	 */
+	private function changedAdminFields(object $organisation, array $data): array {
+		$probe = clone $organisation;
+		$this->applyFieldUpdates(organisation: $probe, data: $data);
+		$before = $organisation->jsonSerialize();
+		$after  = $probe->jsonSerialize();
+
+		$changed = array_keys(
+			array_filter(
+				$after,
+				static fn (mixed $value, string|int $key): bool => in_array($key, self::MEMBER_EDITABLE, true) === false && ($before[$key] ?? null) != $value,
+				ARRAY_FILTER_USE_BOTH
+			)
+		);
+
+		if (self::otherRightsChanged(before: $before, after: $after) === true) {
+			$changed[] = 'authorization';
+		}
+
+		if ($this->parentChanged(organisation: $organisation, data: $data) === true) {
+			$changed[] = 'parent';
+		}
+
+		return array_values(array_unique($changed));
+	}//end changedAdminFields()
+
+	/**
+	 * Whether the authorization block changed outside the special rights and the retired ones.
+	 *
+	 * @param array<string, mixed> $before The stored organisation, serialised.
+	 * @param array<string, mixed> $after  The organisation with the request applied.
+	 *
+	 * @return bool
+	 */
+	private static function otherRightsChanged(array $before, array $after): bool {
+		$skip = array_flip(array_merge(OrganisationSpecialRightsInterface::ALL, self::RETIRED_RIGHTS));
+
+		return array_diff_key((array)($before['authorization'] ?? []), $skip) != array_diff_key((array)($after['authorization'] ?? []), $skip);
+	}//end otherRightsChanged()
+
+	/**
+	 * Whether the request moves the organisation under another parent.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $data         The request data.
+	 *
+	 * @return bool
+	 */
+	private function parentChanged(object $organisation, array $data): bool {
+		return array_key_exists('parent', $data) === true && self::normalisedParent(parent: $data['parent']) !== $organisation->getParent();
+	}//end parentChanged()
 
 	/**
 	 * Whether the sent holders of a right differ from the stored ones.
