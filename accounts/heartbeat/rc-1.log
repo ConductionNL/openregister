@@ -381,3 +381,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T00:04:15Z rc-1 end ConductionNL/shillinq#5044 closed, already passes on the stream
 - 2027-01-02T00:04:15Z rc-1 end ConductionNL/stackiq#3591 released not-buildable (babel part already done, rest needs a dependency decision)
 - 2027-01-02T00:04:15Z rc-1 run-end 42m reason:other: 11 stories worked and 9 PRs opened; review queue left (promotion #24397 had no checks yet, opencatalogi#4232 red gates, the rest over the time or size left); one review posted (thematiq#4719) stories:dossiq#11346,dossiq#10911,dossiq#10910,dossiq#10979,shillinq#5030,pipelinq#6429,openregister#21939,integriq#5799,openregister#21287,decidiq#3754,shillinq#5044,stackiq#3591
+2027-01-02T01:29:11Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
