@@ -276,10 +276,22 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 			return false;
 		}
 
+		return $this->sourceAnswersFromMock() === true && $this->mockRegister->isInstalled() === true;
+	}//end answersFromMockRegister()
+
+	/**
+	 * Whether the source hands lookups to the mock register: it is flagged `mock`, or
+	 * the connector is not installed or declares no `kvk` source. Any other failure: no.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/integration-company-lookup/spec.md#requirement-a-company-lookup-without-a-usable-source-reads-the-mock-kvk-register
+	 */
+	private function sourceAnswersFromMock(): bool {
 		try {
-			$onMock = (($this->router->sourceConfiguration(provider: $this)['mock'] ?? false) === true);
+			return (($this->router->sourceConfiguration(provider: $this)['mock'] ?? false) === true);
 		} catch (ProviderUnavailableException $e) {
-			$onMock = in_array(
+			return in_array(
 				$e->getCause(),
 				[ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN, ProviderUnavailableException::CAUSE_OPENCONNECTOR_SOURCE_MISSING],
 				true
@@ -287,9 +299,7 @@ class KvkProvider extends AbstractIntegrationProvider implements KvkLookupInterf
 		} catch (Throwable) {
 			return false;
 		}
-
-		return $onMock === true && $this->mockRegister->isInstalled() === true;
-	}//end answersFromMockRegister()
+	}//end sourceAnswersFromMock()
 
 	/**
 	 * Pull the result rows out of a KvK response envelope. KvK wraps search
