@@ -1,1 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T12:23:58Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T12:23:40Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
+ConductionNL/pipelinq#7259	d5558f008176ac8207c6009d4fc24bbcdca6b914	-	2027-01-02	feature/refactoring<-feature/6924/portal-audit-event	refactor(portal): PortalAuditService::log takes an event object, one parameter i	review
+ConductionNL/portaliq#6431	f25f7bf132a73c93c82f2be539d1401eff8197d5	-	2027-01-02	feature/refactoring<-feature/6191/contribution-field-name	refactor(contribution): two keys share one field-name check (slice of #6191)	review
