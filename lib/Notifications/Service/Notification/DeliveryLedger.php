@@ -35,20 +35,34 @@ use Psr\Log\LoggerInterface;
  */
 final readonly class DeliveryLedger {
 	/**
+	 * Notes rules that reached nobody; null when none was given.
+	 *
+	 * @var RuleReachRecorder|null
+	 */
+	public ?RuleReachRecorder $reachRecorder;
+
+	/**
+	 * Writes one automation run record per evaluation; null when none was given.
+	 *
+	 * @var NotificationRunRecorderInterface|null
+	 */
+	public ?NotificationRunRecorderInterface $runRecords;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param LoggerInterface                $logger Logger for dispatch diagnostics.
-	 * @param ?NotificationHistoryMapper     $historyMapper History mapper for delivery audit rows.
+	 * @param LoggerInterface                $logger            Logger for dispatch diagnostics.
+	 * @param ?NotificationHistoryMapper     $historyMapper     History mapper for delivery audit rows.
 	 * @param ?NotificationDispatchLogMapper $dispatchLogMapper Dispatch-log mapper for idempotency dedup.
-	 * @param ?RuleReachRecorder             $reachRecorder Notes rules that reached nobody; built from the logger when absent.
-	 * @param ?NotificationRunRecorderInterface $runRecords Writes one automation run record per evaluation.
+	 * @param ?DispatchRunNotes              $runNotes          The reach recorder and the run-record writer; neither when absent.
 	 */
 	public function __construct(
 		public LoggerInterface $logger,
 		public ?NotificationHistoryMapper $historyMapper = null,
 		public ?NotificationDispatchLogMapper $dispatchLogMapper = null,
-		public ?RuleReachRecorder $reachRecorder = null,
-		public ?NotificationRunRecorderInterface $runRecords = null,
+		?DispatchRunNotes $runNotes = null,
 	) {
+		$this->reachRecorder = $runNotes?->reachRecorder;
+		$this->runRecords    = $runNotes?->runRecords;
 	}//end __construct()
 }//end class

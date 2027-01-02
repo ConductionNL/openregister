@@ -32,21 +32,35 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageChannelsInterface;
 final class MessageChannels implements MessageChannelsInterface {
 
 	/**
+	 * The channel switches.
+	 *
+	 * @var NotificationChannelPolicyInterface
+	 */
+	private readonly NotificationChannelPolicyInterface $channelPolicy;
+
+	/**
+	 * Placeholder filling.
+	 *
+	 * @var NotificationTemplatingInterface
+	 */
+	private readonly NotificationTemplatingInterface $templating;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param EmailSenderInterface               $emailSender   Mail.
-	 * @param NcNotificationSenderInterface      $inAppSender   The Nextcloud notification and push.
-	 * @param TalkSenderInterface                $talkSender    Talk.
-	 * @param NotificationChannelPolicyInterface $channelPolicy The channel switches.
-	 * @param NotificationTemplatingInterface    $templating    Placeholder filling.
+	 * @param EmailSenderInterface          $emailSender Mail.
+	 * @param NcNotificationSenderInterface $inAppSender The Nextcloud notification and push.
+	 * @param TalkSenderInterface           $talkSender  Talk.
+	 * @param MessageChannelSettings        $settings    The channel switches and the templating.
 	 */
 	public function __construct(
 		private readonly EmailSenderInterface $emailSender,
 		private readonly NcNotificationSenderInterface $inAppSender,
 		private readonly TalkSenderInterface $talkSender,
-		private readonly NotificationChannelPolicyInterface $channelPolicy,
-		private readonly NotificationTemplatingInterface $templating,
+		MessageChannelSettings $settings,
 	) {
+		$this->channelPolicy = $settings->channelPolicy;
+		$this->templating    = $settings->templating;
 	}//end __construct()
 
 	/**

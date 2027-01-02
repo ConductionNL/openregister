@@ -92,4 +92,16 @@ class SearchTrailSupportTest extends TestCase {
 
 		$this->assertInstanceOf(AuditorOrAdminGate::class, $services->auditorGate());
 	}
+
+	public function testTheServicesHandOutTheAdminGate(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$services = new SearchTrailControllerServices(
+			new SessionPrincipal(userSession: $session, groupManager: $this->createMock(IGroupManager::class)),
+			$this->createMock(SearchTrailServiceInterface::class),
+			$this->createMock(SearchTrailRowsInterface::class)
+		);
+
+		$this->assertSame(401, $services->adminGate()->refusal(forbidden: 'no')?->getStatus());
+	}
 }//end class
