@@ -52,6 +52,11 @@ final class AppRouteIndexes {
 	private const TTL = 86400;
 
 	/**
+	 * The shape of a cached index; raised when it changes, so an index cached by an older release is compiled again.
+	 */
+	private const FORMAT = 'v2';
+
+	/**
 	 * The distributed cache, made on first use.
 	 *
 	 * @var ICache|null
@@ -187,7 +192,7 @@ final class AppRouteIndexes {
 	private function keyOf(string $appId, string $file): string {
 		clearstatcache(true, $file);
 
-		return $appId.'-'.$this->appManager->getAppVersion($appId).'-'.(int)filemtime($file).'-'.(int)filesize($file);
+		return self::FORMAT.'-'.$appId.'-'.$this->appManager->getAppVersion($appId).'-'.(int)filemtime($file).'-'.(int)filesize($file);
 	}//end keyOf()
 
 	/**

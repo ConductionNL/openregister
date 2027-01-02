@@ -7,7 +7,7 @@
  * Schema properties may declare `referenceSemanticType: <absolute-IRI>` to
  * indicate they reference a cross-app object by canonical semantic type
  * (e.g. `https://schema.org/Organization`), resolved across all installed
- * schemas by {@see \OCA\OpenRegister\Service\SemanticTypeResolverInterface}. An
+ * schemas by {@see \OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface}. An
  * optional `referenceSemanticApp` string is a provider hint only.
  *
  * This validator enforces the write-time contract:

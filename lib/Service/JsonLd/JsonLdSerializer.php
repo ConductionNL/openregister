@@ -334,15 +334,30 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 
 		$uuids = [];
 		foreach (JsonLdRelationProperties::of(schema: $target->schema) as $property) {
-			foreach ($renderedObjects as $rendered) {
-				foreach ($this->references(value: ($rendered[$property] ?? null)) as $uuid) {
-					$uuids[$uuid] = true;
-				}
-			}
+			$uuids += $this->referencedUuids(renderedObjects: $renderedObjects, property: $property);
 		}
 
 		return $this->related->of(uuids: array_keys($uuids));
 	}//end relatedIris()
+
+	/**
+	 * The candidate UUIDs one relation property names across the rendered objects.
+	 *
+	 * @param array<int|string, array<string, mixed>> $renderedObjects The rendered objects.
+	 * @param string                                  $property        The relation property.
+	 *
+	 * @return array<string, true> The UUIDs as keys.
+	 */
+	private function referencedUuids(array $renderedObjects, string $property): array {
+		$uuids = [];
+		foreach ($renderedObjects as $rendered) {
+			foreach ($this->references(value: ($rendered[$property] ?? null)) as $uuid) {
+				$uuids[$uuid] = true;
+			}
+		}
+
+		return $uuids;
+	}//end referencedUuids()
 
 	/**
 	 * The candidate UUIDs in a relation value: its strings that are not absolute IRIs.
