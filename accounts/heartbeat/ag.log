@@ -2107,5 +2107,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T05:50:10Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:10:09Z ag-5 progress dossiq#11396 FIXED, learniq#4697 FIXED, dossiq#11292 slice PR #11442
 2027-01-02T05:58:15Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:22:11Z ag-6 review decidiq#3794 APPROVE, shillinq#5547 APPROVE, humaniq#2308 CHANGES (wrong e2e URL); decidiq#3792 and portaliq#6259 held (duplicate, checks pending)
+2027-01-02T06:22:11Z ag-6 end ConductionNL/openregister#23755 PR #24528 opened (ArchivalAccess 16 to 1, AuditListParams 12 to 3)
 - 2027-01-02T06:05:10Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:11:56Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T06:24:42Z ag-6 run-end 28m reason:other: review queue empty and the story pool only re-offered my own open story; coverage stories left for a fresh run stories:ConductionNL/openregister#23755
+2027-01-02T06:22:07Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
