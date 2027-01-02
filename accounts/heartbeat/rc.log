@@ -2708,3 +2708,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T00:17:08Z rc-4 run-end 32m reason:other: time used on the ladder, review queue emptied, story slice pushed stories:ConductionNL/learniq#4622,ConductionNL/thematiq#4665,ConductionNL/dossiq#11364
 2027-01-02T00:05:09Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T00:11:34Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:18:37Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
