@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Event;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCP\EventDispatcher\Event;
 
 /**
@@ -57,16 +58,17 @@ final class FolderAccessDeniedEvent extends Event {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $folderId The folder that was refused.
-	 * @param string               $actorUid The acting user's uid, `system` when nobody acts.
-	 * @param string               $reason   Human-readable reason (`not found`, `not a folder`, …).
-	 * @param FolderBindScope|null $scope    The object the bind would have attached to, when known.
+	 * @param string             $folderId The folder that was refused.
+	 * @param string             $actorUid The acting user's uid, `system` when nobody acts.
+	 * @param string             $reason   Human-readable reason (`not found`, `not a folder`, …).
+	 * @param AuditedObject|null $scope    The object the bind would have attached to, when known
+	 *                                     (its uuid, register and schema; the object id is not used).
 	 */
 	public function __construct(
 		public readonly string $folderId,
 		public readonly string $actorUid,
 		public readonly string $reason,
-		?FolderBindScope $scope = null,
+		?AuditedObject $scope = null,
 	) {
 		parent::__construct();
 		$this->objectUuid = $scope?->objectUuid;
