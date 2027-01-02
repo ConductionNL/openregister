@@ -63,6 +63,13 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	public const PRIMARY_REPLACED_ACTION = 'party.primary-replaced';
 
 	/**
+	 * Refuses a party whose kind or role the object's schema does not accept.
+	 *
+	 * @var PartyKindAcceptance
+	 */
+	private readonly PartyKindAcceptance $acceptance;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PartyRoleRecords $records The link rows, the link writer and the audit trail.
@@ -72,10 +79,11 @@ class PartyRoleService implements PartyRoleServiceInterface {
 	 */
 	public function __construct(
 		private readonly PartyRoleRecords $records,
-		private readonly TrustedPartyReaderInterface $parties,
+		TrustedPartyReaderInterface $parties,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly PersonLinkEventsInterface $events,
 	) {
+		$this->acceptance = new PartyKindAcceptance(parties: $parties);
 	}//end __construct()
 
 	/**
@@ -164,7 +172,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 			partyUuid: self::partyUuidOf(payload: $payload),
 			role: self::text(value: ($payload['role'] ?? null))
 		);
-		$this->assertAcceptedParty(request: $request, schemaId: $schemaId);
+		$this->acceptance->assertAccepted(request: $request, schema: $this->schemaOf(schemaId: $schemaId));
 		return $this->linkParty(request: $request, payload: $payload);
 	}//end addParty()
 
@@ -191,7 +199,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 			role: self::text(value: ($payload['role'] ?? null)),
 			linkedBy: $linkedBy
 		);
-		$this->assertAcceptedParty(request: $request, schemaId: $object->getSchema());
+		$this->acceptance->assertAccepted(request: $request, schema: $this->schemaOf(schemaId: $object->getSchema()));
 		return $this->linkParty(request: $request, payload: $payload);
 	}//end importParty()
 
@@ -211,7 +219,7 @@ class PartyRoleService implements PartyRoleServiceInterface {
 			partyUuid: self::partyUuidOf(payload: $payload),
 			role: self::text(value: ($payload['role'] ?? null))
 		);
-		$this->assertAcceptedParty(request: $request, schemaId: $object->getSchema());
+		$this->acceptance->assertAccepted(request: $request, schema: $this->schemaOf(schemaId: $object->getSchema()));
 		return $this->linkParty(request: $request, payload: $payload);
 	}//end addToObject()
 
@@ -355,141 +363,6 @@ class PartyRoleService implements PartyRoleServiceInterface {
 			'role' => $link->getRole(),
 		];
 	}//end replacement()
-
-	/**
-	 * Refuse a party kind or a role the schema does not accept, naming it.
-	 *
-	 * A schema that declares no party kinds accepts every kind, which is what
-	 * keeps a register written before the party model behaving as it did. The
-	 * trusted import (a named linker, no user) finds the party without RBAC, a
-	 * request with its caller's rights.
-	 *
-	 * @param PartyLinkRequest $request  The party being added and its role; a named linker finds the party without RBAC.
-	 * @param int|string|null  $schemaId The object's schema id, uuid or slug.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception 400 naming the kind or the role, 404 when the party is unknown.
-	 *
-	 * @spec openspec/specs/party-model/spec.md#requirement-a-party-holds-a-typed-role-on-an-object-for-a-period-req-prm-001
-	 */
-	private function assertAcceptedParty(PartyLinkRequest $request, int|string|null $schemaId): void {
-		$kinds = $this->declaredKinds(schemaId: $schemaId);
-		if ($kinds === []) {
-			return;
-		}
-
-		$definition = $this->definitionOfParty(partyUuid: $request->partyUuid, unscoped: $request->namesLinker());
-		$accepted   = self::acceptedKind(kinds: $kinds, kind: $definition->kind());
-		$this->assertRoleOfKind(accepted: $accepted, role: $request->role);
-	}//end assertAcceptedParty()
-
-	/**
-	 * The party kinds the object's schema accepts; none when there is no
-	 * schema to read, so every party is accepted.
-	 *
-	 * @param int|string|null $schemaId The object's schema.
-	 *
-	 * @return array<int, array<string, mixed>> The kinds.
-	 */
-	private function declaredKinds(int|string|null $schemaId): array {
-		$schema = $this->schemaOf(schemaId: $schemaId);
-		if ($schema === null) {
-			return [];
-		}
-
-		return (new VocabularyEntries())->configuredVocabulary(configuration: $schema->getConfiguration(), config: 'partyKinds');
-	}//end declaredKinds()
-
-	/**
-	 * The declaration of the party being linked.
-	 *
-	 * @param string $partyUuid The party's uuid.
-	 * @param bool $unscoped Whether to read it without RBAC (a trusted import).
-	 *
-	 * @return PartyDefinition The declaration.
-	 *
-	 * @throws Exception 404 when the party is not found, 400 when it is not a party.
-	 */
-	private function definitionOfParty(string $partyUuid, bool $unscoped): PartyDefinition {
-		$party = match ($unscoped) {
-			true  => $this->parties->findUnscoped(uuid: $partyUuid),
-			false => $this->parties->find(partyUuid: $partyUuid),
-		};
-
-		if ($party === null) {
-			throw new Exception('Party not found', 404);
-		}
-
-		$definition = $this->parties->definitionFor(party: $party);
-		if ($definition === null) {
-			throw new Exception('Object "' . $partyUuid . '" is not a party: its schema declares no party model', 400);
-		}
-
-		return $definition;
-	}//end definitionOfParty()
-
-	/**
-	 * The first declared kind with the party's kind as its key.
-	 *
-	 * @param array<int, array<string, mixed>> $kinds The declared kinds.
-	 * @param string $kind The party's kind.
-	 *
-	 * @return array<string, mixed> The accepted kind.
-	 *
-	 * @throws Exception 400 when no declared kind matches, naming every declared key.
-	 */
-	private static function acceptedKind(array $kinds, string $kind): array {
-		foreach ($kinds as $declared) {
-			if ($declared['key'] === $kind) {
-				return $declared;
-			}
-		}
-
-		$keys = array_map(static fn (array $declared): string => $declared['key'], $kinds);
-		throw new Exception(
-			'Party kind "' . $kind . '" is not one of: ' . implode(', ', $keys),
-			400
-		);
-	}//end acceptedKind()
-
-	/**
-	 * Refuse a role the accepted kind does not name; a kind naming none takes any.
-	 *
-	 * @param array<string, mixed> $accepted The accepted kind entry.
-	 * @param string|null $role The role.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception 400 naming the kind and its roles.
-	 */
-	private function assertRoleOfKind(array $accepted, ?string $role): void {
-		$roles = self::declaredRoles(accepted: $accepted);
-		if ($roles === [] || $role === null || in_array($role, $roles, true) === true) {
-			return;
-		}
-
-		throw new Exception(
-			'Party kind "' . $accepted['key'] . '" holds only the roles: ' . implode(', ', $roles),
-			400
-		);
-	}//end assertRoleOfKind()
-
-	/**
-	 * The roles a kind declares; none when it names no list of roles.
-	 *
-	 * @param array<string, mixed> $accepted The accepted kind.
-	 *
-	 * @return array<int, mixed> The roles.
-	 */
-	private static function declaredRoles(array $accepted): array {
-		$roles = ($accepted['roles'] ?? null);
-		if (is_array($roles) === false) {
-			return [];
-		}
-
-		return $roles;
-	}//end declaredRoles()
 
 	/**
 	 * Make one link the object's primary party, and no other.

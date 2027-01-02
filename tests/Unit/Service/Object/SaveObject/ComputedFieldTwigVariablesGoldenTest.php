@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Golden tests for the identifiers ComputedFieldHandler reads out of a Twig expression.
+ * Golden tests for the identifiers TwigVariableScan reads out of a Twig expression.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -17,17 +17,15 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 
-use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\TwigVariableScan;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use ReflectionClass;
-use ReflectionMethod;
 
 /**
  * Pins which names count as dependencies of a computed expression.
  */
-#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[CoversClass(TwigVariableScan::class)]
 class ComputedFieldTwigVariablesGoldenTest extends TestCase {
 
 	/**
@@ -65,9 +63,6 @@ class ComputedFieldTwigVariablesGoldenTest extends TestCase {
 	 */
 	#[DataProvider('expressions')]
 	public function testIdentifiers(string $expression, array $expected): void {
-		$handler = (new ReflectionClass(ComputedFieldHandler::class))->newInstanceWithoutConstructor();
-		$method = new ReflectionMethod(ComputedFieldHandler::class, 'extractTwigVariables');
-
-		$this->assertSame($expected, $method->invoke($handler, $expression));
+		$this->assertSame($expected, (new TwigVariableScan())->variables(expression: $expression));
 	}//end testIdentifiers()
 }//end class

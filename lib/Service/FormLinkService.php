@@ -412,7 +412,7 @@ class FormLinkService implements FormLinkServiceInterface {
 
 		$linkedSet = $this->linkedFormIds(objectUuid: $objectUuid);
 		return array_map(
-			fn (array $row): array => $this->pickerRow(row: $row, linkedSet: $linkedSet),
+			fn (array $row): array => $this->formsRows()->pickerRow(row: $row, linkedSet: $linkedSet),
 			$rows
 		);
 	}//end getAvailableForms()
@@ -439,35 +439,12 @@ class FormLinkService implements FormLinkServiceInterface {
 	 */
 	private function ownedFormRows(string $uid): ?array {
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('id', 'hash', 'title', 'description', 'expires', 'state')
-				->from('forms_v2_forms')
-				->where($qb->expr()->eq('owner_id', $qb->createNamedParameter($uid)))
-				->orderBy('last_updated', 'DESC');
-			return $this->fetchRows(result: $qb->executeQuery());
+			return $this->formsRows()->ownedBy(uid: $uid);
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('Available-forms query failed: ' . $e->getMessage());
 			return null;
 		}
 	}//end ownedFormRows()
-
-	/**
-	 * Every row of a query result.
-	 *
-	 * @param IResult $result The result.
-	 *
-	 * @return list<array<string, mixed>>
-	 */
-	private function fetchRows(IResult $result): array {
-		$rows = [];
-		$row  = $result->fetch();
-		while ($row !== false) {
-			$rows[] = $row;
-			$row    = $result->fetch();
-		}
-
-		return $rows;
-	}//end fetchRows()
 
 	/**
 	 * The form ids an object has a form-level link to, as a set.
@@ -492,44 +469,6 @@ class FormLinkService implements FormLinkServiceInterface {
 	}//end linkedFormIds()
 
 	/**
-	 * The picker row of an NC Forms form.
-	 *
-	 * @param array<string, mixed> $row       The NC Forms row.
-	 * @param array<int, true>     $linkedSet The form ids already linked to the object.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function pickerRow(array $row, array $linkedSet): array {
-		$formId  = (int)($row['id'] ?? 0);
-		$expires = (int)($row['expires'] ?? 0);
-		return [
-			'id' => $formId,
-			'hash' => (string)($row['hash'] ?? ''),
-			'title' => (string)($row['title'] ?? ''),
-			'description' => (string)($row['description'] ?? ''),
-			'status' => $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires),
-			'expiresAt' => $this->atomExpiry(expires: $expires),
-			'submissionCount' => $this->formsRows()->submissionCount(formId: $formId),
-			'linked' => isset($linkedSet[$formId]),
-		];
-	}//end pickerRow()
-
-	/**
-	 * An expiry epoch as an ATOM date, or null when the form does not expire.
-	 *
-	 * @param integer $expires The epoch, 0 for none.
-	 *
-	 * @return string|null
-	 */
-	private function atomExpiry(int $expires): ?string {
-		if ($expires > 0) {
-			return gmdate(DATE_ATOM, $expires);
-		}
-
-		return null;
-	}//end atomExpiry()
-
-	/**
 	 * Snapshot form metadata (title / status / hash / expiresAt) from
 	 * the NC Forms tables at link-time. Defensive: returns nulls when
 	 * the Forms app isn't installed or the row doesn't exist.
@@ -544,12 +483,12 @@ class FormLinkService implements FormLinkServiceInterface {
 		}
 
 		try {
-			$row = $this->fetchFormRow(formId: $formId);
+			$row = $this->formsRows()->row(formId: $formId);
 			if ($row === false) {
 				return self::NO_METADATA;
 			}
 
-			return $this->metadataFromRow(row: $row);
+			return $this->formsRows()->metadata(row: $row);
 		} catch (Throwable $e) {
 			$this->runtime->logger()->debug('Form metadata snapshot failed: ' . $e->getMessage());
 			return self::NO_METADATA;
@@ -575,71 +514,10 @@ class FormLinkService implements FormLinkServiceInterface {
 			return;
 		}
 
-		if ($this->ownedFormRow(formId: $formId, uid: $uid) === false) {
+		if ($this->formsRows()->ownedRow(formId: $formId, uid: $uid) === false) {
 			throw new Exception('Form not found', 404);
 		}
 	}//end requireOwnedForm()
-
-	/**
-	 * The id row of an NC Forms form with that id owned by the user, or false when there is none.
-	 *
-	 * @param integer $formId The NC Forms form id.
-	 * @param string  $uid    The owner to match.
-	 *
-	 * @return array|false The row, or false.
-	 */
-	private function ownedFormRow(int $formId, string $uid): array|false {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id')
-			->from('forms_v2_forms')
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($formId, IQueryBuilder::PARAM_INT)))
-			->andWhere($qb->expr()->eq('owner_id', $qb->createNamedParameter($uid)))
-			->setMaxResults(1);
-		$result = $qb->executeQuery();
-		$row    = $result->fetch();
-		$result->closeCursor();
-		return $row;
-	}//end ownedFormRow()
-
-	/**
-	 * The NC Forms row of a form, or false when there is none.
-	 *
-	 * @param integer $formId The NC Forms form id.
-	 *
-	 * @return array<string, mixed>|false
-	 */
-	private function fetchFormRow(int $formId): array|false {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('id', 'hash', 'title', 'expires', 'state')
-			->from('forms_v2_forms')
-			->where($qb->expr()->eq('id', $qb->createNamedParameter($formId)));
-		$result = $qb->executeQuery();
-		$row    = $result->fetch();
-		$result->closeCursor();
-		return $row;
-	}//end fetchFormRow()
-
-	/**
-	 * The link-time metadata of an NC Forms row.
-	 *
-	 * @param array<string, mixed> $row The NC Forms row.
-	 *
-	 * @return array{title:?string, hash:?string, status:?string, expiresAt:?DateTime}
-	 */
-	private function metadataFromRow(array $row): array {
-		$expires   = (int)($row['expires'] ?? 0);
-		$expiresAt = null;
-		if ($expires > 0) {
-			$expiresAt = (new DateTime())->setTimestamp($expires);
-		}
-
-		return [
-			'title' => (string)($row['title'] ?? ''),
-			'hash' => (string)($row['hash'] ?? ''),
-			'status' => $this->formsRows()->status(state: (int)($row['state'] ?? 0), expires: $expires),
-			'expiresAt' => $expiresAt,
-		];
-	}//end metadataFromRow()
 
 	/**
 	 * The NC Forms rows over the database this service holds.

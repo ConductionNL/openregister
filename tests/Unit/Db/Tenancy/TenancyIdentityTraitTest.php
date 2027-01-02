@@ -246,6 +246,37 @@ final class TenancyIdentityTraitTest extends TestCase {
 	}//end testTheMapperNamesTheDefaultForAnAnonymousCaller()
 
 	/**
+	 * A signed-in user on a host without an organisation mapper gets the app config's default, alone.
+	 *
+	 * @return void
+	 */
+	public function testASignedInUserWithoutAMapperGetsTheConfiguredDefault(): void {
+		$host = new TenancyIdentityHost(
+			deps: ['userSession' => $this->session(uid: 'anna'), 'appConfig' => $this->appConfig(values: ['defaultOrganisation' => self::ORG])]
+		);
+
+		$this->assertSame(self::ORG, $host->call(method: 'getActiveOrganisationUuid'));
+		$this->assertSame([self::ORG], $host->call(method: 'getActiveOrganisationUuids'));
+	}//end testASignedInUserWithoutAMapperGetsTheConfiguredDefault()
+
+	/**
+	 * A signed-in user on a host with an organisation mapper gets the mapper's active organisation.
+	 *
+	 * @return void
+	 */
+	public function testASignedInUserGetsTheMappersActiveOrganisation(): void {
+		$organisations = $this->createMock(OrganisationMapper::class);
+		$organisations->expects($this->once())->method('getActiveOrganisationWithFallback')->with('anna')->willReturn(self::PARENT);
+		$organisations->expects($this->never())->method('getDefaultOrganisationFromConfig');
+
+		$host = new TenancyIdentityHost(
+			deps: ['userSession' => $this->session(uid: 'anna'), 'organisationMapper' => $organisations, 'appConfig' => $this->appConfig(values: ['defaultOrganisation' => self::ORG])]
+		);
+
+		$this->assertSame(self::PARENT, $host->call(method: 'getActiveOrganisationUuid'), 'the mapper wins over the app config');
+	}//end testASignedInUserGetsTheMappersActiveOrganisation()
+
+	/**
 	 * A failing hierarchy lookup is logged and falls back to the active organisation alone.
 	 *
 	 * @return void

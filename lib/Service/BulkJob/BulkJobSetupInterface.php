@@ -26,34 +26,9 @@ use OCA\OpenRegister\Db\BulkJob;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 
 /**
- * Resolve the action and selection of a bulk job, create it and commit it.
+ * Create a bulk job and commit it.
  */
 interface BulkJobSetupInterface {
-
-	/**
-	 * The action a job runs: its id and its parameters.
-	 *
-	 * @param string               $actionId   The action to run.
-	 * @param array<string, mixed> $parameters The action's parameters.
-	 *
-	 * @return BulkJobActionCall The call.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	public function actionCall(string $actionId, array $parameters): BulkJobActionCall;
-
-	/**
-	 * The objects a job runs on: the criteria, and the register and schema they live in.
-	 *
-	 * @param array<string, mixed> $criteria   Either `{"ids": [...]}` or `{"query": {...}}`.
-	 * @param int|null             $registerId The register the selection lives in.
-	 * @param int|null             $schemaId   The schema the selection lives in.
-	 *
-	 * @return BulkJobSelection The selection.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	public function selection(array $criteria, ?int $registerId, ?int $schemaId): BulkJobSelection;
 
 	/**
 	 * Create a job from what the operator asked for, rehearse it, and write nothing.

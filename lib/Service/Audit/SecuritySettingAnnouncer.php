@@ -179,7 +179,7 @@ class SecuritySettingAnnouncer {
 	public function changes(array $before, array $after): array {
 		$changes = [];
 		foreach ($after as $path => $new) {
-			$change = $this->changeAt(before: $before, path: (string)$path, new: $new);
+			$change = $this->changeAt(before: $before, setting: [(string)$path, $new]);
 			if ($change !== null) {
 				$changes[(string)$path] = $change;
 			}
@@ -191,13 +191,13 @@ class SecuritySettingAnnouncer {
 	/**
 	 * The old and new value of one security-relevant setting, or null when it did not change.
 	 *
-	 * @param array<string,mixed> $before The settings before the write.
-	 * @param string              $path   The setting's path.
-	 * @param mixed               $new    The value after the write.
+	 * @param array<string,mixed>        $before  The settings before the write.
+	 * @param array{0: string, 1: mixed} $setting The setting's path and its value after the write.
 	 *
 	 * @return array{old: mixed, new: mixed}|null The change, or null.
 	 */
-	private function changeAt(array $before, string $path, mixed $new): ?array {
+	private function changeAt(array $before, array $setting): ?array {
+		[$path, $new] = $setting;
 		if ($this->registry->isSecurityRelevant(path: $path) === false || array_key_exists($path, $before) === false) {
 			return null;
 		}
