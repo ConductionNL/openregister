@@ -23,6 +23,8 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Twig\MappingExtension;
 use OCA\OpenRegister\Twig\MappingRuntimeLoader;
 use OCA\OpenRegister\Twig\MappingTwigInstallerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -30,12 +32,12 @@ use Twig\Environment;
 
 /**
  * Pins the exact cycles, their order and their paths, for a range of graphs.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Twig\MappingExtension::class)]
 class ComputedFieldCycleDetectionGoldenTest extends TestCase {
 
 	/**

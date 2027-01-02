@@ -141,8 +141,7 @@ final class ShaclReportTest extends TestCase {
 		$result  = new ShaclResult(
 			focusNode: ['type' => 'uri', 'value' => 'http://example.org/objects/a1'],
 			component: self::SH.'MinCountConstraintComponent',
-			shape: 'http://example.org/ggm#S',
-			severity: self::SH.'Violation'
+			shape: ['id' => 'http://example.org/ggm#S', 'targets' => ['severity' => self::SH.'Violation'], 'path' => null]
 		);
 		$report = new ShaclReport(results: array_fill(0, 10, $result), cap: 3);
 
@@ -217,16 +216,13 @@ final class ShaclReportTest extends TestCase {
 		$nested   = new ShaclResult(
 			focusNode: ['type' => 'uri', 'value' => 'http://example.org/objects/a1#/adres'],
 			component: self::SH.'PatternConstraintComponent',
-			shape: '_:b1',
-			severity: self::SH.'Violation',
-			path: ['predicate' => 'http://example.org/ggm#postcode']
+			shape: ['id' => '_:b1', 'targets' => ['severity' => self::SH.'Violation'], 'path' => ['predicate' => 'http://example.org/ggm#postcode']]
 		);
 		$this->assertSame('adres/postcode', $messages->property(result: $nested));
 		$node = new ShaclResult(
 			focusNode: ['type' => 'uri', 'value' => 'http://example.org/objects/a1'],
 			component: self::SH.'QualifiedMinCountConstraintComponent',
-			shape: '_:b1',
-			severity: self::SH.'Info'
+			shape: ['id' => '_:b1', 'targets' => ['severity' => self::SH.'Info'], 'path' => null]
 		);
 		$this->assertNull($messages->property(result: $node));
 		$this->assertSame('The object does not satisfy sh:qualifiedMinCount', $messages->forLanguage(result: $node, language: 'nl'));

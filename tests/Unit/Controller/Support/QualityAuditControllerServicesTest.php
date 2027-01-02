@@ -18,15 +18,15 @@ use OCA\OpenRegister\Controller\Support\QualityAuditControllerServices;
 use OCA\OpenRegister\Controller\Support\QualityAuditReads;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\QualityAuditActing
- * @covers \OCA\OpenRegister\Controller\Support\QualityAuditControllerServices
- * @covers \OCA\OpenRegister\Controller\Support\QualityAuditReads
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\QualityAuditActing::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\QualityAuditControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\QualityAuditReads::class)]
 class QualityAuditControllerServicesTest extends TestCase {
 
 	/**

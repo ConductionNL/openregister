@@ -27,11 +27,11 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Pdf;
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfPayloadStripper;
 use OCA\OpenRegister\Files\Service\File\Pdf\PdfReachableSerialiser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**

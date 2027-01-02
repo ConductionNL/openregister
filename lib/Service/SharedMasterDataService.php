@@ -43,7 +43,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+ * @spec openspec/specs/saas-multi-tenant/spec.md
  */
 
 declare(strict_types=1);
@@ -51,6 +51,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -106,7 +108,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	#[\Override]
 	public function clearCache(): void {
@@ -219,7 +221,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return array<int, int> The row ids.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	#[\Override]
 	public function sharedIds(string $table, array $consumerOrgUuids): array {
@@ -261,7 +263,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return array<int, string> The holder organisation UUIDs to widen by.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	#[\Override]
 	public function holdersForResource(DeclaredPair $pair, array $consumerOrgUuids): array {
@@ -338,7 +340,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return array{id: int, holder: string, consumers: array<int, string>, title: ?string}|null The declaration.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	private function consumedDeclaration(DeclaredRow $row, array $orgUuids): ?array {
 		foreach (($this->declarations()[$row->table] ?? []) as $declaration) {
@@ -392,7 +394,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @throws SharedMasterDataWriteException When the acting organisation only consumes the row.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	#[\Override]
 	public function assertWritable(DeclaredRow $row, array $activeOrgUuids): void {
@@ -440,7 +442,7 @@ class SharedMasterDataService implements SharedMasterDataServiceInterface {
 	 *
 	 * @return string|null The name, or null when it could not be read.
 	 *
-	 * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
 	 */
 	public function holderName(string $uuid): ?string {
 		// Not memoised, deliberately. This is reached only when a write is

@@ -42,40 +42,42 @@ use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ChunkedUploadController
- * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices
- * @uses   \OCA\OpenRegister\Files\Controller\Support\FileActionRefusal
- * @uses   \OCA\OpenRegister\Files\Service\File\ObjectFileAccess
- * @uses   \OCA\OpenRegister\Files\Service\File\FileVerbCheck
- * @uses   \OCA\OpenRegister\Service\File\ChunkedUploadService
- * @uses   \OCA\OpenRegister\Service\Settings\FileSettingsHandler
- * @uses \OCA\OpenRegister\Service\Settings\ReviewDefaultSetting
- * @uses \OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore
- * @uses \OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm
- * @uses   \OCA\OpenRegister\Db\UploadSession
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Exception\ObjectFileAccessDeniedException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions
- * @uses   \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Contract\ObjectFindOptions
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\File\ChunkedUploadOutput
- * @uses \OCA\OpenRegister\Service\File\ChunkedUploadStorage
- * @uses   \OCA\OpenRegister\Service\File\UploadCaller
- * @uses   \OCA\OpenRegister\Service\File\UploadPart
- * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices
- * @covers \OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ChunkedUploadController::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ChunkedUploadControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileActionRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ObjectFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\FileVerbCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\UploadSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ObjectFileAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadOutput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UploadCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\UploadPart::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ChunkedUploadAccessServices::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\ChunkedUploadIoServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\UploadDeclarationReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 class ChunkedUploadControllerTest extends TestCase {
 
 	/**

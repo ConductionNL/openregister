@@ -23,12 +23,11 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper::deliveryDurationStats
- * @uses \OCA\OpenRegister\Db\WebhookLogMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
 final class WebhookLogMapperDurationStatsTest extends TestCase {
 
 	/**

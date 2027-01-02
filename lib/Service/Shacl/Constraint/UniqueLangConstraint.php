@@ -39,6 +39,8 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -49,6 +51,8 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -61,6 +65,8 @@ final class UniqueLangConstraint implements ConstraintComponent {
 	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(ConstraintInput $input): array {

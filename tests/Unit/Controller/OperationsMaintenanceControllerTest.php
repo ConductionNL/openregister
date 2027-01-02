@@ -32,6 +32,8 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\OperationsMaintenanceControll
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -40,12 +42,11 @@ use PHPUnit\Framework\TestCase;
  * DELETE leaves with the acting user, anything else enters with the acting user
  * and the optional message. The support bundle and facts endpoints pass through.
  *
- * @covers \OCA\OpenRegister\Controller\OperationsMaintenanceController
- * @uses \OCA\OpenRegister\Controller\Support\OperationsActingRequest
- * @uses \OCA\OpenRegister\Controller\Support\OperationsMaintenanceControllerServices
- *
  * @spec openspec/specs/production-observability/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Controller\OperationsMaintenanceController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OperationsActingRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\OperationsMaintenanceControllerServices::class)]
 class OperationsMaintenanceControllerTest extends TestCase {
 
 	/** @var MaintenanceModeServiceInterface&MockObject */

@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ namespace OCA\OpenRegister\Service\Rbac;
 /**
  * Validates a `sharedWith` list of `{group, mode}` and `{user, mode}` entries.
  *
- * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+ * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
  */
 class ViewShareListValidator {
 
@@ -42,7 +42,7 @@ class ViewShareListValidator {
 	 *
 	 * @return array<int, array{code: string, message: string}> The findings; empty when the list may be stored.
 	 *
-	 * @spec openspec/changes/archive/2026-10-30-saved-view-user-shares/tasks.md#task-2
+	 * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-can-be-shared-with-users-in-read-or-write-mode
 	 */
 	public function findings(mixed $sharedWith, array $exists): array {
 		if ($sharedWith === null || $sharedWith === []) {
@@ -76,12 +76,8 @@ class ViewShareListValidator {
 				continue;
 			}
 
-			$findings = array_merge(
-				$findings,
-				self::modeFindings(share: $share, id: $target['id']),
-				self::duplicateFindings(target: $target, seen: $seen),
-				self::existenceFindings(target: $target, exists: $exists)
-			);
+			$findings = array_merge($findings, self::modeFindings(share: $share, id: $target['id']), self::duplicateFindings(target: $target, seen: $seen));
+			$findings = array_merge($findings, self::existenceFindings(target: $target, exists: $exists));
 			$seen[$target['kind'].':'.$target['id']] = true;
 		}
 

@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 
+use DateTime;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -49,44 +50,48 @@ use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
 /**
  * A file's signature follows its text through TextExtractionService::extractFile() (REQ-NDT-001).
- *
- * @covers \OCA\OpenRegister\Service\Quality\TextSignatureStore
- * @covers \OCA\OpenRegister\Files\Service\TextExtractionService
- * @uses   \OCA\OpenRegister\Service\Quality\TextSignature
- * @uses   \OCA\OpenRegister\Db\TextSignature
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SourceText
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource
- * @uses   \OCA\OpenRegister\Files\Service\ExtractionSource
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlParser
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor
- * @uses   \OCA\OpenRegister\Files\Db\Chunk
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Files\Db\ChunkRelationCarryOver
- * @uses \OCA\OpenRegister\Files\Db\FileSourceOrder
- * @uses \OCA\OpenRegister\Files\Service\ChunkSizing
- * @uses \OCA\OpenRegister\Files\Service\ChunkingPlan
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
- * @uses \OCA\OpenRegister\Files\Service\SourceStamp
- * @uses \OCA\OpenRegister\Files\Service\SplitLevel
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership
- * @uses \OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling
- * @uses \OCA\OpenRegister\Files\Service\TextSplitPass
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
  */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\TextSignatureStore::class)]
+#[CoversClass(\OCA\OpenRegister\Files\Service\TextExtractionService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Quality\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionObjects::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionAnalysis::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SourceText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ExtractionSource::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlParser::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\FileSourceOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkSizing::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\ChunkingPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SourceStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\SplitLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextSplitPass::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OpenedFile::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TextSignatureExtractionTest extends TestCase {
 
 	/**
@@ -135,14 +140,13 @@ final class TextSignatureExtractionTest extends TestCase {
 	 */
 	private function mapper(bool $failing=false): TextSignatureMapper {
 		$mapper = $this->createMock(TextSignatureMapper::class);
-		$mapper->method('replaceForFile')->willReturnCallback(
-			function (TextSignatureRow $row) use ($failing): TextSignatureRow {
+		$mapper->method('storeRecord')->willReturnCallback(
+			function (int $fileId, array $record) use ($failing): void {
 				if ($failing === true) {
 					throw new RuntimeException('database gone');
 				}
 
-				$this->rows[(int) $row->getFileId()] = $row;
-				return $row;
+				$this->rows[$fileId] = TextSignatureRow::fromRecord(fileId: $fileId, record: $record, created: new DateTime());
 			}
 		);
 		$mapper->method('deleteByFileId')->willReturnCallback(
@@ -274,7 +278,7 @@ final class TextSignatureExtractionTest extends TestCase {
 
 		$failing = $this->createMock(TextSignatureMapper::class);
 		$failing->method('deleteByFileId')->willThrowException(new RuntimeException('database gone'));
-		$failing->method('replaceForFile')->willThrowException(new RuntimeException('database gone'));
+		$failing->method('storeRecord')->willThrowException(new RuntimeException('database gone'));
 		$broken = new TextSignatureStore($failing, new NullLogger());
 		$this->assertFalse($broken->forget(fileId: 5));
 		$this->assertFalse($broken->store(fileId: 5, text: 'kort'));

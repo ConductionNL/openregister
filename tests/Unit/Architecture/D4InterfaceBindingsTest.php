@@ -46,7 +46,7 @@ use OCA\OpenRegister\Service\NotificationServiceInterface;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasServiceInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;
-use OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
 use OCA\OpenRegister\Service\OpenProjectLinkService;
 use OCA\OpenRegister\Service\OpenProjectLinkServiceInterface;
 use OCA\OpenRegister\Service\OperationsConsoleService;

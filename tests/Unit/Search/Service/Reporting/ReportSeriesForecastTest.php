@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSeriesForecast::class)]
 #[CoversMethod(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class, 'followingLabels')]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
 final class ReportSeriesForecastTest extends TestCase {
 
 	private static function series(array $values): array {

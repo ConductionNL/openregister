@@ -45,6 +45,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use DateTime;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
@@ -344,7 +345,7 @@ class FlowRunMigrationService implements FlowRunMigrationServiceInterface {
 	 */
 	#[\Override]
 	public function migrateRunsOfVersion(VersionRunsMigration $request): array {
-		$listing = new FlowRunListing(filter: new FlowRunFilter(flowId: $request->flowId), limit: $request->limit);
+		$listing = new FlowRunListing(filter: new FlowRunFilter(flows: new FlowRunFlows(flowId: $request->flowId)), limit: $request->limit);
 		$results = array_map(
 			fn (FlowRun $run): array => $this->migrate(runUuid: (string)$run->getUuid(), target: $request->target),
 			$this->runsOnVersion(listing: $listing, version: $request->sourceVersion)

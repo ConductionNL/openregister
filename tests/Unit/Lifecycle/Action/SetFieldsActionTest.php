@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(SetFieldsAction::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Lifecycle\LifecycleActionContext::class)]
 class SetFieldsActionTest extends TestCase {
 	private SetFieldsAction $action;
 

@@ -95,3 +95,4 @@ addition is individually too small to argue with.
 - **WHEN** the gate runs
 - **THEN** it MUST fail, naming the node
 - **AND** a node in another app's repository MUST NOT be reported
+- @e2e exclude a repository gate with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\FlowNodeDeclaredTaxonomyTest::testEveryShippedNodeIsAccountedFor (it scans only this repository's lib/Service/Flow/Nodes; seen red, naming the node, with an undeclared node file added there)

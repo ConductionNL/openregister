@@ -38,6 +38,8 @@ final class MaxLengthConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -48,6 +50,8 @@ final class MaxLengthConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -60,19 +64,14 @@ final class MaxLengthConstraint implements ConstraintComponent {
 	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(ConstraintInput $input): array {
-		$bound = (int)($input->parameters()[$this->parameters()[0]][0]['value'] ?? 0);
+		$maximum = (int)($input->parameters()[$this->parameters()[0]][0]['value'] ?? 0);
+		$text    = new TermText();
 
-		return array_values(
-			array_filter(
-				$input->values(),
-				static function (Resource|Literal $value) use ($bound): bool {
-					$text = (new TermText())->of(node: $value);
-					return $text === null || mb_strlen($text) > $bound;
-				}
-			)
-		);
+		return array_values(array_filter($input->values(), static fn (Resource|Literal $value): bool => ($text->length(node: $value) ?? INF) > $maximum));
 	}//end validate()
 }//end class

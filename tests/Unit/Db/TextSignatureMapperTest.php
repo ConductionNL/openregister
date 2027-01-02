@@ -32,13 +32,13 @@ use OCA\OpenRegister\Db\TextSignature;
 use OCA\OpenRegister\Db\TextSignatureMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\TextSignatureMapper
- * @covers \OCA\OpenRegister\Db\TextSignature
- * @uses   \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\TextSignatureMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
 class TextSignatureMapperTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

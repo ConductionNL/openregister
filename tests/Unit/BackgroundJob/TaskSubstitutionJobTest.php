@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
  */
 
 declare(strict_types=1);
@@ -44,6 +44,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\TaskSubstitutionJob::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionPages::class)]
 class TaskSubstitutionJobTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;

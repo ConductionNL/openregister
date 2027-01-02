@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -149,11 +150,11 @@ final class SaveObjectObjectSourceAuditGoldenTest extends TestCase {
 			 *
 			 * @return ObjectEntity The updated stub entity.
 			 */
-			public function update(SourcedTable $source, string $id, array $data): ObjectEntity {
+			public function update(SourcedTable $source, SourcedObjectUpdate $update): ObjectEntity {
 				$this->calls[] = 'update';
 				$entity = new ObjectEntity();
-				$entity->setUuid($id);
-				$entity->setObject($data);
+				$entity->setUuid($update->id);
+				$entity->setObject($update->data);
 				return $entity;
 			}//end update()
 
@@ -203,14 +204,14 @@ final class SaveObjectObjectSourceAuditGoldenTest extends TestCase {
 		$reflection = new ReflectionClass(SaveObject::class);
 		$service = $reflection->newInstanceWithoutConstructor();
 		$reflection->getProperty('runtime')->setValue($service, new SaveObjectRuntime(
-			cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+			cacheHandler: $this->createMock(type: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
 			objectSourceRegistry: $registry
 		));
 		$reflection->getProperty('logger')->setValue($service, new NullLogger());
 		$reflection->getProperty('records')->setValue($service, new SaveObjectRecords(
 			auditTrailMapper: $audit,
-			settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
-			tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+			settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
+			tmloService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
 		));
 
 		$register = new Register();

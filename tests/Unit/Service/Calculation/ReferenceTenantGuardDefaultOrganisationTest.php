@@ -26,6 +26,8 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard;
 use OCA\OpenRegister\Service\SharedMasterDataService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -34,11 +36,10 @@ use RuntimeException;
  * Shipped configuration (a case type stamped with the Default Organisation)
  * feeds a reference read from any organisation; every other organisation's
  * rows stay refused.
- *
- * @covers \OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Service\DeclaredPair
  */
+#[CoversClass(\OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair::class)]
 final class ReferenceTenantGuardDefaultOrganisationTest extends TestCase {
 
 	/**

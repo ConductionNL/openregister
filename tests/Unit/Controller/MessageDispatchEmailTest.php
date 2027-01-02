@@ -28,22 +28,23 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\MessageDispatchController;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
-use OCA\OpenRegister\Service\Integration\Providers\MessageDispatcherInterface;
-use OCA\OpenRegister\Service\Integration\Providers\OutboundMessage;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\MessageDispatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Composing, sending and scheduling an e-mail, and the Message-ID every one gets.
- *
- * @covers \OCA\OpenRegister\Controller\MessageDispatchController
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter
- * @uses   \OCA\OpenRegister\Service\Integration\Providers\OutboundMessage
- * @uses \OCA\OpenRegister\Controller\Support\EmailDispatchMessage
  */
+#[CoversClass(\OCA\OpenRegister\Controller\MessageDispatchController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\MessageIdMinter::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\OutboundMessage::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\EmailDispatchMessage::class)]
 class MessageDispatchEmailTest extends TestCase {
 
 	private const MESSAGE_ID = '/^<[0-9a-f]{32}@mail\.zuiddrecht\.nl>$/';

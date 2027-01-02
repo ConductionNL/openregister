@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Service\RedactionPolicy;
  * The detected text, its entity type, the numbers resolved for it and the
  * request of the call, as {@see TermRuleMatcher::match()} reads them.
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+ * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
  */
 final class TermDetection {
 
@@ -40,7 +40,7 @@ final class TermDetection {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-001
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-001
 	 */
 	public function __construct(
 		public readonly string $text,

@@ -28,14 +28,13 @@ use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
 class OriginalCustodyServiceNodesTest extends TestCase {
 
 	/**

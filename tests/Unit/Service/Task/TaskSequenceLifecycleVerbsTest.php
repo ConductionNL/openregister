@@ -73,6 +73,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskTables::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskDecisionGuards::class)]
 class TaskSequenceLifecycleVerbsTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;

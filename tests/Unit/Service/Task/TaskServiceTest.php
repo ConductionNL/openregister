@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Task\TaskAnswer;
 use OCA\OpenRegister\Service\Task\TaskImport;
 use OCA\OpenRegister\Service\Task\TaskAuthorizationService;
 use OCA\OpenRegister\Service\Task\TaskBuilder;
+use OCA\OpenRegister\Service\Task\TaskCarryOver;
 use OCA\OpenRegister\Service\Task\TaskCommit;
 use OCA\OpenRegister\Service\Task\TaskForm;
 use OCA\OpenRegister\Service\Task\TaskFormFields;
@@ -100,6 +101,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskResolution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskCarryOver::class)]
 class TaskServiceTest extends TestCase {
 
 	/**
@@ -398,7 +400,7 @@ class TaskServiceTest extends TestCase {
 		$this->setUpAuditRecorder(audited: $audited);
 		$at = new DateTime('2026-10-05T14:20:00+00:00');
 
-		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', createdAt: $at));
+		$created = $this->service()->importTask(import: new TaskImport(data: ['title' => 'Hoorzitting inplannen'], actor: 'rita', carryOver: new TaskCarryOver(createdAt: $at)));
 
 		$this->assertSame($at, $created->getCreated());
 		$this->assertCount(1, $audited);

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Files\Db\ChunkIndexOverviewInterface;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -54,7 +54,7 @@ final class FileExtractionStatsReader {
 	public function measure(): array {
 		$fileMapper = $this->container->get(FileMapperInterface::class);
 		$chunkMapper = $this->container->get(ChunkIndexOverviewInterface::class);
-		$extractionStats = $this->container->get(TextExtractionService::class)->getStats();
+		$extractionStats = $this->container->get(TextExtractionRunsInterface::class)->getStats();
 
 		$processedFiles = $chunkMapper->countFileSourceSummaries();
 		$totalFilesStorageMB = round((float) $fileMapper->getTotalFilesSize() / 1048576.0, 2);

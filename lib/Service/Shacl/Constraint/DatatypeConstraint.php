@@ -55,8 +55,8 @@ final class DatatypeConstraint implements ConstraintComponent {
 		'double'   => '/^([+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?|[+-]?INF|NaN)$/',
 		'float'    => '/^([+-]?(\d+(\.\d*)?|\.\d+)([eE][+-]?\d+)?|[+-]?INF|NaN)$/',
 		'date'     => '/^-?(\d{4,})-(\d{2})-(\d{2})(Z|[+-]\d{2}:\d{2})?$/',
-		'dateTime' => '/^-?(\d{4,})-(\d{2})-(\d{2})T([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/',
-		'time'     => '/^([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/',
+		'dateTime' => '/^-?(\d{4,})-(\d{2})-(\d{2})T(([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?|24:00:00(\.0+)?)(Z|[+-]\d{2}:\d{2})?$/',
+		'time'     => '/^(([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d+)?|24:00:00(\.0+)?)(Z|[+-]\d{2}:\d{2})?$/',
 		'gYear'    => '/^-?\d{4,}(Z|[+-]\d{2}:\d{2})?$/',
 	];
 
@@ -92,6 +92,8 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -102,6 +104,8 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -114,13 +118,19 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(ConstraintInput $input): array {
-		$values   = $input->values();
 		$datatype = (string)($input->parameters()[$this->parameters()[0]][0]['value'] ?? '');
 
-		return array_values(array_filter($values, fn (Resource|Literal $value): bool => $this->satisfies(value: $value, datatype: $datatype) === false));
+		return array_values(
+			array_filter(
+				$input->values(),
+				fn (Resource|Literal $value): bool => $this->satisfies(value: $value, datatype: $datatype) === false
+			)
+		);
 	}//end validate()
 
 	/**
@@ -179,7 +189,21 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return $this->inRange(lexical: $lexical, range: self::INTEGER_RANGES[$local]);
 		}
 
-		$pattern = (self::LEXICAL[$local] ?? null);
+		return $this->lexicallyValid(lexical: $lexical, datatype: $datatype);
+	}//end wellFormed()
+
+	/**
+	 * Whether a lexical form matches its datatype's lexical pattern, and a date names a real day.
+	 *
+	 * @param string $lexical  The lexical form.
+	 * @param string $datatype The datatype IRI.
+	 *
+	 * @return bool True when the datatype has no pattern, or the form matches it.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private function lexicallyValid(string $lexical, string $datatype): bool {
+		$pattern = (self::LEXICAL[str_replace(self::XSD, '', $datatype)] ?? null);
 		if ($pattern === null) {
 			return true;
 		}
@@ -193,7 +217,7 @@ final class DatatypeConstraint implements ConstraintComponent {
 		}
 
 		return true;
-	}//end wellFormed()
+	}//end lexicallyValid()
 
 	/**
 	 * Whether an integer lexical form lies within an integer subtype's bounds.

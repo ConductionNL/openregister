@@ -1,4 +1,4 @@
-/**
+/*!
  * The file configuration section's processing actions and connection tests:
  * discovering, extracting and retrying files and the message each answer
  * gives, the Dolphin, Presidio and OpenAnonymiser connection tests, the
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FileConfiguration from './FileConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))

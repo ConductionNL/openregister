@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
 
+use EasyRdf\RdfNamespace;
+
 /**
  * A `sh:ValidationReport`. The data conforms when there is no result at all,
  * whatever the severity (section 3.6.1 of the recommendation).
@@ -142,8 +144,16 @@ final class ShaclReport {
 	 * @return string
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EasyRdf keeps its prefixes in a static registry.
 	 */
 	public function toTurtle(): string {
+		// Without a registered `sh:` prefix EasyRdf invents `ns0:` and keeps it in its
+		// static registry, so every later Turtle in the process would read `ns0:` too.
+		if (RdfNamespace::get(prefix: 'sh') === null) {
+			RdfNamespace::set(prefix: 'sh', long: ShapeTriples::SH);
+		}
+
 		return (string)(new ReportTerms())->graph(report: $this)->serialise('turtle');
 	}//end toTurtle()
 

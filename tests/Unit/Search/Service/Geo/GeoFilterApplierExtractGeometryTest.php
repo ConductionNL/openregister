@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * extractGeometry with a named property and without one.
  */
 #[CoversClass(\OCA\OpenRegister\Search\Service\Geo\GeoFilterApplier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Geo\GeoSpatialEvaluator::class)]
 class GeoFilterApplierExtractGeometryTest extends TestCase {
 
 	/**

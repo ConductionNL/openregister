@@ -25,14 +25,14 @@ use OCA\OpenRegister\Service\Flow\FlowLocator;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowScheduleService;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowScheduleService
- * @covers \OCA\OpenRegister\Service\Flow\FlowScheduleCron
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunQueueOptions
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowScheduleService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowScheduleCron::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 class FlowScheduleUnreadableBehaviourTest extends TestCase {
 
 	/**

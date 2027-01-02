@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/flow-typed-principals/tasks.md
+ * @spec openspec/specs/flow-typed-principals/spec.md#requirement-authorisation-to-answer-is-resolver-backed
  */
 
 declare(strict_types=1);
@@ -43,6 +43,9 @@ use OCP\App\IAppManager;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -87,42 +90,41 @@ class EvidenceRoster implements IPrincipalResolver {
 	}//end resolve()
 }//end class
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunAssignee
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Service\Flow\FlowAdvanceBudget
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @uses   \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses   \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses   \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigReadingsTrait
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalReference
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry
- * @uses   \OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent
- * @uses   \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses   \OCA\OpenRegister\Service\Task\TaskForm
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormFields
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormReader
- * @uses   \OCA\OpenRegister\Service\Task\TaskFormSources
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Service\Flow\RunSignal
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskPerformers::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskNode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunAssignee::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdvanceBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigReadingsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskStep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalReference::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\PrincipalResolverRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Principal\RegisterPrincipalResolversEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormFields::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskFormSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\RunSignal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskItemPerformers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UserTaskResolutionEvidenceTest extends TestCase {
 
 	/**

@@ -48,6 +48,12 @@ use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
  * EVALUATION_CAP shape evaluations in one `validate()`, it throws
  * PathLimitExceededException (`shacl_limits_exceeded`), never a silent pass.
  *
+ * The counters, the depth, the compiled shapes and the data graph of one
+ * `validate()` live in fields that every call resets, so one instance runs
+ * one validation at a time: a `validate()` started from inside another on the
+ * same instance (a listener, a nested check) resets the outer call's state.
+ * Use a separate instance for a nested validation.
+ *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
 final class ShapeEvaluator {
@@ -102,18 +108,23 @@ final class ShapeEvaluator {
 	private ConstraintInput $input;
 
 	/**
+	 * The path walker over the data graph of the current `validate()`.
+	 *
+	 * @var PathWalker
+	 */
+	private PathWalker $walker;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ConstraintRegistry $registry The constraint components.
 	 * @param TargetResolver     $targets  The focus node finder.
-	 * @param PropertyPath       $paths    The path evaluator.
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
 		private readonly TargetResolver $targets=new TargetResolver(),
-		private readonly PropertyPath $paths=new PropertyPath(),
 	) {
 	}//end __construct()
 
@@ -135,6 +146,7 @@ final class ShapeEvaluator {
 		$this->compiled    = $compiled;
 		$this->data        = $data;
 		$this->input       = new ConstraintInput(data: $data, shapes: $this->conformance());
+		$this->walker      = new PathWalker(data: $data);
 		$results           = [];
 		foreach ($compiled['shapes'] as $shape) {
 			foreach ($this->targets->focusNodes(data: $data, targets: $shape['targets']) as $focus) {
@@ -166,17 +178,10 @@ final class ShapeEvaluator {
 
 		$values = [$focus];
 		if ($shape['path'] !== null) {
-			$values = $this->paths->values(data: $this->data, focus: $focus, path: $shape['path']);
+			$values = $this->walker->values(focus: $focus, path: $shape['path']);
 		}
 
-		$input   = $this->input->at(focus: $focus, values: $values);
-		$results = [];
-		foreach ($shape['constraints'] as [$iri, $parameters]) {
-			foreach ($this->failing(iri: $iri, input: $input->withParameters(parameters: $parameters)) as $value) {
-				$results[] = $this->result(focus: $focus, component: $iri, shape: $shape, value: $value);
-			}
-		}
-
+		$results = $this->violations(shape: $shape, input: $this->input->at(focus: $focus, values: $values));
 		foreach ($shape['properties'] as $property) {
 			$results = array_merge($results, $this->nested(property: $property, values: $values));
 		}
@@ -185,47 +190,50 @@ final class ShapeEvaluator {
 	}//end evaluate()
 
 	/**
-	 * The value nodes one component reports.
+	 * One result per value that a constraint of the shape rejects.
 	 *
-	 * @param string          $iri   The component IRI.
-	 * @param ConstraintInput $input The focus node, value nodes and parameter values.
+	 * @param array<string, mixed> $shape The shape.
+	 * @param ConstraintInput      $input The data graph, the focus node and its value nodes.
 	 *
-	 * @return array<int, Resource|Literal|PathedValue|null>
+	 * @return array<int, ShaclResult>
 	 *
 	 * @throws PathLimitExceededException When the nesting or the number of evaluations trips a cap.
 	 *
-	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
 	 */
-	private function failing(string $iri, ConstraintInput $input): array {
-		$component = $this->registry->component(iri: $iri);
-		return $component->validate($input);
-	}//end failing()
+	private function violations(array $shape, ConstraintInput $input): array {
+		$results = [];
+		foreach ($shape['constraints'] as [$iri, $parameters]) {
+			$context = ['focus' => $input->focus()->toRdfPhp(), 'component' => $iri, 'shape' => $shape];
+			foreach ($this->registry->component(iri: $iri)->validate($input->withParameters(parameters: $parameters)) as $value) {
+				$results[] = $this->result(context: $context, value: $value);
+			}
+		}
+
+		return $results;
+	}//end violations()
 
 	/**
-	 * The result for one value a component reported; a PathedValue carries its own path.
+	 * One validation result; a PathedValue carries its own path.
 	 *
-	 * @param Resource|Literal                  $focus     The focus node.
-	 * @param string                            $component The component IRI.
-	 * @param array<string, mixed>              $shape     The compiled shape.
-	 * @param Resource|Literal|PathedValue|null $value     What the component reported.
+	 * @param array{focus: array<string, mixed>, component: string, shape: array<string, mixed>} $context The focus node, component IRI and shape.
+	 * @param Resource|Literal|PathedValue|null                                                  $value   What the component reported.
 	 *
 	 * @return ShaclResult
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
-	private function result(Resource|Literal $focus, string $component, array $shape, Resource|Literal|PathedValue|null $value): ShaclResult {
-		$path = $shape['path'];
+	private function result(array $context, Resource|Literal|PathedValue|null $value): ShaclResult {
+		$shape = $context['shape'];
 		if ($value instanceof PathedValue) {
-			$path  = $value->path;
-			$value = $value->value;
+			$shape['path'] = $value->path;
+			$value         = $value->value;
 		}
 
 		return new ShaclResult(
-			focusNode: $focus->toRdfPhp(),
-			component: $component,
-			shape: $shape['id'],
-			severity: $shape['targets']['severity'],
-			path: $path,
+			focusNode: $context['focus'],
+			component: $context['component'],
+			shape: $shape,
 			value: $value?->toRdfPhp(),
 			messages: ($shape['messages'] ?? []),
 		);

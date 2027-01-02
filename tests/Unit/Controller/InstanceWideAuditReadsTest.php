@@ -30,12 +30,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\AuditTrailControllerFactory;
 use OCA\OpenRegister\Controller\AuditTrailController;
-use OCA\OpenRegister\Controller\ProcessingPurposeController;
 use OCA\OpenRegister\Db\AuditTrailMapper;
-use OCA\OpenRegister\Db\ProcessingPurposeMapper;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageService;
 use OCA\OpenRegister\Service\Audit\ObjectHistoryForReaders;
-use OCA\OpenRegister\Service\Audit\PurposeRegistry;
 use OCA\OpenRegister\Service\Audit\ReadableAuditTrailLister;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCA\OpenRegister\Service\LogService;
@@ -142,25 +139,6 @@ final class InstanceWideAuditReadsTest extends TestCase {
 		);
 	}//end auditController()
 
-	/**
-	 * The purpose controller for one caller.
-	 *
-	 * @param string|null $uid The caller.
-	 *
-	 * @return ProcessingPurposeController The controller.
-	 */
-	private function purposeController(?string $uid): ProcessingPurposeController {
-		return new ProcessingPurposeController(
-			$this->request([]),
-			new \OCA\OpenRegister\Controller\Support\ProcessingPurposeControllerServices(
-				$this->createMock(ProcessingPurposeMapper::class),
-				$this->createMock(PurposeRegistry::class),
-				$this->audit,
-				new \OCA\OpenRegister\Controller\Support\ControllerSession($this->session($uid), $this->groupManager(), $this->createMock(\Psr\Log\LoggerInterface::class)),
-			)
-		);
-	}//end purposeController()
-
 	public function testASignedInUserCannotSearchTheWholeTrailForASubject(): void {
 		$this->audit->expects($this->never())->method('findByIdentifier');
 
@@ -219,30 +197,4 @@ final class InstanceWideAuditReadsTest extends TestCase {
 		self::assertSame(200, $response->getStatus());
 		self::assertSame(4, $response->getData()[0]['entryCount']);
 	}//end testAnAdministratorStillCountsTheTrailPerProcessingActivity()
-
-	public function testASignedInUserCannotCountTheTrailPerPurpose(): void {
-		$this->audit->expects($this->never())->method('countByPurpose');
-
-		$response = $this->purposeController(uid: 'bob')->report();
-
-		self::assertSame(403, $response->getStatus());
-		self::assertArrayNotHasKey('counts', $response->getData());
-	}//end testASignedInUserCannotCountTheTrailPerPurpose()
-
-	public function testAnAnonymousCallerCannotCountTheTrailPerPurpose(): void {
-		$this->audit->expects($this->never())->method('countByPurpose');
-
-		$response = $this->purposeController(uid: null)->report();
-
-		self::assertSame(401, $response->getStatus());
-	}//end testAnAnonymousCallerCannotCountTheTrailPerPurpose()
-
-	public function testAnAdministratorStillCountsTheTrailPerPurpose(): void {
-		$this->audit->expects($this->once())->method('countByPurpose')->willReturn(['brp' => 2, 'null' => 1]);
-
-		$body = $this->purposeController(uid: 'admin')->report()->getData();
-
-		self::assertSame(3, $body['total']);
-		self::assertSame(1, $body['unattributed']);
-	}//end testAnAdministratorStillCountsTheTrailPerPurpose()
 }//end class

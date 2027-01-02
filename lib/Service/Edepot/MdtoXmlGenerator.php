@@ -620,7 +620,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.3
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	private function addContainment(InformatieobjectRun $run): void {
 		if ($this->containment === null) {
@@ -675,7 +675,7 @@ class MdtoXmlGenerator {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-11-30-archival-conformance/tasks.md#task-1.2
+	 * @spec openspec/specs/edepot-transfer/spec.md
 	 */
 	private function addParties(InformatieobjectRun $run): void {
 		foreach ($this->sources->sourceReader->parties(object: $run->object) as $party) {

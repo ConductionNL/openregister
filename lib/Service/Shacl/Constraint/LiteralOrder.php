@@ -156,12 +156,71 @@ final class LiteralOrder {
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
 	 */
 	private function compareNumbers(string $value, string $bound): ?int {
-		if (is_numeric(trim($value)) === false || is_numeric(trim($bound)) === false) {
+		$value = trim($value);
+		$bound = trim($bound);
+		if (is_numeric($value) === false || is_numeric($bound) === false) {
 			return null;
+		}
+
+		$plain = '/^[+-]?(\d+(\.\d*)?|\.\d+)$/';
+		if (preg_match($plain, $value) === 1 && preg_match($plain, $bound) === 1) {
+			return $this->compareDecimals(value: $value, bound: $bound);
 		}
 
 		return ((float)$value <=> (float)$bound);
 	}//end compareNumbers()
+
+	/**
+	 * Compare two plain decimal lexical forms exactly: -1, 0 or 1. Decimals
+	 * that differ only beyond double precision still order correctly.
+	 *
+	 * @param string $value The value's lexical form.
+	 * @param string $bound The bound's lexical form.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
+	 */
+	private function compareDecimals(string $value, string $bound): int {
+		[$valueSign, $valueDigits] = $this->splitDecimal(lexical: $value);
+		[$boundSign, $boundDigits] = $this->splitDecimal(lexical: $bound);
+
+		if ($valueSign !== $boundSign) {
+			return ($valueSign <=> $boundSign);
+		}
+
+		$width = max(strlen($valueDigits[0]), strlen($boundDigits[0]));
+		$scale = max(strlen($valueDigits[1]), strlen($boundDigits[1]));
+		$left  = str_pad($valueDigits[0], $width, '0', STR_PAD_LEFT).str_pad($valueDigits[1], $scale, '0');
+		$right = str_pad($boundDigits[0], $width, '0', STR_PAD_LEFT).str_pad($boundDigits[1], $scale, '0');
+
+		return ((strcmp($left, $right) <=> 0) * $valueSign);
+	}//end compareDecimals()
+
+	/**
+	 * Split a plain decimal into its sign (-1, 0 or 1) and its integer and fraction digits without padding zeros.
+	 *
+	 * @param string $lexical The plain decimal lexical form.
+	 *
+	 * @return array{0: int, 1: array{0: string, 1: string}}
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.1
+	 */
+	private function splitDecimal(string $lexical): array {
+		$sign = 1;
+		if (str_starts_with($lexical, '-') === true) {
+			$sign = -1;
+		}
+
+		$parts    = explode('.', ltrim($lexical, '+-'), 2);
+		$integer  = ltrim($parts[0], '0');
+		$fraction = rtrim(($parts[1] ?? ''), '0');
+		if ($integer === '' && $fraction === '') {
+			return [0, ['', '']];
+		}
+
+		return [$sign, [$integer, $fraction]];
+	}//end splitDecimal()
 
 	/**
 	 * Compare two dates, times or dateTimes on the timeline. A value with a

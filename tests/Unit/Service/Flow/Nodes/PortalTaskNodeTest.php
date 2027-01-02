@@ -47,6 +47,9 @@ use OCA\OpenRegister\Service\Portal\PortalTaskDeliveryService;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\WorkflowEngine\IManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -55,35 +58,39 @@ use OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry;
 
 /**
  * Behavioural tests for {@see PortalTaskNode} and {@see PortalTaskConfig}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound
- * @covers \OCA\OpenRegister\Db\Task
- * @covers \OCA\OpenRegister\Service\Flow\FlowNodeResumeState
- * @covers \OCA\OpenRegister\Service\Flow\FlowResumeState
- * @covers \OCA\OpenRegister\Service\Flow\FlowSuspension
- * @uses \OCA\OpenRegister\Service\Flow\FlowAdvanceBudget
- * @uses \OCA\OpenRegister\Service\Flow\FlowItems
- * @uses \OCA\OpenRegister\Service\Flow\FlowTaskBridge
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueTemplate
- * @uses \OCA\OpenRegister\Service\Task\TaskState
- * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemOptions
- * @uses \OCA\OpenRegister\Service\Flow\FlowItemShape
- * @uses \OCA\OpenRegister\Service\Flow\FlowNodeCall
- * @uses \OCA\OpenRegister\Service\Flow\FlowValueRenderer
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\EveryItemField
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\NodeFormField
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskNode::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskConfig::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskRound::class)]
+#[CoversClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowNodeResumeState::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowResumeState::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowAdvanceBudget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaskBridge::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeCall::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowValueRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\EveryItemField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Flow\Nodes\FormFieldsTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\NodeFormField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\TaskConfigCommon::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PortalPartyNotFoundException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTaskOutcomeBag::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskForm::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\PortalTaskMatchAudit::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\TaskOutcomeFields::class)]
 class PortalTaskNodeTest extends TestCase {
 
 	/**
@@ -302,7 +309,7 @@ class PortalTaskNodeTest extends TestCase {
 
 		$this->delivery->expects($this->once())
 			->method('request')
-			->with($created, PortalTaskDelivery::KIND_ASK, $this->isType('array'));
+			->with($created, PortalTaskDelivery::KIND_ASK, $this->isArray());
 
 		try {
 			$this->node->execute(new FlowNodeCall(items: $this->items(), config: $this->config(), context: $this->context($state)));
@@ -590,7 +597,7 @@ class PortalTaskNodeTest extends TestCase {
 				'caseworker'
 			)
 			->willReturn($second);
-		$this->delivery->expects($this->once())->method('request')->with($second, PortalTaskDelivery::KIND_RE_ASK, $this->isType('array'));
+		$this->delivery->expects($this->once())->method('request')->with($second, PortalTaskDelivery::KIND_RE_ASK, $this->isArray());
 
 		$items = $this->items(['review' => ['outcome' => 'rejected', 'comment' => 'The scan is unreadable']]);
 		try {

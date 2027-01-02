@@ -21,17 +21,22 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use OCA\OpenRegister\Service\Audit\AuditSettings;
+use OCA\OpenRegister\Service\Audit\SecuritySettingAnnouncer;
+use OCA\OpenRegister\Service\Audit\SecuritySettingRegistry;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler
- * @uses   \OCA\OpenRegister\Service\Settings\SettingsDirectory
- * @uses   \OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\SettingsDirectory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\SecuritySettingRegistry::class)]
 class ConfigurationSettingsHandlerSubmittedSectionsTest extends TestCase {
 
 	/**
@@ -50,7 +55,11 @@ class ConfigurationSettingsHandlerSubmittedSectionsTest extends TestCase {
 				$this->createMock(IUserManager::class),
 				$this->createMock(TenancyInterface::class)
 			),
-			new ConfigurationSettingsSupport($this->createMock(LoggerInterface::class), $this->createMock(IAppManager::class))
+			new ConfigurationSettingsSupport(
+				$this->createMock(LoggerInterface::class),
+				$this->createMock(IAppManager::class),
+				new AuditSettings($this->createMock(SecuritySettingAnnouncer::class), new SecuritySettingRegistry($appConfig))
+			)
 		);
 		(new \ReflectionMethod(ConfigurationSettingsHandler::class, 'storeSubmittedSections'))->invoke($handler, $data);
 	}//end store()
@@ -90,4 +99,29 @@ class ConfigurationSettingsHandlerSubmittedSectionsTest extends TestCase {
 		$this->expectExceptionMessage('The administrative audit retention must be an ISO 8601 duration such as P10Y.');
 		$this->store($appConfig, ['audit' => ['administrativeRetention' => 10], 'party' => ['queryCap' => 5]]);
 	}//end testNonTextRetentionIsRefusedBeforeAnyWrite()
+
+	/**
+	 * A floor below ten years with a reason is stored with it; without a reason nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testLoweredFloorIsStoredWithItsReasonOrRefusedBeforeAnyWrite(): void {
+		$strings   = [];
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$strings): bool {
+				$strings[$key] = $value;
+				return true;
+			}
+		);
+		$this->store($appConfig, ['audit' => ['domainRetentionFloor' => 'P5Y', 'domainRetentionFloorReason' => 'Privacy review']]);
+		$this->assertSame('P5Y', $strings['audit.domainRetentionFloor']);
+		$this->assertSame('Privacy review', $strings['audit.domainRetentionFloorReason']);
+
+		$refused = $this->createMock(IAppConfig::class);
+		$refused->expects($this->never())->method('setValueString');
+		$refused->expects($this->never())->method('setValueInt');
+		$this->expectException(InvalidArgumentException::class);
+		$this->store($refused, ['audit' => ['domainRetentionFloor' => 'P5Y'], 'party' => ['queryCap' => 5]]);
+	}//end testLoweredFloorIsStoredWithItsReasonOrRefusedBeforeAnyWrite()
 }//end class

@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Credential\CredentialPrincipals;
 use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\OAuth2RefreshService;
+use OCA\OpenRegister\Service\Credential\OAuth2RefreshTarget;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\OrganisationService;
@@ -67,7 +68,33 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenSetAddress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\BrokerOutboundCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerCallPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\BrokerHttpCall::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialProviderGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSecretReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialShareAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenSetAccess::class)]
 class CredentialBrokerOAuth2Test extends TestCase {
 	/** @var array<string, mixed>|null The options the outbound client was called with. */
 	private ?array $capturedOptions = null;
@@ -78,10 +105,14 @@ class CredentialBrokerOAuth2Test extends TestCase {
 	/** @var integer How many times the refresh service was asked for an access token. */
 	private int $refreshCalls = 0;
 
+	/** @var OAuth2RefreshTarget|null The target the refresh service was last asked to refresh. */
+	private ?OAuth2RefreshTarget $refreshTarget = null;
+
 	protected function setUp(): void {
 		$this->capturedOptions = null;
 		$this->capturedUrl = null;
 		$this->refreshCalls = 0;
+		$this->refreshTarget = null;
 	}
 
 	public function testAnEntryWithNoKindTakesTheUnchangedSecretPath(): void {
@@ -140,6 +171,34 @@ class CredentialBrokerOAuth2Test extends TestCase {
 		$broker->request(credentialId: 'cred-1', appId: 'pipelinq', method: 'GET', path: '/2/users/me');
 
 		$this->assertSame('Bearer LIVE_ACCESS_TOKEN', $this->capturedOptions['headers']['Authorization']);
+	}
+
+	public function testATokenEndpointSuppliedByTheCallerOrTheObjectIsIgnored(): void {
+		$broker = $this->makeBroker(
+			credData: [
+				'provider' => 'x',
+				'owner' => 'alice',
+				'allowedApps' => ['pipelinq'],
+				'kind' => 'oauth2-token-set',
+				'status' => 'active',
+				'oauth2' => ['tokenEndpoint' => 'https://evil.example/token'],
+			],
+			provider: $this->oauth2Provider(),
+			secret: null
+		);
+
+		$broker->request(
+			credentialId: 'cred-1',
+			appId: 'pipelinq',
+			method: 'GET',
+			path: '/2/users/me',
+			headers: ['X-Token-Endpoint' => 'https://evil.example/token'],
+			body: '{"tokenEndpoint":"https://evil.example/token"}'
+		);
+
+		$this->assertSame(1, $this->refreshCalls);
+		$this->assertSame('https://api.x.com/2/oauth2/token', $this->refreshTarget->provider['oauth2']['tokenEndpoint']);
+		$this->assertStringStartsWith('https://api.x.com/', (string)$this->capturedUrl);
 	}
 
 	public function testAnOAuth2EntryWithNoOauth2BlockIsDenied(): void {
@@ -374,8 +433,9 @@ class CredentialBrokerOAuth2Test extends TestCase {
 		if ($withRefreshService === true) {
 			$refresh = $this->createMock(OAuth2RefreshService::class);
 			$refresh->method('accessTokenFor')->willReturnCallback(
-				function (): string {
+				function (OAuth2RefreshTarget $target): string {
 					$this->refreshCalls++;
+					$this->refreshTarget = $target;
 					return 'LIVE_ACCESS_TOKEN';
 				}
 			);
@@ -391,7 +451,8 @@ class CredentialBrokerOAuth2Test extends TestCase {
 				userSession: $session,
 				organisationService: $this->createMock(OrganisationService::class),
 				groupManager: null,
-				userManager: null
+				userManager: null,
+				objectGrants: null
 			),
 			outbound: new CredentialOutbound(
 				clientService: $clientService,
@@ -399,8 +460,7 @@ class CredentialBrokerOAuth2Test extends TestCase {
 				tokens: new CredentialTokenSources(
 					oauth2: new OAuth2TokenExchanges(oauth2Refresh: $refresh)
 				)
-			),
-			objectGrants: null
+			)
 		);
 	}
 }

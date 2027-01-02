@@ -185,9 +185,13 @@ final class QueryParserTest extends TestCase {
 			actual: self::shape(node: $parser->parse(text: 'SELECT * { { SELECT ?s { ?s ?p ?o } VALUES ?s { <http://a> } } }')['algebra'])
 		);
 		$this->assertSame(
-			expected: 'project(orderby(group(bgp)))',
-			actual: self::shape(node: $parser->parse(text: 'SELECT ?s { ?s ?p ?o } ORDER BY COUNT(?o)')['algebra'])
+			expected: 'project(orderby(extend(group(bgp))))',
+			actual: self::shape(node: $parser->parse(text: 'SELECT (1 AS ?one) { ?s ?p ?o } ORDER BY COUNT(?o)')['algebra'])
 		);
+
+		// The ORDER BY aggregate groups the query, so a plain ?s may no longer be projected.
+		$this->expectException(exception: SparqlSyntaxException::class);
+		$parser->parse(text: 'SELECT ?s { ?s ?p ?o } ORDER BY COUNT(?o)');
 	}//end testATrailingValuesJoinsBeforeTheSolutionModifiers()
 
 	/**
@@ -219,6 +223,21 @@ final class QueryParserTest extends TestCase {
 
 		(new QueryParser())->parse(text: 'SELECT ?s WHERE { ?s ex:p ?o }');
 	}//end testAnUndeclaredPrefixIsRefused()
+
+	/**
+	 * A BIND that rebinds an in-scope variable is refused, naming it.
+	 *
+	 * @return void
+	 */
+	public function testABindThatRebindsAVariableIsRefused(): void {
+		try {
+			(new QueryParser())->parse(text: 'SELECT * { ?s ?p ?o BIND(1 AS ?o) }');
+			$this->fail(message: 'The parser accepted a BIND of an in-scope variable.');
+		} catch (SparqlSyntaxException $e) {
+			$this->assertStringContainsString(needle: '?o is bound before this BIND', haystack: $e->getMessage());
+			$this->assertSame(expected: 1, actual: $e->sparqlLine);
+		}
+	}//end testABindThatRebindsAVariableIsRefused()
 
 	/**
 	 * An anonymous blank node never takes the label of a `_:` blank node in the same query.

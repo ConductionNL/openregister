@@ -29,6 +29,8 @@ use OCA\OpenRegister\Exception\GrantExceedsGranterException;
 use OCA\OpenRegister\Service\Authorization\GrantCeiling;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
@@ -36,11 +38,13 @@ use ReflectionMethod;
 
 /**
  * RegistersController asks the grant ceiling about the grants a register edit adds.
- *
- * @covers \OCA\OpenRegister\Controller\RegistersController
- * @uses   \OCA\OpenRegister\Controller\Support\CeilingGrants
- * @uses   \OCA\OpenRegister\Controller\Support\RoleGain
  */
+#[CoversClass(\OCA\OpenRegister\Controller\RegistersController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\CeilingGrants::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RoleGain::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\GrantExceedsGranterException::class)]
 final class RegistersControllerGrantCeilingTest extends TestCase {
 
 	/**

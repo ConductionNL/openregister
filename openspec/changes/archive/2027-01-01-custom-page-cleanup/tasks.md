@@ -1,0 +1,5 @@
+- [x] Check inbound links for each page first
+- [x] `objectDetail`: a declarative detail page on /objects/:register/:schema/:id, register and schema from the route (#21810)
+- [x] `integrationsView`: removed, old route redirects to the object detail page
+- [x] Delete the components and CSS that are no longer used, and update or remove their specs
+- [x] Spec delta and tests

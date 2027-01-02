@@ -122,7 +122,7 @@ class LlmSettingsHandlerCoverageTest extends TestCase {
 
 		$this->appConfig->expects($this->once())
 			->method('setValueString')
-			->with('openregister', 'llm', $this->isType('string'));
+			->with('openregister', 'llm', $this->isString());
 
 		$result = $this->handler->updateLLMSettingsOnly([
 			'enabled' => true,

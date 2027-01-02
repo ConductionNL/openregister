@@ -26,6 +26,8 @@ use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Search\Listener\AggregationThresholdListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceCreateListener;
+use OCA\OpenRegister\Search\Listener\GeoFenceMoveListener;
 use OCA\OpenRegister\Search\Listener\ObjectMetricsListener;
 use OCA\OpenRegister\Search\Listener\SearchDeclarationChecksListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -75,6 +77,20 @@ final class SearchListenerRegistrar {
 		$context->registerEventListener(ObjectDeletedEvent::class, AggregationThresholdListener::class);
 		$context->registerEventListener(ObjectTransitionedEvent::class, AggregationThresholdListener::class);
 	}//end thresholds()
+
+	/**
+	 * The geo-fence listener: a new object fires an event for every geo-fence of its schema it lands in.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Container wiring; the listener carries its own spec.
+	 */
+	public static function geoFences(IRegistrationContext $context): void {
+		$context->registerEventListener(ObjectCreatedEvent::class, GeoFenceCreateListener::class);
+		$context->registerEventListener(ObjectUpdatedEvent::class, GeoFenceMoveListener::class);
+	}//end geoFences()
 
 	/**
 	 * The schema declaration checks Search contributes to the schema save (the widget annotation).

@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Service\File\UrlStreamOpener;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\UrlStreamOpener
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\UrlStreamOpener::class)]
 class UrlStreamOpenerTest extends TestCase {
 
 	/**

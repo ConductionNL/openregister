@@ -763,6 +763,41 @@
             "cache": []
         }
     },
+    "scoped miss, scoped options rethrow": {
+        "results": [
+            {
+                "exception": [
+                    "OCP\\AppFramework\\Db\\DoesNotExistException",
+                    "not found: 0b3f2c1a-1111-4222-8333-944455556666"
+                ]
+            }
+        ],
+        "calls": [
+            {
+                "log": "debug",
+                "message": "[ObjectService] ObjectService constructor completed.",
+                "context": []
+            },
+            [
+                "setup done"
+            ],
+            {
+                "get": "0b3f2c1a-1111-4222-8333-944455556666",
+                "register": 1,
+                "schema": 11,
+                "extend": [],
+                "files": false,
+                "rbac": true,
+                "multitenancy": true,
+                "audit": true
+            }
+        ],
+        "after": {
+            "register": null,
+            "schema": null,
+            "cache": []
+        }
+    },
     "fallback miss rethrows": {
         "results": [
             {

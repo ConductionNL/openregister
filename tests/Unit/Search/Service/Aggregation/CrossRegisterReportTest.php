@@ -34,7 +34,7 @@ use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices;
 use OCA\OpenRegister\Search\Service\Aggregation\CrossRegisterReport;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -48,6 +48,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportPeriods::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class CrossRegisterReportTest extends TestCase {
 
 	private AggregationRunnerInterface&MockObject $runner;
@@ -136,6 +137,22 @@ class CrossRegisterReportTest extends TestCase {
 		$this->assertSame(5, $totals['total']);
 		$this->assertSame([['register' => 'zaken', 'count' => 5]], $totals['byRegister']);
 	}//end testARegisterTheCallerMayNotReadIsLeftOutSilently()
+
+	public function testASchemaTheCallerMayNotReadIsLeftOutOfASumToo(): void {
+		$this->answer(
+			[
+				'1/10' => ['value' => 2.5],
+				'1/11' => new NotAuthorizedException('no read'),
+				'2/20' => ['value' => 7],
+				'3/30' => new NotAuthorizedException('no read'),
+			]
+		);
+
+		$sum = $this->report()->totals(query: AggregationQuery::create(metric: 'sum', field: 'bedrag'));
+
+		$this->assertSame(9.5, $sum['total']);
+		$this->assertSame([['register' => 'zaken', 'sum' => 2.5], ['register' => 'klanten', 'sum' => 7]], $sum['byRegister']);
+	}//end testASchemaTheCallerMayNotReadIsLeftOutOfASumToo()
 
 	public function testRegistersNarrowsBySlugOrId(): void {
 		$asked = [];

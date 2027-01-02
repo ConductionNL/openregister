@@ -37,18 +37,20 @@ final readonly class FlowRunFilter {
 	/**
 	 * Constructor.
 	 *
-	 * @param string|null        $flowId  Restrict to one flow.
-	 * @param string|null        $status  Restrict to one status.
-	 * @param DateTime|null      $since   Only runs created at or after this moment.
-	 * @param array<int, string> $flowIds Restrict to any of these flows; empty means no restriction.
+	 * @param FlowRunFlows  $flows         Restrict to one flow or a set of flows; the default restricts neither.
+	 * @param string|null   $status        Restrict to one status.
+	 * @param DateTime|null $since         Only runs created at or after this moment.
+	 * @param string|null   $parentRunUuid Restrict to the runs this run started; null means no restriction.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
 	 */
 	public function __construct(
-		public ?string $flowId = null,
+		public FlowRunFlows $flows = new FlowRunFlows(),
 		public ?string $status = null,
 		public ?DateTime $since = null,
-		public array $flowIds = [],
+		public ?string $parentRunUuid = null,
 	) {
 	}//end __construct()
 }//end class

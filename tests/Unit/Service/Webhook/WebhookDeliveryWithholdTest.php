@@ -31,6 +31,7 @@ use OCA\OpenRegister\Event\WebhookDeliveryRequestedEvent;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Webhook\WebhookDeliveryWithhold;
 use OCA\OpenRegister\Service\WebhookDelivery;
+use OCA\OpenRegister\Service\WebhookDeliveryGuards;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookService;
@@ -82,6 +83,20 @@ class WebhookDeliveryWithholdTest extends TestCase {
 	private ?string $withholdWith = null;
 
 	/**
+	 * A listener that throws with this message, or null for one that does not.
+	 *
+	 * @var string|null
+	 */
+	private ?string $throwWith = null;
+
+	/**
+	 * A configuration key that, when true, makes the listener let the delivery pass.
+	 *
+	 * @var string|null
+	 */
+	private ?string $withholdUnless = null;
+
+	/**
 	 * A listener withholds the delivery: no request is sent, no delivery log is
 	 * opened, and the skip is logged with the listener's reason.
 	 *
@@ -92,14 +107,52 @@ class WebhookDeliveryWithholdTest extends TestCase {
 
 		$sent = $this->service(withhold: true)->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: [])));
 
-		$this->assertFalse($sent);
-		$this->assertSame(0, $this->requests);
-		$this->assertSame(0, $this->logRows);
+		$this->assertFalse(condition: $sent);
+		$this->assertSame(expected: 0, actual: $this->requests);
+		$this->assertSame(expected: 0, actual: $this->logRows);
 		$this->assertSame(
-			['[WebhookService] Delivery withheld by a listener, skipping delivery: BRP-geheimhouding: no transfer to third parties'],
-			$this->debug
+			expected: ['[WebhookService] Delivery withheld by a listener, skipping delivery: BRP-geheimhouding: no transfer to third parties'],
+			actual: $this->debug
 		);
 	}//end testAListenerWithholdsOneDelivery()
+
+	/**
+	 * A listener that throws withholds the delivery and the skip is logged with its error.
+	 *
+	 * @return void
+	 */
+	public function testAListenerThatThrowsWithholdsTheDeliveryAndIsLogged(): void {
+		$this->throwWith = 'listener exploded';
+
+		$sent = $this->service(withhold: true)->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: [])));
+
+		$this->assertFalse(condition: $sent);
+		$this->assertSame(expected: 0, actual: $this->requests);
+		$this->assertSame(expected: 0, actual: $this->logRows);
+		$this->assertSame(
+			expected: ['[WebhookService] Delivery withheld because a listener failed, skipping delivery: listener exploded'],
+			actual: $this->debug
+		);
+	}//end testAListenerThatThrowsWithholdsTheDeliveryAndIsLogged()
+
+	/**
+	 * Withholding one webhook leaves the other alone: only the one without ownSystem is held back.
+	 *
+	 * @return void
+	 */
+	public function testWithholdingOneWebhookLeavesTheOtherAlone(): void {
+		$this->withholdWith = 'not an own system';
+		$this->withholdUnless = 'ownSystem';
+		$service = $this->service(withhold: true);
+
+		$held = $service->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: [])));
+		$sent = $service->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: ['ownSystem' => true])));
+
+		$this->assertFalse(condition: $held);
+		$this->assertTrue(condition: $sent);
+		$this->assertSame(expected: 1, actual: $this->requests);
+		$this->assertCount(expectedCount: 2, haystack: $this->asked);
+	}//end testWithholdingOneWebhookLeavesTheOtherAlone()
 
 	/**
 	 * A listener that does not withhold lets the delivery go as before.
@@ -109,9 +162,9 @@ class WebhookDeliveryWithholdTest extends TestCase {
 	public function testAListenerThatPassesLetsTheDeliveryGo(): void {
 		$sent = $this->service(withhold: true)->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: [])));
 
-		$this->assertTrue($sent);
-		$this->assertSame(1, $this->requests);
-		$this->assertCount(1, $this->asked);
+		$this->assertTrue(condition: $sent);
+		$this->assertSame(expected: 1, actual: $this->requests);
+		$this->assertCount(expectedCount: 1, haystack: $this->asked);
 	}//end testAListenerThatPassesLetsTheDeliveryGo()
 
 	/**
@@ -124,9 +177,9 @@ class WebhookDeliveryWithholdTest extends TestCase {
 
 		$sent = $this->service(withhold: false)->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: [])));
 
-		$this->assertTrue($sent);
-		$this->assertSame(1, $this->requests);
-		$this->assertSame([], $this->asked);
+		$this->assertTrue(condition: $sent);
+		$this->assertSame(expected: 1, actual: $this->requests);
+		$this->assertSame(expected: [], actual: $this->asked);
 	}//end testWithoutTheHookNothingChanges()
 
 	/**
@@ -137,13 +190,13 @@ class WebhookDeliveryWithholdTest extends TestCase {
 	public function testTheListenerSeesTheTargetAndThePayload(): void {
 		$this->service(withhold: true)->deliverWebhook($this->delivery(webhook: $this->webhook(configuration: ['ownSystem' => true])));
 
-		$this->assertCount(1, $this->asked);
+		$this->assertCount(expectedCount: 1, haystack: $this->asked);
 		$event = $this->asked[0];
-		$this->assertSame(7, $event->webhookId());
-		$this->assertSame('https://93.184.216.34/hook', $event->url());
-		$this->assertSame(['ownSystem' => true], $event->configuration());
-		$this->assertSame('OCA\\OpenRegister\\Event\\ObjectUpdatedEvent', $event->eventName());
-		$this->assertSame(['object' => ['uuid' => 'c-1', 'bsn' => '999993653']], $event->payload());
+		$this->assertSame(expected: 7, actual: $event->webhookId());
+		$this->assertSame(expected: 'https://93.184.216.34/hook', actual: $event->url());
+		$this->assertSame(expected: ['ownSystem' => true], actual: $event->configuration());
+		$this->assertSame(expected: 'OCA\\OpenRegister\\Event\\ObjectUpdatedEvent', actual: $event->eventName());
+		$this->assertSame(expected: ['object' => ['uuid' => 'c-1', 'bsn' => '999993653']], actual: $event->payload());
 	}//end testTheListenerSeesTheTargetAndThePayload()
 
 	/**
@@ -153,17 +206,17 @@ class WebhookDeliveryWithholdTest extends TestCase {
 	 */
 	public function testTheFirstReasonIsKept(): void {
 		$event = new WebhookDeliveryRequestedEvent(webhookId: 1, url: 'https://x.invalid', configuration: [], eventName: 'E', payload: []);
-		$this->assertFalse($event->isWithheld());
-		$this->assertNull($event->withheldReason());
+		$this->assertFalse(condition: $event->isWithheld());
+		$this->assertNull(actual: $event->withheldReason());
 
 		$event->withhold(reason: 'first');
 		$event->withhold(reason: 'second');
-		$this->assertTrue($event->isWithheld());
-		$this->assertSame('first', $event->withheldReason());
+		$this->assertTrue(condition: $event->isWithheld());
+		$this->assertSame(expected: 'first', actual: $event->withheldReason());
 
 		$blank = new WebhookDeliveryRequestedEvent(webhookId: null, url: '', configuration: [], eventName: 'E', payload: []);
 		$blank->withhold(reason: '  ');
-		$this->assertSame('withheld by a listener', $blank->withheldReason());
+		$this->assertSame(expected: 'withheld by a listener', actual: $blank->withheldReason());
 	}//end testTheFirstReasonIsKept()
 
 	/**
@@ -210,24 +263,32 @@ class WebhookDeliveryWithholdTest extends TestCase {
 	 * @return WebhookService
 	 */
 	private function service(bool $withhold): WebhookService {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->method('debug')->willReturnCallback(function (string $message): void {
 			$this->debug[] = $message;
 		});
 
-		$logMapper = $this->createMock(WebhookLogMapper::class);
+		$logMapper = $this->createMock(type: WebhookLogMapper::class);
 		$logMapper->method('insert')->willReturnCallback(function (WebhookLog $log): WebhookLog {
 			$this->logRows++;
 			return $log;
 		});
 
-		$webhookMapper = $this->createMock(WebhookMapper::class);
+		$webhookMapper = $this->createMock(type: WebhookMapper::class);
 		$webhookMapper->method('updateStatistics')->willReturnArgument(0);
 
-		$events = $this->createMock(IEventDispatcher::class);
+		$events = $this->createMock(type: IEventDispatcher::class);
 		$events->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			if ($event instanceof WebhookDeliveryRequestedEvent) {
 				$this->asked[] = $event;
+				if ($this->throwWith !== null) {
+					throw new \RuntimeException($this->throwWith);
+				}
+
+				if ($this->withholdUnless !== null && ($event->configuration()[$this->withholdUnless] ?? false) === true) {
+					return;
+				}
+
 				if ($this->withholdWith !== null) {
 					$event->withhold(reason: $this->withholdWith);
 				}
@@ -243,14 +304,14 @@ class WebhookDeliveryWithholdTest extends TestCase {
 			stores: new WebhookStores(
 				webhookMapper: $webhookMapper,
 				webhookLogMapper: $logMapper,
-				mappingMapper: $this->createMock(MappingMapper::class),
-				mappingService: $this->createMock(MappingService::class)
+				mappingMapper: $this->createMock(type: MappingMapper::class),
+				mappingService: $this->createMock(type: MappingService::class)
 			),
-			dispatch: new WebhookDispatchServices(jobList: $this->createMock(IJobList::class), withhold: $hook),
+			dispatch: new WebhookDispatchServices(jobList: $this->createMock(type: IJobList::class), guards: new WebhookDeliveryGuards(withhold: $hook)),
 			logger: $logger
 		);
 
-		$client = $this->createMock(GuzzleClient::class);
+		$client = $this->createMock(type: GuzzleClient::class);
 		$client->method('request')->willReturnCallback(function (): GuzzleResponse {
 			$this->requests++;
 			return new GuzzleResponse(200, [], '{"ok":true}');

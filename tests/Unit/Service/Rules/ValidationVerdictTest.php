@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rules;
 use OCA\OpenRegister\Service\Rules\RuleTrace;
 use OCA\OpenRegister\Service\Rules\RuleVocabulary;
 use OCA\OpenRegister\Service\Rules\ValidationVerdict;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\ValidationVerdict
- * @uses   \OCA\OpenRegister\Service\Rules\RuleTrace
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\ValidationVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RuleTrace::class)]
 class ValidationVerdictTest extends TestCase {
 
 	public function testTheTraceCarriesTheVerdictPropertiesAndMessage(): void {

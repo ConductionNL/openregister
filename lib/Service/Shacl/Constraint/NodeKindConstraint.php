@@ -39,6 +39,8 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -49,6 +51,8 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -61,14 +65,20 @@ final class NodeKindConstraint implements ConstraintComponent {
 	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(ConstraintInput $input): array {
-		$values  = $input->values();
 		$kind    = (string)($input->parameters()[$this->parameters()[0]][0]['value'] ?? '');
 		$allowed = self::KINDS[str_replace('http://www.w3.org/ns/shacl#', '', $kind)] ?? [];
 
-		return array_values(array_filter($values, fn (Resource|Literal $value): bool => in_array($this->kindOf(node: $value), $allowed, true) === false));
+		return array_values(
+			array_filter(
+				$input->values(),
+				fn (Resource|Literal $value): bool => in_array($this->kindOf(node: $value), $allowed, true) === false
+			)
+		);
 	}//end validate()
 
 	/**
