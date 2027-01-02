@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ActingAgentContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
