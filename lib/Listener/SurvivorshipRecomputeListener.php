@@ -414,6 +414,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 	private function loadSchema(ObjectEntity $object): ?Schema {
 		$ref = (string)$object->getSchema();
 		try {
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
 			return match ($ref) {
 				'' => null,
 				default => $this->schemaMapper->find($ref, _rbac: false, _multitenancy: false),
