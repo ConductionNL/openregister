@@ -7759,3 +7759,4 @@ Service/Import/BaseImportWriteMode.php,,Service,,,,,Configuration
 Service/Import/BaseColumnLink.php,,Service,,,,,Configuration
 Service/Flow/FlowInlineDeferral.php,,Service,,,,,Processes
 Service/Handoff/HandoffDrainMarks.php,,Service,,,,,Integrations
+Service/JsonLd/JsonLdNodes.php,,Service,,,,,Core

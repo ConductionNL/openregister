@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Without a slug the register and schema are named by uuid, and without a uuid by id.
  */
 #[CoversClass(\OCA\OpenRegister\Service\JsonLd\JsonLdSerializer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\JsonLd\JsonLdNodes::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
