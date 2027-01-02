@@ -295,7 +295,7 @@ use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
-use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface;
 use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator;
 use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionLifecycleInterface;

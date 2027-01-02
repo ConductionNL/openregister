@@ -33,7 +33,7 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionFactoryInterface;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCA\OpenRegister\Service\Geo\PdokGeocoderInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
-use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationService;
 use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
 use OCA\OpenRegister\Service\Schema\SchemaObjectReader;

@@ -196,6 +196,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Registers {
+	interface RegisterCacheHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}

@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Service\Registers;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface;
 
 /**
  * RegisterCacheHandler — runtime-schema-api cache invalidator
