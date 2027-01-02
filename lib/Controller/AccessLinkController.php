@@ -50,7 +50,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\Support\AccessLinkAnswers;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
+use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
 use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
@@ -136,6 +138,20 @@ class AccessLinkController extends Controller {
 	private readonly LoggerInterface $logger;
 
 	/**
+	 * The fixed answers of this surface.
+	 *
+	 * @var AccessLinkAnswers
+	 */
+	private readonly AccessLinkAnswers $answers;
+
+	/**
+	 * What the holder's request carries: parameters, the link password and the use it records.
+	 *
+	 * @var AccessLinkHolderRequest
+	 */
+	private readonly AccessLinkHolderRequest $holderRequest;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Current request.
@@ -148,6 +164,8 @@ class AccessLinkController extends Controller {
 		$this->logger = $services->platform->logger;
 		$this->urls = $services->urls;
 		$this->rejections = self::rejectionCounter(platform: $services->platform);
+		$this->answers = new AccessLinkAnswers();
+		$this->holderRequest = new AccessLinkHolderRequest(request: $request);
 	}//end __construct()
 
 	/**
@@ -196,7 +214,7 @@ class AccessLinkController extends Controller {
 			return $this->rejected();
 		}
 
-		$this->domain->links->recordUse(link: $link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
+		$this->domain->links->recordUse(link: $link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
 
 		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $this->withHolderFile(body: $body, anchor: $anchor)));
 	}//end open()
@@ -248,7 +266,10 @@ class AccessLinkController extends Controller {
 			return $this->rejected();
 		}
 
-		$this->domain->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object));
+		$this->domain->links->recordUse(
+			link: $act->link,
+			use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $act->object)
+		);
 
 		return $response;
 	}//end download()
@@ -363,7 +384,7 @@ class AccessLinkController extends Controller {
 
 		$message = trim((string)$this->request->getParam('message', ''));
 		if ($message === '') {
-			return $this->badRequest(message: 'A comment needs a message.');
+			return $this->answers->badRequest(message: 'A comment needs a message.');
 		}
 
 		return $this->postComment(act: $act, message: $message);
@@ -383,10 +404,13 @@ class AccessLinkController extends Controller {
 		} catch (Throwable $failure) {
 			$this->logger->warning('[AccessLinkController] A link comment failed: ' . $failure->getMessage());
 
-			return $this->badRequest(message: 'The comment could not be saved.');
+			return $this->answers->badRequest(message: 'The comment could not be saved.');
 		}
 
-		$this->domain->links->recordUse(link: $act->link, use: $this->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object));
+		$this->domain->links->recordUse(
+			link: $act->link,
+			use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_COMMENT, object: $act->object)
+		);
 
 		return new JSONResponse($note, Http::STATUS_CREATED);
 	}//end postComment()
@@ -430,15 +454,15 @@ class AccessLinkController extends Controller {
 	 * @return LinkFile|JSONResponse The file, or a 400 when the name or content is missing or unreadable
 	 */
 	private function uploadedFile(): LinkFile | JSONResponse {
-		$fileName = $this->stringParam(name: 'name');
+		$fileName = $this->holderRequest->stringParam(name: 'name');
 		$content = $this->request->getParam('content', null);
 		if ($fileName === null || is_string($content) === false) {
-			return $this->badRequest(message: 'An upload needs a name and content.');
+			return $this->answers->badRequest(message: 'An upload needs a name and content.');
 		}
 
 		$content = $this->decodedContent(content: $content);
 		if ($content === false) {
-			return $this->badRequest(message: 'The upload content is not valid base64.');
+			return $this->answers->badRequest(message: 'The upload content is not valid base64.');
 		}
 
 		return new LinkFile(fileName: $fileName, content: $content);
@@ -456,7 +480,7 @@ class AccessLinkController extends Controller {
 	 * @return string|false The bytes, or false for unreadable base64
 	 */
 	private function decodedContent(string $content): string | false {
-		if ($this->stringParam(name: 'encoding') !== 'base64') {
+		if ($this->holderRequest->stringParam(name: 'encoding') !== 'base64') {
 			return $content;
 		}
 
@@ -480,7 +504,7 @@ class AccessLinkController extends Controller {
 		} catch (Throwable $failure) {
 			$this->logger->warning('[AccessLinkController] A link upload failed: ' . $failure->getMessage());
 
-			return $this->badRequest(message: 'The file could not be stored.');
+			return $this->answers->badRequest(message: 'The file could not be stored.');
 		}
 
 		$this->recordUpload(act: $act, file: $file);
@@ -532,17 +556,17 @@ class AccessLinkController extends Controller {
 	public function mint(): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return $this->notFound();
+			return $this->answers->notFound();
 		}
 
 		$mintRequest = $this->mintRequestFor(user: $user);
 		if ($mintRequest === null) {
-			return $this->notFound();
+			return $this->answers->notFound();
 		}
 
 		$refusal = $this->journeyRefusal(mintRequest: $mintRequest);
 		if ($refusal !== null) {
-			return $this->badRequest(message: $refusal);
+			return $this->answers->badRequest(message: $refusal);
 		}
 
 		return $this->minted(mintRequest: $mintRequest);
@@ -604,11 +628,11 @@ class AccessLinkController extends Controller {
 	 */
 	private function requestedTerms(): AccessLinkTerms {
 		return new AccessLinkTerms(
-			capabilities: $this->capabilitiesParam(),
-			expiresAt: $this->stringParam(name: 'expiresAt'),
-			password: $this->stringParam(name: 'password'),
-			label: $this->stringParam(name: 'label'),
-			journey: $this->stringParam(name: 'journey')
+			capabilities: $this->holderRequest->capabilitiesParam(),
+			expiresAt: $this->holderRequest->stringParam(name: 'expiresAt'),
+			password: $this->holderRequest->stringParam(name: 'password'),
+			label: $this->holderRequest->stringParam(name: 'label'),
+			journey: $this->holderRequest->stringParam(name: 'journey')
 		);
 	}//end requestedTerms()
 
@@ -623,7 +647,7 @@ class AccessLinkController extends Controller {
 		try {
 			$minted = $this->domain->links->mint($mintRequest);
 		} catch (InvalidArgumentException $refused) {
-			return $this->badRequest(message: $refused->getMessage());
+			return $this->answers->badRequest(message: $refused->getMessage());
 		}
 
 		return new JSONResponse($minted, Http::STATUS_CREATED);
@@ -651,7 +675,7 @@ class AccessLinkController extends Controller {
 
 		$rows = $this->listedFor(userId: $user->getUID());
 		if ($rows === null) {
-			return $this->notFound();
+			return $this->answers->notFound();
 		}
 
 		return new JSONResponse(['results' => $rows]);
@@ -666,8 +690,8 @@ class AccessLinkController extends Controller {
 	 * @return array<int, mixed>|null The links, or null when the caller may not see the subject's links.
 	 */
 	private function listedFor(string $userId): ?array {
-		$subjectType = $this->stringParam(name: 'subjectType');
-		$subjectId = $this->stringParam(name: 'subjectId');
+		$subjectType = $this->holderRequest->stringParam(name: 'subjectType');
+		$subjectId = $this->holderRequest->stringParam(name: 'subjectId');
 		if ($subjectType === null || $subjectId === null) {
 			return $this->domain->links->listForUser(userId: $userId);
 		}
@@ -690,13 +714,13 @@ class AccessLinkController extends Controller {
 	public function update(int $id): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return $this->notFound();
+			return $this->answers->notFound();
 		}
 
 		$updated = $this->switched(id: $id, userId: $user->getUID());
 
 		if ($updated === null) {
-			return $this->notFound();
+			return $this->answers->notFound();
 		}
 
 		return new JSONResponse($updated, Http::STATUS_OK);
@@ -737,14 +761,14 @@ class AccessLinkController extends Controller {
 	public function revoke(int $id): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
-			return $this->notFound();
+			return $this->answers->notFound();
 		}
 
 		if ($this->domain->links->revoke(id: $id, userId: $user->getUID()) === true || $this->revokedOnSubject(id: $id) === true) {
 			return new JSONResponse([], Http::STATUS_OK);
 		}
 
-		return $this->notFound();
+		return $this->answers->notFound();
 	}//end revoke()
 
 	/**
@@ -758,8 +782,8 @@ class AccessLinkController extends Controller {
 	private function revokedOnSubject(int $id): bool {
 		return $this->domain->publishing->subjectLinks->revokeOn(
 			id: $id,
-			subjectType: (string)$this->stringParam(name: 'subjectType'),
-			subjectId: (string)$this->stringParam(name: 'subjectId')
+			subjectType: (string)$this->holderRequest->stringParam(name: 'subjectType'),
+			subjectId: (string)$this->holderRequest->stringParam(name: 'subjectId')
 		);
 	}//end revokedOnSubject()
 
@@ -785,12 +809,12 @@ class AccessLinkController extends Controller {
 			return $this->rejected();
 		}
 
-		if ($this->domain->links->passwordAccepted(link: $link, password: $this->password()) === false) {
+		if ($this->domain->links->passwordAccepted(link: $link, password: $this->holderRequest->password()) === false) {
 			return $this->passwordRefused();
 		}
 
 		if ($link->allows(capability: $capability) === false) {
-			return $this->capabilityRefused(link: $link);
+			return $this->answers->capabilityRefused(link: $link);
 		}
 
 		return $link;
@@ -833,23 +857,6 @@ class AccessLinkController extends Controller {
 	}//end passwordRefused()
 
 	/**
-	 * Refuse an act the link does not allow, naming what it does allow.
-	 *
-	 * @param AccessLink $link The admitted link
-	 *
-	 * @return JSONResponse 403 with the link's capabilities
-	 */
-	private function capabilityRefused(AccessLink $link): JSONResponse {
-		return new JSONResponse(
-			[
-				'message' => 'This link does not allow that.',
-				'capabilities' => $link->declaredCapabilities(),
-			],
-			Http::STATUS_FORBIDDEN
-		);
-	}//end capabilityRefused()
-
-	/**
 	 * Count a rejected request against the throttler and answer the uniform 404.
 	 *
 	 * @return JSONResponse 404 response
@@ -857,62 +864,8 @@ class AccessLinkController extends Controller {
 	private function rejected(): JSONResponse {
 		$this->registerRejectedAttempt();
 
-		return $this->notFound();
+		return $this->answers->notFound();
 	}//end rejected()
-
-	/**
-	 * The audit record of a use of the link, from the caller's address.
-	 *
-	 * @param string            $act    The act (read, comment, ...)
-	 * @param ObjectEntity|null $object The subject acted on
-	 *
-	 * @return AccessLinkUse The use
-	 */
-	private function useOf(string $act, ?ObjectEntity $object): AccessLinkUse {
-		return new AccessLinkUse(
-			act: $act,
-			object: $object,
-			ipAddress: $this->request->getRemoteAddress()
-		);
-	}//end useOf()
-
-	/**
-	 * Answer a request the link cannot act on.
-	 *
-	 * @param string $message Why
-	 *
-	 * @return JSONResponse 400 response
-	 */
-	private function badRequest(string $message): JSONResponse {
-		return new JSONResponse(['message' => $message], Http::STATUS_BAD_REQUEST);
-	}//end badRequest()
-
-	/**
-	 * The password the holder presented, from the header or the body.
-	 *
-	 * The header is read first so a password never has to ride in a query
-	 * string, where it would land in every access log between here and the
-	 * holder.
-	 *
-	 * @return string|null The password, or null when none was presented.
-	 */
-	private function password(): ?string {
-		$header = trim((string)$this->request->getHeader('X-OpenRegister-Link-Password'));
-		if ($header !== '') {
-			return $header;
-		}
-
-		return $this->stringParam(name: 'password');
-	}//end password()
-
-	/**
-	 * The uniform refusal for anything that is not there.
-	 *
-	 * @return JSONResponse The 404.
-	 */
-	private function notFound(): JSONResponse {
-		return new JSONResponse(['message' => 'Not Found'], Http::STATUS_NOT_FOUND);
-	}//end notFound()
 
 	/**
 	 * Note a rejected anchor or password against the throttler.
@@ -927,33 +880,4 @@ class AccessLinkController extends Controller {
 		$this->rejections->countRejected(address: $this->request->getRemoteAddress());
 	}//end registerRejectedAttempt()
 
-	/**
-	 * The capabilities named on a mint request.
-	 *
-	 * @return array<int, string> The requested capabilities.
-	 */
-	private function capabilitiesParam(): array {
-		$value = $this->request->getParam('capabilities', []);
-
-		if (is_string($value) === true) {
-			$value = explode(',', $value);
-		}
-
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($value, 'is_string'));
-	}//end capabilitiesParam()
-
-	/**
-	 * A trimmed non-empty request parameter, or null.
-	 *
-	 * @param string $name The parameter name.
-	 *
-	 * @return string|null The value, or null.
-	 */
-	private function stringParam(string $name): ?string {
-		return TrimmedRequestParam::read(request: $this->request, name: $name);
-	}//end stringParam()
 }//end class
