@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCP\IUser;
 use OCP\IUserManager;
 
 /**
@@ -278,15 +279,10 @@ final class ObjectDenyWriter {
 	 * @return void
 	 */
 	private function requireOwnerOrAdmin(ObjectEntity $object): void {
-		$user   = $this->context->userSession->getUser();
-		$groups = [];
-		if ($user !== null) {
-			$groups = $this->context->groupManager->getUserGroupIds($user);
-		}
-
+		$user = $this->context->userSession->getUser();
 		if ($this->records->scopeResolver->admitsUnconditionally(
 			userId: $user?->getUID(),
-			userGroups: $groups,
+			userGroups: $this->groupsOf(user: $user),
 			objectOwner: $object->getOwner(),
 			authorization: $object->getAuthorization()
 		) === false
@@ -294,4 +290,19 @@ final class ObjectDenyWriter {
 			throw new NotAuthorizedException(message: 'Only the owner or an administrator may change the deny list of this object');
 		}
 	}//end requireOwnerOrAdmin()
+
+	/**
+	 * The group ids of the caller, none for an anonymous caller.
+	 *
+	 * @param IUser|null $user The caller, or null when nobody is signed in.
+	 *
+	 * @return array<int, string> The group ids.
+	 */
+	private function groupsOf(?IUser $user): array {
+		if ($user === null) {
+			return [];
+		}
+
+		return $this->context->groupManager->getUserGroupIds($user);
+	}//end groupsOf()
 }//end class
