@@ -150,6 +150,12 @@ of hardcoded PHP:
 }
 ```
 
+## Reference cards for links into your app
+
+A link to one of your app's object pages shows a card in Talk, Text and the Smart Picker, with no code in your app. OpenRegister reads the `deepLinks` templates and the `detail` page routes of your manifest and resolves the link to the object's card. The card's link is the link as pasted.
+
+A user who may not read the object, and a link to an object that does not exist, get the same "No access" card, so a link never reveals whether a case exists. A `deepLinks` template without an identifier, such as `/projects`, does not name an object and gives no object card.
+
 ## Why a disabled OpenRegister does not fatal Nextcloud
 
 Every registration in `Bootstrap` is a `registerService(name, Closure)`. The
