@@ -105,15 +105,15 @@ class ImportHandlerUnshadowedSchemaIdsTest extends TestCase {
 		$this->assertSame([2, 4, 5, 6, 7], $this->unshadowed([1, '2', 3, 4, 5, 6, 7], $imported));
 		$this->assertSame(
 			[
-				'schema.find [1,[[],true,false]]',
+				'schema.find [1,[[],false,false]]',
 				"debug [ImportHandler] Auto-Register 'zaken': pruning shadowed schema id 1 (slug 'Page') in favour of app-owned id 10 [\"file\",\"line\"]",
-				'schema.find [2,[[],true,false]]',
-				'schema.find [3,[[],true,false]]',
+				'schema.find [2,[[],false,false]]',
+				'schema.find [3,[[],false,false]]',
 				"debug [ImportHandler] Auto-Register 'zaken': pruning shadowed schema id 3 (slug 'item') in favour of app-owned id 11 [\"file\",\"line\"]",
-				'schema.find [4,[[],true,false]]',
-				'schema.find [5,[[],true,false]]',
-				'schema.find [6,[[],true,false]]',
-				'schema.find [7,[[],true,false]]',
+				'schema.find [4,[[],false,false]]',
+				'schema.find [5,[[],false,false]]',
+				'schema.find [6,[[],false,false]]',
+				'schema.find [7,[[],false,false]]',
 			],
 			$this->calls
 		);

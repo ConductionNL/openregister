@@ -162,7 +162,7 @@ class ImportHandlerSchemaScopeLookupCharacterisationTest extends TestCase {
 		$this->assertSame(
 			[
 				'schema.findBySlugInIds ["page",[3,4]]',
-				'schema.find ["page",[],true,false]',
+				'schema.find ["page",[],false,false]',
 				"debug [ImportHandler] Schema slug 'page' already exists elsewhere (schema id 12) but not in the target register's schema set; "
 				. 'creating this register\'s OWN schema. {"slug":"page"}',
 			],
@@ -174,7 +174,7 @@ class ImportHandlerSchemaScopeLookupCharacterisationTest extends TestCase {
 		$this->answers['schema.find'] = self::schema(null, 'other');
 
 		$this->assertNull($this->withinScope(null));
-		$this->assertSame(['schema.findBySlugInIds ["page",[3,4]]', 'schema.find ["page",[],true,false]'], $this->calls);
+		$this->assertSame(['schema.findBySlugInIds ["page",[3,4]]', 'schema.find ["page",[],false,false]'], $this->calls);
 	}//end testASameSlugRowWithoutIdIsNotNoted()
 
 	public function testNoRowOutsideTheScopeIsLogged(): void {
@@ -184,7 +184,7 @@ class ImportHandlerSchemaScopeLookupCharacterisationTest extends TestCase {
 		$this->assertSame(
 			[
 				'schema.findBySlugInIds ["page",[3,4]]',
-				'schema.find ["page",[],true,false]',
+				'schema.find ["page",[],false,false]',
 				'debug [ImportHandler] No unambiguous pre-existing schema outside the register scope {"slug":"page","exception":"none"}',
 			],
 			$this->calls
@@ -206,7 +206,7 @@ class ImportHandlerSchemaScopeLookupCharacterisationTest extends TestCase {
 		$this->assertSame(
 			[
 				'schema.findByApplicationAndSlug ["page","zaakapp"]',
-				'schema.find ["page",[],true,false]',
+				'schema.find ["page",[],false,false]',
 				"warning [ImportHandler] Schema slug 'page' is already owned by app 'stackiq'; "
 				. "app 'zaakapp' will create its OWN schema to avoid a cross-app collision. {\"slug\":\"page\"}",
 			],
@@ -220,7 +220,7 @@ class ImportHandlerSchemaScopeLookupCharacterisationTest extends TestCase {
 			$this->answers['schema.find'] = self::schema(12, $application);
 
 			$this->assertNull($this->byApplication());
-			$this->assertSame(['schema.findByApplicationAndSlug ["page","zaakapp"]', 'schema.find ["page",[],true,false]'], $this->calls);
+			$this->assertSame(['schema.findByApplicationAndSlug ["page","zaakapp"]', 'schema.find ["page",[],false,false]'], $this->calls);
 		}
 	}//end testAnUnownedOrSameAppRowIsNotWarnedAbout()
 
@@ -231,7 +231,7 @@ class ImportHandlerSchemaScopeLookupCharacterisationTest extends TestCase {
 		$this->assertSame(
 			[
 				'schema.findByApplicationAndSlug ["page","zaakapp"]',
-				'schema.find ["page",[],true,false]',
+				'schema.find ["page",[],false,false]',
 				'debug [ImportHandler] No unambiguous pre-existing schema to check the owning app of {"slug":"page","exception":"ambiguous"}',
 			],
 			$this->calls
