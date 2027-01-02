@@ -108,8 +108,12 @@ class DecodeStoredGrantArgs implements IRepairStep {
 		}
 
 		try {
+			$this->db->beginTransaction();
 			$changed = $this->decodeAll();
+			$this->db->commit();
 		} catch (Throwable $failure) {
+			// A failed run leaves no row half decoded, so a retry never decodes one twice.
+			$this->rollBack();
 			// A fresh install runs this before the agents table exists; the flag stays unset so a later upgrade retries.
 			$output->info('Tool grant constraint values not decoded: ' . $failure->getMessage());
 
@@ -119,6 +123,19 @@ class DecodeStoredGrantArgs implements IRepairStep {
 		$this->appConfig->setValueString('openregister', self::DONE_FLAG, 'yes');
 		$output->info(sprintf('%d agents had stored grant constraint values decoded.', $changed));
 	}//end run()
+
+	/**
+	 * Undo the open transaction; a failure to do so is not worth hiding the first one.
+	 *
+	 * @return void
+	 */
+	private function rollBack(): void {
+		try {
+			$this->db->rollBack();
+		} catch (Throwable) {
+			return;
+		}
+	}//end rollBack()
 
 	/**
 	 * Decode the tools of every agent written before the encoding codec and count the agents that changed.
@@ -182,7 +199,7 @@ class DecodeStoredGrantArgs implements IRepairStep {
 	 *
 	 * @return array<mixed> The tools, decoded.
 	 *
-	 * @spec openspec/specs/structured-tool-grants/spec.md#scenario-a-stored-value-with-a-percent-sign-keeps-its-meaning
+	 * @spec openspec/specs/structured-tool-grants/spec.md#requirement-the-legacy-grant-grammar-lives-in-exactly-one-place
 	 */
 	public static function decoded(array $tools): array {
 		if (array_is_list($tools) === true) {
