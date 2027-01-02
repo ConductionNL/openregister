@@ -7744,3 +7744,4 @@ Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
+Service/Rbac/PersonalTokenSession.php,,Service,Access,Access/Service/Rbac/PersonalTokenSession.php,0,,Core
