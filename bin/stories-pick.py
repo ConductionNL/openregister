@@ -76,8 +76,8 @@ def search(q, pages=10):
 # A story with one of these labels is waiting on someone else, even when status:ready is still on it: a QUESTION: for
 # Ruben, a PR in review, or another story. Listing it sends every worker to check the same story again. `needs-stack`
 # marks a story that needs a live Nextcloud or browser, which the cloud sandbox has not (30 Dec 2026: cc runs ended on
-# "remaining ready stories need a browser/stack").
-WAITING = ("status:needs-ruben", "status:in-review", "status:blocked", "needs-stack", "needs-triage")
+# "remaining ready stories need a browser/stack"). `hold` is Ruben's own stop (2 Jan 2027: a held tables-proto story was handed out and built).
+WAITING = ("status:needs-ruben", "status:in-review", "status:blocked", "needs-stack", "needs-triage", "hold")
 NOT_WAITING = " ".join(f"-label:{w}" for w in WAITING)
 
 

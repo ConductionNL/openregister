@@ -1071,3 +1071,31 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T23:43:34Z ag-1 end ConductionNL/pipelinq#5660 waits on #6695 and #7009, added as dependencies, claim released; decidiq#3756 released (waits on openregister#23546, PR open)
 - 2027-01-01T23:43:34Z ag-1 run-end 35m reason:other: reviews posted (hermiq#3297 approve, hermiq#3298 changes as duplicate, dossiq#11376 approve, filinq#3587 and #3548 approve, thematiq#4705 and #4669 approve), integriq#6302 conflict resolved and pushed but not reviewed (too large for the time left); own red PR openregister#24377 not fixed (main has 12 conflicts plus a red main test); stories pipelinq#5660 and decidiq#3756 blocked and released stories:ConductionNL/pipelinq#5660,ConductionNL/decidiq#3756
 2027-01-02T00:23:00Z ag-1 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/thematiq#4089 PR thematiq#4727: spec and stylesheet agree the password button stays primary, with a test
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/thematiq#4336 PR thematiq#4728: the write scenario linked to its tests (spec already said one putContent)
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/thematiq#4500 PR thematiq#4730: hiding the slogan leaves no empty aside footer bar
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/shillinq#5163 closed, already on main (bd926955)
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/decidiq#3620 closed, class already clean on main
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/openregister#22861 closed, already on main (95fa151a4b)
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/openregister main red A11InterfaceBindingsTest: PR openregister#24416 (refs #21466)
+- 2027-01-02T00:59:59Z ag-1 end ConductionNL/.github#1455 PR .github#1508 first half, claim kept; pin check next
+- 2027-01-02T00:59:59Z ag-1 run-end 38m reason:other: ladder reached the stories; shillinq#5173 and pipelinq#6641 were built in parallel by siblings (claim did not see their branches), ~7 minutes unused stories:thematiq#4089,thematiq#4336,thematiq#4500,shillinq#5163,decidiq#3620,openregister#22861,.github#1455
+2027-01-02T01:23:22Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T01:46:27Z ag-1 end ConductionNL/openregister#17011 two refactor slices as PRs #24426 and #24428 (four Kernel moves), filinq#3525 findings reported, gate 122 story .github#1512 opened
+2027-01-02T01:49:12Z ag-1 end ConductionNL/filinq#3572 PR filinq#3603 (one spec-drift scenario settled with a vitest spec); filinq#3525 and #3512 findings reported and released
+2027-01-02T01:49:12Z ag-1 run-end 33m reason:ladder worked to the end of the time I could reach (no review queue, no buildable slice without fleet breakage) stories:ConductionNL/openregister#17011,ConductionNL/filinq#3572
+2027-01-02T02:22:57Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T02:35:22Z ag-1 end ConductionNL/opencatalogi#4224 PR #4244 opened; pipelinq#7134 and thematiq#4761 approved
+- 2027-01-02T03:01:37Z ag-1 run-end 40m reason:other: run window used; reviews posted thematiq#4733/4734/4735/4737, nextcloud-vue#4026, openregister#24449, pipelinq#7134, thematiq#4761; opencatalogi#4224 built, PR #4244 open; nextcloud-vue#4024 left (required check red on base); versioniq#1239 dependabot conflict not taken stories:ConductionNL/opencatalogi#4224
+- 2027-01-02T03:03:52Z ag-1 end ConductionNL/hermiq#3301 approved (run-end line above stands)
+2027-01-02T03:22:40Z ag-1 start as=algorithm-conduction pat=present write=WRITE config skill:yes reviewskill:yes
+- 2027-01-02T03:39:31Z ag-1 notes: reviews posted design-system#1690 (CHANGES), #1689, #1687, #1688, stackiq#3759 (APPROVE); shillinq#5542 held (required Hydra Gates red), shillinq#5573 and opencatalogi#4246 unclaimed (required checks not finished or not run); shillinq#4284 marked blocked on #4283; thematiq#4763 PR #4766 open
+2027-01-02T03:53:05Z ag-1 end ConductionNL/pipelinq#6728 PR #7139 opened; thematiq#4763 PR #4766 opened; reviews posted design-system#1687/1688/1689 (approve), #1690 (changes), stackiq#3759, nextcloud-vue#4028 (approve)
+- 2027-01-02T03:53:05Z ag-1 run-end 30m reason:other: run window used on reviews and two PRs; every remaining queue PR was large, had required checks red or not yet run stories:ConductionNL/pipelinq#6728,ConductionNL/thematiq#4763
+2027-01-02T05:22:58Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T05:33:50Z ag-1 review ConductionNL/pipelinq#7105,pipelinq#7153,planninq#2074 APPROVE x3
+2027-01-02T05:37:37Z ag-1 review dossiq#11414,dossiq#11415 APPROVE; shillinq#5552 HOLD (Hydra Gates red, gate 53); learniq#4694 unclaimed (too large for time left)
+2027-01-02T05:44:27Z ag-1 end ConductionNL/dossiq#11290 slice PriorityRaiseRuleController::rowOf in dossiq#11431
+- 2027-01-02T05:44:27Z ag-1 run-end 27m reason:other: review queue emptied (one unfixable 12k-line changes row left), the only ready story returned was a Kernel-contract story released as not buildable, then one refactoring slice opened; a second slice did not fit the 45-minute mark stories:ConductionNL/dossiq#11290
+2027-01-02T05:51:07Z ag-1 review shillinq#5581,thematiq#4762,dossiq#11397 APPROVE; decidiq#3791 unclaimed (required checks not finished)
+- 2027-01-02T05:56:26Z ag-1 run-end 35m reason:other: review queue left only rows I could not act on (a 12,000-line token sync and a 5,900-line phpmd split, both conflicting; large green PRs needed 35 minutes; PRs with required checks still queued were not approved), and the open cleanup stories left needed a class split or Kernel contract stories:ConductionNL/dossiq#11290,ConductionNL/openregister#23759(released not-buildable),ConductionNL/opencatalogi#4037(released)
