@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
+use OCA\OpenRegister\BackgroundJob\DestructionExecutionJobInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\Archival\ApprovalChoice;
@@ -112,6 +113,28 @@ class DestructionServiceApproveTest extends TestCase {
 		$this->assertCount(1, $approved['approvals']);
 		$this->assertSame(2, $approved['approvals'][0]['destroyedOverConflict']);
 		$this->assertSame('archivaris-1', $approved['approvals'][0]['userId']);
+	}
+
+	/**
+	 * Scenario: Full approval triggers batch destruction (archival-destruction-workflow).
+	 *
+	 * @return void
+	 */
+	public function testFullApprovalApprovesTheListAndQueuesItsExecutionJob(): void {
+		$list = $this->listWith([]);
+		$list['objects'] = array_map(static fn (int $n): array => ['uuid' => 'object-'.$n, 'decision' => 'destroy'], range(1, 15));
+		$this->jobList->expects($this->once())->method('add')->with(
+			DestructionExecutionJobInterface::JOB_CLASS,
+			[DestructionExecutionJobInterface::ARGUMENT_LIST_UUID => 'dl-1']
+		);
+
+		$approved = $this->approve(list: $list);
+
+		$this->assertSame(DestructionService::STATUS_APPROVED, $approved['status']);
+		$this->assertCount(15, $approved['objects']);
+		$this->assertSame('archivaris-1', $approved['approvals'][0]['userId']);
+		$this->assertSame('approve_all', $approved['approvals'][0]['action']);
+		$this->assertNotFalse(strtotime($approved['approvals'][0]['approvedAt']), 'the approval records when it was given');
 	}
 
 	public function testAListWithoutOverriddenConflictsRecordsZero(): void {
