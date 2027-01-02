@@ -23,6 +23,7 @@
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface;
 use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationInterface;
 use OCP\IGroupManager;
