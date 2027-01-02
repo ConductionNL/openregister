@@ -64,7 +64,7 @@ final class TranslationStoreBindingsTest extends TestCase {
 
 	#[DataProvider('bindings')]
 	public function testCoreBindsTheInterface(string $contract, string $class): void {
-		$this->assertSame($class, CoreServiceBindings::BINDINGS[$contract] ?? null);
+		$this->assertSame($class, CoreServiceBindings::bindings()[$contract] ?? null);
 	}
 
 	#[DataProvider('bindings')]

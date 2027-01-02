@@ -49,8 +49,8 @@ final class K15InterfaceBindingsTest extends TestCase {
 
 	#[DataProvider('bindings')]
 	public function testTheBindingIsPresent(string $contract, string $service): void {
-		$this->assertArrayHasKey($contract, CoreServiceBindings::BINDINGS);
-		$this->assertSame($service, CoreServiceBindings::BINDINGS[$contract]);
+		$this->assertArrayHasKey($contract, CoreServiceBindings::bindings());
+		$this->assertSame($service, CoreServiceBindings::bindings()[$contract]);
 	}//end testTheBindingIsPresent()
 
 	#[DataProvider('bindings')]

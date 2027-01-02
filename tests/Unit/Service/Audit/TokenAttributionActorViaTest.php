@@ -98,7 +98,7 @@ final class TokenAttributionActorViaTest extends TestCase {
 	}//end testAGrantWithoutAnIdCarriesNoActorVia()
 
 	public function testTheGrantPortIsTheOneSharedTokenGrantSource(): void {
-		$this->assertSame(TokenGrantSource::class, CoreServiceBindings::BINDINGS[CurrentTokenGrantInterface::class]);
+		$this->assertSame(TokenGrantSource::class, CoreServiceBindings::bindings()[CurrentTokenGrantInterface::class]);
 		$this->assertInstanceOf(CurrentTokenGrantInterface::class, new TokenGrantSource());
 	}//end testTheGrantPortIsTheOneSharedTokenGrantSource()
 

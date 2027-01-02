@@ -69,7 +69,7 @@ final class ManagedFoldersRolesTest extends TestCase {
 
 	#[DataProvider('roles')]
 	public function testTheRoleIsBoundToTheService(string $role): void {
-		self::assertSame(FolderManagementHandler::class, CoreServiceBindings::BINDINGS[$role] ?? null);
+		self::assertSame(FolderManagementHandler::class, CoreServiceBindings::bindings()[$role] ?? null);
 	}//end testTheRoleIsBoundToTheService()
 
 	public function testTheRolesPartitionTheUnion(): void {

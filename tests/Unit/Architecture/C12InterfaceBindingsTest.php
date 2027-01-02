@@ -127,12 +127,12 @@ final class C12InterfaceBindingsTest extends TestCase {
 	public function testTheInterfaceIsBound(string $class): void {
 		$contract = self::cases()['classes'][$class];
 		if ($contract === null) {
-			$this->assertNotContains($class, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings()), $class . ' is reached through a builder, not bound');
+			$this->assertNotContains($class, (ContractBindings::bindings() + CoreServiceBindings::bindings() + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings()), $class . ' is reached through a builder, not bound');
 			return;
 		}
 
-		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings()));
-		$this->assertSame($class, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings())[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + CoreServiceBindings::bindings() + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings()));
+		$this->assertSame($class, (ContractBindings::bindings() + CoreServiceBindings::bindings() + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + IntegrationWiring::bindings())[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**

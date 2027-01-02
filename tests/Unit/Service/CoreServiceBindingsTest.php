@@ -59,8 +59,8 @@ final class CoreServiceBindingsTest extends TestCase {
 		ServiceRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertNotSame([], CoreServiceBindings::BINDINGS);
-		$this->assertSame(CoreServiceBindings::BINDINGS, array_intersect_key($aliases, CoreServiceBindings::BINDINGS));
+		$this->assertNotSame([], CoreServiceBindings::bindings());
+		$this->assertSame(CoreServiceBindings::bindings(), array_intersect_key($aliases, CoreServiceBindings::bindings()));
 	}//end testServiceRegistrarAliasesEveryEntry()
 
 	/**
@@ -69,7 +69,7 @@ final class CoreServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryInterfaceIsImplementedByItsClass(): void {
-		foreach (CoreServiceBindings::BINDINGS as $interface => $class) {
+		foreach (CoreServiceBindings::bindings() as $interface => $class) {
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryInterfaceIsImplementedByItsClass()
@@ -83,7 +83,7 @@ final class CoreServiceBindingsTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		(new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);
 
-		foreach (CoreServiceBindings::BINDINGS as $interface => $class) {
+		foreach (CoreServiceBindings::bindings() as $interface => $class) {
 			$targets = array_column(array_filter($context->aliases, static fn (array $alias): bool => $alias['alias'] === $interface), 'target');
 			$this->assertSame([$class], $targets, $interface . ' is aliased once, to ' . $class);
 			$this->assertNotContains($interface, $context->services, $interface . ' has no factory of its own');
@@ -100,7 +100,7 @@ final class CoreServiceBindingsTest extends TestCase {
 		ContractBindings::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertSame([], array_intersect_key($aliases, CoreServiceBindings::BINDINGS));
+		$this->assertSame([], array_intersect_key($aliases, CoreServiceBindings::bindings()));
 	}//end testContractBindingsDoesNotRegisterThemAgain()
 
 	/**
@@ -111,9 +111,9 @@ final class CoreServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePlaceholdersAndTheSearchProfileAreBoundByCore(): void {
-		$this->assertSame(PlaceholderResolver::class, CoreServiceBindings::BINDINGS[FilterPlaceholdersInterface::class]);
-		$this->assertSame(PlaceholderResolver::class, CoreServiceBindings::BINDINGS[PlaceholderResolverInterface::class]);
-		$this->assertSame(PropertySearchProfile::class, CoreServiceBindings::BINDINGS[PropertySearchProfileInterface::class]);
+		$this->assertSame(PlaceholderResolver::class, CoreServiceBindings::bindings()[FilterPlaceholdersInterface::class]);
+		$this->assertSame(PlaceholderResolver::class, CoreServiceBindings::bindings()[PlaceholderResolverInterface::class]);
+		$this->assertSame(PropertySearchProfile::class, CoreServiceBindings::bindings()[PropertySearchProfileInterface::class]);
 		$this->assertTrue(is_subclass_of(PlaceholderResolverInterface::class, FilterPlaceholdersInterface::class));
 	}//end testThePlaceholdersAndTheSearchProfileAreBoundByCore()
 
@@ -124,7 +124,7 @@ final class CoreServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSemanticProvidersPortIsTheCatalogue(): void {
-		$this->assertSame(SemanticProviderCatalogue::class, CoreServiceBindings::BINDINGS[SemanticProvidersInterface::class]);
+		$this->assertSame(SemanticProviderCatalogue::class, CoreServiceBindings::bindings()[SemanticProvidersInterface::class]);
 		$this->assertTrue(is_subclass_of(SemanticProviderCatalogue::class, SemanticProvidersInterface::class));
 	}//end testTheSemanticProvidersPortIsTheCatalogue()
 
@@ -138,7 +138,7 @@ final class CoreServiceBindingsTest extends TestCase {
 		$port    = \OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class;
 		$service = \OCA\OpenRegister\Service\Delegation\DelegationService::class;
 
-		$this->assertSame(expected: $service, actual: CoreServiceBindings::BINDINGS[$port]);
+		$this->assertSame(expected: $service, actual: CoreServiceBindings::bindings()[$port]);
 		$this->assertTrue(condition: is_subclass_of(object_or_class: $service, class: $port));
 	}//end testTheDelegationVerdictsPortIsTheDelegationService()
 
@@ -150,7 +150,7 @@ final class CoreServiceBindingsTest extends TestCase {
 	public function testEveryClassCountsToCore(): void {
 		[$files, $dirs] = $this->csvRows();
 		$elsewhere      = [];
-		foreach (CoreServiceBindings::BINDINGS as $class) {
+		foreach (CoreServiceBindings::bindings() as $class) {
 			$path = 'lib/' . str_replace('\\', '/', substr($class, strlen('OCA\\OpenRegister\\'))) . '.php';
 			$area = $files[$path] ?? $this->directoryArea(path: $path, dirs: $dirs);
 			if ($area !== 'Core') {
@@ -211,4 +211,20 @@ final class CoreServiceBindingsTest extends TestCase {
 
 		return 'no row';
 	}//end directoryArea()
+
+	/**
+	 * The map is read from the JSON file beside the class, and every pair names an interface and a class that exist.
+	 *
+	 * @return void
+	 */
+	public function testTheMapIsReadFromItsJsonFile(): void {
+		$file = (string) file_get_contents(filename: CoreServiceBindings::MAP_FILE);
+		$map  = json_decode(json: $file, associative: true, depth: 2, flags: JSON_THROW_ON_ERROR);
+
+		$this->assertSame(expected: $map, actual: CoreServiceBindings::bindings());
+		foreach (CoreServiceBindings::bindings() as $interface => $class) {
+			$this->assertTrue(condition: interface_exists(interface: $interface), message: $interface . ' is an interface');
+			$this->assertTrue(condition: class_exists(class: $class), message: $class . ' is a class');
+		}
+	}//end testTheMapIsReadFromItsJsonFile()
 }//end class

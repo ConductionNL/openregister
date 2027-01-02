@@ -103,6 +103,6 @@ class ActiveOrganisationReaderTest extends TestCase {
 	 */
 	public function testTheContractIsImplementedAndBound(): void {
 		$this->assertTrue(is_subclass_of(ActiveOrganisationReader::class, ActiveOrganisationReaderInterface::class));
-		$this->assertSame(ActiveOrganisationReader::class, CoreServiceBindings::BINDINGS[ActiveOrganisationReaderInterface::class]);
+		$this->assertSame(ActiveOrganisationReader::class, CoreServiceBindings::bindings()[ActiveOrganisationReaderInterface::class]);
 	}//end testTheContractIsImplementedAndBound()
 }//end class

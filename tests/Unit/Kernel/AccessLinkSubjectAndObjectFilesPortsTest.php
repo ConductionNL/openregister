@@ -42,7 +42,7 @@ use ReflectionProperty;
 final class AccessLinkSubjectAndObjectFilesPortsTest extends TestCase {
 
 	public function testCoreBindsTheSubjectPortToItsParser(): void {
-		$this->assertSame(AccessLinkSubject::class, CoreServiceBindings::BINDINGS[AccessLinkSubjectInterface::class]);
+		$this->assertSame(AccessLinkSubject::class, CoreServiceBindings::bindings()[AccessLinkSubjectInterface::class]);
 		$this->assertTrue(is_subclass_of(AccessLinkSubject::class, AccessLinkSubjectInterface::class));
 	}
 

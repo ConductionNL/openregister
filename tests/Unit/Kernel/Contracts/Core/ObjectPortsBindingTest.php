@@ -59,11 +59,11 @@ final class ObjectPortsBindingTest extends TestCase {
 		return [
 			'reader'      => [ObjectReaderInterface::class, MagicMapper::class, DbRegistrar::bindings()],
 			'tables'      => [ObjectTablesInterface::class, MagicMapper::class, DbRegistrar::bindings()],
-			'writer'      => [ObjectWriterInterface::class, ObjectWrites::class, CoreServiceBindings::BINDINGS],
-			'drafts'      => [ObjectDraftsInterface::class, DraftFinder::class, CoreServiceBindings::BINDINGS],
-			'destruction' => [ObjectDestructionInterface::class, DestructionServices::class, CoreServiceBindings::BINDINGS],
-			'rendering'   => [ObjectRenderingInterface::class, RenderObject::class, CoreServiceBindings::BINDINGS],
-			'deferral'    => [ListenerDeferralInterface::class, ListenerDeferralService::class, CoreServiceBindings::BINDINGS],
+			'writer'      => [ObjectWriterInterface::class, ObjectWrites::class, CoreServiceBindings::bindings()],
+			'drafts'      => [ObjectDraftsInterface::class, DraftFinder::class, CoreServiceBindings::bindings()],
+			'destruction' => [ObjectDestructionInterface::class, DestructionServices::class, CoreServiceBindings::bindings()],
+			'rendering'   => [ObjectRenderingInterface::class, RenderObject::class, CoreServiceBindings::bindings()],
+			'deferral'    => [ListenerDeferralInterface::class, ListenerDeferralService::class, CoreServiceBindings::bindings()],
 		];
 	}
 
@@ -74,7 +74,7 @@ final class ObjectPortsBindingTest extends TestCase {
 	}
 
 	public function testTheDeferralPortIsTheSameSharedInstanceAsTheServiceInterface(): void {
-		$this->assertSame(CoreServiceBindings::BINDINGS[ServiceDeferralInterface::class], CoreServiceBindings::BINDINGS[ListenerDeferralInterface::class]);
+		$this->assertSame(CoreServiceBindings::bindings()[ServiceDeferralInterface::class], CoreServiceBindings::bindings()[ListenerDeferralInterface::class]);
 		$this->assertTrue(is_subclass_of(ServiceDeferralInterface::class, ListenerDeferralInterface::class));
 	}
 

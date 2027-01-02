@@ -43,7 +43,7 @@ final class GraphQLResolverPortTest extends TestCase {
 	 */
 	public function testCoreImplementsAndBindsThePort(): void {
 		$this->assertTrue(is_subclass_of(GraphQLResolver::class, GraphQLObjectResolverInterface::class));
-		$this->assertSame(GraphQLResolver::class, CoreServiceBindings::BINDINGS[GraphQLObjectResolverInterface::class]);
+		$this->assertSame(GraphQLResolver::class, CoreServiceBindings::bindings()[GraphQLObjectResolverInterface::class]);
 	}//end testCoreImplementsAndBindsThePort()
 
 	/**

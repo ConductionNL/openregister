@@ -73,6 +73,6 @@ final class FormPayloadFindingsPortTest extends TestCase {
 	 */
 	public function testPortIsImplementedAndBound(): void {
 		$this->assertInstanceOf(expected: FormPayloadFindingsInterface::class, actual: new FormPayloadFindings());
-		$this->assertSame(expected: FormPayloadFindings::class, actual: CoreServiceBindings::BINDINGS[FormPayloadFindingsInterface::class] ?? null);
+		$this->assertSame(expected: FormPayloadFindings::class, actual: CoreServiceBindings::bindings()[FormPayloadFindingsInterface::class] ?? null);
 	}//end testPortIsImplementedAndBound()
 }//end class

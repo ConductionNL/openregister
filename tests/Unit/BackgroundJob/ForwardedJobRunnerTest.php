@@ -59,7 +59,7 @@ class ForwardedJobRunnerTest extends TestCase {
 	public function testItIsTheActorForwardedJobBoundAsTheCorePort(): void {
 		$this->assertInstanceOf(ActorForwardedJob::class, $this->runner);
 		$this->assertInstanceOf(ActorForwardedRunInterface::class, $this->runner);
-		$this->assertSame(ForwardedJobRunner::class, CoreServiceBindings::BINDINGS[ActorForwardedRunInterface::class] ?? null);
+		$this->assertSame(ForwardedJobRunner::class, CoreServiceBindings::bindings()[ActorForwardedRunInterface::class] ?? null);
 	}
 
 	public function testTheWorkGetsTheEntriesWhileTheCapturedUserIsImpersonatedAndTheSessionIsRestored(): void {

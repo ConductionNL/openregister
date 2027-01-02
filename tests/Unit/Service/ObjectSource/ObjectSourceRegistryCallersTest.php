@@ -93,7 +93,7 @@ class ObjectSourceRegistryCallersTest extends TestCase {
 		$this->assertTrue(is_subclass_of(ObjectSourceRegistry::class, ObjectSourceRegistryInterface::class));
 		$this->assertSame(
 			ObjectSourceRegistry::class,
-			\OCA\OpenRegister\Service\CoreServiceBindings::BINDINGS[ObjectSourceRegistryInterface::class] ?? null
+			\OCA\OpenRegister\Service\CoreServiceBindings::bindings()[ObjectSourceRegistryInterface::class] ?? null
 		);
 	}//end testInterfaceDeclaresWhatCallersUse()
 }//end class

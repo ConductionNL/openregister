@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 class ObjectSlugSeedBindingTest extends TestCase {
 
 	public function testThePortIsBoundToTheHandler(): void {
-		$this->assertSame(ObjectSlugHandler::class, CoreServiceBindings::BINDINGS[ObjectSlugSeedInterface::class] ?? null);
+		$this->assertSame(ObjectSlugHandler::class, CoreServiceBindings::bindings()[ObjectSlugSeedInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(ObjectSlugHandler::class, ObjectSlugSeedInterface::class));
 	}
 }//end class

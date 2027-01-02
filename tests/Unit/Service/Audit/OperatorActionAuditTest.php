@@ -68,6 +68,6 @@ class OperatorActionAuditTest extends TestCase {
 	}
 
 	public function testThePortIsBoundByTheCoreArea(): void {
-		$this->assertSame(OperatorActionAudit::class, CoreServiceBindings::BINDINGS[OperatorActionAuditInterface::class] ?? null);
+		$this->assertSame(OperatorActionAudit::class, CoreServiceBindings::bindings()[OperatorActionAuditInterface::class] ?? null);
 	}
 }

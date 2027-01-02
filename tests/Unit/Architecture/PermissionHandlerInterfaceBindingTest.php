@@ -66,7 +66,7 @@ final class PermissionHandlerInterfaceBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInterfaceIsBound(): void {
-		$this->assertSame(PermissionHandler::class, CoreServiceBindings::BINDINGS[PermissionHandlerInterface::class] ?? null);
+		$this->assertSame(PermissionHandler::class, CoreServiceBindings::bindings()[PermissionHandlerInterface::class] ?? null);
 	}//end testTheInterfaceIsBound()
 
 	/**

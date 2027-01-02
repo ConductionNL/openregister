@@ -67,7 +67,7 @@ class MandateEvidenceTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePortIsBoundToTheCoreClass(): void {
-		$this->assertSame(MandateEvidence::class, CoreServiceBindings::BINDINGS[MandateEvidenceInterface::class] ?? null);
+		$this->assertSame(MandateEvidence::class, CoreServiceBindings::bindings()[MandateEvidenceInterface::class] ?? null);
 	}//end testThePortIsBoundToTheCoreClass()
 
 	/**

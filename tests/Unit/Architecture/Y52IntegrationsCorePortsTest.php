@@ -45,8 +45,8 @@ class Y52IntegrationsCorePortsTest extends TestCase {
 	 */
 	public function testThePortsResolveToTheSameClassAsCoresInterfaces(): void {
 		self::assertContains(SharePrincipalsInterface::class, class_implements(SharePrincipalDeriverInterface::class));
-		self::assertSame(SharePrincipalDeriver::class, CoreServiceBindings::BINDINGS[SharePrincipalsInterface::class] ?? null);
-		self::assertSame(CoreServiceBindings::BINDINGS[SharePrincipalDeriverInterface::class], CoreServiceBindings::BINDINGS[SharePrincipalsInterface::class]);
+		self::assertSame(SharePrincipalDeriver::class, CoreServiceBindings::bindings()[SharePrincipalsInterface::class] ?? null);
+		self::assertSame(CoreServiceBindings::bindings()[SharePrincipalDeriverInterface::class], CoreServiceBindings::bindings()[SharePrincipalsInterface::class]);
 
 		self::assertContains(RegisterSchemaCatalogInterface::class, class_implements(SchemaCatalogInterface::class));
 		self::assertSame(LazySchemaCatalog::class, DbRegistrar::bindings()[RegisterSchemaCatalogInterface::class] ?? null);

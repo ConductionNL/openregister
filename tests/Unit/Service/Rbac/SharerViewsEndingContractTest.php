@@ -38,7 +38,7 @@ final class SharerViewsEndingContractTest extends TestCase {
 	public function testTheContractIsBoundToTheCoreClass(): void {
 		$this->assertSame(
 			SharerFolderAccess::class,
-			CoreServiceBindings::BINDINGS[SharerViewsEndingInterface::class] ?? null,
+			CoreServiceBindings::bindings()[SharerViewsEndingInterface::class] ?? null,
 		);
 		$this->assertTrue((new ReflectionClass(SharerFolderAccess::class))->implementsInterface(SharerViewsEndingInterface::class));
 	}

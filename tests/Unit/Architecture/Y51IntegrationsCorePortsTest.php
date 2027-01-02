@@ -33,7 +33,7 @@ final class Y51IntegrationsCorePortsTest extends TestCase {
 		$this->assertTrue(is_subclass_of(ObjectSourceRegistry::class, ObjectSourceProvidersInterface::class));
 		$this->assertSame(
 			ObjectSourceRegistry::class,
-			CoreServiceBindings::BINDINGS[ObjectSourceProvidersInterface::class] ?? null
+			CoreServiceBindings::bindings()[ObjectSourceProvidersInterface::class] ?? null
 		);
 	}//end testTheObjectSourceRegistryIsBoundToTheProvidersPortByCore()
 

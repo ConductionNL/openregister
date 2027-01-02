@@ -55,9 +55,9 @@ class IntegrationsSourcesPortsTest extends TestCase {
 	}
 
 	public function testCoreBindsEachPortToTheClassItAlreadyUsed(): void {
-		$this->assertSame(DbalConnectionFactory::class, CoreServiceBindings::BINDINGS[DbalConnectionsInterface::class]);
-		$this->assertSame(DatabaseIntrospectionService::class, CoreServiceBindings::BINDINGS[DatabaseIntrospectionInterface::class]);
-		$this->assertSame(QueryPreviewService::class, CoreServiceBindings::BINDINGS[QueryPreviewInterface::class]);
+		$this->assertSame(DbalConnectionFactory::class, CoreServiceBindings::bindings()[DbalConnectionsInterface::class]);
+		$this->assertSame(DatabaseIntrospectionService::class, CoreServiceBindings::bindings()[DatabaseIntrospectionInterface::class]);
+		$this->assertSame(QueryPreviewService::class, CoreServiceBindings::bindings()[QueryPreviewInterface::class]);
 	}
 
 	public function testTheCoreInterfacesExtendThePorts(): void {

@@ -73,7 +73,7 @@ final class OrganisationServiceRolesTest extends TestCase {
 
 	#[DataProvider('roles')]
 	public function testTheRoleIsBoundToTheService(string $role): void {
-		self::assertSame(OrganisationService::class, CoreServiceBindings::BINDINGS[$role] ?? null);
+		self::assertSame(OrganisationService::class, CoreServiceBindings::bindings()[$role] ?? null);
 	}//end testTheRoleIsBoundToTheService()
 
 	public function testTheRolesCoverTheInterface(): void {

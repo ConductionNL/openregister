@@ -42,11 +42,13 @@ final class M09InterfaceBindingsTest extends TestCase {
 	/**
 	 * Interface => [class, its top-level lib component, the registrar map].
 	 *
-	 * @var array<class-string, array{0: class-string, 1: string, 2: array<class-string, class-string>}>
+	 * @return array<class-string, array{0: class-string, 1: string, 2: array<class-string, class-string>}>
 	 */
-	private const BINDINGS = [
-		ObjectSearchResultFormatterInterface::class => [ObjectSearchResultFormatter::class, 'Service', CoreServiceBindings::BINDINGS],
-	];
+	private static function bindings(): array {
+		return [
+			ObjectSearchResultFormatterInterface::class => [ObjectSearchResultFormatter::class, 'Service', CoreServiceBindings::bindings()],
+		];
+	}//end bindings()
 
 	/**
 	 * The registrar map binds the interface to the class, which implements it.
@@ -54,7 +56,7 @@ final class M09InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachInterfaceIsBoundAndImplemented(): void {
-		foreach (self::BINDINGS as $contract => [$service, , $map]) {
+		foreach (self::bindings() as $contract => [$service, , $map]) {
 			$this->assertArrayHasKey($contract, $map);
 			$this->assertSame($service, $map[$contract]);
 			$this->assertContains($contract, class_implements($service));
@@ -75,7 +77,7 @@ final class M09InterfaceBindingsTest extends TestCase {
 			$resolved[$alias['alias']] = $alias['target'];
 		}
 
-		foreach (self::BINDINGS as $contract => [$service]) {
+		foreach (self::bindings() as $contract => [$service]) {
 			$this->assertArrayHasKey($contract, $resolved);
 			$this->assertSame($service, $resolved[$contract]);
 		}
@@ -88,7 +90,7 @@ final class M09InterfaceBindingsTest extends TestCase {
 	 */
 	public function testNoFileOutsideTheComponentNamesTheClass(): void {
 		$lib = dirname(__DIR__, 3) . '/lib';
-		foreach (self::BINDINGS as [$service, $component]) {
+		foreach (self::bindings() as [$service, $component]) {
 			$short = (new ReflectionClass($service))->getShortName();
 			$offenders = [];
 			$files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($lib, RecursiveDirectoryIterator::SKIP_DOTS));

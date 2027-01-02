@@ -73,6 +73,6 @@ final class TenantLifecycleRolesTest extends TestCase {
 	}//end testTheConstantsKeepTheirValues()
 
 	public function testTheTransitionsRoleIsBoundToTheService(): void {
-		self::assertSame(TenantLifecycleService::class, CoreServiceBindings::BINDINGS[TenantTransitionsInterface::class] ?? null);
+		self::assertSame(TenantLifecycleService::class, CoreServiceBindings::bindings()[TenantTransitionsInterface::class] ?? null);
 	}//end testTheTransitionsRoleIsBoundToTheService()
 }//end class

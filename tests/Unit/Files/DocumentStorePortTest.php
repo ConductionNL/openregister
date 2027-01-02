@@ -36,8 +36,8 @@ use ReflectionMethod;
 class DocumentStorePortTest extends TestCase {
 
 	public function testCoreBindsThePortToTheDocumentStore(): void {
-		$this->assertSame(DocumentStore::class, CoreServiceBindings::BINDINGS[DocumentStoreInterface::class]);
-		$this->assertSame(DocumentStore::class, CoreServiceBindings::BINDINGS[DocumentStoreRootInterface::class]);
+		$this->assertSame(DocumentStore::class, CoreServiceBindings::bindings()[DocumentStoreInterface::class]);
+		$this->assertSame(DocumentStore::class, CoreServiceBindings::bindings()[DocumentStoreRootInterface::class]);
 		$this->assertTrue(is_subclass_of(DocumentStore::class, DocumentStoreInterface::class));
 	}//end testCoreBindsThePortToTheDocumentStore()
 

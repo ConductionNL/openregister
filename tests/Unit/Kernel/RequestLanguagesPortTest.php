@@ -64,8 +64,8 @@ final class RequestLanguagesPortTest extends TestCase {
 	public function testThePortResolvesToTheSharedLanguageService(): void {
 		// MagicMapper asks the container for the port; it must reach the same
 		// request-scoped instance the language middleware fills.
-		$this->assertSame(LanguageService::class, CoreServiceBindings::BINDINGS[RequestLanguagesInterface::class]);
-		$this->assertSame(CoreServiceBindings::BINDINGS[LanguageServiceInterface::class], CoreServiceBindings::BINDINGS[RequestLanguagesInterface::class]);
+		$this->assertSame(LanguageService::class, CoreServiceBindings::bindings()[RequestLanguagesInterface::class]);
+		$this->assertSame(CoreServiceBindings::bindings()[LanguageServiceInterface::class], CoreServiceBindings::bindings()[RequestLanguagesInterface::class]);
 	}
 
 	public function testTheSearchHandlerTakesThePort(): void {

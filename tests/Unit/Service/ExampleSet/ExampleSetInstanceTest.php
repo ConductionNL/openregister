@@ -175,7 +175,7 @@ class ExampleSetInstanceTest extends TestCase {
 	 */
 	public function testTheInstanceIsTheBoundExampleOrganisationsPort(): void {
 		$this->assertInstanceOf(ExampleOrganisationsInterface::class, $this->instance());
-		$this->assertSame(ExampleSetInstance::class, CoreServiceBindings::BINDINGS[ExampleOrganisationsInterface::class]);
+		$this->assertSame(ExampleSetInstance::class, CoreServiceBindings::bindings()[ExampleOrganisationsInterface::class]);
 		$this->assertSame(
 			['deleted', 'left', 'in use', 'failed'],
 			[ExampleSetInstance::DELETED, ExampleSetInstance::LEFT, ExampleSetInstance::IN_USE, ExampleSetInstance::FAILED]

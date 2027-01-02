@@ -75,7 +75,7 @@ final class G10InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('contracts')]
 	public function testTheContractIsBoundToTheClass(string $contract, string $class): void {
-		$this->assertSame($class, CoreServiceBindings::BINDINGS[$contract] ?? null);
+		$this->assertSame($class, CoreServiceBindings::bindings()[$contract] ?? null);
 
 		$context = new RecordingRegistrationContext();
 		ServiceRegistrar::register(context: $context);

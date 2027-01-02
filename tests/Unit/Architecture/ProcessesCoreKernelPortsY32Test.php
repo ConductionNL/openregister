@@ -83,7 +83,7 @@ final class ProcessesCoreKernelPortsY32Test extends TestCase {
 	 * @return void
 	 */
 	public function testTheTenancyPortIsBoundToTheOrganisationService(): void {
-		$this->assertSame(OrganisationService::class, CoreServiceBindings::BINDINGS[TenancyInterface::class] ?? null);
+		$this->assertSame(OrganisationService::class, CoreServiceBindings::bindings()[TenancyInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(OrganisationService::class, TenancyInterface::class));
 	}//end testTheTenancyPortIsBoundToTheOrganisationService()
 

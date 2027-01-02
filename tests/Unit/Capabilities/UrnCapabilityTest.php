@@ -72,6 +72,6 @@ class UrnCapabilityTest extends TestCase {
 		$this->assertTrue(is_subclass_of(UrnServiceInterface::class, UrnInstanceInterface::class));
 		$this->assertTrue(is_subclass_of(UrnService::class, UrnInstanceInterface::class));
 		$this->assertSame('nl-or', UrnServiceInterface::DEFAULT_NID);
-		$this->assertSame(UrnService::class, CoreServiceBindings::BINDINGS[UrnInstanceInterface::class] ?? null);
+		$this->assertSame(UrnService::class, CoreServiceBindings::bindings()[UrnInstanceInterface::class] ?? null);
 	}
 }

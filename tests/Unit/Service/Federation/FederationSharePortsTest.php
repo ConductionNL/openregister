@@ -56,7 +56,7 @@ class FederationSharePortsTest extends TestCase {
 	 */
 	#[DataProvider('ports')]
 	public function testThePortIsBoundToItsCoreClass(string $port, string $class): void {
-		self::assertSame($class, CoreServiceBindings::BINDINGS[$port] ?? null);
+		self::assertSame($class, CoreServiceBindings::bindings()[$port] ?? null);
 		self::assertContains($port, class_implements($class));
 	}//end testThePortIsBoundToItsCoreClass()
 

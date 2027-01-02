@@ -63,20 +63,22 @@ final class D2InterfaceBindingsTest extends TestCase {
 	/**
 	 * Class => [its interface, the BINDINGS that bind it, its component].
 	 *
-	 * @var array<class-string, array{0: class-string, 1: array<class-string, class-string>, 2: string}>
+	 * @return array<class-string, array{0: class-string, 1: array<class-string, class-string>, 2: string}>
 	 */
-	private const CLASSES = [
-		AggregationRunner::class => [AggregationRunnerInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		BatchOperationStatus::class => [BatchOperationStatusInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		FacetCacheVersion::class => [FacetCacheVersionInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		ObjectEventGate::class => [ObjectEventGateInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		ObjectService::class => [ObjectStreamingSaveInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		ObjectSlugBackfillService::class => [ObjectSlugBackfillServiceInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		QueryHandler::class => [QueryHandlerInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		RenderObject::class => [RenderObjectInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		SchemaTypeConverter::class => [SchemaTypeConverterInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-		TranslationHandler::class => [TranslationHandlerInterface::class, CoreServiceBindings::BINDINGS, 'Service'],
-	];
+	private static function classes(): array {
+		return [
+			AggregationRunner::class => [AggregationRunnerInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			BatchOperationStatus::class => [BatchOperationStatusInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			FacetCacheVersion::class => [FacetCacheVersionInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			ObjectEventGate::class => [ObjectEventGateInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			ObjectService::class => [ObjectStreamingSaveInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			ObjectSlugBackfillService::class => [ObjectSlugBackfillServiceInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			QueryHandler::class => [QueryHandlerInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			RenderObject::class => [RenderObjectInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			SchemaTypeConverter::class => [SchemaTypeConverterInterface::class, CoreServiceBindings::bindings(), 'Service'],
+			TranslationHandler::class => [TranslationHandlerInterface::class, CoreServiceBindings::bindings(), 'Service'],
+		];
+	}//end classes()
 
 	/**
 	 * Files outside the component that may still name the class => why.
@@ -96,7 +98,7 @@ final class D2InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryClassImplementsItsInterface(): void {
-		foreach (self::CLASSES as $class => $entry) {
+		foreach (self::classes() as $class => $entry) {
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($entry[0]), $class . ' implements ' . $entry[0]);
 		}
 	}//end testEveryClassImplementsItsInterface()
@@ -107,7 +109,7 @@ final class D2InterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryInterfaceIsBound(): void {
-		foreach (self::CLASSES as $class => $entry) {
+		foreach (self::classes() as $class => $entry) {
 			$this->assertSame($class, $this->boundTo(bindings: $entry[1], contract: $entry[0]), $entry[0] . ' is bound');
 		}
 	}//end testEveryInterfaceIsBound()
@@ -119,7 +121,7 @@ final class D2InterfaceBindingsTest extends TestCase {
 	 */
 	public function testNoFileOutsideTheComponentNamesTheClass(): void {
 		$sources = $this->sources();
-		foreach (self::CLASSES as $class => $entry) {
+		foreach (self::classes() as $class => $entry) {
 			$named = array_filter(
 				$sources,
 				fn (string $code, string $path) => $this->outside(path: $path, component: $entry[2]) === true

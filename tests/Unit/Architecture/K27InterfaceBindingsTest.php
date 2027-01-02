@@ -24,8 +24,8 @@ final class K27InterfaceBindingsTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib';
 
 	public function testMdiIconSvgInterfaceIsBoundInTheCoreMap(): void {
-		$this->assertArrayHasKey(MdiIconSvgInterface::class, CoreServiceBindings::BINDINGS);
-		$this->assertSame(MdiIconSvg::class, CoreServiceBindings::BINDINGS[MdiIconSvgInterface::class]);
+		$this->assertArrayHasKey(MdiIconSvgInterface::class, CoreServiceBindings::bindings());
+		$this->assertSame(MdiIconSvg::class, CoreServiceBindings::bindings()[MdiIconSvgInterface::class]);
 	}
 
 	public function testMdiIconSvgImplementsItsInterface(): void {

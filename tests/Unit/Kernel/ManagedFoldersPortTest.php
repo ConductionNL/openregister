@@ -42,7 +42,7 @@ use ReflectionProperty;
 final class ManagedFoldersPortTest extends TestCase {
 
 	public function testThePortResolvesToTheFolderHandler(): void {
-		$this->assertSame(FolderManagementHandler::class, CoreServiceBindings::BINDINGS[ManagedFoldersInterface::class]);
+		$this->assertSame(FolderManagementHandler::class, CoreServiceBindings::bindings()[ManagedFoldersInterface::class]);
 		$this->assertTrue(is_subclass_of(FolderManagementHandler::class, ManagedFoldersInterface::class));
 	}
 

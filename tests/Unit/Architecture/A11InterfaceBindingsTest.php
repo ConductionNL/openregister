@@ -97,7 +97,7 @@ final class A11InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('hubs')]
 	public function testCoreServiceBindingsBindsTheInterface(string $class, string $interface): void {
-		$this->assertSame($class, (CoreServiceBindings::BINDINGS[$interface] ?? null), 'CoreServiceBindings::BINDINGS binds ' . $interface);
+		$this->assertSame($class, (CoreServiceBindings::bindings()[$interface] ?? null), 'CoreServiceBindings::bindings() binds ' . $interface);
 	}//end testCoreServiceBindingsBindsTheInterface()
 
 	/**

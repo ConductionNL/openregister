@@ -209,7 +209,7 @@ final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCoreBindsTheUnreadMarkerPortToItsReadState(): void {
-		$this->assertSame(ReadStateService::class, CoreServiceBindings::BINDINGS[ObjectUnreadMarkerInterface::class] ?? null);
+		$this->assertSame(ReadStateService::class, CoreServiceBindings::bindings()[ObjectUnreadMarkerInterface::class] ?? null);
 		$this->assertArrayNotHasKey(ObjectUnreadMarkerInterface::class, FlowWiring::bindings());
 		$this->assertContains(ObjectUnreadMarkerInterface::class, class_implements(ReadStateService::class));
 	}//end testCoreBindsTheUnreadMarkerPortToItsReadState()
@@ -220,7 +220,7 @@ final class F09ReadStateNotificationInterfaceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCoreBindsTheReadStateCleanupPortToItsReadState(): void {
-		$this->assertSame(ReadStateService::class, CoreServiceBindings::BINDINGS[ObjectReadStateCleanupInterface::class] ?? null);
+		$this->assertSame(ReadStateService::class, CoreServiceBindings::bindings()[ObjectReadStateCleanupInterface::class] ?? null);
 		$this->assertArrayNotHasKey(ObjectReadStateCleanupInterface::class, FlowWiring::bindings());
 		$this->assertContains(ObjectReadStateCleanupInterface::class, class_implements(ReadStateService::class));
 		$this->assertSame(

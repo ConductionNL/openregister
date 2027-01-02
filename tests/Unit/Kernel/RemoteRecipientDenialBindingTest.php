@@ -55,7 +55,7 @@ use Psr\Log\LoggerInterface;
 final class RemoteRecipientDenialBindingTest extends TestCase {
 
 	public function testThePortResolvesToThePermissionEvaluator(): void {
-		$this->assertSame(PermissionHandler::class, CoreServiceBindings::BINDINGS[RemoteRecipientDenialInterface::class] ?? null);
+		$this->assertSame(PermissionHandler::class, CoreServiceBindings::bindings()[RemoteRecipientDenialInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(PermissionExplanationInterface::class, RemoteRecipientDenialInterface::class));
 		$this->assertTrue(is_subclass_of(PermissionHandler::class, RemoteRecipientDenialInterface::class));
 	}

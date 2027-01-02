@@ -41,7 +41,7 @@ final class IntegrationsCoreGrantPortsTest extends TestCase {
 
 	public function testTheCreatorPropertyFilterIsThePortAndBoundToIt(): void {
 		$this->assertContains(SharedObjectPropertiesInterface::class, class_implements(CreatorPropertyFilter::class));
-		$this->assertSame(CreatorPropertyFilter::class, CoreServiceBindings::BINDINGS[SharedObjectPropertiesInterface::class] ?? null);
+		$this->assertSame(CreatorPropertyFilter::class, CoreServiceBindings::bindings()[SharedObjectPropertiesInterface::class] ?? null);
 	}
 
 	public function testTheFederationServicesCarryThePortNotTheClass(): void {

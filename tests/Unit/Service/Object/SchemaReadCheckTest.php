@@ -51,6 +51,6 @@ class SchemaReadCheckTest extends TestCase {
 	}
 
 	public function testThePortIsBoundByCore(): void {
-		$this->assertSame(SchemaReadCheck::class, CoreServiceBindings::BINDINGS[SchemaReadCheckInterface::class]);
+		$this->assertSame(SchemaReadCheck::class, CoreServiceBindings::bindings()[SchemaReadCheckInterface::class]);
 	}
 }

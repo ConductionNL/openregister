@@ -59,7 +59,7 @@ final class AggregationRunnerLanguagePortTest extends TestCase {
 	}
 
 	public function testThePortResolvesToTheSharedLanguageService(): void {
-		$this->assertSame(LanguageService::class, CoreServiceBindings::BINDINGS[RequestLanguagesInterface::class]);
+		$this->assertSame(LanguageService::class, CoreServiceBindings::bindings()[RequestLanguagesInterface::class]);
 		$this->assertArrayNotHasKey(RequestLanguagesInterface::class, PlatformServiceBindings::BINDINGS);
 	}
 

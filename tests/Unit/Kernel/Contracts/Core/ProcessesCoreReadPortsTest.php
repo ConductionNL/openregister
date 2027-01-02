@@ -88,12 +88,12 @@ final class ProcessesCoreReadPortsTest extends TestCase {
 
 	public function testTheEntityRelationsDomainAsksTheObjectAccessPort(): void {
 		self::assertSame(ObjectAccessInterface::class, self::parameterType(EntityRelationsDomain::class, 'permissionHandler'));
-		self::assertSame(PermissionHandler::class, CoreServiceBindings::BINDINGS[ObjectAccessInterface::class]);
+		self::assertSame(PermissionHandler::class, CoreServiceBindings::bindings()[ObjectAccessInterface::class]);
 	}//end testTheEntityRelationsDomainAsksTheObjectAccessPort()
 
 	public function testTheReadStateListenerInvalidatesThroughTheUnreadMarkerPort(): void {
 		self::assertSame(ObjectUnreadMarkerInterface::class, self::parameterType(ReadStateInvalidationListener::class, 'readState'));
-		self::assertSame(ReadStateService::class, CoreServiceBindings::BINDINGS[ObjectUnreadMarkerInterface::class]);
+		self::assertSame(ReadStateService::class, CoreServiceBindings::bindings()[ObjectUnreadMarkerInterface::class]);
 		self::assertTrue((new ReflectionMethod(ObjectUnreadMarkerInterface::class, 'invalidate'))->isPublic());
 	}//end testTheReadStateListenerInvalidatesThroughTheUnreadMarkerPort()
 }//end class

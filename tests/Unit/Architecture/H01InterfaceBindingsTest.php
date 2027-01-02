@@ -74,7 +74,7 @@ final class H01InterfaceBindingsTest extends TestCase {
 	 */
 	public function testTheFallbacksBuildTheBoundClasses(): void {
 		$this->assertSame(
-			CoreServiceBindings::BINDINGS[ObjectScopeResolverInterface::class],
+			CoreServiceBindings::bindings()[ObjectScopeResolverInterface::class],
 			get_class(RbacFallbacks::objectScope())
 		);
 		$this->assertInstanceOf(

@@ -91,7 +91,7 @@ final class C02RelationsInterfaceBindingsTest extends TestCase {
 		foreach (self::CLASSES[$class] as $contract) {
 			$this->assertTrue(interface_exists($contract), $contract . ' exists');
 			$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-			$this->assertSame($class, CoreServiceBindings::BINDINGS[$contract] ?? null, $contract . ' is bound');
+			$this->assertSame($class, CoreServiceBindings::bindings()[$contract] ?? null, $contract . ' is bound');
 		}
 	}//end testEachInterfaceIsImplementedAndBound()
 

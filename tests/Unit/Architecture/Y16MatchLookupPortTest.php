@@ -45,7 +45,7 @@ final class Y16MatchLookupPortTest extends TestCase {
 	public function testCoreBindsThePortToMatchResolver(): void {
 		$resolver = new ReflectionClass(objectOrClass: MatchResolver::class);
 		$this->assertTrue(condition: $resolver->implementsInterface(interface: MatchLookupInterface::class));
-		$this->assertSame(expected: MatchResolver::class, actual: CoreServiceBindings::BINDINGS[MatchLookupInterface::class] ?? null);
+		$this->assertSame(expected: MatchResolver::class, actual: CoreServiceBindings::bindings()[MatchLookupInterface::class] ?? null);
 	}//end testCoreBindsThePortToMatchResolver()
 
 	/**

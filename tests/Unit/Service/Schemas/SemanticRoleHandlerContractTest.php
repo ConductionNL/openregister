@@ -57,7 +57,7 @@ class SemanticRoleHandlerContractTest extends TestCase {
 
 		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Core', $contract->getNamespaceName());
 		$this->assertSame(['helpTexts', 'roles', 'violations'], $methods);
-		$this->assertSame(SemanticRoleHandler::class, CoreServiceBindings::BINDINGS[SemanticRoleHandlerInterface::class] ?? null);
+		$this->assertSame(SemanticRoleHandler::class, CoreServiceBindings::bindings()[SemanticRoleHandlerInterface::class] ?? null);
 	}//end testTheContractIsACoreContractBoundToTheHandler()
 
 	/**

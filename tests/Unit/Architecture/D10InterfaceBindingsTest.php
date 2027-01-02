@@ -110,8 +110,8 @@ final class D10InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class, string $contract): void {
-		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS));
-		$this->assertSame($class, (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS)[$contract]);
+		$this->assertArrayHasKey($contract, (ContractBindings::bindings() + CoreServiceBindings::bindings() + ProcessesServiceBindings::BINDINGS));
+		$this->assertSame($class, (ContractBindings::bindings() + CoreServiceBindings::bindings() + ProcessesServiceBindings::BINDINGS)[$contract]);
 	}//end testTheInterfaceIsBound()
 
 	/**

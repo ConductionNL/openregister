@@ -53,7 +53,7 @@ final class ObjectWriteValidationTest extends TestCase {
 	}//end validator()
 
 	public function testThePortIsBoundToItsCoreImplementation(): void {
-		$this->assertSame(ObjectWriteValidation::class, CoreServiceBindings::BINDINGS[ObjectWriteValidationInterface::class] ?? null);
+		$this->assertSame(ObjectWriteValidation::class, CoreServiceBindings::bindings()[ObjectWriteValidationInterface::class] ?? null);
 	}//end testThePortIsBoundToItsCoreImplementation()
 
 	public function testAValidObjectHasNoRefusalAndTheCheckIsPassedOn(): void {

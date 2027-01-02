@@ -74,7 +74,7 @@ final class RecordTemplateServicePortsTest extends TestCase {
 	 * @return void
 	 */
 	public function testPortIsBoundToTheShareResolver(): void {
-		$this->assertSame(ViewShareResolver::class, CoreServiceBindings::BINDINGS[ViewShareRulesInterface::class] ?? null);
+		$this->assertSame(ViewShareResolver::class, CoreServiceBindings::bindings()[ViewShareRulesInterface::class] ?? null);
 		$this->assertInstanceOf(ViewShareRulesInterface::class, new ViewShareResolver());
 		$this->assertSame('owner', ViewShareResolver::ACCESS_OWNER);
 		$this->assertSame('write', ViewShareResolver::ACCESS_WRITE);

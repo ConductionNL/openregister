@@ -79,7 +79,7 @@ final class TenancyUserOrganisationsPortTest extends TestCase {
 	public function testThePortIsBoundToTheOrganisationService(): void {
 		$this->assertSame(
 			expected: OrganisationService::class,
-			actual: CoreServiceBindings::BINDINGS[TenancyUserOrganisationsInterface::class] ?? null
+			actual: CoreServiceBindings::bindings()[TenancyUserOrganisationsInterface::class] ?? null
 		);
 		$this->assertTrue(condition: is_subclass_of(object_or_class: OrganisationService::class, class: TenancyUserOrganisationsInterface::class));
 	}//end testThePortIsBoundToTheOrganisationService()

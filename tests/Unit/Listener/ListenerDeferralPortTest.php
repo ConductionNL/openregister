@@ -74,8 +74,8 @@ final class ListenerDeferralPortTest extends TestCase {
 	 */
 	public function testThePortAndTheCoreInterfaceShareOneService(): void {
 		$this->assertSame(
-			expected: CoreServiceBindings::BINDINGS[CoreDeferral::class],
-			actual: CoreServiceBindings::BINDINGS[ListenerDeferralInterface::class]
+			expected: CoreServiceBindings::bindings()[CoreDeferral::class],
+			actual: CoreServiceBindings::bindings()[ListenerDeferralInterface::class]
 		);
 	}//end testThePortAndTheCoreInterfaceShareOneService()
 

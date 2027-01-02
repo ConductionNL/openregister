@@ -89,8 +89,8 @@ class SearchAuditPortsTest extends TestCase {
 		$audit->auditTrailMapper->recordObjectEvent(event: new ObjectAuditEvent(object: new ObjectEntity(), action: 'dedup.override'));
 	}//end testTheOverrideAuditTakesTheEventPortAlone()
 	public function testTheGraphQLAccessServicesHoldCoresAccessPorts(): void {
-		$this->assertSame(PermissionHandler::class, CoreServiceBindings::BINDINGS[ObjectAccessInterface::class] ?? null);
-		$this->assertSame(PropertyRbacHandler::class, CoreServiceBindings::BINDINGS[PropertyAccessInterface::class] ?? null);
+		$this->assertSame(PermissionHandler::class, CoreServiceBindings::bindings()[ObjectAccessInterface::class] ?? null);
+		$this->assertSame(PropertyRbacHandler::class, CoreServiceBindings::bindings()[PropertyAccessInterface::class] ?? null);
 
 		$types = [];
 		foreach ((new ReflectionClass(GraphQLAccessServices::class))->getConstructor()?->getParameters() ?? [] as $parameter) {
