@@ -2224,3 +2224,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2027-01-02T09:33:46Z rn-6 run-end 24m reason:other: stopped early, context used; own PR pipelinq#6368 conflicts fixed, pipelinq#7224 refactor slice opened, two portaliq reviews posted stories:ConductionNL/pipelinq#6918,ConductionNL/pipelinq#6321
 2027-01-02T09:41:01Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:49:39Z rn-3 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:58:42Z rn-3 end ConductionNL/dossiq#11329 slice ChecklistRunFailure PR #11536; approved portaliq#6304; shillinq#5549 HOLD (Hydra Gates red); closed portaliq#5806 as already built
+2027-01-02T09:58:42Z rn-3 run-end 20m reason:other: stopped early, context used after one review, one slice and one story closed stories:ConductionNL/dossiq#11329,ConductionNL/portaliq#5806
