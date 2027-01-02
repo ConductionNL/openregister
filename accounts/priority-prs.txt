@@ -1,17 +1,12 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
 ConductionNL/decidiq#3769  # FIRST: MT blocker part 2 of 3 (stacked on part 1, 887 lines): membership accounts listener + repair, beta.6; base becomes main after part 1 merges (reopened from feature/, was #3763; reviews not carried over)
-ConductionNL/decidiq#3770  # FIRST: MT blocker part 3 of 3 (approved; base = #3769's branch, retargets to main when #3769 merges)
-ConductionNL/decidiq#3771  # MT: series identity per body + timezone fallback; conflict with #3657 resolved and gate-122 fixed at 42b621d33, needs re-review
-ConductionNL/decidiq#3773  # MT: agenda item links fixes; hold removed, nc-vue bumped to 2.313.0-dev.96 (contains nc-vue#4007), needs review
-ConductionNL/decidiq#3800  # MT release blocker: openapi.json documents 5 routes so OpenApiDocumentTest passes on main (the release run runs the full suite); openapi.json only
-ConductionNL/openregister#24395  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/openregister#24599  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/thematiq#4786  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/dossiq#11501  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/dossiq#11462  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#7206  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/shillinq#5598  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/portaliq#6304  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/portaliq#6386  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/buildiq#2994  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/humaniq#2321  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/decidiq#3773  # MT: agenda item links fixes; hold removed, nc-vue bumped to 2.313.0-dev.96 (contains nc-vue#4007), needs review
+ConductionNL/decidiq#3803  # MT release blocker: MeetingSeriesTab sendSeries uses the shared json helpers so requestTokenOnEveryFetch passes on main (full suite in the release run)
 ConductionNL/openregister#16217  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
