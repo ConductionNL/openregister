@@ -2447,3 +2447,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T10:33:19Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T10:48:27Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T10:53:28Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T11:15:45Z cx-6 end ConductionNL/openregister#23745 Task 103->53 and Schema 109->48 outside methods pushed on feature/23745/entities-schema-task-object (2d4b3da); ObjectEntity next (trait split reorders properties); review of openregister#24432 was HOLD (phpstan red on head, not on base) and unclaimed
+- 2027-01-02T11:15:45Z cx-6 run-end 43m reason:other: 45-minute run used, story continued next run stories:ConductionNL/openregister#23745
