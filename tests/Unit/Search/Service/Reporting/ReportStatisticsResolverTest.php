@@ -12,6 +12,7 @@ use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportStatisticsResolver;
+use OCA\OpenRegister\Search\Service\Reporting\ReportWidgetSources;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
@@ -107,11 +108,9 @@ class ReportStatisticsResolverTest extends TestCase {
 			static fn (array $dashboard, array $widgets): string => (string)json_encode(array_column($widgets, 'data'))
 		);
 		$render = new ReportRenderService(
-			$this->createMock(AggregationRunnerInterface::class),
-			$this->createMock(GraphQLService::class),
+			new ReportWidgetSources($this->createMock(AggregationRunnerInterface::class), $this->createMock(GraphQLService::class), $this->resolver('admin', admin: true)),
 			new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf),
-			$this->createMock(LoggerInterface::class),
-			$this->resolver('admin', admin: true)
+			$this->createMock(LoggerInterface::class)
 		);
 
 		$rendered = $render->render(['titel' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'statistics', 'endpoint' => 'audit-trail/statistics']]]], 'pdf');
@@ -127,11 +126,9 @@ class ReportStatisticsResolverTest extends TestCase {
 		$logger->expects($this->never())->method('warning');
 		$logger->expects($this->never())->method('error');
 		$render = new ReportRenderService(
-			$this->createMock(AggregationRunnerInterface::class),
-			$this->createMock(GraphQLService::class),
+			new ReportWidgetSources($this->createMock(AggregationRunnerInterface::class), $this->createMock(GraphQLService::class), $this->resolver('admin', admin: true)),
 			new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf),
-			$logger,
-			$this->resolver('admin', admin: true)
+			$logger
 		);
 
 		$rendered = $render->render(['titel' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'sparql']]]], 'pdf');

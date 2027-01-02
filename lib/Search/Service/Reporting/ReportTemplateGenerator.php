@@ -82,26 +82,45 @@ class ReportTemplateGenerator {
 	public const DEFAULT_DATE_FIELD = '_created';
 
 	/**
+	 * Rolls a grouped section up, lists its vocabulary and notes values counted twice.
+	 *
+	 * @var ReportGroupedExtras
+	 */
+	private readonly ReportGroupedExtras $grouped;
+
+	/**
+	 * Verifies the audit-trail chain of an `audit-chain` section's objects; null refuses such a section.
+	 *
+	 * @var ReportAuditChainSection|null
+	 */
+	private readonly ?ReportAuditChainSection $auditChain;
+
+	/**
+	 * Counts a template whose data source is the audit trail; null refuses such a template.
+	 *
+	 * @var ReportAuditTrailCounts|null
+	 */
+	private readonly ?ReportAuditTrailCounts $auditTrail;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ReportRowSections $sectionQuery Counts each section with the caller's rights, conditions, classify and rows sections included.
 	 * @param ReportRenderService $renderService Writes the report in the chosen format.
 	 * @param ReportTemplateServices $services The audience check and the export package renderer, each optional; without an audience check
 	 *                                         a template that names an audience is refused, without a renderer a package format is.
-	 * @param ReportGroupedExtras $grouped Rolls a grouped section up along its tree, lists its whole vocabulary and notes values
-	 *                                     counted twice; each is optional, and without the roll-up a `rollUp` is refused.
-	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
-	 *                                                 without it such a section is refused.
-	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
+	 * @param ReportSectionExtras $extras The grouped-section helpers and the audit-chain and audit-trail readers, each optional;
+	 *                                    a section or template that needs an absent one is refused.
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
 		private readonly ReportRenderService $renderService,
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
-		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
-		private readonly ?ReportAuditChainSection $auditChain = null,
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
+		ReportSectionExtras $extras = new ReportSectionExtras(),
 	) {
+		$this->grouped    = $extras->grouped;
+		$this->auditChain = $extras->auditChain;
+		$this->auditTrail = $extras->auditTrail;
 	}//end __construct()
 
 	/**

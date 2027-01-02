@@ -39,10 +39,8 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
-use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -77,18 +75,14 @@ class ReportRenderService {
 	/**
 	 * Constructor.
 	 *
-	 * @param AggregationRunnerInterface $aggregationRunner Server-side aggregation runner.
-	 * @param GraphQLService             $graphqlService    GraphQL executor.
-	 * @param ReportWriters              $writers           The spreadsheet, HTML and PDF writers.
-	 * @param LoggerInterface            $logger            Logger.
-	 * @param ReportStatisticsResolver|null $statistics     Server-side reads of `statistics` widgets (#1372).
+	 * @param ReportWidgetSources $sources The aggregation, GraphQL and statistics readers widget data resolves through.
+	 * @param ReportWriters       $writers The spreadsheet, HTML and PDF writers.
+	 * @param LoggerInterface     $logger  Logger.
 	 */
 	public function __construct(
-		private readonly AggregationRunnerInterface $aggregationRunner,
-		private readonly GraphQLService $graphqlService,
+		private readonly ReportWidgetSources $sources,
 		private readonly ReportWriters $writers,
 		private readonly LoggerInterface $logger,
-		private readonly ?ReportStatisticsResolver $statistics = null,
 	) {
 	}//end __construct()
 
@@ -277,7 +271,7 @@ class ReportRenderService {
 		}
 
 		if ($mode === 'statistics') {
-			return $this->statistics?->resolve(dataSource: $dataSource);
+			return $this->sources->statistics?->resolve(dataSource: $dataSource);
 		}
 
 		return null;
@@ -302,7 +296,7 @@ class ReportRenderService {
 		// authoritative reason is dashboard-read, not the
 		// schema's `list` permission. The dashboard's own
 		// RBAC gate already filtered the viewer at load time.
-		return $this->aggregationRunner->run(
+		return $this->sources->aggregationRunner->run(
 			ref: new NamedAggregationRef(register: $register, schema: $schema, name: $aggregation),
 			options: new NamedAggregationOptions(bypassRbac: true)
 		);
@@ -321,7 +315,7 @@ class ReportRenderService {
 			return null;
 		}
 
-		return $this->graphqlService->execute(query: $query);
+		return $this->sources->graphqlService->execute(query: $query);
 	}//end runGraphQL()
 
 	/**

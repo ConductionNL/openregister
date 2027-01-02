@@ -34,6 +34,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
@@ -86,7 +87,7 @@ final class ReportMultiValueGroupsTest extends TestCase {
 			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
 			$render,
 			new ReportTemplateServices(),
-			new ReportGroupedExtras(multiValue: new ReportMultiValueGroups(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class))))
+			new ReportSectionExtras(new ReportGroupedExtras(multiValue: new ReportMultiValueGroups(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))))
 		);
 		$generator->generate(
 			['name' => 'Per theme', 'dataSource' => ['register' => 'publications', 'schema' => 'document'], 'sections' => [$section]],
