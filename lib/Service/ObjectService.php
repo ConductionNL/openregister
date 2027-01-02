@@ -8456,21 +8456,50 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $run['deleted'][]     = $scope['uuid'];
         $run['cascadeCount'] += $this->removal->deleteHandler->getLastCascadeCount();
+        self::recordBulkDeletedPair(scope: $scope, run: $run);
+    }//end recordBulkDeleted()
+
+    /**
+     * Record a deleted row's register and schema pair for cache invalidation, when it has a schema.
+     *
+     * @param array $scope The deleted row's scope.
+     * @param array $run   The bulk delete run.
+     *
+     * @return void
+     *
+     * @spec exclude Bulk-delete loop over deleteHandler->deleteObject(); per-object RESTRICT/CASCADE behavior owned by referential-integrity.
+     */
+    private static function recordBulkDeletedPair(array $scope, array &$run): void
+    {
         if ($scope['schemaId'] === null || $scope['schemaId'] === '') {
             return;
         }
 
-        $registerIdInt = null;
-        if ($scope['registerId'] !== null && $scope['registerId'] !== '') {
-            $registerIdInt = (int) $scope['registerId'];
-        }
-
-        $schemaIdInt = (int) $scope['schemaId'];
+        $registerIdInt = self::bulkDeletedRegisterId(scope: $scope);
+        $schemaIdInt   = (int) $scope['schemaId'];
         $run['pairs'][($registerIdInt ?? 'null').':'.$schemaIdInt] = [
             'registerId' => $registerIdInt,
             'schemaId'   => $schemaIdInt,
         ];
-    }//end recordBulkDeleted()
+    }//end recordBulkDeletedPair()
+
+    /**
+     * A deleted row's register id as an int, or null when the scope has none.
+     *
+     * @param array $scope The deleted row's scope.
+     *
+     * @return int|null The register id.
+     *
+     * @spec exclude Bulk-delete loop over deleteHandler->deleteObject(); per-object RESTRICT/CASCADE behavior owned by referential-integrity.
+     */
+    private static function bulkDeletedRegisterId(array $scope): ?int
+    {
+        if ($scope['registerId'] !== null && $scope['registerId'] !== '') {
+            return (int) $scope['registerId'];
+        }
+
+        return null;
+    }//end bulkDeletedRegisterId()
 
     /**
      * Batch-resolve the entities (and thus register/schema scopes) for a set of UUIDs.
@@ -8492,13 +8521,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $resolved = [];
         try {
-            $entities = $this->objectMapper->findStoredAcrossAllMagicTablesIncludingDeleted(uuids: $uuids);
-            foreach ($entities as $entity) {
-                $entityUuid = $entity->getUuid();
-                if ($entityUuid !== null && $entityUuid !== '') {
-                    $resolved[$entityUuid] = $entity;
-                }
-            }
+            $resolved = self::entitiesByUuid(
+                entities: $this->objectMapper->findStoredAcrossAllMagicTablesIncludingDeleted(uuids: $uuids)
+            );
         } catch (\Throwable $batchError) {
             $this->logger->warning(
                 message: '[ObjectService] Bulk delete batch scope resolution failed; falling back to per-uuid lookups',
@@ -8508,6 +8533,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $resolved;
     }//end batchResolveDeleteScopes()
+
+    /**
+     * Key entities by their uuid, leaving out those without one.
+     *
+     * @param iterable $entities The entities the batch lookup found.
+     *
+     * @return array<string, \OCA\OpenRegister\Db\ObjectEntity> The entities keyed by uuid.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private static function entitiesByUuid(iterable $entities): array
+    {
+        $resolved = [];
+        foreach ($entities as $entity) {
+            $entityUuid = $entity->getUuid();
+            if ($entityUuid !== null && $entityUuid !== '') {
+                $resolved[$entityUuid] = $entity;
+            }
+        }
+
+        return $resolved;
+    }//end entitiesByUuid()
 
     /**
      * Materialise the Register + Schema entities for a resolved delete scope.
@@ -8534,22 +8581,56 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $schemaKey   = (int) $scope['schemaId'];
 
         try {
-            return [
-                $this->cachedDeleteRegister(registerKey: $registerKey, registerCache: $run['registerCache']),
-                $this->cachedDeleteSchema(schemaKey: $schemaKey, schemaCache: $run['schemaCache']),
-            ];
+            return $this->cachedDeleteScopeEntities(registerKey: $registerKey, schemaKey: $schemaKey, run: $run);
         } catch (\Throwable $scopeError) {
-            $this->logger->warning(
-                message: '[ObjectService] Bulk delete could not materialise scope entities',
-                context: [
-                    'registerId' => $registerKey,
-                    'schemaId'   => $schemaKey,
-                    'error'      => $scopeError->getMessage(),
-                ]
-            );
+            $this->logUnloadedDeleteScope(registerKey: $registerKey, schemaKey: $schemaKey, error: $scopeError);
             return null;
-        }//end try
+        }
     }//end loadDeleteScopeEntities()
+
+    /**
+     * The register and schema of a delete scope, from the run's caches or loaded into them.
+     *
+     * @param int   $registerKey The register id.
+     * @param int   $schemaKey   The schema id.
+     * @param array $run         The run the delete steps share, holding the caches.
+     *
+     * @return array{0: \OCA\OpenRegister\Db\Register, 1: \OCA\OpenRegister\Db\Schema} The pair.
+     *
+     * @throws \Throwable When either cannot be loaded; loadDeleteScopeEntities() logs it.
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private function cachedDeleteScopeEntities(int $registerKey, int $schemaKey, array &$run): array
+    {
+        return [
+            $this->cachedDeleteRegister(registerKey: $registerKey, registerCache: $run['registerCache']),
+            $this->cachedDeleteSchema(schemaKey: $schemaKey, schemaCache: $run['schemaCache']),
+        ];
+    }//end cachedDeleteScopeEntities()
+
+    /**
+     * Log a delete scope whose register or schema could not be loaded.
+     *
+     * @param int        $registerKey The register id.
+     * @param int        $schemaKey   The schema id.
+     * @param \Throwable $error       Why the load failed.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/object-lifecycle/spec.md
+     */
+    private function logUnloadedDeleteScope(int $registerKey, int $schemaKey, \Throwable $error): void
+    {
+        $this->logger->warning(
+            message: '[ObjectService] Bulk delete could not materialise scope entities',
+            context: [
+                'registerId' => $registerKey,
+                'schemaId'   => $schemaKey,
+                'error'      => $error->getMessage(),
+            ]
+        );
+    }//end logUnloadedDeleteScope()
 
     /**
      * The register of a key, read once per bulk delete.
@@ -8624,16 +8705,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         try {
             return $this->cachedDeleteSchema(schemaKey: $schemaKey, schemaCache: $schemaCache);
         } catch (\Throwable $schemaError) {
-            $this->logger->warning(
-                message: '[ObjectService] Bulk delete could not resolve the schema of a candidate row',
-                context: [
-                    'schemaId' => $schemaKey,
-                    'error'    => $schemaError->getMessage(),
-                ]
-            );
+            $this->logUnresolvedRowSchema(schemaKey: $schemaKey, error: $schemaError);
             return null;
         }
     }//end loadRowSchema()
+
+    /**
+     * Log a candidate row whose schema could not be resolved.
+     *
+     * @param int        $schemaKey The schema id.
+     * @param \Throwable $error     Why the lookup failed.
+     *
+     * @return void
+     *
+     * @spec openspec/specs/archival-annotation-vocabulary/spec.md
+     */
+    private function logUnresolvedRowSchema(int $schemaKey, \Throwable $error): void
+    {
+        $this->logger->warning(
+            message: '[ObjectService] Bulk delete could not resolve the schema of a candidate row',
+            context: [
+                'schemaId' => $schemaKey,
+                'error'    => $error->getMessage(),
+            ]
+        );
+    }//end logUnresolvedRowSchema()
 
     /**
      * Soft-delete all objects of one register and schema.
@@ -8908,13 +9004,27 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $data['id'] = ($stored->getUuid() ?? $objectId);
         return $this->saveObject(
             object: $data,
-            options: new ObjectSaveOptions(
-                target: new ObjectFindTarget(register: $stored->getRegister(), schema: $stored->getSchema())
-            ),
+            options: self::storedRowSaveOptions(stored: $stored),
             _rbac: $_rbac,
             _multitenancy: $_multitenancy
         );
     }//end updateObject()
+
+    /**
+     * Save options addressed at a stored row's own register and schema.
+     *
+     * @param ObjectEntity $stored The stored row.
+     *
+     * @return ObjectSaveOptions The options.
+     *
+     * @spec exclude Private step of updateObject(); update behavior owned by object-interactions / object-lifecycle.
+     */
+    private static function storedRowSaveOptions(ObjectEntity $stored): ObjectSaveOptions
+    {
+        return new ObjectSaveOptions(
+            target: new ObjectFindTarget(register: $stored->getRegister(), schema: $stored->getSchema())
+        );
+    }//end storedRowSaveOptions()
 
     /**
      * Patch an existing object (PATCH-semantic partial update).
@@ -9021,12 +9131,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function findPatchTarget(PublishedObjectPatch $patch, AccessFlags $access): ObjectEntity
     {
-        $scopedRegister = null;
-        $scopedSchema   = null;
-        if ($patch->target->register !== null && $patch->target->schema !== null) {
-            $scopedRegister = $this->currentRegister;
-            $scopedSchema   = $this->currentSchema;
-        }
+        [$scopedRegister, $scopedSchema] = $this->patchLookupScope(patch: $patch);
 
         return $this->objectMapper->find(
             identifier: $patch->objectId,
@@ -9036,6 +9141,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _multitenancy: $access->multitenancy
         );
     }//end findPatchTarget()
+
+    /**
+     * The register and schema a patch lookup is scoped to: the current ones when the
+     * call names both, else none.
+     *
+     * @param PublishedObjectPatch $patch The register and schema the call names.
+     *
+     * @return array{0: mixed, 1: mixed} The register and schema, or two nulls.
+     *
+     * @spec exclude Private step of patchObject(); the rights are checked by the saveObject() it ends in.
+     */
+    private function patchLookupScope(PublishedObjectPatch $patch): array
+    {
+        if ($patch->target->register !== null && $patch->target->schema !== null) {
+            return [$this->currentRegister, $this->currentSchema];
+        }
+
+        return [null, null];
+    }//end patchLookupScope()
 
     /**
      * Merges a patch over the stored data and re-encodes what the read decoded.
@@ -9105,20 +9229,35 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
 
+        $pair = $this->loadStringRestorerPair(schemaId: $schemaId);
+        if ($pair === null || ($pair['converter'] instanceof SchemaTypeConverter) === false) {
+            return null;
+        }
+
+        return $pair;
+    }//end stringTypeRestorer()
+
+    /**
+     * Load an object's schema and the container's type converter, logging a failure.
+     *
+     * @param int|string $schemaId The object's schema id.
+     *
+     * @return array{schema: Schema, converter: mixed}|null The schema and what the container returned, or null.
+     *
+     * @spec openspec/specs/schema-driven-read-coercion/spec.md
+     */
+    private function loadStringRestorerPair(int | string $schemaId): ?array
+    {
         try {
-            $schema    = $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
-            $converter = $this->container->get(SchemaTypeConverter::class);
+            return [
+                'schema'    => $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false),
+                'converter' => $this->container->get(SchemaTypeConverter::class),
+            ];
         } catch (\Throwable $restoreError) {
             $this->logStringRestoreFailure(schemaId: $schemaId, error: $restoreError);
             return null;
         }
-
-        if (($converter instanceof SchemaTypeConverter) === false) {
-            return null;
-        }
-
-        return ['schema' => $schema, 'converter' => $converter];
-    }//end stringTypeRestorer()
+    }//end loadStringRestorerPair()
 
     /**
      * Records that string-typed values could not be restored before a save.
@@ -9321,11 +9460,27 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             };
             return $entity->getId();
         } catch (OcpDoesNotExistException | \OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
-            $this->logger->warning(
-                message: '[ObjectService] getMapper(): {kind} "{ref}" names no single {kind}; the adapter is not scoped by it',
-                context: ['kind' => $kind, 'ref' => $ref, 'reason' => $e->getMessage()]
-            );
+            $this->logUnscopedMapperRef(kind: $kind, ref: $ref, error: $e);
             return null;
         }
     }//end mapperScopeEntityId()
+
+    /**
+     * Log a reference that names no single register or schema.
+     *
+     * @param string     $kind  'register' or 'schema'.
+     * @param string     $ref   The slug or other reference.
+     * @param \Exception $error The lookup's refusal.
+     *
+     * @return void
+     *
+     * @spec exclude Private step of getMapper(); see openregister#2434.
+     */
+    private function logUnscopedMapperRef(string $kind, string $ref, \Exception $error): void
+    {
+        $this->logger->warning(
+            message: '[ObjectService] getMapper(): {kind} "{ref}" names no single {kind}; the adapter is not scoped by it',
+            context: ['kind' => $kind, 'ref' => $ref, 'reason' => $error->getMessage()]
+        );
+    }//end logUnscopedMapperRef()
 }//end class
