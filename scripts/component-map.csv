@@ -6143,9 +6143,12 @@ Service/PlatformServiceRegistrar.php,,Service,,,,,Platform
 Service/Config/ShareableConfigCatalogue.php,,Service,,,,,Configuration
 Service/ComplianceServiceBindings.php,,Service,,,,,Compliance
 Service/ComplianceServiceRegistrar.php,,Service,,,,,Compliance
+Service/CoreAuthorizationBindings.php,,Service,,,,,Core
 Service/CoreOrganisationBindings.php,,Service,,,,,Core
+Service/CoreRegisterBindings.php,,Service,,,,,Core
 Service/CoreSchemaBindings.php,,Service,,,,,Core
 Service/CoreServiceBindings.php,,Service,,,,,Core
+Service/CoreSharingBindings.php,,Service,,,,,Core
 Service/CoreVocabularyBindings.php,,Service,,,,,Core
 Files/Service/File/FileScopeReader.php,,Files,,,,,Files
 Service/Task/OverdueOpenTasks.php,,Service,,,,,Processes
