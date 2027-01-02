@@ -36,6 +36,9 @@ class FieldEncryptionHandlerContractTest extends TestCase {
 	/**
 	 * The handler implements the contract under its new and its former name.
 	 *
+	 * The former name resolves through the class-alias map that tests/bootstrap-unit.php loads;
+	 * under a bootstrap without it (phpunit-unit-local.xml) this check fails.
+	 *
 	 * @return void
 	 */
 	public function testTheHandlerKeepsTheFormerContractName(): void {
