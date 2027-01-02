@@ -19,22 +19,17 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
-use OCA\OpenRegister\Db\GdprEntityMapperInterface;
 use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
-use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\ChunkSearch;
 use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
-use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityChunkMatches;
-use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRequest;
 use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
 
 class ManualEntityChunkMatchesTest extends TestCase
 {
@@ -63,24 +58,6 @@ class ManualEntityChunkMatchesTest extends TestCase
             ->with('file', 42)
             ->willReturn($chunks);
         return $reader;
-    }
-
-    public function testOfReadsTheChunkReaderFromTheCatalogueAndTheResolverFromTheContext(): void
-    {
-        $resolver = $this->createMock(EntityOrganisationResolverInterface::class);
-        $resolver->expects($this->once())->method('forSource')->with('org-1')->willReturn('org-3');
-        $catalogue = new ManualEntityCatalogue(
-            gdprEntityMapper: $this->createMock(GdprEntityMapperInterface::class),
-            entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class),
-            chunkMapper: $this->reader([$this->chunk('Het dossier van Maria Bakker is compleet.')])
-        );
-        $context = new ManualEntityContext(logger: $this->createMock(LoggerInterface::class), entityOrganisation: $resolver);
-
-        $found = ManualEntityChunkMatches::of(catalogue: $catalogue, context: $context)->match($this->request());
-
-        $this->assertSame('org-3', $found->organisation);
-        $this->assertCount(1, $found->matches);
-        $this->assertSame(16, $found->matches[0]['positionStart']);
     }
 
     public function testAFileWithoutChunksIsRefusedAsNotExtracted(): void

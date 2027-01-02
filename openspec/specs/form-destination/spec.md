@@ -524,6 +524,7 @@ A draft answers to its owner only, unless its schema shows drafts to others (`dr
 - **GIVEN** the same save on a uuid nobody stored, on a stored object that is not a draft, with RBAC off, and on a schema with `draftsVisible`
 - **WHEN** it runs
 - **THEN** each is judged as it was before this requirement
+- @e2e exclude a save judged in-process with no screen of its own; asserted by phpunit:Service\ObjectServiceDraftWriteTest::testAChosenUuidNobodyStoredIsStillACreate (a uuid nobody stored), ::testAHiddenObjectThatIsNoDraftIsJudgedAsBefore (a stored object that is not a draft), ::testWithRbacOffTheCallerDecides (RBAC off) and ::testASchemaThatShowsItsDraftsKeepsItsOwnRules (a schema with `draftsVisible`)
 
 ### Requirement: A draft lifetime MUST default to thirty days, and a schema MUST be able to change it or opt out
 
