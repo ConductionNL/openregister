@@ -9,7 +9,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 
 use DateTimeImmutable;
 use DateTimeZone;
-use OCA\OpenRegister\Kernel\Contracts\Core\Audit\AuditWindow;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\Audit\AuditWindow;
 use PHPUnit\Framework\TestCase;
 
 /**

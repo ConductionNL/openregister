@@ -27,7 +27,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditDiffStoreInterface;
 use OCA\OpenRegister\Db\AuditTrail\OwnAuditActivity;
 use OCA\OpenRegister\Db\SearchTrail\SearchTrailRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditEventsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\Audit\OwnAuditActivityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\Audit\OwnAuditActivityInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 
 /**
