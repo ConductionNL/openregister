@@ -2429,3 +2429,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=N
 2027-01-02T05:30:31Z rc-6 end shillinq#5533 slice 2 pushed (head 3ec63560) then released with a QUESTION (needs-ruben); reviews: approved dossiq#11409, opencatalogi#4250, integriq#6323, shillinq#5580, portaliq#6255; fixed conflict on openregister#24482 (FIXED, handed back); promotion openregister#24395 conflict not resolvable by hand (commented, unclaimed); integriq#6318 CHANGES (red Hydra Gates 122/123) was refused by auto mode, unclaimed, needs a reviewer; correction: earlier run-end line said 35m, this run lasted about 27m
 - 2027-01-02T05:30:31Z rc-6 run-end 27m reason:other: ran out of buildable slices in the time left; one review post refused by auto mode stories:ConductionNL/shillinq#5533
 2027-01-02T09:03:57Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:11:50Z rc-6 end ConductionNL/learniq#4633 PR #4706 opened; closed duplicate shillinq#5517
+2027-01-02T09:31:11Z rc-6 progress: reviews portaliq#6328 #6340 #6339, pipelinq#7216, dossiq#11521 #11520 approved; PRs learniq#4706, portaliq#6347 #6348 opened
+2027-01-02T09:43:05Z rc-6 end ConductionNL/learniq#4633 PR #4706; portaliq#6188 slices PRs #6347 #6348 #6349 #6350 #6351 #6352; 6 reviews approved
+- 2027-01-02T09:43:05Z rc-6 run-end 39m reason:other: time used on reviews and slices, remaining queue rows are conflicts too large for the time left stories:ConductionNL/learniq#4633,ConductionNL/portaliq#6188
+2027-01-02T10:03:42Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
