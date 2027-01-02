@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Service\IdentifierMatch;
 use OCA\OpenRegister\Contract\IdentifierMatchInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Service\DeepLinkResolverInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -325,6 +326,19 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 			return '';
 		}
 
+		return $this->resolvedPage(deepLinks: $deepLinks, provider: $provider, uuid: $uuid);
+	}//end pageOf()
+
+	/**
+	 * The page the deep-link registry resolves for a linkable row, '' when it cannot.
+	 *
+	 * @param DeepLinkResolverInterface $deepLinks The owning apps' own pages.
+	 * @param array<string, mixed>      $provider  The provider row.
+	 * @param string                    $uuid      The row's uuid.
+	 *
+	 * @return string The URL, or ''.
+	 */
+	private function resolvedPage(DeepLinkResolverInterface $deepLinks, array $provider, string $uuid): string {
 		try {
 			$url = $deepLinks->resolveUrl(
 				registerId: (int) $provider['register'],
@@ -337,7 +351,7 @@ final class IdentifierMatchService implements IdentifierMatchInterface {
 		}
 
 		return self::usableUrl(url: $url);
-	}//end pageOf()
+	}//end resolvedPage()
 
 	/**
 	 * Whether a row can have a page: it has a uuid and a numeric register and schema.
