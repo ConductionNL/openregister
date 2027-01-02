@@ -14,12 +14,12 @@
 
 ## 2. Smart Picker entries and the manifest block (story B)
 
-- [ ] 2.1 Spike: register a reference provider under a non-class service name at `register()` time and resolve it on Nextcloud 32, 33, 34 and 35; record the outcome in design D8 and choose dynamic names or generated classes
-- [ ] 2.2 `AppPickerReferenceProvider` and `AppPickerSearchProvider`, one pair per app that declares `references.picker`, ids `openregister-ref-app-<appId>` and `openregister_objects_app_<appId>`, one query over the declared schemas with RBAC and multitenancy, hits linking to the app route
+- [x] 2.1 Spike: register a reference provider under a non-class service name at `register()` time and resolve it on Nextcloud 32, 33, 34 and 35; record the outcome in design D8 and choose dynamic names or generated classes
+- [x] 2.2 `AppPickerReferenceProvider` and `AppPickerSearchProvider`, one pair per app that declares `references.picker`, ids `openregister-ref-app-<appId>` and `openregister_objects_app_<appId>`, one query over the declared schemas with RBAC and multitenancy, hits linking to the app route
 - [ ] 2.3 `@conduction/nextcloud-vue`: add the optional `references` block (`picker: boolean | {schemas: string[]}`, `pages: boolean`, `excludePages: string[]`) to `src/schemas/app-manifest-v2.schema.json`, with a fixture in the manifest validation tests
-- [ ] 2.4 An invalid `references` block degrades to no picker entry and no page cards, never a boot failure
+- [x] 2.4 An invalid `references` block degrades to no picker entry and no page cards, never a boot failure
 - [ ] 2.5 PHPUnit for requirements 6 and 8; Newman on the unified search endpoint for a picker search as a reader and as an outsider
-- [ ] 2.6 Docs: how an app declares `references` and `x-openregister-card`, with the dossiq case as the worked example
+- [x] 2.6 Docs: how an app declares `references` and `x-openregister-card`, with the dossiq case as the worked example
 
 ## 3. Verification
 
