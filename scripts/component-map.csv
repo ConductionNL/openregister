@@ -1237,6 +1237,7 @@ Event/ObjectUpdatingEvent.php,17,Event,Event,Event/ObjectUpdatingEvent.php,1321,
 Event/ObjectsMergedEvent.php,26,Event,Event,Event/ObjectsMergedEvent.php,12,,Kernel
 Event/OrganisationCreatedEvent.php,15,Event,Event,Event/OrganisationCreatedEvent.php,3,,Kernel
 Event/OrganisationDeletedEvent.php,14,Event,Event,Event/OrganisationDeletedEvent.php,0,,Kernel
+Event/OrganisationDeprovisioningEvent.php,,Event,,,,,Kernel
 Event/OrganisationUpdatedEvent.php,22,Event,Event,Event/OrganisationUpdatedEvent.php,8,,Kernel
 Event/PermissionsDeclaringEvent.php,46,Event,Event,Event/PermissionsDeclaringEvent.php,0,,Core
 Event/PersonLinkUpdatedEvent.php,15,Event,Event,Event/PersonLinkUpdatedEvent.php,8,,Kernel
@@ -7215,6 +7216,7 @@ Db/FlowRun/FlowRunConditions.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Event/OrganisationSuspendedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
 Files/Controller/Support/FileExtractionStatsReader.php,,Files,,,,,Files
