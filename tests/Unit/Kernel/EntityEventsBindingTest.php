@@ -58,7 +58,7 @@ final class EntityEventsBindingTest extends TestCase {
 	/**
 	 * The lib/Db files that still name a lib/Event class. This list only shrinks, except for a mapper that dispatches its own area's event.
 	 *
-	 * SchemaMapper is held by an open pull request; RegisterMapper is named by the self-check of
+	 * SchemaMapper's schema events go through SchemaMapper\SchemaEvents beside it; RegisterMapper is named by the self-check of
 	 * ObjectCrudFiresOnlyObjectEventsTest; MagicMapper's object events are another lane's.
 	 * TaskMapper dispatches TaskTerminalEvent itself: the task events are Processes' own, like the
 	 * mapper, so going through the Core publisher only made Core name a Processes payload.
@@ -68,7 +68,6 @@ final class EntityEventsBindingTest extends TestCase {
 	private const DB_NAMING_EVENTS = [
 		'MagicMapper.php',
 		'RegisterMapper.php',
-		'SchemaMapper.php',
 		'TaskMapper.php',
 	];
 

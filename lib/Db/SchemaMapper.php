@@ -24,16 +24,14 @@
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
 use OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads;
-use OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationSteps;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaEvents;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperCaches;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
@@ -49,9 +47,6 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaSavePreparation;
 use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
-use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
-use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
@@ -2432,7 +2427,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->lookups()->bump();
 
 		// Dispatch creation event.
-		$this->eventDispatcher->dispatchTyped(new SchemaCreatedEvent(schema: $entity));
+		(new SchemaEvents(dispatcher: $this->eventDispatcher))->created(schema: $entity);
 
 		return $entity;
 	}//end insert()
@@ -2749,7 +2744,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$schema = $this->extractSchemaDelta(schema: $schema);
 
 		// **PERFORMANCE OPTIMIZATION**: Generate facet configuration from schema properties.
-		(new FacetConfiguration())->generate(schema: $schema);
+		SchemaSavePreparation::finishCreate(schema: $schema);
 
 		$schema = $this->insert(entity: $schema);
 
@@ -2861,7 +2856,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function preparedOver(Schema $old, Entity $schema): Schema {
-		if (self::keepsNotifications(old: $old, new: $schema) === false) {
+		if (SchemaSavePreparation::keepsNotifications(old: $old, new: $schema) === false) {
 			return $this->preparedForUpdate(schema: $schema);
 		}
 
@@ -2872,23 +2867,6 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$this->saveChecks()->warnUnlinkable = $wasWarning;
 		}
 	}//end preparedOver()
-
-	/**
-	 * Whether a save leaves the notification block exactly as stored.
-	 *
-	 * @param Schema $old The stored row.
-	 * @param Entity $new The schema to save.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private static function keepsNotifications(Schema $old, Entity $new): bool {
-		$key = 'x-openregister-notifications';
-
-		return $new instanceof Schema
-			&& (new SchemaAnnotation(schema: $old, key: $key))->value() === (new SchemaAnnotation(schema: $new, key: $key))->value();
-	}//end keepsNotifications()
 
 	/**
 	 * Make a schema ready to be written over its stored row.
@@ -2912,10 +2890,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// Circular reference validation is done during SchemaComposition::resolve().
 		$schema = $this->extractSchemaDelta(schema: $schema);
 
-		// Generate facet configuration from schema properties.
-		(new FacetConfiguration())->generate(schema: $schema);
-
-		$schema->setUpdated(new DateTime());
+		// Generate facet configuration from schema properties, and stamp the schema as updated.
+		SchemaSavePreparation::finishUpdate(schema: $schema);
 
 		return $schema;
 	}//end preparedForUpdate()
@@ -2938,7 +2914,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$schemaId = (int)$new->getId();
 		$this->memo->updateEvents[$schemaId] = (($this->memo->updateEvents[$schemaId] ?? 0) + 1);
-		$this->eventDispatcher->dispatchTyped(new SchemaUpdatedEvent(newSchema: $new, oldSchema: $old));
+		(new SchemaEvents(dispatcher: $this->eventDispatcher))->updated(old: $old, new: $new);
 	}//end announceUpdate()
 
 	/**
@@ -3086,9 +3062,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->forgetStored(schemaId: (int)$entity->getId());
 
 		// Dispatch deletion event.
-		$this->eventDispatcher->dispatchTyped(
-			new SchemaDeletedEvent(schema: $entity)
-		);
+		(new SchemaEvents(dispatcher: $this->eventDispatcher))->deleted(schema: $entity);
 
 		return $result;
 	}//end delete()
