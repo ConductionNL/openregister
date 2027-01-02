@@ -148,3 +148,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T13:18:02Z bb-3 end ConductionNL/portaliq#6175 nothing to slice, listed methods done or in #6446; released not-buildable
 2027-01-02T13:38:52Z bb-3 end ConductionNL/pipelinq#6928 ten coupling slices as PRs #7275-#7285 into feature/refactoring; claim released
 - 2027-01-02T13:38:52Z bb-3 run-end 42m reason:other: ended about 3 minutes short of 45 after the last slice; reviews held (launchpad#5427 red gate, portaliq#6386 promo script cannot render feature/promote heads) stories:ConductionNL/pipelinq#6923,ConductionNL/portaliq#6175,ConductionNL/pipelinq#6928
+- 2027-01-02T15:00:24Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
