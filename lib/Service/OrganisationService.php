@@ -24,17 +24,17 @@
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Service\Organisation\AdminGroupAuthorization;
+use OCA\OpenRegister\Service\Organisation\CachedOrganisation;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IUser;
@@ -99,35 +99,11 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	private const ADMIN_GROUP_ID = 'admin';
 
 	/**
-	 * The entity types whose CRUD lists an organisation's authorization holds.
-	 */
-	private const RBAC_ENTITY_TYPES = ['register', 'schema', 'object', 'view', 'agent', 'configuration', 'application'];
-
-	/**
-	 * The CRUD actions of one entity type's authorization.
-	 */
-	private const RBAC_ACTIONS = ['create', 'read', 'update', 'delete'];
-
-	/**
 	 * The names the default organisation is created under, in order; their slugs are reserved.
 	 *
 	 * @var list<string>
 	 */
 	private const DEFAULT_ORGANISATION_NAMES = ['Default Organisation', 'Default Organisation (system)'];
-
-	/**
-	 * The organisation setter for each plain cached field, in the order they are restored.
-	 *
-	 * @var array<string, string>
-	 */
-	private const CACHED_ORGANISATION_SETTERS = [
-		'id'          => 'setId',
-		'uuid'        => 'setUuid',
-		'name'        => 'setName',
-		'description' => 'setDescription',
-		'owner'       => 'setOwner',
-		'users'       => 'setUsers',
-	];
 
 	/**
 	 * Configuration key for the system identifier used as `_owner` when a write
@@ -1751,7 +1727,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return Organisation The updated organisation
 	 */
 	private function addAdminGroupToAuthorization(Organisation $organisation): Organisation {
-		$organisation->setAuthorization($this->withAdminGroupEverywhere(authorization: $organisation->getAuthorization()));
+		$organisation->setAuthorization((new AdminGroupAuthorization())->everywhere(authorization: $organisation->getAuthorization()));
 
 		$this->platform->logger->info(
 			message: '[OrganisationService] Added admin group to organisation RBAC authorization',
@@ -1764,26 +1740,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	}//end addAdminGroupToAuthorization()
 
 	/**
-	 * The authorization with the admin group in every CRUD list of every entity type and in every special permission.
-	 *
-	 * @param array<string, mixed> $authorization The organisation's authorization.
-	 *
-	 * @return array<string, mixed> The authorization including the admin group.
-	 */
-	private function withAdminGroupEverywhere(array $authorization): array {
-		foreach ($this->permissionListPaths(authorization: $authorization) as [$key, $action]) {
-			if ($action === null) {
-				$authorization[$key] = $this->withAdminGroup(groups: $authorization[$key]);
-				continue;
-			}
-
-			$authorization[$key][$action] = $this->withAdminGroup(groups: $authorization[$key][$action]);
-		}
-
-		return $authorization;
-	}//end withAdminGroupEverywhere()
-
-	/**
 	 * Check if admin group is already in authorization configuration
 	 *
 	 * @param array $authorization The authorization configuration to check
@@ -1791,83 +1747,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return bool True if admin group is found in any permission
 	 */
 	private function hasAdminGroupInAuthorization(array $authorization): bool {
-		foreach ($this->permissionListPaths(authorization: $authorization) as [$key, $action]) {
-			$groups = $authorization[$key];
-			if ($action !== null) {
-				$groups = $authorization[$key][$action];
-			}
-
-			if (in_array(self::ADMIN_GROUP_ID, $groups, true) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new AdminGroupAuthorization())->holdsAdminGroup(authorization: $authorization);
 	}//end hasAdminGroupInAuthorization()
-
-	/**
-	 * The group lists of an authorization configuration that hold group ids
-	 *
-	 * Every CRUD action list of every RBAC entity type that is an array, then
-	 * every special permission that is an array, in that order. A path is
-	 * [entityType, action] for a CRUD list and [permission, null] for a
-	 * special permission.
-	 *
-	 * @param array $authorization The authorization configuration
-	 *
-	 * @return array<int, array{0: string, 1: string|null}> The paths of the group lists
-	 */
-	private function permissionListPaths(array $authorization): array {
-		$paths = [];
-		foreach (self::RBAC_ENTITY_TYPES as $entityType) {
-			foreach ($this->actionListsOf(entityAuthorization: $authorization[$entityType] ?? null) as $action) {
-				$paths[] = [$entityType, $action];
-			}
-		}
-
-		foreach (OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT as $permission) {
-			if (is_array($authorization[$permission] ?? null) === true) {
-				$paths[] = [$permission, null];
-			}
-		}
-
-		return $paths;
-	}//end permissionListPaths()
-
-	/**
-	 * The CRUD actions of one entity type's authorization that hold a group list
-	 *
-	 * @param mixed $entityAuthorization The entity type's authorization, or null when absent
-	 *
-	 * @return array<int, string> The actions, in CRUD order
-	 */
-	private function actionListsOf(mixed $entityAuthorization): array {
-		if (is_array($entityAuthorization) === false) {
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				self::RBAC_ACTIONS,
-				static fn (string $action): bool => is_array($entityAuthorization[$action] ?? null)
-			)
-		);
-	}//end actionListsOf()
-
-	/**
-	 * A group list with the admin group appended when it is not in it yet
-	 *
-	 * @param array $groups The group ids
-	 *
-	 * @return array The group ids, holding the admin group once
-	 */
-	private function withAdminGroup(array $groups): array {
-		if (in_array(self::ADMIN_GROUP_ID, $groups, true) === false) {
-			$groups[] = self::ADMIN_GROUP_ID;
-		}
-
-		return $groups;
-	}//end withAdminGroup()
 
 	/**
 	 * Resolve an organisation through its merge chain
@@ -2190,7 +2071,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return;
 		}
 
-		$this->users->session->set(self::SESSION_ACTIVE_ORGANISATION . '_' . $userId, $this->sessionCopy(organisation: $organisation));
+		$this->users->session->set(self::SESSION_ACTIVE_ORGANISATION . '_' . $userId, (new CachedOrganisation())->snapshot(organisation: $organisation));
 		$this->users->session->set(self::SESSION_ACTIVE_ORGANISATION_TIMESTAMP . '_' . $userId, time());
 
 		$this->platform->logger->debug(
@@ -2215,26 +2096,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	}//end sessionIsLoginOf()
 
 	/**
-	 * The session copy of an organisation: plain values, timestamps as ISO strings.
-	 *
-	 * @param Organisation $organisation The organisation.
-	 *
-	 * @return array<string, mixed> The copy.
-	 */
-	private function sessionCopy(Organisation $organisation): array {
-		return [
-			'id' => $organisation->getId(),
-			'uuid' => $organisation->getUuid(),
-			'name' => $organisation->getName(),
-			'description' => $organisation->getDescription(),
-			'owner' => $organisation->getOwner(),
-			'users' => $organisation->getUsers(),
-			'created' => $this->formatCreatedDate(organisation: $organisation),
-			'updated' => $this->formatUpdatedDate(organisation: $organisation),
-		];
-	}//end sessionCopy()
-
-	/**
 	 * Reconstruct Organisation object from cached data
 	 *
 	 * @param array $cachedData The cached organisation data
@@ -2244,59 +2105,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	private function reconstructOrganisationFromCache(array $cachedData): Organisation {
-		$organisation = new Organisation();
-
-		// Set all properties from cached data.
-		foreach (self::CACHED_ORGANISATION_SETTERS as $key => $setter) {
-			if (($cachedData[$key] ?? null) !== null) {
-				$organisation->$setter($cachedData[$key]);
-			}
-		}
-
-		$this->restoreCachedTimestamps(organisation: $organisation, cachedData: $cachedData);
-
-		return $organisation;
+		return (new CachedOrganisation())->restore(cachedData: $cachedData);
 	}//end reconstructOrganisationFromCache()
-
-	/**
-	 * Set the created and updated timestamps of a reconstructed organisation.
-	 *
-	 * @param Organisation $organisation The organisation being reconstructed.
-	 * @param array        $cachedData   The cached organisation data.
-	 *
-	 * @return void
-	 */
-	private function restoreCachedTimestamps(Organisation $organisation, array $cachedData): void {
-		$created = $this->cachedDateTime(value: $cachedData['created'] ?? null);
-		if ($created !== null) {
-			$organisation->setCreated($created);
-		}
-
-		$updated = $this->cachedDateTime(value: $cachedData['updated'] ?? null);
-		if ($updated !== null) {
-			$organisation->setUpdated($updated);
-		}
-	}//end restoreCachedTimestamps()
-
-	/**
-	 * A cached timestamp as a DateTime: a string is parsed, a DateTime kept, anything else dropped.
-	 *
-	 * @param mixed $value The cached value.
-	 *
-	 * @return DateTime|null The timestamp, or null when there is none to set.
-	 */
-	private function cachedDateTime(mixed $value): ?DateTime {
-		// Convert string back to DateTime if needed.
-		if (is_string($value) === true) {
-			return new DateTime($value);
-		}
-
-		if ($value instanceof DateTime) {
-			return $value;
-		}
-
-		return null;
-	}//end cachedDateTime()
 
 	/**
 	 * Clear active organisation cache for a specific user
@@ -2445,38 +2255,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			)
 		);
 	}//end getSystemReaderGroups()
-
-	/**
-	 * Format created date for JSON serialization
-	 *
-	 * @param Organisation $organisation Organisation object
-	 *
-	 * @return string|null Formatted date or null
-	 */
-	private function formatCreatedDate(Organisation $organisation): ?string {
-		$created = $organisation->getCreated();
-		if ($created !== null) {
-			return $created->format('Y-m-d H:i:s');
-		}
-
-		return null;
-	}//end formatCreatedDate()
-
-	/**
-	 * Format updated date for JSON serialization
-	 *
-	 * @param Organisation $organisation Organisation object
-	 *
-	 * @return string|null Formatted date or null
-	 */
-	private function formatUpdatedDate(Organisation $organisation): ?string {
-		$updated = $organisation->getUpdated();
-		if ($updated !== null) {
-			return $updated->format('Y-m-d H:i:s');
-		}
-
-		return null;
-	}//end formatUpdatedDate()
 
 	/**
 	 * Set the default organisation UUID in config
