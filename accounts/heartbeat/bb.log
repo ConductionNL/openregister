@@ -3769,3 +3769,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T04:25:48Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T04:33:01Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T04:43:56Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T05:14:16Z bb-1 end ConductionNL/openregister#23751 PR #24493 opened; also shillinq#4641 progress review posted (held on red Hydra Gates)
+- 2027-01-02T05:14:16Z bb-1 run-end 41m reason:other: ladder worked, one story built and PR opened; the second story was not started stories:ConductionNL/openregister#23751,ConductionNL/shillinq#4641
