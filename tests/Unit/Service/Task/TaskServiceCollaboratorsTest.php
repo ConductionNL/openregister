@@ -11,8 +11,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Task;
 
 use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Service\Task\TaskServiceCollaborators;
+use OCA\OpenRegister\Service\Task\TaskVtodoWriteBackGate;
 use OCA\OpenRegister\Service\TaskService;
 use OCP\IURLGenerator;
+use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -39,10 +41,30 @@ final class TaskServiceCollaboratorsTest extends TestCase {
 		$urls = $this->createStub(IURLGenerator::class);
 		$collaborators = new TaskServiceCollaborators(urlGenerator: $urls);
 
-		self::assertSame($urls, $collaborators->urlGenerator);
-		self::assertNull($collaborators->gate);
-		self::assertNull($collaborators->userManager);
+		self::assertSame($urls, $collaborators->urlGenerator());
+		self::assertNull($collaborators->gate());
+		self::assertNull($collaborators->userManager());
 	}//end testGateAndUserDirectoryDefaultToNull()
+
+	/**
+	 * The withers return a copy carrying the collaborator and leave the original as it was.
+	 *
+	 * @return void
+	 */
+	public function testWithersReturnACopyAndLeaveTheOriginal(): void {
+		$urls = $this->createStub(IURLGenerator::class);
+		$users = $this->createStub(IUserManager::class);
+		$gate = (new \ReflectionClass(TaskVtodoWriteBackGate::class))->newInstanceWithoutConstructor();
+		$bare = new TaskServiceCollaborators(urlGenerator: $urls);
+
+		$full = $bare->withGate(gate: $gate)->withUserManager(userManager: $users);
+
+		self::assertSame($gate, $full->gate());
+		self::assertSame($users, $full->userManager());
+		self::assertSame($urls, $full->urlGenerator());
+		self::assertNull($bare->gate());
+		self::assertNull($bare->userManager());
+	}//end testWithersReturnACopyAndLeaveTheOriginal()
 
 	/**
 	 * The service's deep link to the Tasks app comes from the collaborators' URL generator.

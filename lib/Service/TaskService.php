@@ -137,12 +137,12 @@ class TaskService implements ObjectCalendarTasksInterface, UserTaskListInterface
 		private readonly LoggerInterface $logger,
 		TaskServiceCollaborators $collaborators,
 	) {
-		$this->urlGenerator = $collaborators->urlGenerator;
-		$this->gate = $collaborators->gate;
+		$this->urlGenerator = $collaborators->urlGenerator();
+		$this->gate = $collaborators->gate();
 		$this->calendars = new VtodoCalendarLocator(calDavBackend: $calDavBackend);
 		$this->documents = new TaskVtodoDocument();
 		$this->lists = new TaskListDirectory(calDavBackend: $calDavBackend, locator: $this->calendars);
-		$this->targets = new TaskTargetResolver(lists: $this->lists, locator: $this->calendars, userManager: $collaborators->userManager);
+		$this->targets = new TaskTargetResolver(lists: $this->lists, locator: $this->calendars, userManager: $collaborators->userManager());
 	}//end __construct()
 
 	/**

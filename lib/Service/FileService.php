@@ -1523,11 +1523,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			$target = self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
 		}
 
-		$upload = self::uploadFor(
-			upload: $upload,
-			fileName: $fileName,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
 		if ($target === null || $upload === null) {
 			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
 		}
@@ -1621,11 +1617,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		$upload = self::uploadFor(
-			upload: $upload,
-			fileName: $fileName,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		$upload = self::uploadFor(upload: $upload, fileName: $fileName, unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags));
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}

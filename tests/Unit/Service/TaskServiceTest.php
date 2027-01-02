@@ -367,7 +367,7 @@ class TaskServiceTest extends TestCase {
 			$user->method('getEMailAddress')->willReturn($uid . '@example.org');
 			return $user;
 		});
-		$service = new TaskService($calDavBackend, $this->userSession, $this->logger, new \OCA\OpenRegister\Service\Task\TaskServiceCollaborators($this->urlGenerator, null, $users));
+		$service = new TaskService($calDavBackend, $this->userSession, $this->logger, (new \OCA\OpenRegister\Service\Task\TaskServiceCollaborators($this->urlGenerator))->withUserManager($users));
 		$this->mockUserWithCalendar('testuser');
 		$calDavBackend->method('getCalendarsForUser')->willReturn([
 			['id' => 1, 'uri' => 'personal', '{urn:ietf:params:xml:ns:caldav}supported-calendar-component-set' => 'VTODO'],

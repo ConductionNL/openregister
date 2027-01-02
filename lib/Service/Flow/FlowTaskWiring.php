@@ -146,11 +146,9 @@ final class FlowTaskWiring {
 				calDavBackend: $container->get('OCA\DAV\CalDAV\CalDavBackend'),
 				userSession: $container->get('OCP\IUserSession'),
 				logger: $container->get('Psr\Log\LoggerInterface'),
-				collaborators: new TaskServiceCollaborators(
-					urlGenerator: $container->get('OCP\IURLGenerator'),
-					gate: $gate,
-					userManager: $container->get('OCP\IUserManager')
-				)
+				collaborators: (new TaskServiceCollaborators(urlGenerator: $container->get('OCP\IURLGenerator')))
+					->withGate(gate: $gate)
+					->withUserManager(userManager: $container->get('OCP\IUserManager'))
 			);
 	}//end buildTaskService()
 
