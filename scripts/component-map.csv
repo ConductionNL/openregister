@@ -7682,6 +7682,7 @@ Controller/Support/ContextsControllerServices.php,,Controller,,,,,Core
 Search/BackgroundJob/Support/ReportRenderSources.php,,Search,,,,,Search
 Search/Service/Quality/DedupScoringSources.php,,Search,,,,,Search
 Service/Aggregation/AggregationSources.php,,Service,,,,,Core
+Service/Aggregation/AggregationReads.php,,Service,,,,,Core
 Service/Archival/ArchivalRegisterMappers.php,,Service,,,,,Compliance
 Service/Archival/RetentionScanStores.php,,Service,,,,,Compliance
 Service/Archival/SelectielijstStorage.php,,Service,,,,,Compliance
