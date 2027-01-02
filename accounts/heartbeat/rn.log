@@ -2286,3 +2286,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2027-01-02T13:03:45Z rn-2 run-end 30m reason:other: the review queue held only PRs opened by this account's own GitHub user, and the search limit stopped picking the next story; stories:ConductionNL/dossiq#11329,ConductionNL/dossiq#11328,ConductionNL/portaliq#6189
 2027-01-02T12:56:19Z rn-4 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:18:10Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:24:27Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
