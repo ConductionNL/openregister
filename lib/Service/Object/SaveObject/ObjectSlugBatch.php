@@ -120,34 +120,31 @@ class ObjectSlugBatch {
 		$stamp = $this->batchStamp(scope: $scope);
 		$plan = [];
 		foreach ($rows as $index => $row) {
-			$plan[$index] = $this->plannedRow(index: $index, row: $row, scope: $scope, stamp: $stamp);
+			$candidate     = $this->candidateOf(row: $row, scope: $scope);
+			$plan[$index] = [
+				'uuid' => $this->nonEmpty(uuid: $row['uuid']),
+				'clientSlug' => $row['clientSlug'],
+				'candidate' => $candidate,
+				'suffixed' => $this->suffixedOf(candidate: $candidate, stamp: $stamp),
+				'batchHolder' => ('batch-' . $index),
+			];
 		}
 
 		return $plan;
 	}//end wanted()
 
 	/**
-	 * One row's uuid, wanted slug and suffixed variant.
+	 * The slug a row wants: the client's own slug when usable, else one derived from its data.
 	 *
-	 * @param int|string                                                $index The row's index in the batch.
-	 * @param array{uuid: ?string, clientSlug: ?string, data: array}    $row   The row.
-	 * @param ObjectSlugScope                                           $scope Register and schema.
-	 * @param string|null                                               $stamp The batch's one stamp.
+	 * @param array{uuid: ?string, clientSlug: ?string, data: array} $row   The row.
+	 * @param ObjectSlugScope                                        $scope Register and schema.
 	 *
-	 * @return array{uuid: ?string, clientSlug: ?string, candidate: ?string, suffixed: ?string, batchHolder: string}
+	 * @return string|null The wanted slug, or null.
 	 */
-	private function plannedRow(int|string $index, array $row, ObjectSlugScope $scope, string|null $stamp): array {
-		$candidate = $this->handler->clientCandidate(clientSlug: $row['clientSlug'])
+	private function candidateOf(array $row, ObjectSlugScope $scope): string|null {
+		return $this->handler->clientCandidate(clientSlug: $row['clientSlug'])
 			?? $this->handler->candidate(objectData: $row['data'], schema: $scope->schema);
-
-		return [
-			'uuid' => $this->nonEmpty(uuid: $row['uuid']),
-			'clientSlug' => $row['clientSlug'],
-			'candidate' => $candidate,
-			'suffixed' => $this->suffixedOf(candidate: $candidate, stamp: $stamp),
-			'batchHolder' => ('batch-' . $index),
-		];
-	}//end plannedRow()
+	}//end candidateOf()
 
 	/**
 	 * The stamp of the batch's suffixed slugs, or null when the schema has no suffix.

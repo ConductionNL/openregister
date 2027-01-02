@@ -111,40 +111,49 @@ class AdvisoryLockStore {
 	public function acquire(PublishedLockRequest $request): array {
 		$now = new DateTime();
 		$lock = $this->payload(request: $request, now: $now, ownerId: $this->userSession->getUser()?->getUID());
-		$this->storeAcquired(request: $request, lock: $lock, now: $now);
+		$key  = $this->key(identifier: $request->identifier);
+		if ($this->db === null) {
+			$this->assertNotHeld(identifier: $request->identifier, now: $now);
+			$this->appConfig->setValueString('openregister', $key, json_encode($lock));
+		}
+
+		// Atomic: decide on the row as stored, then write only while it is unchanged.
+		if ($this->db !== null && $this->swapUnlessLive(write: $this->lockWrite(key: $key, lock: $lock), now: $now) === false) {
+			throw new LockedException(message: "Advisory lock '{$request->identifier}' is already held");
+		}
+
 		$this->logAcquired(request: $request);
 
 		return ['uuid' => $request->identifier, 'locked' => $lock];
 	}//end acquire()
 
 	/**
-	 * Store an acquired lock: in app config without a database, else atomically in the lock row.
+	 * Write the lock row while the stored lock is not live and the row is unchanged.
 	 *
-	 * @param PublishedLockRequest $request The identifier, the process tag and the duration in seconds.
-	 * @param array<string, mixed> $lock    The lock payload to store.
-	 * @param DateTime             $now     The moment of acquiring.
+	 * @param AdvisoryLockWrite $write The key, the row as stored and the lock to write.
+	 * @param DateTime          $now   The moment of acquiring.
 	 *
-	 * @return void
-	 *
-	 * @throws LockedException If a non-expired advisory lock already exists.
+	 * @return bool True when the lock was written, false when a live lock holds or the row changed.
 	 *
 	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	private function storeAcquired(PublishedLockRequest $request, array $lock, DateTime $now): void {
-		if ($this->db === null) {
-			$this->assertNotHeld(identifier: $request->identifier, now: $now);
-			$this->appConfig->setValueString('openregister', $this->key(identifier: $request->identifier), json_encode($lock));
-			return;
-		}
+	private function swapUnlessLive(AdvisoryLockWrite $write, DateTime $now): bool {
+		return $this->isLive(lock: self::decoded(raw: $write->previous), now: $now) === false && $this->swap(write: $write) === true;
+	}//end swapUnlessLive()
 
-		// Atomic: decide on the row as stored, then write only while it is unchanged.
-		$key    = $this->key(identifier: $request->identifier);
-		$stored = $this->storedRaw(key: $key);
-		$write  = new AdvisoryLockWrite(key: $key, previous: $stored, next: json_encode($lock));
-		if ($this->isLive(lock: self::decoded(raw: $stored), now: $now) === true || $this->swap(write: $write) === false) {
-			throw new LockedException(message: "Advisory lock '{$request->identifier}' is already held");
-		}
-	}//end storeAcquired()
+	/**
+	 * The write of a lock over the lock row as it is stored now.
+	 *
+	 * @param string               $key  The lock row's key.
+	 * @param array<string, mixed> $lock The lock payload to write.
+	 *
+	 * @return AdvisoryLockWrite The key, the stored row and the encoded lock.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function lockWrite(string $key, array $lock): AdvisoryLockWrite {
+		return new AdvisoryLockWrite(key: $key, previous: $this->storedRaw(key: $key), next: json_encode($lock));
+	}//end lockWrite()
 
 	/**
 	 * Claim an advisory lock for an explicit owner, atomically, without a session.
