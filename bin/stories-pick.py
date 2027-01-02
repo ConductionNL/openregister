@@ -36,6 +36,11 @@ import claimlock  # noqa: E402
 ORG = "ConductionNL"
 HERE = os.path.dirname(os.path.abspath(__file__))
 CLAIM_HOURS = 2
+# The ready stories, written to the state branch by the laptop merge round every 15 minutes (`snapshot`): workers read it
+# instead of each searching GitHub, which hit the secondary rate limit in 30 runs on 2 Jan 2027 (Ruben: "cache the ready
+# list"). A live check of each story before its claim keeps a stale row harmless.
+CACHE = os.path.join(os.environ.get("STATE_DIR") or os.path.dirname(HERE), "accounts", "ready-stories.json")
+CACHE_MINUTES = 60
 
 
 def gh(*args, data=None):
@@ -81,8 +86,28 @@ WAITING = ("status:needs-ruben", "status:in-review", "status:blocked", "needs-st
 NOT_WAITING = " ".join(f"-label:{w}" for w in WAITING)
 
 
+def cached():
+    """The ready stories from CACHE when it is fresher than CACHE_MINUTES, else None."""
+    try:
+        data = json.load(open(CACHE))
+        at = datetime.fromisoformat(data["at"].replace("Z", "+00:00"))
+    except (OSError, ValueError, KeyError):
+        return None
+    if datetime.now(timezone.utc) - at > timedelta(minutes=CACHE_MINUTES):
+        return None
+    return data.get("items", [])
+
+
 def ready(extra, model="opus", pages=10):
-    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {NOT_WAITING} {extra}", pages)
+    rows = cached()
+    if rows is not None and (extra == "no:assignee" or extra.startswith("assignee:")):
+        who = extra.split(":", 1)[1].lower()
+        if extra == "no:assignee":
+            items = [i for i in rows if not i.get("assignees")]
+        else:
+            items = [i for i in rows if who in {x["login"].lower() for x in i.get("assignees") or []}]
+    else:
+        items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {NOT_WAITING} {extra}", pages)
     if model == "sonnet":
         # A Sonnet worker also takes small Opus stories, at most 3 points (Ruben, 26 Dec 2026).
         def small(i):
@@ -180,6 +205,24 @@ def cmd_claim(a):
 NEXT_TRIES = 200
 
 
+def cmd_snapshot(a):
+    """Write the ready stories to CACHE (the laptop merge round publishes it to the state branch)."""
+    items = search(f"org:{ORG} is:issue is:open label:story label:status:ready -label:status:claimed {NOT_WAITING}", 10)
+    keep = [{"repository_url": i["repository_url"], "number": i["number"], "title": i["title"],
+             "created_at": i["created_at"], "labels": [{"name": l["name"]} for l in i["labels"]],
+             "assignees": [{"login": x["login"]} for x in i.get("assignees") or []]} for i in items]
+    with open(a.out or CACHE, "w") as f:
+        json.dump({"at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": keep}, f)
+    print(f"snapshot: {len(keep)} ready stories")
+
+
+def still_ready(issue):
+    """Is a story from the cache still free to claim (open, status:ready, not claimed or waiting)?"""
+    names = {l["name"] for l in issue.get("labels", [])}
+    return issue.get("state") == "open" and "status:ready" in names and "status:claimed" not in names \
+        and not names & set(WAITING)
+
+
 def cmd_next(a):
     """Claim the next story in `list` order (continue, assigned, open) and print its body, so a worker takes work instead
     of browsing the list and stopping on "nothing buildable" (1 Jan 2027: 42 of 83 runs in three hours ended before 35
@@ -195,6 +238,13 @@ def cmd_next(a):
     candidates = cont + ready(f"assignee:{a.assignee}", a.model, 1) + ready("no:assignee", a.model, 3)
     for i in candidates[:NEXT_TRIES]:
         a.story = ref(i)
+        if i not in cont:
+            o, r, n = parse(a.story)
+            try:
+                if not still_ready(gh(f"repos/{o}/{r}/issues/{n}")):
+                    continue
+            except RuntimeError:
+                continue
         try:
             cmd_claim(a)
         except SystemExit as e:
@@ -253,7 +303,8 @@ def cmd_stale(a):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["list", "claim", "release", "stale", "next"])
+    ap.add_argument("cmd", choices=["list", "claim", "release", "stale", "next", "snapshot"])
+    ap.add_argument("--out", default="", help="snapshot: where to write (default accounts/ready-stories.json)")
     ap.add_argument("story", nargs="?")
     ap.add_argument("--worker", default=os.environ.get("WORKER", "worker"))
     ap.add_argument("--assignee", default="")
@@ -265,7 +316,7 @@ def main():
     ap.add_argument("--unassign", action="store_true", help="release: also remove your account's assignment")
     ap.add_argument("--not-buildable", default="", help="release: why this story cannot be built in a worker run")
     a = ap.parse_args()
-    {"list": cmd_list, "claim": cmd_claim, "release": cmd_release, "stale": cmd_stale, "next": cmd_next}[a.cmd](a)
+    {"list": cmd_list, "claim": cmd_claim, "release": cmd_release, "stale": cmd_stale, "next": cmd_next, "snapshot": cmd_snapshot}[a.cmd](a)
 
 
 if __name__ == "__main__":
