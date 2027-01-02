@@ -303,7 +303,7 @@ class ReportRelationPaths {
 	}//end byId()
 
 	/**
-	 * The schema reference a relation property points at.
+	 * The schema reference a relation property points at: a slug, a `#/.../slug` pointer or a numeric schema id.
 	 *
 	 * @param Schema $schema   The source schema.
 	 * @param string $relation The relation property.
@@ -317,6 +317,11 @@ class ReportRelationPaths {
 		$ref = null;
 		if (is_array($definition) === true) {
 			$ref = ($definition['$ref'] ?? null);
+		}
+
+		// An imported schema stores `$ref` as the target schema's numeric id.
+		if (is_int($ref) === true && $ref > 0) {
+			$ref = (string)$ref;
 		}
 
 		if (is_string($ref) === false || trim($ref) === '') {
