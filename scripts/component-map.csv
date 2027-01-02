@@ -7777,3 +7777,5 @@ AppHost/ObservabilitySourceWiring.php,,AppHost,,,,,Integrations
 Service/Rbac/ProvenanceParty.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRecipients.php,,Service,,,,,Core
 Service/Rbac/GrantMoments.php,,Service,,,,,Core
+Db/RegisterBatchFinder.php,,Db,,,,,Core
+Listener/SaveRuleListenerRegistrar.php,,Listener,,,,,Processes
