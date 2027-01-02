@@ -4485,6 +4485,7 @@ Listener/FlowNodes/,,Listener,,,,,Processes
 Listener/Registrar/,,Listener,,,,,Processes
 Listener/Support/,,Listener,,,,,Processes
 Listener/Support/ConflictVeto.php,10,Listener,,,0,,Core
+Listener/Support/ObjectExtractionQueue.php,20,Listener,,,0,,Processes
 Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
 Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations

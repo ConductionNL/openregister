@@ -117,9 +117,8 @@ class ObjectTextExtractionInChunksTest extends TestCase {
 		return new ObjectChangeListener(
 			$this->createMock(TextExtractionServiceInterface::class),
 			$settings,
-			$jobList,
 			new NullLogger(),
-			new ObjectExtractionDeferral(deferral: $this->deferral, appConfig: $appConfig),
+			new \OCA\OpenRegister\Listener\Support\ObjectExtractionQueue($jobList, new ObjectExtractionDeferral(deferral: $this->deferral, appConfig: $appConfig)),
 		);
 	}//end listener()
 

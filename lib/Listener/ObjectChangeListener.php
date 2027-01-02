@@ -26,14 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener;
 
-use OCA\OpenRegister\BackgroundJob\ProcessesJobHandlesInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectExtractionDeferralInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
-use OCP\BackgroundJob\IJobList;
+use OCA\OpenRegister\Listener\Support\ObjectExtractionQueue;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -86,18 +84,16 @@ class ObjectChangeListener implements IEventListener {
 	 *
 	 * @param TextExtractionServiceInterface $textExtractSvc Text extraction service
 	 * @param AppSettingsInterface $settingsService Settings service
-	 * @param IJobList $jobList Job list for queuing background jobs
 	 * @param LoggerInterface $logger Logger
-	 * @param ObjectExtractionDeferralInterface $deferral Buffers object ids into chunk jobs
+	 * @param ObjectExtractionQueue $queue Queues an object's extraction for the background
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public function __construct(
 		private readonly TextExtractionServiceInterface $textExtractSvc,
 		private readonly AppSettingsInterface $settingsService,
-		private readonly IJobList $jobList,
 		private readonly LoggerInterface $logger,
-		private readonly ObjectExtractionDeferralInterface $deferral,
+		private readonly ObjectExtractionQueue $queue,
 	) {
 	}//end __construct()
 
@@ -334,12 +330,7 @@ class ObjectChangeListener implements IEventListener {
 	}//end processUnknownMode()
 
 	/**
-	 * Hand the object to the deferral buffer, or under the kill switch queue
-	 * one ObjectTextExtractionJob for it.
-	 *
-	 * An object saved twice before its chunk is flushed is queued once. The
-	 * chunk entry carries the object's uuid, which, unlike the numeric id, is
-	 * unique across magic tables (openregister#17397).
+	 * Queue the object's extraction for the background.
 	 *
 	 * @param ObjectExtractionRun $run The object ID and UUID to extract.
 	 *
@@ -348,13 +339,7 @@ class ObjectChangeListener implements IEventListener {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-object-text-extraction-in-background-mode-is-deferred-in-chunks
 	 */
 	private function enqueue(ObjectExtractionRun $run): void {
-		$objectId = $run->objectId;
-		if ($this->deferral->isDeferralEnabled() === true) {
-			$this->deferral->deferObjectExtraction(objectId: $objectId, objectUuid: $run->objectUuid);
-			return;
-		}
-
-		$this->jobList->add(job: ProcessesJobHandlesInterface::OBJECT_TEXT_EXTRACTION, argument: ['object_id' => $objectId]);
+		$this->queue->enqueue(run: $run);
 	}//end enqueue()
 
 	/**
