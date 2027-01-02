@@ -20,7 +20,7 @@ use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -42,7 +42,7 @@ final class PublicTimelineTailTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableMomentSortsLast(): void {
-		$entries = $this->createMock(TimelineEntryService::class);
+		$entries = $this->createMock(TimelineEntryActions::class);
 		$entries->method('listForObject')->willReturn([]);
 		$notes = $this->createMock(NoteService::class);
 		$notes->method('listNotes')->willReturn(

@@ -35,7 +35,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Files\Service\NoteService;
 use OCA\OpenRegister\Notifications\Service\Timeline\PublicTimeline;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -58,9 +58,9 @@ class PublicTimelineTest extends TestCase {
 	/**
 	 * The record reader.
 	 *
-	 * @var TimelineEntryService&MockObject
+	 * @var TimelineEntryActions&MockObject
 	 */
-	private TimelineEntryService&MockObject $entries;
+	private TimelineEntryActions&MockObject $entries;
 
 	/**
 	 * The note reader.
@@ -91,7 +91,7 @@ class PublicTimelineTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->entries = $this->createMock(TimelineEntryService::class);
+		$this->entries = $this->createMock(TimelineEntryActions::class);
 		$this->notes = $this->createMock(NoteService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 

@@ -41,7 +41,7 @@ use OCA\OpenRegister\Notifications\Service\Timeline\EntryPin;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
@@ -83,9 +83,9 @@ class TimelineEntriesController extends Controller {
 	/**
 	 * The record.
 	 *
-	 * @var TimelineEntryService
+	 * @var TimelineEntryActions
 	 */
-	private readonly TimelineEntryService $entries;
+	private readonly TimelineEntryActions $entries;
 
 	/**
 	 * Writing an entry end to end.

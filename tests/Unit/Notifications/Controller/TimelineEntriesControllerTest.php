@@ -36,7 +36,7 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntrySearch;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
@@ -56,7 +56,7 @@ class TimelineEntriesControllerTest extends TestCase {
 	private TimelineEntriesController $controller;
 	private IRequest&MockObject $request;
 	private ObjectService&MockObject $objects;
-	private TimelineEntryService&MockObject $entries;
+	private TimelineEntryActions&MockObject $entries;
 	private TimelineWriteService&MockObject $writer;
 	private TimelineEntrySearchService&MockObject $search;
 	private ReferenceService&MockObject $references;
@@ -67,7 +67,7 @@ class TimelineEntriesControllerTest extends TestCase {
 
 		$this->request = $this->createMock(IRequest::class);
 		$this->objects = $this->createMock(ObjectService::class);
-		$this->entries = $this->createMock(TimelineEntryService::class);
+		$this->entries = $this->createMock(TimelineEntryActions::class);
 		$this->writer = $this->createMock(TimelineWriteService::class);
 		$this->search = $this->createMock(TimelineEntrySearchService::class);
 		$this->references = $this->createMock(ReferenceService::class);

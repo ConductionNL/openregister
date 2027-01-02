@@ -20,7 +20,7 @@ final class TimelineEntriesControllerFactory {
 	 *
 	 * @param IRequest $request Constructor argument.
 	 * @param ObjectService $objects Constructor argument.
-	 * @param TimelineEntryService $entries Constructor argument.
+	 * @param TimelineEntryActions $entries Constructor argument.
 	 * @param TimelineWriteService $writer Constructor argument.
 	 * @param TimelineEntrySearchService $search Constructor argument.
 	 * @param ReferenceService $references Constructor argument.
@@ -32,7 +32,7 @@ final class TimelineEntriesControllerFactory {
 	public static function args(
 		\OCP\IRequest $request,
 		\OCA\OpenRegister\Service\ObjectService $objects,
-		\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService $entries,
+		\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions $entries,
 		\OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService $writer,
 		\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService $search,
 		\OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService $references,

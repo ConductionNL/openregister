@@ -20,7 +20,7 @@ use OCA\OpenRegister\Notifications\Controller\Support\TimelineEntriesVisibility;
 use OCA\OpenRegister\Notifications\Controller\TimelineEntriesController;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -63,7 +63,7 @@ final class TimelineEntriesControllerTailTest extends TestCase {
 		$controller = TimelineEntriesControllerFactory::create(
 			$request,
 			$objects,
-			$this->createMock(TimelineEntryService::class),
+			$this->createMock(TimelineEntryActions::class),
 			$writer,
 			$this->createMock(TimelineEntrySearchService::class),
 			$this->createMock(ReferenceService::class),

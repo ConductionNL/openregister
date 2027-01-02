@@ -16,7 +16,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntry;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntryPin;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
@@ -140,7 +140,7 @@ class TimelineEntriesControllerGoldenTest extends TestCase
             };
         };
 
-        $entries = $this->createMock(TimelineEntryService::class);
+        $entries = $this->createMock(TimelineEntryActions::class);
         $entries->method('listForObject')->willReturnCallback(
             function (ObjectEntity $object, ListQuery $query) use ($fail): array {
                 $this->log[] = 'listForObject:' . $object->getUuid() . ':' . var_export($query->filters['visibility'] ?? null, true) . ':' . $query->limit . ':' . $query->offset;

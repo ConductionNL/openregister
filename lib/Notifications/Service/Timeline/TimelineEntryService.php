@@ -288,67 +288,6 @@ class TimelineEntryService {
 	}//end listForObject()
 
 	/**
-	 * Refuse a withdrawal before anything is written: the caller must manage the
-	 * object and give a reason. A request that changes more than the withdrawal
-	 * checks this first, so a refused withdrawal leaves the entry untouched.
-	 *
-	 * @param ObjectEntity $object The object the entry hangs on.
-	 * @param string       $reason Why it is withdrawn.
-	 *
-	 * @return string The reason, trimmed.
-	 *
-	 * @throws TimelinePermissionException When the caller may not manage the object.
-	 * @throws TimelineValidationException When no reason is given.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
-	 */
-	public function assertMayWithdraw(ObjectEntity $object, string $reason): string {
-		return $this->actions->assertMayWithdraw(object: $object, reason: $reason);
-	}//end assertMayWithdraw()
-
-	/**
-	 * Withdraw an entry: it leaves the working timeline and stays in the record,
-	 * with who withdrew it, when and why (D-C29-4).
-	 *
-	 * A withdrawal is a fact about the record, so it is not undone and a second
-	 * withdrawal answers the entry unchanged. It is written on the object's audit
-	 * trail.
-	 *
-	 * @param ObjectEntity  $object The object the entry hangs on.
-	 * @param TimelineEntry $entry  The entry.
-	 * @param string        $reason Why it is withdrawn.
-	 *
-	 * @return TimelineEntry The written record.
-	 *
-	 * @throws TimelinePermissionException When the caller may not manage the object.
-	 * @throws TimelineValidationException When no reason is given.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
-	 */
-	public function withdraw(ObjectEntity $object, TimelineEntry $entry, string $reason): TimelineEntry {
-		return $this->actions->withdraw(object: $object, entry: $entry, reason: $reason);
-	}//end withdraw()
-
-
-	/**
-	 * One entry by its stable id, scoped to the object it must hang on.
-	 *
-	 * The object is passed and checked rather than trusted from the entry: an
-	 * entry id addressed through another object's url would otherwise read
-	 * that entry under the other object's access.
-	 *
-	 * @param ObjectEntity $object    The object the caller addressed.
-	 * @param string       $entryUuid The entry id.
-	 *
-	 * @return TimelineEntry|null The entry, or null when it is not on this object.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	public function get(ObjectEntity $object, string $entryUuid): ?TimelineEntry {
-		return $this->actions->get(object: $object, entryUuid: $entryUuid);
-	}//end get()
-
-	/**
 	 * The record behind one note, when there is one.
 	 *
 	 * Read by the notes endpoint BEFORE it deletes a note, because after the
@@ -364,67 +303,6 @@ class TimelineEntryService {
 	public function entryForNote(int $commentId): ?TimelineEntry {
 		return $this->records->entryMapper->findByComment(commentId: $commentId);
 	}//end entryForNote()
-
-	/**
-	 * Pin an entry, or take the pin off.
-	 *
-	 * The pin is on the record, not per reader (D-4): the colleague who needs
-	 * the four entries out of three hundred is not the person who knows which
-	 * four. Setting it is therefore an act on the object, authorised the same
-	 * way moving a note across the counter is.
-	 *
-	 * @param ObjectEntity $object The object the entry hangs on.
-	 * @param EntryPin     $pin    The entry and the pin asked for.
-	 *
-	 * @return TimelineEntry The written record.
-	 *
-	 * @throws TimelinePermissionException When the caller may not pin on this object.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	public function pin(ObjectEntity $object, EntryPin $pin): TimelineEntry {
-		return $this->actions->pin(object: $object, pin: $pin);
-	}//end pin()
-
-	/**
-	 * Close a follow-up, naming who closed it and when.
-	 *
-	 * A callback that has not happened is a property of the request, not of
-	 * the case (D-3). An entry whose kind declares no follow-up has nothing to
-	 * close, and saying so is better than silently writing a state nothing
-	 * will ever read.
-	 *
-	 * @param ObjectEntity  $entryObject The object the entry hangs on.
-	 * @param TimelineEntry $entry       The entry.
-	 *
-	 * @return TimelineEntry The written record.
-	 *
-	 * @throws TimelinePermissionException When the caller may not close follow-ups here.
-	 * @throws TimelineValidationException When the entry carries no follow-up.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	public function closeFollowUp(ObjectEntity $entryObject, TimelineEntry $entry): TimelineEntry {
-		return $this->actions->closeFollowUp(entryObject: $entryObject, entry: $entry);
-	}//end closeFollowUp()
-
-	/**
-	 * The raw inbound message and its headers.
-	 *
-	 * A rendered message cannot prove when it arrived; the headers can (D-5).
-	 * The access this needs is the access to the ENTRY, which the caller has
-	 * already established by resolving the object and by the entry belonging
-	 * to it: there is no second, weaker door onto the source.
-	 *
-	 * @param TimelineEntry $entry The entry.
-	 *
-	 * @return array{source: string|null, headers: array<string,mixed>} The stored source.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md
-	 */
-	public function sourceFor(TimelineEntry $entry): array {
-		return $this->actions->sourceFor(entry: $entry);
-	}//end sourceFor()
 
 	/**
 	 * Tie a set of entries together as siblings of one multi-object note.
