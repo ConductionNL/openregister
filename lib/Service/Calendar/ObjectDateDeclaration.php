@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Calendar;
 
 use OCA\OpenRegister\Exception\CalendarDateKindException;
+use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
 
 /**
  * A validated date-kind declaration for one schema property.
@@ -562,15 +563,6 @@ final class ObjectDateDeclaration {
 	 * @return string|null The string, or null.
 	 */
 	private static function stringOrNull(mixed $value): ?string {
-		if (is_string($value) === false) {
-			return null;
-		}
-
-		$trimmed = trim($value);
-		if ($trimmed === '') {
-			return null;
-		}
-
-		return $trimmed;
+		return TrimmedRequestParam::value(value: $value);
 	}//end stringOrNull()
 }//end class

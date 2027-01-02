@@ -26,11 +26,19 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
+use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
+use OCA\OpenRegister\Search\Service\Reporting\ReportLevelColumns;
+use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportGroupedTable::class)]
+#[CoversClass(ReportLevelColumns::class)]
+#[CoversClass(HtmlReportWriter::class)]
+#[CoversClass(SpreadsheetReportWriter::class)]
 final class ReportGroupedColumnThresholdsTest extends TestCase {
 
 	private const THRESHOLDS = [
@@ -110,5 +118,50 @@ final class ReportGroupedColumnThresholdsTest extends TestCase {
 		$this->expectExceptionMessage('The calculated column `utilization`');
 
 		ReportGroupedTable::metrics(section: self::section(thresholds: [['min' => 0.5]]));
+	}
+
+	public function testTheWritersTableHasALevelColumnAfterEachLevelledColumn(): void {
+		$table = (new ReportLevelColumns())->widen(
+			table: ReportGroupedTable::metricsTable(section: self::section(thresholds: self::THRESHOLDS), groups: self::programmes())
+		);
+
+		$this->assertSame(['programmeCode', 'mappings', 'utilization', 'utilization level'], $table['columns']);
+		$this->assertSame(['P2', 1, 0.8, 'at-risk'], $table['rows'][1]);
+		$this->assertSame(['P4', 1, null, ''], $table['rows'][3]);
+	}
+
+	public function testAWritersTableWithoutLevelsIsUnchanged(): void {
+		$table = ReportGroupedTable::metricsTable(section: self::section(thresholds: []), groups: self::programmes());
+
+		$this->assertSame($table, (new ReportLevelColumns())->widen(table: $table));
+	}
+
+	public function testTheHtmlWriterShowsTheLevelNextToTheValue(): void {
+		$table = ReportGroupedTable::metricsTable(section: self::section(thresholds: self::THRESHOLDS), groups: self::programmes());
+		$html  = (new HtmlReportWriter())->write(['title' => 'BBV'], [['widget' => [], 'data' => ['table' => $table]]]);
+
+		$this->assertStringContainsString('<th>utilization</th><th>utilization level</th>', $html);
+		$this->assertStringContainsString('<td class="num">0.8</td><td>at-risk</td>', $html);
+	}
+
+	public function testTheSpreadsheetWriterShowsTheLevelNextToTheValue(): void {
+		$table  = ReportGroupedTable::metricsTable(section: self::section(thresholds: self::THRESHOLDS), groups: self::programmes());
+		$widget = [['widget' => ['title' => 'Utilization', 'type' => 'table'], 'data' => ['table' => $table]]];
+		$bytes  = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'BBV', 'widgets' => []], $widget), 'xlsx');
+		$path   = tempnam(sys_get_temp_dir(), 'or-levels-').'.xlsx';
+		file_put_contents($path, $bytes);
+		try {
+			$sheet = IOFactory::createReader('Xlsx')->load($path)->getSheet(1);
+		} finally {
+			unlink($path);
+		}
+
+		$row = static fn (int $number): array => array_map(
+			static fn (string $column): mixed => $sheet->getCell($column.$number)->getValue(),
+			['A', 'B', 'C', 'D']
+		);
+
+		$this->assertSame(['programmeCode', 'mappings', 'utilization', 'utilization level'], $row(4));
+		$this->assertEquals(['P2', 1, 0.8, 'at-risk'], $row(6));
 	}
 }

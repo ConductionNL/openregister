@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 82025,
+	'jsonSize' => 82430,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -433,6 +433,7 @@ return [
 		'OCA\\OpenRegister\\Service\\NotificationServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\TenantStatusInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantStatusInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\UrnServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\SemanticTypeResolverInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticTypeResolverInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\SchemaApplicationMigratorInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaApplicationMigratorInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Rbac\\RevealFlusherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RevealFlusherInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Listener\\UniqueConstraintListenerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueConstraintListenerInterface', 'eager' => false, 'service' => true],
@@ -452,5 +453,6 @@ return [
 		'OCA\\OpenRegister\\Service\\LogServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\LogServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MigrationServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\MigrationServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\OrganisationUsageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\OrganisationUsageServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\Registers\\RegisterCacheHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterCacheHandlerInterface', 'eager' => false, 'service' => true],
 	],
 ];
