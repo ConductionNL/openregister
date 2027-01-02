@@ -28,8 +28,10 @@ use DateTime;
 use OCA\OpenRegister\Db\TaskInboxAnchor;
 use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
+use OCA\OpenRegister\Db\TaskInboxFlowNode;
 use OCA\OpenRegister\Db\TaskInboxOrder;
 use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Db\TaskInboxStates;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use Throwable;
 
@@ -99,8 +101,10 @@ final class TaskInboxQueryReader {
 	 */
 	private static function inboxFilter(array $filters): TaskInboxFilter {
 		return new TaskInboxFilter(
-			states: self::stateList(state: $filters['state']),
-			isTerminal: self::flagOrNull(value: $filters['isTerminal']),
+			state: new TaskInboxStates(
+				states: self::stateList(state: $filters['state']),
+				isTerminal: self::flagOrNull(value: $filters['isTerminal'])
+			),
 			priority: $filters['priority'],
 			kind: self::trimmedOrNull(value: $filters['kind']),
 			term: self::trimmedOrNull(value: $filters['_search'])
@@ -121,8 +125,10 @@ final class TaskInboxQueryReader {
 			objectUuid: $filters['objectUuid'],
 			runUuid: self::trimmedOrNull(value: $filters['runUuid']),
 			includeBlocked: self::isTrue(value: $filters['includeBlocked']),
-			flowId: self::trimmedOrNull(value: $filters['flow']),
-			nodeId: self::trimmedOrNull(value: $filters['node'])
+			flow: new TaskInboxFlowNode(
+				flowId: self::trimmedOrNull(value: $filters['flow']),
+				nodeId: self::trimmedOrNull(value: $filters['node'])
+			)
 		);
 	}//end inboxAnchor()
 

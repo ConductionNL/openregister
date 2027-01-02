@@ -38,7 +38,9 @@ use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
+use OCA\OpenRegister\Db\TaskInboxFlowNode;
 use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Db\TaskInboxStates;
 use OCA\OpenRegister\Db\TaskMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -79,9 +81,9 @@ class FlowProgressAggregatesTest extends TestCase {
 		return new TaskInboxCriteria(
 			audience: new TaskInboxAudience(uid: '', isAdmin: true, scope: TaskInboxCriteria::SCOPE_ALL),
 			selection: new TaskInboxSelection(
-				filter: new TaskInboxFilter(isTerminal: false),
+				filter: new TaskInboxFilter(state: new TaskInboxStates(isTerminal: false)),
 				window: new TaskInboxDueWindow(overdueAt: $overdueAt),
-				anchor: new TaskInboxAnchor(flowId: $flowId)
+				anchor: new TaskInboxAnchor(flow: new TaskInboxFlowNode(flowId: $flowId))
 			)
 		);
 	}

@@ -247,8 +247,8 @@ final class TaskInboxCriteria {
 	 * @return void
 	 */
 	private function copyFilterAndWindow(TaskInboxSelection $selection): void {
-		$this->states = $selection->filter->states;
-		$this->isTerminal = $selection->filter->isTerminal;
+		$this->states = $selection->filter->state->states;
+		$this->isTerminal = $selection->filter->state->isTerminal;
 		$this->priority = $selection->filter->priority;
 		$this->kind = $selection->filter->kind;
 		$this->term = $selection->filter->term;
@@ -269,8 +269,8 @@ final class TaskInboxCriteria {
 		$this->objectUuid = $selection->anchor->objectUuid;
 		$this->runUuid = $selection->anchor->runUuid;
 		$this->includeBlocked = $selection->anchor->includeBlocked;
-		$this->flowId = $selection->anchor->flowId;
-		$this->nodeId = $selection->anchor->nodeId;
+		$this->flowId = $selection->anchor->flow->flowId;
+		$this->nodeId = $selection->anchor->flow->nodeId;
 		$this->sort = $selection->order->sort;
 		$this->sortDescending = $selection->order->sortDescending;
 		$this->openFirst = $selection->order->openFirst;
