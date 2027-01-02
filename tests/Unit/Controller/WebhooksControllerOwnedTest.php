@@ -26,6 +26,7 @@ use OCA\OpenRegister\Controller\Support\RequestListPage;
 use OCA\OpenRegister\Controller\Support\TasksPlatform;
 use OCA\OpenRegister\Controller\Support\WebhookLogQuery;
 use OCA\OpenRegister\Controller\Support\WebhookOwnership;
+use OCA\OpenRegister\Service\OwnedWebhookOwners;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCA\OpenRegister\Controller\Support\WebhooksControllerServices;
 use OCA\OpenRegister\Controller\Support\WebhooksMappers;
@@ -143,9 +144,7 @@ class WebhooksControllerOwnedTest extends TestCase {
 			$groups,
 			$ownership === true ? new WebhookOwnership(
 				view: new OwnedWebhookView(
-					users: $this->createMock(\OCP\IUserManager::class),
-					actionAuth: $this->actionAuth,
-					webhooks: $this->createMock(\OCA\OpenRegister\Db\WebhookMapperInterface::class),
+					owners: new OwnedWebhookOwners(users: $this->createMock(\OCP\IUserManager::class), actionAuth: $this->actionAuth, webhooks: $this->createMock(\OCA\OpenRegister\Db\WebhookMapperInterface::class)),
 					container: $this->createMock(\Psr\Container\ContainerInterface::class),
 					logger: $this->createMock(LoggerInterface::class)
 				),

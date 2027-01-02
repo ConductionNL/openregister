@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActionCheckInterface;
+use OCA\OpenRegister\Service\OwnedWebhookOwners;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCP\IUser;
 use OCP\IUserManager;
@@ -48,9 +49,7 @@ final class OwnedWebhookViewHoldsTheRightTest extends TestCase {
 		$auth->method('can')->willReturnCallback(static fn (IUser $user, string $action): bool => $answer($user, $action));
 
 		return new OwnedWebhookView(
-			users: $this->createMock(IUserManager::class),
-			actionAuth: $auth,
-			webhooks: $this->createMock(WebhookMapperInterface::class),
+			owners: new OwnedWebhookOwners(users: $this->createMock(IUserManager::class), actionAuth: $auth, webhooks: $this->createMock(WebhookMapperInterface::class)),
 			container: $this->createMock(ContainerInterface::class),
 			logger: new NullLogger()
 		);

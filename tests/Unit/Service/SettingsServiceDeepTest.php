@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCP\AppFramework\IAppContainer;
 use OCP\ICacheFactory;
 use OCP\IConfig;
@@ -107,9 +108,7 @@ class SettingsServiceDeepTest extends TestCase {
 		$this->validationOpsHandler = $this->createMock(ValidationOperationsHandler::class);
 
 		$this->service = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $this->db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $this->db),
 			container: $this->container,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,
