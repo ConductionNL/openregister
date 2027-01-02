@@ -3766,3 +3766,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T04:11:27Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 2027-01-02T04:11:12Z bb-3 end ConductionNL/portaliq#6210 PR #6256 opened (head + worded facts); pipelinq papers label left
 - 2027-01-02T04:11:12Z bb-3 run-end 35m reason:other: review queue held (shillinq#5556 red Hydra Gates, filinq#3608 claimed by another, thematiq#4676 too large/conflicted), took one story then ended early stories:ConductionNL/portaliq#6210
+2027-01-02T04:44:06Z bb-5 end ConductionNL/openregister#23750 PR #24482 open into feature/refactoring; reviewed pipelinq#7136 (conflict fixed, FIXED), thematiq#4766, launchpad#5418, openregister#24462, #24463 (APPROVE)
+- 2027-01-02T04:44:06Z bb-5 run-end 33m reason:other: review queue left only a promotion conflict (openregister#24395) and shillinq#4641 (3,300 hand-written register lines, too large for the time left); next story returned was my own open one. stories:ConductionNL/openregister#23750
