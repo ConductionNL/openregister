@@ -5354,17 +5354,32 @@ class SaveObject implements SaveObjectInterface {
 			failure: new RowFailure(uuid: $rowUuid, message: $error->getMessage(), exceptionClass: $error::class, index: $run->rowIndex)
 		);
 
+		$this->logStreamRowFailure(rowUuid: $rowUuid, rowIndex: $run->rowIndex, error: $error);
+	}//end recordStreamRowFailure()
+
+	/**
+	 * Log a streaming row that failed, with its uuid and index.
+	 *
+	 * @param string|null $rowUuid  The row's uuid, when it carries one.
+	 * @param int         $rowIndex The row's index in the stream.
+	 * @param Exception   $error    Why the row failed.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Refactoring: split out of recordStreamRowFailure() for unit size, no behaviour change.
+	 */
+	private function logStreamRowFailure(?string $rowUuid, int $rowIndex, Exception $error): void {
 		$this->logger->warning(
 			message: '[SaveObject] saveObjectsStreaming row failed',
 			context: [
 				'file' => __FILE__,
 				'line' => __LINE__,
 				'uuid' => $rowUuid,
-				'index' => $run->rowIndex,
+				'index' => $rowIndex,
 				'error' => $error->getMessage(),
 			]
 		);
-	}//end recordStreamRowFailure()
+	}//end logStreamRowFailure()
 
 	/**
 	 * Save one streamed row; in a dry run, prepare and check it without writing.
@@ -5846,15 +5861,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function updateRunFor(StoredObjectUpdate $update, ObjectUpdateOptions $options): ObjectUpdateRun {
-		$data        = $update->data;
-		$run         = new ObjectUpdateRun();
-		$run->silent = $options->silent;
-		$run->origin = $options->origin;
-		$run->marks  = $options->marks;
-
-		// Prefer the caller's oldObject (handleObjectUpdate): a clone taken here may
-		// already hold data prepareObjectForUpdate changed in place.
-		$run->oldObject = ($options->oldObject ?? clone $update->existingObject);
+		$data = $update->data;
+		$run  = self::optionsRun(update: $update, options: $options);
 
 		if (($data['@self'] ?? null) !== null && is_array($data['@self']) === true) {
 			$run->selfData = $data['@self'];
@@ -5867,6 +5875,29 @@ class SaveObject implements SaveObjectInterface {
 
 		return $run;
 	}//end updateRunFor()
+
+	/**
+	 * A new update run carrying the caller's options and the object as it was before the update.
+	 *
+	 * @param StoredObjectUpdate  $update  The update.
+	 * @param ObjectUpdateOptions $options The caller's options.
+	 *
+	 * @return ObjectUpdateRun The run, without register, schema or data yet.
+	 *
+	 * @spec exclude Refactoring: split out of updateRunFor() for unit size, no behaviour change.
+	 */
+	private static function optionsRun(StoredObjectUpdate $update, ObjectUpdateOptions $options): ObjectUpdateRun {
+		$run         = new ObjectUpdateRun();
+		$run->silent = $options->silent;
+		$run->origin = $options->origin;
+		$run->marks  = $options->marks;
+
+		// Prefer the caller's oldObject (handleObjectUpdate): a clone taken here may
+		// already hold data prepareObjectForUpdate changed in place.
+		$run->oldObject = ($options->oldObject ?? clone $update->existingObject);
+
+		return $run;
+	}//end optionsRun()
 
 	/**
 	 * The register of an update, loaded when given by id.
@@ -5915,21 +5946,9 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function persistObjectUpdate(ObjectUpdateRun $run, ObjectEntity $existingObject): ObjectEntity {
-		$registerId = $run->register->getId();
-		$schemaId = $run->schema->getId();
-		$preparedObject = $this->prepareObjectForUpdate(
-			preparation: new UpdatePreparation(
-				existingObject: $existingObject,
-				schema: $run->schema,
-				payload: new ObjectPayload(data: $run->data, selfData: $run->selfData)
-			)
-		);
-		$preparedObject = $this->recalculateArchiveDate(run: $run, preparedObject: $preparedObject);
-
-		$preparedObject->setRegister((string)$registerId);
-		$preparedObject->setSchema((string)$schemaId);
-		$preparedObject->setUpdated(new DateTime());
-		$this->records->userActivity?->stamp(object: $preparedObject);
+		[$registerId, $schemaId] = [$run->register->getId(), $run->schema->getId()];
+		$preparedObject = $this->preparedUpdate(run: $run, existingObject: $existingObject);
+		$this->stampUpdate(preparedObject: $preparedObject, registerId: $registerId, schemaId: $schemaId);
 
 		$this->logger->debug(
 			message: '[SaveObject] Updating object using MagicMapper',
@@ -5943,6 +5962,46 @@ class SaveObject implements SaveObjectInterface {
 			oldEntity: $run->oldObject
 		);
 	}//end persistObjectUpdate()
+
+	/**
+	 * The stored object with the update applied and its archive date recalculated.
+	 *
+	 * @param ObjectUpdateRun $run            The update run.
+	 * @param ObjectEntity    $existingObject The stored object.
+	 *
+	 * @return ObjectEntity The prepared object.
+	 *
+	 * @spec exclude Refactoring: split out of persistObjectUpdate() for unit size, no behaviour change.
+	 */
+	private function preparedUpdate(ObjectUpdateRun $run, ObjectEntity $existingObject): ObjectEntity {
+		$preparedObject = $this->prepareObjectForUpdate(
+			preparation: new UpdatePreparation(
+				existingObject: $existingObject,
+				schema: $run->schema,
+				payload: new ObjectPayload(data: $run->data, selfData: $run->selfData)
+			)
+		);
+
+		return $this->recalculateArchiveDate(run: $run, preparedObject: $preparedObject);
+	}//end preparedUpdate()
+
+	/**
+	 * Stamp a prepared object with its register, schema, update time and the acting user's activity.
+	 *
+	 * @param ObjectEntity    $preparedObject The prepared object.
+	 * @param int|string|null $registerId     The register id, read before preparation.
+	 * @param int|string|null $schemaId       The schema id, read before preparation.
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Refactoring: split out of persistObjectUpdate() for unit size, no behaviour change.
+	 */
+	private function stampUpdate(ObjectEntity $preparedObject, int|string|null $registerId, int|string|null $schemaId): void {
+		$preparedObject->setRegister((string)$registerId);
+		$preparedObject->setSchema((string)$schemaId);
+		$preparedObject->setUpdated(new DateTime());
+		$this->records->userActivity?->stamp(object: $preparedObject);
+	}//end stampUpdate()
 
 	/**
 	 * Recalculate the archive action date when a source property changed, when retention is available.
