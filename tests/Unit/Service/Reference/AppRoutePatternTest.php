@@ -82,4 +82,15 @@ final class AppRoutePatternTest extends TestCase
         self::assertSame([], AppRoutePattern::match($pattern, '/index.php/apps/dossiq/cases'));
         self::assertNull(AppRoutePattern::match($pattern, '/apps/dossiq/cases/1'));
     }//end testPageRouteCompilesWithoutIdentifierThroughCompileAny()
+
+    /**
+     * A placeholder longer than PCRE's 32-character group name limit does not compile, instead of breaking the regex.
+     *
+     * @return void
+     */
+    public function testAPlaceholderLongerThan32CharactersDoesNotCompile(): void
+    {
+        self::assertNull(AppRoutePattern::compileAny('/apps/x/cases/{'.str_repeat('a', 33).'}'));
+        self::assertNotNull(AppRoutePattern::compileAny('/apps/x/cases/{'.str_repeat('a', 32).'}'));
+    }//end testAPlaceholderLongerThan32CharactersDoesNotCompile()
 }

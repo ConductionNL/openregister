@@ -36,6 +36,8 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape::class)]
 #[UsesClass(SchemaNotInRegisterException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 final class InstancePairAnswerTest extends TestCase {
 	private function query(): AggregationQuery {
 		return AggregationQuery::grouped(metric: 'count', field: null, filter: [], groupBy: null);

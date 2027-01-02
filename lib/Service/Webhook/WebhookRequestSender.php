@@ -46,38 +46,39 @@ final class WebhookRequestSender {
 	/**
 	 * Constructor.
 	 *
-	 * @param GuzzleClient     $client  The HTTP client.
-	 * @param OutboundUrlGuard $guard   The webhook URL guard.
-	 * @param Closure          $capBody (string $body): string, caps a response body for storage.
+	 * @param GuzzleClient     $client       The HTTP client.
+	 * @param OutboundUrlGuard $guard        The webhook URL guard.
+	 * @param Closure          $capBody      (string $body): string, caps a response body for storage.
+	 * @param bool             $allowPrivate The hook's effective allowPrivateTargets opt-in.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
 	 */
 	public function __construct(
 		private readonly GuzzleClient $client,
 		private readonly OutboundUrlGuard $guard,
 		private readonly Closure $capBody,
+		private readonly bool $allowPrivate = false,
 	) {
 	}//end __construct()
 
 	/**
 	 * Send the request of one delivery.
 	 *
-	 * @param WebhookDelivery $delivery     The webhook and the optional hard cap on connect + total timeout.
-	 * @param array           $payload      Payload to send.
-	 * @param bool            $allowPrivate The hook's effective allowPrivateTargets opt-in.
+	 * @param WebhookDelivery $delivery The webhook and the optional hard cap on connect + total timeout.
+	 * @param array           $payload  Payload to send.
 	 *
 	 * @return array{status_code: int, body: string} The status code and the capped body.
 	 *
 	 * @throws RequestException When the request fails.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
 	 */
-	public function send(WebhookDelivery $delivery, array $payload, bool $allowPrivate): array {
+	public function send(WebhookDelivery $delivery, array $payload): array {
 		$webhook = $delivery->webhook;
 		$response = $this->client->request(
 			method: $webhook->getMethod(),
 			uri: $webhook->getUrl(),
-			options: $this->options(delivery: $delivery, payload: $payload, allowPrivate: $allowPrivate)
+			options: $this->options(delivery: $delivery, payload: $payload)
 		);
 
 		// Cap the response body so a misbehaving (or hostile) endpoint cannot
@@ -91,28 +92,25 @@ final class WebhookRequestSender {
 	/**
 	 * The client options of one delivery: headers, timeouts, connection policy and the payload.
 	 *
-	 * @param WebhookDelivery $delivery     The webhook and the optional timeout cap.
-	 * @param array           $payload      Payload to send.
-	 * @param bool            $allowPrivate The hook's effective allowPrivateTargets opt-in.
+	 * @param WebhookDelivery $delivery The webhook and the optional timeout cap.
+	 * @param array           $payload  Payload to send.
 	 *
 	 * @return array<string, mixed> The Guzzle request options.
 	 *
 	 * @throws \RuntimeException When the target URL is blocked.
 	 *
 	 * @spec openspec/specs/notificatie-engine/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
 	 */
-	public function options(WebhookDelivery $delivery, array $payload, bool $allowPrivate): array {
+	public function options(WebhookDelivery $delivery, array $payload): array {
 		$webhook = $delivery->webhook;
 
 		// SSRF guard: validate the webhook target before issuing the request,
 		// keeping the addresses it was checked at so the connection is pinned to them.
-		$checkedAddresses = $this->guard->checkedAddresses(uri: $webhook->getUrl(), allowPrivate: $allowPrivate);
+		$checkedAddresses = $this->guard->checkedAddresses(uri: $webhook->getUrl(), allowPrivate: $this->allowPrivate);
 
 		$request = new WebhookRequestOptions(webhook: $webhook, timeoutCapSeconds: $delivery->timeoutCapSeconds);
 		$options = ['headers' => $request->headers(payload: $payload)] + $request->timeouts();
-		$options['allow_redirects'] = $this->redirectPolicy(request: $request, allowPrivate: $allowPrivate);
+		$options['allow_redirects'] = $this->redirectPolicy(request: $request, allowPrivate: $this->allowPrivate);
 		$options += $this->addressPin(url: $webhook->getUrl(), checkedAddresses: $checkedAddresses);
 
 		// For GET requests, use query parameters; for others, send JSON body.

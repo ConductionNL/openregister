@@ -86,6 +86,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Dmn {
+	interface DecisionTableValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\DecisionTableValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -131,6 +136,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface NotificationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
@@ -158,6 +168,11 @@ namespace OCA\OpenRegister\Service\ObjectSource {
 
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Quality {
+	interface UniqueHintAnnotationValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface {
 	}
 }
 
@@ -191,6 +206,11 @@ namespace OCA\OpenRegister\Service\Retention {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface SchemaApplicationMigratorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Schemas {
 	interface ExtendingFormDeclarationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface {
 	}
@@ -208,6 +228,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service {
 	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface TenantStatusInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface {
 	}
 }
 

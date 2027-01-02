@@ -106,20 +106,6 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	private readonly ?IUserSession $userSession;
 
 	/**
-	 * Reads packages out of repositories; built from the transport when null.
-	 *
-	 * @var GitHubRepoReader|null
-	 */
-	private readonly ?GitHubRepoReader $repoReader;
-
-	/**
-	 * Commits many files at once; built from the transport when null.
-	 *
-	 * @var GitHubTreeCommitter|null
-	 */
-	private readonly ?GitHubTreeCommitter $treeCommitter;
-
-	/**
 	 * Makes sure a publish target's repository exists and carries the discovery topics.
 	 *
 	 * @var BrokeredRepoSetup
@@ -159,13 +145,11 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 		private readonly FederatedConfigTransport $transport,
 		private readonly ShareableConfigTypeRegistry $registry,
 		FederatedConfigRuntime $runtime,
-		?FederatedConfigRepoTools $repoTools = null,
+		private readonly ?FederatedConfigRepoTools $repoTools = null,
 	) {
 		$this->appConfig     = $runtime->appConfig;
 		$this->logger        = $runtime->logger;
 		$this->userSession   = $runtime->userSession;
-		$this->repoReader    = $repoTools?->repoReader;
-		$this->treeCommitter = $repoTools?->treeCommitter;
 		$this->repoSetup     = new BrokeredRepoSetup(transport: $transport, logger: $runtime->logger);
 		$this->discovery     = new GitHubDiscovery(transport: $transport, runtime: $runtime);
 		$this->trust         = new FederatedConfigTrust(appConfig: $runtime->appConfig, signer: $transport->signer);
@@ -502,7 +486,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @return GitHubTreeCommitter
 	 */
 	private function treeCommitter(): GitHubTreeCommitter {
-		return ($this->treeCommitter ?? new GitHubTreeCommitter(transport: $this->transport, logger: $this->logger));
+		return ($this->repoTools->treeCommitter ?? new GitHubTreeCommitter(transport: $this->transport, logger: $this->logger));
 	}//end treeCommitter()
 
 	/**
@@ -645,7 +629,7 @@ class FederatedConfigService implements FederatedConfigServiceInterface {
 	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	private function repoReader(): GitHubRepoReader {
-		return ($this->repoReader ?? new GitHubRepoReader(
+		return ($this->repoTools->repoReader ?? new GitHubRepoReader(
 			transport: $this->transport,
 			extractor: new GitHubArchiveExtractor(),
 			logger: $this->logger,

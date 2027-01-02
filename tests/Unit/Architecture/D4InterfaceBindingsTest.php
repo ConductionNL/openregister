@@ -42,7 +42,7 @@ use OCA\OpenRegister\Service\MigrationPackServiceInterface;
 use OCA\OpenRegister\Service\MigrationService;
 use OCA\OpenRegister\Service\MigrationServiceInterface;
 use OCA\OpenRegister\Service\NotificationService;
-use OCA\OpenRegister\Service\NotificationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface;
 use OCA\OpenRegister\Service\OasService;
 use OCA\OpenRegister\Service\OasServiceInterface;
 use OCA\OpenRegister\Service\ObjectRelationCleanupService;

@@ -321,7 +321,7 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **WHEN** search results are returned
 - **THEN** each result MUST include a `_relevance` field computed as `ROUND(similarity(_name::text, searchTerm) * 100)::integer`
 - **AND** results MUST be sortable by `_relevance DESC` via `?_order={"_relevance":"DESC"}`
-- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchPageWithReferenceOrderAndRecentViews (phpunit; the page selects `ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance`) and tests/Unit/Db/MagicSearchHandlerResultOrderGoldenTest.php::testResultOrderMatchesGolden (phpunit; a `_relevance` order is rendered per platform)
+- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchPageWithReferenceOrderAndRecentViews (phpunit; the page selects `ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance`) and tests/Unit/Db/MagicSearchHandlerResultOrderGoldenTest.php::testResultOrderMatchesGolden (phpunit; a `_relevance` order is rendered per platform) and tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchSelectsAndSortsByTheRelevanceScore (phpunit; the score is selected and ordered by)
 
 #### Scenario: Fuzzy search disabled by default
 - **GIVEN** a search request without `_fuzzy=true`
@@ -765,6 +765,7 @@ The flag MUST be exposed at the `SearchBackendInterface` seam so alternate backe
 - THEN the response MUST include every object whose chunk `text_content` contains the query as a substring,
 - AND the response ordering MAY differ from the PostgreSQL `ts_rank` ordering,
 - AND the response MUST NOT error or return HTTP 500.
+- @e2e exclude a search-backend rule with no screen of its own; covered by Db\ChunkMapperKeywordSearchTest::testSearchByKeywordUnrankedFallbackRunsLikeQueryOnMariaDbWhenRequested and ::testSearchByKeywordUnrankedFallbackDegradesGracefullyOnQueryFailure (phpunit)
 
 ### Requirement: Chunk hits are mapped back to their owning object (ZKN-CONTENT-002)
 
@@ -1794,9 +1795,11 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 `POST /api/operations/reindex` SHALL be administrator only and SHALL accept exactly one selection: a register and schema, a register and schema with object list filters, or a list of object ids. It SHALL resolve the selection, refuse more than 50,000 objects with 400, and queue one recorded run that re-extracts each object's text chunks and each attached file's text and embeddings. The run SHALL appear in `GET /api/operations/runs` with `processed`, `total`, `failed` and the failed ids with reasons, updated at least every 100 objects while it runs, and the operations console SHALL show it live.
 
 #### Scenario: an administrator reindexes one request's documents
+- @e2e exclude the run's total, progress reports every 100 objects and named failures are asserted at the service; the operations console only renders that run row (processed / total) and its live view is not proven here; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Operations\ReindexSelectionTest::testTheRunReportsProgressAndFailures
 - **GIVEN** 240 publications of one Woo request selected by the filter `wooVerzoek=2026-118`
 - **WHEN** an administrator starts a reindex of that selection from the operations console
 - **THEN** a run appears with total 240, its processed count rises while it runs, and it ends with processed 240 and the failures named
+- @e2e exclude the run is a background job whose counts are asserted without a screen; covered by tests/Unit/Service/Operations/ReindexSelectionTest.php::testAFilterSelectionOfOneRequestIsQueuedWithItsTotalAndRunsToTheEnd (phpunit)
 
 #### Scenario: a selection too large is refused
 

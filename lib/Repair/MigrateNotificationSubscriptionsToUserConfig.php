@@ -270,7 +270,8 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 	 */
 	private function findSchema(mixed $schemaMapper, mixed $schemaId): ?Schema {
 		try {
-			$schema = $schemaMapper->find((int)$schemaId);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			$schema = $schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

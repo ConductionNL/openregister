@@ -387,6 +387,7 @@ Controller/ObjectIntegrationsController.php,247,Controller,Integrations,Integrat
 Controller/ObjectOwnershipController.php,172,Controller,Access,Access/Controller/ObjectOwnershipController.php,0,,Core
 Controller/ObjectPermissionsController.php,85,Controller,Access,Access/Controller/ObjectPermissionsController.php,0,,Core
 Controller/ObjectReadStateController.php,124,Controller,Service,Service/Controller/ObjectReadStateController.php,0,,Core
+Controller/ObjectRelationGraphController.php,,Controller,,,,,Core
 Controller/ObjectRelationsController.php,542,Controller,Service,Service/Controller/ObjectRelationsController.php,0,,Core
 Controller/ObjectShareLinkController.php,137,Controller,Integrations,Integrations/Controller/ObjectShareLinkController.php,0,,Integrations
 Controller/ObjectSharingController.php,205,Controller,Access,Access/Controller/ObjectSharingController.php,0,,Core
@@ -627,10 +628,10 @@ Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
 Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Kernel
 Controller/Support/ObjectOwnershipControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectOwnershipControllerServices.php,0,,Core
+Controller/Support/ObjectRelationGraphServices.php,,Controller,,,,,Core
 Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,Service/Controller/Support/ObjectRelationsControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
-Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRelationsProvenance.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsProvenance.php,0,,Core
 Controller/Support/ObjectRelationsRecorder.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecorder.php,0,,Core
 Controller/Support/ObjectRelationsRecordings.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecordings.php,0,,Core
@@ -1597,6 +1598,7 @@ Kernel/Contracts/FacetWeekRelabelInterface.php,10,Kernel,Kernel,Kernel/Contracts
 Kernel/Contracts/FlowTimerInterface.php,10,Kernel,Kernel,Kernel/Contracts/FlowTimerInterface.php,0,,Kernel
 Kernel/Contracts/GitHubClientInterface.php,41,Kernel,Kernel,Kernel/Contracts/GitHubClientInterface.php,0,,Kernel
 Kernel/Contracts/McpCatalogueInterface.php,8,Kernel,Kernel,Kernel/Contracts/McpCatalogueInterface.php,0,,Kernel
+Kernel/Contracts/MaintenanceModeHoldInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/MetricsRetentionInterface.php,7,Kernel,Kernel,Kernel/Contracts/MetricsRetentionInterface.php,0,,Kernel
 Kernel/Contracts/NotificationPreferencesInterface.php,32,Kernel,Kernel,Kernel/Contracts/NotificationPreferencesInterface.php,0,,Kernel
 Kernel/Contracts/NotificationTemplatesInterface.php,12,Kernel,Kernel,Kernel/Contracts/NotificationTemplatesInterface.php,0,,Kernel
@@ -2110,6 +2112,9 @@ Repair/RegisterOpenRegisterWithDoriath.php,158,Repair,Integrations,Integrations/
 Repair/RegisterRiskLevelMetadata.php,19,Repair,Platform,Platform/Repair/RegisterRiskLevelMetadata.php,0,,Files
 Repair/RemoveRetiredCronJobs.php,45,Repair,Platform,Platform/Repair/RemoveRetiredCronJobs.php,0,,Platform
 Repair/RenameDutchColumns.php,194,Repair,Platform,Platform/Repair/RenameDutchColumns.php,0,,Platform
+Repair/Support/ColumnMover.php,125,Repair,Platform,Platform/Repair/Support/ColumnMover.php,0,,Platform
+Repair/RenameReportDashboardColumns.php,125,Repair,Platform,Platform/Repair/RenameReportDashboardColumns.php,0,,Platform
+Repair/RenameReportDashboardSchemaProperties.php,230,Repair,Platform,Platform/Repair/RenameReportDashboardSchemaProperties.php,0,,Platform
 Repair/Support/DutchColumnCatalogue.php,150,Repair,Platform,Platform/Repair/Support/DutchColumnCatalogue.php,0,,Platform
 Repair/NarrowMagicJsonColumns.php,,Repair,,,,,Core
 Repair/CreateMissingMagicTableIndexes.php,,Repair,,,,,Core
@@ -3884,7 +3889,6 @@ Service/Quality/QualityAuditPass.php,,Service,,,,,Compliance
 Service/Quality/QualityAuditPassRunner.php,,Service,,,,,Compliance
 Service/Quality/QualityScorer.php,153,Service,Compliance,Compliance/Service/Quality/QualityScorer.php,0,,Core
 Service/Quality/QualityStatisticsService.php,221,Service,Compliance,Compliance/Service/Quality/QualityStatisticsService.php,0,,Core
-Service/Quality/UniqueHintAnnotationValidatorInterface.php,,Service,,,,,Kernel
 Service/Quality/UniqueHintChecker.php,100,Service,Service,Service/Quality/UniqueHintChecker.php,0,,Core
 Service/Quality/UniqueHintWarnings.php,18,Service,Service,Service/Quality/UniqueHintWarnings.php,0,,Core
 Service/Query/PropertyReadGuard.php,42,Service,Service,Service/Query/PropertyReadGuard.php,0,,Core
@@ -5214,7 +5218,6 @@ Service/MagicTableMigrationInterface.php,,Service,,,,,Configuration
 Service/StorageMigrationStatusInterface.php,,Service,,,,,Configuration
 Service/MockImportRun.php,,Service,,,,,Configuration
 Service/NewForm.php,,Service,,,,,Integrations
-Service/NotificationServiceInterface.php,,Service,,,,,Configuration
 Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
@@ -5285,7 +5288,6 @@ Service/ScheduledReportExporters.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
-Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Kernel
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaCascadeRun.php,,Service,,,,,Compliance
 Service/SchemaDefinitionMappers.php,,Service,,,,,Compliance
@@ -5332,7 +5334,7 @@ Service/TenancyCollaborators.php,,Service,,,,,Core
 Service/TenantDirectory.php,,Service,,,,,Core
 Service/TenantLifecycleServiceInterface.php,,Service,,,,,Core
 Service/TenantEnvironmentInterface.php,,Service,,,,,Core
-Service/TenantStatusInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TenantStatusInterface.php,,Service,,,,,Core
 Service/TenantTransitionsInterface.php,,Service,,,,,Core
 Service/TenantLogRedactorInterface.php,,Service,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
@@ -6418,7 +6420,6 @@ Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnDecisionChoice.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnTableWriter.php,,Service,,,,,Processes
-Service/Dmn/DecisionTableValidatorInterface.php,,Service,,,,,Kernel
 Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel
 Files/Db/FileChunkSearch.php,,Files,,,,,Files
@@ -6926,6 +6927,7 @@ Search/Service/Aggregation/AggregationLayout.php,,Search,,,,,Kernel
 Search/Service/Aggregation/AggregationSlot.php,,Search,,,,,Kernel
 Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
+Kernel/Contracts/Core/UniqueHintAnnotationValidatorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel
@@ -7343,6 +7345,7 @@ Controller/Support/SetupControllerServices.php,,Controller,,,,,Configuration
 Listener/Support/NotifyPushPlatform.php,,Listener,,,,,Platform
 Listener/Support/PushSlugResolver.php,,Listener,,,,,Platform
 Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core
+Search/Service/Reporting/ReportReadLog.php,,Search,,,,,Search
 Service/Rbac/RecordOwnerAssignment.php,29,Service,Access,Access/Service/Rbac/RecordOwnerAssignment.php,0,,Core
 Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core
@@ -7607,6 +7610,7 @@ Search/Service/Reporting/ReportGroupShares.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonCache.php,,Search,,,,,Search
 Search/Service/Reporting/ReportJsonSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportSectionWidget.php,,Search,,,,,Search
+Search/Service/Reporting/ReportAuditTrailUse.php,,Search,,,,,Search
 Db/MagicMapper/Plan/ExpandTarget.php,,Db,,,,,Core
 Db/MagicMapper/Plan/ExpandElement.php,,Db,,,,,Core
 Exception/AuditTrailsDisabledException.php,,Exception,,,,,Kernel
@@ -7669,3 +7673,6 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Configuration/NotificationServiceInterface.php,,Kernel,,,,,Configuration

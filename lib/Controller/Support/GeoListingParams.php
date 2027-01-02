@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Object\QueryHandler;
+use OCA\OpenRegister\Service\Object\QueryHandlerInterface;
 
 /**
  * The listing parameters without the spatial filter, which is applied to the rows afterwards.
@@ -131,8 +131,8 @@ final class GeoListingParams {
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
 	public function windowOf(array $params): array {
-		$asked = ($this->numberOf(value: ($params['_limit'] ?? $params['limit'] ?? null)) ?? QueryHandler::DEFAULT_PAGE_SIZE);
-		$limit = min(max(0, $asked), QueryHandler::MAX_PAGE_SIZE);
+		$asked = ($this->numberOf(value: ($params['_limit'] ?? $params['limit'] ?? null)) ?? QueryHandlerInterface::DEFAULT_PAGE_SIZE);
+		$limit = min(max(0, $asked), QueryHandlerInterface::MAX_PAGE_SIZE);
 		$offset = $this->numberOf(value: ($params['_offset'] ?? $params['offset'] ?? null));
 		$page = max(1, ($this->numberOf(value: ($params['_page'] ?? $params['page'] ?? null)) ?? 1));
 		if ($offset === null) {

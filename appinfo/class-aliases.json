@@ -2066,8 +2066,23 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\NotificationServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\TenantStatusInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantStatusInterface",
+			"eager": false,
+			"service": false
+		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\SchemaApplicationMigratorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaApplicationMigratorInterface",
 			"eager": false,
 			"service": true
 		},
@@ -2133,6 +2148,16 @@
 		},
 		"OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Quality\\UniqueHintAnnotationValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueHintAnnotationValidatorInterface",
 			"eager": false,
 			"service": true
 		}

@@ -41,6 +41,11 @@ final class AppRoutePattern
     public const IDENTIFIERS = ['uuid', 'id'];
 
     /**
+     * The longest placeholder name PCRE accepts as a named group.
+     */
+    private const MAX_NAME_LENGTH = 32;
+
+    /**
      * Build a pattern from a template, or null when the template has no identifier.
      *
      * @param string $template The template, relative to the web root.
@@ -65,7 +70,8 @@ final class AppRoutePattern
      * @param string $template The template, relative to the web root.
      *
      * @return array{regex: string, identifier: string|null, params: list<string>}|null Null when the template is not below
-     *                                                                           /apps/ or repeats a placeholder.
+     *                                                                           /apps/, repeats a placeholder or has one
+     *                                                                           longer than 32 characters.
      *
      * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-declared-app-route-resolves-to-the-objects-card
      */
@@ -83,7 +89,8 @@ final class AppRoutePattern
     }//end compileAny()
 
     /**
-     * The pattern of a template split into literal text and placeholders, or null when a placeholder repeats.
+     * The pattern of a template split into literal text and placeholders, or null when a placeholder repeats
+     * or is longer than PCRE allows for a named group.
      *
      * @param array<int, string> $parts Literal text at even indexes, placeholders at odd ones.
      *
@@ -92,7 +99,7 @@ final class AppRoutePattern
     private static function fromParts(array $parts): ?array
     {
         $params = self::paramsOf(parts: $parts);
-        if ($params === null) {
+        if ($params === null || max([0, ...array_map('strlen', $params)]) > self::MAX_NAME_LENGTH) {
             return null;
         }
 

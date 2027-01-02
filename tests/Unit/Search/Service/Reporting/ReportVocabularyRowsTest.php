@@ -220,7 +220,7 @@ final class ReportVocabularyRowsTest extends TestCase {
 
 	public function testTheHtmlTableShowsTheLabelOfALabelledGroup(): void {
 		$html = (new HtmlReportWriter())->write(
-			['titel' => 'Per category'],
+			['title' => 'Per category'],
 			[['widget' => ['title' => 'Per category', 'type' => 'table'], 'data' => ['groups' => [['key' => 'c01', 'value' => 0, 'label' => 'Category 1']]]]]
 		);
 

@@ -92,7 +92,7 @@ final class SearchTrailFilterConditions {
 	 */
 	private function momentBound(SearchTrailFilterRun $run, array $value): IQueryFunction|IParameter|null {
 		if (($value['beforeNow'] ?? false) === true) {
-			return $run->qb->createFunction('NOW()');
+			return $run->qb->createFunction('CURRENT_TIMESTAMP');
 		}
 
 		if (isset($value['before']) === true) {
