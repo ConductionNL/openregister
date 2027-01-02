@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20261229050000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,7 +31,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/chat-engine-remains/specs/chat-ai/spec.md#requirement-the-retired-chat-engine-leaves-nothing-behind
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261229050000::class)]
 class Version1Date20261229050000Test extends TestCase {
 
 	/**
