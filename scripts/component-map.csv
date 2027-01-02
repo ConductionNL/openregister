@@ -1597,6 +1597,7 @@ Kernel/Contracts/FacetWeekRelabelInterface.php,10,Kernel,Kernel,Kernel/Contracts
 Kernel/Contracts/FlowTimerInterface.php,10,Kernel,Kernel,Kernel/Contracts/FlowTimerInterface.php,0,,Kernel
 Kernel/Contracts/GitHubClientInterface.php,41,Kernel,Kernel,Kernel/Contracts/GitHubClientInterface.php,0,,Kernel
 Kernel/Contracts/McpCatalogueInterface.php,8,Kernel,Kernel,Kernel/Contracts/McpCatalogueInterface.php,0,,Kernel
+Kernel/Contracts/MaintenanceModeHoldInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/MetricsRetentionInterface.php,7,Kernel,Kernel,Kernel/Contracts/MetricsRetentionInterface.php,0,,Kernel
 Kernel/Contracts/NotificationPreferencesInterface.php,32,Kernel,Kernel,Kernel/Contracts/NotificationPreferencesInterface.php,0,,Kernel
 Kernel/Contracts/NotificationTemplatesInterface.php,12,Kernel,Kernel,Kernel/Contracts/NotificationTemplatesInterface.php,0,,Kernel
@@ -5214,7 +5215,6 @@ Service/MagicTableMigrationInterface.php,,Service,,,,,Configuration
 Service/StorageMigrationStatusInterface.php,,Service,,,,,Configuration
 Service/MockImportRun.php,,Service,,,,,Configuration
 Service/NewForm.php,,Service,,,,,Integrations
-Service/NotificationServiceInterface.php,,Service,,,,,Configuration
 Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
@@ -5285,7 +5285,6 @@ Service/ScheduledReportExporters.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
-Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Kernel
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaCascadeRun.php,,Service,,,,,Compliance
 Service/SchemaDefinitionMappers.php,,Service,,,,,Compliance
@@ -7668,4 +7667,6 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Configuration/NotificationServiceInterface.php,,Kernel,,,,,Configuration

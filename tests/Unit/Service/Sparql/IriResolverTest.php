@@ -39,8 +39,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
 final class IriResolverTest extends TestCase {
 
 	private const BASE = 'https://or.example/index.php/apps/openregister';

@@ -56,6 +56,24 @@ class GuardedIndexMigrationsTest extends TestCase {
 	private bool $read = false;
 
 	/**
+	 * The step class and its table, for the test that needs nothing else.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: string}>
+	 */
+	public static function stepTables(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 2), self::steps());
+	}//end stepTables()
+
+	/**
+	 * Just the step class of each step, for the test that needs nothing else.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>}>
+	 */
+	public static function stepClasses(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 1), self::steps());
+	}//end stepClasses()
+
+	/**
 	 * Per step: class, table, the columns it indexes, and the indexes it adds (name => [columns, unique]).
 	 *
 	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: string, 2: list<string>, 3: array<string, array{0: list<string>, 1: bool}>}>
@@ -126,7 +144,7 @@ class GuardedIndexMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/changes/unit-test-coverage/tasks.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepTables')]
 	public function testWithoutTheColumnsNoIndexIsAdded(string $class, string $table): void {
 		$this->runStep($class, $table, ['id'], []);
 
@@ -176,7 +194,7 @@ class GuardedIndexMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/changes/unit-test-coverage/tasks.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepClasses')]
 	public function testAMissingTableIsSkipped(string $class): void {
 		$this->runStep($class, null, [], []);
 
