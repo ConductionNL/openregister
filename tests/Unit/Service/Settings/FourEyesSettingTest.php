@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -87,12 +88,49 @@ final class FourEyesSettingTest extends TestCase {
 		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 	}//end handler()
 
+	/**
+	 * A handler over the given stored anonymisation settings, recording what a save stores.
+	 *
+	 * @param array<string, mixed>|null $anonymisation The stored `anonymisation` block; null stores nothing.
+	 * @param string|null               $saved         Receives the JSON a save stores.
+	 *
+	 * @return FileSettingsHandler
+	 */
+	private function reader(?array $anonymisation, ?string &$saved = null): RedactionSettingsReader {
+		$stored = '';
+		if ($anonymisation !== null) {
+			$stored = (string) json_encode(['anonymisation' => $anonymisation]);
+		}
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use ($stored): string {
+				if ($key === 'fileManagement') {
+					return $stored;
+				}
+
+				return $default;
+			}
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$saved): bool {
+				if ($key === 'fileManagement') {
+					$saved = $value;
+				}
+
+				return true;
+			}
+		);
+
+		return new RedactionSettingsReader($appConfig, rules: new FileSettingRules());
+	}//end reader()
+
 	public function testOnlyTrueSwitchesFourEyesOn(): void {
-		$this->assertFalse($this->handler(anonymisation: null)->fourEyes());
-		$this->assertFalse($this->handler(anonymisation: ['fourEyes' => 'true'])->fourEyes());
-		$this->assertFalse($this->handler(anonymisation: ['fourEyes' => 1])->fourEyes());
-		$this->assertFalse($this->handler(anonymisation: ['fourEyes' => false])->fourEyes());
-		$this->assertTrue($this->handler(anonymisation: ['fourEyes' => true])->fourEyes());
+		$this->assertFalse($this->reader(anonymisation: null)->fourEyes());
+		$this->assertFalse($this->reader(anonymisation: ['fourEyes' => 'true'])->fourEyes());
+		$this->assertFalse($this->reader(anonymisation: ['fourEyes' => 1])->fourEyes());
+		$this->assertFalse($this->reader(anonymisation: ['fourEyes' => false])->fourEyes());
+		$this->assertTrue($this->reader(anonymisation: ['fourEyes' => true])->fourEyes());
 	}//end testOnlyTrueSwitchesFourEyesOn()
 
 	public function testASaveThatDoesNotNameFourEyesKeepsIt(): void {

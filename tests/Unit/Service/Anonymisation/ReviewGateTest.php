@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Anonymisation\RedactionRunFingerprint;
 use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\Files\File;
 use OCP\IAppConfig;
 use OCP\IUser;
@@ -103,7 +104,7 @@ class ReviewGateTest extends TestCase {
 
 		$session->method('getUser')->willReturn($user);
 
-		return new RedactionReviewGate(settings: new FileSettingsHandler($appConfig, rules: new FileSettingRules()), relations: $relations, marks: $marks, userSession: $session);
+		return new RedactionReviewGate(settings: new RedactionSettingsReader($appConfig, rules: new FileSettingRules()), relations: $relations, marks: $marks, userSession: $session);
 	}//end gate()
 
 	/**

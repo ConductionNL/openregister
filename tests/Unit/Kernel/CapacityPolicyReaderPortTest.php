@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\PersonDetectionSourcesReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -49,9 +50,9 @@ use ReflectionNamedType;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ContractBindings::class)]
 final class CapacityPolicyReaderPortTest extends TestCase {
 
-	public function testConfigurationBindsThePortToTheFileSettingsHandler(): void {
-		$this->assertSame(FileSettingsHandler::class, ContractBindings::bindings()[CapacityPolicyReaderInterface::class]);
-		$this->assertTrue(is_subclass_of(FileSettingsHandler::class, CapacityPolicyReaderInterface::class));
+	public function testConfigurationBindsThePortToThePersonDetectionSourcesReader(): void {
+		$this->assertSame(PersonDetectionSourcesReader::class, ContractBindings::bindings()[CapacityPolicyReaderInterface::class]);
+		$this->assertTrue(is_subclass_of(PersonDetectionSourcesReader::class, CapacityPolicyReaderInterface::class));
 	}
 
 	public function testTheDecisionGuardsTypeAgainstThePortAndKeepItOptional(): void {
@@ -74,7 +75,7 @@ final class CapacityPolicyReaderPortTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnArgument(2);
 
-		$reader = new FileSettingsHandler(appConfig: $appConfig, rules: new FileSettingRules());
+		$reader = new PersonDetectionSourcesReader(appConfig: $appConfig, rules: new FileSettingRules());
 
 		$this->assertSame(CapacityPolicy::fromStored(stored: null)->rules(), $reader->capacityPolicy()->rules());
 	}

@@ -21,6 +21,7 @@ use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -85,7 +86,7 @@ class PersonRegisterSettingTest extends TestCase {
 		}
 
 		$this->assertSame('', $this->stored);
-		$this->assertNull($handler->personRegister());
+		$this->assertNull($this->reader()->personRegister());
 	}//end testASourceWithoutAPurposeIsRefused()
 
 	/**
@@ -108,12 +109,12 @@ class PersonRegisterSettingTest extends TestCase {
 
 		$this->assertSame(
 			['type' => 'contacts', 'addressBook' => 'inwoners', 'purpose' => 'Woo-verzoek anonimiseren'],
-			$handler->personRegister()
+			$this->reader()->personRegister()
 		);
-		$this->assertSame(0.3, $handler->personRegisterBoost());
+		$this->assertSame(0.3, $this->reader()->personRegisterBoost());
 		$this->assertSame(
 			['type' => 'schema', 'register' => 'bag', 'schema' => 'straten', 'nameProperty' => 'straatnaam'],
-			$handler->placeRegister()
+			$this->reader()->placeRegister()
 		);
 		$anonymisation = $handler->getFileSettingsOnly()['anonymisation'];
 		$this->assertSame('inwoners', $anonymisation['personRegister']['addressBook']);
@@ -135,10 +136,10 @@ class PersonRegisterSettingTest extends TestCase {
 
 		$this->assertSame(
 			['type' => 'schema', 'register' => 'brp', 'schema' => 'personen', 'nameProperty' => 'name', 'purpose' => 'anonimiseren'],
-			$handler->personRegister()
+			$this->reader()->personRegister()
 		);
-		$this->assertSame(0.1, $handler->personRegisterBoost());
-		$this->assertNull($handler->placeRegister());
+		$this->assertSame(0.1, $this->reader()->personRegisterBoost());
+		$this->assertNull($this->reader()->placeRegister());
 	}//end testASaveWithoutTheRegistersKeepsThem()
 
 	/**
@@ -149,9 +150,9 @@ class PersonRegisterSettingTest extends TestCase {
 	public function testTheDefaults(): void {
 		$handler = new FileSettingsHandler($this->appConfig, rules: new FileSettingRules());
 
-		$this->assertNull($handler->personRegister());
-		$this->assertNull($handler->placeRegister());
-		$this->assertSame(0.2, $handler->personRegisterBoost());
+		$this->assertNull($this->reader()->personRegister());
+		$this->assertNull($this->reader()->placeRegister());
+		$this->assertSame(0.2, $this->reader()->personRegisterBoost());
 		$this->assertSame(0.2, PersonRegisterSource::boost(value: 1.5));
 		$this->assertSame(0.2, PersonRegisterSource::boost(value: 'x'));
 		$this->assertSame(0.5, PersonRegisterSource::boost(value: '0.5'));
@@ -160,4 +161,13 @@ class PersonRegisterSettingTest extends TestCase {
 		$this->assertSame('contacts:inwoners', PersonRegisterSource::label(source: ['type' => 'contacts', 'addressBook' => 'inwoners']));
 		$this->assertSame('schema:brp/personen', PersonRegisterSource::label(source: ['type' => 'schema', 'register' => 'brp', 'schema' => 'personen', 'nameProperty' => 'name']));
 	}//end testTheDefaults()
+
+	/**
+	 * The redaction and person-detection reads over the same app config.
+	 *
+	 * @return RedactionSettingsReader
+	 */
+	private function reader(): RedactionSettingsReader {
+		return new RedactionSettingsReader($this->appConfig, rules: new FileSettingRules());
+	}//end reader()
 }//end class

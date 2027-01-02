@@ -78,7 +78,7 @@ final class RedactionSettingsReader extends PersonDetectionSourcesReader impleme
 	 */
 	#[\Override]
 	public function fourEyes(): bool {
-		return (($this->anonymisationForm()->storedAnonymisation()[FileSettingsHandler::FOUR_EYES_KEY] ?? false) === true);
+		return (($this->anonymisationForm()->storedAnonymisation()[self::FOUR_EYES_KEY] ?? false) === true);
 	}//end fourEyes()
 
 	/**
@@ -93,7 +93,7 @@ final class RedactionSettingsReader extends PersonDetectionSourcesReader impleme
 	#[\Override]
 	public function originalRetention(): string {
 		return AnonymisationSettingsNormaliser::normaliseRetention(
-			value: ($this->anonymisationForm()->storedAnonymisation()[FileSettingsHandler::ORIGINAL_RETENTION_KEY] ?? null)
+			value: ($this->anonymisationForm()->storedAnonymisation()[self::ORIGINAL_RETENTION_KEY] ?? null)
 		);
 	}//end originalRetention()
 

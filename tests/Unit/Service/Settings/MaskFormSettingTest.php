@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Exception\UnknownMaskFormException;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -76,6 +77,29 @@ class MaskFormSettingTest extends TestCase {
 		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
 	}//end handler()
 
+	/**
+	 * The redaction reads over the same stored settings.
+	 *
+	 * @return RedactionSettingsReader
+	 */
+	private function reader(): RedactionSettingsReader {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($key === 'fileManagement' ? $this->stored : $default)
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				if ($key === 'fileManagement') {
+					$this->stored = $value;
+				}
+
+				return true;
+			}
+		);
+
+		return new RedactionSettingsReader($appConfig, rules: new FileSettingRules());
+	}//end reader()
+
 	private function storedMaskForms(): mixed {
 		return (json_decode($this->stored, true)['anonymisation']['maskForms'] ?? null);
 	}//end storedMaskForms()
@@ -103,8 +127,8 @@ class MaskFormSettingTest extends TestCase {
 		$handler->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.7, 'maskForms' => ['IBAN' => ['form' => 'last', 'n' => '4']]]]);
 
 		$this->assertSame(['IBAN' => ['form' => 'last', 'n' => 4]], $this->storedMaskForms());
-		$this->assertSame(['IBAN' => ['form' => 'last', 'n' => 4]], $handler->maskForms());
-		$this->assertSame(0.7, $handler->confidenceThreshold());
+		$this->assertSame(['IBAN' => ['form' => 'last', 'n' => 4]], $this->reader()->maskForms());
+		$this->assertSame(0.7, $this->reader()->confidenceThreshold());
 	}//end testAValidFormIsStoredAndReadBack()
 
 	public function testASaveThatDoesNotNameTheFormsKeepsThem(): void {
@@ -122,12 +146,12 @@ class MaskFormSettingTest extends TestCase {
 	}//end testASaveThatDoesNotNameTheFormsKeepsThem()
 
 	public function testNothingOrAnInvalidStoredValueMasksNothing(): void {
-		$this->assertSame([], $this->handler()->maskForms());
+		$this->assertSame([], $this->reader()->maskForms());
 
 		$this->stored = json_encode(['anonymisation' => ['maskForms' => ['IBAN' => ['form' => 'middle']]]]);
-		$this->assertSame([], $this->handler()->maskForms());
+		$this->assertSame([], $this->reader()->maskForms());
 
 		$this->stored = json_encode(['anonymisation' => ['maskForms' => 'last']]);
-		$this->assertSame([], $this->handler()->maskForms());
+		$this->assertSame([], $this->reader()->maskForms());
 	}//end testNothingOrAnInvalidStoredValueMasksNothing()
 }//end class

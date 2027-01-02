@@ -43,6 +43,8 @@ use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
 use OCA\OpenRegister\Service\Anonymisation\RegisterNameReader;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCP\DB\IResult;
@@ -68,7 +70,7 @@ class EntityRecognitionCapacityTest extends TestCase {
 	 */
 	private array $inserted = [];
 
-	private function fileSettings(array $anonymisation): FileSettingsHandler {
+	private function fileSettings(array $anonymisation): RedactionSettingsReader {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => $key === 'fileManagement'
@@ -76,10 +78,10 @@ class EntityRecognitionCapacityTest extends TestCase {
 				: $default
 		);
 
-		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
+		return new RedactionSettingsReader($appConfig, rules: new FileSettingRules());
 	}//end fileSettings()
 
-	private function handler(?FileSettingsHandler $settings, ?OfficialsDirectory $officials, ?PersonRegisterMatcher $registers=null): EntityRecognitionHandler {
+	private function handler(?RedactionSettingsInterface $settings, ?OfficialsDirectory $officials, ?PersonRegisterMatcher $registers=null): EntityRecognitionHandler {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$expr = $this->createMock(IExpressionBuilder::class);
 		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults'] as $method) {

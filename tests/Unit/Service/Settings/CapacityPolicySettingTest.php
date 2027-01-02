@@ -19,6 +19,7 @@ use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -89,9 +90,9 @@ class CapacityPolicySettingTest extends TestCase {
 				'private' => ['decision' => 'withhold', 'ground' => '5.1.2e'],
 				'unknown' => ['decision' => 'withhold', 'ground' => '5.1.2e'],
 			],
-			$handler->capacityPolicy()->rules()
+			$this->reader()->capacityPolicy()->rules()
 		);
-		$this->assertNull($handler->officialsSource());
+		$this->assertNull($this->reader()->officialsSource());
 		$anonymisation = $handler->getFileSettingsOnly()['anonymisation'];
 		$this->assertSame(CapacityPolicy::DEFAULT, $anonymisation['capacityPolicy']);
 		$this->assertNull($anonymisation['officialsSource']);
@@ -114,14 +115,14 @@ class CapacityPolicySettingTest extends TestCase {
 			]
 		);
 
-		$rules = $handler->capacityPolicy()->rules();
+		$rules = $this->reader()->capacityPolicy()->rules();
 		$this->assertSame(['decision' => 'release', 'ground' => null], $rules['professional']);
 		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2e'], $rules['private']);
 		$this->assertSame(
 			['type' => 'schema', 'register' => 'gemeente', 'schema' => 'officials', 'nameProperty' => 'name', 'capacityProperty' => 'capacity'],
-			$handler->officialsSource()
+			$this->reader()->officialsSource()
 		);
-		$this->assertSame(0.5, $handler->confidenceThreshold());
+		$this->assertSame(0.5, $this->reader()->confidenceThreshold());
 	}//end testASavedPolicyIsReadBack()
 
 	/**
@@ -143,9 +144,9 @@ class CapacityPolicySettingTest extends TestCase {
 		$handler->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.8]]);
 		$handler->updateFileSettingsOnly(['batchSize' => 20]);
 
-		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2d'], $handler->capacityPolicy()->ruleFor(capacity: 'unknown'));
-		$this->assertSame(['type' => 'groups', 'groups' => ['wethouders' => 'public-office']], $handler->officialsSource());
-		$this->assertSame(0.8, $handler->confidenceThreshold());
+		$this->assertSame(['decision' => 'withhold', 'ground' => '5.1.2d'], $this->reader()->capacityPolicy()->ruleFor(capacity: 'unknown'));
+		$this->assertSame(['type' => 'groups', 'groups' => ['wethouders' => 'public-office']], $this->reader()->officialsSource());
+		$this->assertSame(0.8, $this->reader()->confidenceThreshold());
 	}//end testASaveWithoutThePolicyKeepsTheStoredOne()
 
 	/**
@@ -167,4 +168,13 @@ class CapacityPolicySettingTest extends TestCase {
 			OfficialsSource::normalise(value: ['type' => 'groups', 'groups' => ['raad' => 'public-office', 'ambtenaren' => 'professional', 'x' => 'boss']])
 		);
 	}//end testOnlyTheTwoSourceShapesAreKept()
+
+	/**
+	 * The redaction and person-detection reads over the same app config.
+	 *
+	 * @return RedactionSettingsReader
+	 */
+	private function reader(): RedactionSettingsReader {
+		return new RedactionSettingsReader($this->appConfig, rules: new FileSettingRules());
+	}//end reader()
 }//end class

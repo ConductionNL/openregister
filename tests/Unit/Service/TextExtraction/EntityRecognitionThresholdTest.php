@@ -34,6 +34,8 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionRules;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCP\DB\IResult;
@@ -123,11 +125,27 @@ class EntityRecognitionThresholdTest extends TestCase {
 	/**
 	 * The handler under test, reading the threshold from the given settings.
 	 *
-	 * @param FileSettingsHandler|null $settings The file settings.
+	 * @param RedactionSettingsInterface|null $settings The redaction settings.
 	 *
 	 * @return EntityRecognitionHandler
 	 */
-	private function handler(?FileSettingsHandler $settings): EntityRecognitionHandler {
+	private function reader(): RedactionSettingsReader {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => $key === 'fileManagement' ? $this->stored : $default
+		);
+
+		return new RedactionSettingsReader($appConfig, rules: new FileSettingRules());
+	}//end reader()
+
+	/**
+	 * The handler under test.
+	 *
+	 * @param RedactionSettingsInterface|null $settings The redaction settings.
+	 *
+	 * @return EntityRecognitionHandler
+	 */
+	private function handler(?RedactionSettingsInterface $settings): EntityRecognitionHandler {
 		$qb = $this->createMock(IQueryBuilder::class);
 		$expr = $this->createMock(IExpressionBuilder::class);
 		foreach (['select', 'from', 'where', 'andWhere', 'setMaxResults'] as $method) {
@@ -209,11 +227,11 @@ class EntityRecognitionThresholdTest extends TestCase {
 	public function testTheSettingReplacesTheLiteral(): void {
 		$settings = $this->fileSettings();
 
-		$this->assertSame(['EMAIL', 'PHONE'], $this->keptTypes(handler: $this->handler(settings: $settings)));
+		$this->assertSame(['EMAIL', 'PHONE'], $this->keptTypes(handler: $this->handler(settings: $this->reader())));
 
 		$settings->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.8]]);
-		$this->assertSame(0.8, $settings->confidenceThreshold());
-		$this->assertSame(['EMAIL'], $this->keptTypes(handler: $this->handler(settings: $settings)));
+		$this->assertSame(0.8, $this->reader()->confidenceThreshold());
+		$this->assertSame(['EMAIL'], $this->keptTypes(handler: $this->handler(settings: $this->reader())));
 	}//end testTheSettingReplacesTheLiteral()
 
 	/**
@@ -226,7 +244,7 @@ class EntityRecognitionThresholdTest extends TestCase {
 		$settings->updateFileSettingsOnly(['anonymisation' => ['confidenceThreshold' => 0.95]]);
 
 		$types = array_column(
-			$this->handler(settings: $settings)->extractFromChunk(
+			$this->handler(settings: $this->reader())->extractFromChunk(
 				$this->chunk(),
 				['method' => 'regex', 'entity_types' => [EntityRecognitionHandler::ENTITY_TYPE_EMAIL], 'confidence_threshold' => 0.5]
 			)['entities'],
@@ -256,7 +274,7 @@ class EntityRecognitionThresholdTest extends TestCase {
 		}
 
 		$this->assertSame($before, $this->stored);
-		$this->assertSame(0.7, $settings->confidenceThreshold());
+		$this->assertSame(0.7, $this->reader()->confidenceThreshold());
 	}//end testAnOutOfRangeValueIsRefused()
 
 	/**

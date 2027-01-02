@@ -36,6 +36,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -133,6 +134,38 @@ class FileSettingsHandler implements
 	 * The anonymisation setting that makes output wait for a person's check.
 	 */
 	public const REQUIRE_REVIEW_KEY = AnonymisationSettingsForm::REQUIRE_REVIEW_KEY;
+
+	/**
+	 * The redaction port's keys and defaults, kept under this class's name.
+	 *
+	 * They came with RedactionSettingsInterface while this handler implemented it;
+	 * the redaction reads moved to RedactionSettingsReader, and callers that name
+	 * them through this class keep working.
+	 *
+	 * @var float
+	 */
+	public const DEFAULT_CONFIDENCE_THRESHOLD = RedactionSettingsInterface::DEFAULT_CONFIDENCE_THRESHOLD;
+
+	/**
+	 * Stored key of the four-eyes switch.
+	 *
+	 * @var string
+	 */
+	public const FOUR_EYES_KEY = RedactionSettingsInterface::FOUR_EYES_KEY;
+
+	/**
+	 * Stored key of the original's retention.
+	 *
+	 * @var string
+	 */
+	public const ORIGINAL_RETENTION_KEY = RedactionSettingsInterface::ORIGINAL_RETENTION_KEY;
+
+	/**
+	 * The retention that keeps the original.
+	 *
+	 * @var string
+	 */
+	public const ORIGINAL_RETENTION_KEEP = RedactionSettingsInterface::ORIGINAL_RETENTION_KEEP;
 
 	/**
 	 * The file settings returned when none are stored, and the default of every key on update.

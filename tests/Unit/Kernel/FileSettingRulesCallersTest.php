@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
 use OCA\OpenRegister\Service\File\ArchiveBounds;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -98,9 +99,9 @@ final class FileSettingRulesCallersTest extends TestCase {
 		$rules = $this->createMock(FileSettingRulesInterface::class);
 		$rules->expects($this->once())->method('normaliseMaskForms')->with(['person' => 'first'])->willReturn(['PERSON' => ['form' => 'first', 'n' => 1]]);
 
-		$handler = new FileSettingsHandler(appConfig: $this->appConfig(stored: '{"anonymisation":{"maskForms":{"person":"first"}}}'), rules: $rules);
+		$reader = new RedactionSettingsReader(appConfig: $this->appConfig(stored: '{"anonymisation":{"maskForms":{"person":"first"}}}'), rules: $rules);
 
-		$this->assertSame(['PERSON' => ['form' => 'first', 'n' => 1]], $handler->maskForms());
+		$this->assertSame(['PERSON' => ['form' => 'first', 'n' => 1]], $reader->maskForms());
 	}
 
 	public function testThePatternSetsAreCheckedByThePort(): void {

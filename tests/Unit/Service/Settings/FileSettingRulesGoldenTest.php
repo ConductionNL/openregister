@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\EntityPatternSetSetting;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -197,6 +198,11 @@ class FileSettingRulesGoldenTest extends TestCase {
 		);
 
 		$handler = $this->handler(appConfig: $appConfig, region: $region);
+		if (method_exists($handler, $call) === false) {
+			// The redaction reads moved to their own reader over the same stored settings.
+			$handler = new RedactionSettingsReader($appConfig, rules: new FileSettingRules());
+		}
+
 		try {
 			if ($argument === null) {
 				$result = $handler->$call();
