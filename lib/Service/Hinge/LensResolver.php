@@ -210,9 +210,19 @@ class LensResolver {
 			return null;
 		}
 
-		$reference = $target->reference;
+		return $this->readLensValue(target: $target, _rbac: $_rbac);
+	}//end resolveOne()
 
-		$referenced = $this->referenced(reference: $reference);
+	/**
+	 * Read the lens target's property from its referenced object, or answer the withheld marker.
+	 *
+	 * @param LensTarget $target What the lens reads.
+	 * @param bool       $_rbac  Whether the caller's access is being enforced.
+	 *
+	 * @return mixed The value, the withheld marker when the caller may not read the object, or null when it cannot be read.
+	 */
+	private function readLensValue(LensTarget $target, bool $_rbac): mixed {
+		$referenced = $this->referenced(reference: $target->reference);
 		if ($referenced === null) {
 			return null;
 		}
@@ -222,7 +232,7 @@ class LensResolver {
 		}
 
 		return $this->readPath(data: $referenced->getObject(), path: $target->property);
-	}//end resolveOne()
+	}//end readLensValue()
 
 	/**
 	 * The referenced object, read once per request, or null when it cannot be read.
