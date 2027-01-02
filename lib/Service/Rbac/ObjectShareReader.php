@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCP\Files\Folder;
@@ -199,7 +200,8 @@ class ObjectShareReader {
 	private function sharesBy(FolderShareScan $scan, string $sharer, bool $reshares): array {
 		$found = [];
 		foreach (self::LISTABLE_TYPES as $label => $shareType) {
-			$shares = $this->sharesOfType(scan: $scan, sharer: $sharer, shareType: $shareType, reshares: $reshares);
+			$read   = fn (): array => $this->shareManager->getSharesBy($sharer, $shareType, $scan->folder, $reshares, -1);
+			$shares = $this->guardedRead(scan: $scan, read: $read);
 			foreach ($shares as $share) {
 				// A sharer's view of the folder grants nothing, so it is no grant to list.
 				if ((new ShareGrantAttributes())->isSharerAccess(share: $share) === true) {
@@ -214,26 +216,22 @@ class ObjectShareReader {
 	}//end sharesBy()
 
 	/**
-	 * One sharer's shares of one type on the scanned folder; an unreadable source is handled as the scan says.
+	 * Run one read of core's shares on the scanned folder; an unreadable source is handled as the scan says.
 	 *
-	 * @param FolderShareScan $scan      The folder and how an unreadable source is handled.
-	 * @param string          $sharer    The user whose shares are read.
-	 * @param int             $shareType The share type.
-	 * @param bool            $reshares  Whether shares made by others on the sharer's node count too.
+	 * @param FolderShareScan          $scan The folder and how an unreadable source is handled.
+	 * @param Closure(): array<IShare> $read The read of one sharer's shares of one type.
 	 *
 	 * @return IShare[] The shares.
 	 *
 	 * @throws RuntimeException When the reading is complete and core cannot read them.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Core's own re-shares flag, passed through.
 	 */
-	private function sharesOfType(FolderShareScan $scan, string $sharer, int $shareType, bool $reshares): array {
+	private function guardedRead(FolderShareScan $scan, Closure $read): array {
 		try {
-			return $this->shareManager->getSharesBy($sharer, $shareType, $scan->folder, $reshares, -1);
+			return $read();
 		} catch (Throwable $e) {
 			return $this->unreadable(scan: $scan, error: $e);
 		}
-	}//end sharesOfType()
+	}//end guardedRead()
 
 	/**
 	 * What a failed read yields: nothing for a lenient reading, an exception for a complete one.

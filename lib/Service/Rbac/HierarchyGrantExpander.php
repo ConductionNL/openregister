@@ -444,7 +444,7 @@ class HierarchyGrantExpander {
 	private function absorbLevel(HierarchyInheritanceRun $run, array $children): array|null {
 		$next = [];
 		foreach ($children as $childUuid => $parentUuid) {
-			$entry = $this->childEntry(run: $run, childUuid: (string)$childUuid, parentUuid: (string)$parentUuid);
+			$entry = $this->childEntry(run: $run, edge: [(string)$childUuid, (string)$parentUuid]);
 			if ($entry === null) {
 				return null;
 			}
@@ -460,19 +460,17 @@ class HierarchyGrantExpander {
 	/**
 	 * Admit one child under its parent's entry.
 	 *
-	 * @param HierarchyInheritanceRun $run        The hierarchy, the current frontier and what the descent decided so far.
-	 * @param string                  $childUuid  The child.
-	 * @param string                  $parentUuid Its parent.
+	 * @param HierarchyInheritanceRun $run  The hierarchy, the current frontier and what the descent decided so far.
+	 * @param array{string, string}   $edge The child uuid and its parent's uuid.
 	 *
 	 * @return array{mask: int, root: string}|false|null The child's entry; false when the child is skipped (seen before,
 	 *                                                   or its parent is not on the frontier); null when the bound was passed.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	private function childEntry(HierarchyInheritanceRun $run, string $childUuid, string $parentUuid): array|false|null {
-		if (isset($run->descent->seen[$childUuid]) === true) {
-			$this->logRevisit(hierarchy: $run->hierarchy, childUuid: $childUuid);
-
+	private function childEntry(HierarchyInheritanceRun $run, array $edge): array|false|null {
+		[$childUuid, $parentUuid] = $edge;
+		if ($this->loggedRevisit(run: $run, childUuid: $childUuid) === true) {
 			return false;
 		}
 
@@ -489,6 +487,26 @@ class HierarchyGrantExpander {
 
 		return $entry;
 	}//end childEntry()
+
+	/**
+	 * Whether the descent resolved this child before; a revisit is logged, because it means a cycle or a shared child.
+	 *
+	 * @param HierarchyInheritanceRun $run       The hierarchy and what the descent decided so far.
+	 * @param string                  $childUuid The child.
+	 *
+	 * @return bool True when the child was seen before (and the revisit was logged).
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function loggedRevisit(HierarchyInheritanceRun $run, string $childUuid): bool {
+		if (isset($run->descent->seen[$childUuid]) === false) {
+			return false;
+		}
+
+		$this->logRevisit(hierarchy: $run->hierarchy, childUuid: $childUuid);
+
+		return true;
+	}//end loggedRevisit()
 
 	/**
 	 * Count one more descendant, and log and report when that passes the bound.
