@@ -1193,7 +1193,7 @@
   "Core": 3359,
   "Files": 70,
   "Integrations": 734,
-  "Kernel": 13342,
+  "Kernel": 13349,
   "Notifications": 288,
   "Platform": 0,
   "Processes": 191,
@@ -2045,7 +2045,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16290,
+ "kernel_loc": 16297,
  "total_loc": 637791,
  "violation_degree": 0.0023
 }
