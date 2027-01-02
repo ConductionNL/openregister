@@ -46,7 +46,7 @@ class ProvenanceDenialsTest extends TestCase {
 	public function testAnEnforcedDenyReplacesTheGrant(): void {
 		$denial = ['rule' => ['group' => 'interns'], 'principal' => 'group:interns'];
 
-		$record = (new ProvenanceDenials())->attach(grant: self::schemaGrant(), denial: $denial, enforced: true);
+		$record = (new ProvenanceDenials(enforced: true))->attach(grant: self::schemaGrant(), denial: $denial);
 
 		$this->assertSame(
 			expected: [
@@ -72,7 +72,7 @@ class ProvenanceDenialsTest extends TestCase {
 	public function testAnEnforcedDenyOnAnUngrantedActionBeatsNothing(): void {
 		$grant = ['action' => 'delete', 'granted' => false, 'source' => ProvenanceResolver::SOURCE_NONE, 'rule' => null, 'principal' => null, 'role' => null];
 
-		$record = (new ProvenanceDenials())->attach(grant: $grant, denial: ['rule' => 'x'], enforced: true);
+		$record = (new ProvenanceDenials(enforced: true))->attach(grant: $grant, denial: ['rule' => 'x']);
 
 		$this->assertFalse(condition: $record['granted']);
 		$this->assertNull(actual: $record['principal']);
@@ -87,8 +87,8 @@ class ProvenanceDenialsTest extends TestCase {
 	public function testNoDenyLeavesTheGrantStanding(): void {
 		$expected = self::schemaGrant() + ['deny' => null, 'stagedDeny' => null, 'wouldHaveBeenGrantedBy' => null];
 
-		$this->assertSame(expected: $expected, actual: (new ProvenanceDenials())->attach(grant: self::schemaGrant(), denial: null, enforced: true));
-		$this->assertSame(expected: $expected, actual: (new ProvenanceDenials())->attach(grant: self::schemaGrant(), denial: null, enforced: false));
+		$this->assertSame(expected: $expected, actual: (new ProvenanceDenials(enforced: true))->attach(grant: self::schemaGrant(), denial: null));
+		$this->assertSame(expected: $expected, actual: (new ProvenanceDenials(enforced: false))->attach(grant: self::schemaGrant(), denial: null));
 	}//end testNoDenyLeavesTheGrantStanding()
 
 	/**
@@ -99,7 +99,7 @@ class ProvenanceDenialsTest extends TestCase {
 	public function testAStagedDenyRidesBesideTheGrant(): void {
 		$denial = ['rule' => ['group' => 'interns'], 'principal' => 'group:interns'];
 
-		$record = (new ProvenanceDenials())->attach(grant: self::schemaGrant(), denial: $denial, enforced: false);
+		$record = (new ProvenanceDenials(enforced: false))->attach(grant: self::schemaGrant(), denial: $denial);
 
 		$this->assertTrue(condition: $record['granted']);
 		$this->assertSame(expected: ProvenanceResolver::SOURCE_SCHEMA, actual: $record['source']);
