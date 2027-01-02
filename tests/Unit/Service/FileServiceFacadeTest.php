@@ -36,11 +36,12 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ShareLinkUrlInterface;
+use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest;
 use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use OCA\OpenRegister\Service\File\CreateFileHandler;
@@ -52,19 +53,20 @@ use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileLockHandler;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileOverwrite;
-use OCA\OpenRegister\Service\File\FilePreviewHandler;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\FileUpload;
 use OCA\OpenRegister\Service\File\FileValidationHandler;
-use OCA\OpenRegister\Service\File\FileVersioningHandler;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
-use OCA\OpenRegister\Service\File\FolderAccessCheck;
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
@@ -81,6 +83,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -88,30 +92,40 @@ use ReflectionClass;
 use ReflectionProperty;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\FileService
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Files\Db\File
- * @uses \OCA\OpenRegister\Kernel\Contracts\StructurePreservation
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses \OCA\OpenRegister\Service\File\DocumentAnonymization
- * @uses \OCA\OpenRegister\Service\File\FileListOptions
- * @uses \OCA\OpenRegister\Service\File\FileMetadataChange
- * @uses \OCA\OpenRegister\Service\File\FileTarget
- * @uses \OCA\OpenRegister\Service\File\FileUpload
- * @uses \OCA\OpenRegister\Service\File\ObjectFolderOptions
- * @uses \OCA\OpenRegister\Service\File\ShareLinkRequest
- * @uses \OCA\OpenRegister\Support\ContentDisposition
- * @uses \OCA\OpenRegister\Exception\FolderAccessDeniedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest
- * @uses \OCA\OpenRegister\Service\File\FileOverwrite
- * @uses \OCA\OpenRegister\Service\File\FolderAccessCheck
- * @uses \OCA\OpenRegister\Service\File\FolderManagementHandler
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Service\FileService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\File::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\StructurePreservation::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentAnonymization::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileListOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileMetadataChange::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileUpload::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ShareLinkRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\ContentDisposition::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\WordReplacementRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FileOverwrite::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\EntityFolderRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FolderBindActor::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FolderBindGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FolderPathCreator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderPaths::class)]
 final class FileServiceFacadeTest extends TestCase {
 
 	/**
@@ -155,10 +169,8 @@ final class FileServiceFacadeTest extends TestCase {
 			'fileFormattingHandler' => FileFormattingHandler::class,
 			'documentProcessingHandler' => DocumentProcessingHandlerInterface::class,
 			'filePublishingHandler' => FilePublishingHandler::class,
-			'fileVersioningHandler' => FileVersioningHandler::class,
 			'fileLockHandler' => FileLockHandler::class,
 			'fileBatchHandler' => FileBatchHandler::class,
-			'filePreviewHandler' => FilePreviewHandler::class,
 			'fileAuditHandler' => FileAuditHandlerInterface::class,
 		];
 
@@ -451,15 +463,20 @@ final class FileServiceFacadeTest extends TestCase {
 			name: 'folderManagementHandler',
 			value: new FolderManagementHandler(
 				services: new FolderManagementHandlerServices(
-					rootFolder: $this->createMock(IRootFolder::class),
-					objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-					registerMapper: $this->createMock(RegisterMapperInterface::class),
-					userSession: $this->createMock(IUserSession::class),
-					groupManager: $this->createMock(IGroupManager::class),
-					logger: $this->createMock(LoggerInterface::class),
-					eventDispatcher: $this->createMock(IEventDispatcher::class),
-					mountCache: $mountCache,
-					folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+					tree: new FolderTree($this->createMock(IRootFolder::class), $mountCache),
+					records: new FolderRecordMappers(
+						$this->createMock(MagicMapperInterface::class),
+						$this->createMock(RegisterMapperInterface::class),
+						$this->createMock(RegisterFolderRecordsInterface::class)
+					),
+					caller: new FolderCaller(
+						$this->createMock(IUserSession::class),
+						$this->createMock(IGroupManager::class)
+					),
+					signals: new FolderSignals(
+						$this->createMock(LoggerInterface::class),
+						$this->createMock(IEventDispatcher::class)
+					)
 				)
 			)
 		);
@@ -826,6 +843,30 @@ final class FileServiceFacadeTest extends TestCase {
 	}//end testAnonymizeDocumentFromThePublishedArguments()
 
 	/**
+	 * Entity entries that carry a `bases` field are handed on untouched, so the replacement is the same.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-existing-anonymise-call-ignores-extra-fields-on-payload-entries
+	 *
+	 * @return void
+	 */
+	public function testAnonymizeDocumentIgnoresTheBasesFieldOfPayloadEntries(): void {
+		$node = $this->createMock(File::class);
+		$out = $this->createMock(File::class);
+		$withBases = [['text' => 'Jan', 'key' => 'PERSOON', 'bases' => ['art-6-1-e']]];
+		$seen = null;
+		$this->double('documentProcessingHandler')->expects($this->once())->method('anonymize')
+			->willReturnCallback(
+				function (DocumentAnonymisationRequest $r) use (&$seen, $out): File {
+					$seen = $r->entities;
+					return $out;
+				}
+			);
+
+		$this->assertSame($out, $this->service->anonymizeDocument($node, $withBases));
+		$this->assertSame($withBases, $seen);
+	}//end testAnonymizeDocumentIgnoresTheBasesFieldOfPayloadEntries()
+
+	/**
 	 * A mask profile hands its mask forms on; another profile leaves the instance's own.
 	 *
 	 * @return void
@@ -903,15 +944,12 @@ final class FileServiceFacadeTest extends TestCase {
 	// ---------------------------------------------------------- delegation
 
 	/**
-	 * The handler getters hand out the wired handlers.
+	 * The audit and lock getters hand out the wired handlers.
 	 *
 	 * @return void
 	 */
 	public function testHandlerGetters(): void {
-		$this->assertSame($this->double('fileVersioningHandler'), $this->service->getVersioningHandler());
 		$this->assertSame($this->double('fileLockHandler'), $this->service->getLockHandler());
-		$this->assertSame($this->double('fileBatchHandler'), $this->service->getBatchHandler());
-		$this->assertSame($this->double('filePreviewHandler'), $this->service->getPreviewHandler());
 		$this->assertSame($this->double('fileAuditHandler'), $this->service->getAuditHandler());
 	}//end testHandlerGetters()
 

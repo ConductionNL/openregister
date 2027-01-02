@@ -76,8 +76,8 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
@@ -170,13 +170,7 @@ class CalculationOnSaveListener implements IEventListener {
 		// One batch per save: the rule summaries of every calculation are read together.
 		$this->ruleRuns->beginBatch();
 		try {
-			foreach ($calcs as $name => $spec) {
-				$calc = new CalculationApplyRun();
-				$calc->pass = $run;
-				$calc->name = (string)$name;
-				$calc->expression = ($spec['expression'] ?? null);
-				$this->applyOne(calc: $calc, spec: $spec);
-			}
+			$this->applyEach(run: $run, calcs: $calcs);
 		} finally {
 			$this->ruleRuns->endBatch();
 		}
@@ -186,6 +180,24 @@ class CalculationOnSaveListener implements IEventListener {
 			$run->object->setObject($data);
 		}
 	}//end applyAll()
+
+	/**
+	 * Apply each declared calculation in declaration order.
+	 *
+	 * @param CalculationSaveRun   $run   The pass.
+	 * @param array<string, mixed> $calcs The declared calculations.
+	 *
+	 * @return void
+	 */
+	private function applyEach(CalculationSaveRun $run, array $calcs): void {
+		foreach ($calcs as $name => $spec) {
+			$calc = new CalculationApplyRun();
+			$calc->pass = $run;
+			$calc->name = (string)$name;
+			$calc->expression = ($spec['expression'] ?? null);
+			$this->applyOne(calc: $calc, spec: $spec);
+		}
+	}//end applyEach()
 
 	/**
 	 * Apply one declared calculation, when it is due.
@@ -300,28 +312,57 @@ class CalculationOnSaveListener implements IEventListener {
 		try {
 			$value = $this->engine->evaluator->evaluate($run->payload(), $calc->expression, $run->sequenceContext);
 		} catch (EvaluationException $e) {
-			$this->lookups->logger->warning(
-				sprintf('Calculation "%s" failed on %s: %s', $calc->name, (string)$run->object->getUuid(), $e->getMessage())
-			);
-			$this->recordRun(calc: $calc, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_ERROR, message: $e->getMessage()));
+			$this->recordFailure(calc: $calc, error: $e);
 			return;
 		}
 
-		// Empty because an operand is absent: nothing was computed, so the stored
-		// value stays and the run log names the operand.
-		$absent = null;
-		if ($value === null) {
-			$absent = (new AbsentOperand())->firstIn(payload: $run->payload(), names: $this->engine->evaluator->referencedProperties($calc->expression));
-		}
-
-		if ($absent !== null) {
-			$this->recordRun(calc: $calc, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_NO_MATCH, operand: $absent, operandValue: 'null'));
+		if ($this->keptForAbsentOperand(calc: $calc, value: $value) === true) {
 			return;
 		}
 
 		$this->recordRun(calc: $calc, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_FIRED));
 		$run->write(name: $calc->name, value: $this->serialise(value: $value));
 	}//end evaluateInto()
+
+	/**
+	 * Log a calculation that could not be evaluated and record its error verdict.
+	 *
+	 * @param CalculationApplyRun $calc  The calculation in this pass.
+	 * @param EvaluationException $error Why it could not be evaluated.
+	 *
+	 * @return void
+	 */
+	private function recordFailure(CalculationApplyRun $calc, EvaluationException $error): void {
+		$this->lookups->logger->warning(
+			sprintf('Calculation "%s" failed on %s: %s', $calc->name, (string)$calc->pass->object->getUuid(), $error->getMessage())
+		);
+		$this->recordRun(calc: $calc, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_ERROR, message: $error->getMessage()));
+	}//end recordFailure()
+
+	/**
+	 * Whether the value came out empty because an operand is absent.
+	 *
+	 * Then nothing was computed, so the stored value stays and the run log
+	 * names the operand.
+	 *
+	 * @param CalculationApplyRun $calc  The calculation in this pass.
+	 * @param mixed               $value The evaluated value.
+	 *
+	 * @return bool True when the stored value was kept.
+	 */
+	private function keptForAbsentOperand(CalculationApplyRun $calc, mixed $value): bool {
+		if ($value !== null) {
+			return false;
+		}
+
+		$absent = (new AbsentOperand())->firstIn(payload: $calc->pass->payload(), names: $this->engine->evaluator->referencedProperties($calc->expression));
+		if ($absent === null) {
+			return false;
+		}
+
+		$this->recordRun(calc: $calc, trace: new RuleTrace(verdict: RuleVocabulary::VERDICT_NO_MATCH, operand: $absent, operandValue: 'null'));
+		return true;
+	}//end keptForAbsentOperand()
 
 	/**
 	 * Record one calculation's verdict against the rule run log.
@@ -446,7 +487,8 @@ class CalculationOnSaveListener implements IEventListener {
 		}
 
 		try {
-			return $this->lookups->schemaMapper->find($ref, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->lookups->schemaMapper->find($ref, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return null;
 		}

@@ -45,6 +45,8 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -53,65 +55,72 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Support\OrderParameter
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker
- * @covers \OCA\OpenRegister\Service\PropertyRbacHandler
- * @uses   \OCA\OpenRegister\Service\PropertyAccessRequest
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Calculation\CalculationEvaluator
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldRules
- * @uses \OCA\OpenRegister\Mcp\Service\Mcp\McpResourcesService
- * @uses \OCA\OpenRegister\Service\Rbac\RevealCollector
- * @uses \OCA\OpenRegister\Service\Rules\ConditionDialect
- * @uses \OCA\OpenRegister\Search\Service\Search\PlaceholderResolver
- * @uses \OCA\OpenRegister\Search\Service\Search\PropertySearchProfile
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Service\WriteCause
- * @uses \OCA\OpenRegister\Db\AuditTrail
- * @uses \OCA\OpenRegister\Service\Audit\HistoryEntryRedactor
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- * @uses \OCA\OpenRegister\Service\CauseFrame
- * @uses \OCA\OpenRegister\Service\Lifecycle\StateFieldLists
- * @uses \OCA\OpenRegister\Service\PropertyRbacCaller
- * @uses \OCA\OpenRegister\Service\PropertyRbacRules
- * @uses   \OCA\OpenRegister\Service\PropertyWriteOnlyRules
- * @uses   \OCA\OpenRegister\Service\PropertyRevealRecorder
- * @uses \OCA\OpenRegister\Service\ProtectedPropertyRead
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses \OCA\OpenRegister\Service\Rbac\RevealMaskRun
- * @uses \OCA\OpenRegister\Service\Rbac\RevealRecording
- * @uses \OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker
- * @uses \OCA\OpenRegister\Service\SchemaProperty
- * @uses \OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Audit\HistoryRedactionRun
- * @uses \OCA\OpenRegister\Service\Audit\ReadableObject
- * @uses \OCA\OpenRegister\Service\Rbac\MaskedWrite
- * @uses \OCA\OpenRegister\Service\Rbac\PropertyReveal
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SaveActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy
- * @uses \OCA\OpenRegister\Service\Rules\NamedConditionEvaluator
- * @uses   \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker::class)]
+#[CoversClass(\OCA\OpenRegister\Service\PropertyRbacHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Calculation\CalculationEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Service\Mcp\McpResourcesService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealCollector::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\ConditionDialect::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PlaceholderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Search\PropertySearchProfile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\HistoryEntryRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealChangeMask::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldLists::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyWriteOnlyRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyRevealRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProtectedPropertyRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealMaskRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\HistoryRedactionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\ReadableObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MaskedWrite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PropertyReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\NamedConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\HistoryWriteOnlyStripper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyRuleEvaluation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\StateHiddenProperties::class)]
 class ExplicitRevealTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
 

@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sync;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Db\SourceMapperInterface;
-use OCA\OpenRegister\Service\Dmn\DecisionTableValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableValidatorInterface;
 use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherInterface;
 use OCA\OpenRegister\Service\Sync\SourceFetcherLookupInterface;
@@ -37,16 +37,18 @@ use OCA\OpenRegister\Service\Sync\SourceRefused;
 use OCA\OpenRegister\Service\Sync\SourceService;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SourceService
- * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
- * @covers \OCA\OpenRegister\Service\Sync\SourceValidators
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestTombstonePass
- * @uses   \OCA\OpenRegister\Service\Sync\HarvestPipelineService
- */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestTombstonePass::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestPipelineService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sync\SourceWriteChecks::class)]
 class SourceServiceRefusalDetailTest extends TestCase {
 
 	/** @var SourceFetcherLookupInterface&MockObject */

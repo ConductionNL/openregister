@@ -99,14 +99,27 @@ class FlowItemPlacement {
 		}
 
 		if ($placeItems === []) {
-			// The definition's initial places, when no token is marked yet.
-			foreach ($seed->workflow->getDefinition()->getInitialPlaces() as $place) {
-				$placeItems[(string)$place] = $seed->items;
-			}
+			$placeItems = self::initialPlaceItems(seed: $seed);
 		}
 
 		return $placeItems;
 	}//end seed()
+
+	/**
+	 * The seed's items on each of the definition's initial places, for a run with no token marked yet.
+	 *
+	 * @param ItemSeed $seed The seed.
+	 *
+	 * @return array<string, array<mixed>> The items per place.
+	 */
+	private static function initialPlaceItems(ItemSeed $seed): array {
+		$placeItems = [];
+		foreach ($seed->workflow->getDefinition()->getInitialPlaces() as $place) {
+			$placeItems[(string)$place] = $seed->items;
+		}
+
+		return $placeItems;
+	}//end initialPlaceItems()
 
 	/**
 	 * The items per place a run starts with.
@@ -120,7 +133,7 @@ class FlowItemPlacement {
 	 *
 	 * @return array<string, array> The items per place.
 	 *
-	 * @spec openspec/changes/or-flow-engine/specs/flow-engine/spec.md
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function seedRun(FlowRunStart $start, Workflow $workflow): array {
 		return $this->seed(
@@ -288,7 +301,7 @@ class FlowItemPlacement {
 	 *
 	 * @return array The items.
 	 *
-	 * @spec openspec/changes/archive/2026-12-24-flow-token-semantics/specs/flow-token-semantics/spec.md
+	 * @spec openspec/specs/flow-token-semantics/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
 	 */

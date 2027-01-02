@@ -33,17 +33,6 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 interface EmailLinkObjectListingInterface {
 
 	/**
-	 * Find email links by object UUID.
-	 *
-	 * @param string $objectUuid The object UUID.
-	 * @param int|null $limit Maximum results.
-	 * @param int|null $offset Results offset.
-	 *
-	 * @return EmailLink[] Array of email links.
-	 */
-	public function findByObjectUuid(string $objectUuid, ?int $limit = null, ?int $offset = null): array;
-
-	/**
 	 * One page of an object's email links, newest mail first.
 	 *
 	 * @param string    $objectUuid The object UUID.
@@ -51,7 +40,7 @@ interface EmailLinkObjectListingInterface {
 	 *
 	 * @return EmailLink[] Array of email links.
 	 *
-	 * @spec exclude ADR-011 ListQuery variant of findByObjectUuid(), no capability of its own
+	 * @spec openspec/specs/mail-sidebar/spec.md
 	 */
 	public function findByObject(string $objectUuid, ListQuery $query): array;
 

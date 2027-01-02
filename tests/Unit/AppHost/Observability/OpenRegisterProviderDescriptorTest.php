@@ -23,6 +23,8 @@ use OCA\OpenRegister\AppHost\Observability\AppProviderResolver;
 use OCA\OpenRegister\AppHost\Observability\MetricDescriptor;
 use OCA\OpenRegister\AppHost\Observability\MetricSample;
 use OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,13 +34,12 @@ use Psr\Log\LoggerInterface;
  * OpenRegister publishes all of its provider families through one descriptor, so
  * that descriptor must be named like none of them, or /api/metrics keeps one
  * family and drops the rest.
- *
- * @covers \OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource
- * @uses \OCA\OpenRegister\AppHost\Observability\AppProviderResolver
- * @uses \OCA\OpenRegister\AppHost\Observability\DescriptorValue
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricDescriptor
- * @uses \OCA\OpenRegister\AppHost\Observability\MetricSample
  */
+#[CoversClass(\OCA\OpenRegister\AppHost\Observability\Source\ProviderMetricSource::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\AppProviderResolver::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\DescriptorValue::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricDescriptor::class)]
+#[UsesClass(\OCA\OpenRegister\AppHost\Observability\MetricSample::class)]
 class OpenRegisterProviderDescriptorTest extends TestCase {
 
 	/**

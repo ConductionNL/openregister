@@ -124,7 +124,7 @@ final class AuthorizationBlock {
 	}//end withoutCreators()
 
 	/**
-	 * The block with the readable conditions of every action appended.
+	 * The block with the readable conditions of every action appended as conditional rules, after the action's listed rules.
 	 *
 	 * @param array<string, mixed> $authorization The block so far.
 	 * @param mixed                $conditions    The `conditions` map as stored.
@@ -137,7 +137,10 @@ final class AuthorizationBlock {
 		}
 
 		foreach ($conditions as $action => $declared) {
-			$authorization = $this->withConditions(authorization: $authorization, action: (string)$action, declared: $declared);
+			$rules = $this->conditionalRules(declared: $declared);
+			if ($rules !== [] && (string)$action !== '') {
+				$authorization[$action] = array_merge($this->listedRules(authorization: $authorization, action: (string)$action), $rules);
+			}
 		}
 
 		return $authorization;
@@ -153,26 +156,6 @@ final class AuthorizationBlock {
 	private function withoutCreator(array $rules): array {
 		return array_values(array_filter($rules, static fn (mixed $rule): bool => $rule !== self::CREATOR));
 	}//end withoutCreator()
-
-	/**
-	 * The block with an action's readable conditions appended as conditional rules.
-	 *
-	 * @param array<string, mixed> $authorization The block so far.
-	 * @param string               $action        The action.
-	 * @param mixed                $declared      One condition, or a list of them.
-	 *
-	 * @return array<string, mixed> The block.
-	 */
-	private function withConditions(array $authorization, string $action, mixed $declared): array {
-		$rules = $this->conditionalRules(declared: $declared);
-		if ($rules === [] || $action === '') {
-			return $authorization;
-		}
-
-		$authorization[$action] = array_merge($this->listedRules(authorization: $authorization, action: $action), $rules);
-
-		return $authorization;
-	}//end withConditions()
 
 	/**
 	 * An action's existing rule list, or an empty list when it holds none.

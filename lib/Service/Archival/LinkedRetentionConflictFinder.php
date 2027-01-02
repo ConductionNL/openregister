@@ -41,7 +41,7 @@ use Throwable;
  * list is not a conflict: it goes with the entry. Lookups run without RBAC and
  * multitenancy, as the retention pass does.
  *
- * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+ * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
  */
 class LinkedRetentionConflictFinder {
 
@@ -93,36 +93,65 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array{conflicts: array<int, array<string, mixed>>, truncated: bool}> By entry uuid.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	public function forList(array $entries, array $referencing): array {
 		$this->archives = [];
-		$onList = [];
-		foreach ($entries as $entry) {
-			$onList[(string) $entry->getUuid()] = true;
-		}
-
+		$onList = array_fill_keys(array_map(static fn (ObjectEntity $entry): string => (string) $entry->getUuid(), $entries), true);
 		$incoming = $this->incomingLinks(uuids: array_keys($onList), referencing: $referencing);
 
 		$result = [];
 		foreach ($entries as $entry) {
 			$uuid = (string) $entry->getUuid();
-			$incomingOff = $this->offList(links: ($incoming[$uuid] ?? []), onList: $onList);
-			$out = array_values(array_filter($this->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false));
-
-			$conflicts = array_merge(
-				$this->conflictsOf(entry: $entry, links: array_slice($incomingOff, 0, self::MAX_LINKS), direction: 'incoming'),
-				$this->conflictsOf(entry: $entry, links: $this->loaded(uuids: array_slice($out, 0, self::MAX_LINKS)), direction: 'outgoing')
-			);
-
-			$result[$uuid] = [
-				'conflicts' => $conflicts,
-				'truncated' => (count($incomingOff) > self::MAX_LINKS || count($out) > self::MAX_LINKS),
+			$offList = [
+				'incoming' => $this->offList(links: ($incoming[$uuid] ?? []), onList: $onList),
+				'outgoing' => $this->outgoingOff(entry: $entry, onList: $onList),
 			];
+			$result[$uuid] = $this->entryConflicts(entry: $entry, offList: $offList);
 		}
 
 		return $result;
 	}//end forList()
+
+	/**
+	 * One entry's conflicts with the records off the list that it links to or that link to it.
+	 *
+	 * @param ObjectEntity $entry   The record on the list.
+	 * @param array{incoming: array<int, ObjectEntity>, outgoing: array<int, string>} $offList The linked records off the list.
+	 *
+	 * @return array{conflicts: array<int, array<string, mixed>>, truncated: bool}
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	private function entryConflicts(ObjectEntity $entry, array $offList): array {
+		$incoming = $offList['incoming'];
+		$outgoing = $offList['outgoing'];
+
+		return [
+			'conflicts' => array_merge(
+				$this->conflictsOf(entry: $entry, links: ['direction' => 'incoming', 'records' => array_slice($incoming, 0, self::MAX_LINKS)]),
+				$this->conflictsOf(
+					entry: $entry,
+					links: ['direction' => 'outgoing', 'records' => $this->loaded(uuids: array_slice($outgoing, 0, self::MAX_LINKS))]
+				)
+			),
+			'truncated' => (count($incoming) > self::MAX_LINKS || count($outgoing) > self::MAX_LINKS),
+		];
+	}//end entryConflicts()
+
+	/**
+	 * The uuids an entry points at that are not on the list themselves.
+	 *
+	 * @param ObjectEntity       $entry  The record on the list.
+	 * @param array<string, true> $onList The uuids on the list, as keys.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	private function outgoingOff(ObjectEntity $entry, array $onList): array {
+		return array_values(array_filter($this->relationUuids(object: $entry), static fn (string $target): bool => isset($onList[$target]) === false));
+	}//end outgoingOff()
 
 	/**
 	 * The records pointing at any entry, grouped by the entry they point at; one query per referencing schema.
@@ -139,20 +168,41 @@ class LinkedRetentionConflictFinder {
 		}
 
 		foreach ($referencing as $source) {
-			$found = $this->objects->findByRelationBatchIn(
-				ref: new RegisterSchemaRef(register: $source->registerId, schema: (int) $source->schema->getId()),
-				lookup: new RelationBatchLookup(uuids: $uuids, fieldName: $source->fieldName, additionalFieldNames: $source->additionalFieldNames)
-			);
-			foreach ($found as $linked) {
-				$this->archives[(string) $source->schema->getId()] = $source->schema->getArchive();
-				foreach (array_intersect($uuids, $this->pointedAt(linked: $linked, source: $source)) as $target) {
-					$byEntry[$target][(string) $linked->getUuid()] = $linked;
-				}
+			foreach ($this->linksFrom(source: $source, uuids: $uuids) as $target => $links) {
+				$byEntry[$target] = array_replace(($byEntry[$target] ?? []), $links);
 			}
 		}
 
 		return $this->withFullRecords(byEntry: $byEntry, onList: $uuids);
 	}//end incomingLinks()
+
+	/**
+	 * The records of one referencing schema that point at any entry, grouped by the entry and keyed by their uuid.
+	 *
+	 * Records the schema's archive configuration on the way, for the conflict checks.
+	 *
+	 * @param ReferencingSchema  $source The schema whose records can point at the entries.
+	 * @param array<int, string> $uuids  The entries' uuids.
+	 *
+	 * @return array<string, array<string, ObjectEntity>>
+	 *
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 */
+	private function linksFrom(ReferencingSchema $source, array $uuids): array {
+		$byEntry = [];
+		$found   = $this->objects->findByRelationBatchIn(
+			ref: new RegisterSchemaRef(register: $source->registerId, schema: (int) $source->schema->getId()),
+			lookup: new RelationBatchLookup(uuids: $uuids, fieldName: $source->fieldName, additionalFieldNames: $source->additionalFieldNames)
+		);
+		foreach ($found as $linked) {
+			$this->archives[(string) $source->schema->getId()] = $source->schema->getArchive();
+			foreach (array_intersect($uuids, $this->pointedAt(linked: $linked, source: $source)) as $target) {
+				$byEntry[$target][(string) $linked->getUuid()] = $linked;
+			}
+		}
+
+		return $byEntry;
+	}//end linksFrom()
 
 	/**
 	 * The incoming links with each record read in full, in one batch.
@@ -169,7 +219,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<string, array<int, ObjectEntity>>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function withFullRecords(array $byEntry, array $onList): array {
 		// A link on the list itself is dropped afterwards; it needs no read.
@@ -257,47 +307,78 @@ class LinkedRetentionConflictFinder {
 	/**
 	 * The conflicts between an entry and its links in one direction.
 	 *
-	 * @param ObjectEntity             $entry     The entry.
-	 * @param array<int, ObjectEntity> $links     The links, at most the cap.
-	 * @param string                   $direction `incoming` or `outgoing`.
+	 * @param ObjectEntity                                                  $entry The entry.
+	 * @param array{direction: string, records: array<int, ObjectEntity>} $links The direction (`incoming` or `outgoing`)
+	 *                                                                           and the links, at most the cap.
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
-	private function conflictsOf(ObjectEntity $entry, array $links, string $direction): array {
+	private function conflictsOf(ObjectEntity $entry, array $links): array {
 		$conflicts = [];
-		$entryDate = (($entry->getRetention() ?? [])['archiefactiedatum'] ?? null);
-		foreach ($links as $linked) {
-			$kind = $this->kindOf(entry: $entry, entryDate: $entryDate, linked: $linked);
+		$direction = $links['direction'];
+		foreach ($links['records'] as $linked) {
+			$kind = $this->kindOf(entry: $entry, linked: $linked);
 			if ($kind === null) {
 				continue;
 			}
 
-			$retention = ($linked->getRetention() ?? []);
-			$conflicts[] = [
-				'kind' => $kind,
-				'direction' => $direction,
-				'uuid' => (string) $linked->getUuid(),
-				'title' => $linked->getName(),
-				'schema' => $linked->getSchema(),
-				'archiefnominatie' => ($retention['archiefnominatie'] ?? null),
-				'archiefactiedatum' => ($retention['archiefactiedatum'] ?? null),
-			];
+			$conflicts[] = ['kind' => $kind, 'direction' => $direction] + self::linkFacts(linked: $linked);
 		}
 
 		return $conflicts;
 	}//end conflictsOf()
 
 	/**
+	 * What a conflict row says about the linked record itself.
+	 *
+	 * @param ObjectEntity $linked The linked record.
+	 *
+	 * @return array<string, mixed> Its uuid, title, schema, archive nomination and archive date.
+	 */
+	private static function linkFacts(ObjectEntity $linked): array {
+		$retention = ($linked->getRetention() ?? []);
+		return [
+			'uuid' => (string) $linked->getUuid(),
+			'title' => $linked->getName(),
+			'schema' => $linked->getSchema(),
+			'archiefnominatie' => ($retention['archiefnominatie'] ?? null),
+			'archiefactiedatum' => ($retention['archiefactiedatum'] ?? null),
+		];
+	}//end linkFacts()
+
+	/**
 	 * Which conflict a linked record is, if any; the most binding one wins.
 	 *
-	 * @param ObjectEntity $entry     The entry to be destroyed.
-	 * @param mixed        $entryDate The entry's archive date.
-	 * @param ObjectEntity $linked    The linked record.
+	 * @param ObjectEntity $entry  The entry to be destroyed; its archive date is compared with the link's.
+	 * @param ObjectEntity $linked The linked record.
 	 *
 	 * @return string|null The kind, or null when the link is no conflict.
 	 */
-	private function kindOf(ObjectEntity $entry, mixed $entryDate, ObjectEntity $linked): ?string {
+	private function kindOf(ObjectEntity $entry, ObjectEntity $linked): ?string {
 		$retention = ($linked->getRetention() ?? []);
+		$kind      = $this->retentionKind(retention: $retention);
+		if ($kind !== null) {
+			return $kind;
+		}
+
+		if ($this->derivesDateFrom(linked: $linked, entry: $entry) === true) {
+			return self::DERIVES_DATE;
+		}
+
+		return $this->dateKind(
+			linkedDate: ($retention['archiefactiedatum'] ?? null),
+			entryDate: (($entry->getRetention() ?? [])['archiefactiedatum'] ?? null)
+		);
+	}//end kindOf()
+
+	/**
+	 * The conflict a linked record's own retention makes: under an active hold, or kept permanently.
+	 *
+	 * @param array<string, mixed> $retention The linked record's retention.
+	 *
+	 * @return string|null The kind, or null when its retention alone is no conflict.
+	 */
+	private function retentionKind(array $retention): ?string {
 		if ($this->holds->hasActiveHoldFromRetention($retention) === true) {
 			return self::ON_HOLD;
 		}
@@ -306,12 +387,8 @@ class LinkedRetentionConflictFinder {
 			return self::KEPT_PERMANENTLY;
 		}
 
-		if ($this->derivesDateFrom(linked: $linked, entry: $entry) === true) {
-			return self::DERIVES_DATE;
-		}
-
-		return $this->dateKind(linkedDate: ($retention['archiefactiedatum'] ?? null), entryDate: $entryDate);
-	}//end kindOf()
+		return null;
+	}//end retentionKind()
 
 	/**
 	 * Which conflict the archive dates make: the link's date is unknown, or later than the entry's.
@@ -355,13 +432,12 @@ class LinkedRetentionConflictFinder {
 	 */
 	private function derivesDateFrom(ObjectEntity $linked, ObjectEntity $entry): bool {
 		$archive = $this->archiveOf(schemaId: (string) $linked->getSchema());
-		$method = ($archive['afleidingswijze'] ?? null);
-		if (is_string($method) === false || $this->dates->isRelationMethod(afleidingswijze: $method) === false) {
+		if ($this->usesRelationMethod(archive: $archive) === false) {
 			return false;
 		}
 
-		$relation = ($archive['sourceRelation'] ?? null);
-		if (is_string($relation) === false || $relation === '') {
+		$relation = $this->sourceRelationOf(archive: $archive);
+		if ($relation === null) {
 			return false;
 		}
 
@@ -370,6 +446,35 @@ class LinkedRetentionConflictFinder {
 
 		return in_array((string) $entry->getUuid(), $pointed, true);
 	}//end derivesDateFrom()
+
+	/**
+	 * Whether an archive configuration derives its date through a relation.
+	 *
+	 * @param array<string, mixed> $archive The archive configuration.
+	 *
+	 * @return bool
+	 */
+	private function usesRelationMethod(array $archive): bool {
+		$method = ($archive['afleidingswijze'] ?? null);
+
+		return is_string($method) === true && $this->dates->isRelationMethod(afleidingswijze: $method) === true;
+	}//end usesRelationMethod()
+
+	/**
+	 * The property an archive configuration derives its date from, or null when it names none.
+	 *
+	 * @param array<string, mixed> $archive The archive configuration.
+	 *
+	 * @return string|null
+	 */
+	private function sourceRelationOf(array $archive): ?string {
+		$relation = ($archive['sourceRelation'] ?? null);
+		if (is_string($relation) === false || $relation === '') {
+			return null;
+		}
+
+		return $relation;
+	}//end sourceRelationOf()
 
 	/**
 	 * A schema's archive configuration, read once per call; empty when it cannot be read.
@@ -409,7 +514,7 @@ class LinkedRetentionConflictFinder {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-a-destruction-list-names-the-linked-records-its-entries-clash-with
 	 */
 	private function pointedAt(ObjectEntity $linked, ReferencingSchema $source): array {
 		$uuids = array_fill_keys($this->relationUuids(object: $linked), true);

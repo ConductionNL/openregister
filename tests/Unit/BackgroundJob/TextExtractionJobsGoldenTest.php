@@ -29,6 +29,8 @@ use OCA\OpenRegister\Files\Service\FileExtractionOptions;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,13 +38,12 @@ use RuntimeException;
 /**
  * Records the config reads, extractor calls and log lines of both jobs in every
  * situation, against a golden recorded before the jobs shared a base.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\AbstractTextExtractionJob
- * @covers \OCA\OpenRegister\BackgroundJob\FileTextExtractionJob
- * @covers \OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob
- * @uses \OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime
- * @uses \OCA\OpenRegister\Files\Service\FileExtractionOptions
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\AbstractTextExtractionJob::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\FileTextExtractionJob::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ObjectTextExtractionJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\ConfiguredJobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\FileExtractionOptions::class)]
 class TextExtractionJobsGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/Golden/text-extraction-jobs.json';

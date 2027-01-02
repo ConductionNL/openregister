@@ -49,6 +49,8 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -57,37 +59,45 @@ use ZipArchive;
 
 /**
  * Runs given to {@see DocumentProcessingHandler::anonymizeEmlStructured()}.
- *
- * @covers \OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionServices
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords
- * @uses   \OCA\OpenRegister\Files\Service\File\DocumentReplacement
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextReplacer
- * @uses   \OCA\OpenRegister\Files\Service\File\DocxTextMatch
- * @uses   \OCA\OpenRegister\Files\Service\File\MaskForm
- * @uses   \OCA\OpenRegister\Files\Service\File\EmlRedactor
- * @uses   \OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure
- * @uses   \OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody
- * @uses   \OCA\OpenRegister\Files\Service\File\AnonymisedEmlAttachment
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- * @uses   \OCA\OpenRegister\Files\Service\File\PlaceholderText
- * @uses   \OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck
- * @uses \OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure
- * @uses   \OCA\OpenRegister\Exception\PdfAnonymisationException
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlBody
- * @uses   \OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions
- * @uses   \OCA\OpenRegister\Files\Db\AnonymisationLog
- * @uses   \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
  */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentReplacement::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\DocxTextMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\MaskForm::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\EmlRedactor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisedEmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderText::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfTextReplacer::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfResidualCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfStructureMeasure::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\PdfAnonymisationException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachment::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentFile::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Db\AnonymisationLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\EmlAttachmentRedactions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\WordDocumentReplacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PdfInputProbe::class)]
 class DocumentProcessingHandlerEmlTest extends TestCase {
 
 	private const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -337,7 +347,7 @@ class DocumentProcessingHandlerEmlTest extends TestCase {
 	 */
 	public function testBodyHeadersAndAWordAttachmentAreRedacted(): void {
 		$attachment = new EmlAttachment(new EmlAttachmentFile('', 'application/msword', self::docx('Brief aan Jan de Vries')), false, null, null);
-		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with(42, $this->isType('array'));
+		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with(42, $this->isArray());
 		$this->logs->expects($this->once())->method('insert')->with(
 			$this->callback(
 				static fn (AnonymisationLog $log): bool => $log->getFileId() === 42 && $log->getReplacements() === 1

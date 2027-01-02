@@ -26,12 +26,13 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteObjects;
 use Psr\Container\ContainerInterface;
 
 /**
  * Where an object preview reads from: the object, its deep link, and its schema and register names.
  *
- * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+ * @spec openspec/specs/schema-scoped-reference-providers/spec.md
  */
 final class ObjectPreviewSources {
 
@@ -41,6 +42,13 @@ final class ObjectPreviewSources {
 	 * @var ObjectOperationsInterface|null
 	 */
 	private ?ObjectOperationsInterface $objectService = null;
+
+	/**
+	 * The app route resolver, resolved lazily.
+	 *
+	 * @var AppRouteObjects|null
+	 */
+	private ?AppRouteObjects $appRouteObjects = null;
 
 	/**
 	 * Bundle the collaborators.
@@ -56,7 +64,7 @@ final class ObjectPreviewSources {
 	 * @param SchemaMapperInterface   $schemaMapper     Resolves schema names and icons.
 	 * @param RegisterMapperInterface $registerMapper   Resolves register names.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -71,9 +79,27 @@ final class ObjectPreviewSources {
 	 *
 	 * @return ObjectOperationsInterface The object service.
 	 *
-	 * @spec openspec/changes/schema-scoped-smart-picker/design.md#d1
+	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
 	 */
 	public function objectService(): ObjectOperationsInterface {
 		return $this->objectService ??= $this->container->get(ObjectOperationsInterface::class);
 	}//end objectService()
+
+	/**
+	 * Resolves links into other apps' routes, built on first use like the object service.
+	 *
+	 * Null when the container cannot provide it (Nextcloud's container can build any existing class;
+	 * a test container that holds only the object service cannot).
+	 *
+	 * @return AppRouteObjects|null The app route resolver, or null.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	public function appRouteObjects(): ?AppRouteObjects {
+		if ($this->appRouteObjects === null && $this->container->has(AppRouteObjects::class) === true) {
+			$this->appRouteObjects = $this->container->get(AppRouteObjects::class);
+		}
+
+		return $this->appRouteObjects;
+	}//end appRouteObjects()
 }//end class

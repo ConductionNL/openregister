@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\File
  *
- * @spec openspec/changes/validate-self-folder-access/specs/self-folder-access-control/spec.md
+ * @spec openspec/specs/self-folder-access-control/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
@@ -27,8 +27,13 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
+use OCA\OpenRegister\Service\File\FolderSignals;
+use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderTree;
 use OCP\Files\File;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\Folder;
@@ -39,7 +44,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**
@@ -103,15 +107,17 @@ class FolderManagementHandlerAccessControlTest extends TestCase {
 
 		$this->handler = new FolderManagementHandler(
 			services: new FolderManagementHandlerServices(
-				rootFolder: $this->rootFolder,
-				objectEntityMapper: $this->objectEntityMapper,
-				registerMapper: $this->registerMapper,
-				userSession: $this->userSession,
-				groupManager: $this->groupManager,
-				logger: $this->logger,
-				eventDispatcher: new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger),
-				mountCache: $this->mountCache,
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+				tree: new FolderTree($this->rootFolder, $this->mountCache),
+				records: new FolderRecordMappers(
+					$this->objectEntityMapper,
+					$this->registerMapper,
+					$this->createMock(RegisterFolderRecordsInterface::class)
+				),
+				caller: new FolderCaller($this->userSession, $this->groupManager),
+				signals: new FolderSignals(
+					$this->logger,
+					new FolderDenialAuditDispatcher($this->auditTrailMapper, $this->logger)
+				)
 			)
 		);
 

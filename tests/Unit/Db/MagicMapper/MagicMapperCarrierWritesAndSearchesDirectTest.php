@@ -77,8 +77,8 @@ class MagicMapperCarrierWritesAndSearchesDirectTest extends TestCase {
 	}//end unplacedObject()
 
 	public function testAnInsertThatCannotBePlacedIsRefusedBeforeAnyWrite(): void {
-		$mapper = $this->mapper(['insertObjectEntity']);
-		$mapper->expects($this->never())->method('insertObjectEntity');
+		$mapper = $this->mapper(['insertObjectIn']);
+		$mapper->expects($this->never())->method('insertObjectIn');
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('Cannot insert object without register and schema context');

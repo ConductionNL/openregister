@@ -18,7 +18,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\ConditionMatcher;
+use OCA\OpenRegister\Service\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\NestedMatchPath;
 use OCA\OpenRegister\Service\Rbac\RuleColumns;
 
@@ -37,11 +37,11 @@ final class RbacNestedPathSql {
 	/**
 	 * Constructor.
 	 *
-	 * @param ConditionMatcher $matcher The matcher that resolves dynamic values.
+	 * @param ConditionMatcherInterface $matcher The matcher that resolves dynamic values.
 	 * @param RbacSqlDialect   $dialect The dialect values and columns are quoted in.
 	 */
 	public function __construct(
-		private readonly ConditionMatcher $matcher,
+		private readonly ConditionMatcherInterface $matcher,
 		private readonly RbacSqlDialect $dialect,
 	) {
 	}//end __construct()
@@ -69,16 +69,28 @@ final class RbacNestedPathSql {
 		}
 
 		if (is_string($value) === true) {
-			return $this->equality(path: $path, column: $column, operator: '$eq', operand: $value);
+			return $this->equality(at: new NestedColumnRef(path: $path, column: $column), term: new RbacOperatorTerm(operator: '$eq', operand: $value));
 		}
 
+		return $this->operatorTerms(at: new NestedColumnRef(path: $path, column: $column), value: $value);
+	}//end condition()
+
+	/**
+	 * Every operator of an operator map, each as its own predicate, joined with AND.
+	 *
+	 * @param NestedColumnRef $at    The nested path and the column it lives in.
+	 * @param mixed           $value The operator map as written in the rule.
+	 *
+	 * @return string The joined predicate.
+	 */
+	private function operatorTerms(NestedColumnRef $at, mixed $value): string {
 		$terms = [];
 		foreach ($value as $operator => $operand) {
-			$terms[] = $this->operator(path: $path, column: $column, operator: (string)$operator, operand: $operand);
+			$terms[] = $this->operator(at: $at, term: new RbacOperatorTerm(operator: $operator, operand: $operand));
 		}
 
 		return (string)RbacMatchSql::joined(terms: $terms, glue: ' AND ');
-	}//end condition()
+	}//end operatorTerms()
 
 	/**
 	 * One supported operator, mirroring {@see \OCA\OpenRegister\Service\OperatorEvaluator} on find.
@@ -86,19 +98,17 @@ final class RbacNestedPathSql {
 	 * Every term is two-valued (never SQL NULL), so a denial's `NOT (...)` cannot
 	 * turn an unknown into a pass.
 	 *
-	 * @param NestedMatchPath $path     The path.
-	 * @param string          $column   The qualified, quoted column.
-	 * @param string          $operator The operator.
-	 * @param mixed           $operand  Its operand as written.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term The operator and its operand as written.
 	 *
 	 * @return string The predicate.
 	 */
-	private function operator(NestedMatchPath $path, string $column, string $operator, mixed $operand): string {
-		return match ($operator) {
-			'$eq', '$ne' => $this->equality(path: $path, column: $column, operator: $operator, operand: $operand),
-			'$in', '$nin' => $this->listMembership(path: $path, column: $column, operator: $operator, operand: $operand),
-			'$contains' => $this->contains(path: $path, column: $column, operand: $operand),
-			'$exists' => $this->exists(path: $path, column: $column, operand: $operand),
+	private function operator(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		return match ($term->operator) {
+			'$eq', '$ne' => $this->equality(at: $at, term: $term),
+			'$in', '$nin' => $this->listMembership(at: $at, term: $term),
+			'$contains' => $this->contains(at: $at, term: $term),
+			'$exists' => $this->exists(at: $at, term: $term),
 			default => RbacMatchSql::IMPOSSIBLE,
 		};
 	}//end operator()
@@ -108,23 +118,21 @@ final class RbacNestedPathSql {
 	 *
 	 * `$eq` holds for the same string only; `$ne` for any present value but that string.
 	 *
-	 * @param NestedMatchPath $path     The path.
-	 * @param string          $column   The qualified, quoted column.
-	 * @param string          $operator `$eq` or `$ne`.
-	 * @param mixed           $operand  The operand as written.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$eq` or `$ne` and the operand as written.
 	 *
 	 * @return string The predicate.
 	 */
-	private function equality(NestedMatchPath $path, string $column, string $operator, mixed $operand): string {
-		$resolved = $this->matcher->resolveDynamicValue(value: $operand);
+	private function equality(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		$resolved = $this->matcher->resolveDynamicValue(value: $term->operand);
 		if (is_string($resolved) === false) {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
-		$string = $this->string(path: $path, column: $column);
+		$string = $this->string(path: $at->path, column: $at->column);
 		$quoted = $this->dialect->quote(value: $resolved);
-		if ($operator === '$ne') {
-			return '('.$this->present(path: $path, column: $column)." AND COALESCE({$string} != {$quoted}, TRUE))";
+		if ($term->operator === '$ne') {
+			return '('.$this->present(path: $at->path, column: $at->column)." AND COALESCE({$string} != {$quoted}, TRUE))";
 		}
 
 		return "COALESCE({$string} = {$quoted}, FALSE)";
@@ -133,26 +141,24 @@ final class RbacNestedPathSql {
 	/**
 	 * `$in` or `$nin` over a list of strings.
 	 *
-	 * @param NestedMatchPath $path     The path.
-	 * @param string          $column   The qualified, quoted column.
-	 * @param string          $operator `$in` or `$nin`.
-	 * @param mixed           $operand  The list.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$in` or `$nin` and the list.
 	 *
 	 * @return string The predicate.
 	 */
-	private function listMembership(NestedMatchPath $path, string $column, string $operator, mixed $operand): string {
-		$present = $this->present(path: $path, column: $column);
-		if ($operand === [] && $operator === '$in') {
+	private function listMembership(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		$present = $this->present(path: $at->path, column: $at->column);
+		if ($term->operand === [] && $term->operator === '$in') {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
-		if ($operand === []) {
+		if ($term->operand === []) {
 			return $present;
 		}
 
-		$string = $this->string(path: $path, column: $column);
-		$list = '('.implode(', ', array_map(fn ($val): string => $this->dialect->quote(value: (string)$val), (array)$operand)).')';
-		if ($operator === '$nin') {
+		$string = $this->string(path: $at->path, column: $at->column);
+		$list = '('.implode(', ', array_map(fn ($val): string => $this->dialect->quote(value: (string)$val), (array)$term->operand)).')';
+		if ($term->operator === '$nin') {
 			return "({$present} AND COALESCE({$string} NOT IN {$list}, TRUE))";
 		}
 
@@ -162,27 +168,59 @@ final class RbacNestedPathSql {
 	/**
 	 * `$contains`: the value at the path is an array holding the resolved value, or any of a resolved list.
 	 *
-	 * @param NestedMatchPath $path    The path.
-	 * @param string          $column  The qualified, quoted column.
-	 * @param mixed           $operand The operand as written.
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$contains` and the operand as written.
 	 *
 	 * @return string The predicate.
 	 */
-	private function contains(NestedMatchPath $path, string $column, mixed $operand): string {
-		$candidates = $this->containsCandidates(operand: $operand);
+	private function contains(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		$candidates = $this->containsCandidates(operand: $term->operand);
 		if ($candidates === null) {
 			return RbacMatchSql::IMPOSSIBLE;
 		}
 
-		$json = $this->json(path: $path, column: $column);
 		if ($this->dialect->isPostgres() === true) {
-			$parts = array_map(fn (string $val): string => "{$json} @> to_jsonb(".$this->dialect->quote(value: $val).'::text)', $candidates);
-			return "COALESCE(jsonb_typeof({$json}) = 'array' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
+			return $this->postgresContains(at: $at, candidates: $candidates);
 		}
+
+		if ($this->dialect->isSqlite() === true) {
+			return $this->sqliteContains(at: $at, candidates: $candidates);
+		}
+
+		$json  = $this->json(path: $at->path, column: $at->column);
 
 		$parts = array_map(fn (string $val): string => "JSON_CONTAINS({$json}, JSON_QUOTE(".$this->dialect->quote(value: $val).'))', $candidates);
 		return "COALESCE(JSON_TYPE({$json}) = 'ARRAY' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
 	}//end contains()
+
+	/**
+	 * `$contains` on PostgreSQL: an array at the path holding one of the candidates.
+	 *
+	 * @param NestedColumnRef $at         The path and its column.
+	 * @param list<string>    $candidates The strings to look for.
+	 *
+	 * @return string The predicate.
+	 */
+	private function postgresContains(NestedColumnRef $at, array $candidates): string {
+		$json  = $this->json(path: $at->path, column: $at->column);
+		$parts = array_map(fn (string $val): string => "{$json} @> to_jsonb(".$this->dialect->quote(value: $val).'::text)', $candidates);
+		return "COALESCE(jsonb_typeof({$json}) = 'array' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
+	}//end postgresContains()
+
+	/**
+	 * `$contains` on SQLite: an array at the path holding one of the candidates as a string.
+	 *
+	 * @param NestedColumnRef $at         The path and its column.
+	 * @param list<string>    $candidates The strings to look for.
+	 *
+	 * @return string The predicate.
+	 */
+	private function sqliteContains(NestedColumnRef $at, array $candidates): string {
+		$path   = "'$".$this->mysqlPath(path: $at->path)."'";
+		$quoted = array_map(fn (string $val): string => $this->dialect->quote(value: $val), $candidates);
+		return "COALESCE(JSON_TYPE({$at->column}, {$path}) = 'array' AND EXISTS (SELECT 1 FROM json_each({$at->column}, {$path})"
+			." WHERE json_each.type = 'text' AND json_each.value IN (".implode(', ', $quoted).')), FALSE)';
+	}//end sqliteContains()
 
 	/**
 	 * The strings a `$contains` operand resolves to.
@@ -240,18 +278,17 @@ final class RbacNestedPathSql {
 	/**
 	 * `$exists`: the path holds a value other than JSON null, or (false) it does not.
 	 *
-	 * @param NestedMatchPath $path    The path.
-	 * @param string          $column  The qualified, quoted column.
-	 * @param mixed           $operand True for "is set".
+	 * @param NestedColumnRef  $at   The path and its column.
+	 * @param RbacOperatorTerm $term `$exists` and its operand, true for "is set".
 	 *
 	 * @return string The predicate.
 	 */
-	private function exists(NestedMatchPath $path, string $column, mixed $operand): string {
-		if ($operand === true) {
-			return $this->present(path: $path, column: $column);
+	private function exists(NestedColumnRef $at, RbacOperatorTerm $term): string {
+		if ($term->operand === true) {
+			return $this->present(path: $at->path, column: $at->column);
 		}
 
-		return 'NOT '.$this->present(path: $path, column: $column);
+		return 'NOT '.$this->present(path: $at->path, column: $at->column);
 	}//end exists()
 
 	/**
@@ -277,6 +314,11 @@ final class RbacNestedPathSql {
 	private function string(NestedMatchPath $path, string $column): string {
 		$json = $this->json(path: $path, column: $column);
 		$text = "JSON_UNQUOTE({$json})";
+		if ($this->dialect->isSqlite() === true) {
+			// SQLite's JSON_EXTRACT already answers a JSON string as SQL text.
+			$text = $json;
+		}
+
 		if ($this->dialect->isPostgres() === true) {
 			$text = "(({$column})::jsonb #>> '{".implode(',', $path->segments)."}')";
 		}
@@ -296,6 +338,15 @@ final class RbacNestedPathSql {
 		$json = $this->json(path: $path, column: $column);
 		if ($this->dialect->isPostgres() === true) {
 			return "jsonb_typeof({$json})";
+		}
+
+		if ($this->dialect->isSqlite() === true) {
+			// SQLite types the value by column and path (its JSON_EXTRACT unquotes
+			// strings, which JSON_TYPE then cannot parse) and calls a string `text`.
+			$sqliteType = "JSON_TYPE({$column}, '$".$this->mysqlPath(path: $path)."')";
+			return "CASE {$sqliteType} WHEN 'text' THEN 'string' WHEN 'integer' THEN 'number'"
+				." WHEN 'real' THEN 'number' WHEN 'true' THEN 'boolean' WHEN 'false' THEN 'boolean'"
+				." ELSE {$sqliteType} END";
 		}
 
 		return "LOWER(JSON_TYPE({$json}))";

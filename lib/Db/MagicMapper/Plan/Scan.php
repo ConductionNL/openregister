@@ -55,6 +55,13 @@ final class Scan implements PlanNode {
 	public readonly string $schema;
 
 	/**
+	 * Whether the scan reads rows or unpivots them into triples.
+	 *
+	 * @var ScanMode
+	 */
+	private ScanMode $mode = ScanMode::ROWS;
+
+	/**
 	 * Build a scan.
 	 *
 	 * @param ScanTarget $target The register and schema to read.
@@ -73,6 +80,37 @@ final class Scan implements PlanNode {
 		$this->register = $target->register;
 		$this->schema   = $target->schema;
 	}//end __construct()
+
+	/**
+	 * Build a scan that unpivots the properties the caller may read into
+	 * `(subject, predicate, object, datatype, lang)` rows (REQ-SEA-004).
+	 *
+	 * @param ScanTarget $target The register and schema to read.
+	 * @param string     $alias  The name the rest of the plan uses for this scan.
+	 *
+	 * @return self
+	 *
+	 * @throws InvalidPlan When the alias is empty.
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-D.2
+	 */
+	public static function unpivot(ScanTarget $target, string $alias): self {
+		$scan       = new self(target: $target, alias: $alias);
+		$scan->mode = ScanMode::UNPIVOT;
+
+		return $scan;
+	}//end unpivot()
+
+	/**
+	 * How this scan reads its table.
+	 *
+	 * @return ScanMode
+	 *
+	 * @spec openspec/changes/sparql-endpoint/tasks.md#task-D.2
+	 */
+	public function mode(): ScanMode {
+		return $this->mode;
+	}//end mode()
 
 	/**
 	 * A scan has no plans under it.

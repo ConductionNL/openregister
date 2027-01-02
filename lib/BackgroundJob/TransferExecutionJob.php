@@ -29,7 +29,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  */
 
 declare(strict_types=1);
@@ -40,6 +40,7 @@ use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionPlatform;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionRecords;
 use OCA\OpenRegister\BackgroundJob\Support\TransferExecutionTransports;
 use OCA\OpenRegister\Service\Edepot\EdepotTransferAttemptInterface;
+use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordStoreInterface;
@@ -62,7 +63,7 @@ use Psr\Log\LoggerInterface;
  *   service, the durable record store, the three transports, the scheduler,
  *   and app-config — each a distinct collaborator in the attempt/retry flow.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+ * @spec openspec/specs/edepot-durable-retry/spec.md
  *   (Requirement: One job run performs one transport attempt per package)
  */
 class TransferExecutionJob extends QueuedJob {
@@ -121,21 +122,21 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @var SftpTransportInterface
 	 */
-	private readonly SftpTransportInterface $sftpTransport;
+	private SftpTransportInterface $sftpTransport;
 
 	/**
 	 * REST API transport.
 	 *
 	 * @var RestApiTransportInterface
 	 */
-	private readonly RestApiTransportInterface $restTransport;
+	private RestApiTransportInterface $restTransport;
 
 	/**
 	 * OpenConnector transport.
 	 *
 	 * @var OpenConnectorTransportInterface
 	 */
-	private readonly OpenConnectorTransportInterface $ocTransport;
+	private OpenConnectorTransportInterface $ocTransport;
 
 	/**
 	 * Background-job scheduler (re-enqueue).
@@ -166,7 +167,7 @@ class TransferExecutionJob extends QueuedJob {
 	 * @param TransferExecutionTransports $transports The SFTP, REST API and OpenConnector transports.
 	 * @param TransferExecutionPlatform   $platform   Scheduler, app config and logger.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
@@ -178,13 +179,24 @@ class TransferExecutionJob extends QueuedJob {
 		$this->transferService = $records->transferService;
 		$this->transferRecords = $records->recordService;
 		$this->transferListService = $records->listService;
-		$this->sftpTransport = $transports->sftpTransport;
-		$this->restTransport = $transports->restTransport;
-		$this->ocTransport = $transports->ocTransport;
+		$this->assignTransports(transports: $transports);
 		$this->jobList = $platform->jobList;
 		$this->appConfig = $platform->appConfig;
 		$this->logger = $platform->logger;
 	}//end __construct()
+
+	/**
+	 * Take the SFTP, REST and Nextcloud transports.
+	 *
+	 * @param TransferExecutionTransports $transports The three transports.
+	 *
+	 * @return void
+	 */
+	private function assignTransports(TransferExecutionTransports $transports): void {
+		$this->sftpTransport = $transports->sftpTransport;
+		$this->restTransport = $transports->restTransport;
+		$this->ocTransport = $transports->ocTransport;
+	}//end assignTransports()
 
 	/**
 	 * Execute one transfer attempt and schedule the next on non-terminal
@@ -194,7 +206,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Scenario: Failed attempt reschedules with backoff)
 	 */
 	#[\Override]
@@ -206,12 +218,13 @@ class TransferExecutionJob extends QueuedJob {
 
 		$run = new TransferAttemptRun(transferListId: $transferListId, attempt: (int)($argument['attempt'] ?? 1));
 
-		$list = $this->transferList(transferListId: $transferListId);
+		$list = $this->transferableList(transferListId: $transferListId);
 		if ($list === null) {
 			return;
 		}
 
 		$run->list = $list;
+		$this->markInProgress(run: $run);
 		$this->attempt(run: $run);
 
 		$this->settle(run: $run);
@@ -224,7 +237,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function transferList(string $transferListId): ?array {
 		$list = $this->transferRecords->loadTransferList($transferListId);
@@ -239,13 +252,58 @@ class TransferExecutionJob extends QueuedJob {
 	}//end transferList()
 
 	/**
+	 * The transfer list when it exists and may be transferred, else null (logged).
+	 *
+	 * @param string $transferListId The transfer list id.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function transferableList(string $transferListId): ?array {
+		$list = $this->transferList(transferListId: $transferListId);
+		if ($list === null || $this->isTransferable(list: $list, transferListId: $transferListId) === false) {
+			return null;
+		}
+
+		return $list;
+	}//end transferableList()
+
+	/**
+	 * Whether the list may be transferred: only an approved or an in-progress list is.
+	 *
+	 * A completed, failed, rejected or in-review list is left untouched and a warning
+	 * names it, so a stray or repeated job cannot reopen it.
+	 *
+	 * @param array<string, mixed> $list           The loaded transfer list.
+	 * @param string               $transferListId The transfer list id.
+	 *
+	 * @return bool True when an attempt may run.
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function isTransferable(array $list, string $transferListId): bool {
+		$status = (string)($list['status'] ?? '');
+		if ($status === TransferListServiceInterface::STATUS_APPROVED || $status === TransferListServiceInterface::STATUS_IN_PROGRESS) {
+			return true;
+		}
+
+		$this->logger->warning(
+			message: '[TransferExecutionJob] Transfer list is not approved or in progress — no attempt made',
+			context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => $transferListId, 'status' => $status]
+		);
+
+		return false;
+	}//end isTransferable()
+
+	/**
 	 * The transfer list id from the job argument, or null (logged) when it is missing.
 	 *
 	 * @param mixed $argument Job argument: `{transferListId, attempt}`.
 	 *
 	 * @return string|null The transfer list id.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function transferListIdOf(mixed $argument): ?string {
 		if (is_array($argument) === false || empty($argument['transferListId']) === true) {
@@ -260,18 +318,66 @@ class TransferExecutionJob extends QueuedJob {
 	}//end transferListIdOf()
 
 	/**
+	 * Save the list as in progress before the transport is called, so the audit trail holds the status.
+	 *
+	 * A list already in progress (a retry, saved by reschedule) is not written again.
+	 * A failed save is logged and the attempt goes ahead.
+	 *
+	 * @param TransferAttemptRun $run The run; its list gets the in-progress status.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function markInProgress(TransferAttemptRun $run): void {
+		if (($run->list['status'] ?? '') === TransferListServiceInterface::STATUS_IN_PROGRESS) {
+			return;
+		}
+
+		$run->list['status'] = TransferListServiceInterface::STATUS_IN_PROGRESS;
+		$saved = $this->saveInProgress(list: $run->list);
+		if ($saved !== []) {
+			$run->list = $saved;
+		}
+	}//end markInProgress()
+
+	/**
+	 * Save a list that is now in progress; a failed save is logged and yields no list.
+	 *
+	 * The attempt goes ahead after a failed save: the list is saved again when the attempt settles.
+	 *
+	 * @param array<string, mixed> $list The list with the in-progress status.
+	 *
+	 * @return array<string, mixed> The saved list, or an empty array when the save failed or returned nothing.
+	 *
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
+	 */
+	private function saveInProgress(array $list): array {
+		try {
+			return $this->transferRecords->saveTransferList($list);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				message: '[TransferExecutionJob] Could not save the list as in progress: '.$e->getMessage(),
+				context: ['file' => __FILE__, 'line' => __LINE__, 'transferListId' => ($list['uuid'] ?? '')]
+			);
+			return [];
+		}
+	}//end saveInProgress()
+
+	/**
 	 * Run one attempt; an unexpected throw counts as a partially failed attempt.
 	 *
 	 * @param TransferAttemptRun $run The run; its list is replaced by the list after the attempt.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function attempt(TransferAttemptRun $run): void {
 		try {
 			$transport = $this->resolveTransport();
-			$run->list = $this->transferService->executeAttempt(transferList: $run->list, transport: $transport, attempt: $run->attempt);
+			$attempt   = new TransferAttempt(number: $run->attempt, transport: $transport);
+			$run->list = $this->transferService->executeAttempt(transferList: $run->list, attempt: $attempt);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				message: '[TransferExecutionJob] Attempt threw: ' . $e->getMessage(),
@@ -289,7 +395,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function settle(TransferAttemptRun $run): void {
 		$status = (string)($run->list['status'] ?? TransferListServiceInterface::STATUS_FAILED);
@@ -316,7 +422,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function complete(TransferAttemptRun $run): void {
 		$this->transferRecords->saveTransferList($run->list);
@@ -334,7 +440,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function escalate(TransferAttemptRun $run, int $maxAttempts): void {
 		$this->failAndNotify(list: $run->list);
@@ -357,7 +463,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function failAndNotify(array $list): void {
 		$list['status'] = TransferListServiceInterface::STATUS_FAILED;
@@ -372,7 +478,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 */
 	private function reschedule(TransferAttemptRun $run): void {
 		// Keep the list non-terminal (in_progress) between attempts so a
@@ -436,7 +542,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return int The delay in seconds before the next attempt.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Scenario: Failed attempt reschedules with backoff)
 	 */
 	public function backoffSeconds(int $attempt): int {
@@ -478,7 +584,7 @@ class TransferExecutionJob extends QueuedJob {
 	 *
 	 * @return TransportInterface The transport to use.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-durable-retry/spec.md
+	 * @spec openspec/specs/edepot-durable-retry/spec.md
 	 *   (Requirement: One job run performs one transport attempt per package)
 	 */
 	private function resolveTransport(): TransportInterface {

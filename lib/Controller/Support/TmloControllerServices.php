@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Controller\Support;
 /**
  * The service bundles of the tmlo API.
  *
- * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+ * @spec openspec/specs/tmlo-metadata/spec.md
  */
 final class TmloControllerServices {
 	/**
@@ -34,7 +34,7 @@ final class TmloControllerServices {
 	 * @param TmloRecords $records The records bundle.
 	 * @param TmloGuards  $guards  The guards bundle.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-tmlo-metadata/tasks.md#task-1
+	 * @spec openspec/specs/tmlo-metadata/spec.md
 	 */
 	public function __construct(
 		public readonly TmloRecords $records,

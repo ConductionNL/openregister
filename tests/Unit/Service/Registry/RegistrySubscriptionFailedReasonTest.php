@@ -27,6 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Registry\InboundUpdate;
 use OCA\OpenRegister\Service\Registry\RegistryIdentity;
 use OCA\OpenRegister\Service\Registry\RegistryInboundServices;
+use OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionNotifier;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistryUpdateTargetGuard;
@@ -37,21 +38,13 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(RegistrySubscriptionService::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryInboundPatcher::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Registry\RegistryIdentities::class)]
 #[UsesClass(RegistryInboundServices::class)]
 #[UsesClass(RegistryIdentity::class)]
 #[UsesClass(InboundUpdateRun::class)]
 #[UsesClass(InboundUpdate::class)]
 #[UsesClass(RegistrySubscription::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registry\RegistryInboundUpdateApplier::class)]
 final class RegistrySubscriptionFailedReasonTest extends TestCase {
 
 	public function testAFailureWithoutAReasonRecordsTheDefaultOne(): void {
@@ -66,11 +59,11 @@ final class RegistrySubscriptionFailedReasonTest extends TestCase {
 		$objects = $this->createMock(ObjectOperationsInterface::class);
 		$objects->expects($this->never())->method('patchObject');
 
-		$service = new RegistrySubscriptionService(
+		$notifier = $this->createMock(RegistrySubscriptionNotifier::class);
+		$service  = new RegistrySubscriptionService(
 			$mapper,
-			$this->createMock(RegistrySubscriptionNotifier::class),
-			new RegistryInboundServices($objects, $this->createMock(RegistryUpdateTargetGuard::class)),
-			new NullLogger()
+			$notifier,
+			new RegistryInboundUpdateApplier($mapper, $notifier, new RegistryInboundServices($objects, $this->createMock(RegistryUpdateTargetGuard::class)), new NullLogger())
 		);
 
 		$result = $service->applyInboundUpdate(new InboundUpdate(new RegistryIdentity('brp', '999990019'), [], '', 'failed', ''));

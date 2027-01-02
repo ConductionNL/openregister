@@ -44,6 +44,8 @@ use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
 use OCA\OpenRegister\Service\WebhookEvent;
 use OCA\OpenRegister\Service\WebhookRequestOptions;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
+use OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -285,7 +287,9 @@ class WebhookServiceTest extends TestCase {
 	 * Invoke a method on the service, or on the collaborator that took it over.
 	 *
 	 * The payload methods moved to WebhookPayloadBuilder (build) and WebhookMappingRunner (apply,
-	 * getShortEventName); the old names still reach them.
+	 * getShortEventName), the interception helpers to WebhookInterception, the interception selection to
+	 * WebhookInterceptionMatcher, the filters to WebhookPayloadFilter, the URL checks to the service's
+	 * OutboundUrlGuard and sendRequest to WebhookRequestSender; the old names still reach them.
 	 *
 	 * @param object $object     The service
 	 * @param string $methodName The method name as the service used to have it
@@ -298,8 +302,44 @@ class WebhookServiceTest extends TestCase {
 			'buildPayload' => ['builder', 'build'],
 			'applyMappingTransformation' => ['runner', 'apply'],
 			'getShortEventName' => ['runner', 'getShortEventName'],
+			'shouldProcessResponse' => ['interception', 'shouldProcessResponse'],
+			'passesFilters' => ['filter', 'passes'],
+			'getNestedValue' => ['filter', 'nestedValue'],
+		];
+		$matched = [
+			'findWebhooksForInterception' => 'find',
+			'hasInterceptionWebhooks' => 'any',
+			'matchesInterception' => 'matches',
+			'eventTypeToEventClass' => 'eventClass',
 		];
 		$target = $object;
+		$guarded = ['assertSafeWebhookUri' => 'checkedAddresses', 'blockedIpv6Reason' => 'blockedIpv6Reason'];
+		if (isset($guarded[$methodName]) === true) {
+			$guard = (new \ReflectionMethod(objectOrMethod: $object, method: 'urlGuard'))->invoke($object);
+			return (new \ReflectionMethod(objectOrMethod: $guard, method: $guarded[$methodName]))->invokeArgs($guard, $args);
+		}
+
+		if ($methodName === 'sendRequest') {
+			return self::sendThroughSender(service: $object, delivery: $args['delivery'], payload: $args['payload']);
+		}
+
+		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'filter') {
+			$filter = new WebhookPayloadFilter();
+			return (new \ReflectionMethod(objectOrMethod: $filter, method: $moved[$methodName][1]))->invokeArgs($filter, $args);
+		}
+
+		if (isset($matched[$methodName]) === true) {
+			$interception = (new \ReflectionMethod(objectOrMethod: $object, method: 'interception'))->invoke($object);
+			$matcher = (new \ReflectionProperty(class: $interception, property: 'matcher'))->getValue($interception);
+			return (new \ReflectionMethod(objectOrMethod: $matcher, method: $matched[$methodName]))->invokeArgs($matcher, $args);
+		}
+
+		if (isset($moved[$methodName]) === true && $moved[$methodName][0] === 'interception') {
+			$target = (new \ReflectionMethod(objectOrMethod: $object, method: 'interception'))->invoke($object);
+			$method = new \ReflectionMethod(objectOrMethod: $target, method: $moved[$methodName][1]);
+			return $method->invokeArgs($target, $args);
+		}
+
 		if (isset($moved[$methodName]) === true) {
 			$builder = (new \ReflectionMethod(objectOrMethod: $object, method: 'payloadBuilder'))->invoke($object);
 			$target = $builder;
@@ -315,6 +355,45 @@ class WebhookServiceTest extends TestCase {
 		$method->setAccessible(true);
 		return $method->invokeArgs($target, $args);
 	}//end invokeOn()
+
+	/**
+	 * Send a delivery the way the service does: through a WebhookRequestSender over its client and URL guard.
+	 *
+	 * @param WebhookService                           $service  The service.
+	 * @param \OCA\OpenRegister\Service\WebhookDelivery $delivery The delivery.
+	 * @param array                                    $payload  The payload.
+	 *
+	 * @return array{status_code: int, body: string}
+	 */
+	public static function sendThroughSender(
+		WebhookService $service,
+		\OCA\OpenRegister\Service\WebhookDelivery $delivery,
+		array $payload
+	): array {
+		$call = static fn (string $name, array $args = []): mixed => (new \ReflectionMethod(objectOrMethod: $service, method: $name))
+			->invokeArgs($service, $args);
+		$sender = new \OCA\OpenRegister\Service\Webhook\WebhookRequestSender(
+			client: (new \ReflectionProperty(class: $service, property: 'client'))->getValue($service),
+			guard: $call('urlGuard'),
+			capBody: static fn (string $body): string => $call('deliveryRecorder')->capResponseBody(body: $body),
+			allowPrivate: $call('allowsPrivateTargets', ['webhook' => $delivery->webhook])
+		);
+		return $sender->send(delivery: $delivery, payload: $payload);
+	}//end sendThroughSender()
+
+	/**
+	 * The log preview of a response body, judged with the service's own address guard.
+	 *
+	 * @param string $body The response body.
+	 * @param string $url  The webhook target URL.
+	 *
+	 * @return string The preview.
+	 */
+	private function previewOf(string $body, string $url): string {
+		$isPrivateHost = (new \ReflectionMethod(objectOrMethod: $this->service, method: 'isPrivateHost'))->getClosure($this->service);
+
+		return (new WebhookResponseBodyPreview(isPrivateHost: $isPrivateHost))->preview(body: $body, url: $url);
+	}//end previewOf()
 
 	/**
 	 * Invoke a private method of the service's delivery recorder.
@@ -2667,7 +2746,7 @@ class WebhookServiceTest extends TestCase {
 	 */
 	public function testCapResponseBodyKeepsShortBodies(): void {
 		$body = 'short response';
-		$result = $this->invokePrivateMethod('capResponseBody', ['body' => $body]);
+		$result = $this->invokeRecorderMethod('capResponseBody', ['body' => $body]);
 		$this->assertSame($body, $result);
 	}//end testCapResponseBodyKeepsShortBodies()
 
@@ -2677,7 +2756,7 @@ class WebhookServiceTest extends TestCase {
 	public function testCapResponseBodyTruncatesOversize(): void {
 		// 1.5 MB body.
 		$body = str_repeat('A', 1572864);
-		$result = $this->invokePrivateMethod('capResponseBody', ['body' => $body]);
+		$result = $this->invokeRecorderMethod('capResponseBody', ['body' => $body]);
 
 		// Truncated to 1 MB + suffix.
 		$this->assertLessThan(strlen($body), strlen($result));
@@ -2692,10 +2771,7 @@ class WebhookServiceTest extends TestCase {
 	 */
 	public function testPreviewResponseBodyRedactsPrivateTargets(): void {
 		$body = 'internal-secret-data';
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => $body, 'url' => 'http://127.0.0.1/probe']
-		);
+		$result = $this->previewOf(body: $body, url: 'http://127.0.0.1/probe');
 
 		$this->assertStringContainsString('redacted', $result);
 		$this->assertStringNotContainsString('internal-secret-data', $result);
@@ -2707,10 +2783,7 @@ class WebhookServiceTest extends TestCase {
 	public function testPreviewResponseBodyTruncatesLongPublicBodies(): void {
 		// 2 KB body.
 		$body = str_repeat('B', 2048);
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => $body, 'url' => 'https://example.com/hook']
-		);
+		$result = $this->previewOf(body: $body, url: 'https://example.com/hook');
 
 		$this->assertLessThan(strlen($body), strlen($result));
 		$this->assertStringEndsWith('[truncated]', $result);
@@ -2810,10 +2883,7 @@ class WebhookServiceTest extends TestCase {
 	 * The log preview treats a reserved target as private.
 	 */
 	public function testPreviewResponseBodyRedactsReservedTargets(): void {
-		$result = $this->invokePrivateMethod(
-			'previewResponseBody',
-			['body' => 'internal-secret-data', 'url' => 'http://0.0.0.0:8080/probe']
-		);
+		$result = $this->previewOf(body: 'internal-secret-data', url: 'http://0.0.0.0:8080/probe');
 
 		$this->assertStringNotContainsString('internal-secret-data', $result);
 	}//end testPreviewResponseBodyRedactsReservedTargets()

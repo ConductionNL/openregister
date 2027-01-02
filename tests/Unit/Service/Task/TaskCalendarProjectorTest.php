@@ -217,6 +217,28 @@ class TaskCalendarProjectorTest extends TestCase {
 		$this->assertArrayNotHasKey(self::POOLED_UUID, $this->stateRows);
 	}
 
+	/**
+	 * A portal task is assigned to its external party, not to a Nextcloud
+	 * user: no calendar is looked up and no VTODO is written for it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-no-nextcloud-channel-carries-the-ask
+	 */
+	public function testAPortalTaskAssignedToItsPartyIsInNobodysCalendar(): void {
+		$portal = self::assignedTask();
+		$portal->setPerformerType(Task::PERFORMER_EXTERNAL);
+		$portal->setAssignee(Task::EXTERNAL_PARTY_PREFIX . 'p-1');
+
+		$this->calendars->expects($this->never())->method('forUser');
+		$this->backend->expects($this->never())->method('createCalendarObject');
+		$this->backend->expects($this->never())->method('updateCalendarObject');
+
+		$this->projector()->project($portal, null);
+
+		$this->assertArrayNotHasKey(self::PROJECTED_UUID, $this->stateRows);
+	}//end testAPortalTaskAssignedToItsPartyIsInNobodysCalendar()
+
 	public function testAnAssigneeWithoutATaskCalendarGetsATaskList(): void {
 		// Nextcloud 34's `personal` calendar takes events only: the person gets a list.
 		$this->calendars->method('forUser')->willThrowException(new NoVtodoCalendarException('nocal'));

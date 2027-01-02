@@ -109,27 +109,39 @@ final class DocumentChunker {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function chunkDocument(string $text, array $options = []): array {
-		$chunkSize    = $options['chunk_size'] ?? self::DEFAULT_CHUNK_SIZE;
-		$chunkOverlap = $options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP;
-		$strategy     = $options['strategy'] ?? self::RECURSIVE_CHARACTER;
-
-		$this->logChunking(
-			textLength: strlen($text),
-			settings: ['chunk_size' => $chunkSize, 'chunk_overlap' => $chunkOverlap, 'strategy' => $strategy]
-		);
+		$settings = $this->settingsOf(options: $options);
+		$this->logChunking(textLength: strlen($text), settings: $settings);
 
 		$startTime = microtime(true);
 
 		// Clean the text first, then split it with the chosen strategy and respect the max chunks limit.
 		$chunks = $this->splitText(
 			text: $this->cleanText(text: $text),
-			plan: new ChunkingPlan(strategy: $strategy, sizing: new ChunkSizing(size: $chunkSize, overlap: $chunkOverlap))
+			plan: new ChunkingPlan(
+				strategy: $settings['strategy'],
+				sizing: new ChunkSizing(size: $settings['chunk_size'], overlap: $settings['chunk_overlap'])
+			)
 		);
 		$chunks = $this->capChunks(chunks: $chunks);
 
 		$this->logChunked(chunks: $chunks, startTime: $startTime);
 		return $chunks;
 	}//end chunkDocument()
+
+	/**
+	 * The chunk size, overlap and strategy the options ask for, each defaulted when absent.
+	 *
+	 * @param array<string, mixed> $options Chunking options (chunk_size, chunk_overlap, strategy).
+	 *
+	 * @return array{chunk_size: mixed, chunk_overlap: mixed, strategy: mixed} The settings.
+	 */
+	private function settingsOf(array $options): array {
+		return [
+			'chunk_size' => $options['chunk_size'] ?? self::DEFAULT_CHUNK_SIZE,
+			'chunk_overlap' => $options['chunk_overlap'] ?? self::DEFAULT_CHUNK_OVERLAP,
+			'strategy' => $options['strategy'] ?? self::RECURSIVE_CHARACTER,
+		];
+	}//end settingsOf()
 
 	/**
 	 * Log the start of a chunking run.
@@ -394,6 +406,18 @@ final class DocumentChunker {
 			return $this->chunkFixedSize(text: $text, sizing: $level->sizing);
 		}
 
+		return $this->splitOnFirstSeparator(text: $text, level: $level);
+	}//end recursiveSplit()
+
+	/**
+	 * Split text on the first separator still to try; a piece larger than a chunk goes one level deeper.
+	 *
+	 * @param string     $text  Text to split, longer than a chunk.
+	 * @param SplitLevel $level The separators still to try (at least one) and the target chunk sizing.
+	 *
+	 * @return array<int, array<string, mixed>> The chunks with text, start_offset and end_offset.
+	 */
+	private function splitOnFirstSeparator(string $text, SplitLevel $level): array {
 		$separator = $level->separators[0];
 		$pass = new TextSplitPass(separator: $separator, chunkSize: $level->sizing->size, chunkOverlap: $level->sizing->overlap);
 		foreach (explode($separator, $text) as $piece) {
@@ -404,7 +428,7 @@ final class DocumentChunker {
 		}
 
 		return $pass->chunks();
-	}//end recursiveSplit()
+	}//end splitOnFirstSeparator()
 
 	/**
 	 * Place one piece in a split pass: appended, or closing the current chunk.

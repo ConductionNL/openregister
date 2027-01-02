@@ -17,7 +17,7 @@ A node that declares `merge: "each"` SHALL instead fire once per arriving branch
 - **WHEN** the run is advanced until it settles
 - **THEN** the aggregate fires once with the items of both branches, and the tail fires once
 - **AND** no token is left on any place but an end place
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testAnAggregateAfterAMergeSeesEveryBranchOnce` (phpunit)
 
 #### Scenario: A merge waits for a parked branch
 
@@ -25,21 +25,21 @@ A node that declares `merge: "each"` SHALL instead fire once per arriving branch
 - **WHEN** the first pass ends
 - **THEN** the run is suspended and the aggregate has not fired
 - **AND** once the branch resumes, the aggregate fires once with the items of both branches
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testAMergeWaitsForAParkedBranch` (phpunit)
 
 #### Scenario: A merge does not wait for a branch a route did not take
 
 - **GIVEN** a route with exits `bugs` and `rest` whose branches meet at an aggregate, and only items for `bugs`
 - **WHEN** the run is advanced
 - **THEN** the aggregate fires once with the `bugs` items and the run completes
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testAMergeDoesNotWaitForABranchARouteDidNotTake` (phpunit)
 
 #### Scenario: A per-arrival merge keeps the older rule
 
 - **GIVEN** the forked flow with `merge: "each"` on the node both branches lead to
 - **WHEN** the run is advanced
 - **THEN** that node fires once per arriving branch, every record arrives, and no firing has 0 items
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testAPerArrivalMergeStillFiresOncePerBranch` (phpunit)
 
 ### Requirement: Flows stored before this change keep their merge rule
 
@@ -53,14 +53,14 @@ The preflight SHALL warn, with reason `merge-fires-per-arrival`, about every agg
 - **WHEN** the repair step runs for the first time
 - **THEN** only the first flow is written, with `merge: "each"` on its merge, and the flag is set
 - **AND** when the step runs again, no flow is written
-- @e2e exclude repair step without a screen; covered by PHPUnit (PinPerArrivalMergesTest)
+- @e2e exclude repair step without a screen; covered by `tests/Unit/Repair/PinPerArrivalMergesTest.php::testItPinsTheMergesOfStoredFlowsOnceAndSetsTheFlag` and `::testASecondUpgradeLeavesFlowsSavedSinceAlone` (phpunit)
 
 #### Scenario: The preflight names a stream-consuming step after a per-arrival merge
 
 - **GIVEN** a merge with `merge: "each"` followed by an aggregate
 - **WHEN** the flow is inspected
 - **THEN** a warning names the aggregate and the merge
-- @e2e exclude preflight rule without a screen of its own; covered by PHPUnit (FlowMergeNodesTest)
+- @e2e exclude preflight rule without a screen of its own; covered by `tests/Unit/Service/Flow/FlowMergeNodesTest.php::testAPerArrivalMergeBeforeAStreamConsumerIsWarnedAbout` (phpunit)
 
 ### Requirement: A firing takes every token whose items it received
 
@@ -71,7 +71,7 @@ A firing SHALL take off each input place one token for every stream standing on 
 - **GIVEN** a stored flow whose two one-step branches both reach a merge before it fires
 - **WHEN** the run is advanced, with the merge on either rule
 - **THEN** neither the merge nor the step after it fires with 0 items, and no token remains on the merge's place
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testArrivalsMergedIntoOneFiringLeaveNoTokenBehind` (phpunit)
 
 ### Requirement: A routing step takes every exit its items are tagged for
 
@@ -82,7 +82,7 @@ When a node declares `exits` and no conditioned exit holds, the engine SHALL tak
 - **GIVEN** a route with exits `bugs`, `stories` and `rest`, and two items tagged `bugs` and one tagged `stories`
 - **WHEN** the run is advanced
 - **THEN** the `bugs` branch fires once with two items, the `stories` branch once with one item, and the `rest` branch does not fire
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testARouteTakesEveryExitItsItemsAreTaggedFor` (phpunit)
 
 ### Requirement: A merge records which branch each item came from
 
@@ -95,14 +95,14 @@ The anti-join's `sideField` SHALL be optional. Without it, an item's side SHALL 
 - **GIVEN** a merge of a listed branch and a stored branch, followed by an anti-join with `leftKey` and `rightValue` set to the stored branch's last step id, and no `sideField`
 - **WHEN** the run is advanced
 - **THEN** the anti-join emits the left items without a match on the stored branch
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest, FlowBranchRecordingTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testAnAntiJoinReadsTheBranchTheMergeRecorded` and `tests/Unit/Service/Flow/FlowBranchRecordingTest.php::testAnAntiJoinWithoutASideFieldSplitsOnTheBranch` (phpunit)
 
 #### Scenario: An edge label names the branch
 
 - **GIVEN** edges labelled `branch: source` and `branch: register` into a join step with `branchField: origin`
 - **WHEN** the run is advanced
 - **THEN** every record after the join has `origin` set to the label of the edge it arrived over
-- @e2e exclude engine behaviour without a screen of its own; covered by PHPUnit (FlowTokenSemanticsEndToEndTest)
+- @e2e exclude engine behaviour without a screen of its own; covered by `tests/Unit/Service/Flow/FlowTokenSemanticsEndToEndTest.php::testAnEdgeLabelNamesTheBranchAndBranchFieldRecordsIt` (phpunit)
 
 ### Requirement: Token semantics are tested on stored runs
 
@@ -113,4 +113,4 @@ The test suite SHALL include a harness that runs a flow document as a stored run
 - **GIVEN** a forked flow with a merge and an aggregate
 - **WHEN** the harness runs it
 - **THEN** the test reads the firings per step from the step rows and the marking from the stored run row
-- @e2e exclude test infrastructure; it is the PHPUnit harness itself (StoredFlowRunHarness)
+- @e2e exclude test infrastructure; it is the PHPUnit harness itself (`tests/Unit/Service/Flow/Harness/StoredFlowRunHarness.php`, used by FlowTokenSemanticsEndToEndTest)

@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabProjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
-use OCA\OpenRegister\Service\NotificationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;
@@ -68,53 +68,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubFileWrite;
  */
 class ConfigurationController extends Controller {
 	use \OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
-
-	/**
-	 * The fields a create reads, in order, with their defaults.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const CREATE_DEFAULTS = [
-		'title' => 'New Configuration',
-		'description' => '',
-		'type' => 'manual',
-		'sourceType' => 'local',
-		'sourceUrl' => null,
-		'app' => null,
-		'version' => '1.0.0',
-		'localVersion' => null,
-		'registers' => [],
-		'schemas' => [],
-		'objects' => [],
-		'autoUpdate' => false,
-		'notificationGroups' => [],
-		'githubRepo' => null,
-		'githubBranch' => null,
-		'githubPath' => null,
-	];
-
-	/**
-	 * The fields an update may change (when given and not null) with their setters.
-	 *
-	 * @var array<string, string>
-	 */
-	private const UPDATE_SETTERS = [
-		'title' => 'setTitle',
-		'description' => 'setDescription',
-		'type' => 'setType',
-		'sourceType' => 'setSourceType',
-		'sourceUrl' => 'setSourceUrl',
-		'app' => 'setApp',
-		'localVersion' => 'setLocalVersion',
-		'registers' => 'setRegisters',
-		'schemas' => 'setSchemas',
-		'objects' => 'setObjects',
-		'autoUpdate' => 'setAutoUpdate',
-		'notificationGroups' => 'setNotificationGroups',
-		'githubRepo' => 'setGithubRepo',
-		'githubBranch' => 'setGithubBranch',
-		'githubPath' => 'setGithubPath',
-	];
 
 	/**
 	 * Configuration mapper instance.
@@ -433,7 +386,7 @@ class ConfigurationController extends Controller {
 	 */
 	private function newConfiguration(array $data): Configuration {
 		$configuration = new Configuration();
-		foreach (self::CREATE_DEFAULTS as $field => $default) {
+		foreach (self::fields(key: 'createDefaults') as $field => $default) {
 			$setter = 'set' . ucfirst($field);
 			$configuration->$setter($data[$field] ?? $default);
 		}
@@ -496,7 +449,7 @@ class ConfigurationController extends Controller {
 	 * @return void
 	 */
 	private function applyConfigurationUpdates(Configuration $configuration, array $data): void {
-		foreach (self::UPDATE_SETTERS as $field => $setter) {
+		foreach (self::fields(key: 'updateSetters') as $field => $setter) {
 			if (($data[$field] ?? null) !== null) {
 				$configuration->$setter($data[$field]);
 			}
@@ -2271,4 +2224,23 @@ class ConfigurationController extends Controller {
 
 		return $string;
 	}//end toSnakeCase()
+
+	/**
+	 * One table of configuration-fields.json beside this class, read once per process:
+	 * createDefaults (the fields a create reads, in order, with their defaults) or
+	 * updateSetters (the fields an update may change when given and not null, with
+	 * their setters).
+	 *
+	 * @param string $key The table's name.
+	 *
+	 * @return array<string, mixed> Field => default, or field => setter.
+	 */
+	private static function fields(string $key): array {
+		static $fields = null;
+		if ($fields === null) {
+			$fields = json_decode((string) file_get_contents(__DIR__ . '/configuration-fields.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $fields[$key];
+	}//end fields()
 }//end class

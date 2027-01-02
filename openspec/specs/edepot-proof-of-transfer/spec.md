@@ -27,11 +27,25 @@ partially failed, failed) MUST be written through the audited object write path.
 - **THEN** `transfer#index` lists it and `transfer#show` returns its persisted state, including after a service restart
 - @e2e exclude {an API read with no screen of its own; asserted by phpunit:Controller\TransferControllerTest::testIndexReturnsPersistedLists and phpunit:Controller\TransferControllerTest::testShow (index and show answer the lists the record store holds; an unknown list is 404)}
 
+#### Scenario: A list that is not approved or in progress is not transferred
+
+- **WHEN** `TransferExecutionJob` runs for a list with status `completed`, `failed`, `rejected` or `in_review`
+- **THEN** no attempt is made, the list is not saved, and a warning names the list and its status
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobTest::testListThatIsNotApprovedOrInProgressIsNotTransferred}
+
+#### Scenario: Approved and in-progress lists still transfer
+
+- **WHEN** `TransferExecutionJob` runs for a list with status `approved` or `in_progress`
+- **THEN** the attempt runs as before
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobTest::testApprovedOrInProgressListStillTransfers}
+
 #### Scenario: Status history is audited
 
+<!-- @e2e exclude covered by tests/Unit/BackgroundJob/TransferExecutionJobTest.php::testFirstAttemptSavesInProgressBeforeTheTransportAndCompletedAfter (phpunit) — the job saves the list as in_progress before the transport is called and as completed afterwards; a list already in progress is not written twice -->
 
 - **WHEN** a list moves through review → approved → in-progress → completed
 - **THEN** each transition is a persisted, audited write on the transfer-list object
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobStatusHistoryTest::testApprovedListIsSavedInProgressBeforeDeliveryAndCompletedAfter}
 
 ### Requirement: Immutable proof-of-transfer record per transferred object
 For every object confirmed transferred, OpenRegister SHALL create a durable proof-of-transfer

@@ -22,20 +22,21 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * What the handler extracts from each property shape, and how it merges.
- *
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler
- * @covers \OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityIds
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityPropertyHandler::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\LinkedEntityIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 class LinkedEntityPropertyHandlerTest extends TestCase {
 
 	/**

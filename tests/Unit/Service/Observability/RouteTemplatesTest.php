@@ -20,13 +20,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Observability;
 
 use OCA\OpenRegister\Service\Observability\RouteTemplates;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\RouteTemplates
- * @uses \OCA\OpenRegister\Middleware\Support\ApiPathAliases
- * @uses \OCA\OpenRegister\Middleware\Support\StandardProtocolPaths
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RouteTemplates::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
+#[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
 final class RouteTemplatesTest extends TestCase {
 
 	/**

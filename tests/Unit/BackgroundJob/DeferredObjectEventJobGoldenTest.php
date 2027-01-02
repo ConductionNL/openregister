@@ -41,6 +41,8 @@ use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -50,20 +52,19 @@ use ReflectionNamedType;
 /**
  * Pins every call run() makes, whatever shape the job's constructor takes:
  * the job is built by reflection from a map of the collaborators below.
- *
- * @covers \OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob
- * @uses \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor
- * @uses \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup
- * @uses \OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Event\AbstractObjectEntityEvent
- * @uses \OCA\OpenRegister\Kernel\Contracts\ObjectRef
- * @uses \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Event\ObjectUpdatedEvent
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\DeferredObjectEventJob::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Event\AbstractObjectEntityEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatedEvent::class)]
 class DeferredObjectEventJobGoldenTest extends TestCase {
 
 	/**
@@ -248,8 +249,8 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 			[
 				['getUser', 'alice'],
 				['setUser', 'alice'],
-				['findRegister', 4, [true, true]],
-				['findSchema', 7, [[], true, true]],
+				['findRegister', 4, [false, true]],
+				['findSchema', 7, [[], false, true]],
 				['findObject', 'u-1', 4, 7, false, false, false],
 				['dispatch', ObjectCreatedEvent::class, true],
 				['setUser', null],
@@ -311,8 +312,8 @@ class DeferredObjectEventJobGoldenTest extends TestCase {
 				['getUser', 'alice'],
 				['setUser', 'alice'],
 				['take', 12],
-				['findRegister', 4, [true, true]],
-				['findSchema', 7, [[], true, true]],
+				['findRegister', 4, [false, true]],
+				['findSchema', 7, [[], false, true]],
 				['findObject', 'u-1', 4, 7, true, false, false],
 				['dispatch', ObjectUpdatedEvent::class, true, 'u-1-old'],
 				['setUser', null],

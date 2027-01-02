@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -76,7 +76,7 @@ class RedactionIrreversibilityVerifier {
 	 * @return array<string, mixed> `verdict`, `outputMode`, `routesChecked`, `findings` (route, description, count),
 	 *                              `mayBePublished`, and `reason` when unverifiable.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function verify(string $bytes, array $redactedValues, string $outputMode): array {
 		$needles = $this->needles(values: $redactedValues);
@@ -95,7 +95,7 @@ class RedactionIrreversibilityVerifier {
 			return $this->unreadable(outputMode: $outputMode);
 		}
 
-		return $this->scan(regions: $regions, needles: $needles, outputMode: $outputMode);
+		return $this->resultFor(examined: $this->examine(regions: $regions, needles: $needles), outputMode: $outputMode);
 	}//end verify()
 
 	/**
@@ -124,7 +124,7 @@ class RedactionIrreversibilityVerifier {
 	 *
 	 * @return bool True only when the copy was examined and found clean.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function mayBePublished(array $result): bool {
 		return (($result['verdict'] ?? '') === self::CLEAN && ($result['mayBePublished'] ?? false) === true);
@@ -143,7 +143,7 @@ class RedactionIrreversibilityVerifier {
 	 *
 	 * @return array<string, mixed> The result, leaking when any value was left.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.1
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function withResiduals(array $result, int $residualCount): array {
 		if ($residualCount <= 0) {
@@ -240,17 +240,32 @@ class RedactionIrreversibilityVerifier {
 	}//end regionsFor()
 
 	/**
-	 * Examine every route, in order, and give the verdict.
+	 * Examine every route that could be examined, in order.
 	 *
-	 * @param array<string, string>       $regions    The region of each route.
-	 * @param array<string, list<string>> $needles    Each value's search forms.
-	 * @param string                      $outputMode The mode.
+	 * @param array<string, string>       $regions The region of each route.
+	 * @param array<string, list<string>> $needles Each value's search forms.
+	 *
+	 * @return array{checked: list<string>, findings: list<array{route: string, description: string, count: int}>}
+	 *         The routes examined and the findings on them.
+	 */
+	private function examine(array $regions, array $needles): array {
+		return [
+			'checked' => array_values(array_intersect(RedactionLeakRoute::ALL, array_keys($regions))),
+			'findings' => $this->findingsOn(regions: $regions, needles: $needles),
+		];
+	}//end examine()
+
+	/**
+	 * The verdict on an examined copy.
+	 *
+	 * @param array<string, list<mixed>> $examined   The routes examined (`checked`) and the findings on them (`findings`).
+	 * @param string                     $outputMode The mode.
 	 *
 	 * @return array<string, mixed> The result.
 	 */
-	private function scan(array $regions, array $needles, string $outputMode): array {
-		$checked  = array_values(array_intersect(RedactionLeakRoute::ALL, array_keys($regions)));
-		$findings = $this->findingsOn(regions: $regions, needles: $needles);
+	private function resultFor(array $examined, string $outputMode): array {
+		$checked  = $examined['checked'];
+		$findings = $examined['findings'];
 		if ($findings === [] && count($checked) < count(RedactionLeakRoute::ALL)) {
 			return $this->partlyExamined(checked: $checked, outputMode: $outputMode);
 		}
@@ -263,7 +278,7 @@ class RedactionIrreversibilityVerifier {
 			'findings' => $findings,
 			'mayBePublished' => $clean,
 		];
-	}//end scan()
+	}//end resultFor()
 
 	/**
 	 * The result for a copy on which nothing was found but not every route could be examined.

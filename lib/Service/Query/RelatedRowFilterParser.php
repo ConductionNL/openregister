@@ -117,18 +117,15 @@ class RelatedRowFilterParser {
 
 		$this->assertSchemaBlocks(raw: $raw);
 
-		$filters = [];
+		$perSchema = [];
 		foreach ($raw as $schema => $byForeignKey) {
-			$filters = array_merge(
-				$filters,
-				$this->filtersForSchema(
-					schemaSlug: $this->schemaSlug(schema: $schema, byForeignKey: $byForeignKey),
-					byForeignKey: $byForeignKey
-				)
+			$perSchema[] = $this->filtersForSchema(
+				schemaSlug: $this->schemaSlug(schema: $schema, byForeignKey: $byForeignKey),
+				byForeignKey: $byForeignKey
 			);
 		}
 
-		return $filters;
+		return array_merge(...$perSchema);
 	}//end parse()
 
 	/**

@@ -27,11 +27,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\ObjectExportController;
+use OCA\OpenRegister\Controller\Support\ObjectExportCaller;
+use OCA\OpenRegister\Controller\Support\ObjectExportLookups;
+use OCA\OpenRegister\Controller\Support\ObjectExportServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Export\ExportAuditRecorderInterface;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
-use OCA\OpenRegister\Service\Export\ExportRightService;
+use OCA\OpenRegister\Service\Export\ExportRightServiceInterface;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -39,6 +42,8 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -48,32 +53,36 @@ use OCA\OpenRegister\Service\Export\ExportCompletion;
 
 /**
  * Fail-closed rights and fail-open bookkeeping of ObjectExportController::export().
- *
- * @covers \OCA\OpenRegister\Controller\ObjectExportController
- * @covers \OCA\OpenRegister\Controller\Support\ExportServiceLookup
- * @covers \OCA\OpenRegister\Controller\Support\ExportCall
- * @covers \OCA\OpenRegister\Controller\Support\ExportRowCount
- * @covers \OCA\OpenRegister\Controller\Support\ExportRunLog
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportBookkeeping
- * @covers \OCA\OpenRegister\Controller\Support\SpreadsheetExportFormats
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportFormats
- * @covers \OCA\OpenRegister\Controller\Support\PublicObjectExport
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportGate
- * @covers \OCA\OpenRegister\Controller\Support\ObjectExportDesk
- * @uses \OCA\OpenRegister\Controller\Support\ObjectExport
- * @uses \OCA\OpenRegister\Controller\Support\ServedExport
- * @uses \OCA\OpenRegister\Service\Export\ExportRefusedException
- * @uses \OCA\OpenRegister\Exception\RuleRefusedException
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Service\Export\ExportRunContent
- * @uses \OCA\OpenRegister\Service\Export\ExportRunFile
- * @uses \OCA\OpenRegister\Service\Export\ExportRunOrigin
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Service\Audit\PurposeRefusedException
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectExportController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportServiceLookup::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportCall::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportRowCount::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ExportRunLog::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportBookkeeping::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SpreadsheetExportFormats::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportFormats::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PublicObjectExport::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportGate::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectExportDesk::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExport::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ServedExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\RuleRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectExportServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportCompletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Export\ExportScope::class)]
 class ObjectExportControllerFailClosedTest extends TestCase {
 
 	/**
@@ -144,12 +153,17 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->objectService->method('setSchema')->willReturnSelf();
 
 		$this->controller = new ObjectExportController(
-			'openregister',
-			$this->request,
-			$this->userSession,
-			$this->exportService,
-			$this->container,
-			$this->logger
+			request: $this->request,
+			services: new ObjectExportServices(
+				export: new ObjectExportCaller(
+					userSession: $this->userSession,
+					exportService: $this->exportService
+				),
+				lookup: new ObjectExportLookups(
+					container: $this->container,
+					logger: $this->logger
+				)
+			)
 		);
 	}//end setUp()
 
@@ -216,10 +230,10 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 	/**
 	 * A right service that lets the export through.
 	 *
-	 * @return ExportRightService
+	 * @return ExportRightServiceInterface
 	 */
-	private function granting(): ExportRightService {
-		$right = $this->createMock(ExportRightService::class);
+	private function granting(): ExportRightServiceInterface {
+		$right = $this->createMock(ExportRightServiceInterface::class);
 		$right->method('refusalForFilteredList')->willReturn(null);
 
 		return $right;
@@ -299,7 +313,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 				$this->callback(static fn (ExportCompletion $completion): bool => $completion->rowCount === 2 && $completion->format === 'tsv'),
 				$this->anything()
 			);
-		$this->containerWith([ExportRightService::class => $this->granting(), ExportAuditRecorderInterface::class => $recorder]);
+		$this->containerWith([ExportRightServiceInterface::class => $this->granting(), ExportAuditRecorderInterface::class => $recorder]);
 		$this->exportService->expects($this->once())->method('exportToTsv')->willReturn("naam\tstatus\nA\topen\nB\tdicht\n");
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
@@ -319,7 +333,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->signedIn();
 		$this->resolvable();
 		$this->asking('csv');
-		$this->containerWith([ExportRightService::class => $this->granting()]);
+		$this->containerWith([ExportRightServiceInterface::class => $this->granting()]);
 		$this->exportService->method('exportToCsv')->willReturn("naam\nA\n");
 		$this->logger->expects($this->once())->method('warning')
 			->with($this->stringContains('Export audit recorder unresolvable'));
@@ -340,7 +354,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$runs->method('record')->willThrowException(new RuntimeException('disk full'));
 		$this->containerWith(
 			[
-				ExportRightService::class           => $this->granting(),
+				ExportRightServiceInterface::class           => $this->granting(),
 				ExportAuditRecorderInterface::class => $this->createMock(ExportAuditRecorderInterface::class),
 				ExportRunRecorder::class            => $runs,
 			]
@@ -361,9 +375,9 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->signedIn();
 		$this->resolvable();
 		$this->asking('csv');
-		$right = $this->createMock(ExportRightService::class);
+		$right = $this->createMock(ExportRightServiceInterface::class);
 		$right->method('refusalForFilteredList')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
-		$this->containerWith([ExportRightService::class => $right]);
+		$this->containerWith([ExportRightServiceInterface::class => $right]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
 		$response = $this->controller->export('1', '2', $this->objectService);
@@ -388,7 +402,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->container->method('has')->willReturnCallback(
 			static fn (string $id): bool => $id === \OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class
 		);
-		$this->containerWith([\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => $guard, ExportRightService::class => $this->granting()]);
+		$this->containerWith([\OCA\OpenRegister\Kernel\Contracts\ReadPurposeCheckInterface::class => $guard, ExportRightServiceInterface::class => $this->granting()]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 
 		$response = $this->controller->export('1', '2', $this->objectService);

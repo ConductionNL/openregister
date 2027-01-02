@@ -36,21 +36,21 @@ use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject;
 use OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry
- * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun
- * @covers \OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop
- * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult
- * @covers \OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditActor
- * @uses \OCA\OpenRegister\Kernel\Contracts\Core\AuditChange
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditFlowHop::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditActor::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditChange::class)]
 class KernelValueObjectsTest extends TestCase {
 
 	public function testATimerAnchorMoveNamesTheObjectAndTheNewAnchor(): void {

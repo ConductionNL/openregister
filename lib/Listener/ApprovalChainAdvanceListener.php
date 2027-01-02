@@ -36,7 +36,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
-use OCA\OpenRegister\Service\Lifecycle\TransitionEngine;
+use OCA\OpenRegister\Service\Lifecycle\TransitionEngineInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -51,12 +51,12 @@ class ApprovalChainAdvanceListener implements IEventListener {
 	 * Constructor.
 	 *
 	 * @param SchemaMapperInterface $schemaMapper Schema lookup mapper.
-	 * @param TransitionEngine $transitionEngine Engine used to apply the declared transition.
+	 * @param TransitionEngineInterface $transitionEngine Engine used to apply the declared transition.
 	 * @param LoggerInterface $logger Logger for fail-soft diagnostics.
 	 */
 	public function __construct(
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly TransitionEngine $transitionEngine,
+		private readonly TransitionEngineInterface $transitionEngine,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -149,7 +149,8 @@ class ApprovalChainAdvanceListener implements IEventListener {
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaId, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

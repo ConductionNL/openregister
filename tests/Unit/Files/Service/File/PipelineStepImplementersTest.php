@@ -25,12 +25,13 @@ use OCA\OpenRegister\Files\Service\File\Sanitizer\PptxSanitizer;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\XlsxSanitizer;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\PipelineStepImplementers
- * @uses   \OCA\OpenRegister\Service\Anonymisation\PipelineSteps
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PipelineStepImplementers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PipelineSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class PipelineStepImplementersTest extends TestCase {
 
 	/**

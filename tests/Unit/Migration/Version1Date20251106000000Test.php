@@ -21,8 +21,6 @@ use PHPUnit\Framework\TestCase;
  * Agents and applications are always rewritten; views and sources only when the length is not
  * already 36; configurations gain the column when it is missing and are then rewritten.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251106000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251106000000Test extends TestCase {

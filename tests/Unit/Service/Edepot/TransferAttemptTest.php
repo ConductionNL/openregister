@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Edepot;
 
 use OCA\OpenRegister\Service\Edepot\TransferAttempt;
 use OCA\OpenRegister\Service\Edepot\Transport\TransportInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Edepot\TransferAttempt
- */
+#[CoversClass(\OCA\OpenRegister\Service\Edepot\TransferAttempt::class)]
 class TransferAttemptTest extends TestCase {
 
 	public function testAnAttemptIsAppendedAndEarlierAttemptsAreKept(): void {

@@ -40,6 +40,7 @@ use OCA\OpenRegister\Controller\ProcessingLogController;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Db\ProcessingLogMapper;
 use OCA\OpenRegister\Db\ProcessingLogReadScope;
+use OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -47,24 +48,25 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices;
 
-/**
- * @covers \OCA\OpenRegister\Controller\ProcessingLogController
- * @uses \OCA\OpenRegister\Controller\Support\ControllerSession
- * @uses \OCA\OpenRegister\Db\Organisation
- * @uses \OCA\OpenRegister\Controller\Support\GdprRegisterAccess
- * @uses \OCA\OpenRegister\Controller\Support\GdprRegisterReplies
- * @uses \OCA\OpenRegister\Controller\Support\GdprRequestParams
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogAccess
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices
- * @uses \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
- * @uses \OCA\OpenRegister\Db\ProcessingLogReadScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\AdministratorCheck
- */
+#[CoversClass(\OCA\OpenRegister\Controller\ProcessingLogController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRegisterReplies::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\GdprRequestParams::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingLog\ProcessingLogSubject::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 class ProcessingLogControllerTest extends TestCase {
 	use AdminFollowsGroups;
 
@@ -211,7 +213,8 @@ class ProcessingLogControllerTest extends TestCase {
 	}//end testPrivacyOfficerIsScopedAndSeesConfidential()
 
 	/**
-	 * Admin succeeds and is unscoped (organisationId null).
+	 * Admin succeeds and is unscoped (organisationId null), without the
+	 * confidential entries, which are FG-only.
 	 *
 	 * @return void
 	 */
@@ -226,7 +229,7 @@ class ProcessingLogControllerTest extends TestCase {
 					$organisationId = $scope->organisationId;
 					$includeConfidential = $scope->includeConfidential;
 					$this->assertNull($organisationId);
-					$this->assertTrue($includeConfidential);
+					$this->assertFalse($includeConfidential);
 					return [];
 				}
 			);
@@ -235,6 +238,62 @@ class ProcessingLogControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 
 	}//end testAdminIsUnscoped()
+
+	/**
+	 * An administrator without the FG role gets a per-subject extract without
+	 * the confidential entries.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#confidential-activity-entries-are-fg-only
+	 *
+	 * @return void
+	 */
+	public function testAdminExtractExcludesConfidentialEntries(): void {
+		$this->asUser('root', ['admin']);
+		$this->request->method('getParam')->willReturnMap(
+			[
+				['subjectIdType', null, 'BSN'],
+				['subjectIdValue', null, '123456789'],
+			]
+		);
+
+		$this->logMapper->expects($this->once())
+			->method('findForSubject')
+			->willReturnCallback(
+				function (ProcessingLogSubject $subject, ProcessingLogReadScope $scope): array {
+					$this->assertFalse($scope->includeConfidential);
+					return [];
+				}
+			);
+
+		$response = $this->controller->involvedParty();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+
+	}//end testAdminExtractExcludesConfidentialEntries()
+
+	/**
+	 * An administrator who also holds the FG role still sees confidential entries.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md#confidential-activity-entries-are-fg-only
+	 *
+	 * @return void
+	 */
+	public function testAdminWithFgRoleSeesConfidentialEntries(): void {
+		$this->asUser('root', ['admin', 'privacy-officer']);
+		$this->request->method('getParam')->willReturn(null);
+
+		$this->logMapper->expects($this->once())
+			->method('findListed')
+			->willReturnCallback(
+				function (ListQuery $query, ProcessingLogReadScope $scope): array {
+					$this->assertTrue($scope->includeConfidential);
+					return [];
+				}
+			);
+
+		$response = $this->controller->index();
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+
+	}//end testAdminWithFgRoleSeesConfidentialEntries()
 
 	/**
 	 * Per-subject extract without identifiers is a 400.

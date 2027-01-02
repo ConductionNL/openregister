@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\BackgroundJob;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ActorForwardedRunInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use OCA\OpenRegister\Search\BackgroundJob\Support\AggregationThresholdServices;
@@ -130,25 +131,48 @@ class AggregationThresholdJob extends QueuedJob {
 	private function evaluateEntries(array $entries): void {
 		foreach ($entries as $entry) {
 			$object = $this->evaluation->resolver->resolve(entry: $entry);
-			if ($object === null) {
-				continue;
+			if ($object !== null) {
+				$this->evaluateEntry(entry: $entry, object: $object);
 			}
-
-			try {
-				$schema = $this->evaluation->schemaMapper->find((string)($entry['schema'] ?? ''));
-				$this->evaluation->evaluator->evaluateSchema(schema: $schema, object: $object);
-			} catch (\Throwable $e) {
-				$this->logger->warning(
-					message: '[AggregationThresholdJob] Threshold evaluation failed for entry',
-					context: [
-						'file' => __FILE__,
-						'line' => __LINE__,
-						'uuid' => ($entry['uuid'] ?? null),
-						'schema' => ($entry['schema'] ?? null),
-						'error' => $e->getMessage(),
-					]
-				);
-			}
-		}//end foreach
+		}
 	}//end evaluateEntries()
+
+	/**
+	 * Evaluate the thresholds of one resolved entry; a failure is logged and the run goes on.
+	 *
+	 * @param array<string, mixed> $entry  The deferred entry, with its schema and uuid.
+	 * @param ObjectEntity         $object The object the entry resolved to.
+	 *
+	 * @return void
+	 */
+	private function evaluateEntry(array $entry, ObjectEntity $object): void {
+		try {
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			$schema = $this->evaluation->schemaMapper->find((string)($entry['schema'] ?? ''), _rbac: false);
+			$this->evaluation->evaluator->evaluateSchema(schema: $schema, object: $object);
+		} catch (\Throwable $e) {
+			$this->logFailure(entry: $entry, error: $e);
+		}
+	}//end evaluateEntry()
+
+	/**
+	 * Log that one entry's threshold evaluation failed.
+	 *
+	 * @param array<string, mixed> $entry The deferred entry, with its schema and uuid.
+	 * @param \Throwable           $error What went wrong.
+	 *
+	 * @return void
+	 */
+	private function logFailure(array $entry, \Throwable $error): void {
+		$this->logger->warning(
+			message: '[AggregationThresholdJob] Threshold evaluation failed for entry',
+			context: [
+				'file' => __FILE__,
+				'line' => __LINE__,
+				'uuid' => ($entry['uuid'] ?? null),
+				'schema' => ($entry['schema'] ?? null),
+				'error' => $error->getMessage(),
+			]
+		);
+	}//end logFailure()
 }//end class

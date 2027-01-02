@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCP\IDBConnection;
 
 /**
@@ -35,13 +35,13 @@ final class AvgRetentionSources {
 	 * Bundle the services.
 	 *
 	 * @param IDBConnection                        $db        DB for audit-trail aggregation.
-	 * @param VerwerkingsactiviteitMapperInterface $vrwMapper Catalog reader.
+	 * @param ProcessingActivityMapperInterface $vrwMapper Catalog reader.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
 	public function __construct(
 		public readonly IDBConnection $db,
-		public readonly VerwerkingsactiviteitMapperInterface $vrwMapper,
+		public readonly ProcessingActivityMapperInterface $vrwMapper,
 	) {
 	}//end __construct()
 }//end class

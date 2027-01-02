@@ -24,12 +24,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Db\RegisterMapperInterface;
+use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\McpServerControllerFactory;
 use OCA\OpenRegister\Mcp\Controller\McpServerController;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Mcp\IMcpToolProvider;
-use OCA\OpenRegister\Service\Capability\ToolGrantResolver;
 use OCA\OpenRegister\Service\Mcp\McpAgentScope;
 use OCA\OpenRegister\Service\Mcp\McpAgentScopeServices;
 use OCA\OpenRegister\Mcp\Service\Mcp\McpProtocolService;
@@ -140,6 +142,13 @@ class McpAgentLimitsTest extends TestCase {
 	private array $ran = [];
 
 	/**
+	 * Tool ids the stand-in RBAC layer refuses at invoke time, for the signed-in user.
+	 *
+	 * @var list<string>
+	 */
+	private array $rbacDenied = [];
+
+	/**
 	 * @var array<string, Agent>
 	 */
 	private array $agents = [];
@@ -168,9 +177,12 @@ class McpAgentLimitsTest extends TestCase {
 		stream_wrapper_unregister('php');
 		stream_wrapper_register('php', AgentLimitsInputStream::class);
 
-		$provider = new class($this->ran) implements IMcpToolProvider {
-			/** @param list<string> $ran */
-			public function __construct(private array &$ran) {
+		$provider = new class($this->ran, $this->rbacDenied) implements IMcpToolProvider {
+			/**
+			 * @param list<string> $ran
+			 * @param list<string> $denied
+			 */
+			public function __construct(private array &$ran, private array &$denied) {
 			}
 
 			public function getAppId(): string {
@@ -194,6 +206,9 @@ class McpAgentLimitsTest extends TestCase {
 
 			public function invokeTool(string $toolId, array $arguments): array {
 				$this->ran[] = $toolId;
+				if (in_array($toolId, $this->denied, true) === true) {
+					throw new \Exception('Access denied: You do not have permission to delete object entities.', 403);
+				}
 				return ['ok' => $toolId];
 			}
 		};
@@ -243,8 +258,7 @@ class McpAgentLimitsTest extends TestCase {
 		$groupManager->method('isInGroup')->willReturnCallback(static fn (string $uid, string $group): bool => $group === 'staff');
 		$specialRights = new OrganisationSpecialRights(
 			$organisations,
-			$this->createMock(RegisterMapper::class),
-			$this->createMock(SchemaMapper::class),
+			$this->catalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class)),
 			$logger,
 			$groupManager
 		);
@@ -260,7 +274,7 @@ class McpAgentLimitsTest extends TestCase {
 			$this->createMock(McpResourcesService::class),
 			$logger,
 			$this->aliceSession(),
-			new McpAgentScope(new McpAgentScopeServices($agentMapper, new ToolGrantResolver(), $tools, $cacheFactory, $logger, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class)), $grants),
+			new McpAgentScope(new McpAgentScopeServices($agentMapper, $tools, $cacheFactory, $logger, $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ToolCallAuditInterface::class)), $grants),
 		);
 	}
 
@@ -360,6 +374,42 @@ class McpAgentLimitsTest extends TestCase {
 		$this->assertSame(['openregister.objects.search'], $this->ran);
 	}
 
+	/**
+	 * A waived grant still lets the call through the grant check, so the RBAC test below is not vacuous.
+	 *
+	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-a-grant-may-carry-a-noapproval-waiver-fragment-parsed-before-any-other-grant-parsing
+	 */
+	public function testAWaivedGrantReachesTheToolWhenRbacAllowsIt(): void {
+		$this->agent('a1', ['openregister.objects.delete#noapproval']);
+		$this->rpc('initialize', ['agent' => 'a1']);
+
+		$out = $this->rpc('tools/call', ['name' => 'openregister.objects.delete', 'arguments' => []]);
+
+		$this->assertArrayHasKey('result', $out);
+		$this->assertFalse($out['result']['isError']);
+		$this->assertSame(['openregister.objects.delete'], $this->ran);
+	}
+
+	/**
+	 * Scenario "A waiver does not bypass OpenRegister RBAC": the waiver only spares the
+	 * approval, so a tool the RBAC layer refuses for the acting user still fails at invoke time.
+	 *
+	 * @spec openspec/specs/agent-capability-reach/spec.md#scenario-a-waiver-does-not-bypass-openregister-rbac
+	 */
+	public function testAWaiverDoesNotBypassRbacAtInvokeTime(): void {
+		$this->agent('a1', ['openregister.objects.delete#noapproval']);
+		$this->rbacDenied = ['openregister.objects.delete'];
+		$this->rpc('initialize', ['agent' => 'a1']);
+
+		$out = $this->rpc('tools/call', ['name' => 'openregister.objects.delete', 'arguments' => []]);
+
+		$this->assertArrayHasKey('result', $out);
+		$this->assertTrue($out['result']['isError'], 'an RBAC refusal must stay an error under a waived grant');
+		$this->assertStringContainsString('Access denied', (string) $out['result']['content'][0]['text']);
+		$this->assertStringNotContainsString('"ok"', (string) $out['result']['content'][0]['text'], 'no tool result may come back');
+		$this->assertSame(['openregister.objects.delete'], $this->ran, 'the call reached the RBAC layer once, as the user, and stopped there');
+	}
+
 	public function testAnUnknownOrInaccessibleAgentIsRefusedAtInitialize(): void {
 		$this->agent('private', ['openregister.objects.search'], private: true);
 		$this->agent('off', ['openregister.objects.search'], active: false);
@@ -422,5 +472,20 @@ class McpAgentLimitsTest extends TestCase {
 
 		$this->assertArrayHasKey('result', $out);
 		$this->assertSame(['openregister.objects.delete'], $this->ran);
+	}
+
+	/**
+	 * A catalog handing out the given register and schema mappers.
+	 *
+	 * @param RegisterMapperInterface $registers The register mapper.
+	 * @param SchemaMapperInterface   $schemas   The schema mapper.
+	 *
+	 * @return RegisterSchemaCatalogInterface
+	 */
+	private function catalog(RegisterMapperInterface $registers, SchemaMapperInterface $schemas): RegisterSchemaCatalogInterface {
+		$catalog = $this->createStub(RegisterSchemaCatalogInterface::class);
+		$catalog->method('registers')->willReturn($registers);
+		$catalog->method('schemas')->willReturn($schemas);
+		return $catalog;
 	}
 }

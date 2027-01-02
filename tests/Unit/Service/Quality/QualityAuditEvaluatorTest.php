@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(QualityScorer::class)]
 #[UsesClass(QualityScoreRun::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Quality\QualityAuditDefinitionCheck::class)]
 class QualityAuditEvaluatorTest extends TestCase {
 
 	/**

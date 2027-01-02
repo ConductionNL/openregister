@@ -25,13 +25,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationInterface;
+use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\NotificationService;
-use OCA\OpenRegister\Service\NotificationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -39,11 +42,10 @@ use ReflectionNamedType;
 
 /**
  * The Notifications interface names only Kernel types; the entity still passes and renders the same notice.
- *
- * @covers \OCA\OpenRegister\Service\NotificationService
- * @uses \OCA\OpenRegister\Service\ConfigurationUpdateNotice
- * @uses \OCA\OpenRegister\Db\Configuration
  */
+#[CoversClass(\OCA\OpenRegister\Service\NotificationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationUpdateNotice::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 final class NotificationServiceConfigurationContractTest extends TestCase {
 
 	public function testBothMethodsTakeTheKernelContract(): void {
@@ -54,6 +56,15 @@ final class NotificationServiceConfigurationContractTest extends TestCase {
 				$this->assertSame(ConfigurationInterface::class, $type->getName(), $class . '::' . $method);
 			}
 		}
+	}
+
+	public function testTheContractIsAConfigurationContractThatKeepsItsFormerName(): void {
+		$former = 'OCA\\OpenRegister\\Service\\NotificationServiceInterface';
+
+		$this->assertTrue(interface_exists($former));
+		$this->assertTrue(is_subclass_of(NotificationService::class, $former));
+		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Configuration', (new \ReflectionClass(NotificationServiceInterface::class))->getNamespaceName());
+		$this->assertSame(NotificationService::class, ContractBindings::bindings()[NotificationServiceInterface::class] ?? null);
 	}
 
 	public function testTheConfigurationEntityIsTheContract(): void {

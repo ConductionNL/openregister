@@ -38,7 +38,7 @@ use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
  * The anonymisation settings of FileSettingsHandler, read from and saved over
  * the stored file management settings. Stateless beyond what it is built with.
  *
- * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+ * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
  */
 final class AnonymisationSettingsForm
 {
@@ -111,7 +111,7 @@ final class AnonymisationSettingsForm
 	 *
 	 * @return float
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	public function confidenceThreshold(): float {
 		return $this->readableAnonymisation(stored: ($this->stored[self::ANONYMISATION_KEY] ?? null))['confidenceThreshold'];
@@ -145,7 +145,7 @@ final class AnonymisationSettingsForm
 	 *
 	 * @return array<string, mixed> The settings, with confidenceThreshold a float.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 */
 	public function readableAnonymisation(mixed $stored): array {
 		$settings = [];
@@ -228,7 +228,7 @@ final class AnonymisationSettingsForm
 	 * @throws UnknownMaskFormException                When a mask form is unknown or its n is below 1.
 	 * @throws PersonRegisterPurposeMissingException   When a persons register is named without a purpose.
 	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
+	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
 	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	public function submittedAnonymisation(array $fileData): array {

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/tasks.md#task-2.3
+ * @spec openspec/specs/redaction-policy/spec.md
  */
 
 declare(strict_types=1);
@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Db\EmailLinkMapper;
 use OCA\OpenRegister\Db\EntityRelation;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -44,6 +45,7 @@ use OCA\OpenRegister\Service\Decision\DecisionOwnership;
 use OCA\OpenRegister\Service\Decision\DecisionService;
 use OCA\OpenRegister\Service\Decision\DecisionVisibility;
 use OCA\OpenRegister\Service\Decision\DecisionVisibilityPlatform;
+use OCA\OpenRegister\Service\Decision\RelationDecisionGuards;
 use OCA\OpenRegister\Service\Decision\RelationDecisionService;
 use OCA\OpenRegister\Service\Decision\RelationDecisionStores;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
@@ -116,9 +118,8 @@ class PolicyOverrideTest extends TestCase {
 			->setConstructorArgs(
 				[
 					$this->createMock(IDBConnection::class),
-					$auditTrailMapper,
+					new EntityRelationDecisionNotices($auditTrailMapper, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
 					$userSession,
-					new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
 					$logger,
 				]
 			)
@@ -191,8 +192,10 @@ class PolicyOverrideTest extends TestCase {
 				fileOwners: new ReviewPolicyFileOwners($rootFolder, $owners),
 				logger: $logger
 			),
-			fileSettings: $fileSettings,
-			alwaysMatches: new AlwaysMatchOverride(cache: new PolicyIndexCache($source, $clock), groupManager: $groupManager)
+			guards: new RelationDecisionGuards(
+				fileSettings: $fileSettings,
+				alwaysMatches: new AlwaysMatchOverride(cache: new PolicyIndexCache($source, $clock), groupManager: $groupManager)
+			)
 		);
 
 		$visibility = $this->createMock(DecisionVisibility::class);

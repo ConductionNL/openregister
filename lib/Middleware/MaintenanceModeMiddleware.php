@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Middleware;
 
 use OCA\OpenRegister\Kernel\Contracts\Configuration\MaintenanceReachableInterface;
-use OCA\OpenRegister\Service\Operations\MaintenanceModeHoldInterface;
+use OCA\OpenRegister\Kernel\Contracts\MaintenanceModeHoldInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
@@ -79,22 +79,30 @@ class MaintenanceModeMiddleware extends Middleware {
 			return;
 		}
 
-		try {
-			$holds = $this->maintenance->holds();
-		} catch (Throwable $exception) {
-			// The mode is held in app configuration. If that cannot be read,
-			// the instance is not closed: failing shut here would close every
-			// register on a configuration hiccup.
-			return;
-		}
-
-		if ($holds === false) {
+		if ($this->holdsFailOpen() === false) {
 			return;
 		}
 
 		throw new MaintenanceModeHeldException(message: $this->maintenance->message());
 
 	}//end beforeController()
+
+	/**
+	 * Whether the mode holds, read as not holding when its configuration cannot be read.
+	 *
+	 * @return bool True when the instance is closed.
+	 */
+	private function holdsFailOpen(): bool {
+		try {
+			return $this->maintenance->holds();
+		} catch (Throwable $exception) {
+			// The mode is held in app configuration. If that cannot be read,
+			// the instance is not closed: failing shut here would close every
+			// register on a configuration hiccup.
+			return false;
+		}
+
+	}//end holdsFailOpen()
 
 	/**
 	 * Turn the refusal into the response the reader gets.

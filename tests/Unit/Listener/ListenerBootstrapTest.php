@@ -20,26 +20,26 @@ use OCA\OpenRegister\Listener\ListenerRegistrar;
 use OCA\OpenRegister\Listener\NotifyPushBatch;
 use OCA\OpenRegister\Listener\NotifyPushBatchInterface;
 use OCA\OpenRegister\Listener\NotifyPushListener;
-use OCA\OpenRegister\Listener\PresencePushInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Listener\ListenerBootstrap
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\ContextChat\ContextChatRegistrar
- * @uses \OCA\OpenRegister\Listener\CoreListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\ListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar
- * @uses \OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar
- * @uses \OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar
- * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar
- * @uses \OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring
- * @uses \OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar
- */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Compat\DirectServiceAliases::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\ListenerBootstrap::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\ContextChat\ContextChatRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\CoreListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\AccessListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\ComplianceListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\FlowsListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Registrar\WorkListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Listener\Registrar\McpListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerRegistrar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Listener\Registrar\NotificationsListenerWiring::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Listener\Registrar\SearchListenerRegistrar::class)]
 final class ListenerBootstrapTest extends TestCase {
 
 	/**

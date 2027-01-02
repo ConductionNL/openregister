@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * ExampleSetChanges::resolve() for a change whose object is not there.
  */
 #[CoversClass(ExampleSetChanges::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFields::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeFollower::class)]
@@ -43,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPlannedTargets::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetWrittenValue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeTarget::class)]
 class ExampleSetChangesTailTest extends TestCase {
 
 	/**

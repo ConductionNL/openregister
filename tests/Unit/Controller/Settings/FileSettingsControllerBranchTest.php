@@ -11,10 +11,10 @@ use OCA\OpenRegister\Files\Db\ChunkMapper;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
-use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Service\SettingsService;
-use OCA\OpenRegister\Files\Service\TextExtractionService;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -175,7 +175,7 @@ class FileSettingsControllerBranchTest extends TestCase {
 		$mockService->method('testConnection')->willReturn($probe);
 
 		$this->container->method('get')
-			->with(AnonymisationBackendServiceInterface::class)
+			->with(AnonymisationInterface::class)
 			->willReturn($mockService);
 
 		$response = $this->controller->testOpenAnonymiserConnection('');
@@ -216,7 +216,7 @@ class FileSettingsControllerBranchTest extends TestCase {
 		$chunkMapper->method('countIndexed')->willReturn(300);
 		$chunkMapper->method('countVectorized')->willReturn(250);
 
-		$textExtraction = $this->createMock(TextExtractionService::class);
+		$textExtraction = $this->createMock(TextExtractionRunsInterface::class);
 		$textExtraction->method('getStats')->willReturn(
 			[
 				'totalFiles' => 75,
@@ -231,7 +231,7 @@ class FileSettingsControllerBranchTest extends TestCase {
 			[
 				[FileMapperInterface::class, $fileMapper],
 				[ChunkIndexOverviewInterface::class, $chunkMapper],
-				[TextExtractionService::class, $textExtraction],
+				[TextExtractionRunsInterface::class, $textExtraction],
 			]
 		);
 

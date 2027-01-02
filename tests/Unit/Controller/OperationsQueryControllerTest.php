@@ -35,19 +35,21 @@ use OCA\OpenRegister\Service\GraphQL\AdminQueryExport;
 use OCA\OpenRegister\Service\GraphQL\AdminQueryRunner;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Controller\OperationsQueryController
- * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryExport
- * @uses \OCA\OpenRegister\Service\Export\SpreadsheetCell
- * @uses \OCA\OpenRegister\Exception\NoTabularResultException
- * @uses \OCA\OpenRegister\Kernel\Contracts\CsvCell
- *
  * @spec openspec/specs/admin-query-console/spec.md
- * @uses \OCA\OpenRegister\Service\GraphQL\AdminQueryRequest
  */
+#[CoversClass(\OCA\OpenRegister\Controller\OperationsQueryController::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\SpreadsheetCell::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NoTabularResultException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
+#[UsesClass(\OCA\OpenRegister\Service\GraphQL\AdminQueryRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ReadOnlyQueryException::class)]
 class OperationsQueryControllerTest extends TestCase {
 
 	/** @var AdminQueryRunner&MockObject */
@@ -77,7 +79,7 @@ class OperationsQueryControllerTest extends TestCase {
 			static fn (string $key, $default = null) => ($params[$key] ?? $default)
 		);
 
-		return new OperationsQueryController($this->request, $this->runner, new AdminQueryExport(), $this->audit);
+		return new OperationsQueryController($this->request, $this->runner, $this->audit);
 	}//end controller()
 
 	public function testARunAnswersTheResultAndAuditsIt(): void {
@@ -94,6 +96,11 @@ class OperationsQueryControllerTest extends TestCase {
 		$this->assertSame(['data' => ['things' => []], 'extensions' => ['rows' => 0, 'truncated' => false, 'durationMs' => 5]], $response->getData());
 	}//end testARunAnswersTheResultAndAuditsIt()
 
+	/**
+	 * A writing query answers 400 READ_ONLY and is audited as refused.
+	 *
+	 * @spec openspec/specs/admin-query-console/spec.md#scenario-a-mutation-is-refused-before-it-runs
+	 */
 	public function testAWritingQueryIsFourHundredReadOnlyAndAuditedAsRefused(): void {
 		$this->runner->method('run')->willThrowException(new ReadOnlyQueryException('A mutation is not allowed here.'));
 		$this->audit->expects($this->once())->method('record')->with(

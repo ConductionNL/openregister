@@ -35,16 +35,16 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Observability\RequestAlertEvaluator
- * @uses \OCA\OpenRegister\Service\Observability\AdministratorAlerter
- * @uses \OCA\OpenRegister\Service\Observability\RequestAlert
- */
+#[CoversClass(\OCA\OpenRegister\Service\Observability\RequestAlertEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\AdministratorAlerter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Observability\RequestAlert::class)]
 final class RequestAlertEvaluatorTest extends TestCase {
 
 	/**
@@ -310,13 +310,6 @@ final class RequestAlertEvaluatorTest extends TestCase {
 		// The unreadable buckets counted as zero, so every timed request now is in the window.
 		$this->assertSame(['minutes' => 1, 'requests' => 10, 'errors' => 10, 'averageMs' => 1], $this->evaluator()->lastWindow());
 	}//end testAnUnreadableSnapshotIsTreatedAsTheFirstRun()
-
-	public function testPercentileMs(): void {
-		$this->assertNull(RequestAlertEvaluator::percentileMs(buckets: []));
-		$this->assertSame(9.5, RequestAlertEvaluator::percentileMs(buckets: ['10' => 10]));
-		$this->assertEqualsWithDelta(973.68, RequestAlertEvaluator::percentileMs(buckets: ['500' => 5, '1000' => 95]), 0.01);
-		$this->assertSame(10000.0, RequestAlertEvaluator::percentileMs(buckets: ['10' => 1, 'inf' => 99]));
-	}//end testPercentileMs()
 
 	/**
 	 * Set the cumulative totals: requests, 5xx answers and requests in the 2.5-5 s bucket (the rest under 10 ms).

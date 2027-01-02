@@ -368,12 +368,12 @@ class SettingsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testUpdateSearchBackendRefusesUnavailableFolding(): void {
 		$this->request->method('getParam')->with('accentInsensitive')->willReturn(true);
 		$handler = $this->createMock(SearchBackendSettingsInterface::class);
-		$handler->expects($this->once())->method('setAccentInsensitive')->with(true)
+		$handler->expects($this->once())->method('enableAccentInsensitive')
 			->willThrowException(new \InvalidArgumentException('Accent-insensitive search is not available: the unaccent extension could not be created.'));
 		$handler->expects($this->never())->method('getSearchBackendConfig');
 		$this->container->method('get')->with(SearchBackendSettingsInterface::class)->willReturn($handler);
@@ -389,13 +389,13 @@ class SettingsControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testUpdateSearchBackendStoresTheChoice(): void {
 		$this->request->method('getParam')->with('accentInsensitive')->willReturn('false');
 		$config = ['active' => 'database', 'available' => ['database'], 'accentInsensitive' => ['enabled' => false, 'available' => true, 'reason' => '']];
 		$handler = $this->createMock(SearchBackendSettingsInterface::class);
-		$handler->expects($this->once())->method('setAccentInsensitive')->with(false)->willReturn($config['accentInsensitive']);
+		$handler->expects($this->once())->method('disableAccentInsensitive')->willReturn($config['accentInsensitive']);
 		$handler->method('getSearchBackendConfig')->willReturn($config);
 		$this->container->method('get')->with(SearchBackendSettingsInterface::class)->willReturn($handler);
 
@@ -413,7 +413,7 @@ class SettingsControllerTest extends TestCase {
 	public function testUpdateSearchBackendHidesAStorageFailure(): void {
 		$this->request->method('getParam')->willReturn(true);
 		$handler = $this->createMock(SearchBackendSettingsInterface::class);
-		$handler->method('setAccentInsensitive')->willThrowException(new \RuntimeException('database gone'));
+		$handler->method('enableAccentInsensitive')->willThrowException(new \RuntimeException('database gone'));
 		$this->container->method('get')->willReturn($handler);
 
 		$response = $this->controller->updateSearchBackend();
@@ -927,7 +927,7 @@ class SettingsControllerTest extends TestCase {
 			->with(
 				'openregister',
 				'databaseInfo',
-				$this->isType('string')
+				$this->isString()
 			);
 
 		$this->controller->getDatabaseInfo();

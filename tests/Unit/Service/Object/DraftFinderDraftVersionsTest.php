@@ -31,7 +31,10 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDraftsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
-use OCA\OpenRegister\Service\Object\NewDraft;
+use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -39,6 +42,11 @@ use RuntimeException;
 /**
  * Same arguments in, same result or failure out; a hand-built finder refuses instead of guessing.
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\NewDraft::class)]
 final class DraftFinderDraftVersionsTest extends TestCase {
 
 	/**
@@ -90,7 +98,7 @@ final class DraftFinderDraftVersionsTest extends TestCase {
 			->with($this->identicalTo($object), new NewDraft(key: 'pending-1', name: 'chain', changes: ['title' => 'b'], actor: 'alice'))
 			->willReturn($created);
 
-		$result = $this->finder->createDraftVersion(object: $object, key: 'pending-1', name: 'chain', changes: ['title' => 'b'], actor: 'alice');
+		$result = $this->finder->createDraftVersion(object: $object, new: new NewDraft(key: 'pending-1', name: 'chain', changes: ['title' => 'b'], actor: 'alice'));
 
 		$this->assertSame($created, $result);
 	}
@@ -99,7 +107,7 @@ final class DraftFinderDraftVersionsTest extends TestCase {
 		$this->versions->method('create')->willThrowException(new RuntimeException('duplicate key'));
 
 		$this->expectExceptionMessage('duplicate key');
-		$this->finder->createDraftVersion(object: new ObjectEntity(), key: 'k', name: '', changes: [], actor: '');
+		$this->finder->createDraftVersion(object: new ObjectEntity(), new: new NewDraft(key: 'k', name: '', changes: [], actor: ''));
 	}
 
 	public function testMergedDraftVersionIsTheServicesMerge(): void {
@@ -121,7 +129,7 @@ final class DraftFinderDraftVersionsTest extends TestCase {
 		$finder = new DraftFinder(objects: $this->createMock(ObjectOperationsInterface::class));
 
 		$this->expectException(LogicException::class);
-		$finder->createDraftVersion(object: new ObjectEntity(), key: 'k', name: '', changes: [], actor: '');
+		$finder->createDraftVersion(object: new ObjectEntity(), new: new NewDraft(key: 'k', name: '', changes: [], actor: ''));
 	}
 
 	public function testAFinderBuiltWithoutTheMapperRefusesADraftVersionRead(): void {

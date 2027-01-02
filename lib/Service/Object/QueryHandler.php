@@ -77,19 +77,6 @@ class QueryHandler implements QueryHandlerInterface {
 	];
 
 	/**
-	 * Page size a list/search request gets when it asks for none.
-	 *
-	 * Named rather than repeated so the number the capabilities answer
-	 * publishes and the number this method applies are the same constant. A
-	 * published limit that drifts from the enforced one is worse than no
-	 * published limit: an integrator sizes their paging against it once and
-	 * never checks again.
-	 *
-	 * @var integer
-	 */
-	public const DEFAULT_PAGE_SIZE = 20;
-
-	/**
 	 * Unified mapper for objects.
 	 *
 	 * @var MagicMapperInterface
@@ -99,9 +86,9 @@ class QueryHandler implements QueryHandlerInterface {
 	/**
 	 * Render handler.
 	 *
-	 * @var RenderObject
+	 * @var RenderObjectInterface
 	 */
-	private readonly RenderObject $renderHandler;
+	private readonly RenderObjectInterface $renderHandler;
 
 	/**
 	 * App container.
@@ -300,22 +287,46 @@ class QueryHandler implements QueryHandlerInterface {
 		// routes (openregister#3990).
 		$query = $this->scopedByViews(query: $this->normaliseReferences(query: $query), options: $options);
 
-		// Execute database search.
-		$result = $this->objectMapper->searchObjects(
-			query: $query,
-			_activeOrgUuid: $this->activeOrganisation(multitenancy: $_multitenancy),
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy,
-			ids: $options->selection->ids,
-			uses: $options->selection->uses
-		);
-
-		$shaper = new SearchResultShaper(renderHandler: $this->renderHandler, container: $this->container);
-		return $shaper->shape(
-			result: $result,
-			request: new SearchRenderRequest(query: $query, rbac: $_rbac, multitenancy: $_multitenancy)
-		);
+		$request = new SearchRenderRequest(query: $query, rbac: $_rbac, multitenancy: $_multitenancy);
+		$result  = $this->mapperSearch(request: $request, selection: $options->selection);
+		return $this->shaped(result: $result, request: $request);
 	}//end searchObjects()
+
+	/**
+	 * Run a search query through the object mapper, inside the active organisation when multitenancy applies.
+	 *
+	 * @param SearchRenderRequest $request   The search query, references resolved, and whether RBAC and multitenancy apply.
+	 * @param ObjectSelection     $selection The object ids and the uses filter the search is restricted to.
+	 *
+	 * @return array|int The mapper's result.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function mapperSearch(SearchRenderRequest $request, ObjectSelection $selection): array|int {
+		return $this->objectMapper->searchObjects(
+			query: $request->query,
+			_activeOrgUuid: $this->activeOrganisation(multitenancy: $request->multitenancy),
+			_rbac: $request->rbac,
+			_multitenancy: $request->multitenancy,
+			ids: $selection->ids,
+			uses: $selection->uses
+		);
+	}//end mapperSearch()
+
+	/**
+	 * Shape a mapper result into the search response: rendered rows, or the count as it came.
+	 *
+	 * @param array|int           $result  The mapper's result.
+	 * @param SearchRenderRequest $request The search query the result answers, and whether RBAC and multitenancy applied.
+	 *
+	 * @return array|int The shaped result.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function shaped(array|int $result, SearchRenderRequest $request): array|int {
+		$shaper = new SearchResultShaper(renderHandler: $this->renderHandler, container: $this->container);
+		return $shaper->shape(result: $result, request: $request);
+	}//end shaped()
 
 	/**
 	 * The query with the search's views applied.
@@ -570,7 +581,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return array{search: array, count: array}
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private static function withExpandedTerm(array $queries, ?\OCA\OpenRegister\Service\Search\DictionaryExpansion $expansion): array {
 		if ($expansion !== null && $expansion->changed() === true) {
@@ -594,7 +605,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function narrowByHistory(SearchPageRun $run, HistoryPredicate $predicate): void {
 		$run->scope['narrowedToNothing'] = false;
@@ -720,8 +731,7 @@ class QueryHandler implements QueryHandlerInterface {
 				limit: $scope['limit'],
 				offset: $scope['offset']
 			),
-			activeOrgUuid: $scope['activeOrgUuid'],
-			ids: self::widenedIds(scope: $scope),
+			reach: new ContentSearchReach(activeOrgUuid: $scope['activeOrgUuid'], ids: self::widenedIds(scope: $scope)),
 			termGroups: $run->termGroups
 		);
 	}//end contentWidening()
@@ -974,7 +984,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @return \OCA\OpenRegister\Service\Search\DictionaryExpansion|null The expansion, or null.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	private function expandSearchTerm(array $query): ?\OCA\OpenRegister\Service\Search\DictionaryExpansion {
 		$term = self::plainSearchTerm(query: $query);

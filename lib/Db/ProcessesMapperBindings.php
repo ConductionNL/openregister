@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditProcessContextInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RunObjectLockMapperInterface;
 
 /**
  * Interface => mapper map of the Processes area, behind ProcessesMapperRegistrar.
@@ -45,6 +46,7 @@ final class ProcessesMapperBindings {
 		AuditProcessContextInterface::class       => AuditProcessContext::class,
 		BulkJobMapperInterface::class             => BulkJobMapper::class,
 		BulkJobMemberMapperInterface::class       => BulkJobMemberMapper::class,
+		BulkJobMemberReaderInterface::class       => BulkJobMemberMapper::class,
 		CalendarFeedTokenMapperInterface::class   => CalendarFeedTokenMapper::class,
 		CaseItemAuditMapperInterface::class       => CaseItemAuditMapper::class,
 		CaseItemMapperInterface::class            => CaseItemMapper::class,
@@ -72,6 +74,7 @@ final class ProcessesMapperBindings {
 		TaskAuditMapperInterface::class           => TaskAuditMapper::class,
 		TaskBlockerMapperInterface::class         => TaskBlockerMapper::class,
 		TaskCandidateMapperInterface::class       => TaskCandidateMapper::class,
+		TaskMapperInterface::class                => TaskMapper::class,
 		TaskProjectionStateMapperInterface::class => TaskProjectionStateMapper::class,
 		TaskRelationMapperInterface::class        => TaskRelationMapper::class,
 		TaskSequenceMapperInterface::class        => TaskSequenceMapper::class,

@@ -148,18 +148,29 @@ class AggregationThresholdListener implements IEventListener {
 		$registerRef = (string)$object->getRegister();
 		$schemaRef = (string)$object->getSchema();
 		$this->deferral->deferEntry(
-			deferred: new DeferredEntry(
-				jobClass: AggregationThresholdJob::class,
-				entry: [
-					'uuid' => (string)$object->getUuid(),
-					'register' => $registerRef,
-					'schema' => $schemaRef,
-					'version' => $object->getVersion(),
-				]
-			),
+			deferred: self::entryOf(object: $object),
 			options: new DeferralOptions(chunkSize: self::CHUNK_SIZE, dedupeKey: $registerRef . '|' . $schemaRef)
 		);
 	}//end deferEvaluation()
+
+	/**
+	 * The deferred threshold evaluation of one saved object.
+	 *
+	 * @param ObjectEntity $object The saved object.
+	 *
+	 * @return DeferredEntry
+	 */
+	private static function entryOf(ObjectEntity $object): DeferredEntry {
+		return new DeferredEntry(
+			jobClass: AggregationThresholdJob::class,
+			entry: [
+				'uuid' => (string)$object->getUuid(),
+				'register' => (string)$object->getRegister(),
+				'schema' => (string)$object->getSchema(),
+				'version' => $object->getVersion(),
+			]
+		);
+	}//end entryOf()
 
 	/**
 	 * Resolve the underlying object for any of the supported event types.
@@ -173,22 +184,29 @@ class AggregationThresholdListener implements IEventListener {
 			return $event->getObject();
 		}
 
-		if (method_exists($event, 'getObject') === true) {
-			$obj = $event->getObject();
-			if ($obj instanceof ObjectEntity) {
-				return $obj;
-			}
+		return (self::objectFrom(event: $event, getter: 'getObject') ?? self::objectFrom(event: $event, getter: 'getNewObject'));
+	}//end extractObject()
+
+	/**
+	 * The object an event's getter answers, when the event has that getter and it answers an object entity.
+	 *
+	 * @param Event  $event  The event.
+	 * @param string $getter The getter's name.
+	 *
+	 * @return ObjectEntity|null
+	 */
+	private static function objectFrom(Event $event, string $getter): ObjectEntity|null {
+		if (method_exists($event, $getter) === false) {
+			return null;
 		}
 
-		if (method_exists($event, 'getNewObject') === true) {
-			$obj = $event->getNewObject();
-			if ($obj instanceof ObjectEntity) {
-				return $obj;
-			}
+		$obj = $event->$getter();
+		if ($obj instanceof ObjectEntity) {
+			return $obj;
 		}
 
 		return null;
-	}//end extractObject()
+	}//end objectFrom()
 
 	/**
 	 * Look up the schema referenced by an object instance.
@@ -205,7 +223,8 @@ class AggregationThresholdListener implements IEventListener {
 
 		// SchemaMapper resolves slug/uuid/id.
 		try {
-			return $this->schemaMapper->find($schemaRef);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

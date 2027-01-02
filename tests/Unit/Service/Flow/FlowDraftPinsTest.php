@@ -53,6 +53,20 @@ class FlowDraftPinsTest extends TestCase {
 		(new FlowDraftPins())->normalise(pins: ['fetch' => [], 'ghost' => []], nodes: self::NODES);
 	}
 
+	public function testAPinWhoseOutputIsNoListOrRecordIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The pinned output of step "tell" must be a list of items or a record.');
+
+		(new FlowDraftPins())->normalise(pins: ['fetch' => [], 'tell' => 'sent', 'ghost' => []], nodes: self::NODES);
+	}
+
+	public function testAnUnknownStepIsRefusedBeforeItsOutputIsRead(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('The flow has no step "ghost" to pin.');
+
+		(new FlowDraftPins())->normalise(pins: ['ghost' => 'not items'], nodes: self::NODES);
+	}
+
 	public function testAListInPlaceOfAMapIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
@@ -71,6 +85,13 @@ class FlowDraftPinsTest extends TestCase {
 		(new FlowDraftPins())->normalise(pins: ['fetch' => ['blob' => str_repeat('x', FlowDraftPins::MAX_BYTES)]], nodes: self::NODES);
 	}
 
+	/**
+	 * The flow document a live run walks carries no pins, so the draft's pins never skip a step there.
+	 *
+	 * @spec openspec/specs/flow-pins/spec.md#scenario-a-live-run-never-reads-the-drafts-pins
+	 *
+	 * @return void
+	 */
 	public function testTheDocumentALiveRunWalksCarriesNoPins(): void {
 		$flow = new Flow();
 		$flow->setUuid('f1');

@@ -44,13 +44,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -87,7 +88,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 class ArchivalRetentionTask extends TimedJob {
 
@@ -131,14 +132,14 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @var ObjectOperationsInterface
 	 */
-	private readonly ObjectOperationsInterface $objectService;
+	private ObjectOperationsInterface $objectService;
 
 	/**
 	 * Retention service, asked whether a row is under an active legal hold.
 	 *
 	 * @var RetentionServiceInterface
 	 */
-	private readonly RetentionServiceInterface $retentionService;
+	private RetentionServiceInterface $retentionService;
 
 	/**
 	 * App container the notification collaborators are resolved from.
@@ -149,21 +150,21 @@ class ArchivalRetentionTask extends TimedJob {
 	 *
 	 * @var ContainerInterface
 	 */
-	private readonly ContainerInterface $container;
+	private ContainerInterface $container;
 
 	/**
 	 * Logger for per-schema summaries.
 	 *
 	 * @var LoggerInterface
 	 */
-	private readonly LoggerInterface $logger;
+	private LoggerInterface $logger;
 
 	/**
 	 * Expiry of each scanned row.
 	 *
 	 * @var ArchivalRowExpiry
 	 */
-	private readonly ArchivalRowExpiry $rowExpiry;
+	private ArchivalRowExpiry $rowExpiry;
 
 	/**
 	 * Constructor.
@@ -184,13 +185,32 @@ class ArchivalRetentionTask extends TimedJob {
 		$this->schemaMapper = $sources->schemaMapper;
 		$this->tables = $sources->tables;
 		$this->objectReader = $sources->objects;
+		$this->takePlatform(platform: $platform);
+		$this->scheduleHourly();
+	}//end __construct()
+
+	/**
+	 * Keep the delete path, legal-hold answer, notification container and logger, and the row expiry that logs to it.
+	 *
+	 * @param ArchivalRetentionPlatform $platform The platform services.
+	 *
+	 * @return void
+	 */
+	private function takePlatform(ArchivalRetentionPlatform $platform): void {
 		$this->objectService = $platform->objectService;
 		$this->retentionService = $platform->retentionService;
 		$this->container = $platform->container;
 		$this->logger = $platform->logger;
 
 		$this->rowExpiry = new ArchivalRowExpiry(logger: $platform->logger);
+	}//end takePlatform()
 
+	/**
+	 * Run hourly, at low-load time, one instance at a time.
+	 *
+	 * @return void
+	 */
+	private function scheduleHourly(): void {
 		// Run every hour (3600 seconds).
 		$this->setInterval(seconds: 3600);
 
@@ -199,8 +219,7 @@ class ArchivalRetentionTask extends TimedJob {
 
 		// Only run one instance of this job at a time.
 		$this->setAllowParallelRuns(allow: false);
-
-	}//end __construct()
+	}//end scheduleHourly()
 
 	/**
 	 * Execute the retention sweep across every archival-annotated schema.
@@ -278,7 +297,8 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function loadSchema(mixed $schemaId): ?Schema {
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (Exception $error) {
 			$this->warn(message: sprintf('Schema #%s not loadable: %s', (string)$schemaId, $error->getMessage()));
 			return null;
@@ -454,16 +474,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function deleteExpired(ArchivalSweep $sweep, string $uuid): void {
 		try {
-			$this->objectService->setRegister(register: $sweep->register);
-			$this->objectService->setSchema(schema: $sweep->schema);
-
-			$deleteOk = $this->objectService->deleteObject(
-				deletion: new ObjectDeletion(uuid: $uuid),
-				_rbac: false,
-				_multitenancy: false,
-				_retentionSweep: true
-			);
-			if ($deleteOk === true) {
+			if ($this->deleteInSweep(sweep: $sweep, uuid: $uuid) === true) {
 				$sweep->deleted++;
 			}
 		} catch (Exception $error) {
@@ -472,6 +483,28 @@ class ArchivalRetentionTask extends TimedJob {
 			);
 		}
 	}//end deleteExpired()
+
+	/**
+	 * Delete one row at the swept register and schema, past the immutability gate.
+	 *
+	 * @param ArchivalSweep $sweep The schema being swept.
+	 * @param string        $uuid  Row uuid.
+	 *
+	 * @return bool Whether the row was deleted.
+	 *
+	 * @throws Exception When the delete fails.
+	 */
+	private function deleteInSweep(ArchivalSweep $sweep, string $uuid): bool {
+		$this->objectService->setRegister(register: $sweep->register);
+		$this->objectService->setSchema(schema: $sweep->schema);
+
+		return $this->objectService->deleteObject(
+			deletion: new ObjectDeletion(uuid: $uuid),
+			_rbac: false,
+			_multitenancy: false,
+			_retentionSweep: true
+		) === true;
+	}//end deleteInSweep()
 
 	/**
 	 * Log the per-schema counters.
@@ -567,7 +600,7 @@ class ArchivalRetentionTask extends TimedJob {
 	 * @return IUser[]
 	 */
 	private function archivists(): array {
-		$group = $this->container->get(IGroupManager::class)->get('archivaris');
+		$group = $this->container->get(IGroupManager::class)->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

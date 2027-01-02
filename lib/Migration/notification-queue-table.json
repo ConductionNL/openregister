@@ -1,0 +1,90 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "schema_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "rule_key": [
+            "string",
+            {
+                "notnull": true,
+                "length": 191,
+                "default": ""
+            }
+        ],
+        "recipient": [
+            "string",
+            {
+                "notnull": true,
+                "length": 191,
+                "default": ""
+            }
+        ],
+        "reason": [
+            "string",
+            {
+                "notnull": true,
+                "length": 32,
+                "default": ""
+            }
+        ],
+        "object_uuid": [
+            "string",
+            {
+                "notnull": false,
+                "length": 36
+            }
+        ],
+        "payload": [
+            "text",
+            {
+                "notnull": true
+            }
+        ],
+        "due_at_hint": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ],
+        "created_at": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_notifqueue_recip_reason": [
+            [
+                "recipient",
+                "reason"
+            ],
+            false
+        ],
+        "idx_notifqueue_due_hint": [
+            [
+                "due_at_hint"
+            ],
+            false
+        ],
+        "idx_notifqueue_rule_recip": [
+            [
+                "rule_key",
+                "recipient"
+            ],
+            false
+        ]
+    }
+}

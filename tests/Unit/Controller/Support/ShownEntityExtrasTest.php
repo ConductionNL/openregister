@@ -34,21 +34,22 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * `_register`/`_registers` and `_schema`/`_schemas` add the entity keyed by its id; any extend adds the extended objects.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ShownEntity
- * @uses \OCA\OpenRegister\Controller\Support\ObjectShow
- * @uses \OCA\OpenRegister\Controller\Support\ShowServices
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Register\RegisterJson
- * @uses \OCA\OpenRegister\Db\Register\RegisterSchemaIds
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\PropertySourceConfigShape
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ShownEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShow::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ShowServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
 class ShownEntityExtrasTest extends TestCase {
 	private function shown(mixed $extend, ?Register $register, ?Schema $schema, int $extendedCalls = 0): ShownEntity {
 		$objects = $this->createMock(ObjectOperationsInterface::class);

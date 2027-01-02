@@ -172,6 +172,13 @@ final class DeploymentServiceTest extends TestCase {
 		$this->assertFalse($deployment->isRollback());
 	}//end testADeploymentRecordsBothSidesOfEveryValueItMoved()
 
+	/**
+	 * A set holding one refusing value is refused whole, naming the value, and nothing is written.
+	 *
+	 * @spec openspec/specs/configuration-deployment/spec.md#scenario-a-partial-deployment-does-not-happen
+	 *
+	 * @return void
+	 */
 	public function testASetHoldingOneRefusingValueWritesNothingAtAll(): void {
 		$preview = [
 			'changes' => [
@@ -187,7 +194,7 @@ final class DeploymentServiceTest extends TestCase {
 		// The assertion that separates "applies none" from "applies some and
 		// then throws": the store is never touched.
 		$store->expects($this->never())->method('write');
-		$store->expects($this->never())->method('remove');
+		$store->expects($this->never())->method('removeAt');
 
 		[$service] = $this->service($this->set(), $preview, false, $store);
 
@@ -297,9 +304,9 @@ final class DeploymentServiceTest extends TestCase {
 		$mapper->expects($this->never())->method('delete');
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturnCallback(
-			static fn (string $layer, ?string $ref, string $key): ConfigurationSnapshot
-				=> new ConfigurationSnapshot(new ConfigurationAddress($layer, $ref, $key), ['n' => 999], true, new ConfigurationProvenance('dep-1', 'author'))
+		$store->method('readAt')->willReturnCallback(
+			static fn (ConfigurationAddress $address): ConfigurationSnapshot
+				=> new ConfigurationSnapshot($address, ['n' => 999], true, new ConfigurationProvenance('dep-1', 'author'))
 		);
 		$store->method('write')->willReturn(['layer' => ConfigurationLayer::INSTANCE, 'key' => 'x', 'present' => false, 'raw' => '']);
 		$store->expects($this->exactly(9))->method('write');
@@ -348,11 +355,11 @@ final class DeploymentServiceTest extends TestCase {
 		);
 
 		$store = $this->createMock(ConfigurationValueStore::class);
-		$store->method('read')->willReturn(
+		$store->method('readAt')->willReturn(
 			new ConfigurationSnapshot(new ConfigurationAddress(ConfigurationLayer::INSTANCE, null, 'archival'), ['enabled' => true], true, new ConfigurationProvenance('dep-2', 'a'))
 		);
-		$store->method('remove')->willReturn(['layer' => ConfigurationLayer::INSTANCE, 'key' => 'archival', 'present' => true, 'raw' => '{}']);
-		$store->expects($this->once())->method('remove');
+		$store->method('removeAt')->willReturn(['layer' => ConfigurationLayer::INSTANCE, 'key' => 'archival', 'present' => true, 'raw' => '{}']);
+		$store->expects($this->once())->method('removeAt');
 		$store->expects($this->never())->method('write');
 
 		[$service] = $this->service($this->set(), ['changes' => [], 'refusals' => []], false, $store, $mapper);

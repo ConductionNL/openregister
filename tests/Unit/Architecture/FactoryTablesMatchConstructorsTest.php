@@ -34,6 +34,7 @@ use DateInterval;
 use FilesystemIterator;
 use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceWiring;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -41,9 +42,8 @@ use ReflectionClass;
 
 /**
  * Structural: named-argument factory tables against their constructors.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class FactoryTablesMatchConstructorsTest extends TestCase {
 
 	/**
@@ -55,8 +55,8 @@ class FactoryTablesMatchConstructorsTest extends TestCase {
 	 * The tables the discovery has to find, so it cannot pass by finding nothing.
 	 */
 	private const KNOWN_TABLES = [
-		BuiltinIntegrationServices::class . '::FACTORIES',
-		ObjectSourceWiring::class . '::SERVICES',
+		BuiltinIntegrationServices::class . '::factories()',
+		ObjectSourceWiring::class . '::services()',
 	];
 
 	/**
@@ -177,6 +177,10 @@ class FactoryTablesMatchConstructorsTest extends TestCase {
 			$this->assertNotSame([], $found, $class . ' writes a table that is not a constant or static property, so it cannot be checked.');
 			$tables += $found;
 		}
+
+		// These tables live in JSON files, so no source text names them.
+		$tables[BuiltinIntegrationServices::class . '::factories()'] = BuiltinIntegrationServices::factories();
+		$tables[ObjectSourceWiring::class . '::services()']         = ObjectSourceWiring::services();
 
 		return $tables;
 	}//end discoverTables()

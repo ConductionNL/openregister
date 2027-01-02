@@ -51,9 +51,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Listener\ObjectQuotaListener
- */
 class ObjectQuotaListenerTest extends TestCase {
 	private const ORG = '11111111-1111-1111-1111-111111111111';
 

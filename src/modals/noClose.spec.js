@@ -1,4 +1,4 @@
-/**
+/*!
  * NcDialog reads noClose. A dialog that must be answered through its buttons
  * says so with that prop, because a close button would leave the navigation
  * store pointing at a dialog nothing shows any more.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 

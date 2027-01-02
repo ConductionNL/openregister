@@ -28,13 +28,12 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkNamesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext;
 use OCP\Comments\ICommentsManager;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext::class)]
 final class NoteTriggerContextFallbacksTest extends TestCase {
 
 	public function testWithoutANoteIdTheRecipientsStandAndNoNoteIsRead(): void {

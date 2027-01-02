@@ -13,6 +13,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Form\FormDestinationValidator;
 use OCA\OpenRegister\Service\Object\ServerFilledProperty;
+use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclaration;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -66,4 +67,15 @@ final class ServerFilledPropertyTest extends TestCase {
 		self::assertSame(ServerFilledProperty::DIALECT, FormDestinationValidator::DIALECT);
 		self::assertSame(ServerFilledProperty::MARKER_SERVER_SET, FormDestinationValidator::MARKER_SERVER_SET);
 	}//end testTheFormMarkerNamesAreTheSavePathOnes()
+
+	/**
+	 * The generated-identifier literal is the annotation the declaration reads, and such a property is server filled.
+	 *
+	 * @return void
+	 */
+	public function testTheGeneratedLiteralIsTheDeclarationAnnotation(): void {
+		self::assertSame(GeneratedIdentifierDeclaration::ANNOTATION, ServerFilledProperty::GENERATED);
+		self::assertTrue(ServerFilledProperty::isServerFilled(property: [GeneratedIdentifierDeclaration::ANNOTATION => ['sequence' => 'case']]));
+		self::assertFalse(ServerFilledProperty::isServerFilled(property: ['x-openregister-generatedd' => ['sequence' => 'case']]));
+	}//end testTheGeneratedLiteralIsTheDeclarationAnnotation()
 }//end class

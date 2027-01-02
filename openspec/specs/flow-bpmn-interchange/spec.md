@@ -50,12 +50,28 @@ the canvas, not as an unlaid-out graph.
   to the original (same types, configs, joins and wiring; canvas positions
   preserved via DI)
   with XSD validation in the same test
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnScenarioRoundTripTest::testTheScenarioFlowValidatesAndComesBackTheSame
 
 #### Scenario: A failing end is an error end event
 
 - **GIVEN** a flow whose end node carries `config.error: true`
 - **WHEN** it is exported
-- **THEN** that node MUST serialise as an error end event, not a plain one
+- **THEN** that node MUST serialise as an error end event (an `endEvent` with an `errorEventDefinition`), not a plain one
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnErrorEndEventTest::testAFailingEndIsAnErrorEndEvent (the exported XML holds one errorEventDefinition under the failing end)
+
+#### Scenario: A plain end stays plain
+
+- **GIVEN** an end node without `config.error`, or with `config.error: false`
+- **WHEN** it is exported
+- **THEN** it MUST serialise as a plain `endEvent`
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnErrorEndEventTest::testAPlainEndStaysPlain (neither the flagless nor the false end carries an error definition)
+
+#### Scenario: An error end event imports back as a failing end
+
+- **GIVEN** an exported file with an error end event
+- **WHEN** it is imported
+- **THEN** the end node MUST come back with `config.error: true`
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnErrorEndEventTest::testAnErrorEndEventImportsAsAFailingEnd (the imported end has config.error true, also without the openregister extension elements)
 
 #### Scenario: Export requires only read access
 
@@ -64,6 +80,7 @@ the canvas, not as an unlaid-out graph.
 - **THEN** it MUST succeed
 - **AND** a user without read access MUST receive the same refusal the flow
   read endpoint gives
+- @e2e exclude a download endpoint whose rule is the right it asks for, with no screen of its own; asserted by phpunit:Controller\FlowControllerLifecycleAccessGoldenTest::testAReaderExportsAndANonReaderGetsTheSameRefusalAsTheRead
 
 ### Requirement: BPMN import accepts a documented subset and reports every loss
 
@@ -141,6 +158,7 @@ constructs.
 - **THEN** the first flow's nodes MUST sit at the DI positions
 - **AND** the second MUST receive an automatic layout with no two nodes
   overlapping, rather than a pile at the origin
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnScenarioRoundTripTest::testTheScenarioFlowValidatesAndComesBackTheSame (DI positions) and phpunit:Service\Flow\Bpmn\FlowBpmnRoundTripTest::testAFileWithNoDiagramIsLaidOutRatherThanPiled
 
 #### Scenario: An invalid file is refused before mapping
 

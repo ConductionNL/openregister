@@ -31,9 +31,6 @@ use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Search\Controller\AggregationController
- */
 class AggregationControllerValueGroupedTest extends TestCase {
 
 	private AggregationRunner&MockObject $runner;

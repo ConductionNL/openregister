@@ -1,4 +1,4 @@
-/**
+/*!
  * ObjectDetails — pagination, live-subscription bookkeeping and relation
  * helpers, exercised on the options object against a synthetic `this`, with
  * the object store mocked.
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import ObjectDetails from './ObjectDetails.vue'

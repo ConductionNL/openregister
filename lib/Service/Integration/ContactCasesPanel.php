@@ -9,13 +9,10 @@
  * three answers. The grouping is here, apart from the fetching, so the rule
  * can be driven without an address book or a database.
  *
- * 🔴 AN OBJECT THE READER MAY NOT SEE IS COUNTED, NEVER NAMED, AND NEVER
- * SILENTLY DROPPED. Dropping it under-reports: the panel would say a contact
- * is involved in two cases when they are involved in five, and nothing on
- * screen would say so. Naming it leaks a title. So it is counted apart, and
- * the count is deliberately NOT broken down by schema — a per-schema count of
- * things you may not read is an oracle that tells you which register somebody
- * appears in.
+ * 🔴 AN OBJECT THE READER MAY NOT SEE LEAVES NO TRACE. It is not named, and
+ * it is not counted either: a count of things you may not read, however it is
+ * phrased, tells you that somebody appears in a register you have no access
+ * to. The panel's total covers only the rows the reader can read.
  *
  * 🔴 THE LINKS THAT REACH THIS CLASS ARE ALREADY SCOPED. `ContactService`
  * resolves them only for contacts in the caller's OWN address books, which is
@@ -34,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -44,7 +41,7 @@ namespace OCA\OpenRegister\Service\Integration;
 /**
  * Groups a contact's linked objects by schema, for the cases panel.
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 class ContactCasesPanel {
 
@@ -64,10 +61,10 @@ class ContactCasesPanel {
 	 *
 	 * @param array<int,array<string,mixed>> $rows Resolved rows: `schema`, `schemaLabel`, `objectUuid`, `title`, `status`, `url`, `readable`.
 	 *
-	 * @return array{groups:array<int,array<string,mixed>>,unreadable:int,total:int}
-	 *         The groups newest schema-label first, how many rows the reader may not see, and the total.
+	 * @return array{groups:array<int,array<string,mixed>>,total:int}
+	 *         The groups biggest first, and how many rows the reader may read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/specs/integration-contacts/spec.md
 	 */
 	public function group(array $rows): array {
 		$rows = array_values(array_filter($rows, is_array(...)));
@@ -75,7 +72,7 @@ class ContactCasesPanel {
 		$groups = array_values(self::groupedBySchema(rows: $rows));
 		usort($groups, [self::class, 'compareGroups']);
 
-		return ['groups' => $groups, 'unreadable' => self::unreadableCount(rows: $rows), 'total' => count($rows)];
+		return ['groups' => $groups, 'total' => array_sum(array_column($groups, 'count'))];
 	}//end group()
 
 	/**
@@ -98,31 +95,11 @@ class ContactCasesPanel {
 	}//end groupedBySchema()
 
 	/**
-	 * How many rows cannot be read.
-	 *
-	 * @param array<int, array<string, mixed>> $rows The rows.
-	 *
-	 * @return int
-	 */
-	private static function unreadableCount(array $rows): int {
-		$unreadable = 0;
-		foreach ($rows as $row) {
-			if (self::readableSchema(row: $row) === null) {
-				$unreadable++;
-			}
-		}
-
-		return $unreadable;
-	}//end unreadableCount()
-
-	/**
 	 * The schema a row is grouped under, or null when the reader may not see it.
 	 *
-	 * An unreadable row is counted apart and not broken down by schema: a
-	 * per-schema count of things you may not read tells you which register
-	 * somebody appears in, which is most of what you were not allowed to know.
-	 * A link with no schema cannot be grouped and must not be invented into
-	 * one: it is counted as unreadable, which is what it is to a reader.
+	 * An unreadable row is left out and not counted anywhere. A link with no
+	 * schema cannot be grouped and must not be invented into one: it is left
+	 * out too.
 	 *
 	 * @param array<string,mixed> $row One resolved row.
 	 *
@@ -211,7 +188,7 @@ class ContactCasesPanel {
 	 *
 	 * @return bool True when rows were held back.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+	 * @spec openspec/specs/integration-contacts/spec.md
 	 */
 	public function hasMore(array $group): bool {
 		return ((int)($group['count'] ?? 0) > count($group['rows'] ?? []));

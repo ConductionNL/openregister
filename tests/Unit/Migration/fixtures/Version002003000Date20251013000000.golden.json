@@ -1,0 +1,188 @@
+{
+    "table absent": [
+        [
+            "openregister_vectors",
+            "createTable"
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "id",
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "length": 20,
+                "unsigned": true
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "entity_type",
+            "string",
+            {
+                "notnull": true,
+                "length": 50,
+                "comment": "Type of entity: object or file"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "entity_id",
+            "string",
+            {
+                "notnull": true,
+                "length": 255,
+                "comment": "UUID of the object or file"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "chunk_index",
+            "integer",
+            {
+                "notnull": true,
+                "default": 0,
+                "comment": "0 for objects, N for file chunks"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "total_chunks",
+            "integer",
+            {
+                "notnull": true,
+                "default": 1,
+                "comment": "1 for objects, N for files"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "chunk_text",
+            "text",
+            {
+                "notnull": false,
+                "comment": "The text that was embedded (for reference and debugging)"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "embedding",
+            "blob",
+            {
+                "notnull": true,
+                "comment": "Binary vector data (serialized array or binary format)"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "embedding_model",
+            "string",
+            {
+                "notnull": true,
+                "length": 100,
+                "comment": "Model used to generate embeddings (e.g., text-embedding-ada-002)"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "embedding_dimensions",
+            "integer",
+            {
+                "notnull": true,
+                "comment": "Number of dimensions in the vector (e.g., 1536 for OpenAI ada-002)"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "metadata",
+            "text",
+            {
+                "notnull": false,
+                "comment": "Additional metadata as JSON"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "created_at",
+            "datetime",
+            {
+                "notnull": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "addColumn",
+            "updated_at",
+            "datetime",
+            {
+                "notnull": true,
+                "default": "CURRENT_TIMESTAMP"
+            }
+        ],
+        [
+            "openregister_vectors",
+            "setPrimaryKey",
+            [
+                "id"
+            ]
+        ],
+        [
+            "openregister_vectors",
+            "addIndex",
+            [
+                "entity_type",
+                "entity_id"
+            ],
+            "openreg_vec_entity_idx"
+        ],
+        [
+            "openregister_vectors",
+            "addIndex",
+            [
+                "entity_id",
+                "chunk_index"
+            ],
+            "openreg_vec_chunk_idx"
+        ],
+        [
+            "openregister_vectors",
+            "addIndex",
+            [
+                "embedding_model"
+            ],
+            "openreg_vec_model_idx"
+        ],
+        [
+            "openregister_vectors",
+            "addIndex",
+            [
+                "created_at"
+            ],
+            "openreg_vec_created_idx"
+        ],
+        [
+            "output",
+            "info",
+            "Created table openregister_vectors for vector embeddings"
+        ]
+    ],
+    "table present": [
+        [
+            "output",
+            "info",
+            "Table openregister_vectors already exists"
+        ]
+    ]
+}

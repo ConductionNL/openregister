@@ -18,7 +18,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Service\AvgRetentionService;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -52,7 +52,7 @@ class AvgRetentionCutoffTest extends TestCase {
 	}
 
 	public function testTheSummaryCarriesTheCutoffInIsoForm(): void {
-		$activity = new Verwerkingsactiviteit();
+		$activity = new ProcessingActivity();
 		$activity->setUuid('act-1');
 		$activity->setName('Vergunningverlening');
 		$activity->setRetentionPeriod('P10Y');

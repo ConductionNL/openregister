@@ -22,12 +22,11 @@ use OCA\OpenRegister\Middleware\ChatCompatMiddleware;
 use OCA\OpenRegister\Service\Chat\ChatProxyHandlerInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\ChatCompatMiddleware
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\ChatCompatMiddleware::class)]
 class ChatCompatMiddlewareBehaviourTest extends TestCase {
 
 	public function testAnUnresolvablePathFallsBackLocallyWithoutRewriting(): void {

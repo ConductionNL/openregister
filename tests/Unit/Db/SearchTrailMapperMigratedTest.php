@@ -30,25 +30,28 @@ use OCA\OpenRegister\Db\SearchTrailOutcome;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCA\OpenRegister\Service\AuditSessionDigest;
+use OCP\IConfig;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\SearchTrailMapper
- * @uses \OCA\OpenRegister\Db\SearchTrail
- * @uses \OCA\OpenRegister\Db\SearchTrailCriteria
- * @uses \OCA\OpenRegister\Db\SearchTrailOutcome
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailPage
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
- * @uses \OCA\OpenRegister\Db\SearchTrail\CreatedRange
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- */
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrailOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\CreatedRange::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AuditSessionDigest::class)]
 class SearchTrailMapperMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -81,7 +84,15 @@ class SearchTrailMapperMigratedTest extends TestCase {
 		$request->method('getMethod')->willReturn('GET');
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->user);
-		return new SearchTrailMapper(db: $this->database->idbConnection(), request: $request, userSession: $session, logger: new NullLogger());
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('instance-secret');
+		return new SearchTrailMapper(
+			db: $this->database->idbConnection(),
+			request: $request,
+			userSession: $session,
+			logger: new NullLogger(),
+			sessionDigest: new AuditSessionDigest($config)
+		);
 	}//end mapper()
 
 	/**
@@ -139,7 +150,8 @@ class SearchTrailMapperMigratedTest extends TestCase {
 		self::assertSame('GET', $stored->getHttpMethod());
 		self::assertSame('alice', $stored->getUser());
 		self::assertSame('Alice', $stored->getUserName());
-		self::assertSame('sess-1', $stored->getSession());
+		self::assertNotSame('sess-1', $stored->getSession(), 'the raw session id is never stored');
+		self::assertTrue(AuditSessionDigest::isHashed($stored->getSession()));
 		self::assertGreaterThanOrEqual(14, $stored->getSize());
 
 		$this->user = null;
@@ -191,4 +203,83 @@ class SearchTrailMapperMigratedTest extends TestCase {
 		self::assertSame(2, $mapper->count(criteria: new SearchTrailCriteria(filters: ['execution_type' => 'async'])));
 		self::assertSame(1, $mapper->count(criteria: new SearchTrailCriteria(filters: ['execution_type' => 'async'], search: 'delt')));
 	}//end testFiltersSearchWindowSortPageAndCount()
+
+	/**
+	 * A grouped count answers the counts per value in one query, largest first, within the filters and the window.
+	 *
+	 * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
+	 *
+	 * @return void
+	 */
+	public function testCountGroupedCountsPerValueLargestFirst(): void {
+		$this->trail(['user' => 'alice', 'execution_type' => 'sync']);
+		$this->trail(['user' => 'bob', 'execution_type' => 'async']);
+		$this->trail(['user' => 'alice', 'execution_type' => 'sync']);
+		$this->trail(['user' => null, 'execution_type' => 'sync']);
+		$this->trail(['user' => 'bob', 'execution_type' => 'sync']);
+		$this->trail(['user' => 'alice', 'execution_type' => 'async']);
+		$mapper = $this->mapper();
+
+		self::assertSame(['alice' => 3, 'bob' => 2, '' => 1], $mapper->countGrouped(column: 'user'));
+		// Equal counts tie, and where an empty value sorts among them depends on the database; the report ranks ties itself.
+		self::assertEquals(['alice' => 2, 'bob' => 1, '' => 1], $mapper->countGrouped(column: 'user', criteria: new SearchTrailCriteria(filters: ['execution_type' => 'sync'])));
+		self::assertEquals(['bob' => 1, 'alice' => 1, '' => 1], $mapper->countGrouped(column: 'user', criteria: new SearchTrailCriteria(from: new DateTime('2026-01-02 00:00:00'), to: new DateTime('2026-01-04 23:00:00'))));
+	}//end testCountGroupedCountsPerValueLargestFirst()
+
+	/**
+	 * A grouped count refuses a column a search trail count may not group by.
+	 *
+	 * @return void
+	 */
+	public function testCountGroupedRefusesAColumnItMayNotGroupBy(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('A search trail count groups by one of: register, schema, user');
+		$this->mapper()->countGrouped(column: 'search_term');
+	}//end testCountGroupedRefusesAColumnItMayNotGroupBy()
+
+	/**
+	 * A NULL group and an empty-string group both count under the no-value key, added together.
+	 *
+	 * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
+	 *
+	 * @return void
+	 */
+	public function testCountGroupedAddsTheNullAndEmptyGroupsTogether(): void {
+		$this->trail(['user' => null]);
+		$this->trail(['user' => null]);
+		$this->trail(['user' => '']);
+		$this->trail(['user' => 'alice']);
+
+		self::assertSame(['' => 3, 'alice' => 1], $this->mapper()->countGrouped(column: 'user'));
+	}//end testCountGroupedAddsTheNullAndEmptyGroupsTogether()
+
+	/**
+	 * A `beforeNow` bound on `expires` counts only the passed entries on SQLite, without an SQL error.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredBoundCountsOnlyPassedEntriesOnSqlite(): void {
+		$this->trail(['expires' => '2000-01-01 00:00:00']);
+		$this->trail(['expires' => '2000-06-01 00:00:00']);
+		$this->trail(['expires' => '2999-01-01 00:00:00']);
+		$this->trail(['expires' => null]);
+
+		self::assertSame(2, $this->mapper()->count(new SearchTrailCriteria(filters: ['expires' => ['beforeNow' => true]])));
+	}//end testAnExpiredBoundCountsOnlyPassedEntriesOnSqlite()
+
+	/**
+	 * Clearing the logs deletes only the entries whose expiry has passed, on SQLite.
+	 *
+	 * @return void
+	 */
+	public function testClearLogsDeletesOnlyPassedEntriesOnSqlite(): void {
+		$this->trail(['expires' => '2000-01-01 00:00:00']);
+		$this->trail(['expires' => '2999-01-01 00:00:00']);
+		$this->trail(['expires' => null]);
+		$mapper = $this->mapper();
+
+		self::assertTrue($mapper->clearLogs());
+		self::assertSame(2, $mapper->count(new SearchTrailCriteria()));
+		self::assertSame(0, $mapper->count(new SearchTrailCriteria(filters: ['expires' => ['beforeNow' => true]])));
+	}//end testClearLogsDeletesOnlyPassedEntriesOnSqlite()
 }//end class

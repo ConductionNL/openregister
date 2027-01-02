@@ -209,7 +209,8 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 */
 	#[\Override]
 	public function apply(int $registerId, array $schemaIds): array {
-		$register = $this->registerMapper->find($registerId);
+		// System read: the definition serves this step's own work (register-schema-read-rbac).
+		$register = $this->registerMapper->find($registerId, _rbac: false);
 		$current  = $this->normaliseIds(candidates: $register->getSchemas());
 
 		$merged = $this->mergeIds(current: $current, additions: $this->normaliseIds(candidates: $schemaIds));
@@ -307,12 +308,7 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 */
 	private function shardTableNames(): array {
 		try {
-			// `information_schema` is honoured by PostgreSQL and MySQL; it lists every database, so the scope.
-			$stmt = $this->db->prepare(
-				'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND ' . (new CatalogueScope(db: $this->db))->condition()
-			);
-			$stmt->bindValue('pattern', '%openregister\_table\_%');
-			$stmt->execute();
+			$stmt = $this->shardTableStatement();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[RegisterSchemaLinkageRepair] Could not list tables: ' . $e->getMessage(),
@@ -323,6 +319,23 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 
 		return $this->tableNamesFrom(stmt: $stmt);
 	}//end shardTableNames()
+
+	/**
+	 * Prepare and run the query that lists the shard tables of this database.
+	 *
+	 * `information_schema` lists every database, so the catalogue scope narrows it to this one.
+	 *
+	 * @return IPreparedStatement The executed statement.
+	 */
+	private function shardTableStatement(): IPreparedStatement {
+		$stmt = $this->db->prepare(
+			'SELECT table_name FROM information_schema.tables WHERE table_name LIKE :pattern AND ' . (new CatalogueScope(db: $this->db))->condition()
+		);
+		$stmt->bindValue('pattern', '%openregister\_table\_%');
+		$stmt->execute();
+
+		return $stmt;
+	}//end shardTableStatement()
 
 	/**
 	 * Collect the non-empty table names from an executed information_schema statement.

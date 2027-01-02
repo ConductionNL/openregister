@@ -30,8 +30,10 @@ use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\FileDigest;
 use OCA\OpenRegister\Db\FileDigestMapper;
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\PublishedDigestRecords;
 use OCA\OpenRegister\Service\File\PublishedDigestService;
 use OCA\OpenRegister\Service\File\PublishedDigestTrail;
 use OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal;
@@ -129,8 +131,9 @@ class PublishedDigestVerifyJobTest extends TestCase {
 		$root->method('getFirstNodeById')->willReturnCallback(static fn (int $id) => ($files[$id] ?? null));
 
 		$objects = $this->createMock(MagicObjectFinderInterface::class);
-		$objects->method('findAcrossAllSources')->willReturnCallback(
-			static function (string|int $identifier) use ($lookupFails): array {
+		$objects->method('findAcross')->willReturnCallback(
+			static function (MagicIdentifierFind $find) use ($lookupFails): array {
+				$identifier = $find->identifier;
 				if ($lookupFails === true) {
 					throw new \RuntimeException('table gone');
 				}
@@ -148,7 +151,7 @@ class PublishedDigestVerifyJobTest extends TestCase {
 			}
 		);
 
-		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), $digests, $service, $root, $objects, $logger);
+		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), new PublishedDigestRecords($digests, $root, $objects), $service, $logger);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 
@@ -191,10 +194,8 @@ class PublishedDigestVerifyJobTest extends TestCase {
 	public function testItRunsDaily(): void {
 		$job = new PublishedDigestVerifyJob(
 			$this->createMock(ITimeFactory::class),
-			$this->createMock(FileDigestMapper::class),
+			new PublishedDigestRecords($this->createMock(FileDigestMapper::class), $this->createMock(IRootFolder::class), $this->createMock(MagicObjectFinderInterface::class)),
 			$this->createMock(PublishedDigestService::class),
-			$this->createMock(IRootFolder::class),
-			$this->createMock(MagicObjectFinderInterface::class),
 			$this->createMock(LoggerInterface::class)
 		);
 

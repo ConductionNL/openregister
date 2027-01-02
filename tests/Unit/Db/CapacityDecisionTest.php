@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.2
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-suggestion-is-confirmed-by-a-person-and-the-applied-capacity-is-recorded-req-dkp-002
  */
 
 declare(strict_types=1);
@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
 
 use OCA\OpenRegister\Db\AuditTrailMapper;
+use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
 use OCP\DB\IResult;
@@ -105,9 +106,8 @@ class CapacityDecisionTest extends TestCase {
 
 		return new EntityRelationMapper(
 			$db,
-			$this->createMock(AuditTrailMapper::class),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapper::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
 			$this->createMock(IUserSession::class),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end mapper()

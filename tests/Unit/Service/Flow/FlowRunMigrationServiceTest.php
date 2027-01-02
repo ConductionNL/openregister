@@ -50,38 +50,42 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\FlowVersion;
+use OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationService;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers;
 use OCA\OpenRegister\Service\Flow\SubjectRunsMigration;
+use OCA\OpenRegister\Service\Flow\VersionRunsMigration;
 use OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator;
 use OCA\OpenRegister\Service\Flow\FlowVersionService;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunMigrationService
- * @uses \OCA\OpenRegister\Db\FlowRun
- * @uses \OCA\OpenRegister\Db\FlowVersion
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigration
- *
  * @spec openspec/specs/flow-definition-versioning/spec.md
- * @uses \OCA\OpenRegister\Db\FlowTimer
- * @uses \OCA\OpenRegister\Db\FlowRunSubjectScope
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunCommit
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMarkingRemap
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationRun
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers
- * @uses \OCA\OpenRegister\Service\Flow\SubjectRunsMigration
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove
- * @uses \OCA\OpenRegister\Kernel\Contracts\TimerChange
- * @uses   \OCA\OpenRegister\Db\FlowStream
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunValues
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunSubjectScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunCommit::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMarkingRemap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationTimers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\SubjectRunsMigration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerAnchorMove::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TimerChange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMigrationFollowers::class)]
 final class FlowRunMigrationServiceTest extends TestCase {
 
 	private const FLOW = 'flow-1111';
@@ -167,7 +171,7 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		return new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: ($timerService ?? $this->createMock(FlowTimerService::class))),
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: ($timerService ?? $this->createMock(FlowTimerService::class))), logger: new NullLogger()),
 			new NullLogger()
 		);
 	}
@@ -287,10 +291,8 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
-			new NullLogger(),
-			$tasks,
-			$streams
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)), logger: new NullLogger(), tasks: $tasks, streams: $streams),
+			new NullLogger()
 		);
 		$service->migrate(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess']));
 
@@ -318,10 +320,8 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
-			new NullLogger(),
-			$tasks,
-			$streams
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)), logger: new NullLogger(), tasks: $tasks, streams: $streams),
+			new NullLogger()
 		);
 		$service->preview(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: '', actor: 'anna', mapping: ['review' => 'assess']));
 	}
@@ -598,6 +598,47 @@ final class FlowRunMigrationServiceTest extends TestCase {
 	}
 
 	/**
+	 * 🔴 Forty runs move and the one parked on a removed, unmapped node is skipped and named.
+	 *
+	 * @spec openspec/specs/flow-definition-versioning/spec.md#scenario-forty-runs-move-one-is-named
+	 *
+	 * @return void
+	 */
+	public function testFortyRunsMoveAndTheOneOnARemovedNodeIsNamed(): void {
+		$byUuid = [];
+		for ($i = 1; $i <= 40; $i++) {
+			$run = $this->aRun();
+			$run->setUuid('run-' . $i);
+			$byUuid['run-' . $i] = $run;
+		}
+
+		$stuck = $this->aRun(marking: ['legacy' => 1]);
+		$stuck->setUuid('run-stuck');
+		$byUuid['run-stuck'] = $stuck;
+		$this->runs->method('findByUuid')->willReturnCallback(static fn (string $uuid): FlowRun => $byUuid[$uuid]);
+		$this->runs->method('findAllRuns')->willReturn(array_values($byUuid));
+
+		$report = $this->service()->migrateRunsOfVersion(
+			request: new VersionRunsMigration(
+				flowId: self::FLOW,
+				sourceVersion: 2,
+				target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess']),
+				limit: 100
+			)
+		);
+
+		self::assertSame(40, $report['migrated']);
+		self::assertSame(1, $report['skipped']);
+		self::assertCount(41, $report['results']);
+		$skipped = array_values(array_filter($report['results'], static fn (array $outcome): bool => $outcome['migrated'] === false));
+		self::assertSame('run-stuck', $skipped[0]['run']);
+		self::assertSame(['legacy'], $skipped[0]['unmapped']);
+		self::assertSame(2, $stuck->getFlowVersion());
+		self::assertSame(3, $byUuid['run-7']->getFlowVersion());
+		self::assertSame(['assess' => 1], $byUuid['run-40']->getMarking());
+	}//end testFortyRunsMoveAndTheOneOnARemovedNodeIsNamed()
+
+	/**
 	 * An unreadable run store is not "no runs".
 	 *
 	 * Saying so lets the caller stop rather than proceed on an answer nobody
@@ -680,10 +721,8 @@ final class FlowRunMigrationServiceTest extends TestCase {
 		$service = new FlowRunMigrationService(
 			$this->runs,
 			new FlowRunMigrationValidator(versions: $this->versions),
-			new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)),
-			$logger,
-			$tasks,
-			$streams
+			new FlowRunMigrationFollowers(timers: new FlowRunMigrationTimers(timers: $this->timers, timerService: $this->createMock(FlowTimerService::class)), logger: $logger, tasks: $tasks, streams: $streams),
+			$logger
 		);
 		$service->migrate(runUuid: self::RUN, target: new FlowRunMigrationTarget(targetVersion: 3, reason: 'Version 3 renamed the review step', actor: 'anna', mapping: ['review' => 'assess', 'intake' => 'intake']));
 

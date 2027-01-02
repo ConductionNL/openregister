@@ -399,18 +399,10 @@ export default {
 		 * @spec openspec/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
 		 */
 		async run(dryRun) {
-			if (!this.canRun) {
-				return
-			}
-
+			if (!this.canRun) return
 			const send = dryRun ? dryRunImport : runImport
 			const progressToken = newProgressToken()
-			const stop = watchImportProgress({
-				token: progressToken,
-				onRows: (progress) => {
-					this.rowsRead = progress.rows
-				},
-			})
+			const stop = this.watchRowsRead(progressToken)
 			try {
 				await this.request(async (onProgress) => {
 					this.result = null
@@ -428,11 +420,27 @@ export default {
 		},
 
 		/**
+		 * Follow how many rows the server has read for an import.
+		 *
+		 * @param {string} token The import's progress token.
+		 * @return {Function} Stops following.
+		 * @spec openspec/specs/widget-record-import/spec.md#requirement-a-dry-run-must-report-outcomes-without-writing
+		 */
+		watchRowsRead(token) {
+			return watchImportProgress({
+				token,
+				onRows: (progress) => {
+					this.rowsRead = progress.rows
+				},
+			})
+		},
+
+		/**
 		 * Run one request with the progress shown and its error caught.
 		 *
 		 * @param {(onProgress: (fraction: number) => void) => Promise<void>} work Receives the upload-progress callback.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+		 * @spec openspec/specs/widget-record-import/spec.md
 		 */
 		async request(work) {
 			this.busy = true
@@ -545,7 +553,7 @@ export default {
 		/**
 		 * Close the dialog and drop the handed-over file.
 		 *
-		 * @spec openspec/changes/archive/2026-11-30-widget-record-import/tasks.md
+		 * @spec openspec/specs/widget-record-import/spec.md
 		 */
 		close() {
 			if (this.busy) {

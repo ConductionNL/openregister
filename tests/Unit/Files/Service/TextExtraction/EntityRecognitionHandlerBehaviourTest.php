@@ -29,7 +29,6 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Exception\AnalyzeRequestRejectedException;
@@ -38,8 +37,9 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityDetectionQuery;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
-use OCA\OpenRegister\Service\Anonymisation\AnonymiserRequestInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderFindInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -64,7 +64,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 
 	private SettingsServiceInterface&MockObject $settings;
 
-	private AnonymiserRequestInterface&MockObject $anonymiser;
+	private AnonymisationInterface&MockObject $anonymiser;
 
 	private LoggerInterface&MockObject $logger;
 
@@ -105,7 +105,7 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->settings = $this->createMock(SettingsServiceInterface::class);
-		$this->anonymiser = $this->createMock(AnonymiserRequestInterface::class);
+		$this->anonymiser = $this->createMock(AnonymisationInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->handler = new EntityRecognitionHandler(
 			stores: new EntityRecognitionStores(
@@ -276,6 +276,60 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 		$this->assertSame([['type' => 'PERSON', 'value' => 'Jan']], array_map(static fn (array $e): array => ['type' => $e['type'], 'value' => $e['value']], $entities));
 	}//end testInternalOpenAnonymiserAnswerIsUsedWithoutTheEndpoint()
 
+	public function testHybridCombinesThePatternsWithOpenAnonymiserAndNamesTheMethodOfEachEntity(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => 'http://127.0.0.1:1']);
+		$this->anonymiser->expects($this->once())
+			->method('requestOpenAnonymiser')
+			->willReturn([['entity_type' => 'PERSON', 'start' => 0, 'end' => 3, 'score' => 0.7]]);
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'Jan a@example.com', ['PERSON', 'EMAIL']);
+
+		$byType = array_column($entities, 'detectionMethod', 'type');
+		$this->assertSame(EntityRecognitionHandler::METHOD_OPENANONYMISER, $byType['PERSON'] ?? null);
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $byType['EMAIL'] ?? null);
+	}//end testHybridCombinesThePatternsWithOpenAnonymiserAndNamesTheMethodOfEachEntity()
+
+	public function testHybridKeepsOneEntityWhereBothMethodsFindTheSameSpot(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => 'http://127.0.0.1:1']);
+		$this->anonymiser->method('requestOpenAnonymiser')
+			->willReturn([['entity_type' => 'EMAIL_ADDRESS', 'start' => 0, 'end' => 13, 'score' => 0.5]]);
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'a@example.com', ['EMAIL']);
+
+		$this->assertSame(['EMAIL'], $this->types($entities), 'the same email found twice is one entity');
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $entities[0]['detectionMethod'], 'the more confident finding stays');
+	}//end testHybridKeepsOneEntityWhereBothMethodsFindTheSameSpot()
+
+	public function testHybridStoresThePatternResultsAndLogsWhenOpenAnonymiserDoesNotAnswer(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => 'http://127.0.0.1:1']);
+		$this->anonymiser->method('requestOpenAnonymiser')->willThrowException(new RuntimeException('down'));
+		$this->expectErrorLogged('OpenAnonymiser failed');
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'Jan a@example.com', ['PERSON', 'EMAIL']);
+
+		$this->assertSame(['EMAIL'], $this->types($entities));
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $entities[0]['detectionMethod']);
+	}//end testHybridStoresThePatternResultsAndLogsWhenOpenAnonymiserDoesNotAnswer()
+
+	public function testHybridKeepsThePatternResultsAndWarnsWhenOpenAnonymiserIsNotConfigured(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn([]);
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'a@example.com', ['EMAIL']);
+
+		$this->assertContains(
+			'[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser is not configured or not reachable, using the pattern results only',
+			$warnings
+		);
+		$this->assertSame(['EMAIL'], $this->types($entities));
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $entities[0]['detectionMethod']);
+	}//end testHybridKeepsThePatternResultsAndWarnsWhenOpenAnonymiserIsNotConfigured()
+
 	public function testOpenAnonymiserFilterOfUnknownNamesAsksForNothing(): void {
 		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => self::$base . '/ok']);
 		$this->anonymiser->expects($this->never())->method('requestOpenAnonymiser');
@@ -414,10 +468,10 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 		$object->setRegister('3');
 		$object->setSchema('8');
 		$object->setUuid('0b6f3c1e-1111-4222-8333-444455556666');
-		$mapper = $this->createMock(MagicMapperInterface::class);
+		$mapper = $this->createMock(ObjectReaderFindInterface::class);
 		$mapper->expects($this->once())->method('find')->with(42, null, null, false, false, false)->willReturn($object);
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with(MagicMapperInterface::class)->willReturn($mapper);
+		$container->method('get')->with(ObjectReaderFindInterface::class)->willReturn($mapper);
 
 		$relation = $this->storeFromObjectChunk($container);
 

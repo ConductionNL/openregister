@@ -326,7 +326,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 */
 	private function followEdge(GraphWalk $walk, array $edge): bool {
 		$other = self::otherEnd(edge: $edge);
-		if (self::recordEdge(walk: $walk, edge: $edge) === false || self::isUnvisited(other: $other, visited: $walk->visited) === false) {
+		if ($walk->recordEdge(edge: $edge) === false || $walk->isUnvisited(other: $other) === false) {
 			return true;
 		}
 
@@ -339,37 +339,6 @@ class RelationGraphService implements RelationGraphServiceInterface {
 		$this->reachNode(walk: $walk, edge: $edge);
 		return true;
 	}//end followEdge()
-
-	/**
-	 * Record an edge the first time the walk meets it.
-	 *
-	 * @param GraphWalk            $walk The walk so far.
-	 * @param array<string, mixed> $edge The edge.
-	 *
-	 * @return bool True when the edge is new, false when it was already listed.
-	 */
-	private static function recordEdge(GraphWalk $walk, array $edge): bool {
-		$key = $edge['from'].'|'.$edge['to'].'|'.((string)($edge['label'] ?? '')).'|'.$edge['direction'];
-		if (isset($walk->seenEdges[$key]) === true) {
-			return false;
-		}
-
-		$walk->seenEdges[$key] = true;
-		$walk->edges[] = $edge;
-		return true;
-	}//end recordEdge()
-
-	/**
-	 * Whether an edge's far end is a node the walk has not visited yet.
-	 *
-	 * @param string              $other   The far end's uuid or address.
-	 * @param array<string, bool> $visited The nodes already visited.
-	 *
-	 * @return bool True when it is somewhere new.
-	 */
-	private static function isUnvisited(string $other, array $visited): bool {
-		return $other !== '' && isset($visited[$other]) === false;
-	}//end isUnvisited()
 
 	/**
 	 * Add the node an edge reaches; an external address is a leaf that keeps its own title.
@@ -410,7 +379,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	private static function otherEnd(array $edge): string {
-		if ($edge['direction'] === RelationTypeResolver::DIRECTION_INCOMING) {
+		if ($edge['direction'] === RelationTypeResolverInterface::DIRECTION_INCOMING) {
 			return $edge['from'];
 		}
 
@@ -436,7 +405,7 @@ class RelationGraphService implements RelationGraphServiceInterface {
 		}
 
 		foreach ($this->edgesFrom(uuids: $walk->frontier, language: $walk->language) as $edge) {
-			if (self::isUnvisited(other: self::otherEnd(edge: $edge), visited: $walk->visited) === true) {
+			if ($walk->isUnvisited(other: self::otherEnd(edge: $edge)) === true) {
 				return true;
 			}
 		}
@@ -576,7 +545,8 @@ class RelationGraphService implements RelationGraphServiceInterface {
 		$edges  = [];
 		foreach ($this->linksOf(relations: ($object->getRelations() ?? []), uuid: $uuid) as [$path, $target]) {
 			$descriptor = $this->sources->relationTypes->descriptorFor(schema: $schema, property: $path, language: $language);
-			$row        = $this->sources->relationTypes->row(descriptor: $descriptor, direction: RelationTypeResolver::DIRECTION_OUTGOING, path: $path);
+			$direction  = RelationTypeResolverInterface::DIRECTION_OUTGOING;
+			$row        = $this->sources->relationTypes->row(descriptor: $descriptor, direction: $direction, path: $path);
 			$edges[]    = ['from' => $uuid, 'to' => $target] + $this->shapes->outgoingDetails(row: $row);
 		}
 

@@ -61,8 +61,18 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 */
 	#[\Override]
 	public function metrics(): array {
-		$samples = [];
+		return array_merge($this->requestSamples(), $this->errorSamples(), $this->querySamples());
+	}//end metrics()
 
+	/**
+	 * The request counter and the request duration histogram.
+	 *
+	 * @return list<MetricSample> The samples read before the store failed, if it did (logged).
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function requestSamples(): array {
+		$samples = [];
 		try {
 			$requests  = $this->store->requestTotals();
 			$samples[] = $this->requestCounter(requests: $requests);
@@ -71,12 +81,34 @@ class RequestMetricsProvider implements IMetricsProvider {
 			$this->logger->warning('[Observability] request metrics unavailable: '.$e->getMessage());
 		}
 
+		return $samples;
+	}//end requestSamples()
+
+	/**
+	 * The error counter.
+	 *
+	 * @return list<MetricSample> The samples read before the store failed, if it did (logged).
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function errorSamples(): array {
 		try {
-			$samples[] = $this->errorCounter(errors: $this->store->errorTotals());
+			return [$this->errorCounter(errors: $this->store->errorTotals())];
 		} catch (Throwable $e) {
 			$this->logger->warning('[Observability] error metrics unavailable: '.$e->getMessage());
+			return [];
 		}
+	}//end errorSamples()
 
+	/**
+	 * The database query histogram and the slow query counter.
+	 *
+	 * @return list<MetricSample> The samples read before the store failed, if it did (logged).
+	 *
+	 * @spec openspec/specs/production-observability/spec.md
+	 */
+	private function querySamples(): array {
+		$samples = [];
 		try {
 			$samples[] = $this->queryHistogram(totals: $this->store->dbQueryTotals(), buckets: $this->store->dbBucketTotals());
 			$samples[] = $this->slowQueryCounter(slow: $this->store->dbSlowTotals());
@@ -85,7 +117,7 @@ class RequestMetricsProvider implements IMetricsProvider {
 		}
 
 		return $samples;
-	}//end metrics()
+	}//end querySamples()
 
 	/**
 	 * `requests_total{method,endpoint,status}`; routes sharing a template are added up.
@@ -120,24 +152,36 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 * @return MetricSample
 	 */
 	private function durationHistogram(array $requests, array $buckets): MetricSample {
-		$series = [];
-		foreach ($buckets as $row) {
-			$id = $this->seriesId(method: $row['method'], route: $row['route'], series: $series);
-			self::countInto(one: $series[$id], row: $row);
-		}
-
-		foreach ($requests as $row) {
-			$id = $this->seriesId(method: $row['method'], route: $row['route'], series: $series);
-			$series[$id]['sumMs'] += $row['sumMs'];
-		}
-
 		return new MetricSample(
 			name: 'request_duration_seconds',
 			type: 'histogram',
 			help: 'API request duration in seconds by method and endpoint',
-			samples: self::histogramPoints(series: $series)
+			samples: self::histogramPoints(series: $this->durationSeries(requests: $requests, buckets: $buckets))
 		);
 	}//end durationHistogram()
+
+	/**
+	 * The duration series by method and endpoint: bucket counts from the bucket rows, the sum from the request rows.
+	 *
+	 * @param array<int, array{method: string, route: string, status: string, count: int, sumMs: int}> $requests The request rows (for the sum).
+	 * @param array<int, array{method: string, route: string, bucket: string, count: int}>               $buckets  The bucket rows.
+	 *
+	 * @return array<string, array<string, mixed>> The series by id.
+	 */
+	private function durationSeries(array $requests, array $buckets): array {
+		$series = [];
+		foreach ($buckets as $row) {
+			$id = $this->seriesId(row: $row, series: $series);
+			self::countInto(one: $series[$id], row: $row);
+		}
+
+		foreach ($requests as $row) {
+			$id = $this->seriesId(row: $row, series: $series);
+			$series[$id]['sumMs'] += $row['sumMs'];
+		}
+
+		return $series;
+	}//end durationSeries()
 
 	/**
 	 * Counts and overflow of a series with no observation yet.
@@ -207,14 +251,13 @@ class RequestMetricsProvider implements IMetricsProvider {
 	/**
 	 * The id of a method and endpoint series, created empty when new.
 	 *
-	 * @param string                              $method The method.
-	 * @param string                              $route  The route key.
-	 * @param array<string, array<string, mixed>> $series The series so far (labels, counts, overflow, sumMs).
+	 * @param array{method: string, route: string}  $row    A request or bucket row: its method and route key.
+	 * @param array<string, array<string, mixed>>   $series The series so far (labels, counts, overflow, sumMs).
 	 *
 	 * @return string
 	 */
-	private function seriesId(string $method, string $route, array &$series): string {
-		$labels = ['method' => $method, 'endpoint' => $this->templates->endpointOf(route: $route)];
+	private function seriesId(array $row, array &$series): string {
+		$labels = ['method' => $row['method'], 'endpoint' => $this->templates->endpointOf(route: $row['route'])];
 		$id     = implode("\n", $labels);
 		$series[$id] ??= ['labels' => $labels, ...self::emptyCounts(), 'sumMs' => 0];
 

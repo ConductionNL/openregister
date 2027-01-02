@@ -97,6 +97,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setCreated(?DateTime $created)
  * @method DateTime|null getUpdated()
  * @method void setUpdated(?DateTime $updated)
+ * @method DateTime|null getFinishedAt()
+ * @method void setFinishedAt(?DateTime $finishedAt)
  *
  * @psalm-suppress PropertyNotSetInConstructor $id is set by Nextcloud's Entity base class
  *
@@ -420,10 +422,20 @@ class FlowRun extends Entity implements JsonSerializable {
 	protected ?DateTime $updated = null;
 
 	/**
+	 * When the run reached a terminal status; stored once, null for a run that finished before the column existed.
+	 *
+	 * @var DateTime|null
+	 */
+	protected ?DateTime $finishedAt = null;
+
+	/**
 	 * Constructor: declare field types so the mapper hydrates them correctly.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowRunFieldTypes is the entity's own column-type table, split out of
+	 *                                       this class; Nextcloud builds entities with `new`, so nothing can be injected.
 	 */
 	public function __construct() {
-		foreach (FlowRunFieldTypes::TYPES as $fieldName => $type) {
+		foreach (FlowRunFieldTypes::types() as $fieldName => $type) {
 			$this->addType(fieldName: $fieldName, type: $type);
 		}
 	}//end __construct()

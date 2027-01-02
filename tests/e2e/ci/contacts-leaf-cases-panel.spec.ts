@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,7 +6,7 @@
  *
  * WHAT THIS PROVES THAT THE UNIT TESTS CANNOT
  * -------------------------------------------
- * The PHP tests cover the grouping, the bound and the unreadable count; the
+ * The PHP tests cover the grouping, the bound and the absence of any unreadable count; the
  * library's jest spec covers the widget against a stub. This spec drives the
  * two leaf surfaces in a browser, on the reference app petstore (coordinator
  * decision 6 Dec 2026: petstore places the `contact-search` leaf on its
@@ -23,6 +23,7 @@
  * the objects it created; the contact card stays in the admin's address book
  * (each run uses its own name and picks its result by UID).
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { seedFirstVisitOverlaysSeen } from '@conduction/nextcloud-vue/testing/playwright'

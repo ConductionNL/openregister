@@ -963,12 +963,19 @@ class ConfigurationControllerTest extends TestCase {
 		$this->configurationMapper->method('find')->willReturn($config);
 		$this->configurationService->method('checkRemoteVersion')
 			->willThrowException(new \GuzzleHttp\Exception\TransferException('connection refused'));
+		// The controller logs the failure, then errorResponse() logs its own line.
+		$messages = [];
 		$this->logger->expects($this->atLeastOnce())->method('error')
-			->with($this->stringContains('Failed to check version for configuration 7'));
+			->willReturnCallback(static function (string|\Stringable $message) use (&$messages): void {
+				$messages[] = (string) $message;
+			});
 
 		$result = $this->controller->versionStatus(7);
 
 		$this->assertSame(500, $result->getStatus());
+		$this->assertNotEmpty(
+			array_filter($messages, static fn (string $m): bool => str_contains($m, 'Failed to check version for configuration 7'))
+		);
 	}
 
 	// ── Additional edge-case tests for existing methods ────────────────

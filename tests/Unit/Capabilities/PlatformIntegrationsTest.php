@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Capabilities;
 
 use Composer\Autoload\ClassLoader;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Capabilities\PlatformIntegrations
- */
+#[CoversClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 class PlatformIntegrationsTest extends TestCase {
 
 	/**
@@ -46,7 +45,7 @@ class PlatformIntegrationsTest extends TestCase {
 			],
 			array_keys($switches)
 		);
-		self::assertContainsOnly('bool', $switches);
+		self::assertContainsOnlyBool($switches);
 		self::assertTrue($switches['capability']);
 		self::assertFalse($switches['user-migrator']);
 	}//end testTheTenIntegrationsEachHaveASwitch()

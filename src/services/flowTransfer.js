@@ -5,7 +5,7 @@
  * The helpers that decide what the import dialog shows are pure, so they are
  * tested without a server.
  *
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
@@ -16,7 +16,7 @@ import { generateUrl } from '@nextcloud/router'
  *
  * @param {Array<string>} ids The flow uuids.
  * @return {Promise<object>} The document.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export async function exportFlows(ids) {
 	const response = await axios.get(
@@ -33,7 +33,7 @@ export async function exportFlows(ids) {
  *
  * @param {object|Array} document The export document, or a list of flows.
  * @return {Promise<{flows: Array<object>, summary: object}>} The report.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export async function previewFlowImport(document) {
 	const response = await axios.post(
@@ -48,7 +48,7 @@ export async function previewFlowImport(document) {
  *
  * @param {object|Array} document The export document, or a list of flows.
  * @return {Promise<{flows: Array<object>, summary: object}>} The report.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export async function importFlows(document) {
 	const response = await axios.post(
@@ -64,7 +64,7 @@ export async function importFlows(document) {
  * @param {object} document The document.
  * @param {string} filename The file name.
  * @return {void}
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export function downloadJson(document, filename) {
 	const blob = new Blob([JSON.stringify(document, null, 2)], {
@@ -84,7 +84,7 @@ export function downloadJson(document, filename) {
  * @param {number} count The number of flows.
  * @param {Date} [now] The moment of the export.
  * @return {string} The file name.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export function exportFilename(count, now = new Date()) {
 	const day = now.toISOString().slice(0, 10)
@@ -96,7 +96,7 @@ export function exportFilename(count, now = new Date()) {
  *
  * @param {object} flow One entry of the preview or import report.
  * @return {string} The label.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export function actionLabel(flow) {
 	switch (flow.action) {
@@ -116,7 +116,7 @@ export function actionLabel(flow) {
  *
  * @param {object} flow One entry of the preview or import report.
  * @return {string} The outcome.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export function versionOutcome(flow) {
 	if (flow.action === 'failed') {
@@ -136,7 +136,7 @@ export function versionOutcome(flow) {
  *
  * @param {object} flow One entry of the preview or import report, not created and not failed.
  * @return {string} The outcome, empty when nothing changes.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 function draftOutcome(flow) {
 	if (flow.draft === 'new') {
@@ -157,7 +157,7 @@ function draftOutcome(flow) {
  *
  * @param {object} flow One entry of the preview or import report with a new draft.
  * @return {string} The outcome.
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 function newDraftOutcome(flow) {
 	return t(
@@ -172,7 +172,7 @@ function newDraftOutcome(flow) {
  *
  * @param {{summary: object}|null} report The preview report.
  * @return {boolean}
- * @spec openspec/changes/portable-flows/specs/flow-portability/spec.md
+ * @spec openspec/specs/flow-portability/spec.md
  */
 export function hasWork(report) {
 	return Boolean(

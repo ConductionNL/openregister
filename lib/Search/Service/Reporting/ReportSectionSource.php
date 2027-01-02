@@ -34,10 +34,10 @@ final class ReportSectionSource {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TYPES = ['objects', 'auditTrail'];
+	public const TYPES = ['objects', 'auditTrail', 'searchTrail'];
 
 	/**
-	 * What the section counts: `objects` or `auditTrail`.
+	 * What the section counts: `objects`, `auditTrail` or `searchTrail`.
 	 *
 	 * @var string
 	 */
@@ -79,6 +79,20 @@ final class ReportSectionSource {
 	public readonly ?string $statusField;
 
 	/**
+	 * The working-hours clock durations are measured on (`workingClock`), null for calendar time.
+	 *
+	 * @var ReportWorkingClock|null
+	 */
+	public readonly ?ReportWorkingClock $workingClock;
+
+	/**
+	 * Whether an `objects` section counts across every register and schema the reader may read (`scope: instance`).
+	 *
+	 * @var bool
+	 */
+	public readonly bool $instance;
+
+	/**
 	 * The period the section is rendered for, once the section query has set it; read by MONTHS_IN_PERIOD.
 	 *
 	 * @var ReportPeriod|null
@@ -96,20 +110,60 @@ final class ReportSectionSource {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $template, array $section) {
-		$dataSource = $template['dataSource'] ?? [];
-		if (is_array($dataSource) === false) {
-			$dataSource = [];
+		if (isset($section['difference']) === true) {
+			$section = (new ReportDifference(declaration: $section['difference']))->readFrom(section: $section);
 		}
 
-		$this->type = self::typeOf(dataSource: $dataSource);
-		$this->register = (string)($section['register'] ?? $dataSource['register'] ?? '');
-		$this->schema = (string)($section['schema'] ?? $dataSource['schema'] ?? '');
+		$dataSource     = self::map(value: ($template['dataSource'] ?? []));
+		$this->type     = self::typeOf(dataSource: $dataSource);
+		$this->register = self::firstText(key: 'register', sources: [$section, $dataSource]);
+		$this->schema   = self::firstText(key: 'schema', sources: [$section, $dataSource]);
+		$this->instance = self::isInstanceScope(scope: ($section['scope'] ?? $dataSource['scope'] ?? null));
 		$this->assertScope();
 
-		$this->filter = self::filterOf(dataSource: $dataSource, section: $section);
-		$this->dateField = (string)($section['dateField'] ?? $template['dateField'] ?? ReportTemplateGenerator::DEFAULT_DATE_FIELD);
+		$this->filter    = array_merge(self::inheritedFilters(section: $section, dataSource: $dataSource), self::map(value: ($section['filters'] ?? [])));
+		$this->dateField = self::firstText(key: 'dateField', sources: [$section, $template, ['dateField' => ReportTemplateGenerator::DEFAULT_DATE_FIELD]]);
 		$this->statusField = self::statusFieldOf(value: ($section['statusHistory'] ?? $dataSource['statusHistory'] ?? null));
+		$this->workingClock = self::clockOf(value: ($section['workingClock'] ?? $dataSource['workingClock'] ?? null));
 	}//end __construct()
+
+	/**
+	 * The first non-empty value of a key across the sources, as text. An empty string falls
+	 * through to the next source, as ReportDateWindow::hasNoWindow reads it.
+	 *
+	 * @param string                            $key     The key.
+	 * @param array<int, array<string, mixed>> $sources The sources, most specific first.
+	 *
+	 * @return string The value, or '' when no source has the key.
+	 */
+	private static function firstText(string $key, array $sources): string {
+		foreach ($sources as $source) {
+			if (isset($source[$key]) === true && (string)$source[$key] !== '') {
+				return (string)$source[$key];
+			}
+		}
+
+		return '';
+	}//end firstText()
+
+	/**
+	 * The template's filters, or none when the section names its own register or schema.
+	 *
+	 * A section that names its own register or schema counts elsewhere, so the
+	 * template's filters (written for the template's schema) do not apply to it.
+	 *
+	 * @param array<string, mixed> $section    The section.
+	 * @param array<string, mixed> $dataSource The template's data source.
+	 *
+	 * @return array<string, mixed> The inherited filters.
+	 */
+	private static function inheritedFilters(array $section, array $dataSource): array {
+		if (isset($section['register']) === true || isset($section['schema']) === true) {
+			return [];
+		}
+
+		return self::map(value: ($dataSource['filters'] ?? []));
+	}//end inheritedFilters()
 
 	/**
 	 * The same source, rendered for a period.
@@ -126,6 +180,23 @@ final class ReportSectionSource {
 
 		return $copy;
 	}//end inPeriod()
+
+	/**
+	 * The working clock a `workingClock` declares; null for calendar time.
+	 *
+	 * @param mixed $value The raw `workingClock`.
+	 *
+	 * @return ReportWorkingClock|null
+	 *
+	 * @throws InvalidArgumentException When the declaration is not a usable clock.
+	 */
+	private static function clockOf(mixed $value): ?ReportWorkingClock {
+		if ($value === null) {
+			return null;
+		}
+
+		return new ReportWorkingClock(declaration: $value);
+	}//end clockOf()
 
 	/**
 	 * The field a `statusHistory` names, as a field name or `{field: <name>}`; null when none.
@@ -167,24 +238,6 @@ final class ReportSectionSource {
 	}//end fieldNameOf()
 
 	/**
-	 * The template's filters with the section's on top; a section that names its own register
-	 * or schema counts elsewhere, so the template's filters (written for its schema) do not apply.
-	 *
-	 * @param array<string, mixed> $dataSource The template's data source.
-	 * @param array<string, mixed> $section    The section.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function filterOf(array $dataSource, array $section): array {
-		$inherited = self::map(value: ($dataSource['filters'] ?? []));
-		if (isset($section['register']) === true || isset($section['schema']) === true) {
-			$inherited = [];
-		}
-
-		return array_merge($inherited, self::map(value: ($section['filters'] ?? [])));
-	}//end filterOf()
-
-	/**
 	 * The data source's type, `objects` when it names none.
 	 *
 	 * @param array<string, mixed> $dataSource The template's data source.
@@ -203,18 +256,61 @@ final class ReportSectionSource {
 	}//end typeOf()
 
 	/**
-	 * Refuse an object source without a register or a schema; the audit trail
-	 * may be counted over every register and schema the caller can read.
+	 * Whether a declared `scope` asks for the whole instance; anything else but null is refused.
+	 *
+	 * @param mixed $scope The section's or the data source's `scope`.
+	 *
+	 * @return bool True for `instance`.
+	 *
+	 * @throws InvalidArgumentException When `scope` is given and is not `instance`.
+	 */
+	private static function isInstanceScope(mixed $scope): bool {
+		if ($scope === null) {
+			return false;
+		}
+
+		if ($scope !== 'instance') {
+			throw new InvalidArgumentException('A report section `scope` MUST be `instance` when given.');
+		}
+
+		return true;
+	}//end isInstanceScope()
+
+	/**
+	 * Refuse an object source without a register or a schema, unless it declares
+	 * `scope: instance`; the audit trail may be counted over every register and
+	 * schema the caller can read. An instance-wide section names neither.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When an object source names no register or schema.
+	 * @throws InvalidArgumentException When an object source names no register or schema and is not instance-wide,
+	 *                                  or is instance-wide and still names one.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function assertScope(): void {
+		if ($this->instance === true) {
+			$this->assertInstanceScope();
+			return;
+		}
+
 		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
 			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
 		}
 	}//end assertScope()
+
+	/**
+	 * Refuse an instance-wide section that does not count objects or still names a register or schema.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When it does.
+	 */
+	private function assertInstanceScope(): void {
+		if ($this->type !== 'objects' || $this->register !== '' || $this->schema !== '') {
+			throw new InvalidArgumentException('A report section with `scope: instance` MUST count `objects` and name no register or schema.');
+		}
+	}//end assertInstanceScope()
 
 	/**
 	 * A filter value as a map; anything else is no filter.

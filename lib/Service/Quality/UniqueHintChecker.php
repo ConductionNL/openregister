@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface;
 
 /**
  * Warns when a nominated property's value is already held elsewhere.
@@ -165,7 +166,7 @@ class UniqueHintChecker {
 	 *
 	 * @spec openspec/specs/duplicate-detection/spec.md#requirement-a-nominated-property-warns-when-its-value-already-exists-req-dmd-004
 	 */
-	private function uuidsExcludingSelf(array $holders, ?string $selfUuid): array {
+	private function uuidsExcludingSelf(array $holders, string|null $selfUuid): array {
 		$uuids = [];
 		foreach ($holders as $holder) {
 			$uuid = (string)$holder->getUuid();

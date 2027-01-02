@@ -35,7 +35,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\CalendarFeedControllerServices;
 use OCA\OpenRegister\Controller\Support\CalendarFeedPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
-use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
+use OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam;
 use OCA\OpenRegister\Db\CalendarFeedToken;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Calendar\AppointmentAttendeeServiceInterface;
@@ -211,19 +211,28 @@ class CalendarFeedController extends Controller {
 			return new JSONResponse(['message' => 'Not Found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$draft = new CalendarFeedToken();
-		$draft->setScopeType((string)$this->request->getParam('scopeType', ''));
-		$draft->setScopeId((string)$this->request->getParam('scopeId', ''));
-		$draft->setLabel($this->stringParam(name: 'label'));
-
 		try {
-			$minted = $this->tokens->mint(userId: $user->getUID(), draft: $draft, ttlSeconds: $this->intParam(name: 'ttlSeconds'));
+			$minted = $this->tokens->mint(userId: $user->getUID(), draft: $this->draftToken(), ttlSeconds: $this->intParam(name: 'ttlSeconds'));
 		} catch (InvalidArgumentException $refused) {
 			return new JSONResponse(['message' => $refused->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse($minted, Http::STATUS_CREATED);
 	}//end mint()
+
+	/**
+	 * The token to mint, from the request's scope and label.
+	 *
+	 * @return CalendarFeedToken
+	 */
+	private function draftToken(): CalendarFeedToken {
+		$draft = new CalendarFeedToken();
+		$draft->setScopeType((string)$this->request->getParam('scopeType', ''));
+		$draft->setScopeId((string)$this->request->getParam('scopeId', ''));
+		$draft->setLabel($this->stringParam(name: 'label'));
+
+		return $draft;
+	}//end draftToken()
 
 	/**
 	 * GET /api/calendar-feeds
@@ -321,20 +330,31 @@ class CalendarFeedController extends Controller {
 		}
 
 		try {
-			$responses = $this->attendees->recordAttendeeResponse(
-				response: new AttendeeResponse(
-					objectUuid: $id,
-					attendee: (string)$this->request->getParam('attendee', ''),
-					status: (string)$this->request->getParam('status', ''),
-					respondedBy: $this->stringParam(name: 'respondedBy')
-				)
-			);
+			$responses = $this->attendees->recordAttendeeResponse(response: $this->postedResponse(objectUuid: $id));
 		} catch (InvalidArgumentException $refused) {
 			return new JSONResponse(['message' => $refused->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 
 		return new JSONResponse(['results' => $responses], Http::STATUS_OK);
 	}//end recordAttendeeResponse()
+
+	/**
+	 * The invitee's answer the request carries, for one object.
+	 *
+	 * @param string $objectUuid The object uuid.
+	 *
+	 * @return AttendeeResponse
+	 *
+	 * @throws InvalidArgumentException When the answer is refused.
+	 */
+	private function postedResponse(string $objectUuid): AttendeeResponse {
+		return new AttendeeResponse(
+			objectUuid: $objectUuid,
+			attendee: (string)$this->request->getParam('attendee', ''),
+			status: (string)$this->request->getParam('status', ''),
+			respondedBy: $this->stringParam(name: 'respondedBy')
+		);
+	}//end postedResponse()
 
 	/**
 	 * The refusal to send when this caller may not read the object, or null.
@@ -376,6 +396,8 @@ class CalendarFeedController extends Controller {
 	 * @param string $name The parameter name.
 	 *
 	 * @return string|null The value, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TrimmedRequestParam is a stateless function class of the Core contracts.
 	 */
 	private function stringParam(string $name): ?string {
 		return TrimmedRequestParam::read(request: $this->request, name: $name);

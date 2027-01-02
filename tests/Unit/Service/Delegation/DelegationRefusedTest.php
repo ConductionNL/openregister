@@ -22,15 +22,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Delegation;
 
 use OCA\OpenRegister\Service\Delegation\DelegationRefused;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The exception thrown when acting-as is refused carries the verdict that refused it.
- *
- * @covers \OCA\OpenRegister\Service\Delegation\DelegationRefused
- * @uses   \OCA\OpenRegister\Service\Delegation\DelegationVerdict
  */
+#[CoversClass(\OCA\OpenRegister\Service\Delegation\DelegationRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
 class DelegationRefusedTest extends TestCase {
 
 	/**

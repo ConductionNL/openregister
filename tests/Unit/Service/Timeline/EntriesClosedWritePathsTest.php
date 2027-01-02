@@ -36,13 +36,15 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
 /**
  * Every path that adds an entry asks whether the record is closed BEFORE it writes anything: a note
  * is refused before its comment exists, a timeline record before it is inserted, and a note to
  * several records is refused whole when any of them is closed (object-archive-state C29.4).
  *
- * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
  */
 final class EntriesClosedWritePathsTest extends TestCase {
 
@@ -84,9 +86,11 @@ final class EntriesClosedWritePathsTest extends TestCase {
 		return new TimelineEntryService(
 			records: new TimelineEntryRecords(entryMapper: $mapper, kinds: $kinds, languages: new LanguageDetector()),
 			visibility: $visibility,
-			userSession: $this->createMock(IUserSession::class),
-			logger: $this->createMock(LoggerInterface::class),
-			closures: $closures
+			guards: new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->createMock(IUserSession::class), groups: null),
+				closures: $closures
+			),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
 

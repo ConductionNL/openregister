@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow;
 use DateTime;
 use OCA\OpenRegister\BackgroundJob\SchemaChangeNoticeJob;
 use OCA\OpenRegister\Db\ApiCallRecordMapperInterface;
@@ -40,28 +41,26 @@ use OCP\BackgroundJob\IJobList;
 use OCP\IUserManager;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 
-/**
- * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService
- * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
- * @covers \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ApiCaller\RouteCallers
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\SchemaChangelog
- * @uses \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeLookup
- * @uses \OCA\OpenRegister\Service\Schema\SchemaChangeNote
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeAudience
- * @uses \OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery
- * @covers \OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage
- */
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ApiCaller\RouteCallers::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaNoticeLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNote::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage::class)]
 final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	private ApiCallRecordMapperInterface&MockObject $callers;
@@ -164,10 +163,10 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 		$this->followers->method('countFollowers')->with(12)->willReturn(1);
 		$prefixes = ['/apps/openregister/api/objects/{id}/melding', '/apps/openregister/api/objects/zaken/melding', '/apps/openregister/api/v1/objects/{id}/melding', '/apps/openregister/api/v1/objects/zaken/melding'];
 		$this->callers->expects($this->once())->method('countCallersOfRoutes')
-			->with($prefixes, $this->callback(static fn (DateTime $from): bool => abs($from->getTimestamp() - strtotime('-90 days')) < 60))
+			->with($this->callback(static fn (RouteCallWindow $window): bool => $window->prefixes === $prefixes && abs($window->from->getTimestamp() - strtotime('-90 days')) < 60))
 			->willReturn(2);
 		$top = [['principal' => 'leverancier-a', 'calls' => 40, 'lastSeen' => '2026-10-01T08:00:00+00:00'], ['principal' => 'leverancier-b', 'calls' => 3, 'lastSeen' => null]];
-		$this->callers->expects($this->once())->method('findCallersOfRoutes')->with($prefixes, $this->anything(), 10)->willReturn($top);
+		$this->callers->expects($this->once())->method('findCallersOfRoutes')->with($this->callback(static fn (RouteCallWindow $window): bool => $window->prefixes === $prefixes), 10)->willReturn($top);
 
 		$reach = $this->service()->reach(self::melding());
 
@@ -242,7 +241,7 @@ final class SchemaChangeNoticeServiceTest extends TestCase {
 
 	public function testRecipientsAreCappedAtFiveHundred(): void {
 		$many = array_map(static fn (int $i): array => ['principal' => 'u' . $i, 'calls' => 1, 'lastSeen' => null], range(1, 500));
-		$this->callers->method('findCallersOfRoutes')->with($this->anything(), $this->anything(), 500)->willReturn($many);
+		$this->callers->method('findCallersOfRoutes')->with($this->anything(), 500)->willReturn($many);
 		$this->followers->method('findUids')->willReturn(['late-follower']);
 		$this->permissions->method('hasPermission')->willReturn(true);
 

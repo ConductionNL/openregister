@@ -28,7 +28,7 @@ final class IntegrationsControllerFactory {
 	 */
 	public static function args(
 		\OCP\IRequest $request,
-		\OCA\OpenRegister\Service\Integration\IntegrationCatalogueInterface $registry,
+		\OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface $registry,
 		\OCP\IUserSession $userSession,
 		\OCP\IGroupManager $groupManager,
 		\Psr\Log\LoggerInterface $logger,

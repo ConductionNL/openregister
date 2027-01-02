@@ -35,6 +35,8 @@ use OCA\OpenRegister\Service\AppRegisterImportRunner;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
+use OCA\OpenRegister\Service\DescriptorImports;
+use OCA\OpenRegister\Service\ShippedDescriptorFiles;
 use OCA\OpenRegister\Service\RegisterImporters;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCP\App\IAppManager;
@@ -97,22 +99,24 @@ class RegisterDescriptorServiceShapeGoldenTest extends TestCase {
 		$this->appManager->method('getInstalledApps')->willReturn(['fixtureapp']);
 		$this->appManager->method('getAppPath')->willReturn($this->appRoot);
 		$this->service = new RegisterDescriptorService(
-			$this->appManager,
-			$this->registerMapper,
-			new RegisterImporters(
-				$this->configurationService,
-				new CountedRegisterImport(
-				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapperInterface::class)),
-				decision: new ShippedAuthorizationDecision()
-			),
-				new AppRegisterImportRunner(
-				appManager: $this->appManager,
-				containers: $this->createMock(AppContainerLocator::class),
-				configurationService: $this->configurationService,
-				documents: new RegisterDocumentLoader(appManager: $this->appManager)
+			descriptors: new ShippedDescriptorFiles(appManager: $this->appManager, logger: $this->createMock(LoggerInterface::class)),
+			registerMapper: $this->registerMapper,
+			imports: new DescriptorImports(
+				importers: new RegisterImporters(
+					$this->configurationService,
+					new CountedRegisterImport(
+					catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapperInterface::class)),
+					decision: new ShippedAuthorizationDecision()
+				),
+					new AppRegisterImportRunner(
+					appManager: $this->appManager,
+					containers: $this->createMock(AppContainerLocator::class),
+					configurationService: $this->configurationService,
+					documents: new RegisterDocumentLoader(appManager: $this->appManager)
+				)
+				),
+				logger: $this->createMock(LoggerInterface::class)
 			)
-			),
-			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 

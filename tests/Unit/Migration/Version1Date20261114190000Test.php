@@ -28,8 +28,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Added once as a nullable integer; left alone when present or when the table is absent.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114190000
  */
 class Version1Date20261114190000Test extends TestCase {
 	use SchemaTableMockTrait;

@@ -1,4 +1,4 @@
-/**
+/*!
  * Platform team resource provider: a team page lists the objects that name the
  * team, and a schema that did not opt in stays off it.
  *
@@ -8,7 +8,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/archive/2026-12-05-platform-team-resource-provider/tasks.md
+ * @spec openspec/specs/platform-team-resources/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

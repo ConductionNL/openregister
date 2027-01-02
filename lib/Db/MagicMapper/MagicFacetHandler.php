@@ -46,7 +46,7 @@ use OCA\OpenRegister\Db\CatalogueScope;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Formats\UuidFormat;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use DateTime;
 use InvalidArgumentException;
@@ -90,37 +90,6 @@ class MagicFacetHandler {
 	 * Set to high value to effectively disable limit (was 50).
 	 */
 	private const MAX_FACET_BUCKETS = 10000;
-
-	/**
-	 * Suffixes that turn a year or day bucket key into its from/to dates.
-	 */
-	private const DATE_KEY_SUFFIXES = [
-		'year' => ['-01-01', '-12-31'],
-		'day' => ['', ''],
-	];
-
-	/**
-	 * PostgreSQL TO_CHAR pattern of each date histogram interval.
-	 */
-	private const PG_DATE_FORMATS = [
-		'day' => 'YYYY-MM-DD',
-		'week' => 'IYYY-IW',
-		'month' => 'YYYY-MM',
-		'year' => 'YYYY',
-		'quarter' => 'YYYY-"Q"Q',
-	];
-
-	/**
-	 * MariaDB/MySQL DATE_FORMAT pattern of each date histogram interval but quarter.
-	 *
-	 * Week is ISO year + ISO week, matching PostgreSQL IYYY-IW.
-	 */
-	private const MYSQL_DATE_FORMATS = [
-		'day' => '%Y-%m-%d',
-		'week' => '%x-%v',
-		'year' => '%Y',
-		'month' => '%Y-%m',
-	];
 
 	/**
 	 * Metadata column prefix used in MagicMapper tables.
@@ -198,21 +167,21 @@ class MagicFacetHandler {
 	 * resolved from the container on first use, which keeps MagicMapper →
 	 * CacheHandler → RegisterMapper → MagicMapper from becoming a cycle.
 	 *
-	 * @param IDBConnection           $db            Database connection for queries
-	 * @param LoggerInterface         $logger        Logger for debugging and error reporting
-	 * @param MagicSearchHandler|null $searchHandler Search handler for shared query building
-	 * @param ContainerInterface|null $container     Container for lazy resolution
-	 * @param \Closure|null           $tableColumns  The mapper's column set of a table (name => true,
-	 *                                               lower-cased): cached across requests and read from
-	 *                                               SQLite's own catalogue there. Without it the handler
-	 *                                               asks information_schema once per table per request.
+	 * @param IDBConnection                 $db            Database connection for queries
+	 * @param LoggerInterface               $logger        Logger for debugging and error reporting
+	 * @param MagicFacetQueryInterface|null $searchHandler Search handler for shared query building
+	 * @param ContainerInterface|null       $container     Container for lazy resolution
+	 * @param \Closure|null                 $tableColumns  The mapper's column set of a table (name => true,
+	 *                                                     lower-cased): cached across requests and read from
+	 *                                                     SQLite's own catalogue there. Without it the handler
+	 *                                                     asks information_schema once per table per request.
 	 *
 	 * @psalm-param (\Closure(string): array<string, bool>)|null $tableColumns
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
-		private readonly ?MagicSearchHandler $searchHandler = null,
+		private readonly ?MagicFacetQueryInterface $searchHandler = null,
 		private readonly ?ContainerInterface $container = null,
 		private readonly ?\Closure $tableColumns = null,
 	) {
@@ -1864,6 +1833,9 @@ class MagicFacetHandler {
 
 		// Split JSON array values into individual values and merge their counts.
 		$normalizedBuckets = $this->normalizeArrayFacetBuckets(rawBuckets: $rawBuckets);
+		if ($this->isUntypedFacet(facet: $facet) === true) {
+			$normalizedBuckets = $this->untypedFacetBuckets(rawBuckets: $rawBuckets);
+		}
 
 		return [
 			'type' => 'terms',
@@ -1871,6 +1843,66 @@ class MagicFacetHandler {
 			'missing' => ['results' => $missingCount],
 		];
 	}//end countTableTerms()
+
+	/**
+	 * Whether the faceted column holds an untyped property, stored as JSON text.
+	 *
+	 * @param TableTermsFacet $facet The table, column and filters of the facet.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function isUntypedFacet(TableTermsFacet $facet): bool {
+		foreach ($facet->schema->getProperties() as $name => $config) {
+			if ($this->sanitizeColumnName(name: (string) $name) === $facet->field) {
+				return UntypedProperty::applies(config: $config);
+			}
+		}
+
+		return false;
+	}//end isUntypedFacet()
+
+	/**
+	 * The column of a terms facet as the query groups it: an untyped property by its JSON text.
+	 *
+	 * @param TableTermsFacet $facet The table, column and filters of the facet.
+	 * @param string          $ref   The column reference as the query writes it.
+	 *
+	 * @return string
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function facetColumnRef(TableTermsFacet $facet, string $ref): string|\OCP\DB\QueryBuilder\IQueryFunction {
+		if ($this->isUntypedFacet(facet: $facet) === false) {
+			return $ref;
+		}
+
+		$isPostgres = $this->db->getDatabasePlatform() instanceof \Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+
+		return $this->db->getQueryBuilder()->createFunction(UntypedProperty::textCast(ref: $ref, isPostgres: $isPostgres));
+	}//end facetColumnRef()
+
+	/**
+	 * The buckets of an untyped column: one per JSON value, counted once, in count order.
+	 *
+	 * @param array $rawBuckets Buckets of ['key' => JSON text, 'count' => int].
+	 *
+	 * @return array Buckets of ['key' => value, 'count' => int].
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function untypedFacetBuckets(array $rawBuckets): array {
+		$valueCounts = [];
+		foreach ($rawBuckets as $bucket) {
+			$key = UntypedProperty::facetKey(text: (string) $bucket['key']);
+			if ($key !== null) {
+				$valueCounts[$key] = ($valueCounts[$key] ?? 0) + $bucket['count'];
+			}
+		}
+
+		return $this->countedBuckets(valueCounts: $valueCounts);
+	}//end untypedFacetBuckets()
 
 	/**
 	 * The grouped query of a single-table terms facet.
@@ -1899,13 +1931,13 @@ class MagicFacetHandler {
 	 * @return IQueryBuilder The query, grouped per value.
 	 */
 	private function unscopedTermsQuery(TableTermsFacet $facet): IQueryBuilder {
-		$field = $facet->field;
+		$selected = $this->facetColumnRef(facet: $facet, ref: $facet->field);
 		$queryBuilder = $this->db->getQueryBuilder();
-		$queryBuilder->selectAlias($field, 'facet_value')
+		$queryBuilder->selectAlias($selected, 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
 			->from($facet->tableName)
-			->groupBy($field);
-		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: $field);
+			->groupBy($selected);
+		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: (string) $selected);
 		$this->applyBaseFilters(queryBuilder: $queryBuilder, facet: $facet);
 
 		return $queryBuilder;
@@ -1929,11 +1961,11 @@ class MagicFacetHandler {
 			query: $facet->baseQuery,
 			table: new MagicReadTable(schema: $facet->schema, registerId: $facet->register->getId(), tableName: $facet->tableName)
 		);
-		$columnRef = "t.{$facet->field}";
-		$queryBuilder->selectAlias($columnRef, 'facet_value')
+		$selected = $this->facetColumnRef(facet: $facet, ref: "t.{$facet->field}");
+		$queryBuilder->selectAlias($selected, 'facet_value')
 			->addSelect($queryBuilder->createFunction('COUNT(*) as doc_count'))
-			->groupBy($columnRef);
-		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: $columnRef);
+			->groupBy($selected);
+		$this->orderFacetGroups(queryBuilder: $queryBuilder, columnRef: (string) $selected);
 
 		return $queryBuilder;
 	}//end scopedTermsQuery()
@@ -2255,8 +2287,8 @@ class MagicFacetHandler {
 	 * @return array{from: string, to: string}|null The bounds or null.
 	 */
 	private function getDateBoundsForBucket(string $dateKey, string $interval): ?array {
-		if (isset(self::DATE_KEY_SUFFIXES[$interval]) === true) {
-			[$fromSuffix, $toSuffix] = self::DATE_KEY_SUFFIXES[$interval];
+		if (isset(self::dateTable(table: 'keySuffixes')[$interval]) === true) {
+			[$fromSuffix, $toSuffix] = self::dateTable(table: 'keySuffixes')[$interval];
 			return ['from' => $dateKey . $fromSuffix, 'to' => $dateKey . $toSuffix];
 		}
 
@@ -2361,18 +2393,31 @@ class MagicFacetHandler {
 			return isset($columns[strtolower($columnName)]);
 		}
 
+		$columns = $this->columnsOrNull(tableName: $tableName, columnName: $columnName);
+		return $columns !== null && isset($columns[strtolower($columnName)]);
+	}//end columnExists()
+
+	/**
+	 * The cached column set of a table, or null (after a warning) when it cannot be read.
+	 *
+	 * @param string $tableName  The table name.
+	 * @param string $columnName The column that was being checked, for the warning.
+	 *
+	 * @return array<string, bool>|null The columns.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md
+	 */
+	private function columnsOrNull(string $tableName, string $columnName): ?array {
 		try {
-			$columns = $this->cachedColumns(tableName: $tableName);
+			return $this->cachedColumns(tableName: $tableName);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicFacetHandler] Failed to check column existence',
 				context: ['file' => __FILE__, 'line' => __LINE__, 'tableName' => $tableName, 'column' => $columnName, 'error' => $e->getMessage()]
 			);
-			return false;
+			return null;
 		}
-
-		return isset($columns[strtolower($columnName)]);
-	}//end columnExists()
+	}//end columnsOrNull()
 
 	/**
 	 * The column set of a table (lowercased name => true), read once and then served from memory.
@@ -2529,6 +2574,8 @@ class MagicFacetHandler {
 	 * @param TableTermsFacet $facet        The table, schema and base query of the facet.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function applyObjectFieldFilters(IQueryBuilder $queryBuilder, TableTermsFacet $facet): void {
 		$properties = $facet->schema->getProperties();
@@ -2547,7 +2594,7 @@ class MagicFacetHandler {
 			}
 
 			$filter = new FacetColumnFilter(queryBuilder: $queryBuilder, columnName: $columnName);
-			$filter->matchesProperty(value: $value, propertyType: $properties[$key]['type'] ?? 'string');
+			$filter->matchesProperty(value: $value, propertyType: UntypedProperty::readType(config: $properties[$key] ?? null));
 		}
 	}//end applyObjectFieldFilters()
 
@@ -2681,7 +2728,7 @@ class MagicFacetHandler {
 	 * @return string PostgreSQL TO_CHAR date format string.
 	 */
 	private function getDateFormatForInterval(string $interval): string {
-		return self::PG_DATE_FORMATS[$interval] ?? 'YYYY-MM';
+		return self::dateTable(table: 'postgres')[$interval] ?? 'YYYY-MM';
 	}//end getDateFormatForInterval()
 
 	/**
@@ -2715,7 +2762,7 @@ class MagicFacetHandler {
 			return "CONCAT(YEAR({$field}), '-Q', QUARTER({$field}))";
 		}
 
-		$myFormat = self::MYSQL_DATE_FORMATS[$interval] ?? '%Y-%m';
+		$myFormat = self::dateTable(table: 'mysql')[$interval] ?? '%Y-%m';
 		return "DATE_FORMAT({$field}, '{$myFormat}')";
 	}//end buildDateKeyExpr()
 
@@ -2874,4 +2921,26 @@ class MagicFacetHandler {
 
 		return (new MagicFacetFieldLabel(db: $this->db, names: $this->cacheHandler))->labelOf(field: $field, value: $value);
 	}//end getFieldLabel()
+
+	/**
+	 * One of the date histogram tables, read once per process from
+	 * magic-facet-date-formats.json beside this class.
+	 *
+	 * `keySuffixes` turns a year or day bucket key into its from and to dates;
+	 * `postgres` is the TO_CHAR pattern of each interval; `mysql` the MariaDB/MySQL
+	 * DATE_FORMAT pattern of each interval but quarter (week is ISO year + ISO
+	 * week, matching PostgreSQL IYYY-IW).
+	 *
+	 * @param string $table `keySuffixes`, `postgres` or `mysql`.
+	 *
+	 * @return array<string, mixed> The table, keyed by interval.
+	 */
+	private static function dateTable(string $table): array {
+		static $tables = null;
+		if ($tables === null) {
+			$tables = json_decode((string) file_get_contents(__DIR__.'/magic-facet-date-formats.json'), true, 4, JSON_THROW_ON_ERROR);
+		}
+
+		return $tables[$table];
+	}//end dateTable()
 }//end class

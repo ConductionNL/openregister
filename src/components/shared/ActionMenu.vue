@@ -48,7 +48,7 @@ import l10nMethods from '../../composables/l10nMethods.js'
  *
  * @param {Event} [event] The pointerenter, focus or click event on the stand-in.
  * @return {Element|null} The stand-in box's parent, or null without one.
- * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
+ * @spec openspec/specs/admin-list-views/spec.md
  */
 function menuHostOf(event) {
 	return event?.currentTarget?.parentElement?.parentElement ?? null
@@ -59,7 +59,7 @@ function menuHostOf(event) {
  *
  * @param {Element} host The element the menu mounted into.
  * @return {HTMLElement|null} The menu toggle, else the first button, else null.
- * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
+ * @spec openspec/specs/admin-list-views/spec.md
  */
 function menuTriggerIn(host) {
 	return (
@@ -74,7 +74,7 @@ function menuTriggerIn(host) {
  * @param {HTMLElement} trigger The real menu's trigger.
  * @param {string} mode 'focus' or 'open'.
  * @return {void}
- * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
+ * @spec openspec/specs/admin-list-views/spec.md
  */
 function activateTrigger(trigger, mode) {
 	if (mode === 'open') {
@@ -152,7 +152,7 @@ export default {
 		 * Whether the stand-in trigger shows instead of the menu.
 		 *
 		 * @return {boolean} True until the plain menu is first needed.
-		 * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.1
+		 * @spec openspec/specs/admin-list-views/spec.md
 		 */
 		standingIn() {
 			return !this.eager && !this.primary && !this.inline && !this.menuMounted
@@ -169,7 +169,7 @@ export default {
 		 * @param {Event} [event] The pointerenter, focus or click event.
 		 * @param {string} [mode] 'focus' or 'open'; nothing for a pointer.
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-row-action-menus-on-demand/tasks.md#task-1.2
+		 * @spec openspec/specs/admin-list-views/spec.md
 		 */
 		async mountMenu(event, mode) {
 			if (this.menuMounted) {
