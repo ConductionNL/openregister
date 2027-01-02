@@ -28,16 +28,11 @@
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectExporterInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectNameCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
 use OCA\OpenRegister\Contract\ObjectSelection;
-use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
-use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
-use OCA\OpenRegister\Kernel\Contracts\Core\RevealInterface;
 use OCA\OpenRegister\Service\Export\ExportFilters;
 use OCA\OpenRegister\Service\Export\ExportRequest;
 use OCA\OpenRegister\Service\Export\ExportTable;
@@ -52,31 +47,23 @@ use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
-use OCA\OpenRegister\Service\Export\DocumentStyleReader;
-use OCA\OpenRegister\Kernel\Contracts\Core\AnonymousRedactionInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Service\Export\ExportServiceAccess;
 use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\ExportServiceReaders;
 use OCA\OpenRegister\Service\Export\Odt\OdtHouseStyle;
 use OCA\OpenRegister\Service\Export\Odt\OdtLayout;
 use OCA\OpenRegister\Service\Export\Odt\OdtWriter;
-use OCA\OpenRegister\Kernel\Contracts\Files\OfficeDocumentConversionInterface;
 use OCA\OpenRegister\Support\NameList;
-use OCP\IGroupManager;
 use OCP\IUser;
-use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RevealingProcess;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Export\SheetTitle;
 use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use PhpOffice\PhpSpreadsheet\Writer\Csv;
-use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
  * Service for exporting data to various formats
@@ -122,49 +109,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private const FIRST_DATA_ROW = 2;
 
 	/**
-	 * Register mapper instance
-	 *
-	 * @var RegisterMapperInterface
-	 */
-	private readonly RegisterMapperInterface $registerMapper;
-
-	/**
-	 * Group manager for checking admin group membership
-	 *
-	 * @var IGroupManager
-	 */
-	private readonly IGroupManager $groupManager;
-
-	/**
-	 * Object service for optimized object operations
-	 *
-	 * @var ObjectOperationsInterface
-	 */
-	private readonly ObjectOperationsInterface $objectService;
-
-	/**
-	 * Cache handler for UUID-to-name resolution
-	 *
-	 * @var ObjectNameCacheInterface
-	 */
-	private readonly ObjectNameCacheInterface $cacheHandler;
-
-	/**
-	 * Property RBAC handler for property-level authorization checks
-	 *
-	 * @var PropertyAccessInterface
-	 */
-	private readonly PropertyAccessInterface $propertyRbacHandler;
-
-	/**
-	 * The explicit-reveal rules: which values an export masks.
-	 *
-	 * @var RevealInterface
-	 */
-	private readonly RevealInterface $reveal;
-
-
-	/**
 	 * Optional register context used during sheet population.
 	 *
 	 * @var Register|null
@@ -177,34 +121,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @var array<string, true>
 	 */
 	private array $maskedColumns = [];
-
-	/**
-	 * Office server conversion; PDF output needs it.
-	 *
-	 * @var OfficeDocumentConversionInterface|null
-	 */
-	private readonly ?OfficeDocumentConversionInterface $officeConverter;
-
-	/**
-	 * Records, once per export, that it revealed audited values.
-	 *
-	 * @var ProcessRevealAuditInterface|null
-	 */
-	private readonly ?ProcessRevealAuditInterface $processAudit;
-
-	/**
-	 * Reads the organisation's house style for PDF output, when thematiq offers one.
-	 *
-	 * @var DocumentStyleReader|null
-	 */
-	private readonly ?DocumentStyleReader $documentStyle;
-
-	/**
-	 * Redacts personal data from a public document's rows.
-	 *
-	 * @var AnonymousRedactionInterface|null
-	 */
-	private readonly ?AnonymousRedactionInterface $redaction;
 
 	/**
 	 * The HTML of a PDF report section.
@@ -221,6 +137,13 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private readonly ExportFilters $filters;
 
 	/**
+	 * The optional office converter, reveal audit, house style and redaction.
+	 *
+	 * @var ExportServiceOutput
+	 */
+	private readonly ExportServiceOutput $output;
+
+	/**
 	 * Constructor for the ExportService.
 	 *
 	 * @param ExportServiceReaders     $readers The register mapper, object service and name cache.
@@ -228,50 +151,14 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @param ExportServiceOutput|null $output  The optional office converter, reveal audit, house style and redaction.
 	 */
 	public function __construct(
-		ExportServiceReaders $readers,
-		ExportServiceAccess $access,
+		private readonly ExportServiceReaders $readers,
+		private readonly ExportServiceAccess $access,
 		?ExportServiceOutput $output = null,
 	) {
-		$this->takeReadersAndAccess(readers: $readers, access: $access);
-		$this->takeOutput(output: ($output ?? new ExportServiceOutput()));
+		$this->output  = ($output ?? new ExportServiceOutput());
 		$this->pdfHtml = new PdfReportHtml();
 		$this->filters = new ExportFilters();
 	}//end __construct()
-
-	/**
-	 * Keep the readers and the access checks.
-	 *
-	 * @param ExportServiceReaders $readers The register mapper, object service and cache handler.
-	 * @param ExportServiceAccess  $access  The group manager, property RBAC handler and reveal.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Construction helper; no business logic.
-	 */
-	private function takeReadersAndAccess(ExportServiceReaders $readers, ExportServiceAccess $access): void {
-		$this->registerMapper      = $readers->registerMapper;
-		$this->objectService       = $readers->objectService;
-		$this->cacheHandler        = $readers->cacheHandler;
-		$this->groupManager        = $access->groupManager;
-		$this->propertyRbacHandler = $access->propertyRbacHandler;
-		$this->reveal              = $access->reveal;
-	}//end takeReadersAndAccess()
-
-	/**
-	 * Keep the office converter, reveal audit, house style and redaction.
-	 *
-	 * @param ExportServiceOutput $output The output services.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Construction helper; no business logic.
-	 */
-	private function takeOutput(ExportServiceOutput $output): void {
-		$this->officeConverter = $output->officeConverter;
-		$this->processAudit    = $output->processAudit;
-		$this->documentStyle   = $output->documentStyle;
-		$this->redaction       = $output->redaction;
-	}//end takeOutput()
 
 	/**
 	 * Check if the given user is in the admin group
@@ -287,7 +174,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		}
 
 		// Check if user is in admin group.
-		$adminGroup = $this->groupManager->get('admin');
+		$adminGroup = $this->access->groupManager->get('admin');
 		if ($adminGroup === null) {
 			return false;
 			// Admin group doesn't exist.
@@ -547,11 +434,11 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		return array_map(
 			function (array $row): array {
 				unset($row['@self']);
-				if ($this->redaction === null) {
+				if ($this->output->redaction === null) {
 					return (array)self::withoutSelf(data: $row);
 				}
 
-				return (array)$this->redaction->redact(data: $row);
+				return (array)$this->output->redaction->redact(data: $row);
 			},
 			$rows
 		);
@@ -693,7 +580,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$this->assertPdfAvailable();
 
 		$schema = $reader['schema'];
-		$this->maskedColumns = array_fill_keys($this->reveal->explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys($this->access->reveal->explicitProperties(schema: $schema), true);
 		$rows  = new RecordPdfRows(
 			readable: $this->propertyReadable(schema: $schema, data: $object->getObject()),
 			value: fn (string $name): ?string => $this->getObjectValue(object: $object, header: $name)
@@ -715,7 +602,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return \Closure(string): bool The check.
 	 */
 	private function propertyReadable(Schema $schema, array $data): \Closure {
-		return fn (string $name): bool => $this->propertyRbacHandler->canReadProperty(
+		return fn (string $name): bool => $this->access->propertyRbacHandler->canReadProperty(
 			property: new SchemaProperty(schema: $schema, name: $name),
 			request: new PropertyAccessRequest(object: $data)
 		);
@@ -862,7 +749,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 */
 	#[\Override]
 	public function isPdfAvailable(): bool {
-		return $this->officeConverter?->isAvailable() === true;
+		return $this->output->officeConverter?->isAvailable() === true;
 	}//end isPdfAvailable()
 
 	/**
@@ -887,7 +774,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @spec openspec/specs/export-pdf-format/spec.md#requirement-a-pdf-export-carries-the-organisations-house-style
 	 */
 	private function renderPdfDocument(array $sections, ?string $uid): string {
-		if ($this->officeConverter === null) {
+		if ($this->output->officeConverter === null) {
 			throw new OfficeServerRequiredException();
 		}
 
@@ -896,7 +783,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			layout: new OdtLayout(landscape: true, houseStyle: $this->houseStyleFor(uid: $uid))
 		);
 
-		return $this->officeConverter->odtToPdf(odtBytes: $odt);
+		return $this->output->officeConverter->odtToPdf(odtBytes: $odt);
 	}//end renderPdfDocument()
 
 	/**
@@ -907,14 +794,14 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return OdtHouseStyle|null The style, or null for none.
 	 */
 	private function houseStyleFor(?string $uid): ?OdtHouseStyle {
-		$profile = $this->documentStyle?->forUser(uid: $uid);
+		$profile = $this->output->documentStyle?->forUser(uid: $uid);
 
 		return OdtHouseStyle::withFonts(
 			style: OdtHouseStyle::withLogo(
 				style: OdtHouseStyle::fromProfile(profile: $profile),
-				logo: $this->documentStyle?->logo(profile: $profile)
+				logo: $this->output->documentStyle?->logo(profile: $profile)
 			),
-			fonts: ($this->documentStyle?->fonts(profile: $profile) ?? [])
+			fonts: ($this->output->documentStyle?->fonts(profile: $profile) ?? [])
 		);
 	}//end houseStyleFor()
 
@@ -1113,11 +1000,11 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$search = fn (): array => $this->searchSelection(query: $query, selection: $selection);
 
-		if ($this->processAudit === null) {
+		if ($this->output->processAudit === null) {
 			return $search();
 		}
 
-		return $this->processAudit->run(run: new RevealingProcess(process: 'export', runId: Uuid::v4()->toRfc4122()), operation: $search);
+		return $this->output->processAudit->run(run: new RevealingProcess(process: 'export', runId: Uuid::v4()->toRfc4122()), operation: $search);
 	}//end fetchObjectsForExport()
 
 	/**
@@ -1129,7 +1016,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @return array The search result.
 	 */
 	private function searchSelection(array $query, array $selection): array {
-		return $this->objectService->searchObjects(
+		return $this->readers->objectService->searchObjects(
 			query: $query,
 			_rbac: true,
 			_multitenancy: $selection['multitenancy'],
@@ -1155,7 +1042,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$query     = $selection['query'];
 		unset($query['_limit'], $query['_offset']);
 
-		return $this->objectService->countSearchObjects(
+		return $this->readers->objectService->countSearchObjects(
 			query: $query,
 			_rbac: true,
 			_multitenancy: $selection['multitenancy'],
@@ -1242,7 +1129,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 		$externalUuids = array_diff($uniqueUuids, array_keys($uuidToNameMap));
 
 		if (empty($externalUuids) === false) {
-			$externalNames = $this->cacheHandler->getMultipleObjectNames(array_values($externalUuids));
+			$externalNames = $this->readers->cacheHandler->getMultipleObjectNames(array_values($externalUuids));
 			$uuidToNameMap = array_merge($uuidToNameMap, $externalNames);
 		}
 
@@ -1377,7 +1264,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	private function getHeaders(ExportRequest $request, array $leftOut = []): array {
 		$schema = $request->schema;
 		// The export's explicit-reveal columns read masked, as on every other route.
-		$this->maskedColumns = array_fill_keys($this->reveal->explicitProperties(schema: $schema), true);
+		$this->maskedColumns = array_fill_keys($this->access->reveal->explicitProperties(schema: $schema), true);
 
 		// The id column comes first and contains the uuid.
 		$names = ['id'];
@@ -1512,7 +1399,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 			return false;
 		}
 
-		return $this->propertyRbacHandler->canReadProperty(
+		return $this->access->propertyRbacHandler->canReadProperty(
 			property: new SchemaProperty(schema: $schema, name: $field['name']),
 			request: new PropertyAccessRequest(object: [])
 		);
@@ -1607,7 +1494,7 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 
 		$value = $objectData[$header] ?? null;
 		if ($this->isMaskedValue(header: $header, value: $value) === true) {
-			return $this->reveal->mask(value: $value);
+			return $this->access->reveal->mask(value: $value);
 		}
 
 		return $this->convertValueToString(value: $value);
@@ -1902,6 +1789,6 @@ class ExportService implements ObjectExporterInterface, TablePdfRendererInterfac
 	 * @psalm-return list<\OCA\OpenRegister\Db\Schema>
 	 */
 	private function getSchemasForRegister(Register $register): array {
-		return $this->registerMapper->getSchemasByRegisterId($register->getId());
+		return $this->readers->registerMapper->getSchemasByRegisterId($register->getId());
 	}//end getSchemasForRegister()
 }//end class

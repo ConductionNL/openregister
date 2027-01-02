@@ -39,14 +39,11 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\ExportTooLargeException;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthOptions;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\ConnectionHealthReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReportCaller;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ScheduledReportUpdate;
 use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
-use OCA\OpenRegister\Kernel\Contracts\ScheduledTemplateReportInterface;
-use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
@@ -159,25 +156,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private readonly SchemaMapperInterface $schemaMapper;
 
 	/**
-	 * Collaborator, assigned from its bundle in the constructor.
-	 *
-	 * @var ExportService
-	 */
-	private readonly ExportService $exportService;
-
-	/**
 	 * The owner's user manager, session, Files root and notifications.
 	 *
 	 * @var ScheduledReportOwnerServices
 	 */
 	private readonly ScheduledReportOwnerServices $ownerServices;
-
-	/**
-	 * Collaborator, assigned from its bundle in the constructor.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
 
 	/**
 	 * Collaborator, assigned from its bundle in the constructor.
@@ -201,34 +184,6 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	private readonly IConfig $config;
 
 	/**
-	 * Collaborator, assigned from its bundle in the constructor.
-	 *
-	 * @var ExportProfileService|null
-	 */
-	private readonly ?ExportProfileService $profileService;
-
-	/**
-	 * Collaborator, assigned from its bundle in the constructor.
-	 *
-	 * @var ExportRunRecorder|null
-	 */
-	private readonly ?ExportRunRecorder $exportRuns;
-
-	/**
-	 * Runs the connection-health kind; null when it was not wired in.
-	 *
-	 * @var ConnectionHealthReportInterface|null
-	 */
-	private readonly ?ConnectionHealthReportInterface $connectionReports;
-
-	/**
-	 * Runs the report-template kind; null when it was not wired in.
-	 *
-	 * @var ScheduledTemplateReportInterface|null
-	 */
-	private readonly ?ScheduledTemplateReportInterface $templateReports;
-
-	/**
 	 * Expands the `@admins` recipient token; null when it was not wired in.
 	 *
 	 * @var AdminRecipientExpander|null
@@ -245,34 +200,15 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	public function __construct(
 		ScheduledReportStores $stores,
-		ScheduledReportExporters $exporters,
+		private readonly ScheduledReportExporters $exporters,
 		ScheduledReportDelivery $delivery,
-		LoggerInterface $logger,
+		private readonly LoggerInterface $logger,
 	) {
 		$this->mapper         = $stores->mapper;
 		$this->registerMapper = $stores->registerMapper;
 		$this->schemaMapper   = $stores->schemaMapper;
-		$this->logger         = $logger;
-		$this->takeExporters(exporters: $exporters);
 		$this->takeDelivery(delivery: $delivery);
 	}//end __construct()
-
-	/**
-	 * Keep the export engine, profile runner, run recorder and report renderers.
-	 *
-	 * @param ScheduledReportExporters $exporters Export engine, profile runner and run recorder.
-	 *
-	 * @return void
-	 *
-	 * @spec exclude Construction helper; no business logic.
-	 */
-	private function takeExporters(ScheduledReportExporters $exporters): void {
-		$this->exportService     = $exporters->exportService;
-		$this->profileService    = $exporters->profileService;
-		$this->exportRuns        = $exporters->exportRuns;
-		$this->connectionReports = $exporters->connectionReports;
-		$this->templateReports   = $exporters->templateReports;
-	}//end takeExporters()
 
 	/**
 	 * Keep the owner-facing services, the mail transport and the admin recipients.
@@ -749,11 +685,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-scheduled-report-generation
 	 */
 	private function templateOptions(mixed $options): array {
-		if ($this->templateReports === null) {
+		if ($this->exporters->templateReports === null) {
 			throw new InvalidArgumentException('Report templates are not available on this instance.');
 		}
 
-		return $this->templateReports->validOptions(options: $options);
+		return $this->exporters->templateReports->validOptions(options: $options);
 	}//end templateOptions()
 
 	/**
@@ -1419,11 +1355,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		}
 
 		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_REPORT_TEMPLATE) {
-			if ($this->templateReports === null) {
+			if ($this->exporters->templateReports === null) {
 				throw new RuntimeException('Report templates are not available on this instance.');
 			}
 
-			return $this->templateReports->run(options: $report->getOptionsArray(), now: new DateTimeImmutable());
+			return $this->exporters->templateReports->run(options: $report->getOptionsArray(), now: new DateTimeImmutable());
 		}
 
 		if ($report->getProfileId() !== null) {
@@ -1445,7 +1381,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$query = $this->exportQuery(report: $report, owner: $owner);
 		switch ($report->getFormat()) {
 			case 'csv':
-				$bytes = $this->exportService->exportToCsv(request: $this->exportRequest(query: $query));
+				$bytes = $this->exporters->exportService->exportToCsv(request: $this->exportRequest(query: $query));
 				return ['bytes' => $bytes, 'rowCount' => $this->countCsvRows(csv: $bytes)];
 			case 'pdf':
 				return $this->exportPdf(query: $query);
@@ -1462,7 +1398,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return array{bytes: string, rowCount: int} The workbook bytes and their row count.
 	 */
 	private function exportXlsx(ScheduledReportExportQuery $query): array {
-		$spreadsheet = $this->exportService->exportToExcel(request: $this->exportRequest(query: $query));
+		$spreadsheet = $this->exporters->exportService->exportToExcel(request: $this->exportRequest(query: $query));
 		return [
 			'bytes' => $this->spreadsheetToXlsxBytes(spreadsheet: $spreadsheet),
 			'rowCount' => $this->countSpreadsheetRows(spreadsheet: $spreadsheet),
@@ -1499,11 +1435,11 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md#requirement-a-scheduled-report-can-be-a-daily-connection-health-report
 	 */
 	private function runConnectionReport(ScheduledReportInterface&Entity $report): array {
-		if ($this->connectionReports === null) {
+		if ($this->exporters->connectionReports === null) {
 			throw new RuntimeException('The connection report is not available on this instance.');
 		}
 
-		return $this->connectionReports->run(options: $report->getOptionsArray(), now: new DateTimeImmutable());
+		return $this->exporters->connectionReports->run(options: $report->getOptionsArray(), now: new DateTimeImmutable());
 	}//end runConnectionReport()
 
 	/**
@@ -1529,15 +1465,15 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function runProfileExport(ScheduledReportInterface&Entity $report, \OCP\IUser $owner): array {
-		if ($this->profileService === null) {
+		if ($this->exporters->profileService === null) {
 			throw new RuntimeException(
 				'This scheduled report names export profile ' . (string)$report->getProfileId()
 				. ', and the export profile service is not available to run it.'
 			);
 		}
 
-		$profile = $this->profileService->find(id: (int)$report->getProfileId());
-		$written = $this->profileService->run(profile: $profile, actorUid: $owner->getUID());
+		$profile = $this->exporters->profileService->find(id: (int)$report->getProfileId());
+		$written = $this->exporters->profileService->run(profile: $profile, actorUid: $owner->getUID());
 
 		return ['bytes' => $written['bytes'], 'rowCount' => $written['rowCount']];
 	}//end runProfileExport()
@@ -1598,7 +1534,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @throws ExportTooLargeException When the pdf row cap is exceeded.
 	 */
 	private function exportPdf(ScheduledReportExportQuery $query): array {
-		$bytes = $this->exportService->exportToPdf(request: $this->exportRequest(query: $query));
+		$bytes = $this->exporters->exportService->exportToPdf(request: $this->exportRequest(query: $query));
 
 		return ['bytes' => $bytes, 'rowCount' => $this->bestEffortRowCount(query: $query)];
 	}//end exportPdf()
@@ -1614,7 +1550,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function bestEffortRowCount(ScheduledReportExportQuery $query): int {
 		try {
-			$spreadsheet = $this->exportService->exportToExcel(request: $this->exportRequest(query: $query));
+			$spreadsheet = $this->exporters->exportService->exportToExcel(request: $this->exportRequest(query: $query));
 			return $this->countSpreadsheetRows(spreadsheet: $spreadsheet);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
@@ -1674,8 +1610,8 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		};
 
 		// A template report writes the format its options name (ods and html included).
-		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_REPORT_TEMPLATE && $this->templateReports !== null) {
-			$extension = $this->templateReports->validOptions(options: $report->getOptionsArray())['format'];
+		if ($report->getKindOrDefault() === ScheduledReportInterface::KIND_REPORT_TEMPLATE && $this->exporters->templateReports !== null) {
+			$extension = $this->exporters->templateReports->validOptions(options: $report->getOptionsArray())['format'];
 		}
 
 		return $this->profileExtension(report: $report) ?? $extension;
@@ -1694,12 +1630,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @return string|null
 	 */
 	private function profileExtension(ScheduledReportInterface&Entity $report): ?string {
-		if ($report->getProfileId() === null || $this->profileService === null) {
+		if ($report->getProfileId() === null || $this->exporters->profileService === null) {
 			return null;
 		}
 
 		try {
-			return ($this->profileService->find(id: (int)$report->getProfileId())->getFormat() ?? 'csv');
+			return ($this->exporters->profileService->find(id: (int)$report->getProfileId())->getFormat() ?? 'csv');
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				message: '[ScheduledReportService] Could not read the profile format for the filename',
@@ -1837,12 +1773,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	private function recordRun(ScheduledReportRun $run): void {
-		if ($this->exportRuns === null) {
+		if ($this->exporters->exportRuns === null) {
 			return;
 		}
 
 		try {
-			$this->exportRuns->record(
+			$this->exporters->exportRuns->record(
 				origin: self::exportRunOrigin(run: $run),
 				content: $this->exportRunContent(run: $run),
 				file: $this->exportRunFile(run: $run),
@@ -1931,12 +1867,12 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-export-expires-and-the-row-outlives-the-file
 	 */
 	private function retentionFor(ScheduledReportInterface&Entity $report): ?int {
-		if ($report->getProfileId() === null || $this->profileService === null) {
+		if ($report->getProfileId() === null || $this->exporters->profileService === null) {
 			return ExportRunRecorder::DEFAULT_RETENTION_SECONDS;
 		}
 
 		try {
-			return $this->profileService->find(id: (int)$report->getProfileId())->getRetentionSeconds();
+			return $this->exporters->profileService->find(id: (int)$report->getProfileId())->getRetentionSeconds();
 		} catch (\Throwable $e) {
 			// The profile ran a moment ago; if it cannot be read now, the safe
 			// direction is the default expiry, never keeping a copy forever.

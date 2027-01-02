@@ -17,11 +17,15 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\OfficeServerRequiredException;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectExportRequest;
 use OCA\OpenRegister\Service\Export\ExportRequest;
+use OCA\OpenRegister\Service\Export\ExportServiceAccess;
+use OCA\OpenRegister\Service\Export\ExportServiceOutput;
 use OCA\OpenRegister\Service\Export\PdfReportHtml;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -46,16 +50,27 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Service\PropertyAccessRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Export\PdfReportHtml::class)]
+#[UsesClass(ExportServiceAccess::class)]
+#[UsesClass(ExportServiceOutput::class)]
 class ExportServicePrivateEdgesTest extends TestCase {
 
 	/**
 	 * A service built without its constructor; tests set what they need.
 	 *
+	 * @param PropertyAccessInterface|null $rbac The property RBAC handler, a mock when not given.
+	 *
 	 * @return ExportService
 	 */
-	private function service(): ExportService {
+	private function service(?PropertyAccessInterface $rbac = null): ExportService {
 		$service = (new ReflectionClass(ExportService::class))->newInstanceWithoutConstructor();
-		(new ReflectionClass(ExportService::class))->getProperty('reveal')->setValue($service, (new ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor());
+		$reveal  = (new ReflectionClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class))->newInstanceWithoutConstructor();
+		$access  = new ExportServiceAccess(
+			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			propertyRbacHandler: ($rbac ?? $this->createMock(originalClassName: PropertyAccessInterface::class)),
+			reveal: $reveal
+		);
+		self::set(service: $service, property: 'access', value: $access);
+		self::set(service: $service, property: 'output', value: new ExportServiceOutput());
 
 		return $service;
 	}//end service()
@@ -126,7 +141,6 @@ class ExportServicePrivateEdgesTest extends TestCase {
 	 */
 	public function testAPdfWithoutAnOfficeServerIsRefused(): void {
 		$service = $this->service();
-		self::set($service, 'officeConverter', null);
 
 		$this->expectException(OfficeServerRequiredException::class);
 		self::call($service, 'renderPdfDocument', ['<p>x</p>'], 'admin');
@@ -153,13 +167,12 @@ class ExportServicePrivateEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testATranslatablePropertyGetsAColumnPerLanguage(): void {
-		$service  = $this->service();
+		$rbac = $this->createMock(PropertyRbacHandler::class);
+		$rbac->method('canReadProperty')->willReturn(true);
+		$service  = $this->service(rbac: $rbac);
 		$register = new Register();
 		$register->setLanguages(['de', 'fr', 'de']);
 		self::set($service, 'contextRegister', $register);
-		$rbac = $this->createMock(PropertyRbacHandler::class);
-		$rbac->method('canReadProperty')->willReturn(true);
-		self::set($service, 'propertyRbacHandler', $rbac);
 
 		$schema = new Schema();
 		$schema->setProperties(['title' => ['type' => 'string', 'translatable' => true], 'code' => ['type' => 'string']]);

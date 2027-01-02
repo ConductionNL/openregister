@@ -91,10 +91,7 @@ class TmloService implements TmloServiceInterface, ObjectArchivalMetadataInterfa
 	 *
 	 * @var string[]
 	 */
-	public const VALID_ARCHIEFNOMINATIE = [
-		self::ARCHIEFNOMINATIE_BLIJVEND_BEWAREN,
-		self::ARCHIEFNOMINATIE_VERNIETIGEN,
-	];
+	public const VALID_ARCHIEFNOMINATIE = [self::ARCHIEFNOMINATIE_BLIJVEND_BEWAREN, self::ARCHIEFNOMINATIE_VERNIETIGEN];
 
 	/**
 	 * All valid archiefstatus values
