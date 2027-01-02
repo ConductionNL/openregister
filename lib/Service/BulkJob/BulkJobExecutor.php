@@ -39,12 +39,8 @@ use OCA\OpenRegister\Db\BulkJobMember;
 use OCA\OpenRegister\Db\BulkJobMemberMapperInterface;
 use OCA\OpenRegister\Db\IdCursor;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkActionRegistry;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCP\IUser;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
@@ -65,6 +61,13 @@ class BulkJobExecutor {
 	public const RULE_NOT_VISIBLE = 'the object does not exist, or the read rule on its schema does not include you';
 
 	/**
+	 * Refuses a member whose schema's update rule leaves the actor out.
+	 *
+	 * @var BulkJobWriteRule
+	 */
+	private readonly BulkJobWriteRule $writeRule;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param BulkJobExecutorStores   $stores   The persistence collaborators of the bulk job executor.
@@ -78,6 +81,7 @@ class BulkJobExecutor {
 		private readonly LoggerInterface $logger,
 		private readonly BulkJobSchemaVersions $versions = new BulkJobSchemaVersions(),
 	) {
+		$this->writeRule = new BulkJobWriteRule(schemas: $stores->schemaMapper, permissions: $services->permissionHandler);
 	}//end __construct()
 
 	/**
@@ -318,7 +322,7 @@ class BulkJobExecutor {
 			return new BulkJobRefusal(rule: self::RULE_NOT_VISIBLE);
 		}
 
-		return ($this->refusalFor(object: $object, actorUid: (string)$pass->job->getStartedBy())
+		return ($this->writeRule->refusalFor(object: $object, actorUid: (string)$pass->job->getStartedBy())
 			?? (new BulkActionInvoker())->apply(action: $pass->action, step: $pass->stepFor(object: $object, commit: false)));
 	}//end rehearse()
 
@@ -369,7 +373,7 @@ class BulkJobExecutor {
 			return new BulkJobRefusal(rule: self::RULE_NOT_VISIBLE);
 		}
 
-		return $this->refusalFor(object: $object, actorUid: (string)$pass->job->getStartedBy());
+		return $this->writeRule->refusalFor(object: $object, actorUid: (string)$pass->job->getStartedBy());
 	}//end gateOf()
 
 	/**
@@ -389,65 +393,6 @@ class BulkJobExecutor {
 		$member->setAppliedValues($plan[ReversibleBulkActionInterface::PLAN_APPLIED]);
 	}//end keepPlan()
 
-
-	/**
-	 * The refusal for an object the actor may not write, or null.
-	 *
-	 * An object the actor may not write is reported as refused, with the rule
-	 * that refused it, never as a skip (D-3).
-	 *
-	 * @param ObjectEntity $object The object.
-	 * @param string $actorUid The actor's uid.
-	 *
-	 * @return BulkActionOutcomeInterface|null The refusal, or null when the write is allowed.
-	 */
-	private function refusalFor(ObjectEntity $object, string $actorUid): ?BulkActionOutcomeInterface {
-		$schema = $this->schemaOf(object: $object);
-		if ($schema === null) {
-			return new BulkJobRefusal(rule: 'the schema of this object could not be resolved, so no write rule could be read');
-		}
-
-		$allowed = $this->services->permissionHandler->hasPermission(
-			ask: (new PermissionAsk(schema: $schema, action: 'update'))
-				->askedBy(userId: $actorUid, objectOwner: $object->getOwner())
-				->about(object: $object, register: null)
-		);
-
-		if ($allowed === true) {
-			return null;
-		}
-
-		return $this->deniedRefusal(schema: $schema, actorUid: $actorUid);
-	}//end refusalFor()
-
-	/**
-	 * The refusal naming the schema whose update rule leaves the actor out.
-	 *
-	 * @param Schema $schema   The schema of the object.
-	 * @param string $actorUid The actor's uid.
-	 *
-	 * @return BulkJobRefusal The refusal.
-	 */
-	private function deniedRefusal(Schema $schema, string $actorUid): BulkJobRefusal {
-		return new BulkJobRefusal(
-			rule: "the update rule on schema '".$schema->getTitle()."' does not include ".$actorUid
-		);
-	}//end deniedRefusal()
-
-	/**
-	 * The schema of an object, or null when it cannot be resolved.
-	 *
-	 * @param ObjectEntity $object The object
-	 *
-	 * @return Schema|null The schema
-	 */
-	private function schemaOf(ObjectEntity $object): ?Schema {
-		try {
-			return $this->stores->schemaMapper->find($object->getSchema());
-		} catch (\Throwable $exception) {
-			return null;
-		}
-	}//end schemaOf()
 
 	/**
 	 * What it would take to undo this action on this object, or null.
