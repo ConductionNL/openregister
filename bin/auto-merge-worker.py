@@ -24,6 +24,7 @@ import os
 import subprocess
 import sys
 import time
+from datetime import datetime, timezone
 
 if os.environ.get("PAT"):
     os.environ["GH_TOKEN"] = os.environ["PAT"]
@@ -45,6 +46,33 @@ def helper(cmd, ref):
 # Repo and base pairs only shard 0 (Ruben's login) can merge: mergingmary's fine-grained token is refused there with
 # "Resource not accessible by personal access token" (29 Dec 2026: 15 of 15 openregister refactoring PRs).
 SHARD0_ONLY = {("openregister", "feature/refactoring")}
+
+
+def frozen():
+    """Repos whose merges are frozen (accounts/merge-freeze.txt on the state branch: `<repo> <until UTC ISO>
+    [from=<UTC ISO>] <reason>`, one per line, # for comments): nothing merges into them from `from` (default now) until
+    `until` (2 Jan 2027: a rename of the Tables prototype's proto/integration needed an exclusive window, and merges
+    landed in the middle of it)."""
+    out = {}
+    try:
+        for line in open(os.path.join(rq.ST, "accounts", "merge-freeze.txt")):
+            parts = line.split("#")[0].split()
+            if len(parts) >= 2:
+                try:
+                    until = rq.ts(parts[1])
+                except ValueError:
+                    continue
+                now = datetime.now(timezone.utc)
+                start = next((p[5:] for p in parts[2:] if p.startswith("from=")), None)
+                try:
+                    start = rq.ts(start) if start else now
+                except ValueError:
+                    continue
+                if start <= now < until:
+                    out[parts[0]] = until
+    except OSError:
+        pass
+    return out
 
 
 def handed_off():
@@ -134,6 +162,9 @@ def main():
     a = ap.parse_args()
     deadline = time.time() + a.minutes * 60
     trusted = rq.authors()
+    freeze = frozen()
+    if freeze:
+        print("frozen: " + ", ".join(f"{r} until {u:%Y-%m-%d %H:%M}Z" for r, u in freeze.items()))
     counts = {"merged": 0, "auto": 0, "kicked": 0, "skipped": 0}
     prs = approved_prs()
     # Start each run elsewhere in the list: the oldest approved PRs are often conflicts, which every run would retry first.
@@ -163,6 +194,8 @@ def main():
         if time.time() > deadline or low_budget():
             return "late"
         ref = f"{rq.ORG}/{r}#{n}"
+        if r in freeze:
+            return "skipped"
         try:
             pr = rq.gh(f"repos/{rq.ORG}/{r}/pulls/{n}")
         except RuntimeError:
