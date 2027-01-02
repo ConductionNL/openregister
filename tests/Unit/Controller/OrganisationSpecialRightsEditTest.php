@@ -197,6 +197,55 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 	}//end testAMemberRenamesTheOrganisationWhileTheSpecialRightsStayLocked()
 
 	/**
+	 * @return array<string, array{0: array<string, mixed>, 1: string}>
+	 */
+	public static function administratorOnlyChanges(): array {
+		return [
+			'a quota' => [['storageQuota' => 5000], 'storageQuota'],
+			'the nested quota block' => [['quota' => ['objects' => 10]], 'objectQuota'],
+			'deactivating it' => [['active' => false], 'active'],
+			'its groups' => [['groups' => ['other-team']], 'groups'],
+			'another parent' => [['parent' => 'org-9'], 'parent'],
+			'a rule of the authorization block' => [['authorization' => self::storedWith('read', ['everyone'])], 'authorization'],
+		];
+	}//end administratorOnlyChanges()
+
+	/**
+	 * A member may not change the quotas, active state, groups, parent or authorization rules.
+	 *
+	 * @param array<string, mixed> $request The request a member sends.
+	 * @param string $field The field named in the refusal.
+	 */
+	#[DataProvider('administratorOnlyChanges')]
+	public function testAMemberIsRefusedTheAdministratorOnlyFields(array $request, string $field): void {
+		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
+		$this->request->method('getParams')->willReturn($request);
+		$this->organisationMapper->expects($this->never())->method('update');
+
+		$response = $this->controller->update('org-1');
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertStringContainsString($field, $response->getData()['error']);
+	}//end testAMemberIsRefusedTheAdministratorOnlyFields()
+
+	/**
+	 * An edit form that sends the stored quotas, active state and groups back unchanged is no change of them.
+	 */
+	public function testAMemberMaySendTheAdministratorFieldsBackUnchanged(): void {
+		$this->organisationService->method('isOrganisationAdmin')->willReturn(false);
+		$this->request->method('getParams')->willReturn(
+			[
+				'name' => 'Gemeente Utrecht',
+				'active' => $this->organisation->isActive(),
+				'groups' => $this->organisation->getGroups(),
+				'authorization' => self::STORED,
+			]
+		);
+
+		$this->assertNotSame(403, $this->controller->update('org-1')->getStatus());
+	}//end testAMemberMaySendTheAdministratorFieldsBackUnchanged()
+
+	/**
 	 * A rename without any authorization block, and a block whose holders only changed order, are no change of a special right.
 	 */
 	public function testAMemberMayRenameWithoutAnAuthorizationBlockAndReorderHolders(): void {

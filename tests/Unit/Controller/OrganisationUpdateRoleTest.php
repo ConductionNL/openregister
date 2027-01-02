@@ -163,8 +163,8 @@ class OrganisationUpdateRoleTest extends TestCase {
 	 */
 	public static function adminOnlyChanges(): array {
 		return [
-			'the storage quota' => [['storageQuota' => 1000000], 'quota'],
-			'the object quota' => [['objectQuota' => 5], 'quota'],
+			'the storage quota' => [['storageQuota' => 1000000], 'storageQuota'],
+			'the object quota' => [['objectQuota' => 5], 'objectQuota'],
 			'the active flag' => [['active' => false], 'active'],
 			'the parent' => [['parent' => 'other-org'], 'parent'],
 			'the groups' => [['groups' => ['everyone']], 'groups'],

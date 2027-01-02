@@ -86,37 +86,6 @@ class OrganisationController extends Controller {
 	use HandlesExceptionsTrait;
 
 	/**
-	 * What a member may edit: the descriptive fields of an organisation. Everything else
-	 * (quotas, active, parent, groups, the authorization block) needs an administrator or the owner.
-	 *
-	 * @var array<int, string>
-	 */
-	private const MEMBER_EDITABLE = [
-		'name',
-		'description',
-		'slug',
-		'summary',
-		'oin',
-		'tooi',
-		'rsin',
-		'kvk',
-		'legalName',
-		'pki',
-		'image',
-		'contactEmail',
-		'updated',
-		'created',
-		'authorization',
-	];
-
-	/**
-	 * The authorization keys a member's save may leave out without changing anything: the retired rights.
-	 *
-	 * @var array<int, string>
-	 */
-	private const RETIRED_RIGHTS = ['object_publish', 'dashboard_view'];
-
-	/**
 	 * The flat quota fields an update reads, and the setter each one calls.
 	 *
 	 * @var array<string, string>
@@ -128,6 +97,23 @@ class OrganisationController extends Controller {
 		'userQuota' => 'setUserQuota',
 		'objectQuota' => 'setObjectQuota',
 		'objectQuotaSchema' => 'setObjectQuotaSchema',
+	];
+
+	/**
+	 * The entity properties an update may change that only an administrator or the owner writes.
+	 *
+	 * @var array<int, string>
+	 */
+	private const ADMINISTRATOR_FIELDS = [
+		'storageQuota',
+		'bandwidthQuota',
+		'requestQuota',
+		'userQuota',
+		'objectQuota',
+		'objectQuotaSchema',
+		'active',
+		'groups',
+		'authorization',
 	];
 
 	/**
@@ -2052,13 +2038,82 @@ class OrganisationController extends Controller {
 			return null;
 		}
 
-		$keys = $this->changedByMember(uuid: $uuid, data: $data);
-		if ($keys === []) {
-			return null;
+		$organisation = $this->organisationMapper->findByUuid($uuid);
+		$keys = $this->changedSpecialRights(organisation: $organisation, data: $data);
+		if ($keys !== []) {
+			return self::errorAnswer(error: self::specialRightsRefusal(keys: $keys), status: Http::STATUS_FORBIDDEN);
 		}
 
-		return self::errorAnswer(error: self::specialRightsRefusal(keys: $keys), status: Http::STATUS_FORBIDDEN);
+		$fields = $this->changedAdministratorFields(organisation: $organisation, data: $data);
+		if ($fields !== []) {
+			$named = implode(separator: ', ', array: $fields);
+
+			return self::errorAnswer(
+				error: 'Only an administrator or an administrator of this organisation may change '.$named.'.',
+				status: Http::STATUS_FORBIDDEN
+			);
+		}
+
+		return null;
 	}//end updateRefusal()
+
+	/**
+	 * The fields only an administrator or the owner may change that a request would change.
+	 *
+	 * Quotas, the active state, groups, the parent and the authorization rules stay
+	 * administrator-or-owner; the special rights inside the authorization block are
+	 * refused on their own, so they are left out of the comparison here.
+	 *
+	 * @param object               $organisation Organisation entity.
+	 * @param array<string, mixed> $data         The request data.
+	 *
+	 * @return string[] The names of the fields the request would change.
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+	 */
+	private function changedAdministratorFields(object $organisation, array $data): array {
+		$edited = clone $organisation;
+		$this->applyFieldUpdates(organisation: $edited, data: $data);
+
+		$fields = [];
+		foreach (self::ADMINISTRATOR_FIELDS as $field) {
+			if (self::fieldDiffers(field: $field, before: $organisation, after: $edited) === true) {
+				$fields[] = $field;
+			}
+		}
+
+		if (array_key_exists('parent', $data) === true
+			&& self::normalisedParent(parent: $data['parent']) !== $organisation->getParent()
+		) {
+			$fields[] = 'parent';
+		}
+
+		return $fields;
+	}//end changedAdministratorFields()
+
+	/**
+	 * Whether a field holds another value on the edited organisation than on the stored one.
+	 *
+	 * The authorization block is compared without its special rights, which are refused separately.
+	 *
+	 * @param string $field  The entity property.
+	 * @param object $before The stored organisation.
+	 * @param object $after  The organisation with the request applied.
+	 *
+	 * @return bool
+	 */
+	private static function fieldDiffers(string $field, object $before, object $after): bool {
+		$getter = 'get'.ucfirst($field);
+		$stored = $before->$getter();
+		$edited = $after->$getter();
+
+		if ($field === 'authorization') {
+			$stored = array_diff_key(((array) $stored), array_flip(OrganisationSpecialRightsInterface::ALL));
+			$edited = array_diff_key(((array) $edited), array_flip(OrganisationSpecialRightsInterface::ALL));
+		}
+
+		return $stored != $edited;
+	}//end fieldDiffers()
 
 	/**
 	 * The special rights a request would change on an organisation.
@@ -2088,101 +2143,6 @@ class OrganisationController extends Controller {
 			)
 		);
 	}//end changedSpecialRights()
-
-	/**
-	 * What a member's request would change that only an administrator or the owner may.
-	 *
-	 * @param string               $uuid Organisation UUID.
-	 * @param array<string, mixed> $data The request data.
-	 *
-	 * @return string[] The names of the special rights and fields.
-	 *
-	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
-	 */
-	private function changedByMember(string $uuid, array $data): array {
-		$organisation = $this->organisationMapper->findByUuid($uuid);
-
-		return array_merge(
-			$this->changedSpecialRights(organisation: $organisation, data: $data),
-			$this->changedAdminFields(organisation: $organisation, data: $data)
-		);
-	}//end changedByMember()
-
-	/**
-	 * The fields a request would change that only an administrator or the owner may change.
-	 *
-	 * The request is applied to a copy and compared with the stored organisation, so a form that
-	 * sends the whole organisation back changes nothing it did not edit.
-	 *
-	 * @param object               $organisation Organisation entity.
-	 * @param array<string, mixed> $data         The request data.
-	 *
-	 * @return string[] The names of the changed fields.
-	 *
-	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
-	 */
-	private function changedAdminFields(object $organisation, array $data): array {
-		$probe = clone $organisation;
-		$this->applyFieldUpdates(organisation: $probe, data: $data);
-		$before = $organisation->jsonSerialize();
-		$after  = $probe->jsonSerialize();
-
-		$changed = self::changedKeys(before: $before, after: $after);
-
-		if (self::otherRightsChanged(before: $before, after: $after) === true) {
-			$changed[] = 'authorization';
-		}
-
-		if ($this->parentChanged(organisation: $organisation, data: $data) === true) {
-			$changed[] = 'parent';
-		}
-
-		return array_values(array_unique($changed));
-	}//end changedAdminFields()
-
-	/**
-	 * The keys, outside what a member may edit, whose value differs between the stored and the changed organisation.
-	 *
-	 * @param array<string, mixed> $before The stored organisation, serialised.
-	 * @param array<string, mixed> $after  The organisation with the request applied.
-	 *
-	 * @return array<int, string|int>
-	 */
-	private static function changedKeys(array $before, array $after): array {
-		return array_keys(
-			array_filter(
-				$after,
-				static fn (mixed $value, string|int $key): bool => in_array($key, self::MEMBER_EDITABLE, true) === false && ($before[$key] ?? null) != $value,
-				ARRAY_FILTER_USE_BOTH
-			)
-		);
-	}//end changedKeys()
-
-	/**
-	 * Whether the authorization block changed outside the special rights and the retired ones.
-	 *
-	 * @param array<string, mixed> $before The stored organisation, serialised.
-	 * @param array<string, mixed> $after  The organisation with the request applied.
-	 *
-	 * @return bool
-	 */
-	private static function otherRightsChanged(array $before, array $after): bool {
-		$skip = array_flip(array_merge(OrganisationSpecialRightsInterface::ALL, self::RETIRED_RIGHTS));
-
-		return array_diff_key((array)($before['authorization'] ?? []), $skip) != array_diff_key((array)($after['authorization'] ?? []), $skip);
-	}//end otherRightsChanged()
-
-	/**
-	 * Whether the request moves the organisation under another parent.
-	 *
-	 * @param object               $organisation Organisation entity.
-	 * @param array<string, mixed> $data         The request data.
-	 *
-	 * @return bool
-	 */
-	private function parentChanged(object $organisation, array $data): bool {
-		return array_key_exists('parent', $data) === true && self::normalisedParent(parent: $data['parent']) !== $organisation->getParent();
-	}//end parentChanged()
 
 	/**
 	 * Whether the sent holders of a right differ from the stored ones.
