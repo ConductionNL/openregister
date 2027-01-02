@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Delegation;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * the detail and the grant, and only some refusals let the caller ask for consent.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
 class DelegationVerdictTest extends TestCase {
 
 	/**

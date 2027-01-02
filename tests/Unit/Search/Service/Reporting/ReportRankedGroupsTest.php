@@ -24,14 +24,14 @@ final class ReportRankedGroupsTest extends TestCase {
 	public function testGroupsComeLargestFirstThenByKey(): void {
 		$groups = (new ReportRankedGroups())->fromCounts(['b' => 1, 'c' => 3, 'a' => 1]);
 
-		$this->assertSame([['key' => 'c', 'value' => 3], ['key' => 'a', 'value' => 1], ['key' => 'b', 'value' => 1]], $groups);
+		$this->assertSame(expected: [['key' => 'c', 'value' => 3], ['key' => 'a', 'value' => 1], ['key' => 'b', 'value' => 1]], actual: $groups);
 	}
 
 	public function testANumericKeyBecomesText(): void {
-		$this->assertSame([['key' => '7', 'value' => 2]], (new ReportRankedGroups())->fromCounts([7 => 2]));
+		$this->assertSame(expected: [['key' => '7', 'value' => 2]], actual: (new ReportRankedGroups())->fromCounts([7 => 2]));
 	}
 
 	public function testNoCountsGiveNoGroups(): void {
-		$this->assertSame([], (new ReportRankedGroups())->fromCounts([]));
+		$this->assertSame(expected: [], actual: (new ReportRankedGroups())->fromCounts([]));
 	}
 }

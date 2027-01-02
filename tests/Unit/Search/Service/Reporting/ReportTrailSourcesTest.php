@@ -43,51 +43,51 @@ final class ReportTrailSourcesTest extends TestCase {
 	 */
 	private function sectionRun(string $type): ReportSectionRun {
 		$section = ['type' => 'total', 'title' => 'All'];
-		return new ReportSectionRun(new ReportSectionSource(['dataSource' => ['type' => $type]], $section), $section, new ReportPeriod('2026-03-01', '2026-03-31'));
+		return new ReportSectionRun(source: new ReportSectionSource(template: ['dataSource' => ['type' => $type]], section: $section), section: $section, period: new ReportPeriod(from: '2026-03-01', to: '2026-03-31'));
 	}
 
 	/**
 	 * A search trail counter whose trail counts the given number, for an administrator.
 	 */
 	private function searchTrail(int $count): ReportSearchTrailCounts {
-		$trail = $this->createMock(CountableSearchTrailInterface::class);
+		$trail = $this->createMock(type: CountableSearchTrailInterface::class);
 		$trail->method('count')->willReturn($count);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
-		return new ReportSearchTrailCounts($trail, new ReportAdministratorGuard($session, $groups));
+		return new ReportSearchTrailCounts(trail: $trail, guard: new ReportAdministratorGuard(userSession: $session, groups: $groups));
 	}
 
 	public function testASearchTrailSectionIsCountedByTheSearchTrail(): void {
-		$audit = $this->createMock(ReportAuditTrailCounts::class);
+		$audit = $this->createMock(type: ReportAuditTrailCounts::class);
 		$audit->expects($this->never())->method('data');
 
-		$data = (new ReportTrailSources(auditTrail: $audit, searchTrail: $this->searchTrail(7)))->data($this->sectionRun('searchTrail'));
+		$data = (new ReportTrailSources(auditTrail: $audit, searchTrail: $this->searchTrail(count: 7)))->data($this->sectionRun(type: 'searchTrail'));
 
-		$this->assertSame(['groups' => [['key' => 'All', 'value' => 7]]], $data);
+		$this->assertSame(expected: ['groups' => [['key' => 'All', 'value' => 7]]], actual: $data);
 	}
 
 	public function testAnAuditTrailSectionIsCountedByTheAuditTrail(): void {
-		$audit = $this->createMock(ReportAuditTrailCounts::class);
+		$audit = $this->createMock(type: ReportAuditTrailCounts::class);
 		$audit->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'All', 'value' => 3]]]);
 
-		$data = (new ReportTrailSources(auditTrail: $audit, searchTrail: $this->searchTrail(7)))->data($this->sectionRun('auditTrail'));
+		$data = (new ReportTrailSources(auditTrail: $audit, searchTrail: $this->searchTrail(count: 7)))->data($this->sectionRun(type: 'auditTrail'));
 
-		$this->assertSame(['groups' => [['key' => 'All', 'value' => 3]]], $data);
+		$this->assertSame(expected: ['groups' => [['key' => 'All', 'value' => 3]]], actual: $data);
 	}
 
 	public function testATrailWithoutACounterIsRefusedNamingIt(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('The search trail is not available as a report data source here');
-		(new ReportTrailSources())->data($this->sectionRun('searchTrail'));
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'The search trail is not available as a report data source here');
+		(new ReportTrailSources())->data($this->sectionRun(type: 'searchTrail'));
 	}
 
 	public function testTheAuditTrailWithoutACounterKeepsItsMessage(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('The audit trail is not available as a report data source here');
-		(new ReportTrailSources())->data($this->sectionRun('auditTrail'));
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'The audit trail is not available as a report data source here');
+		(new ReportTrailSources())->data($this->sectionRun(type: 'auditTrail'));
 	}
 }

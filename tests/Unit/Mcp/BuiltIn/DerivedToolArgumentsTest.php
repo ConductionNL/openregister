@@ -74,11 +74,11 @@ final class DerivedToolArgumentsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('pages')]
-	public function testPage(array $arguments, int $page, int $pageSize): void {
+	public function testThePageIsAtLeastOneAndTheSizeIsCapped(array $arguments, int $page, int $pageSize): void {
 		$window = $this->arguments->page(arguments: $arguments);
 
 		$this->assertSame([$page, $pageSize], [$window->page, $window->pageSize]);
-	}//end testPage()
+	}//end testThePageIsAtLeastOneAndTheSizeIsCapped()
 
 	/**
 	 * The window config carries the limit, the offset, the filters and the calculations extension.

@@ -1,0 +1,14 @@
+{
+  "change": "report-conditional-share",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 23813,
+  "feature_branch": "feature/23813/report-conditional-share",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Write the OpenSpec change report-conditional-share", "status": "done"},
+    {"id": 2, "title": "Add the option to the grouped count section and the template validation", "status": "done"},
+    {"id": 3, "title": "Writers and tests", "status": "done"}
+  ]
+}

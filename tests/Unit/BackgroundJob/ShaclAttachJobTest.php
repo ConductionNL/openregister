@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Shacl\ShaclAttachStep;
 use OCA\OpenRegister\Service\Shacl\ShapesAttachRequest;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -41,15 +43,16 @@ use RuntimeException;
  * A large shapes document is attached in the background, and the pending
  * record is cleared or carries the refusal (shacl-validation design 7).
  *
- * @covers \OCA\OpenRegister\BackgroundJob\ShaclAttachJob
- * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachRun
- * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachStep
- * @covers \OCA\OpenRegister\Service\Shacl\ShaclAttachOutcome
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
- * @uses \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\ShaclAttachJob::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachStep::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ShaclAttachJobTest extends TestCase
 {
 

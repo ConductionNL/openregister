@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationGraphShapes::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationGraphSources::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\GraphWalk::class)]
 class RelationGraphServiceTest extends TestCase {
 	/**
 	 * Every uuid the object store was asked for, in order.

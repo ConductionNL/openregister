@@ -125,6 +125,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\AuthorizationUnresolvableException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEntryMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearanceRules::class)]
 final class MagicRbacRemainingBranchesTest extends TestCase {
 
 	/**

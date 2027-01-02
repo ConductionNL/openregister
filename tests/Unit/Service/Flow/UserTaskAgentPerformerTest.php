@@ -86,6 +86,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskAgentRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\UserTaskConfigForm::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ReleasedArguments::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class UserTaskAgentPerformerTest extends TestCase {
 
 	/**

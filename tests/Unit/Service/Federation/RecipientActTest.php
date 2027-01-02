@@ -19,9 +19,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Federation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Federation\RecipientAct;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Federation\RecipientAct::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class RecipientActTest extends TestCase
 {
     public function testAnActCarriesItsObjectAndVerb(): void

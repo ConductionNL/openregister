@@ -16,9 +16,12 @@ exports[`LockObject.lockObject (golden) locks with a process and duration 1`] = 
   },
   "calls": [
     [
+      "reg-sch",
       "obj-1",
-      "review",
-      60,
+      {
+        "duration": 60,
+        "process": "review",
+      },
     ],
   ],
   "during": true,
@@ -42,9 +45,12 @@ exports[`LockObject.lockObject (golden) locks without a process or duration 1`] 
   },
   "calls": [
     [
+      "reg-sch",
       "obj-1",
-      undefined,
-      undefined,
+      {
+        "duration": undefined,
+        "process": undefined,
+      },
     ],
   ],
   "during": true,
@@ -68,9 +74,12 @@ exports[`LockObject.lockObject (golden) reports a failure without a message 1`] 
   },
   "calls": [
     [
+      "reg-sch",
       "obj-1",
-      "p",
-      5,
+      {
+        "duration": 5,
+        "process": "p",
+      },
     ],
   ],
   "during": true,
@@ -94,9 +103,12 @@ exports[`LockObject.lockObject (golden) reports a refusal 1`] = `
   },
   "calls": [
     [
+      "reg-sch",
       "obj-1",
-      "p",
-      5,
+      {
+        "duration": 5,
+        "process": "p",
+      },
     ],
   ],
   "during": true,

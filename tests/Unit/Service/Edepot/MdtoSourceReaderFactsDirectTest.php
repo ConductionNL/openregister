@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalFactKey::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Edepot\ArchivalSource::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MdtoSourceReaderFactsDirectTest extends TestCase {
 
 	/**

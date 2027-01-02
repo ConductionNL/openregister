@@ -60,6 +60,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractTaskSequenceEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\TaskSequenceRejectedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceCloser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskSequenceProgress::class)]
 class TaskSequenceServiceTest extends TestCase {
 
 	private TaskSequenceMapper&MockObject $sequences;

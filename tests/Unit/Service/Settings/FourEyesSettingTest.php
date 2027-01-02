@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 final class FourEyesSettingTest extends TestCase {
 
 	/**

@@ -26,7 +26,6 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Object\RouteUrlTemplate;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -212,12 +211,11 @@ class ActivityEntries {
 	 * @return string
 	 */
 	private function dashboardUrl(): string {
-		return RouteUrlTemplate::absolute(
-			urls: $this->links->urls,
-			route: 'openregister.dashboard.page',
-			templates: $this->links->routeCache(),
-			scope: $this->links->routeScope()
-		);
+		if ($this->links->routes === null) {
+			return $this->links->urls->linkToRouteAbsolute('openregister.dashboard.page');
+		}
+
+		return $this->links->routes->absolute(route: 'openregister.dashboard.page');
 	}//end dashboardUrl()
 
 	/**

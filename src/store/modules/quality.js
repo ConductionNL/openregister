@@ -24,6 +24,7 @@
  * @spec openspec/changes/mdm-survivorship-override/tasks.md#2.1
  */
 
+import { readSessionSourcePick, writeSessionSourcePick } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
@@ -192,11 +193,14 @@ function keepMergeOperations(store, page) {
  * @spec exclude Client-side initial state of the quality store.
  */
 function qualityListingState() {
+	// The pick made earlier in the session, shared with the library's picker pages.
+	const pick = readSessionSourcePick()
+
 	return {
 		// Shared (register, schema) selection — held here so switching
-		// between the four MDM views keeps the same selection.
-		selectedRegister: null,
-		selectedSchema: null,
+		// between the MDM views keeps the same selection.
+		selectedRegister: pick.register || null,
+		selectedSchema: pick.schema || null,
 		registers: [],
 		schemas: [],
 		qualityStats: null,
@@ -351,11 +355,15 @@ export const useQualityStore = defineStore('quality', {
 		 *
 		 * @param {string|number|null} register Register id/slug.
 		 * @param {string|number|null} schema   Schema id/slug.
-		 * @spec exclude client-state setter — shared selection, no backend contract.
+		 * @spec openspec/specs/mdm-frontend/spec.md#scenario-selection-persists-across-mdm-views
 		 */
 		setSelection(register, schema) {
 			this.selectedRegister = register || null
 			this.selectedSchema = schema || null
+			writeSessionSourcePick({
+				register: this.selectedRegister === null ? '' : String(this.selectedRegister),
+				schema: this.selectedSchema === null ? '' : String(this.selectedSchema),
+			})
 		},
 
 		/**

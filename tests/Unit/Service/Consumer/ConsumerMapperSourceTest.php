@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ResolvedConsumer::class)]
 #[UsesClass(ConsumerIdentity::class)]
 #[UsesClass(ConsumerAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Consumer::class)]
 final class ConsumerMapperSourceTest extends TestCase {
 
 	private function consumer(string $name, ?string $type, array $configuration = [], ?string $userId = 'svc-user'): Consumer {

@@ -1,11 +1,14 @@
 {
     "translations": {
         "Chat": "Chat",
+        "Transparency": "Transparency",
+        "Widgets: {count}": "Widgets: {count}",
         "Direct message": "Direct message",
         "Group": "Group",
         "System": "System",
         "Note to self": "Note to self",
         "The key needs a value for: %s.": "The key needs a value for: %s.",
+        "The field \"%3$s\" asks a \"%1$s\" called \"%2$s\", and nothing on this server knows what a \"%1$s\" is. Is its app installed?": "The field \"%3$s\" asks a \"%1$s\" called \"%2$s\", and nothing on this server knows what a \"%1$s\" is. Is its app installed?",
         "category must be \"%s\" or \"%s\"": "category must be \"%s\" or \"%s\"",
         "Trying a code step needs the right %s.": "Trying a code step needs the right %s.",
         "items must be a list of at most %s objects.": "items must be a list of at most %s objects.",

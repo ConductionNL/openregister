@@ -1,0 +1,13 @@
+{
+  "change": "manifest-schema-copies",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 22855,
+  "feature_branch": "feature/22855/manifest-schema-copies",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "1.1 Allow the runtime copy in the spec", "status": "done"},
+    {"id": 2, "title": "1.2 Test the two copies", "status": "done"}
+  ]
+}

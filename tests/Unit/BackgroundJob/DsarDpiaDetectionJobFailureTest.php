@@ -55,6 +55,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditEventOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class DsarDpiaDetectionJobFailureTest extends TestCase {
 
 	private IAppConfig&MockObject $appConfig;

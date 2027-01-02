@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Files\Service\NoteLockService::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NoteEditForbiddenException::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\NoteAccounts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteSyncFields::class)]
 class NoteLockServiceTest extends TestCase {
 
 	/**

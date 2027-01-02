@@ -108,22 +108,25 @@ final class LifecycleEdgeMode {
 	 * Edges mode stands in for provider mode, where the app published a refused
 	 * move as blocked itself, so a list reader sees the refusal before the click.
 	 *
-	 * @param array<string, mixed>       $annotation The lifecycle annotation as it applies to the object.
-	 * @param list<array<string, mixed>> $available  The moves as listed.
-	 * @param array<string, mixed>       $object     The object payload; the reader is the session user.
+	 * @param array<string, mixed> $annotation The lifecycle annotation as it applies to the object.
+	 * @param array<string, mixed> $listing    The moves as listed (`available`) and the object payload (`object`);
+	 *                                         the reader is the session user.
+	 *
+	 * @psalm-param array{available: list<array<string, mixed>>, object: array<string, mixed>} $listing
 	 *
 	 * @return list<array<string, mixed>>
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function withVerdicts(array $annotation, array $available, array $object): array {
+	public function withVerdicts(array $annotation, array $listing): array {
+		$available = $listing['available'];
 		if (isset($annotation['edges']) === false || $this->verdicts === null) {
 			return $available;
 		}
 
 		$declared = $this->declaredInputs(annotation: $annotation);
 		$userId   = (string)$this->userSession->getUser()?->getUID();
-		$question = (new LifecycleEdgeQuestion(object: $object, userId: $userId))->withDeclared(declared: $declared);
+		$question = (new LifecycleEdgeQuestion(object: $listing['object'], userId: $userId))->withDeclared(declared: $declared);
 
 		return $this->verdicts->mark(available: $available, question: $question);
 	}//end withVerdicts()

@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\ApiVersion;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface;
+
 /**
  * The outcome of reading a request for the version it speaks.
  *

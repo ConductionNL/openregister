@@ -65,10 +65,6 @@ jest.mock('./views/search/SearchIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'SearchIndex' },
 }))
-jest.mock('./views/files/FilesIndex.vue', () => ({
-	__esModule: true,
-	default: { name: 'FilesIndex' },
-}))
 jest.mock('./views/configuration/ConfigurationsIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'ConfigurationsIndex' },
@@ -121,13 +117,21 @@ jest.mock('./views/account/MyAccount.vue', () => ({
 	__esModule: true,
 	default: { name: 'MyAccount' },
 }))
-jest.mock('./views/avg/AvgIndex.vue', () => ({
+jest.mock('./views/avg/widgets/AvgDsarWidget.vue', () => ({
 	__esModule: true,
-	default: { name: 'AvgIndex' },
+	default: { name: 'AvgDsarWidget' },
 }))
-jest.mock('./views/reports/ReportsIndex.vue', () => ({
+jest.mock('./views/avg/widgets/AvgCasesWidget.vue', () => ({
 	__esModule: true,
-	default: { name: 'ReportsIndex' },
+	default: { name: 'AvgCasesWidget' },
+}))
+jest.mock('./dialogs/avg/EditActivityDialog.vue', () => ({
+	__esModule: true,
+	default: { name: 'EditActivityDialog' },
+}))
+jest.mock('./dialogs/avg/ArchiveActivityDialog.vue', () => ({
+	__esModule: true,
+	default: { name: 'ArchiveActivityDialog' },
 }))
 jest.mock('./views/reports/ReportView.vue', () => ({
 	__esModule: true,
@@ -177,7 +181,6 @@ const EXPECTED = [
 	['ApplicationDetails', 'ApplicationDetails'],
 	['ObjectsIndex', 'ObjectsIndex'],
 	['SearchIndex', 'SearchIndex'],
-	['FilesIndex', 'FilesIndex'],
 	['ConfigurationsIndex', 'ConfigurationsIndex'],
 	['DeletedIndex', 'DeletedIndex'],
 	['AuditTrailIndex', 'AuditTrailIndex'],
@@ -191,42 +194,45 @@ const EXPECTED = [
 	['EntityDetail', 'EntityDetail'],
 	['TemplatesIndex', 'TemplatesIndex'],
 	['MyAccount', 'MyAccount'],
-	['AvgIndex', 'AvgIndex'],
-	['ReportsIndex', 'ReportsIndex'],
+	['AvgDsarWidget', 'AvgDsarWidget'],
+	['AvgCasesWidget', 'AvgCasesWidget'],
+	['EditActivityDialog', 'EditActivityDialog'],
+	['ArchiveActivityDialog', 'ArchiveActivityDialog'],
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
 	['QualityIndex', 'QualityIndex'],
+	['MdmMergeWizardModal', 'MdmMergeWizardModal'],
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],
 	['QueueHealthIndex', 'QueueHealthIndex'],
 	['OperationsConsoleIndex', 'OperationsConsoleIndex'],
 	['MergeOperationsIndex', 'MergeOperationsIndex'],
 ]
 
-// Modal entries the manifest opens through open-modal row actions.
-const MODALS = [['MdmMergeWizardModal', 'MdmMergeWizardModal']]
+/**
+ * The entries that are not pages: the widgets and the modals of the declared
+ * AVG page (src/manifest.d/avg-page.json) and the merge wizard the duplicates page opens. Every other entry is a page.
+ */
+const KINDS = {
+	AvgDsarWidget: 'widget',
+	AvgCasesWidget: 'widget',
+	EditActivityDialog: 'modal',
+	ArchiveActivityDialog: 'modal',
+	MdmMergeWizardModal: 'modal',
+}
 
 describe('page registry', () => {
 	it('registers exactly the expected page keys', () => {
-		const pages = Object.keys(registry).filter((key) => registry[key].kind === 'page')
-		expect(pages.sort()).toEqual(EXPECTED.map(([key]) => key).sort())
+		expect(Object.keys(registry).sort()).toEqual(
+			EXPECTED.map(([key]) => key).sort(),
+		)
 	})
 
-	it('wraps every lazy loader in defineAsyncComponent as a page entry', () => {
-		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length + MODALS.length)
-		EXPECTED.forEach(([key]) => {
-			expect(registry[key].kind).toBe('page')
-			expect(typeof registry[key].component.asyncLoader).toBe('function')
+	it('wraps every lazy loader in defineAsyncComponent, as a page unless it is a widget or modal', () => {
+		expect(defineAsyncComponent).toHaveBeenCalledTimes(EXPECTED.length)
+		Object.entries(registry).forEach(([key, entry]) => {
+			expect(entry.kind).toBe(KINDS[key] ?? 'page')
+			expect(typeof entry.component.asyncLoader).toBe('function')
 		})
-	})
-
-	it.each(MODALS)('%s is a lazily loaded modal entry', async (key, name) => {
-		expect(registry[key].kind).toBe('modal')
-		const mod = await registry[key].component.asyncLoader()
-		expect(mod.default).toEqual({ name })
-	})
-
-	it('registers nothing but the expected pages and modals', () => {
-		expect(Object.keys(registry).sort()).toEqual([...EXPECTED, ...MODALS].map(([key]) => key).sort())
 	})
 
 	it.each(EXPECTED)('%s lazily loads its own view module', async (key, name) => {

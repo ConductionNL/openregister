@@ -63,6 +63,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Event\ObjectCreatingEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderClaim::class)]
 #[UsesClass(\OCA\OpenRegister\Search\SearchProviderDisplay::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 final class StateUrlAndIdentityObjectsTest extends TestCase {
 
 	public function testACreateHasNoOldData(): void {

@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Processes;
 /**
  * What a caller outside Processes reads about the rights flow steps require.
  *
- * Extended by Service/Flow/FlowNodeRightsGuardInterface, implemented by FlowNodeRightsGuard.
+ * Extended by Kernel/Contracts/Processes/FlowNodeRightsGuardInterface, implemented by FlowNodeRightsGuard.
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */

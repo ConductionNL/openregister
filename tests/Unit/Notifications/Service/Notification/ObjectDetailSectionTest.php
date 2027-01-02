@@ -68,7 +68,7 @@ final class ObjectDetailSectionTest extends TestCase {
 	 */
 	#[DataProvider('links')]
 	public function testTheSectionGoesWhereTheRouterReadsIt(string $url, string $expected): void {
-		$this->assertSame($expected, (new ObjectDetailSection())->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => 'pub-tables']));
+		$this->assertSame(expected: $expected, actual: (new ObjectDetailSection())->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => 'pub-tables']));
 	}//end testTheSectionGoesWhereTheRouterReadsIt()
 
 	/**
@@ -80,12 +80,12 @@ final class ObjectDetailSectionTest extends TestCase {
 		$section = new ObjectDetailSection();
 		$url     = '/apps/opencatalogi/publications/abc';
 
-		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail']));
-		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => 'a&b=c']));
-		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => '']));
-		$this->assertSame($url, $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => "tables\n"]));
-		$this->assertFalse($section->accepts(section: str_repeat('a', 65)));
-		$this->assertTrue($section->accepts(section: str_repeat('a', 64)));
+		$this->assertSame(expected: $url, actual: $section->addTo(url: $url, target: ['kind' => 'object-detail']));
+		$this->assertSame(expected: $url, actual: $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => 'a&b=c']));
+		$this->assertSame(expected: $url, actual: $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => '']));
+		$this->assertSame(expected: $url, actual: $section->addTo(url: $url, target: ['kind' => 'object-detail', 'section' => "tables\n"]));
+		$this->assertFalse(condition: $section->accepts(section: str_repeat('a', 65)));
+		$this->assertTrue(condition: $section->accepts(section: str_repeat('a', 64)));
 	}//end testNoValidSectionLeavesTheLinkAlone()
 
 	/**
@@ -96,12 +96,12 @@ final class ObjectDetailSectionTest extends TestCase {
 	public function testOnlyAnInvalidObjectDetailSectionIsRefused(): void {
 		$section = new ObjectDetailSection();
 
-		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => 'Tables']));
-		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => null]));
-		$this->assertTrue($section->refuses(target: ['kind' => 'object-detail', 'section' => "tables\n"]));
-		$this->assertFalse($section->refuses(target: ['kind' => 'object-detail', 'section' => 'pub-tables']));
-		$this->assertFalse($section->refuses(target: ['kind' => 'object-detail']));
-		$this->assertFalse($section->refuses(target: ['kind' => 'route', 'section' => 'Tables']));
+		$this->assertTrue(condition: $section->refuses(target: ['kind' => 'object-detail', 'section' => 'Tables']));
+		$this->assertTrue(condition: $section->refuses(target: ['kind' => 'object-detail', 'section' => null]));
+		$this->assertTrue(condition: $section->refuses(target: ['kind' => 'object-detail', 'section' => "tables\n"]));
+		$this->assertFalse(condition: $section->refuses(target: ['kind' => 'object-detail', 'section' => 'pub-tables']));
+		$this->assertFalse(condition: $section->refuses(target: ['kind' => 'object-detail']));
+		$this->assertFalse(condition: $section->refuses(target: ['kind' => 'route', 'section' => 'Tables']));
 	}//end testOnlyAnInvalidObjectDetailSectionIsRefused()
 
 	/**
@@ -114,16 +114,16 @@ final class ObjectDetailSectionTest extends TestCase {
 		$object->setRegister('3');
 		$object->setSchema('9');
 		$object->setUuid('abc-123');
-		$links   = new ObjectDetailLinks(logger: $this->createMock(LoggerInterface::class), routes: new AppRouteBase());
+		$links   = new ObjectDetailLinks(logger: $this->createMock(type: LoggerInterface::class), routes: new AppRouteBase());
 		$context = new ActionTargetContext(object: $object, data: [], originApp: 'opencatalogi');
 
 		$this->assertSame(
-			'/index.php/apps/openregister/objects/3/9/abc-123?section=pub-tables',
-			$links->url(target: ['kind' => 'object-detail', 'section' => 'pub-tables'], context: $context)
+			expected: '/index.php/apps/openregister/objects/3/9/abc-123?section=pub-tables',
+			actual: $links->url(target: ['kind' => 'object-detail', 'section' => 'pub-tables'], context: $context)
 		);
 		$this->assertSame(
-			'/index.php/apps/openregister/objects/3/9/abc-123',
-			$links->url(target: ['kind' => 'object-detail'], context: $context)
+			expected: '/index.php/apps/openregister/objects/3/9/abc-123',
+			actual: $links->url(target: ['kind' => 'object-detail'], context: $context)
 		);
 	}//end testTheObjectDetailLinkOpensOnTheSection()
 
@@ -138,16 +138,16 @@ final class ObjectDetailSectionTest extends TestCase {
 		$related->setSchema('11');
 		$related->setUuid('pub-1');
 		$links = new ObjectDetailLinks(
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			routes: new AppRouteBase(),
 			readObject: static fn (string $lookup): ?ObjectEntity => $lookup === 'pub-1' ? $related : null
 		);
 		$context = new ActionTargetContext(object: new ObjectEntity(), data: ['publication' => 'pub-1'], originApp: 'opencatalogi');
 		$target  = ['kind' => 'object-detail', 'object' => ['kind' => 'relation', 'field' => 'publication'], 'section' => 'pub-tables'];
 
-		$this->assertSame('/index.php/apps/openregister/objects/5/11/pub-1?section=pub-tables', $links->url(target: $target, context: $context));
+		$this->assertSame(expected: '/index.php/apps/openregister/objects/5/11/pub-1?section=pub-tables', actual: $links->url(target: $target, context: $context));
 
 		$unreadable = ['kind' => 'object-detail', 'object' => ['kind' => 'relation', 'field' => 'missing'], 'section' => 'pub-tables'];
-		$this->assertNull($links->url(target: $unreadable, context: $context));
+		$this->assertNull(actual: $links->url(target: $unreadable, context: $context));
 	}//end testARelationLinkOpensOnTheSection()
 }//end class

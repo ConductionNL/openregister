@@ -18,6 +18,7 @@ jest.mock('@nextcloud/router', () => ({
 
 describe('Quality Store', () => {
 	beforeEach(() => {
+		window.sessionStorage.clear()
 		setActivePinia(createPinia())
 		jest.clearAllMocks()
 	})
@@ -41,6 +42,33 @@ describe('Quality Store', () => {
 			store.setSelection('16', '1207')
 			store.setSelection(null, null)
 			expect(store.hasSelection).toBe(false)
+		})
+
+		it('setSelection remembers the pick for the session, for the library picker pages', () => {
+			const store = useQualityStore()
+			store.setSelection('catalogus', 'module')
+			expect(JSON.parse(window.sessionStorage.getItem('cn:source-pick'))).toEqual({
+				register: 'catalogus',
+				schema: 'module',
+			})
+		})
+
+		it('a new store starts from the pick a picker page made earlier in the session', () => {
+			window.sessionStorage.setItem('cn:source-pick', JSON.stringify({ register: 'catalogus', schema: 'module' }))
+			setActivePinia(createPinia())
+			const store = useQualityStore()
+			expect(store.selectedRegister).toBe('catalogus')
+			expect(store.selectedSchema).toBe('module')
+			expect(store.hasSelection).toBe(true)
+		})
+
+		it('clearing the selection forgets the remembered pick', () => {
+			const store = useQualityStore()
+			store.setSelection('16', '1207')
+			store.setSelection(null, null)
+			expect(window.sessionStorage.getItem('cn:source-pick')).toBeNull()
+			setActivePinia(createPinia())
+			expect(useQualityStore().hasSelection).toBe(false)
 		})
 	})
 

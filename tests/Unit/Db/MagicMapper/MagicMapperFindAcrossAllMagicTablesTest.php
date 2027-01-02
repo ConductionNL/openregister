@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexProbe;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
@@ -115,6 +116,13 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	private bool $fullRowFetchFails = false;
 
 	/**
+	 * Tables whose full-row fetch fails, as if they could not be read.
+	 *
+	 * @var string[]
+	 */
+	private array $unreadableTables = [];
+
+	/**
 	 * Every SQL string passed to IDBConnection::prepare().
 	 *
 	 * @var string[]
@@ -138,6 +146,8 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 */
 	private bool $failFullRowFetch = false;
 
+	private bool $unionFails = false;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -151,9 +161,11 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 		$this->tableRows = [];
 		$this->extraCatalogueRows = [];
 		$this->fullRowFetchFails = false;
+		$this->unreadableTables = [];
 		$this->preparedSql = [];
 		$this->boundValues = [];
 		$this->magicTableSelects = 0;
+		$this->unionFails = false;
 
 		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$this->db->method('prepare')->willReturnCallback(
@@ -268,6 +280,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					);
 				}
 
+				if ($this->unionFails === true) {
+					throw new \RuntimeException('a table in the chunk lacks the metadata columns');
+				}
+
 				return $this->makeResult(rows: $this->evaluateUnion(sql: $sql, statementIndex: $statementIndex));
 			}
 		);
@@ -289,8 +305,14 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 * @return array<int, array<string, mixed>> At most one (src_table, hit_id) row.
 	 */
 	private function evaluateUnion(string $sql, int $statementIndex): array {
-		// The bound parameters repeat per branch: (_id, _uuid, _slug, _uri).
-		$bound = $this->boundValues[$statementIndex];
+		// The bound parameters repeat per branch: (_id, _uuid, _slug, _uri), after
+		// the rank's uuid when the query ranks a _uuid match first.
+		$bound  = $this->boundValues[$statementIndex];
+		$ranked = str_contains($sql, 'hit_rank');
+		if ($ranked === true) {
+			$bound = array_combine(range(1, 4), array_slice(array_values($bound), 1, 4));
+		}
+
 		$idParam = ($bound[1][0] ?? null);
 		$identifier = ($bound[2][0] ?? null);
 		$slugParam = ($bound[3][0] ?? null);
@@ -305,6 +327,7 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		// Only filter deleted rows when the generated SQL says so.
 		$excludeDeleted = str_contains($sql, 'IS NULL');
+		$hits           = [];
 
 		foreach ($this->tableRows as $tableName => $rows) {
 			// The table can only be searched if the code actually emitted it.
@@ -327,15 +350,25 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					continue;
 				}
 
-				// LIMIT 1.
-				return [
-					[
-						'src_table' => $tableName,
-						'hit_id' => $row['_id'],
-					],
+				$hit = [
+					'src_table' => $tableName,
+					'hit_id' => $row['_id'],
 				];
+				if ($ranked === false) {
+					// LIMIT 1.
+					return [$hit];
+				}
+
+				$hit['hit_rank'] = (int)($row['_uuid'] !== $identifier);
+				$hits[]          = $hit;
 			}
 		}//end foreach
+
+		if ($ranked === true && empty($hits) === false) {
+			// ORDER BY hit_rank LIMIT 1; the sort keeps table order within a rank.
+			usort($hits, static fn (array $a, array $b): int => $a['hit_rank'] <=> $b['hit_rank']);
+			return [$hits[0]];
+		}
 
 		return [];
 	}//end evaluateUnion()
@@ -351,10 +384,20 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 			'table' => null,
 			'id' => null,
 			'select' => null,
+			'params' => [],
+			'matches' => [],
 		];
 
 		$expr = $this->createMock(IExpressionBuilder::class);
-		$expr->method('eq')->willReturn('eq');
+		$expr->method('eq')->willReturnCallback(
+			function ($column, $placeholder) use (&$state): string {
+				if (is_string($placeholder) === true && array_key_exists($placeholder, $state['params']) === true) {
+					$state['matches'][] = [$column, $state['params'][$placeholder]];
+				}
+
+				return 'eq';
+			}
+		);
 		$expr->method('isNull')->willReturn('isNull');
 		$expr->method('orX')->willReturn($this->createMock(ICompositeExpression::class));
 
@@ -386,7 +429,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					$state['id'] = $value;
 				}
 
-				return ':param';
+				$placeholder = ':param' . count($state['params']);
+				$state['params'][$placeholder] = $value;
+
+				return $placeholder;
 			}
 		);
 
@@ -413,6 +459,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 				// the same row here — it must NOT double-count as a second
 				// full-row select.
 				$selectedFullRow = in_array('*', ($state['select'] ?? []), true);
+				if ($selectedFullRow === true && in_array($state['table'], $this->unreadableTables, true) === true) {
+					throw new \RuntimeException('table unreadable');
+				}
+
 				if ($selectedFullRow === true && $this->fullRowFetchFails === true) {
 					throw new \RuntimeException('connection lost');
 				}
@@ -422,6 +472,21 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 					if ($this->failFullRowFetch === true) {
 						throw new \RuntimeException('row fetch failed');
 					}
+				}
+
+				// The per-table identifier probe (the fallback of a chunk whose union
+				// failed) compares `_uuid`, and also `_id`, `_slug` and `_uri` unless it
+				// looks at the uuid only.
+				if ($selectedFullRow === false && in_array('_uuid', array_column($state['matches'], 0), true) === true) {
+					foreach ($rows as $row) {
+						foreach ($state['matches'] as [$column, $value]) {
+							if (($row[$column] ?? null) === $value) {
+								return $this->makeResult(rows: [['_id' => $row['_id']]]);
+							}
+						}
+					}
+
+					return $this->makeResult(rows: []);
 				}
 
 				foreach ($rows as $row) {
@@ -728,6 +793,119 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$this->assertSame('11111111-1111-4111-8111-111111111111', $result['object']->getUuid());
 	}//end testAUuidShapedSlugIsFoundWhenNoRowHoldsThatUuid()
+
+	/**
+	 * A uuid that no row holds reads every chunk once: one ranked union per chunk,
+	 * not a uuid pass and then an any-column pass over the same tables.
+	 *
+	 * @return void
+	 */
+	public function testAUuidMissReadsEveryChunkOnce(): void {
+		for ($i = 1; $i <= 150; $i++) {
+			$this->givenLiveTable(registerId: $i, schemaId: 1, rows: [$this->row(id: $i, uuid: 'other-' . $i, slug: 's-' . $i, uri: 'u-' . $i)]);
+		}
+
+		try {
+			$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d0f', includeDeleted: true));
+			$this->fail('A uuid no row holds must be a miss.');
+		} catch (DoesNotExistException $e) {
+			$this->assertStringContainsString('not found in any magic table', $e->getMessage());
+		}
+
+		$locates = $this->unionQueries();
+		$this->assertCount(2, $locates, 'two chunks of 100 tables, each read once');
+		foreach ($locates as $sql) {
+			$this->assertStringContainsString('ORDER BY hit_rank LIMIT 1', $sql);
+		}
+	}//end testAUuidMissReadsEveryChunkOnce()
+
+	/**
+	 * A uuid-shaped slug in a later chunk is found in the same single pass, and a
+	 * ranked branch binds the rank's uuid before its four WHERE values.
+	 *
+	 * @return void
+	 */
+	public function testAUuidShapedSlugInALaterChunkIsFoundInOnePass(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d10';
+		for ($i = 1; $i <= 120; $i++) {
+			$this->givenLiveTable(registerId: $i, schemaId: 1, rows: []);
+		}
+
+		$this->givenLiveTable(registerId: 121, schemaId: 1, rows: [$this->row(id: 5, uuid: '22222222-2222-4222-8222-222222222222', slug: $uuid, uri: 'u-5')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('22222222-2222-4222-8222-222222222222', $result['object']->getUuid());
+		$this->assertCount(2, $this->unionQueries());
+		$first = $this->boundValues[array_key_first(array_filter($this->preparedSql, static fn (string $sql): bool => str_contains($sql, 'hit_rank')))];
+		$this->assertSame([$uuid, -1, $uuid, $uuid, $uuid], array_column(array_slice(array_values($first), 0, 5), 0));
+	}//end testAUuidShapedSlugInALaterChunkIsFoundInOnePass()
+
+	/**
+	 * When the uuid holder cannot be read, a readable row whose slug equals the uuid
+	 * still answers: the any-column pass runs again rather than reporting a miss.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableUuidHolderDoesNotHideAReadableSlugHolder(): void {
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d11';
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 3, uuid: '33333333-3333-4333-8333-333333333333', slug: $uuid, uri: 'u-3')]);
+		$this->unreadableTables[] = $this->givenLiveTable(registerId: 2, schemaId: 1, rows: [$this->row(id: 4, uuid: $uuid, slug: 'holder', uri: 'u-4')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('33333333-3333-4333-8333-333333333333', $result['object']->getUuid());
+		$this->assertSame(1, $result['register']->getId());
+	}//end testAnUnreadableUuidHolderDoesNotHideAReadableSlugHolder()
+
+	/**
+	 * When a chunk's union fails, the per-table fallback still answers a uuid with the
+	 * row that holds it, before an earlier table whose slug copies that uuid.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackFindsTheUuidHolderBeforeASlugThatCopiesIt(): void {
+		$this->unionFails = true;
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d20';
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 1, uuid: '44444444-4444-4444-8444-444444444444', slug: $uuid, uri: 'u-1')]);
+		$this->givenLiveTable(registerId: 2, schemaId: 1, rows: [$this->row(id: 2, uuid: $uuid, slug: 'holder', uri: 'u-2')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame($uuid, $result['object']->getUuid());
+		$this->assertSame(2, $result['register']->getId());
+	}//end testThePerTableFallbackFindsTheUuidHolderBeforeASlugThatCopiesIt()
+
+	/**
+	 * When a chunk's union fails and no row holds the uuid, the per-table fallback
+	 * still finds a row whose slug equals it.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackFindsAUuidShapedSlugWhenNoRowHoldsTheUuid(): void {
+		$this->unionFails = true;
+		$uuid = '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d21';
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 1, uuid: '55555555-5555-4555-8555-555555555555', slug: 'other', uri: 'u-1')]);
+		$this->givenLiveTable(registerId: 2, schemaId: 1, rows: [$this->row(id: 2, uuid: '66666666-6666-4666-8666-666666666666', slug: $uuid, uri: 'u-2')]);
+
+		$result = $this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+
+		$this->assertSame('66666666-6666-4666-8666-666666666666', $result['object']->getUuid());
+		$this->assertSame(2, $result['register']->getId());
+	}//end testThePerTableFallbackFindsAUuidShapedSlugWhenNoRowHoldsTheUuid()
+
+	/**
+	 * When a chunk's union fails and no row matches at all, the lookup is a miss.
+	 *
+	 * @return void
+	 */
+	public function testThePerTableFallbackReportsAMissWhenNothingMatches(): void {
+		$this->unionFails = true;
+		$this->givenLiveTable(registerId: 1, schemaId: 1, rows: [$this->row(id: 1, uuid: '77777777-7777-4777-8777-777777777777', slug: 'other', uri: 'u-1')]);
+
+		$this->expectException(DoesNotExistException::class);
+		$this->makeMapper()->findAcross(find: new MagicIdentifierFind(identifier: '0b7c5d6e-1f2a-4b3c-8d4e-5f6a7b8c9d22'));
+	}//end testThePerTableFallbackReportsAMissWhenNothingMatches()
 
 	/**
 	 * An object is found by its slug.
@@ -1086,6 +1264,39 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	}//end testACompleteIndexProbesOnlyTheTableItNames()
 
 	/**
+	 * The index is asked with one probe that carries the lookup's identifier, deleted flag and register scope.
+	 *
+	 * @return void
+	 */
+	public function testTheIndexIsAskedWithTheLookupsProbe(): void {
+		$uuid = '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d';
+		$this->givenLiveTable(registerId: 1, schemaId: 3, rows: []);
+		$mapper = $this->makeMapper();
+		$probes = [];
+		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: []);
+		$index->method('locate')->willReturnCallback(
+			static function (ObjectIndexProbe $probe, bool $uuidOnly=false) use (&$probes): array {
+				$probes[] = $probe;
+				return [];
+			}
+		);
+
+		try {
+			$mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid));
+		} catch (DoesNotExistException) {
+			// A complete index that knows nothing of the uuid ends the lookup; only the probes matter here.
+		}
+
+		$this->assertNotSame([], $probes, 'the index is asked');
+		foreach ($probes as $probe) {
+			$this->assertSame($uuid, $probe->identifier);
+			$this->assertFalse($probe->includeDeleted);
+			$this->assertNull($probe->registerIdScope);
+			$this->assertSame($probes[0], $probe, 'every pass reuses the one probe');
+		}
+	}//end testTheIndexIsAskedWithTheLookupsProbe()
+
+	/**
 	 * The register a caller named is the scope the object index is asked in.
 	 *
 	 * @return void
@@ -1096,7 +1307,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 
 		$mapper = $this->makeMapper();
 		$index  = $this->withIndex(mapper: $mapper, readable: true, tables: ['openregister_table_1_3']);
-		$index->expects($this->atLeastOnce())->method('locate')->with($uuid, false, 1, $this->anything());
+		$index->expects($this->atLeastOnce())->method('locate')->with(
+			$this->callback(static fn (ObjectIndexProbe $probe): bool => $probe->identifier === $uuid && $probe->includeDeleted === false && $probe->registerIdScope === 1),
+			$this->anything()
+		);
 
 		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: $uuid, registerIdScope: 1));
 

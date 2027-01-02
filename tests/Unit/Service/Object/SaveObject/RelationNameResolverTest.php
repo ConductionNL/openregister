@@ -188,4 +188,28 @@ class RelationNameResolverTest extends TestCase {
 
 		$this->assertSame(self::UUID, $name);
 	}//end testLookupFailuresAreLoggedAndTheUuidReturned()
+
+	/**
+	 * A failed read in the relation's own schema is logged with the field, the uuid, the schema and the error.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnSchemaReadFailureLogsWhatWasRead(): void {
+		$this->cache->method('preloadObjects')->willThrowException(new \Exception('db down'));
+		$this->cache->method('getMultipleObjectNames')->willReturn([]);
+		$logged = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged[] = ['message' => $message, 'context' => $context];
+			}
+		);
+
+		$this->resolver->resolve(new FieldValue(name: 'client', value: self::UUID), ['client' => ['$ref' => 7]]);
+
+		$this->assertCount(1, $logged);
+		$this->assertSame('[MetadataHydrationHandler] Failed to read a related object in its own schema', $logged[0]['message']);
+		$context = $logged[0]['context'];
+		unset($context['file'], $context['line']);
+		$this->assertSame(['field' => 'client', 'uuid' => self::UUID, 'schema' => 7, 'error' => 'db down'], $context);
+	}//end testAnOwnSchemaReadFailureLogsWhatWasRead()
 }//end class

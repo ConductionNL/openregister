@@ -55,23 +55,23 @@ class RegisterFilesShareReadOnlyTest extends TestCase {
 	 * @return array{state: string, reasons: array<int, string>, with: string, permissions: int, type: int, created: int}
 	 */
 	private function sharedReadOnly(): array {
-		$folders = $this->createMock(originalClassName: FolderManagementHandler::class);
-		$folders->method('getRegisterFolderById')->willReturn(value: $this->createMock(originalClassName: Folder::class));
+		$folders = $this->createMock(type: FolderManagementHandler::class);
+		$folders->method('getRegisterFolderById')->willReturn(value: $this->createMock(type: Folder::class));
 
 		$schema = new Schema();
 		$schema->setSlug('cases');
 		$schema->setAuthorization(['read' => ['authenticated']]);
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(type: SchemaMapper::class);
 		$schemas->method('findMultiple')->willReturn(value: [$schema]);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn(value: '{"enabled": false}');
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('groupExists')->willReturn(value: true);
 
 		$seen  = ['with' => '', 'permissions' => -1, 'type' => -1, 'created' => 0];
-		$share = $this->createMock(originalClassName: IShare::class);
+		$share = $this->createMock(type: IShare::class);
 		$share->method('setSharedWith')->willReturnCallback(
 			callback: function (string $group) use (&$seen, $share): IShare {
 				$seen['with'] = $group;
@@ -91,7 +91,7 @@ class RegisterFilesShareReadOnlyTest extends TestCase {
 			}
 		);
 
-		$manager = $this->createMock(originalClassName: IShareManager::class);
+		$manager = $this->createMock(type: IShareManager::class);
 		$manager->method('getSharesBy')->willReturn(value: []);
 		$manager->method('newShare')->willReturn(value: $share);
 		$manager->method('createShare')->willReturnCallback(
@@ -105,7 +105,7 @@ class RegisterFilesShareReadOnlyTest extends TestCase {
 			folders: $folders,
 			refusals: new RegisterFilesShareRefusals(schemas: $schemas, appConfig: $appConfig, groupManager: $groups),
 			shareManager: $manager,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$register = new Register();

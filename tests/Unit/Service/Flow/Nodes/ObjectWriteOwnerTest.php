@@ -153,12 +153,12 @@ final class ObjectWriteOwnerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testNamed(): void {
+	public function testOnlyANonEmptyOwnerNamesOne(): void {
 		$this->assertFalse(ObjectWriteOwner::named([]));
 		$this->assertFalse(ObjectWriteOwner::named(['owner' => '']));
 		$this->assertTrue(ObjectWriteOwner::named(['owner' => 'alice']));
 		$this->assertTrue(ObjectWriteOwner::named(['owner' => ['{{ a }}']]));
-	}//end testNamed()
+	}//end testOnlyANonEmptyOwnerNamesOne()
 
 	/**
 	 * A step that names an owner is refused where owner assignment is not available.

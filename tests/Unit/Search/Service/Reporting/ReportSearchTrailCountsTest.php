@@ -53,7 +53,7 @@ final class ReportSearchTrailCountsTest extends TestCase {
 	 * @return ReportSearchTrailCounts
 	 */
 	private function counter(int $count = 0, array $entries = [], bool $admin = true): ReportSearchTrailCounts {
-		$trail = $this->createMock(CountableSearchTrailInterface::class);
+		$trail = $this->createMock(type: CountableSearchTrailInterface::class);
 		$trail->method('count')->willReturnCallback(function (SearchTrailWindow $window) use ($count): int {
 			$this->asked[] = (object) ['filters' => $window->filters, 'from' => $window->created->from, 'to' => $window->created->to, 'limit' => null];
 			return $count;
@@ -63,14 +63,14 @@ final class ReportSearchTrailCountsTest extends TestCase {
 			return array_map(static fn (SearchTrail $entry): array => $entry->jsonSerialize(), $entries);
 		});
 
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
-		$groups = $this->createMock(IGroupManager::class);
+		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->with('admin')->willReturn($admin);
 
-		return new ReportSearchTrailCounts($trail, new ReportAdministratorGuard($session, $groups));
+		return new ReportSearchTrailCounts(trail: $trail, guard: new ReportAdministratorGuard(userSession: $session, groups: $groups));
 	}
 
 	/**
@@ -82,8 +82,8 @@ final class ReportSearchTrailCountsTest extends TestCase {
 	 * @return ReportSectionRun
 	 */
 	private function sectionRun(array $section, array $filter = []): ReportSectionRun {
-		$source = new ReportSectionSource(['dataSource' => ['type' => 'searchTrail', 'filters' => $filter]], $section);
-		return new ReportSectionRun($source, $section, new ReportPeriod('2026-03-01', '2026-03-31'));
+		$source = new ReportSectionSource(template: ['dataSource' => ['type' => 'searchTrail', 'filters' => $filter]], section: $section);
+		return new ReportSectionRun(source: $source, section: $section, period: new ReportPeriod(from: '2026-03-01', to: '2026-03-31'));
 	}
 
 	/**
@@ -98,73 +98,73 @@ final class ReportSearchTrailCountsTest extends TestCase {
 	}
 
 	public function testATotalSectionCountsTheEntriesOfThePeriod(): void {
-		$data = $this->counter(count: 42)->data($this->sectionRun(['type' => 'total', 'title' => 'Searches']));
+		$data = $this->counter(count: 42)->data($this->sectionRun(section: ['type' => 'total', 'title' => 'Searches']));
 
-		$this->assertSame(['groups' => [['key' => 'Searches', 'value' => 42]]], $data);
-		$this->assertSame('2026-03-01 00:00:00', $this->asked[0]->from->format('Y-m-d H:i:s'));
-		$this->assertSame('2026-03-31 23:59:59', $this->asked[0]->to->format('Y-m-d H:i:s'));
+		$this->assertSame(expected: ['groups' => [['key' => 'Searches', 'value' => 42]]], actual: $data);
+		$this->assertSame(expected: '2026-03-01 00:00:00', actual: $this->asked[0]->from->format('Y-m-d H:i:s'));
+		$this->assertSame(expected: '2026-03-31 23:59:59', actual: $this->asked[0]->to->format('Y-m-d H:i:s'));
 	}
 
 	public function testAFilterOnTheExpiryReachesTheTrail(): void {
-		$this->counter(count: 3)->data($this->sectionRun(['type' => 'total'], ['expires' => 'IS NULL']));
+		$this->counter(count: 3)->data($this->sectionRun(section: ['type' => 'total'], filter: ['expires' => 'IS NULL']));
 
-		$this->assertSame(['expires' => 'IS NULL'], $this->asked[0]->filters);
+		$this->assertSame(expected: ['expires' => 'IS NULL'], actual: $this->asked[0]->filters);
 	}
 
 	public function testExpiredReadsAsAnExpiryBeforeTheRenderMoment(): void {
 		$before = date('Y-m-d H:i:s');
-		$this->counter(count: 2)->data($this->sectionRun(['type' => 'total'], ['expired' => true]));
+		$this->counter(count: 2)->data($this->sectionRun(section: ['type' => 'total'], filter: ['expired' => true]));
 
 		$filters = $this->asked[0]->filters;
-		$this->assertArrayNotHasKey('expired', $filters);
-		$this->assertGreaterThanOrEqual($before, $filters['expires']['before']);
-		$this->assertLessThanOrEqual(date('Y-m-d H:i:s'), $filters['expires']['before']);
+		$this->assertArrayNotHasKey(key: 'expired', array: $filters);
+		$this->assertGreaterThanOrEqual(minimum: $before, actual: $filters['expires']['before']);
+		$this->assertLessThanOrEqual(maximum: date('Y-m-d H:i:s'), actual: $filters['expires']['before']);
 	}
 
 	public function testExpiredFalseAddsNoExpiryFilter(): void {
-		$this->counter(count: 2)->data($this->sectionRun(['type' => 'total'], ['expired' => false]));
+		$this->counter(count: 2)->data($this->sectionRun(section: ['type' => 'total'], filter: ['expired' => false]));
 
-		$this->assertSame([], $this->asked[0]->filters);
+		$this->assertSame(expected: [], actual: $this->asked[0]->filters);
 	}
 
 	public function testAGroupedSectionCountsPerRegisterLargestFirst(): void {
-		$entries = [$this->entry(1, 10, 'ada'), $this->entry(2, 20, 'bob'), $this->entry(2, 21, 'ada'), $this->entry(3, 30, 'ada')];
+		$entries = [$this->entry(register: 1, schema: 10, user: 'ada'), $this->entry(register: 2, schema: 20, user: 'bob'), $this->entry(register: 2, schema: 21, user: 'ada'), $this->entry(register: 3, schema: 30, user: 'ada')];
 
-		$data = $this->counter(entries: $entries)->data($this->sectionRun(['type' => 'grouped', 'groupBy' => 'register']));
+		$data = $this->counter(entries: $entries)->data($this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'register']));
 
-		$this->assertSame([['key' => '2', 'value' => 2], ['key' => '1', 'value' => 1], ['key' => '3', 'value' => 1]], $data['groups']);
+		$this->assertSame(expected: [['key' => '2', 'value' => 2], ['key' => '1', 'value' => 1], ['key' => '3', 'value' => 1]], actual: $data['groups']);
 	}
 
 	public function testAGroupedSectionCountsPerUser(): void {
-		$entries = [$this->entry(1, 10, 'ada'), $this->entry(2, 20, 'bob'), $this->entry(2, 21, 'ada')];
+		$entries = [$this->entry(register: 1, schema: 10, user: 'ada'), $this->entry(register: 2, schema: 20, user: 'bob'), $this->entry(register: 2, schema: 21, user: 'ada')];
 
-		$data = $this->counter(entries: $entries)->data($this->sectionRun(['type' => 'grouped', 'groupBy' => 'user']));
+		$data = $this->counter(entries: $entries)->data($this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'user']));
 
-		$this->assertSame([['key' => 'ada', 'value' => 2], ['key' => 'bob', 'value' => 1]], $data['groups']);
+		$this->assertSame(expected: [['key' => 'ada', 'value' => 2], ['key' => 'bob', 'value' => 1]], actual: $data['groups']);
 	}
 
 	public function testAnUnknownGroupFieldIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('A search trail section MUST be total or grouped by one of: register, schema, user');
-		$this->counter()->data($this->sectionRun(['type' => 'grouped', 'groupBy' => 'searchTerm']));
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'A search trail section MUST be total or grouped by one of: register, schema, user');
+		$this->counter()->data($this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'searchTerm']));
 	}
 
 	public function testAnUnknownFilterIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('not on: searchTerm');
-		$this->counter()->data($this->sectionRun(['type' => 'total'], ['searchTerm' => 'x']));
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'not on: searchTerm');
+		$this->counter()->data($this->sectionRun(section: ['type' => 'total'], filter: ['searchTerm' => 'x']));
 	}
 
 	public function testATrailLongerThanTheLimitIsRefusedNotCut(): void {
-		$entries = array_fill(0, ReportSearchTrailCounts::MAX_ENTRIES + 1, $this->entry(1, 1, 'ada'));
+		$entries = array_fill(0, ReportSearchTrailCounts::MAX_ENTRIES + 1, $this->entry(register: 1, schema: 1, user: 'ada'));
 
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('narrow the period or the filters');
-		$this->counter(entries: $entries)->data($this->sectionRun(['type' => 'grouped', 'groupBy' => 'register']));
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'narrow the period or the filters');
+		$this->counter(entries: $entries)->data($this->sectionRun(section: ['type' => 'grouped', 'groupBy' => 'register']));
 	}
 
 	public function testOnlyAnAdministratorReadsTheTrail(): void {
-		$this->expectException(NotAuthorizedException::class);
-		$this->counter(count: 1, admin: false)->data($this->sectionRun(['type' => 'total']));
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->counter(count: 1, admin: false)->data($this->sectionRun(section: ['type' => 'total']));
 	}
 }

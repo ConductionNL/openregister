@@ -48,6 +48,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadOutput::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ChunkedUploadStorage::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class UploadSessionCleanupJobTest extends TestCase {
 
 	/**
