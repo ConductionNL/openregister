@@ -32,8 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Calculation;
 
+use OCA\OpenRegister\Kernel\Contracts\Processes\SequenceServiceInterface;
 use OCA\OpenRegister\Service\SequenceScope;
-use OCA\OpenRegister\Service\SequenceServiceInterface;
 
 /**
  * Authorises (and scopes) sequence consumption for a single save.

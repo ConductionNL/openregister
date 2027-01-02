@@ -2066,6 +2066,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\SequenceServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\SequenceServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
 			"eager": false,

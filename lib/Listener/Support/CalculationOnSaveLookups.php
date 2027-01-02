@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Listener\Support;
 
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\SequenceServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\SequenceServiceInterface;
 use Psr\Log\LoggerInterface;
 
 /**
