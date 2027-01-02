@@ -148,6 +148,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCA\OpenRegister\Service\Object\AccessFlags;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -3172,7 +3173,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         (new WritePhaseProbe())->mark('prepare+cascade');
         if ($write['isCreate'] === false) {
-            $object = $this->restoreMaskedReveals(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null));
+            $object = $this->restoreMaskedReveals(object: $object, target: new WriteTarget(uuid: $write['uuid'], stored: ($write['stored'] ?? null)));
         }
 
         $this->assertSaveIsValid(object: $object, write: $write);
@@ -3253,7 +3254,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
 
-        return ($this->writeRuleBaseline(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null)) ?? []);
+        return ($this->writeRuleBaseline(object: $object, target: new WriteTarget(uuid: $write['uuid'], stored: ($write['stored'] ?? null))) ?? []);
     }//end systemOwnedBaseline()
 
     /**
@@ -3339,7 +3340,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->validateObjectIfRequired(object: $object, target: new SaveTarget(uuid: $updateUuid, stored: ($write['stored'] ?? null)));
         (new WritePhaseProbe())->mark('validate');
 
-        $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null));
+        $this->enforceReadOnlyOnUpdate(object: $object, target: new WriteTarget(uuid: $write['uuid'], stored: ($write['stored'] ?? null)));
         $this->enforceLensesAreReadOnly(object: $object);
     }//end assertSaveIsValid()
 
@@ -4128,7 +4129,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $schema = $this->schemaToValidateAgainst();
 
         $draftPolicy = new DraftStatusPolicy();
-        $existing    = $this->existingForDraftCheck(object: $object, uuid: $target->uuid, stored: $target->stored);
+        $existing    = $this->existingForDraftCheck(object: $object, target: new WriteTarget(uuid: $target->uuid, stored: $target->stored));
         $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $existing);
 
         if ($schema->getHardValidation() !== true && $isDraft === false) {
@@ -4215,18 +4216,17 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * update, so an ordinary create costs nothing.
      *
      * @param array       $object The payload.
-     * @param string|null $uuid   The uuid on an update.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param WriteTarget $target The object written: its uuid on an update, and the row the permission check found.
      *
      * @return ObjectEntity|null The stored object, or null.
      */
-    private function existingForDraftCheck(array $object, ?string $uuid, ?ObjectEntity $stored=null): ObjectEntity|null
+    private function existingForDraftCheck(array $object, WriteTarget $target): ObjectEntity|null
     {
-        if ($uuid === null || $this->carriesExplicitStatus(object: $object) === true) {
+        if ($target->uuid === null || $this->carriesExplicitStatus(object: $object) === true) {
             return null;
         }
 
-        return $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
+        return $this->storedInContextOrNull(uuid: $target->uuid, stored: $target->stored);
     }//end existingForDraftCheck()
 
     /**
@@ -4288,8 +4288,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Put stored explicit-reveal values back where an update sends their mask.
      *
      * @param array       $object The update payload.
-     * @param string|null $uuid   The object's uuid.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param WriteTarget $target The object written: its uuid, and the row the permission check found.
      *
      * @return array The payload.
      *
@@ -4297,14 +4296,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @SuppressWarnings(PHPMD.StaticAccess) ExplicitReveal is a stateless helper over its arguments; there is nothing to inject.
      */
-    private function restoreMaskedReveals(array $object, ?string $uuid, ?ObjectEntity $stored=null): array
+    private function restoreMaskedReveals(array $object, WriteTarget $target): array
     {
         $schema = $this->explicitRevealSchema();
         if ($schema === null) {
             return $object;
         }
 
-        $existing = $this->revealBaseline(uuid: $uuid, stored: $stored);
+        $existing = $this->revealBaseline(uuid: $target->uuid, stored: $target->stored);
         if ($existing === null) {
             return $object;
         }
@@ -4534,8 +4533,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Wave-12 Fix 1. See `/tmp/wave11-or-engine-primitives.md` Section A.
      *
      * @param array       $object Incoming object payload (top-level keys = property names).
-     * @param string|null $uuid   Object UUID — null indicates CREATE (no enforcement).
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param WriteTarget $target The object written: its uuid (null indicates CREATE, no enforcement) and the row the permission check found.
      *
      * @return void
      *
@@ -4543,9 +4541,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-system-operation-may-stamp-a-readonly-property
      */
-    private function enforceReadOnlyOnUpdate(array $object, ?string $uuid, ?ObjectEntity $stored=null): void
+    private function enforceReadOnlyOnUpdate(array $object, WriteTarget $target): void
     {
-        $existingData = $this->writeRuleBaseline(object: $object, uuid: $uuid, stored: $stored);
+        $existingData = $this->writeRuleBaseline(object: $object, target: $target);
         if ($existingData === null) {
             return;
         }
@@ -4554,13 +4552,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // are for business properties only.
         $candidate = array_diff_key($object, ['@self' => true]);
 
-        $readOnly  = $this->readOnlyViolations(check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData), uuid: $uuid);
+        $readOnly  = $this->readOnlyViolations(check: new WriteConstraintCheck(incoming: $candidate, stored: $existingData), uuid: $target->uuid);
         $immutable = $this->immutableViolations(candidate: $candidate, existingData: $existingData);
         if (array_merge($readOnly, $immutable) === []) {
             return;
         }
 
-        $this->refuseWriteRuleViolations(uuid: $uuid, readOnly: $readOnly, immutable: $immutable);
+        $this->refuseWriteRuleViolations(uuid: $target->uuid, readOnly: $readOnly, immutable: $immutable);
     }//end enforceReadOnlyOnUpdate()
 
     /**
@@ -4594,20 +4592,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * The stored data an update's write rules compare against, null when no rule applies.
      *
      * @param array       $object The incoming object.
-     * @param string|null $uuid   The object uuid, null for a create.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param WriteTarget $target The object written: its uuid (null for a create) and the row the permission check found.
      *
      * @return array|null The stored business properties.
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function writeRuleBaseline(array $object, ?string $uuid, ?ObjectEntity $stored=null): array|null
+    private function writeRuleBaseline(array $object, WriteTarget $target): array|null
     {
-        if ($uuid === null || $this->currentSchema === null) {
+        if ($target->uuid === null || $this->currentSchema === null) {
             return null;
         }
 
-        return $this->storedDataForWriteRules(object: $object, uuid: $uuid, stored: $stored);
+        return $this->storedDataForWriteRules(object: $object, target: $target);
     }//end writeRuleBaseline()
 
     /**
@@ -4769,16 +4766,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * path with both resolved, so there is no reason to risk that fallback.
      *
      * @param array       $object The incoming payload, read only for its `id` key.
-     * @param string      $uuid   The object being updated.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param WriteTarget $target The object being updated: its uuid, and the row the permission check found.
      *
      * @return array|null The stored business data, or null when this is not an update.
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function storedDataForWriteRules(array $object, string $uuid, ?ObjectEntity $stored=null): array|null
+    private function storedDataForWriteRules(array $object, WriteTarget $target): array|null
     {
-        $existing = $this->storedInContextOrNull(uuid: $uuid, stored: $stored);
+        $existing = $this->storedInContextOrNull(uuid: (string) $target->uuid, stored: $target->stored);
         if ($existing === null) {
             return null;
         }

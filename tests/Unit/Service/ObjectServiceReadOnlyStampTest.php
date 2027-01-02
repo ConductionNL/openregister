@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use PHPUnit\Framework\TestCase;
@@ -95,7 +96,7 @@ class ObjectServiceReadOnlyStampTest extends TestCase {
 	 */
 	private function enforce(ObjectService $service, string $uuid='case-1'): void {
 		$method = (new ReflectionClass(ObjectService::class))->getMethod(name: 'enforceReadOnlyOnUpdate');
-		$method->invoke($service, ['title' => 'Case 1', 'mergeState' => 'merged-into-other'], $uuid);
+		$method->invoke($service, ['title' => 'Case 1', 'mergeState' => 'merged-into-other'], new WriteTarget(uuid: $uuid));
 	}//end enforce()
 
 	/**
