@@ -13,3 +13,7 @@
 - 2026-12-29T04:10:15Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T04:10:15Z cx-7 budget-stop n/a/99
 - 2026-12-29T04:10:15Z cx-7 run-end 1m reason:other: budget-stop, cx week at 99% (resets Jan 2, 2027 04:00) stories:
+- 2027-01-02T11:10:45Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T11:44:36Z cx-7 end ConductionNL/openregister#23748 PR #24620 (five services within 60 lines outside methods); reviews: APPROVE openregister#24610, #24605, #24615; openregister#24608 unclaimed (pool-body.py refuses --promo-check on a snapshot head, fix in .github#1612 approved and waiting to merge)
+- 2027-01-02T11:44:36Z cx-7 end ConductionNL/openregister#23763 two of three classes on feature/23763/phpmd-coupling-2 (head 29341148), PdfImageBurner next; claim kept
+- 2027-01-02T11:44:36Z cx-7 run-end 37m reason:other: two classes of #23763 pushed with a progress comment, and the PdfImageBurner split needed more than the time left; claim kept for the next run stories:ConductionNL/openregister#23748,ConductionNL/openregister#23763

@@ -459,3 +459,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T03:42:49Z jc-2 end ConductionNL/nextcloud-vue#3999 PR #4038 opened
 2027-01-02T03:49:04Z jc-2 end ConductionNL/portaliq#6042 slice PR #6255 opened, claim kept
 - 2027-01-02T03:58:43Z jc-2 run-end 30m reason:other: review queue left only held, conflicting or oversized PRs (keepiq#3304 approved; portaliq#6254 and nextcloud-vue#4024 held on a red required check); next story pick kept returning my own portaliq#6042 slice stories:ConductionNL/nextcloud-vue#3999,ConductionNL/portaliq#6042,ConductionNL/decidiq#3790
+2027-01-02T11:32:19Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
