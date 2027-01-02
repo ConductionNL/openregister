@@ -199,73 +199,53 @@ class ReportConditionCount {
 	}//end linkedIds()
 
 	/**
-	 * Per group key, the members of the section's objects that no object of `subtract` matches on the key fields.
+	 * The readable objects of a read that meet a condition, keyed by their group key.
 	 *
-	 * Both sources come through the row reader, so objects the reader may not read are neither counted
-	 * nor used to subtract. A condition limits the counted objects, for example to those past a deadline.
+	 * The keys repeat: iterate with `foreach ($rows as $groupKey => $row)`.
 	 *
-	 * @param ReportReadScope      $scope      The read of `from`, grouped or not.
-	 * @param ReportDifference     $difference The sources and key fields.
-	 * @param ReportCondition|null $condition  The condition a `from` object must meet, or null.
+	 * @param ReportReadScope      $scope     Where and when to read, grouped or not.
+	 * @param array<int, string>   $fields    The fields the caller reads from each row.
+	 * @param ReportCondition|null $condition The condition a row must meet, or null for every row.
 	 *
-	 * @return array<string, int> The missing members per group key; a group with none is left out.
+	 * @return iterable<string, array<string, mixed>> The rows by group key ('' when not grouped).
 	 *
 	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
-	public function missingCounts(ReportReadScope $scope, ReportDifference $difference, ?ReportCondition $condition): array {
-		$fields = $difference->fromFields();
+	public function matchingRows(ReportReadScope $scope, array $fields, ?ReportCondition $condition): iterable {
 		if ($condition !== null) {
 			$condition = $condition->forReader(reader: $this->readerId());
 			$condition = $condition->withLinked(linked: $this->linkedIds(scope: $scope, condition: $condition));
 			$fields    = array_merge($fields, $condition->fields());
 		}
 
-		$present = $this->subtractedKeys(scope: $scope, difference: $difference);
-		$counts  = [];
 		foreach ($this->rowsOf(scope: $scope, fields: array_values(array_unique($fields))) as $row) {
-			if ($condition !== null && $condition->matches(row: $row, today: $scope->today()) === false) {
-				continue;
-			}
-
-			$missing = array_filter(
-				$difference->memberKeys(row: $row),
-				static fn (?string $key): bool => $key === null || isset($present[$key]) === false
-			);
-			if ($missing !== []) {
-				$key = self::groupKey(row: $row, groupBy: $scope->groupBy());
-				$counts[$key] = (($counts[$key] ?? 0) + count($missing));
+			if ($condition === null || $condition->matches(row: $row, today: $scope->today()) === true) {
+				yield self::groupKey(row: $row, groupBy: $scope->groupBy()) => $row;
 			}
 		}
-
-		return $counts;
-	}//end missingCounts()
+	}//end matchingRows()
 
 	/**
-	 * The keys the readable objects of `subtract` cover, in any period.
+	 * Every object of another schema the reader may read, in any period.
 	 *
-	 * @param ReportReadScope  $scope      The read of `from`, for its register when `subtract` names none.
-	 * @param ReportDifference $difference The sources and key fields.
+	 * @param ReportReadScope    $scope  The section's read, for its register when none is named.
+	 * @param array<string, string> $source The schema and register ('' for the section's).
+	 * @param array<int, string> $fields The fields to read.
 	 *
-	 * @return array<string, true> The covered keys.
+	 * @return iterable<int, array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
-	private function subtractedKeys(ReportReadScope $scope, ReportDifference $difference): array {
-		$subtract = $difference->subtractSource();
-		$register = $subtract['register'];
+	public function readableRows(ReportReadScope $scope, array $source, array $fields): iterable {
+		$register = (string)($source['register'] ?? '');
 		if ($register === '') {
 			$register = $scope->source->register;
 		}
 
-		[$related, $schema] = $this->reader->pair(registerRef: $register, schemaRef: $subtract['schema']);
-		$read    = ['filter' => [], 'fields' => $difference->subtractFields()];
-		$present = [];
-		foreach ($this->readRows(source: new ReportRelationSource(register: $related, schema: $schema), read: $read) as $row) {
-			foreach ($difference->subtractKeys(row: $row) as $key) {
-				$present[$key] = true;
-			}
-		}
+		[$related, $schema] = $this->reader->pair(registerRef: $register, schemaRef: (string)($source['schema'] ?? ''));
 
-		return $present;
-	}//end subtractedKeys()
+		return $this->readRows(source: new ReportRelationSource(register: $related, schema: $schema), read: ['filter' => [], 'fields' => $fields]);
+	}//end readableRows()
 
 	/**
 	 * The number of objects per group and per label of a classifier.

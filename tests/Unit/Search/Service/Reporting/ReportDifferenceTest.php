@@ -118,12 +118,12 @@ class ReportDifferenceTest extends TestCase {
 	public function testTheSectionReadsFrom(): void {
 		$from    = ['schema' => 'request', 'register' => 'requests'];
 		$section = ['key' => 'pending', 'register' => 'old', 'difference' => ['from' => $from, 'subtract' => 'receipt', 'on' => ['x']]];
-		$read    = ReportDifference::readingFrom($section);
+		$read    = (new ReportDifference($section['difference']))->readFrom($section);
 
 		$this->assertSame(['request', 'requests'], [$read['schema'], $read['register']]);
 		$plain = ['difference' => ['from' => 'request', 'subtract' => 'receipt', 'on' => ['x']], 'register' => 'old'];
-		$this->assertSame('old', ReportDifference::readingFrom($plain)['register']);
-		$this->assertSame(['key' => 'plain'], ReportDifference::readingFrom(['key' => 'plain']));
+		$this->assertSame('old', (new ReportDifference($plain['difference']))->readFrom($plain)['register']);
+		$this->assertSame('request', (new ReportDifference($plain['difference']))->readFrom($plain)['schema']);
 	}//end testTheSectionReadsFrom()
 
 	/**

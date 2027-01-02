@@ -62,6 +62,13 @@ final class ReportDifference {
 	private ?string $expand;
 
 	/**
+	 * Reads key values from rows and turns them into keys.
+	 *
+	 * @var ReportDifferenceKeys
+	 */
+	private ReportDifferenceKeys $values;
+
+	/**
 	 * Parse a declaration.
 	 *
 	 * @param mixed $declaration The section's `difference` value.
@@ -81,6 +88,7 @@ final class ReportDifference {
 		];
 		$this->keys    = self::keys(value: ($declaration['on'] ?? null));
 		$this->expand  = self::expandOf(from: ($declaration['from'] ?? null), keys: $this->keys['from']);
+		$this->values  = new ReportDifferenceKeys();
 	}//end __construct()
 
 	/**
@@ -88,23 +96,19 @@ final class ReportDifference {
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
-	 * @return array<string, mixed> The section, unchanged when it has no difference.
+	 * @return array<string, mixed> The section reading `from`.
 	 *
 	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
-	public static function readingFrom(array $section): array {
-		if (isset($section['difference']) === false) {
-			return $section;
-		}
-
-		$from = (new self(declaration: $section['difference']))->sources['from'];
+	public function readFrom(array $section): array {
+		$from = $this->sources['from'];
 		$section['schema'] = $from['schema'];
 		if ($from['register'] !== '') {
 			$section['register'] = $from['register'];
 		}
 
 		return $section;
-	}//end readingFrom()
+	}//end readFrom()
 
 	/**
 	 * The register and schema `subtract` reads.
@@ -145,10 +149,10 @@ final class ReportDifference {
 	public function subtractKeys(array $row): array {
 		$parts = [];
 		foreach ($this->keys['subtract'] as $field) {
-			$parts[] = self::values(value: ReportRowFields::valueOf(row: $row, field: $field));
+			$parts[] = $this->values->values(value: ReportRowFields::valueOf(row: $row, field: $field));
 		}
 
-		return self::combined(parts: $parts);
+		return $this->values->combined(parts: $parts);
 	}//end subtractKeys()
 
 	/**
@@ -166,125 +170,16 @@ final class ReportDifference {
 		$members = [[]];
 		foreach ($this->keys['from'] as $field) {
 			$value  = ReportRowFields::valueOf(row: $row, field: $field);
-			$values = self::single(value: $value);
+			$values = $this->values->single(value: $value);
 			if ($field === $this->expand) {
-				$values = self::values(value: $value);
+				$values = $this->values->values(value: $value);
 			}
 
-			$members = self::extended(members: $members, values: $values);
+			$members = $this->values->extended(members: $members, values: $values);
 		}
 
-		return array_map(
-			static fn (array $parts): ?string => in_array(needle: null, haystack: $parts, strict: true) === true ? null : self::key(parts: $parts),
-			$members
-		);
+		return array_map($this->values->memberKey(...), $members);
 	}//end memberKeys()
-
-	/**
-	 * Every member extended by each value of the next field.
-	 *
-	 * @param array<int, array<int, string|null>> $members The members so far.
-	 * @param array<int, string|null>             $values  The next field's values.
-	 *
-	 * @return array<int, array<int, string|null>> The extended members.
-	 */
-	private static function extended(array $members, array $values): array {
-		$next = [];
-		foreach ($members as $member) {
-			foreach ($values as $value) {
-				$next[] = array_merge($member, [$value]);
-			}
-		}
-
-		return $next;
-	}//end extended()
-
-	/**
-	 * Every combination of one value per key field, as a key.
-	 *
-	 * @param array<int, array<int, string>> $parts The values per key field.
-	 *
-	 * @return array<int, string> The keys.
-	 */
-	private static function combined(array $parts): array {
-		$combinations = [[]];
-		foreach ($parts as $values) {
-			$combinations = self::extended(members: $combinations, values: $values);
-		}
-
-		return array_map(static fn (array $combination): string => self::key(parts: $combination), $combinations);
-	}//end combined()
-
-	/**
-	 * One key text for key values, so `a|b` and `a` + `b` never collide.
-	 *
-	 * @param array<int, string|null> $parts The key values.
-	 *
-	 * @return string The key.
-	 */
-	private static function key(array $parts): string {
-		return (string) json_encode($parts);
-	}//end key()
-
-	/**
-	 * The value of a field that is not expanded, as one key value.
-	 *
-	 * @param mixed $value The field value.
-	 *
-	 * @return array<int, string|null> One value; null when it is empty or a list.
-	 */
-	private static function single(mixed $value): array {
-		$id = self::scalarOrRelation(value: $value);
-		return [$id];
-	}//end single()
-
-	/**
-	 * The values of a field: each entry of a list, or the value itself.
-	 *
-	 * @param mixed $value The field value.
-	 *
-	 * @return array<int, string> The distinct non-empty values.
-	 */
-	private static function values(mixed $value): array {
-		$entries = [$value];
-		if (is_array($value) === true && array_is_list($value) === true) {
-			$entries = $value;
-		}
-
-		$values = [];
-		foreach ($entries as $entry) {
-			$id = self::scalarOrRelation(value: $entry);
-			if ($id !== null) {
-				$values[$id] = $id;
-			}
-		}
-
-		return array_values($values);
-	}//end values()
-
-	/**
-	 * A scalar as text, or the id of a related object.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string|null The text, or null for an empty value or a list.
-	 */
-	private static function scalarOrRelation(mixed $value): ?string {
-		if (is_bool($value) === true) {
-			return $value === true ? 'true' : 'false';
-		}
-
-		if (is_scalar($value) === true) {
-			$text = (string) $value;
-			return $text === '' ? null : $text;
-		}
-
-		if (is_array($value) === true && array_is_list($value) === false) {
-			return ReportRelationPaths::relatedId(value: $value);
-		}
-
-		return null;
-	}//end scalarOrRelation()
 
 	/**
 	 * Parse `from` or `subtract`.
@@ -356,14 +251,30 @@ final class ReportDifference {
 			return [trim($entry), trim($entry)];
 		}
 
-		$from     = is_array($entry) === true && is_string($entry['from'] ?? null) === true ? trim($entry['from']) : '';
-		$subtract = is_array($entry) === true && is_string($entry['subtract'] ?? null) === true ? trim($entry['subtract']) : '';
+		$from     = self::fieldName(entry: $entry, side: 'from');
+		$subtract = self::fieldName(entry: $entry, side: 'subtract');
 		if ($from === '' || $subtract === '') {
 			throw new InvalidArgumentException('difference.on entries are a field name or {from, subtract} naming a field of each source');
 		}
 
 		return [$from, $subtract];
 	}//end keyPair()
+
+	/**
+	 * One side's field name of an `on` entry.
+	 *
+	 * @param mixed  $entry The entry.
+	 * @param string $side  `from` or `subtract`.
+	 *
+	 * @return string The field name, or '' when it names none.
+	 */
+	private static function fieldName(mixed $entry, string $side): string {
+		if (is_array($entry) === false || is_string($entry[$side] ?? null) === false) {
+			return '';
+		}
+
+		return trim($entry[$side]);
+	}//end fieldName()
 
 	/**
 	 * Parse `from.expand`: it must be one of the key fields of `from`.
@@ -380,7 +291,10 @@ final class ReportDifference {
 			return null;
 		}
 
-		$expand = is_string($from['expand']) === true ? trim($from['expand']) : '';
+		$expand = '';
+		if (is_string($from['expand']) === true) {
+			$expand = trim($from['expand']);
+		}
 		if (in_array(needle: $expand, haystack: $keys, strict: true) === false) {
 			throw new InvalidArgumentException('difference.from.expand names one of the key fields of from in difference.on');
 		}

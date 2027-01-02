@@ -243,24 +243,7 @@ class ReportRowSections {
 			return $this->conditionData(section: $section, scope: $scope);
 		}
 
-		$difference = new ReportDifference(declaration: $section['difference']);
-		$condition  = null;
-		if (is_string($section['condition'] ?? null) === true) {
-			$condition = new ReportCondition(condition: $section['condition']);
-		}
-
-		if ((string)($section['type'] ?? 'grouped') === 'metric') {
-			$missing = $this->counts->missingCounts(scope: $scope->groupedBy(groupBy: null), difference: $difference, condition: $condition);
-			return self::metricData(section: $section, value: array_sum($missing));
-		}
-
-		$grouped = $scope->groupedBy(groupBy: (string)($section['groupBy'] ?? ''));
-		$groups  = [];
-		foreach ($this->counts->missingCounts(scope: $grouped, difference: $difference, condition: $condition) as $key => $count) {
-			$groups[] = ['key' => (string)$key, 'value' => $count];
-		}
-
-		return ['groups' => (new ReportSectionRows())->countsShaped(groups: $groups, section: $section)];
+		return (new ReportDifferenceSection(counts: $this->counts))->data(section: $section, scope: $scope);
 	}//end countedData()
 
 	/**
@@ -279,21 +262,7 @@ class ReportRowSections {
 			return;
 		}
 
-		$name = (string)($section['key'] ?? '');
-		$type = (string)($section['type'] ?? 'grouped');
-		if ($type !== 'metric' && $type !== 'grouped') {
-			throw new InvalidArgumentException(sprintf('Section "%s": difference needs a metric or grouped section', $name));
-		}
-
-		if (($section['metric'] ?? 'count') !== 'count' || ($section['conditionalShare'] ?? false) === true) {
-			throw new InvalidArgumentException(sprintf('Section "%s": difference counts members, so it takes no metric or conditionalShare', $name));
-		}
-
-		try {
-			new ReportDifference(declaration: $section['difference']);
-		} catch (InvalidArgumentException $error) {
-			throw new InvalidArgumentException(sprintf('Section "%s": %s', $name, $error->getMessage()), 0, $error);
-		}
+		(new ReportDifferenceSection(counts: $this->counts))->assertConfig(section: $section);
 	}//end assertDifference()
 
 	/**
