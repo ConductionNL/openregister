@@ -55,13 +55,6 @@ final class ReportGroupRanking {
 	public const DIRECTIONS = ['asc', 'desc'];
 
 	/**
-	 * The ordering options with a fixed set of values, and those values.
-	 *
-	 * @var array<string, list<string>>
-	 */
-	private const CHOICES = ['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS];
-
-	/**
 	 * The label of the rest row when the section names none.
 	 *
 	 * @var string
@@ -90,8 +83,7 @@ final class ReportGroupRanking {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function assertSection(array $section, int|string $index): void {
-		$problem = (ReportUnrankedSection::problem(section: $section) ?? self::choiceProblem(section: $section)
-			?? self::limitProblem(section: $section) ?? self::otherProblem(section: $section));
+		$problem = (ReportUnrankedSection::problem(section: $section) ?? ReportGroupRankingOptions::problem(section: $section));
 		if ($problem !== null) {
 			throw new InvalidArgumentException(sprintf('Section %s: %s', (string)$index, $problem));
 		}
@@ -120,90 +112,6 @@ final class ReportGroupRanking {
 
 		return self::cut(groups: $groups, section: $section);
 	}//end ranked()
-
-	/**
-	 * What is wrong with `orderBy` or `direction`, or null.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return string|null
-	 */
-	private static function choiceProblem(array $section): ?string {
-		foreach (self::CHOICES as $option => $allowed) {
-			if (self::choiceIsAllowed(option: $option, value: ($section[$option] ?? null)) === false) {
-				return sprintf('`%s` MUST be one of: %s', $option, implode(', ', $allowed));
-			}
-		}
-
-		return null;
-	}//end choiceProblem()
-
-	/**
-	 * Whether one ordering option holds an allowed value. An absent option is
-	 * allowed, and so is an `orderBy` list, which is checked elsewhere.
-	 *
-	 * @param string $option The option name, a key of CHOICES.
-	 * @param mixed  $value  The option's value in the section.
-	 *
-	 * @return bool
-	 */
-	private static function choiceIsAllowed(string $option, mixed $value): bool {
-		if ($value === null || ($option === 'orderBy' && is_array($value) === true)) {
-			return true;
-		}
-
-		return in_array(needle: $value, haystack: self::CHOICES[$option], strict: true);
-	}//end choiceIsAllowed()
-
-	/**
-	 * What is wrong with `limit`, or null.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return string|null
-	 */
-	private static function limitProblem(array $section): ?string {
-		if (self::isValidLimit(limit: ($section['limit'] ?? null)) === false) {
-			return '`limit` MUST be a whole number of 1 or more';
-		}
-
-		return null;
-	}//end limitProblem()
-
-	/**
-	 * Whether `limit` is absent or a whole number of 1 or more.
-	 *
-	 * @param mixed $limit The section's `limit`.
-	 *
-	 * @return bool
-	 */
-	private static function isValidLimit(mixed $limit): bool {
-		return $limit === null || (is_int($limit) === true && $limit >= 1);
-	}//end isValidLimit()
-
-	/**
-	 * What is wrong with `other`, or null: it is a label or false, and an average has no rest row.
-	 *
-	 * @param array<string, mixed> $section The section.
-	 *
-	 * @return string|null
-	 */
-	private static function otherProblem(array $section): ?string {
-		$other = ($section['other'] ?? false);
-		if ($other === false) {
-			return null;
-		}
-
-		if (self::isLabel(value: $other) === false) {
-			return '`other` MUST be a label or false';
-		}
-
-		if (self::averages(section: $section) === true) {
-			return '`other` cannot combine averages; set it to false';
-		}
-
-		return null;
-	}//end otherProblem()
 
 	/**
 	 * The first `limit` groups and, unless the section has none, the rest row.
@@ -379,17 +287,6 @@ final class ReportGroupRanking {
 	}//end isNumber()
 
 	/**
-	 * Whether a value can label the rest row: text that is not blank.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return bool
-	 */
-	private static function isLabel(mixed $value): bool {
-		return (is_string($value) === true && trim($value) !== '');
-	}//end isLabel()
-
-	/**
 	 * A group's key as text.
 	 *
 	 * @param array<string, mixed> $group The group.
@@ -410,6 +307,17 @@ final class ReportGroupRanking {
 	private static function metricOf(array $section): string {
 		return (string)($section['metric'] ?? AggregationQuery::METRIC_COUNT);
 	}//end metricOf()
+
+	/**
+	 * Whether a value can label the rest row: text that is not blank.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isLabel(mixed $value): bool {
+		return (is_string($value) === true && trim($value) !== '');
+	}//end isLabel()
 
 	/**
 	 * Whether the section averages.
