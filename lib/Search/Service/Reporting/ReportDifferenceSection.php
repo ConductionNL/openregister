@@ -59,35 +59,46 @@ final class ReportDifferenceSection {
 	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function data(array $section, ReportReadScope $scope): array {
-		$difference = new ReportDifference(declaration: $section['difference']);
-		$condition  = null;
+		$count = ['difference' => new ReportDifference(declaration: $section['difference']), 'condition' => null];
 		if (is_string($section['condition'] ?? null) === true) {
-			$condition = new ReportCondition(condition: $section['condition']);
+			$count['condition'] = new ReportCondition(condition: $section['condition']);
 		}
 
-		$rows = new ReportSectionRows();
 		if ((string)($section['type'] ?? 'grouped') === 'metric') {
-			$total = array_sum($this->missingCounts(scope: $scope->groupedBy(groupBy: null), difference: $difference, condition: $condition));
-			$title = (string)($section['title'] ?? $section['key'] ?? 'Metric');
-
-			return ['groups' => [['key' => $title, 'value' => $total]], 'metric' => $rows->metricBlock(section: $section, value: $total, decimals: 0)];
+			return $this->metricData(section: $section, total: array_sum($this->missingCounts(scope: $scope->groupedBy(groupBy: null), count: $count)));
 		}
 
-		$grouped = $scope->groupedBy(groupBy: (string)($section['groupBy'] ?? ''));
-		$groups  = [];
-		foreach ($this->missingCounts(scope: $grouped, difference: $difference, condition: $condition) as $key => $count) {
-			$groups[] = ['key' => (string)$key, 'value' => $count];
+		$groups = [];
+		foreach ($this->missingCounts(scope: $scope->groupedBy(groupBy: (string)($section['groupBy'] ?? '')), count: $count) as $key => $missing) {
+			$groups[] = ['key' => (string)$key, 'value' => $missing];
 		}
 
-		return ['groups' => $rows->countsShaped(groups: $groups, section: $section)];
+		return ['groups' => (new ReportSectionRows())->countsShaped(groups: $groups, section: $section)];
 	}//end data()
+
+	/**
+	 * A metric section's data: its total as one group and as the metric block.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param int                  $total   The missing members.
+	 *
+	 * @return array<string, mixed> The section data.
+	 */
+	private function metricData(array $section, int $total): array {
+		$title = (string)($section['title'] ?? $section['key'] ?? 'Metric');
+
+		return [
+			'groups' => [['key' => $title, 'value' => $total]],
+			'metric' => (new ReportSectionRows())->metricBlock(section: $section, value: $total, decimals: 0),
+		];
+	}//end metricData()
 
 	/**
 	 * Per group key, the members of `from` that no readable object of `subtract` matches on the key fields.
 	 *
-	 * @param ReportReadScope      $scope      The read of `from`, grouped or not.
-	 * @param ReportDifference     $difference The sources and key fields.
-	 * @param ReportCondition|null $condition  The condition a `from` object must meet, or null.
+	 * @param ReportReadScope                                                      $scope The read of `from`, grouped or not.
+	 * @param array{difference: ReportDifference, condition: ReportCondition|null} $count The sources and key fields, and the
+	 *                                                                                    condition a `from` object meets (null: any).
 	 *
 	 * @return array<string, int> The missing members per group key; a group with none is left out.
 	 *
@@ -95,31 +106,59 @@ final class ReportDifferenceSection {
 	 *
 	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
-	public function missingCounts(ReportReadScope $scope, ReportDifference $difference, ?ReportCondition $condition): array {
-		if ($this->counts === null) {
-			throw new InvalidArgumentException('A difference section is not available here');
-		}
-
-		$present = [];
-		foreach ($this->counts->readableRows(scope: $scope, source: $difference->subtractSource(), fields: $difference->subtractFields()) as $row) {
-			foreach ($difference->subtractKeys(row: $row) as $key) {
-				$present[$key] = true;
-			}
-		}
-
-		$counts = [];
-		foreach ($this->counts->matchingRows(scope: $scope, fields: $difference->fromFields(), condition: $condition) as $group => $row) {
-			$missing = array_filter(
-				$difference->memberKeys(row: $row),
-				static fn (?string $key): bool => $key === null || isset($present[$key]) === false
-			);
-			if ($missing !== []) {
-				$counts[$group] = (($counts[$group] ?? 0) + count($missing));
+	public function missingCounts(ReportReadScope $scope, array $count): array {
+		$difference = $count['difference'];
+		$isMissing  = $this->missingTest(scope: $scope, difference: $difference);
+		$counts     = [];
+		$rows       = $this->counts()->matchingRows(scope: $scope, read: ['fields' => $difference->fromFields(), 'condition' => $count['condition']]);
+		foreach ($rows as $group => $row) {
+			$missing = count(array_filter($difference->memberKeys(row: $row), $isMissing));
+			if ($missing > 0) {
+				$counts[$group] = (($counts[$group] ?? 0) + $missing);
 			}
 		}
 
 		return $counts;
 	}//end missingCounts()
+
+	/**
+	 * A test that tells whether a member key has no readable object of `subtract`.
+	 *
+	 * @param ReportReadScope  $scope      The read of `from`, for its register when `subtract` names none.
+	 * @param ReportDifference $difference The sources and key fields.
+	 *
+	 * @return callable(string|null): bool True for a member key no object covers; null keys always.
+	 *
+	 * @throws InvalidArgumentException When rows cannot be read here.
+	 */
+	private function missingTest(ReportReadScope $scope, ReportDifference $difference): callable {
+		$source = $difference->subtractSource();
+		if ($source['register'] === '') {
+			$source['register'] = $scope->source->register;
+		}
+
+		$present = [];
+		foreach ($this->counts()->readableRows(source: $source, fields: $difference->subtractFields()) as $row) {
+			$present += array_fill_keys($difference->subtractKeys(row: $row), true);
+		}
+
+		return static fn (?string $key): bool => $key === null || isset($present[$key]) === false;
+	}//end missingTest()
+
+	/**
+	 * The rights-checked row reads.
+	 *
+	 * @return ReportConditionCount The reads.
+	 *
+	 * @throws InvalidArgumentException When this section was built only to check its configuration.
+	 */
+	private function counts(): ReportConditionCount {
+		if ($this->counts === null) {
+			throw new InvalidArgumentException('A difference section is not available here');
+		}
+
+		return $this->counts;
+	}//end counts()
 
 	/**
 	 * Refuse a malformed `difference`, or one on a section that does not count members.
@@ -134,8 +173,7 @@ final class ReportDifferenceSection {
 	 */
 	public function assertConfig(array $section): void {
 		$name = (string)($section['key'] ?? '');
-		$type = (string)($section['type'] ?? 'grouped');
-		if ($type !== 'metric' && $type !== 'grouped') {
+		if (in_array(needle: (string)($section['type'] ?? 'grouped'), haystack: ['metric', 'grouped'], strict: true) === false) {
 			throw new InvalidArgumentException(sprintf('Section "%s": difference needs a metric or grouped section', $name));
 		}
 

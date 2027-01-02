@@ -114,6 +114,8 @@ final class ReportDifference {
 	 * The register and schema `subtract` reads.
 	 *
 	 * @return array{schema: string, register: string} The reference; an empty register means the section's.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function subtractSource(): array {
 		return $this->sources['subtract'];
@@ -123,6 +125,8 @@ final class ReportDifference {
 	 * The fields a `from` row must carry.
 	 *
 	 * @return array<int, string> The key fields of `from`.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function fromFields(): array {
 		return $this->keys['from'];
@@ -132,6 +136,8 @@ final class ReportDifference {
 	 * The fields a `subtract` row must carry.
 	 *
 	 * @return array<int, string> The key fields of `subtract`.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function subtractFields(): array {
 		return $this->keys['subtract'];
@@ -196,21 +202,12 @@ final class ReportDifference {
 			$value = ['schema' => $value];
 		}
 
-		$schema = '';
-		if (is_array($value) === true && is_string($value['schema'] ?? null) === true) {
-			$schema = trim($value['schema']);
-		}
-
+		$schema = self::textOf(entry: $value, key: 'schema');
 		if ($schema === '') {
 			throw new InvalidArgumentException('difference.'.$side.' names a schema, or is an object with a schema');
 		}
 
-		$register = '';
-		if (is_array($value) === true && is_string($value['register'] ?? null) === true) {
-			$register = trim($value['register']);
-		}
-
-		return ['schema' => $schema, 'register' => $register];
+		return ['schema' => $schema, 'register' => self::textOf(entry: $value, key: 'register')];
 	}//end source()
 
 	/**
@@ -251,8 +248,8 @@ final class ReportDifference {
 			return [trim($entry), trim($entry)];
 		}
 
-		$from     = self::fieldName(entry: $entry, side: 'from');
-		$subtract = self::fieldName(entry: $entry, side: 'subtract');
+		$from     = self::textOf(entry: $entry, key: 'from');
+		$subtract = self::textOf(entry: $entry, key: 'subtract');
 		if ($from === '' || $subtract === '') {
 			throw new InvalidArgumentException('difference.on entries are a field name or {from, subtract} naming a field of each source');
 		}
@@ -261,20 +258,20 @@ final class ReportDifference {
 	}//end keyPair()
 
 	/**
-	 * One side's field name of an `on` entry.
+	 * The trimmed text under a key of a map.
 	 *
-	 * @param mixed  $entry The entry.
-	 * @param string $side  `from` or `subtract`.
+	 * @param mixed  $entry The map.
+	 * @param string $key   The key.
 	 *
-	 * @return string The field name, or '' when it names none.
+	 * @return string The text, or '' when the entry is no map or the key holds no text.
 	 */
-	private static function fieldName(mixed $entry, string $side): string {
-		if (is_array($entry) === false || is_string($entry[$side] ?? null) === false) {
+	private static function textOf(mixed $entry, string $key): string {
+		if (is_array($entry) === false || is_string($entry[$key] ?? null) === false) {
 			return '';
 		}
 
-		return trim($entry[$side]);
-	}//end fieldName()
+		return trim($entry[$key]);
+	}//end textOf()
 
 	/**
 	 * Parse `from.expand`: it must be one of the key fields of `from`.
@@ -287,14 +284,11 @@ final class ReportDifference {
 	 * @throws InvalidArgumentException When it is not a key field.
 	 */
 	private static function expandOf(mixed $from, array $keys): ?string {
-		if (is_array($from) === false || isset($from['expand']) === false) {
+		if (is_array($from) === false || array_key_exists('expand', $from) === false) {
 			return null;
 		}
 
-		$expand = '';
-		if (is_string($from['expand']) === true) {
-			$expand = trim($from['expand']);
-		}
+		$expand = self::textOf(entry: $from, key: 'expand');
 		if (in_array(needle: $expand, haystack: $keys, strict: true) === false) {
 			throw new InvalidArgumentException('difference.from.expand names one of the key fields of from in difference.on');
 		}

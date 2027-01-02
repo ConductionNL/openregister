@@ -69,9 +69,9 @@ class ReportRowSections {
 			return true;
 		}
 
-		$counted = (is_string($section['condition'] ?? null) === true || isset($section['difference']) === true);
+		$counted = array_intersect_key($section, ['difference' => true]) !== [] || is_string($section['condition'] ?? null) === true;
 
-		return $counted === true && ($type === 'metric' || $type === 'grouped');
+		return $counted === true && in_array(needle: $type, haystack: ['metric', 'grouped'], strict: true) === true;
 	}//end handles()
 
 	/**

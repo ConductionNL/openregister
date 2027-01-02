@@ -203,15 +203,17 @@ class ReportConditionCount {
 	 *
 	 * The keys repeat: iterate with `foreach ($rows as $groupKey => $row)`.
 	 *
-	 * @param ReportReadScope      $scope     Where and when to read, grouped or not.
-	 * @param array<int, string>   $fields    The fields the caller reads from each row.
-	 * @param ReportCondition|null $condition The condition a row must meet, or null for every row.
+	 * @param ReportReadScope                                                $scope Where and when to read, grouped or not.
+	 * @param array{fields: array<int, string>, condition: ?ReportCondition} $read  The fields the caller reads, and the
+	 *                                                                             condition a row must meet (null: every row).
 	 *
 	 * @return iterable<string, array<string, mixed>> The rows by group key ('' when not grouped).
 	 *
 	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
-	public function matchingRows(ReportReadScope $scope, array $fields, ?ReportCondition $condition): iterable {
+	public function matchingRows(ReportReadScope $scope, array $read): iterable {
+		$fields    = $read['fields'];
+		$condition = $read['condition'];
 		if ($condition !== null) {
 			$condition = $condition->forReader(reader: $this->readerId());
 			$condition = $condition->withLinked(linked: $this->linkedIds(scope: $scope, condition: $condition));
@@ -226,25 +228,19 @@ class ReportConditionCount {
 	}//end matchingRows()
 
 	/**
-	 * Every object of another schema the reader may read, in any period.
+	 * Every object of a schema the reader may read, in any period.
 	 *
-	 * @param ReportReadScope    $scope  The section's read, for its register when none is named.
-	 * @param array<string, string> $source The schema and register ('' for the section's).
-	 * @param array<int, string> $fields The fields to read.
+	 * @param array{schema: string, register: string} $source The schema and register references.
+	 * @param array<int, string>                      $fields The fields to read.
 	 *
 	 * @return iterable<int, array<string, mixed>> The rows.
 	 *
 	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
-	public function readableRows(ReportReadScope $scope, array $source, array $fields): iterable {
-		$register = (string)($source['register'] ?? '');
-		if ($register === '') {
-			$register = $scope->source->register;
-		}
+	public function readableRows(array $source, array $fields): iterable {
+		[$register, $schema] = $this->reader->pair(registerRef: $source['register'], schemaRef: $source['schema']);
 
-		[$related, $schema] = $this->reader->pair(registerRef: $register, schemaRef: (string)($source['schema'] ?? ''));
-
-		return $this->readRows(source: new ReportRelationSource(register: $related, schema: $schema), read: ['filter' => [], 'fields' => $fields]);
+		return $this->readRows(source: new ReportRelationSource(register: $register, schema: $schema), read: ['filter' => [], 'fields' => $fields]);
 	}//end readableRows()
 
 	/**

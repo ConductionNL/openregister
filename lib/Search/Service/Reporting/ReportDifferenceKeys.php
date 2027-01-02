@@ -43,6 +43,8 @@ final class ReportDifferenceKeys {
 	 * @param array<int, string|null> $parts The member's key values.
 	 *
 	 * @return string|null The key; null matches nothing.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function memberKey(array $parts): ?string {
 		if (in_array(needle: null, haystack: $parts, strict: true) === true) {
@@ -58,6 +60,8 @@ final class ReportDifferenceKeys {
 	 * @param array<int, array<int, string>> $parts The values per key field.
 	 *
 	 * @return array<int, string> The keys.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function combined(array $parts): array {
 		$combinations = [[]];
@@ -75,6 +79,8 @@ final class ReportDifferenceKeys {
 	 * @param array<int, string|null>             $values  The next field's values.
 	 *
 	 * @return array<int, array<int, string|null>> The extended members.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function extended(array $members, array $values): array {
 		$next = [];
@@ -93,6 +99,8 @@ final class ReportDifferenceKeys {
 	 * @param mixed $value The field value.
 	 *
 	 * @return array<int, string|null> One value; null when it is empty or a list.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function single(mixed $value): array {
 		return [$this->scalarOrRelation(value: $value)];
@@ -104,6 +112,8 @@ final class ReportDifferenceKeys {
 	 * @param mixed $value The field value.
 	 *
 	 * @return array<int, string> The distinct non-empty values.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
 	 */
 	public function values(mixed $value): array {
 		$entries = [$value];
@@ -141,18 +151,29 @@ final class ReportDifferenceKeys {
 	 * @return string|null The text, or null for an empty value or a list.
 	 */
 	private function scalarOrRelation(mixed $value): ?string {
-		if (is_bool($value) === true) {
-			return var_export($value, true);
-		}
-
 		if (is_array($value) === true && array_is_list($value) === false) {
 			$value = ($value['id'] ?? $value['uuid'] ?? null);
 		}
 
-		if (is_scalar($value) === false || is_bool($value) === true || (string) $value === '') {
+		if (is_bool($value) === true) {
+			return var_export($value, true);
+		}
+
+		return $this->text(value: $value);
+	}//end scalarOrRelation()
+
+	/**
+	 * A scalar that is not a boolean, as text.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return string|null The text, or null for anything else and for ''.
+	 */
+	private function text(mixed $value): ?string {
+		if (is_scalar($value) === false || (string) $value === '') {
 			return null;
 		}
 
 		return (string) $value;
-	}//end scalarOrRelation()
+	}//end text()
 }//end class
