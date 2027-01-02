@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 use OCP\Collaboration\Reference\IReferenceManager;
 
 /**
@@ -33,8 +34,7 @@ use OCP\Collaboration\Reference\IReferenceManager;
  *
  * Every canonical URL shape comes from the preview cache's buildCanonicalUrls(),
  * the same pattern list the providers match against, and each cache prefix is
- * invalidated once. A deep link of an app's manifest collapses to the same
- * prefix, so it needs no invalidation of its own.
+ * invalidated once; the object's deep link is invalidated too.
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
@@ -45,10 +45,12 @@ final class ReferencePreviewInvalidation {
 	 *
 	 * @param IReferenceManager           $references The reference cache owner.
 	 * @param ObjectPreviewCacheInterface $formatter  The source of the canonical URLs.
+	 * @param DeepLinkResolverInterface   $deepLinks  The source of the object's deep link.
 	 */
 	public function __construct(
 		private readonly IReferenceManager $references,
-		private readonly ObjectPreviewCacheInterface $formatter
+		private readonly ObjectPreviewCacheInterface $formatter,
+		private readonly DeepLinkResolverInterface $deepLinks
 	) {
 	}//end __construct()
 
@@ -61,6 +63,7 @@ final class ReferencePreviewInvalidation {
 	 */
 	public function invalidate(SavedObjectScope $saved): void {
 		$this->invalidateCanonicalUrls(saved: $saved);
+		$this->invalidateDeepLink(saved: $saved);
 	}//end invalidate()
 
 	/**
@@ -83,4 +86,25 @@ final class ReferencePreviewInvalidation {
 			}
 		}
 	}//end invalidateCanonicalUrls()
+
+	/**
+	 * Invalidate the object's deep link, built from its fields plus the identity triple.
+	 *
+	 * @param SavedObjectScope $saved The saved object.
+	 *
+	 * @return void
+	 */
+	private function invalidateDeepLink(SavedObjectScope $saved): void {
+		$registerId = (int) $saved->registerId;
+		$schemaId   = (int) $saved->schemaId;
+		$identity   = ['uuid' => (string) $saved->object->getUuid(), 'register' => $registerId, 'schema' => $schemaId];
+		$url        = $this->deepLinks->resolveUrl(
+			registerId: $registerId,
+			schemaId: $schemaId,
+			objectData: array_merge($saved->object->getObject(), $identity)
+		);
+		if ($url !== null) {
+			$this->references->invalidateCache(cachePrefix: $url);
+		}
+	}//end invalidateDeepLink()
 }//end class

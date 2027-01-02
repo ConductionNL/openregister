@@ -59,7 +59,7 @@ Slugs are resolved to ids through the existing memoised slug maps of `DeepLinkRe
 
 A matched app route is turned into the same `{registerId, schemaId, uuid}` triple the OpenRegister shapes produce, and from there the existing `ObjectPreviewFormatter::buildReference()` runs unchanged: one `ObjectService::find()` with RBAC and multitenancy, the `x-openregister-card` title, summary and image, the deep link as the card's link. The card's URL is the link the user pasted, so a card never redirects the reader to a different app than the one they linked.
 
-`getCachePrefix()` returns `{registerId}/{schemaId}/{uuid}` for every URL of the object, the OpenRegister shapes and every app route alike, so the existing single `invalidateCache()` in `ReferencePreviewInvalidation` drops them all. The separate deep-link URL invalidation becomes redundant and is removed. `getCacheKey()` stays the user id.
+`getCachePrefix()` returns `{registerId}/{schemaId}/{uuid}` for every URL of the object, the OpenRegister shapes and every app route alike, so the existing single `invalidateCache()` in `ReferencePreviewInvalidation` drops them all. The separate deep-link URL invalidation stays: a deep link an app registers only through the PHP deep link registry, and not in its manifest, does not parse to the object's prefix and is still cached under its own URL. It can go once every deep link is declared in a manifest. `getCacheKey()` stays the user id.
 
 ### D5. Page cards
 
