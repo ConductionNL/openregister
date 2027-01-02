@@ -972,6 +972,9 @@ Db/MagicMapper/MagicNumberColumn.php,106,Db,Service,Service/Db/MagicMapper/Magic
 Db/MagicMapper/MagicNumberColumnSizes.php,34,Db,Service,Service/Db/MagicMapper/MagicNumberColumnSizes.php,0,,Core
 Db/MagicMapper/MagicObjectLookup.php,19,Db,Service,Service/Db/MagicMapper/MagicObjectLookup.php,0,,Core
 Db/MagicMapper/MagicOrganizationHandler.php,203,Db,Service,Service/Db/MagicMapper/MagicOrganizationHandler.php,4,,Core
+Db/MagicMapper/DefaultOrganisationLookup.php,,Db,,,,,Core
+Db/MagicMapper/MultitenancySwitches.php,,Db,,,,,Core
+Db/MagicMapper/SharedHolderLookup.php,,Db,,,,,Core
 Db/MagicMapper/MagicRbacHandler.php,1574,Db,Service,Service/Db/MagicMapper/MagicRbacHandler.php,5,,Core
 Db/MagicMapper/MagicRbacQueryInterface.php,20,Db,Service,Service/Db/MagicMapper/MagicRbacQueryInterface.php,0,,Core
 Db/MagicMapper/MagicRowWrite.php,18,Db,Service,Service/Db/MagicMapper/MagicRowWrite.php,0,,Core
@@ -3599,6 +3602,8 @@ Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.
 Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
 Kernel/Contracts/Value/NewDraft.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Value/ObjectFolderOptions.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Value/PlannedAccountsCheck.php,,Kernel,,,,,Kernel
 Service/Object/MovedObjectLookup.php,71,Service,Service,Service/Object/MovedObjectLookup.php,0,,Core
 Service/Object/MovedObjectLookupInterface.php,6,Service,Service,Service/Object/MovedObjectLookupInterface.php,0,,Core
 Service/Object/NameLookupRun.php,6,Service,Service,Service/Object/NameLookupRun.php,0,,Core
@@ -5131,7 +5136,7 @@ Service/DeckCardRun.php,,Service,,,,,Integrations
 Service/DeckCardServiceInterface.php,,Service,,,,,Integrations
 Service/DeckLinkServiceInterface.php,,Service,,,,,Integrations
 Service/DeckPlatform.php,,Service,,,,,Integrations
-Service/DeclaredPair.php,,Service,,,,,Core
+Kernel/Contracts/Value/DeclaredPair.php,,Kernel,,,,,Kernel
 Service/DeclaredRow.php,,Service,,,,,Core
 Kernel/Contracts/Core/DeepLinkRegistryServiceInterface.php,,Kernel,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
@@ -5273,6 +5278,7 @@ Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
 Service/RetentionRules.php,,Service,,,,,Compliance
+Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/RetentionStores.php,,Service,,,,,Compliance
 Service/ScheduledReportDelivery.php,,Service,,,,,Configuration
 Service/ScheduledReportExportQuery.php,,Service,,,,,Configuration
@@ -7660,3 +7666,5 @@ Service/File/EmbeddedImageDocument.php,,Service,,,,,Files
 Db/FlowRunFlows.php,,Db,,,,,Processes
 Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
+Service/Object/RouteUrls.php,,Service,,,,,Core
+Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core

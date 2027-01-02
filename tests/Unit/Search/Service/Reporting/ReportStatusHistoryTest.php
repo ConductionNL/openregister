@@ -259,6 +259,43 @@ final class ReportStatusHistoryTest extends TestCase {
 		self::assertSame(3.0, self::byKey($service->groups(span: self::span(), section: $section + ['metric' => 'p90']))['afgehandeld']);
 	}
 
+	/**
+	 * Scenario: Bottleneck score per status. Median hours times visits, highest first.
+	 */
+	public function testTheBottleneckScoreIsMedianHoursTimesVisitsHighestFirst(): void {
+		$groups = $this->service()->groups(span: self::span(), section: ['groupBy' => 'transition', 'metric' => 'bottleneck']);
+
+		// nieuw -> in_behandeling: visits of 2, 1 and 2 days, median 48 hours, three visits.
+		// The two other transitions have one visit of 3 days each: 72 hours, one visit, tied by key.
+		self::assertSame(
+			[
+				['key' => 'nieuw → in_behandeling', 'value' => 144.0],
+				['key' => 'in_behandeling → afgehandeld', 'value' => 72.0],
+				['key' => 'in_behandeling → nieuw', 'value' => 72.0],
+			],
+			$groups
+		);
+		// The unit the section reads durations in does not change the score.
+		self::assertSame($groups, $this->service()->groups(span: self::span(), section: ['groupBy' => 'transition', 'metric' => 'bottleneck', 'durationUnit' => 'days']));
+	}
+
+	public function testTheBottleneckScoreKeepsAnOrderTheSectionAsksFor(): void {
+		$groups = $this->service()->groups(span: self::span(), section: ['groupBy' => 'transition', 'metric' => 'bottleneck', 'direction' => 'asc']);
+
+		self::assertSame('nieuw → in_behandeling', end($groups)['key']);
+	}
+
+	/**
+	 * Scenario: On a working clock. The median hours in the score are working hours.
+	 */
+	public function testTheBottleneckScoreOnAWorkingClockCountsWorkingHours(): void {
+		$clock = ['days' => [1, 2, 3, 4, 5], 'from' => '09:00', 'to' => '17:00'];
+		$groups = $this->service()->groups(span: self::span(workingClock: $clock), section: ['groupBy' => 'status', 'metric' => 'bottleneck']);
+
+		// nieuw was left after 8, 0 and 16 working hours (median 8, three visits); in_behandeling after 24 and 24 (two visits).
+		self::assertSame([['key' => 'in_behandeling', 'value' => 48.0], ['key' => 'nieuw', 'value' => 24.0]], $groups);
+	}
+
 	public function testAFieldTheCallerMayNotReadIsRefused(): void {
 		$this->expectException(NotAuthorizedException::class);
 		$this->service()->groups(span: self::span(field: 'geheim'), section: ['groupBy' => 'status']);
@@ -293,10 +330,10 @@ final class ReportStatusHistoryTest extends TestCase {
 	 * @param string               $field   The status field.
 	 * @param array<string, mixed> $filters The template's own filters.
 	 */
-	private static function span(string $field='status', array $filters=[]): ReportSectionSpan {
+	private static function span(string $field='status', array $filters=[], ?array $workingClock=null): ReportSectionSpan {
 		return new ReportSectionSpan(
 			source: new ReportSectionSource(
-				template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => ['field' => $field], 'filters' => $filters]],
+				template: ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen', 'statusHistory' => ['field' => $field], 'filters' => $filters] + ($workingClock === null ? [] : ['workingClock' => $workingClock])],
 				section: []
 			),
 			period: new ReportPeriod('2026-01-01', '2026-12-31')

@@ -220,4 +220,37 @@ class ExampleSetNextcloudSettingsTest extends ExampleSetTestCase {
 		$this->assertSame([], $removed['failed']);
 		$this->assertSame(2, $removed['removed']['user preferences']);
 	}
+
+	/**
+	 * @spec openspec/changes/zuiddrecht-set-names-and-language/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
+	 */
+	public function testEveryoneInTheSetReadsTheWorkplaceInTheLanguageTheSetNames(): void {
+		$this->setFile(appConfig: [], preferences: [
+			['app' => 'core', 'key' => 'lang', 'value' => 'nl', 'everyone' => true],
+			['app' => 'core', 'key' => 'locale', 'value' => 'nl_NL', 'everyone' => true],
+		]);
+
+		$report = $this->install();
+
+		$this->assertTrue($report['ok'], (string) json_encode($report));
+		foreach (['sanne.devries', 'esra.demir'] as $uid) {
+			$this->assertSame('nl', $this->userValues[$uid]['core']['lang'], $uid);
+			$this->assertSame('nl_NL', $this->userValues[$uid]['core']['locale'], $uid);
+		}
+
+		$removed = $this->remover->remove(set: 'demo');
+		$this->assertSame([], $removed['failed']);
+		$this->assertSame(4, $removed['removed']['user preferences']);
+	}
+
+	/**
+	 * @spec openspec/changes/zuiddrecht-set-names-and-language/specs/example-sets/spec.md#requirement-the-sets-own-file-may-set-a-fixed-list-of-nextclouds-own-settings-req-exs-029
+	 */
+	public function testAnotherKeyOfTheCoreAppIsRefused(): void {
+		$this->setFile(appConfig: [], preferences: [['app' => 'core', 'key' => 'timezone', 'value' => 'UTC', 'everyone' => true]]);
+
+		$this->expectException(ExampleSetException::class);
+		$this->expectExceptionMessage('user preference 0 is for "core"; a fragment sets only its own app\'s preferences.');
+		$this->catalogue->gather(set: 'demo');
+	}
 }
