@@ -864,3 +864,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-01T22:20:05Z bb-5 end ConductionNL/filinq#3569 approved (reviewed head, merge-only delta)
 - 2027-01-01T22:24:22Z bb-5 run-end 25m reason:other: context heavy after a review, one coverage slice (launchpad#5398) and a findings comment on decidiq#3660; claim released stories:ConductionNL/filinq#3569,ConductionNL/launchpad#5378,ConductionNL/decidiq#3660
 2027-01-02T00:12:48Z bb-5 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:21:49Z bb-5 end ConductionNL/filinq#3527 PR filinq#3595 opened (spec exclude for one scenario)
+- 2027-01-02T00:21:49Z bb-5 run-end 35m reason:other: 2 reviews not posted (one red required check held, one post refused by auto mode); story slice done stories:ConductionNL/filinq#3527
