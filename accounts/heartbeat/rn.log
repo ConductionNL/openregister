@@ -2257,3 +2257,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2027-01-02T11:32:35Z rn-4 end ConductionNL/openregister#23736 claimed, suite set up, warnings not yet listed; reviews: decidiq#3803 APPROVE+FIXED (conflict resolved), nextcloud-vue#4044 APPROVE; shillinq#5597 HOLD (red Hydra Gates); portaliq#6386 unclaimed (not treated as promotion by the script)
 - 2027-01-02T11:32:35Z rn-4 run-end 43m reason:other: full unit suite too slow to finish in the window stories:ConductionNL/openregister#23736
 2027-01-02T11:35:05Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T11:42:43Z rn-1 end slice PR dossiq#11577 for #11301 (refs); own PRs red/held; review queue only a promotion PR
