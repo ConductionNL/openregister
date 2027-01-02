@@ -199,12 +199,7 @@ class ObjectShareReader {
 	private function sharesBy(FolderShareScan $scan, string $sharer, bool $reshares): array {
 		$found = [];
 		foreach (self::LISTABLE_TYPES as $label => $shareType) {
-			try {
-				$shares = $this->shareManager->getSharesBy($sharer, $shareType, $scan->folder, $reshares, -1);
-			} catch (Throwable $e) {
-				$shares = $this->unreadable(scan: $scan, error: $e);
-			}
-
+			$shares = $this->sharesOfType(scan: $scan, sharer: $sharer, shareType: $shareType, reshares: $reshares);
 			foreach ($shares as $share) {
 				// A sharer's view of the folder grants nothing, so it is no grant to list.
 				if ((new ShareGrantAttributes())->isSharerAccess(share: $share) === true) {
@@ -217,6 +212,28 @@ class ObjectShareReader {
 
 		return $found;
 	}//end sharesBy()
+
+	/**
+	 * One sharer's shares of one type on the scanned folder; an unreadable source is handled as the scan says.
+	 *
+	 * @param FolderShareScan $scan      The folder and how an unreadable source is handled.
+	 * @param string          $sharer    The user whose shares are read.
+	 * @param int             $shareType The share type.
+	 * @param bool            $reshares  Whether shares made by others on the sharer's node count too.
+	 *
+	 * @return IShare[] The shares.
+	 *
+	 * @throws RuntimeException When the reading is complete and core cannot read them.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Core's own re-shares flag, passed through.
+	 */
+	private function sharesOfType(FolderShareScan $scan, string $sharer, int $shareType, bool $reshares): array {
+		try {
+			return $this->shareManager->getSharesBy($sharer, $shareType, $scan->folder, $reshares, -1);
+		} catch (Throwable $e) {
+			return $this->unreadable(scan: $scan, error: $e);
+		}
+	}//end sharesOfType()
 
 	/**
 	 * What a failed read yields: nothing for a lenient reading, an exception for a complete one.
