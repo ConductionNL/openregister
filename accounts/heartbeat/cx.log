@@ -2485,3 +2485,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T12:26:19Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:33:22Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:40:27Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T13:19:31Z cx-3 end ConductionNL/openregister#23777 TaskController 37->23 (#24648) and ConfigurationService 40->24 (#24650), both in review; reviewed #24628 #24625 #24565 (APPROVE); #24608 snapshot promotion unclaimed (pool-body.py does not recognise feature/promote/*, fix .github#1612 approved)
+- 2027-01-02T13:19:31Z cx-3 run-end 41m reason:story-done-next-taken stories:ConductionNL/openregister#23777
