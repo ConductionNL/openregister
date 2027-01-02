@@ -2482,3 +2482,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T12:15:33Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:26:19Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:33:22Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:24:28Z cx-2 reviews: APPROVE openregister#24624; openregister#24608 unclaimed (pool-body.py does not recognise feature/promote/* as a promotion, .github#1638)
+2027-01-02T13:24:28Z cx-2 end ConductionNL/openregister#16979 PR #24651 (TimelineEntryService fan-in 15 -> 7, TimelineEntryActions 10), claim kept
+- 2027-01-02T13:24:28Z cx-2 run-end 52m reason:story-done-next-taken stories:ConductionNL/openregister#16979
