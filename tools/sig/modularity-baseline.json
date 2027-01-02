@@ -63,6 +63,7 @@
   "lib/Controller/Support/RetentionPlatform.php",
   "lib/Controller/Support/SessionPrincipal.php",
   "lib/Controller/Support/TasksPlatform.php",
+  "lib/Kernel/Contracts/Core/Audit/ReadRecorderInterface.php",
   "lib/Kernel/Contracts/Core/FileVectorizationStrategyInterface.php",
   "lib/Kernel/Contracts/Core/ObjectVectorizationStrategyInterface.php",
   "lib/Controller/Trait/AnswersResourceWrites.php",

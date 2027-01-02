@@ -147,25 +147,40 @@ final class ReportReadLog {
 	 */
 	private function passes(array $template, ReportPeriod $period): array {
 		$counted = [];
-		$sectionPeriods = new ReportSectionPeriods();
 		foreach (array_values((array) ($template['sections'] ?? [])) as $section) {
 			$source = new ReportSectionSource(template: $template, section: $section);
 			if ($source->type !== 'objects') {
 				continue;
 			}
 
-			$periods = array_merge(
-				$sectionPeriods->earlier(section: $section, period: $period),
-				[$period],
-				$sectionPeriods->compared(section: $section, period: $period)
-			);
-			foreach ($periods as $counts) {
+			foreach (self::periodsOf(section: $section, period: $period) as $counts) {
 				$counted[] = [$source, $counts];
 			}
 		}
 
 		return $counted;
 	}//end passes()
+
+	/**
+	 * The periods one section counts: its earlier years, the requested period and its compared periods,
+	 * exactly as the generator lays them out.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportPeriod         $period  The requested period.
+	 *
+	 * @return list<ReportPeriod>
+	 */
+	private static function periodsOf(array $section, ReportPeriod $period): array {
+		$periods = new ReportSectionPeriods();
+
+		return array_values(
+			array_merge(
+				$periods->earlier(section: $section, period: $period),
+				[$period],
+				$periods->compared(section: $section, period: $period)
+			)
+		);
+	}//end periodsOf()
 
 	/**
 	 * Defer a read entry for every object the counted sections read, once per object.
