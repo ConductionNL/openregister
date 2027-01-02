@@ -1,3 +1,5 @@
-# Merge freeze (bin/auto-merge-worker.py): <repo> <until UTC ISO> <reason>. Nothing merges into the repo until then.
+# Merge freeze (bin/auto-merge-worker.py): <repo> <until UTC ISO> [from=<UTC ISO>] <reason>. Nothing merges into the repo in that window.
 # The laptop and cloud merge rounds both read it; ask the coordinator session (apps-extra-ca) to add or lift a line.
 tables 2027-01-02T18:30:00Z rename of proto/integration to upstream Context names (apps-extra-f0, .github#1171); lifted at "rename done"
+tables 2099-01-01T00:00:00Z from=2027-01-03T17:00:00Z Monday snapshot cut-off (apps-extra-f0); lifted at "snapshot cut"
+integriq 2027-01-02T17:49:57Z until integriq v0.5.0-beta.28 is cut (Ruben, 2 Jan 2027; apps-extra-f0 iafc release); lifted when it is cut

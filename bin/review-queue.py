@@ -50,7 +50,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ST = os.environ.get("STATE_DIR") or os.path.dirname(HERE)
 REPOS = ("openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq "
          "portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo "
-         "nextcloud-vue tables").split()
+         "nextcloud-vue tables mijn-portals").split()  # mijn-portals: private, Ruben 2 Jan 2027
 NEVER = {"zaakafhandelapp", "softwarecatalogus", "Softwarecatalogus", ".github"}
 # The Nextcloud Tables prototype (ConductionNL/tables) lands its work on proto/integration, from fix/, feature/ and proto/
 # branches; it had 15 review-fix PRs waiting with no reviewer because the queue only knew main and the streams (Ruben,

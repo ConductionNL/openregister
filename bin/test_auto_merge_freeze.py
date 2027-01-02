@@ -17,6 +17,8 @@ class Freeze(unittest.TestCase):
             f.write("tables 2999-01-01T00:00:00Z rename of proto/integration\n")
             f.write("integriq 2000-01-01T00:00:00Z an old freeze\n")
             f.write("broken not-a-date\n")
+            f.write("dossiq 2999-01-01T00:00:00Z from=2998-01-01T00:00:00Z a future window\n")
+            f.write("pipelinq 2999-01-01T00:00:00Z from=2000-01-01T00:00:00Z a window that started\n")
         self.st, amw.rq.ST = amw.rq.ST, self.dir.name
 
     def tearDown(self):
@@ -24,7 +26,7 @@ class Freeze(unittest.TestCase):
         self.dir.cleanup()
 
     def test_only_future_freezes_count(self):
-        self.assertEqual(list(amw.frozen()), ["tables"])
+        self.assertEqual(sorted(amw.frozen()), ["pipelinq", "tables"])
 
     def test_no_file_means_no_freeze(self):
         amw.rq.ST = os.path.join(self.dir.name, "missing")
