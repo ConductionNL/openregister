@@ -62,14 +62,35 @@ final class ComparableFilterValue {
 	 * @return mixed The value in its comparable form.
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-boolean-filter-value-filters-like-its-string-form
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	public function of(mixed $value, string $propertyType): mixed {
 		if (is_array($value) === true) {
 			return $this->comparableList(values: $value, propertyType: $propertyType);
 		}
 
+		return $this->scalarValue(value: $value, propertyType: $propertyType);
+	}//end of()
+
+	/**
+	 * The comparable form of one scalar value, by the property's type.
+	 *
+	 * @param mixed  $value        A scalar filter value.
+	 * @param string $propertyType The property's declared JSON-Schema type.
+	 *
+	 * @return mixed The value in its comparable form.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private function scalarValue(mixed $value, string $propertyType): mixed {
 		if ($propertyType === 'boolean') {
 			return $this->booleanColumnValue(value: $value);
+		}
+
+		// An untyped property is stored as JSON text, so a value is compared as that text.
+		if ($propertyType === 'untyped') {
+			return UntypedProperty::filterText(value: $value);
 		}
 
 		if (is_bool($value) === false) {
@@ -82,7 +103,7 @@ final class ComparableFilterValue {
 
 		// `'true'` or `'false'`, the value's JSON spelling.
 		return var_export($value, true);
-	}//end of()
+	}//end scalarValue()
 
 	/**
 	 * Map a value list or an operator bag element by element.

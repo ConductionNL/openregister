@@ -57,6 +57,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfKeywordParser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class SourceServiceTest extends TestCase {
 
 	/** @var SourceMapperInterface&MockObject */

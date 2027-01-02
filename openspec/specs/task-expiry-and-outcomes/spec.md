@@ -49,6 +49,7 @@ NOT stop the pass. No second scheduler SHALL be introduced.
 - **GIVEN** a non-terminal task with `expiresAt` in the past and no `onTimeout`
 - **WHEN** the sweep pass runs
 - **THEN** the task is not selected and keeps its state
+- @e2e exclude background sweep with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Db\TaskMapperQueriesTest::testFindDueTimeoutsScansOpenDeclaredRowsBoundedAndOrdered (seen red with the on_timeout IS NOT NULL filter dropped from findDueTimeouts)
 
 ### Requirement: A non-enforcing expiry timer falls back to the task's declared behaviour
 
@@ -62,6 +63,7 @@ declared behaviour.
 - **GIVEN** a task declaring `onTimeout: 'error'` with a fired, non-enforcing expiry timer
 - **WHEN** the timer's outcome is applied
 - **THEN** the task ends in state `terminated` with outcome `failed`
+- @e2e exclude a fired timer with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\FlowTimerServiceTest::testANonEnforcingExpiryFallsBackToTheTasksDeclaredTimeout (seen red with the task's onTimeout ignored), with the error outcome landing as terminated/failed in TaskServiceTimerOutcomeTest::testTheFourOutcomesLeaveFourDistinguishableStates
 
 ### Requirement: A rejecting completion honours the task's declared reject behaviour
 

@@ -37,18 +37,17 @@ use OCA\OpenRegister\Service\Flow\FlowRunSubjectsInterface;
 use OCA\OpenRegister\Service\Operations\MovedJobState;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\MovedJobStateInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy;
-use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
-use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategyInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectVectorizationStrategyInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\VectorizationStrategyInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C09InterfaceBindingsTest extends TestCase {
 
 	/**

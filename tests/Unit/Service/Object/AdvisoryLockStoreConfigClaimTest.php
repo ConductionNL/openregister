@@ -32,8 +32,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\AdvisoryLockStore::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRequest::class)]
 class AdvisoryLockStoreConfigClaimTest extends TestCase {

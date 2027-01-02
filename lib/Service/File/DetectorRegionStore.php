@@ -101,7 +101,7 @@ final class DetectorRegionStore {
 	 *
 	 * @param ImageRegion $region The region.
 	 *
-	 * @return Entity&EntityRelationInterface The relation, without entity, chunk or file yet.
+	 * @return \OCA\OpenRegister\Db\EntityRelation The relation, without entity, chunk or file yet.
 	 */
 	private function regionRelation(ImageRegion $region): Entity&EntityRelationInterface {
 		// The factory makes an EntityRelation, which is both.

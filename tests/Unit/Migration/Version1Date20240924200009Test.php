@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The first schema: sources, schemas, registers and objects, each created when absent.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20240924200009
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20240924200009Test extends TestCase {

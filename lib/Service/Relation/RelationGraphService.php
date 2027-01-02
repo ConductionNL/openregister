@@ -544,31 +544,14 @@ class RelationGraphService implements RelationGraphServiceInterface {
 		$schema = $this->schemaOf(schemaId: $object->getSchema());
 		$edges  = [];
 		foreach ($this->linksOf(relations: ($object->getRelations() ?? []), uuid: $uuid) as [$path, $target]) {
-			$edges[] = ['from' => $uuid, 'to' => $target] + $this->outgoingDetailsOf(schema: $schema, path: $path, language: $language);
+			$descriptor = $this->sources->relationTypes->descriptorFor(schema: $schema, property: $path, language: $language);
+			$direction  = RelationTypeResolverInterface::DIRECTION_OUTGOING;
+			$row        = $this->sources->relationTypes->row(descriptor: $descriptor, direction: $direction, path: $path);
+			$edges[]    = ['from' => $uuid, 'to' => $target] + $this->shapes->outgoingDetails(row: $row);
 		}
 
 		return $edges;
 	}//end propertyEdges()
-
-	/**
-	 * The details of the outgoing edge a `$ref` property at a path draws.
-	 *
-	 * @param Schema|null $schema   The object's schema, or null when it cannot be loaded.
-	 * @param string $path     The property path of the link.
-	 * @param string $language The language labels are read in.
-	 *
-	 * @return array<string, mixed> The edge's relation details.
-	 */
-	private function outgoingDetailsOf(?\OCA\OpenRegister\Db\Schema $schema, string $path, string $language): array {
-		$descriptor = $this->sources->relationTypes->descriptorFor(schema: $schema, property: $path, language: $language);
-		$row        = $this->sources->relationTypes->row(
-			descriptor: $descriptor,
-			direction: RelationTypeResolverInterface::DIRECTION_OUTGOING,
-			path: $path
-		);
-
-		return $this->shapes->outgoingDetails(row: $row);
-	}//end outgoingDetailsOf()
 
 	/**
 	 * The relation path and target of each link an object records, without links to itself.

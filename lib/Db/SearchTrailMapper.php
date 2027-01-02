@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use DateTime;
+use InvalidArgumentException;
 use LogicException;
 use OCA\OpenRegister\Support\NameList;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -72,6 +73,13 @@ use Symfony\Component\Uid\Uuid;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Search trail tracking requires integration with many components
  */
 class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, SearchTrailCleanupInterface {
+
+	/**
+	 * The columns a grouped count may group by.
+	 *
+	 * @var array<int, string>
+	 */
+	private const GROUPABLE_COLUMNS = ['register', 'schema', 'user'];
 	use TrailRetentionTrait;
 
 	/**
@@ -247,6 +255,56 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 
 		return (int)$count;
 	}//end count()
+
+	/**
+	 * Count search trails per value of a column, largest first, in one grouped query.
+	 *
+	 * @param string                   $column   The column to group by: `register`, `schema` or `user`.
+	 * @param SearchTrailCriteria|null $criteria Filters, search term and created window; null for all.
+	 *
+	 * @return array<string, int> The count per value; an entry without a value is keyed by an empty string.
+	 *
+	 * @throws InvalidArgumentException When the column is not one a search trail count may group by.
+	 */
+	#[\Override]
+	public function countGrouped(string $column, SearchTrailCriteria|null $criteria = null): array {
+		if (in_array($column, self::GROUPABLE_COLUMNS, true) === false) {
+			throw new InvalidArgumentException(sprintf('A search trail count groups by one of: %s', implode(', ', self::GROUPABLE_COLUMNS)));
+		}
+
+		$result = $this->groupedQuery(column: $column, criteria: ($criteria ?? new SearchTrailCriteria()))->executeQuery();
+		$counts = [];
+		while (($row = $result->fetch()) !== false) {
+			$key = (string)($row[$column] ?? '');
+			$counts[$key] = (($counts[$key] ?? 0) + (int)$row['total']);
+		}
+
+		$result->closeCursor();
+
+		return $counts;
+	}//end countGrouped()
+
+	/**
+	 * The grouped count query on one column: a total per value, largest first, then by value.
+	 *
+	 * @param string              $column   A column from GROUPABLE_COLUMNS.
+	 * @param SearchTrailCriteria $criteria Filters, search term and created window.
+	 *
+	 * @return IQueryBuilder
+	 */
+	private function groupedQuery(string $column, SearchTrailCriteria $criteria): IQueryBuilder {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($column)
+			->selectAlias($qb->func()->count('*'), 'total')
+			->from($this->getTableName())
+			->groupBy($column)
+			->orderBy('total', 'DESC')
+			->addOrderBy($column, 'ASC');
+
+		$this->applyCriteria(qb: $qb, criteria: $criteria);
+
+		return $qb;
+	}//end groupedQuery()
 
 	/**
 	 * Create a new search trail entry
@@ -462,7 +520,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 			// Build the delete query to remove expired search trail logs that have the 'expires' column set.
 			$qb->delete($this->getTableName())
 				->where($qb->expr()->isNotNull('expires'))
-				->andWhere($qb->expr()->lt('expires', $qb->createFunction('NOW()')));
+				->andWhere($qb->expr()->lt('expires', $qb->createFunction('CURRENT_TIMESTAMP')));
 
 			// Execute the query and get the number of affected rows.
 			$result = $qb->executeStatement();

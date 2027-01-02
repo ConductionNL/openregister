@@ -19,14 +19,17 @@ use OCA\OpenRegister\Db\SearchTrail;
 use OCA\OpenRegister\Db\SearchTrailMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Service\SearchTrailListing;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SearchTrailListing
- * @uses \OCA\OpenRegister\Service\SearchTrailNameEnricher
- * @uses \OCA\OpenRegister\Service\SearchTrailQueryConfig
- */
+#[CoversClass(\OCA\OpenRegister\Service\SearchTrailListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchTrailNameEnricher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchTrailQueryConfig::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
 class SearchTrailListingTest extends TestCase {
 
 	/**
@@ -43,7 +46,7 @@ class SearchTrailListingTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->trails = $this->createMock(SearchTrailMapperInterface::class);
+		$this->trails = $this->createMock(type: SearchTrailMapperInterface::class);
 	}//end setUp()
 
 	/**
@@ -57,11 +60,11 @@ class SearchTrailListingTest extends TestCase {
 
 		$page = $this->listing()->page(config: ['limit' => 2]);
 
-		self::assertSame('Klanten', $page['results'][0]->getRegisterName());
-		self::assertSame('Klant', $page['results'][0]->getSchemaName());
-		self::assertSame(5, $page['total']);
-		self::assertSame(3, $page['pages']);
-		self::assertSame(2, $page['limit']);
+		self::assertSame(expected: 'Klanten', actual: $page['results'][0]->getRegisterName());
+		self::assertSame(expected: 'Klant', actual: $page['results'][0]->getSchemaName());
+		self::assertSame(expected: 5, actual: $page['total']);
+		self::assertSame(expected: 3, actual: $page['pages']);
+		self::assertSame(expected: 2, actual: $page['limit']);
 	}//end testAPageNamesItsTrailsFromTheCatalogAndCountsThePages()
 
 	/**
@@ -74,8 +77,8 @@ class SearchTrailListingTest extends TestCase {
 
 		$trail = $this->listing()->one(id: 42);
 
-		self::assertSame('Klanten', $trail->getRegisterName());
-		self::assertSame('Klant', $trail->getSchemaName());
+		self::assertSame(expected: 'Klanten', actual: $trail->getRegisterName());
+		self::assertSame(expected: 'Klant', actual: $trail->getSchemaName());
 	}//end testOneTrailIsNamedFromTheCatalog()
 
 	/**
@@ -89,12 +92,12 @@ class SearchTrailListingTest extends TestCase {
 		$schema = new Schema();
 		$schema->setTitle('Klant');
 
-		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers = $this->createMock(type: RegisterMapperInterface::class);
 		$registers->method('find')->with(5)->willReturn($register);
-		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->with(9)->willReturn($schema);
 
-		$catalog = $this->createMock(RegisterSchemaCatalogInterface::class);
+		$catalog = $this->createMock(type: RegisterSchemaCatalogInterface::class);
 		$catalog->method('registers')->willReturn($registers);
 		$catalog->method('schemas')->willReturn($schemas);
 

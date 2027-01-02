@@ -39,7 +39,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
@@ -202,7 +202,7 @@ class ReportRenderService {
 	 * @return string
 	 */
 	private function filenameFor(array $payload, string $format): string {
-		$title = (string)($payload['titel'] ?? $payload['title'] ?? 'dashboard');
+		$title = (string)($payload['title'] ?? 'dashboard');
 		$slug = $this->slugify(value: $title);
 		$stamp = date('Y-m-d_His');
 

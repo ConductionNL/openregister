@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Listener;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface;
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Reference\ObjectTeamResourceProvider;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;

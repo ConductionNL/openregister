@@ -19,8 +19,6 @@ use PHPUnit\Framework\TestCase;
  * table moved into a JSON data file, so each column's type and options, the primary key, every index,
  * the output messages and the order of all of them stay exactly as they were.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525220000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260525220000GoldenTest extends TestCase {

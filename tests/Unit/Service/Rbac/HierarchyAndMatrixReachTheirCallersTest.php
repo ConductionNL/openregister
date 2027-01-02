@@ -341,11 +341,11 @@ class HierarchyAndMatrixReachTheirCallersTest extends TestCase {
 		}
 
 		$queries = 0;
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('prepare')->willReturnCallback(
 			function () use (&$queries): \OCP\DB\IPreparedStatement {
 				$queries++;
-				$result = $this->createMock(originalClassName: \OCP\DB\IResult::class);
+				$result = $this->createMock(type: \OCP\DB\IResult::class);
 				$result->method('fetchAll')->willReturn(
 					[
 						['table_name' => 'oc_openregister_table_7_987', 'column_name' => 'parent_object'],
@@ -353,22 +353,22 @@ class HierarchyAndMatrixReachTheirCallersTest extends TestCase {
 						['table_name' => 'oc_openregister_table_43_987', 'column_name' => '_uuid'],
 					]
 				);
-				$statement = $this->createMock(originalClassName: \OCP\DB\IPreparedStatement::class);
+				$statement = $this->createMock(type: \OCP\DB\IPreparedStatement::class);
 				$statement->method('execute')->willReturn($result);
 				return $statement;
 			}
 		);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapper::class);
+		$schemas = $this->createMock(type: SchemaMapper::class);
 		$schemas->method('findAll')->willReturn([$this->hierarchicalSchema()]);
-		$registerMapper = $this->createMock(originalClassName: RegisterMapper::class);
+		$registerMapper = $this->createMock(type: RegisterMapper::class);
 		$registerMapper->method('findAll')->willReturn($registers);
 
 		$descender = new HierarchyDescender(
 			db: $db,
 			schemaMapper: $schemas,
 			registerMapper: $registerMapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 
 		$this->assertSame(

@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Survivorship\TrustTuple::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Survivorship\TierResolutionRun::class)]
 final class SurvivorshipTrustLookupTest extends TestCase {
 
 	public function testTierOfAsksTheResolverWithTheLookupsInstantAndRows(): void {

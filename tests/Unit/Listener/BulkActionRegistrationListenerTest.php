@@ -58,8 +58,8 @@ class BulkActionRegistrationListenerTest extends TestCase {
 		$this->listener(withOptional: true)->handle(new BulkActionRegistrationEvent(registry: $registry));
 
 		self::assertSame(
-			['set-properties', 'assign', 'apply-rule', 'export-whole-set', 'export-selection', 'restore', 'run-action', 'transition'],
-			$ids
+			expected: ['set-properties', 'assign', 'apply-rule', 'export-whole-set', 'export-selection', 'restore', 'run-action', 'transition'],
+			actual: $ids
 		);
 	}//end testRegistersEveryBoundActionInOrder()
 
@@ -74,7 +74,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 
 		$this->listener(withOptional: false)->handle(new BulkActionRegistrationEvent(registry: $registry));
 
-		self::assertSame(['set-properties', 'assign', 'apply-rule', 'export-whole-set', 'restore', 'run-action'], $ids);
+		self::assertSame(expected: ['set-properties', 'assign', 'apply-rule', 'export-whole-set', 'restore', 'run-action'], actual: $ids);
 	}//end testSkipsUnboundOptionalActions()
 
 	/**
@@ -84,7 +84,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 */
 	public function testARefusedActionIsLoggedAndTheRestRegistered(): void {
 		$ids      = [];
-		$registry = $this->createMock(BulkActionRegistryInterface::class);
+		$registry = $this->createMock(type: BulkActionRegistryInterface::class);
 		$registry->method('register')->willReturnCallback(
 			static function (BulkActionInterface $action) use (&$ids): void {
 				if ($action->getId() === 'assign') {
@@ -94,7 +94,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 				$ids[] = $action->getId();
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			self::anything(),
 			['action' => 'assign', 'error' => 'duplicate id']
@@ -102,7 +102,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 
 		$this->listener(withOptional: false, logger: $logger)->handle(new BulkActionRegistrationEvent(registry: $registry));
 
-		self::assertSame(['set-properties', 'apply-rule', 'export-whole-set', 'restore', 'run-action'], $ids);
+		self::assertSame(expected: ['set-properties', 'apply-rule', 'export-whole-set', 'restore', 'run-action'], actual: $ids);
 	}//end testARefusedActionIsLoggedAndTheRestRegistered()
 
 	/**
@@ -111,11 +111,11 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresOtherEvents(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::never())->method('warning');
 
 		$this->listener(withOptional: true, logger: $logger)->handle(new Event());
-		self::assertTrue(true);
+		self::assertTrue(condition: true);
 	}//end testIgnoresOtherEvents()
 
 	/**
@@ -126,7 +126,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @return BulkActionRegistryInterface
 	 */
 	private function registryRecording(array &$ids): BulkActionRegistryInterface {
-		$registry = $this->createMock(BulkActionRegistryInterface::class);
+		$registry = $this->createMock(type: BulkActionRegistryInterface::class);
 		$registry->method('register')->willReturnCallback(
 			static function (BulkActionInterface $action) use (&$ids): void {
 				$ids[] = $action->getId();
@@ -161,7 +161,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 		return new BulkActionRegistrationListener(
 			editing: $editing,
 			sets: $sets,
-			logger: ($logger ?? $this->createMock(LoggerInterface::class))
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 	}//end listener()
 
@@ -174,7 +174,7 @@ class BulkActionRegistrationListenerTest extends TestCase {
 	 * @return mixed
 	 */
 	private function action(string $interface, string $id): mixed {
-		$action = $this->createMock($interface);
+		$action = $this->createMock(type: $interface);
 		$action->method('getId')->willReturn($id);
 
 		return $action;

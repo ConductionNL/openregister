@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\FlowLinkServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\FlowLinkServiceInterface;
 
 /**
  * The collaborators of FlowLinksController, wired by DI autowiring.

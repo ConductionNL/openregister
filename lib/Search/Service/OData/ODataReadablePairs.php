@@ -75,9 +75,7 @@ class ODataReadablePairs {
 			throw ODataRefusal::notFound();
 		}
 
-		if (in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === false
-			|| $this->reads->mayRead(schema: $schema) === false
-		) {
+		if ($this->isReadableIn(register: $register, schema: $schema) === false) {
 			throw ODataRefusal::notFound();
 		}
 
@@ -85,6 +83,19 @@ class ODataReadablePairs {
 
 		return [$register, $schema];
 	}//end readablePair()
+
+	/**
+	 * Whether the register names the schema and the caller may read it.
+	 *
+	 * @param Register $register The register.
+	 * @param Schema   $schema   The schema.
+	 *
+	 * @return bool True when the pair is readable.
+	 */
+	private function isReadableIn(Register $register, Schema $schema): bool {
+		return in_array($schema->getId(), array_map('intval', $register->getSchemas()), true) === true
+			&& $this->reads->mayRead(schema: $schema) === true;
+	}//end isReadableIn()
 
 	/**
 	 * Every register/schema pair the caller may read and needs no refused purpose for.

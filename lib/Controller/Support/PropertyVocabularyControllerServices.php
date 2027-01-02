@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Service\Schemas\ExtendingFormDeclarationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface;
 use OCA\OpenRegister\Service\Schemas\PropertyVocabularyInterface;
 
 /**

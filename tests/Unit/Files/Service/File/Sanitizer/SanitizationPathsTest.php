@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File\Sanitizer;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths::class)]
 final class SanitizationPathsTest extends TestCase {
 
 	public function testKeepsSourceAndDestinationApart(): void {

@@ -50,6 +50,8 @@
 				<ActionRights />
 				<!-- Who sees who read a record: read entries on the audit trail -->
 				<ReadEventVisibilityConfiguration />
+				<!-- How long an audit entry about a record is kept at least -->
+				<DomainRetentionFloorConfiguration />
 			</template>
 
 			<template #tab-flows>
@@ -121,6 +123,7 @@ import ActionRights from './sections/ActionRights.vue'
 import ApiTokenConfiguration from './sections/ApiTokenConfiguration.vue'
 import CacheManagement from './sections/CacheManagement.vue'
 import DeclaredCredentialProviders from './sections/DeclaredCredentialProviders.vue'
+import DomainRetentionFloorConfiguration from './sections/DomainRetentionFloorConfiguration.vue'
 import EdepotHostKeyConfiguration from './sections/EdepotHostKeyConfiguration.vue'
 import ExportKeysConfiguration from './sections/ExportKeysConfiguration.vue'
 import FederatedTrustConfiguration from './sections/FederatedTrustConfiguration.vue'
@@ -175,6 +178,7 @@ export default {
 		RegisterDescriptors,
 		RetentionConfiguration,
 		ReadEventVisibilityConfiguration,
+		DomainRetentionFloorConfiguration,
 		ActionRights,
 		LogIntegrity,
 		PushNotificationsConfiguration,

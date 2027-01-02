@@ -198,14 +198,14 @@ class SaveObjectDispatchTest extends TestCase {
 		$service = $reflection->newInstanceWithoutConstructor();
 		foreach ([
 			'runtime' => new SaveObjectRuntime(
-				cacheHandler: $this->createMock(originalClassName: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
+				cacheHandler: $this->createMock(type: \OCA\OpenRegister\Service\Object\CacheHandlerInterface::class),
 				objectSourceRegistry: $registry
 			),
 			'logger' => new NullLogger(),
 			'records' => new SaveObjectRecords(
-				auditTrailMapper: $this->createMock(originalClassName: AuditTrailMapper::class),
-				settingsService: $this->createMock(originalClassName: \OCA\OpenRegister\Service\SettingsServiceInterface::class),
-				tmloService: $this->createMock(originalClassName: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
+				auditTrailMapper: $this->createMock(type: AuditTrailMapper::class),
+				settingsService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface::class),
+				tmloService: $this->createMock(type: \OCA\OpenRegister\Kernel\Contracts\Core\ObjectArchivalMetadataInterface::class)
 			),
 		] as $property => $value
 		) {

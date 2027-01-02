@@ -32,7 +32,6 @@ use DateTimeZone;
 use OCA\OpenRegister\Db\AutomationRecord;
 use OCA\OpenRegister\Db\AutomationRecordMapper;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRun;
-use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunResult;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\NotificationRunRecorderInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -107,6 +106,28 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 	 */
 	#[\Override]
 	public function recordNotificationRun(NotificationRun $run): void {
+		$result = $run->result;
+		$record = self::notificationRecord(run: $run);
+		$record->setOutcome($result->outcome);
+		$record->setReason($result->reason);
+		if ($result->message !== null) {
+			$record->setMessage($result->message);
+		}
+
+		$record->setChannels($result->channels);
+		$this->write(record: $record);
+	}//end recordNotificationRun()
+
+	/**
+	 * The record of a notification rule, for the rule, object and event it was evaluated for.
+	 *
+	 * @param NotificationRun $run The evaluated rule, for its rule, object and event.
+	 *
+	 * @return AutomationRecord
+	 *
+	 * @spec openspec/changes/automation-run-records/design.md
+	 */
+	private static function notificationRecord(NotificationRun $run): AutomationRecord {
 		$subject = $run->subject;
 		$record  = AutomationRecordDraft::of(
 			kind: AutomationRecord::KIND_NOTIFICATION,
@@ -115,25 +136,6 @@ class AutomationRecordWriter implements NotificationRunRecorderInterface {
 			object: $subject->object
 		);
 		$record->setEventId($subject->eventId);
-		self::applyResult(record: $record, result: $run->result);
-		$this->write(record: $record);
-	}//end recordNotificationRun()
-
-	/**
-	 * Copy a rule's outcome, reason, message and channels onto its record.
-	 *
-	 * @param AutomationRecord      $record The record.
-	 * @param NotificationRunResult $result The evaluated rule's result.
-	 *
-	 * @return void
-	 */
-	private static function applyResult(AutomationRecord $record, NotificationRunResult $result): void {
-		$record->setOutcome($result->outcome);
-		$record->setReason($result->reason);
-		if ($result->message !== null) {
-			$record->setMessage($result->message);
-		}
-
-		$record->setChannels($result->channels);
-	}//end applyResult()
+		return $record;
+	}//end notificationRecord()
 }//end class

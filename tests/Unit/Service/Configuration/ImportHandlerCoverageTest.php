@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Tests\Support\Doubles\ConnectorConfigurationImporter;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -1788,9 +1789,7 @@ class ImportHandlerCoverageTest extends TestCase {
 	public function testImportFromJsonCallsOpenConnectorIntegration(): void {
 		$config = $this->makeConfiguration(1);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->method('importConfiguration')
 			->willReturn([
 				'endpoints' => ['ep1'],
@@ -1820,9 +1819,7 @@ class ImportHandlerCoverageTest extends TestCase {
 	public function testImportFromJsonCatchesOpenConnectorFailure(): void {
 		$config = $this->makeConfiguration(1);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->expects($this->once())->method('importConfiguration')
 			->willThrowException(new Exception('Connector error'));
 

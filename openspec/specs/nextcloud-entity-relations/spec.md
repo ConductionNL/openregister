@@ -380,6 +380,7 @@ The `ObjectCleanupListener` SHALL be extended to handle cleanup of email links, 
 - **AND** the vCards MUST NOT be deleted
 
 #### Scenario: Delete object with Deck card links
+@e2e exclude covered by tests/Unit/Service/DeckCardServiceTest.php::testDeletingAnObjectTakesItsBackLinkOutOfTheLinkedCardAndKeepsTheCard and tests/Unit/Service/DeckCardBackLinkTest.php (phpunit: the link rows are deleted, the card is updated with its description minus the back-link and every other field kept, and never deleted); a live Deck is not run
 - **GIVEN** object `abc-123` has 1 linked Deck card
 - **WHEN** the object is deleted
 - **THEN** the record in `openregister_deck_links` MUST be deleted

@@ -84,7 +84,7 @@ final class MagicTableIndexer {
 	 * Build the indexer.
 	 *
 	 * @param MagicPostgresIndexes $postgres Creates the PostgreSQL-only indexes; its connection, logger
-	 *                                        and trigram probe serve the other index kinds too.
+	 *                                       and trigram probe serve the other index kinds too.
 	 */
 	public function __construct(
 		private readonly MagicPostgresIndexes $postgres,

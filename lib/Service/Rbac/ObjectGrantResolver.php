@@ -137,6 +137,13 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 	private ?StoredFolderShares $storedFolderShares = null;
 
 	/**
+	 * Says when the caller certainly holds no grant; made on first use.
+	 *
+	 * @var ShareGrantProbe|null
+	 */
+	private ?ShareGrantProbe $probe = null;
+
+	/**
 	 * The paged share read, built on first use.
 	 *
 	 * @var ShareGrantPages|null
@@ -214,6 +221,15 @@ class ObjectGrantResolver implements ObjectGrantResolverInterface {
 		$manager = $this->shareManager();
 		if ($manager === null) {
 			return $this->noGrantsWithoutShareManager(userId: $userId);
+		}
+
+		// MOST READERS HOLD NO GRANT. One query over the share table settles
+		// that before the twelve share-manager reads below. The probe only ever
+		// answers "certainly none"; any doubt sends the caller through the full
+		// walk, so the walk stays the one place a grant is admitted.
+		$this->probe ??= new ShareGrantProbe(container: $this->container);
+		if ($this->probe->mayHoldGrants(userId: $userId, shareTypes: self::PRINCIPAL_SHARE_TYPES) === false) {
+			return $this->expandDownHierarchies(granted: []);
 		}
 
 		$run = new ShareGrantRun(manager: $manager, userId: $userId);

@@ -19,8 +19,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\MagicMapper;
 
-use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair;
 use OCA\OpenRegister\Service\TenancyCollaborators;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;

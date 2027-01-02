@@ -418,7 +418,6 @@ reason, never attempted.
 - **GIVEN** a string property with 4,000 stored values of which 12 are not numeric
 - **WHEN** a conversion to number is previewed
 - **THEN** the preview reports 3,988 convertible and names the 12 that are not
-- @e2e exclude covered by tests/Unit/Service/Schema/PropertyConversionServiceTest.php::testAnAdministratorSeesWhatAConversionWouldCost (phpunit)
 
 #### Scenario: an unsupported conversion is refused
 
@@ -463,7 +462,6 @@ value. A property that validates today SHALL continue to validate.
 - **GIVEN** a schema declaring a property of type `sting`
 - **WHEN** the schema is saved
 - **THEN** the save fails with 422 naming `sting`
-- @e2e exclude a save-time refusal asserted on the validator; asserted by phpunit:Service\Schemas\PropertyVocabularyTest::testATypeTheVocabularyDoesNotPublishIsRefused
 
 #### Scenario: an unknown constraint key is refused
 
@@ -490,7 +488,6 @@ app's list and the vocabulary can be counted.
   each named on the left of its map
 - **WHEN** its declaration is read
 - **THEN** the six are listed and the keys it does not forward can be derived
-- @e2e exclude covered by tests/Unit/Service/Schemas/ExtendingFormDeclarationTest.php::testANarrowerEditorIsAStatedNarrowing (phpunit)
 
 #### Scenario: forwarding a key nobody defines is refused
 
@@ -529,14 +526,14 @@ bounds SHALL be refused.
 - **GIVEN** the same group and an item missing a required member
 - **WHEN** it is saved
 - **THEN** the refusal names the item's position and the member property
-- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testAViolationNamesTheRowAndTheMember (phpunit)
+- @e2e exclude a save-time validation with no screen of its own; asserted by phpunit:Service\Object\RepeatingGroupValidatorTest::testAViolationNamesTheRowAndTheMember
 
 #### Scenario: the maximum is enforced
 
 - **GIVEN** the same group with a maximum of three
 - **WHEN** four items are saved
 - **THEN** the write is refused, naming the maximum
-- @e2e exclude covered by tests/Unit/Service/Object/RepeatingGroupValidatorTest.php::testTheMaximumIsEnforced (phpunit)
+- @e2e exclude a save-time validation with no screen of its own; asserted by phpunit:Service\Object\RepeatingGroupValidatorTest::testTheMaximumIsEnforced
 
 ### Requirement: A property records that a value was not supplied, with a reason (REQ-RGC-002)
 
@@ -549,14 +546,14 @@ satisfy a required-value rule, and SHALL be readable with the object.
 - **GIVEN** a required property and an administered reason
 - **WHEN** the property is marked not supplied with that reason
 - **THEN** the object saves and the property reads as not supplied with the reason
-- @e2e exclude {behaviour with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testAnAdministeredReasonIsAccepted (an administered reason gives no violation), Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsExcusedFromTheRequiredRule (the required rule no longer applies to that property) and Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty (the property reads back as not supplied with its reason)}
+- @e2e exclude a save-time rule with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testAnAdministeredReasonIsAccepted and ::testNotSuppliedIsExcusedFromTheRequiredRule
 
 #### Scenario: not supplied is not empty
 
 - **GIVEN** one object with an empty property and one marked not supplied
 - **WHEN** both are read
 - **THEN** the two states are distinguishable
-- @e2e exclude behaviour asserted in unit tests, no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty
+- @e2e exclude a data-shape rule with no screen of its own; asserted by phpunit:Service\Object\NotSuppliedHandlerTest::testNotSuppliedIsDistinguishableFromEmpty
 
 ### Requirement: A schema can be downloaded as a standard JSON Schema document
 
@@ -630,7 +627,7 @@ stored.
 - **GIVEN** a scoped property with no values written for longer than the declared period
 - **WHEN** the report is read
 - **THEN** it is listed as unused
-- @e2e exclude the unused report has no screen of its own in OpenRegister; asserted by phpunit:Service\Schemas\ScopedPropertyGovernanceTest::testAPropertyWithNoValuesIsReportedUnused
+- @e2e exclude a governance report with no screen of its own in OpenRegister; asserted by phpunit:Service\Schemas\ScopedPropertyGovernanceTest::testAPropertyWithNoValuesIsReportedUnused (a scoped property whose census holds no value reads `unused`, and unscoped properties are left out) and Service\Schemas\ScopedPropertyAccessGoldenTest::testTheUnusedReportStatesEachProperty (each scoped property's row with its state, the administered period and the census moment)
 
 #### Scenario: promotion keeps what people typed
 

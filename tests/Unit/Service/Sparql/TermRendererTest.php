@@ -41,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Sparql\PropertyShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sparql\IriResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Sparql\SchemaRef::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Sparql\ObjectRef::class)]
 final class TermRendererTest extends TestCase {
 
 	/**

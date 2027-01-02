@@ -43,7 +43,7 @@ final class RetiredSchemaNotesTest extends TestCase {
 	 * @return RetiredSchemaNotes The notes.
 	 */
 	private function notes(int $keptRows): RetiredSchemaNotes {
-		$deletion = $this->createMock(originalClassName: SchemaTeardownInterface::class);
+		$deletion = $this->createMock(type: SchemaTeardownInterface::class);
 		$deletion->method('countKeptRows')->willReturn($keptRows);
 
 		return new RetiredSchemaNotes(deletion: $deletion);

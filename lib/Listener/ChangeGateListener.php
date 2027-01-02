@@ -58,8 +58,11 @@ use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
 use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
+use OCA\OpenRegister\Listener\Support\ChangeGateWrites;
 use OCA\OpenRegister\Listener\Support\GatedWrite;
 use OCA\OpenRegister\Listener\Support\HeldChange;
+use OCA\OpenRegister\Listener\Support\HeldChangeAudit;
+use OCA\OpenRegister\Listener\Support\HeldChangeFacts;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
@@ -161,6 +164,13 @@ class ChangeGateListener implements IEventListener {
 	private readonly ?ObjectOperationsInterface $objects;
 
 	/**
+	 * Records each held change and its rejection on the record's audit trail.
+	 *
+	 * @var HeldChangeAudit|null
+	 */
+	private readonly ?HeldChangeAudit $audit;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ChangeGateRecords       $records  The schema lookup and the pending-change store.
@@ -179,7 +189,8 @@ class ChangeGateListener implements IEventListener {
 		$this->userSession = $caller->userSession;
 		$this->groups      = $caller->groups;
 		$this->sequences   = $decision?->sequences;
-		$this->objects     = $decision?->objects;
+		$this->objects     = $decision?->writes?->objects;
+		$this->audit       = $decision?->writes?->audit;
 	}//end __construct()
 
 	/**
@@ -227,7 +238,7 @@ class ChangeGateListener implements IEventListener {
 		}
 
 		if ($event instanceof TaskSequenceRejectedEvent) {
-			$this->discardRejected(held: $held);
+			$this->discardRejected(held: $held, event: $event);
 			return;
 		}
 
@@ -406,6 +417,8 @@ class ChangeGateListener implements IEventListener {
 
 		$pending = ['base' => $base, 'key' => $this->nextKey(objectUuid: (string)$base->getUuid()), 'template' => $template];
 		$this->queuePending(change: $change, pending: $pending);
+		$facts = new HeldChangeFacts(chainKey: $change->chainKey, draftKey: (string)$pending['key']);
+		$this->audit?->held(record: $base, facts: $facts->by(actor: (string)$this->userSession->getUser()?->getUID()));
 
 		$event = $change->write->event;
 		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
@@ -557,19 +570,29 @@ class ChangeGateListener implements IEventListener {
 			return;
 		}
 
-		$requester = null;
-		if ($submitter !== '') {
-			$requester = $submitter;
-		}
-
 		$base    = $pending['base'];
 		$service = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $pending['template']),
-			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester)
+			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: self::requesterOf(submitter: $submitter))
 				->inRegister(registerId: self::registerIdOf(object: $base))
 		);
 	}//end startDecision()
+
+	/**
+	 * The sequence's requester: the submitter, or null when the change has no named submitter.
+	 *
+	 * @param string $submitter The user whose change is held, or empty.
+	 *
+	 * @return string|null The requester.
+	 */
+	private static function requesterOf(string $submitter): ?string {
+		if ($submitter === '') {
+			return null;
+		}
+
+		return $submitter;
+	}//end requesterOf()
 
 	/**
 	 * The numeric register id of a record, or null when its register is not a number.
@@ -667,13 +690,15 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Discard a rejected pending change; the rejecting decision stays on the task's own audit trail.
 	 *
-	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held The decided change.
+	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held  The decided change.
+	 * @param TaskSequenceRejectedEvent                                                              $event The rejection.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	private function discardRejected(array $held): void {
+	private function discardRejected(array $held, TaskSequenceRejectedEvent $event): void {
+		$this->audit?->rejectedChange(draft: $held['draft'], task: $event->getTask());
 		$this->drafts->deleteDraftVersion(draft: $held['draft']);
 		$this->logger->info(
 			message: '[ChangeGateListener] the pending change {key} of {object} was rejected and discarded.',

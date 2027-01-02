@@ -701,9 +701,10 @@ class EndpointServiceTest extends TestCase {
 			->method('getUser')
 			->willReturn($user);
 
+		// The admin check may ask with its own IUser double for the same UID, so match on the UID.
 		$this->groupManager
 			->method('getUserGroupIds')
-			->with($user)
+			->with($this->callback(static fn (IUser $asked): bool => $asked->getUID() === 'admin'))
 			->willReturn(['admin', 'users']);
 
 		$this->endpointLogMapper

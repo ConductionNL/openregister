@@ -234,8 +234,9 @@ class EmailSender implements EmailSenderInterface {
 	 * The mail went out either way: a failed write is logged and the outcome
 	 * stays dispatched, and a reply to it reads as `unthreaded`.
 	 *
-	 * @param MailContent                                         $content What was sent.
-	 * @param array{messageId: string|null, recipient: string} $sent    The minted `Message-ID` (null when none was set) and the recipient's name or address.
+	 * @param MailContent                                      $content What was sent.
+	 * @param array{messageId: string|null, recipient: string} $sent    The minted `Message-ID` (null when none was set)
+	 *                                                                  and the recipient's name or address.
 	 *
 	 * @return void
 	 *
@@ -247,11 +248,14 @@ class EmailSender implements EmailSenderInterface {
 		}
 
 		try {
-			$this->outboundLinks->record(object: $content->object, rfcMessageId: $sent['messageId'], subject: $content->subject, recipient: $sent['recipient']);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				sprintf('[EmailSender] the sent mail was not linked to its object (%s)', $e->getMessage())
+			$this->outboundLinks->record(
+				object: $content->object,
+				rfcMessageId: $sent['messageId'],
+				subject: $content->subject,
+				recipient: $sent['recipient']
 			);
+		} catch (Throwable $e) {
+			$this->logger->warning(sprintf('[EmailSender] the sent mail was not linked to its object (%s)', $e->getMessage()));
 		}
 	}//end linkSent()
 

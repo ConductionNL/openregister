@@ -116,7 +116,7 @@ final class TransitionEventScope {
 		try {
 			$slug = $this->slugOf(kind: $kind, ref: $ref);
 		} catch (Throwable $e) {
-			$this->logUnresolved(kind: $kind, ref: $ref, reason: $e->getMessage());
+			$this->logUnresolved(kind: $kind, unresolved: ['ref' => $ref, 'reason' => $e->getMessage()]);
 			return $ref;
 		}
 
@@ -130,16 +130,15 @@ final class TransitionEventScope {
 	/**
 	 * Say, at debug level, that a slug did not resolve and the id is kept.
 	 *
-	 * @param string $kind   'Register' or 'Schema'.
-	 * @param string $ref    The id.
-	 * @param string $reason The lookup's failure message.
+	 * @param string                              $kind       'Register' or 'Schema'.
+	 * @param array{ref: string, reason: string} $unresolved The id, and the lookup's failure message.
 	 *
 	 * @return void
 	 */
-	private function logUnresolved(string $kind, string $ref, string $reason): void {
+	private function logUnresolved(string $kind, array $unresolved): void {
 		$this->logger->debug(
 			message: sprintf('[TransitionEngine] %s slug not resolved, keeping the id', $kind),
-			context: [strtolower($kind) => $ref, 'exception' => $reason]
+			context: [strtolower($kind) => $unresolved['ref'], 'exception' => $unresolved['reason']]
 		);
 	}//end logUnresolved()
 

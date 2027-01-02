@@ -53,6 +53,8 @@ final class FileInputReader {
 	 * @return array<string, mixed>
 	 *
 	 * @throws Exception If an upload cannot be read.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function injectUploads(array $uploadedFiles, array $data): array {
 		foreach ($uploadedFiles as $fieldName => $fileInfo) {
@@ -63,8 +65,7 @@ final class FileInputReader {
 
 			$data = $this->placeUpload(
 				data: $data,
-				fieldName: $fieldName,
-				dataUri: $this->uploadDataUri(fieldName: $fieldName, fileInfo: $fileInfo)
+				upload: ['fieldName' => $fieldName, 'dataUri' => $this->uploadDataUri(fieldName: $fieldName, fileInfo: $fileInfo)]
 			);
 		}
 
@@ -74,20 +75,19 @@ final class FileInputReader {
 	/**
 	 * Put one upload's data URI in its field, or append it to the list an array-notation name (`files[]`) points at.
 	 *
-	 * @param array<string, mixed> $data      The object data.
-	 * @param string               $fieldName The upload's field name.
-	 * @param string               $dataUri   The upload as a data URI.
+	 * @param array<string, mixed>                      $data   The object data.
+	 * @param array{fieldName: string, dataUri: string} $upload The upload's field name, and the upload as a data URI.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function placeUpload(array $data, string $fieldName, string $dataUri): array {
-		$list = $this->listField(fieldName: $fieldName);
+	private function placeUpload(array $data, array $upload): array {
+		$list = $this->listField(fieldName: $upload['fieldName']);
 		if ($list === null) {
-			$data[$fieldName] = $dataUri;
+			$data[$upload['fieldName']] = $upload['dataUri'];
 			return $data;
 		}
 
-		$data[$list][] = $dataUri;
+		$data[$list][] = $upload['dataUri'];
 		return $data;
 	}//end placeUpload()
 

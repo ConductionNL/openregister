@@ -71,6 +71,31 @@ class ObjectSourceErrorMiddlewareTest extends TestCase {
 	}//end testUnreachableDatabaseMapsTo503()
 
 	/**
+	 * A listing on a database that went away answers 503 and logs one warning, not a 500.
+	 *
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md#scenario-external-database-down-during-a-read
+	 *
+	 * @return void
+	 */
+	public function testAReadOnAnUnreachableDatabaseAnswers503AndLogsAWarning(): void {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('warning')
+			->with($this->stringContains('failed (503)'));
+		$middleware = new ObjectSourceErrorMiddleware(logger: $logger);
+
+		$response = $middleware->afterException(
+			controller: $this->createMock(Controller::class),
+			methodName: 'index',
+			exception: new DbalObjectSourceException('The external database is unreachable.', 503)
+		);
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(503, $response->getStatus());
+		$this->assertNotSame(500, $response->getStatus());
+	}//end testAReadOnAnUnreachableDatabaseAnswers503AndLogsAWarning()
+
+	/**
 	 * An upstream query error maps to a request-level 502.
 	 *
 	 * @return void

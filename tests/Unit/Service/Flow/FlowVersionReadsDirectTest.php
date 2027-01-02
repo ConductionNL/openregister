@@ -67,8 +67,8 @@ final class FlowVersionReadsDirectTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->versions = $this->createMock(originalClassName: FlowVersionMapper::class);
-		$this->pin      = $this->createMock(originalClassName: FlowDefinitionPin::class);
+		$this->versions = $this->createMock(type: FlowVersionMapper::class);
+		$this->pin      = $this->createMock(type: FlowDefinitionPin::class);
 	}//end setUp()
 
 	/**
@@ -79,14 +79,14 @@ final class FlowVersionReadsDirectTest extends TestCase {
 	private function service(): FlowVersionService {
 		$rows = new FlowVersionRows(
 			versions: $this->versions,
-			flows: $this->createMock(originalClassName: FlowMapper::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			flows: $this->createMock(type: FlowMapper::class),
+			db: $this->createMock(type: IDBConnection::class),
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 		$graphs = new FlowVersionGraphs(
 			pin: $this->pin,
-			guard: $this->createMock(originalClassName: FlowLifecycleGuard::class),
-			triggers: $this->createMock(originalClassName: FlowTriggerIndex::class)
+			guard: $this->createMock(type: FlowLifecycleGuard::class),
+			triggers: $this->createMock(type: FlowTriggerIndex::class)
 		);
 
 		return new FlowVersionService(rows: $rows, graphs: $graphs);

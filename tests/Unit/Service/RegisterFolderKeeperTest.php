@@ -37,9 +37,9 @@ final class RegisterFolderKeeperTest extends TestCase {
 	private RegisterFolderKeeper $keeper;
 
 	protected function setUp(): void {
-		$this->files  = $this->createMock(EntityFolderInterface::class);
-		$this->mapper = $this->createMock(RegisterMapperInterface::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->files  = $this->createMock(type: EntityFolderInterface::class);
+		$this->mapper = $this->createMock(type: RegisterMapperInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->keeper = new RegisterFolderKeeper(fileService: $this->files, registerMapper: $this->mapper, logger: $this->logger);
 	}//end setUp()
 
@@ -50,16 +50,16 @@ final class RegisterFolderKeeperTest extends TestCase {
 	 */
 	public function testARegisterWithoutAFolderGetsOneAndItsIdIsSaved(): void {
 		$register = new Register();
-		$folder   = $this->createMock(Folder::class);
+		$folder   = $this->createMock(type: Folder::class);
 		$folder->method('getId')->willReturn(501);
 		$this->files->expects($this->once())->method('createEntityFolder')->with($register)->willReturn($folder);
 		$this->mapper->expects($this->once())->method('update')->with($register)->willReturn($register);
 		$this->logger->expects($this->once())->method('info')
-			->with($this->stringContains('Created folder with ID 501'));
+			->with($this->stringContains(string: 'Created folder with ID 501'));
 
 		$this->keeper->ensure(entity: $register);
 
-		$this->assertSame('501', $register->getFolder());
+		$this->assertSame(expected: '501', actual: $register->getFolder());
 	}//end testARegisterWithoutAFolderGetsOneAndItsIdIsSaved()
 
 	/**
@@ -71,7 +71,7 @@ final class RegisterFolderKeeperTest extends TestCase {
 		$this->files->method('createEntityFolder')->willReturn(null);
 		$this->mapper->expects($this->never())->method('update');
 		$this->logger->expects($this->once())->method('warning')
-			->with($this->stringContains('Failed to create folder for register'));
+			->with($this->stringContains(string: 'Failed to create folder for register'));
 
 		$this->keeper->ensure(entity: new Register());
 	}//end testNoFolderBackIsLoggedAndNothingIsSaved()
@@ -84,7 +84,7 @@ final class RegisterFolderKeeperTest extends TestCase {
 	public function testAFailingCreationIsLoggedNotThrown(): void {
 		$this->files->method('createEntityFolder')->willThrowException(new RuntimeException('disk full'));
 		$this->mapper->expects($this->never())->method('update');
-		$this->logger->expects($this->once())->method('error')->with($this->stringContains('disk full'));
+		$this->logger->expects($this->once())->method('error')->with($this->stringContains(string: 'disk full'));
 
 		$this->keeper->ensure(entity: new Register());
 	}//end testAFailingCreationIsLoggedNotThrown()
@@ -99,7 +99,7 @@ final class RegisterFolderKeeperTest extends TestCase {
 		$this->files->expects($this->once())->method('deleteRegisterFolder')->with($register)
 			->willThrowException(new RuntimeException('locked'));
 		$this->logger->expects($this->once())->method('warning')
-			->with($this->stringContains('was deleted but its folder was not removed: locked'));
+			->with($this->stringContains(string: 'was deleted but its folder was not removed: locked'));
 
 		$this->keeper->remove(register: $register);
 	}//end testAFailingRemovalIsLoggedNotThrown()

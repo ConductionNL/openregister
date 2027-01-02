@@ -39,6 +39,7 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -55,7 +56,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Settings\OpenAnonymiserPasswordStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsForm::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
-#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionServices::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\DocumentRedactionFormats::class)]
@@ -69,6 +70,11 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\FileSettingRules::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\DossierFiles::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 class AnonymiseWithProfileTest extends TestCase {
 
 	/**

@@ -211,7 +211,7 @@ final class ReportExportPackage {
 	}//end isEmpty()
 
 	/**
-	 * A row as its package element; an element without a value is left out.
+	 * A row as its package element; an element without a value (null, an empty text or an empty list) is left out.
 	 *
 	 * @param array<string, mixed>                               $row      The row.
 	 * @param array<string, array{from: string, required: bool, attribute: bool}> $elements The elements.
@@ -222,7 +222,7 @@ final class ReportExportPackage {
 		$item = [];
 		foreach ($elements as $path => $element) {
 			$value = ReportRowFields::valueOf(row: $row, field: $element['from']);
-			if ($value !== null) {
+			if (self::isEmpty(value: $value) === false) {
 				$item = array_replace_recursive($item, self::nested(path: explode('.', $path), value: $value));
 			}
 		}

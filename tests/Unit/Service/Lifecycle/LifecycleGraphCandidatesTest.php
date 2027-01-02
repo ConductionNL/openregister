@@ -52,12 +52,12 @@ final class LifecycleGraphCandidatesTest extends TestCase
 	 * @return LifecycleGraphCandidates The candidates.
 	 */
 	private function candidates(array $rows, int $reads): LifecycleGraphCandidates {
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
-		$objects->expects($this->exactly($reads))->method('findAll')->willReturn($rows);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
+		$objects->expects($this->exactly(count: $reads))->method('findAll')->willReturn($rows);
 
 		return new LifecycleGraphCandidates(
 			objectService: $objects,
-			permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class), userSession: $this->createMock(originalClassName: IUserSession::class)),
+			permission: new LifecycleCallerPermission(permissionHandler: $this->createMock(type: ObjectAccessInterface::class), userSession: $this->createMock(type: IUserSession::class)),
 			loadSchema: static fn (ObjectEntity $object): mixed => null
 		);
 	}//end candidates()
@@ -72,12 +72,12 @@ final class LifecycleGraphCandidatesTest extends TestCase
 		$object->setObject(['case' => 'p-1', 'step' => 'b']);
 		$graph = new LifecycleGraphBlock(block: self::GRAPH + ['allowedMoves' => 'forward'], field: 'step');
 
-		$actions = $this->candidates(rows: [self::step('c', 3), self::step('a', 1), self::step('b', 2)], reads: 1)
+		$actions = $this->candidates(rows: [self::step(uuid: 'c', order: 3), self::step(uuid: 'a', order: 1), self::step(uuid: 'b', order: 2)], reads: 1)
 			->actions(object: $object, graph: $graph);
 
-		$this->assertSame(['move-to-c'], array_column($actions, 'action'));
-		$this->assertSame('Step c', $actions[0]['label']);
-		$this->assertSame('c', $actions[0]['to']);
+		$this->assertSame(expected: ['move-to-c'], actual: array_column($actions, 'action'));
+		$this->assertSame(expected: 'Step c', actual: $actions[0]['label']);
+		$this->assertSame(expected: 'c', actual: $actions[0]['to']);
 	}//end testForwardOffersTheNextSibling()
 
 	/**
@@ -90,11 +90,11 @@ final class LifecycleGraphCandidatesTest extends TestCase
 		$orphan->setObject(['case' => 'p-1']);
 		$graph = new LifecycleGraphBlock(block: self::GRAPH + ['allowedMoves' => 'forward'], field: 'step');
 
-		$candidates = $this->candidates(rows: [self::step('b', 2), self::step('a', 1)], reads: 1)->candidates(object: $orphan, graph: $graph);
-		$this->assertSame([['step' => 'a']], array_column($candidates, 'write'));
+		$candidates = $this->candidates(rows: [self::step(uuid: 'b', order: 2), self::step(uuid: 'a', order: 1)], reads: 1)->candidates(object: $orphan, graph: $graph);
+		$this->assertSame(expected: [['step' => 'a']], actual: array_column($candidates, 'write'));
 
 		$noParent = new ObjectEntity();
 		$noParent->setObject(['step' => 'a']);
-		$this->assertSame([], $this->candidates(rows: [], reads: 0)->actions(object: $noParent, graph: $graph));
+		$this->assertSame(expected: [], actual: $this->candidates(rows: [], reads: 0)->actions(object: $noParent, graph: $graph));
 	}//end testOrphanRecoversToStartAndNoParentOffersNothing()
 }//end class

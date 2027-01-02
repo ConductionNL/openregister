@@ -33,7 +33,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportVocabularyRows;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedOptionsBuilderInterface;
 use OCA\OpenRegister\Service\Vocabulary\CodedPropertyDeclaration;
 use OCA\OpenRegister\Service\Vocabulary\DeclarationLookup;
@@ -220,7 +220,7 @@ final class ReportVocabularyRowsTest extends TestCase {
 
 	public function testTheHtmlTableShowsTheLabelOfALabelledGroup(): void {
 		$html = (new HtmlReportWriter())->write(
-			['titel' => 'Per category'],
+			['title' => 'Per category'],
 			[['widget' => ['title' => 'Per category', 'type' => 'table'], 'data' => ['groups' => [['key' => 'c01', 'value' => 0, 'label' => 'Category 1']]]]]
 		);
 

@@ -141,6 +141,13 @@ class MergeServiceRelinkCharacterisationTest extends TestCase {
 		return $saved;
 	}//end wire()
 
+	/**
+	 * A merge moves the loser's reverse-FK sources onto the survivor and records each move.
+	 *
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md#scenario-merge-moves-the-losers-sources-onto-the-survivor
+	 *
+	 * @return void
+	 */
 	public function testReverseFkRelinkRewritesSourcesAndRecordsTheMoves(): void {
 		$this->schemaMapper->method('find')->willReturn(
 			$this->schema(['sourceLink' => ['mode' => 'reverseFk', 'sourceSchema' => '42', 'referenceField' => 'master']])

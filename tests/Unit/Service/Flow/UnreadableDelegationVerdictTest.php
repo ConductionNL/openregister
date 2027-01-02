@@ -46,12 +46,12 @@ class UnreadableDelegationVerdictTest extends TestCase {
 	public function testItRefusesAsUnreadableWithTheGivenDetail(): void {
 		$verdict = new UnreadableDelegationVerdict(detail: 'The delegation store could not be reached.');
 
-		$this->assertInstanceOf(DelegationVerdictInterface::class, $verdict);
-		$this->assertFalse($verdict->permitted());
-		$this->assertSame('unreadable', $verdict->reason());
-		$this->assertSame(DelegationVerdict::REASON_UNREADABLE, $verdict->reason());
-		$this->assertSame('The delegation store could not be reached.', $verdict->detail());
-		$this->assertFalse($verdict->mayRequestConsent());
+		$this->assertInstanceOf(expected: DelegationVerdictInterface::class, actual: $verdict);
+		$this->assertFalse(condition: $verdict->permitted());
+		$this->assertSame(expected: 'unreadable', actual: $verdict->reason());
+		$this->assertSame(expected: DelegationVerdict::REASON_UNREADABLE, actual: $verdict->reason());
+		$this->assertSame(expected: 'The delegation store could not be reached.', actual: $verdict->detail());
+		$this->assertFalse(condition: $verdict->mayRequestConsent());
 
 	}//end testItRefusesAsUnreadableWithTheGivenDetail()
 
@@ -62,11 +62,11 @@ class UnreadableDelegationVerdictTest extends TestCase {
 	 */
 	public function testARefusalCarriesIt(): void {
 		$verdict = new UnreadableDelegationVerdict(detail: 'The delegation store did not answer.');
-		$refused = new DelegationRefused('bot', 'alice', $verdict);
+		$refused = new DelegationRefused(principal: 'bot', actingAs: 'alice', verdict: $verdict);
 
-		$this->assertSame('Refusing to act as "alice" on behalf of "bot": The delegation store did not answer.', $refused->getMessage());
-		$this->assertSame($verdict, $refused->getVerdict());
-		$this->assertFalse($refused->mayRequestConsent());
+		$this->assertSame(expected: 'Refusing to act as "alice" on behalf of "bot": The delegation store did not answer.', actual: $refused->getMessage());
+		$this->assertSame(expected: $verdict, actual: $refused->getVerdict());
+		$this->assertFalse(condition: $refused->mayRequestConsent());
 
 	}//end testARefusalCarriesIt()
 }//end class

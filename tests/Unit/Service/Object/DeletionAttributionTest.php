@@ -169,6 +169,8 @@ final class DeletionAttributionTest extends TestCase {
 	 * The acting user is the session user with the organisation, or system with none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-api-consumer-context-via-jwt
 	 */
 	public function testTheActingUser(): void {
 		$this->assertSame(['alice', 'org-1'], $this->attribution(uid: 'alice', org: 'org-1')->actingUser());

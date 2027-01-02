@@ -101,6 +101,9 @@ class ReviewOutcomeServiceTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @spec openspec/specs/retention-management/spec.md#scenario-retaining-moves-the-date-and-says-why
+	 */
 	public function testRetainingMovesTheDateAndSaysWhy(): void {
 		$object = $this->object();
 		$this->objectMapper->method('findUnscoped')->willReturn($object);

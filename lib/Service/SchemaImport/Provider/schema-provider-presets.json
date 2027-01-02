@@ -38,7 +38,7 @@
         "preset": "ggm",
         "kind": "ggm-release",
         "dialect": "ggm",
-        "title": "Gemeentelijk Gegevensmodel (GGM) v3.0.0",
+        "title": "Gemeentelijk Gegevensmodel (GGM) 2.2.0, ingebouwde momentopname",
         "enabled": true,
         "config": {
             "repository": "Gemeente-Delft/Gemeentelijk-Gegevensmodel",

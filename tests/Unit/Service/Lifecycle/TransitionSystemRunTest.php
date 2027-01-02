@@ -22,13 +22,18 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRun;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSystemRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRun::class)]
 final class TransitionSystemRunTest extends TestCase {
 	private function transitionRun(): TransitionRun {
 		$object = new ObjectEntity();
@@ -41,9 +46,9 @@ final class TransitionSystemRunTest extends TestCase {
 	}
 
 	private function session(): IUserSession {
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return $session;
@@ -51,15 +56,15 @@ final class TransitionSystemRunTest extends TestCase {
 
 	public function testTheWriteRunsAsTheSystemForTheAppAndIsLogged(): void {
 		$context = new LifecycleActionContext();
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with(
-			self::stringContains('Transition run as the system on behalf of an app'),
+			self::stringContains(string: 'Transition run as the system on behalf of an app'),
 			['app' => 'openregister', 'onBehalfOfApp' => 'learniq', 'caller' => 'anna', 'uuid' => 'u-1', 'action' => 'close']
 		);
 		$saved = new ObjectEntity();
 		$seen = null;
 
-		$systemRun = new TransitionSystemRun(writeBoundary: new LifecycleWriteBoundary($context), logger: $logger, userSession: $this->session());
+		$systemRun = new TransitionSystemRun(writeBoundary: new LifecycleWriteBoundary(actions: $context), logger: $logger, userSession: $this->session());
 		$result = $systemRun->run(
 			run: $this->transitionRun(),
 			app: 'learniq',
@@ -69,22 +74,22 @@ final class TransitionSystemRunTest extends TestCase {
 			}
 		);
 
-		self::assertSame($saved, $result);
-		self::assertSame('learniq', $seen);
-		self::assertNull($context->systemAppFor(uuid: 'u-1'));
+		self::assertSame(expected: $saved, actual: $result);
+		self::assertSame(expected: 'learniq', actual: $seen);
+		self::assertNull(actual: $context->systemAppFor(uuid: 'u-1'));
 	}
 
 	public function testTheSystemFrameIsReleasedWhenTheWriteIsRefused(): void {
 		$context = new LifecycleActionContext();
-		$systemRun = new TransitionSystemRun(writeBoundary: new LifecycleWriteBoundary($context), logger: $this->createMock(LoggerInterface::class), userSession: $this->session());
+		$systemRun = new TransitionSystemRun(writeBoundary: new LifecycleWriteBoundary(actions: $context), logger: $this->createMock(type: LoggerInterface::class), userSession: $this->session());
 
 		try {
 			$systemRun->run(run: $this->transitionRun(), app: 'learniq', write: static fn (): ObjectEntity => throw new RuntimeException('refused'));
-			self::fail('The refusal must pass through.');
+			self::fail(message: 'The refusal must pass through.');
 		} catch (RuntimeException $exception) {
-			self::assertSame('refused', $exception->getMessage());
+			self::assertSame(expected: 'refused', actual: $exception->getMessage());
 		}
 
-		self::assertNull($context->systemAppFor(uuid: 'u-1'));
+		self::assertNull(actual: $context->systemAppFor(uuid: 'u-1'));
 	}
 }

@@ -45,8 +45,8 @@ class ImportedFlowsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->transfer = $this->createMock(ConfigurationFlowTransferInterface::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->transfer = $this->createMock(type: ConfigurationFlowTransferInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->flows = new ImportedFlows(flowTransfer: $this->transfer, logger: $this->logger);
 	}//end setUp()
 
@@ -84,8 +84,8 @@ class ImportedFlowsTest extends TestCase {
 		$run = self::importRun(force: false);
 		$this->flows->import(run: $run, flows: ['flow-1' => ['name' => 'Intake']]);
 
-		self::assertSame([$flow], $run->result['flows']);
-		self::assertSame(0, $run->result['skipped']['flows']);
+		self::assertSame(expected: [$flow], actual: $run->result['flows']);
+		self::assertSame(expected: 0, actual: $run->result['skipped']['flows']);
 	}//end testAnUnforcedImportUsesImportFlowWithTheKeyAsUuid()
 
 	/**
@@ -96,7 +96,7 @@ class ImportedFlowsTest extends TestCase {
 	public function testAForcedImportUsesReimportFlowAndKeepsAnOwnUuid(): void {
 		$seen = [];
 		$this->transfer->expects($this->never())->method('importFlow');
-		$this->transfer->expects($this->exactly(2))->method('reimportFlow')->willReturnCallback(
+		$this->transfer->expects($this->exactly(count: 2))->method('reimportFlow')->willReturnCallback(
 			static function (array $data) use (&$seen): ?object {
 				$seen[] = $data;
 				return null;
@@ -106,8 +106,8 @@ class ImportedFlowsTest extends TestCase {
 		$run = self::importRun(force: true);
 		$this->flows->import(run: $run, flows: ['key' => ['uuid' => 'own'], 0 => ['name' => 'No key']]);
 
-		self::assertSame([['uuid' => 'own'], ['name' => 'No key']], $seen);
-		self::assertSame([], $run->result['flows'], 'A flow the transfer skipped is not listed.');
+		self::assertSame(expected: [['uuid' => 'own'], ['name' => 'No key']], actual: $seen);
+		self::assertSame(expected: [], actual: $run->result['flows'], message: 'A flow the transfer skipped is not listed.');
 	}//end testAForcedImportUsesReimportFlowAndKeepsAnOwnUuid()
 
 	/**
@@ -129,15 +129,15 @@ class ImportedFlowsTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')->with(
 			'[ImportHandler] Failed to import flow',
 			$this->callback(
-				static fn (array $context): bool => $context['flowKey'] === 'broken' && $context['error'] === 'graph refused'
+				callback: static fn (array $context): bool => $context['flowKey'] === 'broken' && $context['error'] === 'graph refused'
 			)
 		);
 
 		$run = self::importRun(force: false);
 		$this->flows->import(run: $run, flows: ['broken' => [], 'fine' => []]);
 
-		self::assertSame([$flow], $run->result['flows']);
-		self::assertSame(1, $run->result['skipped']['flows']);
+		self::assertSame(expected: [$flow], actual: $run->result['flows']);
+		self::assertSame(expected: 1, actual: $run->result['skipped']['flows']);
 	}//end testAFailingEntryIsSkippedAndTheNextOneStillRuns()
 
 	/**
@@ -156,7 +156,7 @@ class ImportedFlowsTest extends TestCase {
 
 		$this->flows->import(run: self::importRun(force: false), flows: ['a' => [], 'b' => []]);
 
-		self::assertSame(2, $logged['[ImportHandler] Starting flow import']['totalFlows']);
-		self::assertSame(2, $logged['[ImportHandler] Flow import completed']['importedCount']);
+		self::assertSame(expected: 2, actual: $logged['[ImportHandler] Starting flow import']['totalFlows']);
+		self::assertSame(expected: 2, actual: $logged['[ImportHandler] Flow import completed']['importedCount']);
 	}//end testTheStartAndEndAreLoggedWithTheirCounts()
 }//end class

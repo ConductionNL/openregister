@@ -23,6 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
+use OCA\OpenRegister\Tests\Support\Doubles\ConnectorConfigurationImporter;
 use Exception;
 use OCA\OpenRegister\Db\Configuration;
 use OCA\OpenRegister\Db\ConfigurationMapper;
@@ -556,9 +557,9 @@ class ImportHandlerTest extends TestCase {
 	}//end testImportSchemaUpdatesWhenVersionIsNewer()
 
 	/**
-	 * importSchema() defaults a property's type to 'string' when absent.
+	 * importSchema() keeps a property without a type untyped, so values of several shapes stay valid.
 	 */
-	public function testImportSchemaDefaultsPropertyTypeToString(): void {
+	public function testImportSchemaKeepsAnUntypedPropertyUntyped(): void {
 		$schema = $this->makeSchema(10, 'typed-schema');
 
 		$this->schemaMapper->method('find')
@@ -589,9 +590,10 @@ class ImportHandlerTest extends TestCase {
 			slugsAndIdsMap: []
 		);
 
-		$this->assertSame('string', $capturedData['properties']['name']['type']);
+		$this->assertArrayNotHasKey('type', $capturedData['properties']['name']);
+		$this->assertSame('Name', $capturedData['properties']['name']['title']);
 
-	}//end testImportSchemaDefaultsPropertyTypeToString()
+	}//end testImportSchemaKeepsAnUntypedPropertyUntyped()
 
 	/**
 	 * importSchema() removes invalid 'string' format values from properties.
@@ -1711,9 +1713,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->expects($this->once())
 			->method('importConfiguration')
 			->willReturn([
@@ -1750,9 +1750,7 @@ class ImportHandlerTest extends TestCase {
 		$this->appConfig->method('setValueString')->willReturn(true);
 		$this->schemaMapper->method('getSlugToIdMap')->willReturn([]);
 
-		$connectorSvc = $this->getMockBuilder(\stdClass::class)
-			->addMethods(['importConfiguration'])
-			->getMock();
+		$connectorSvc = $this->createMock(ConnectorConfigurationImporter::class);
 		$connectorSvc->expects($this->once())->method('importConfiguration')
 			->willThrowException(new Exception('Connector unavailable'));
 

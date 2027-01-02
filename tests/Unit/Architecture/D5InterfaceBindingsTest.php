@@ -26,14 +26,13 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\Flow\FlowWiring;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class D5InterfaceBindingsTest extends TestCase {
 
 	/**
@@ -56,13 +55,13 @@ final class D5InterfaceBindingsTest extends TestCase {
 			'OCA\OpenRegister\Service\RegisterSchemaLinkageRepairServiceInterface',
 			CoreServiceBindings::class,
 		],
-		'OCA\OpenRegister\Service\RegisterService' => ['OCA\OpenRegister\Service\RegisterServiceInterface', CoreServiceBindings::class],
+		'OCA\OpenRegister\Service\RegisterService' => ['OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface', CoreServiceBindings::class],
 		'OCA\OpenRegister\Service\SchemaApplicationMigrator' => [
-			'OCA\OpenRegister\Service\SchemaApplicationMigratorInterface',
+			'OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface',
 			ContractBindings::class,
 		],
 		'OCA\OpenRegister\Service\SearchTrailService' => ['OCA\OpenRegister\Service\SearchTrailServiceInterface', ComplianceServiceBindings::class],
-		'OCA\OpenRegister\Service\SemanticTypeResolver' => ['OCA\OpenRegister\Service\SemanticTypeResolverInterface', CoreServiceBindings::class],
+		'OCA\OpenRegister\Service\SemanticTypeResolver' => ['OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface', CoreServiceBindings::class],
 		'OCA\OpenRegister\Service\SequenceService' => ['OCA\OpenRegister\Service\SequenceServiceInterface', FlowWiring::class],
 		'OCA\OpenRegister\Service\SharedSchemaDedupeService' => [
 			'OCA\OpenRegister\Service\SharedSchemaDedupeServiceInterface',
@@ -71,11 +70,11 @@ final class D5InterfaceBindingsTest extends TestCase {
 		'OCA\OpenRegister\Service\TalkLinkService' => ['OCA\OpenRegister\Service\TalkLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\TimeTrackerLinkService' => ['OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\TranslationProjectionService' => [
-			'OCA\OpenRegister\Service\TranslationProjectionServiceInterface',
+			'OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionServiceInterface',
 			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\TranslationStatusService' => [
-			'OCA\OpenRegister\Service\TranslationStatusServiceInterface',
+			'OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface',
 			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\XwikiLinkService' => ['OCA\OpenRegister\Service\XwikiLinkServiceInterface', IntegrationWiring::class],

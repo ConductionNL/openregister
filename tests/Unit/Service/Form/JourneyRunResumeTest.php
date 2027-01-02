@@ -63,7 +63,7 @@ class JourneyRunResumeTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->submits = $this->createMock(FormSubmitServiceInterface::class);
+		$this->submits = $this->createMock(type: FormSubmitServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -72,7 +72,7 @@ class JourneyRunResumeTest extends TestCase {
 	 * @return JourneyRunResume The resume.
 	 */
 	private function resume(): JourneyRunResume {
-		$l10n = $this->createMock(IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new JourneyRunResume(submits: $this->submits, conditions: new LocalConditionEvaluator(), l10n: $l10n);
@@ -81,9 +81,11 @@ class JourneyRunResumeTest extends TestCase {
 	/**
 	 * A three-step journey: about (branches to done on kind none), organisation, done.
 	 *
+	 * @param array<string, mixed> $write The organisation step's write, the run's destination.
+	 *
 	 * @return JourneyDefinition The journey.
 	 */
-	private function journey(): JourneyDefinition {
+	private function journey(array $write=self::MAPPED_WRITE): JourneyDefinition {
 		return new JourneyDefinition(
 			id: 'journey-1',
 			body: [
@@ -93,7 +95,7 @@ class JourneyRunResumeTest extends TestCase {
 						'fields' => ['kind', 'reason'],
 						'next' => [['when' => ['field' => 'kind', 'value' => 'none'], 'step' => 'done']],
 					],
-					['id' => 'organisation', 'fields' => ['orgName'], 'writes' => [self::MAPPED_WRITE]],
+					['id' => 'organisation', 'fields' => ['orgName'], 'writes' => [$write]],
 					['id' => 'done'],
 				],
 			]
@@ -112,11 +114,11 @@ class JourneyRunResumeTest extends TestCase {
 			->with(self::MAPPED_WRITE, $runner)
 			->willReturn(['id' => 'run-1', 'status' => 'draft', 'data' => ['name' => 'Acme', 'website' => 'x'], 'updatedAt' => 'now']);
 
-		$run = $this->resume()->run(journey: $this->journey(), destination: self::MAPPED_WRITE, runner: $runner);
+		$run = $this->resume()->run(journey: $this->journey(), runner: $runner);
 
 		$this->assertSame(
-			['journey' => 'journey-1', 'run' => 'run-1', 'step' => 'about', 'fields' => ['kind', 'reason'], 'answers' => ['orgName' => 'Acme'], 'updatedAt' => 'now'],
-			$run
+			expected: ['journey' => 'journey-1', 'run' => 'run-1', 'step' => 'about', 'fields' => ['kind', 'reason'], 'answers' => ['orgName' => 'Acme'], 'updatedAt' => 'now'],
+			actual: $run
 		);
 	}//end testTheNewestDraftReadsBackThroughTheMapping()
 
@@ -131,7 +133,7 @@ class JourneyRunResumeTest extends TestCase {
 			data: ['kind' => 'none', 'id' => 'r', 'uuid' => 'u', '_owner' => 'x', '@self' => [], 'reason' => 'just looking']
 		);
 
-		$this->assertSame(['kind' => 'none', 'reason' => 'just looking'], $answers);
+		$this->assertSame(expected: ['kind' => 'none', 'reason' => 'just looking'], actual: $answers);
 	}//end testAnUnmappedDestinationKeepsOnlyAnswerKeys()
 
 	/**
@@ -145,7 +147,7 @@ class JourneyRunResumeTest extends TestCase {
 			data: ['x' => 1, 'y' => 2, 'name' => 'Acme']
 		);
 
-		$this->assertSame([], $answers);
+		$this->assertSame(expected: [], actual: $answers);
 	}//end testAMalformedMappingEntryReadsNothingBack()
 
 	/**
@@ -158,10 +160,10 @@ class JourneyRunResumeTest extends TestCase {
 			['id' => 'run-2', 'status' => 'draft', 'data' => ['kind' => 'none', 'reason' => 'r'], 'updatedAt' => 'later']
 		);
 
-		$run = $this->resume()->run(journey: $this->journey(), destination: ['register' => 'crm'], runner: new FormSubmitter());
+		$run = $this->resume()->run(journey: $this->journey(write: ['register' => 'crm']), runner: new FormSubmitter());
 
-		$this->assertSame('done', $run['step']);
-		$this->assertSame([], $run['fields']);
+		$this->assertSame(expected: 'done', actual: $run['step']);
+		$this->assertSame(expected: [], actual: $run['fields']);
 	}//end testTheReachedStepFollowsTheNextRules()
 
 	/**
@@ -174,10 +176,10 @@ class JourneyRunResumeTest extends TestCase {
 			['id' => 'run-3', 'status' => 'draft', 'data' => ['kind' => 'some', 'reason' => 'r', 'orgName' => null], 'updatedAt' => 'now']
 		);
 
-		$run = $this->resume()->run(journey: $this->journey(), destination: ['register' => 'crm'], runner: new FormSubmitter());
+		$run = $this->resume()->run(journey: $this->journey(write: ['register' => 'crm']), runner: new FormSubmitter());
 
-		$this->assertSame('organisation', $run['step']);
-		$this->assertSame(['orgName'], $run['fields']);
+		$this->assertSame(expected: 'organisation', actual: $run['step']);
+		$this->assertSame(expected: ['orgName'], actual: $run['fields']);
 	}//end testANullAnswerKeepsTheRunAtItsStep()
 
 	/**
@@ -192,10 +194,10 @@ class JourneyRunResumeTest extends TestCase {
 			->with(self::MAPPED_WRITE, $runner)
 			->willReturn(['id' => 'run-9', 'status' => 'draft', 'data' => [], 'updatedAt' => 'now']);
 
-		$run = $this->resume()->run(journey: $this->journey(), destination: self::MAPPED_WRITE, runner: $runner);
+		$run = $this->resume()->run(journey: $this->journey(), runner: $runner);
 
-		$this->assertSame('run-9', $run['run']);
-		$this->assertSame('about', $run['step']);
+		$this->assertSame(expected: 'run-9', actual: $run['run']);
+		$this->assertSame(expected: 'about', actual: $run['step']);
 	}//end testANamedRunReadsThatDraft()
 
 	/**
@@ -206,10 +208,25 @@ class JourneyRunResumeTest extends TestCase {
 	public function testNoDraftIsA404(): void {
 		$this->submits->method('findDraft')->willReturn(null);
 
-		$this->expectException(FormSubmitRefusedException::class);
-		$this->expectExceptionMessage('This run does not exist.');
-		$this->resume()->run(journey: $this->journey(), destination: self::MAPPED_WRITE, runner: new FormSubmitter());
+		$this->expectException(exception: FormSubmitRefusedException::class);
+		$this->expectExceptionMessage(message: 'This run does not exist.');
+		$this->resume()->run(journey: $this->journey(), runner: new FormSubmitter());
 	}//end testNoDraftIsA404()
+
+	/**
+	 * A journey without a write has no runs: resuming it is the one 404, and no draft is looked up.
+	 *
+	 * @return void
+	 */
+	public function testAJourneyWithoutAWriteIsA404(): void {
+		$this->submits->expects($this->never())->method('findDraft');
+		$this->submits->expects($this->never())->method('readDraft');
+		$journey = new JourneyDefinition(id: 'journey-2', body: ['steps' => [['id' => 'about', 'fields' => ['kind']]]]);
+
+		$this->expectException(exception: FormSubmitRefusedException::class);
+		$this->expectExceptionMessage(message: 'This run does not exist.');
+		$this->resume()->run(journey: $journey, runner: new FormSubmitter());
+	}//end testAJourneyWithoutAWriteIsA404()
 
 	/**
 	 * A named run that is not found answers the same 404; any other refusal passes through.
@@ -219,24 +236,46 @@ class JourneyRunResumeTest extends TestCase {
 	public function testANamedRunMissIsTheSame404AndOtherRefusalsPassThrough(): void {
 		$runner = new FormSubmitter(draftId: 'run-x');
 		$this->submits->method('readDraft')->willReturnOnConsecutiveCalls(
-			$this->throwException(new FormSubmitRefusedException(message: 'gone', status: 404)),
-			$this->throwException(new FormSubmitRefusedException(message: 'not yours', status: 403))
+			$this->throwException(exception: new FormSubmitRefusedException(message: 'gone', status: 404)),
+			$this->throwException(exception: new FormSubmitRefusedException(message: 'not yours', status: 403))
 		);
 
 		try {
-			$this->resume()->run(journey: $this->journey(), destination: self::MAPPED_WRITE, runner: $runner);
-			$this->fail('A missing named run must be refused.');
+			$this->resume()->run(journey: $this->journey(), runner: $runner);
+			$this->fail(message: 'A missing named run must be refused.');
 		} catch (FormSubmitRefusedException $refused) {
-			$this->assertSame(404, $refused->getStatus());
-			$this->assertSame('This run does not exist.', $refused->getMessage());
+			$this->assertSame(expected: 404, actual: $refused->getStatus());
+			$this->assertSame(expected: 'This run does not exist.', actual: $refused->getMessage());
 		}
 
 		try {
-			$this->resume()->run(journey: $this->journey(), destination: self::MAPPED_WRITE, runner: $runner);
-			$this->fail('A forbidden named run must be refused.');
+			$this->resume()->run(journey: $this->journey(), runner: $runner);
+			$this->fail(message: 'A forbidden named run must be refused.');
 		} catch (FormSubmitRefusedException $refused) {
-			$this->assertSame(403, $refused->getStatus());
-			$this->assertSame('not yours', $refused->getMessage());
+			$this->assertSame(expected: 403, actual: $refused->getStatus());
+			$this->assertSame(expected: 'not yours', actual: $refused->getMessage());
 		}
 	}//end testANamedRunMissIsTheSame404AndOtherRefusalsPassThrough()
+
+	/**
+	 * A lookup's value passes through, its 404 becomes the one "no such run" and any other refusal stays.
+	 *
+	 * @return void
+	 */
+	public function testALookupMissIsNoSuchRun(): void {
+		$resume = $this->resume();
+		$this->assertSame(expected: 'found', actual: $resume->missIsNoSuchRun(call: static fn (): string => 'found'));
+
+		try {
+			$resume->missIsNoSuchRun(call: static fn (): string => throw new FormSubmitRefusedException(message: 'no journey', status: 404));
+			$this->fail(message: 'A 404 must be refused.');
+		} catch (FormSubmitRefusedException $refused) {
+			$this->assertSame(expected: 404, actual: $refused->getStatus());
+			$this->assertSame(expected: 'This run does not exist.', actual: $refused->getMessage());
+		}
+
+		$this->expectException(exception: FormSubmitRefusedException::class);
+		$this->expectExceptionMessage(message: 'not allowed');
+		$resume->missIsNoSuchRun(call: static fn (): string => throw new FormSubmitRefusedException(message: 'not allowed', status: 403));
+	}//end testALookupMissIsNoSuchRun()
 }//end class

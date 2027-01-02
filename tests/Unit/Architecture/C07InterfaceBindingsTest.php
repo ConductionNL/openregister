@@ -59,14 +59,13 @@ use OCA\OpenRegister\Service\Gdpr\Retention\RetentionSweepInterface;
 use OCA\OpenRegister\Service\Gdpr\Retention\RetentionSweepService;
 use OCA\OpenRegister\Service\Rbac\ExternalGrantLapseNotifier;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExternalGrantLapseNotifierInterface;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class C07InterfaceBindingsTest extends TestCase {
 
 	/**

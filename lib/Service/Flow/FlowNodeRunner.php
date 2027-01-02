@@ -63,6 +63,8 @@ final class FlowNodeRunner {
 	 * @param array<string, mixed> $config The caller's config.
 	 *
 	 * @return FlowRun The saved run.
+	 *
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
 	 */
 	public function run(FlowRunPass $pinned, array $config): FlowRun {
 		$run = $pinned->run;

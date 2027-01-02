@@ -214,6 +214,8 @@ final class FlowNodeDeclaredTaxonomyTest extends TestCase {
 	 * only to whoever opens the palette.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-node-taxonomy/spec.md#scenario-the-gate-refuses-an-undeclared-node-here-and-ignores-one-elsewhere
 	 */
 	public function testEveryShippedNodeIsAccountedFor(): void {
 		$this->assertSame(

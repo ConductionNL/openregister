@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -29,6 +30,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ObjectReadChecks::class)]
 final class ObjectServiceUnscopedGuardsTest extends TestCase {
 
 	/**
@@ -76,7 +78,7 @@ final class ObjectServiceUnscopedGuardsTest extends TestCase {
 		$this->expectExceptionMessage('Schema must be set before rendering entity.');
 		$this->call(
 			'renderFoundObject',
-			[new ObjectEntity(), new ObjectFindRequest(id: 'u-1', extend: [], files: false, rbac: true, multitenancy: true, audit: false)]
+			[new ObjectEntity(), new ObjectFindRequest(id: 'u-1', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false))]
 		);
 	}//end testRenderingWithoutASchemaIsRefused()
 

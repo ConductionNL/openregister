@@ -49,8 +49,8 @@ use OCA\OpenRegister\Service\File\TiffCodec;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -75,7 +75,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
-#[UsesClass(\OCA\OpenRegister\Db\EntityRelation\EntityRelationFieldTypes::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\Chunk::class)]
 #[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler::class)]
@@ -91,8 +90,13 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\OfficeDocument::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DetectionRunLog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DetectorPass::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DetectorRegionStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\ImageBurns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfImageRasterReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfTextLineWidths::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\StoredRegionReader::class)]
 final class ImageRedactionServiceTest extends TestCase {
 
 	private ChunkSourceReaderInterface&MockObject $chunks;
@@ -610,10 +614,12 @@ final class ImageRedactionServiceTest extends TestCase {
 			]
 		);
 		$this->entities->method('findOneInOrganisation')->willReturn(null);
+		$entity = null;
 		$this->entities->method('insert')->willReturnCallback(
-			static function (GdprEntity $entity): GdprEntity {
-				$entity->setId(77);
-				return $entity;
+			static function (GdprEntity $inserted) use (&$entity): GdprEntity {
+				$inserted->setId(77);
+				$entity = $inserted;
+				return $inserted;
 			}
 		);
 		$this->relations->method('findByEntityId')->willReturn([]);
@@ -634,6 +640,13 @@ final class ImageRedactionServiceTest extends TestCase {
 		$this->assertSame(1, $detection->regions[0]->page);
 		$this->assertSame(1, $stored->getPage());
 		$this->assertSame(901, $stored->getChunkId(), 'The region is stored on the file\'s first chunk.');
+		$this->assertSame('SIGNATURE', $entity->getType(), 'The stored entity is the SIGNATURE the detector found.');
+		$this->assertSame(77, $stored->getEntityId());
+		$this->assertSame(
+			['x' => 0.5, 'y' => 0.5, 'w' => 0.25, 'h' => 0.25],
+			$stored->getBox(),
+			'The box is the one the detector returned, relative to the page image.'
+		);
 	}//end testABornDigitalPdfHandsItsPageImageToTheDetectorAndStoresTheRegionOnThatPage()
 
 	public function testItSaysWhetherPdfPageImagesReachTheDetectors(): void {

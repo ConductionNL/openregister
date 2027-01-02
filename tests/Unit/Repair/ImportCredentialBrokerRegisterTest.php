@@ -43,6 +43,8 @@ use RuntimeException;
 #[CoversClass(AbstractRegisterImportStep::class)]
 #[CoversClass(RegisterDescriptorImport::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class ImportCredentialBrokerRegisterTest extends TestCase {
 
 	/**
@@ -141,6 +143,55 @@ class ImportCredentialBrokerRegisterTest extends TestCase {
 		$this->assertNotContains('organisation', $required, 'organisation is only required for organisation scope');
 
 	}//end testTheShippedDescriptorCarriesTheOrganisationScope()
+
+	/**
+	 * Scenario "A fresh install materialises the schema": the Repair step hands the
+	 * importer the `credentialProviderApproval` schema inside the credential-broker
+	 * register, with its seed rows, and every seed row ships revoked with the nil digest.
+	 *
+	 * @spec openspec/specs/app-declared-credential-providers/spec.md#scenario-a-fresh-install-materialises-the-schema
+	 *
+	 * @return void
+	 */
+	public function testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows(): void {
+		$seen = null;
+		$this->configurationService->expects($this->once())
+			->method('importApp')
+			->with(AppImportArgs::matching(
+				$this->equalTo('openregister'),
+				$this->callback(
+					static function (array $data) use (&$seen): bool {
+						$seen = $data;
+						return true;
+					}
+				),
+				$this->anything(),
+				$this->equalTo(false)
+			));
+		$this->output->expects($this->never())->method('warning');
+
+		$this->step(appPath: $this->appRoot())->run($this->output);
+
+		$this->assertIsArray($seen);
+		$this->assertContains('credentialproviderapproval', $seen['components']['registers']['credential-broker']['schemas']);
+		$schema = $seen['components']['schemas']['credentialproviderapproval'];
+		foreach (['providerIdentifier', 'declaringApp', 'declarationDigest', 'status'] as $field) {
+			$this->assertArrayHasKey($field, $schema['properties'], 'the approval schema declares ' . $field);
+		}
+
+		$seeds = array_values(array_filter(
+			$seen['components']['objects'],
+			static fn (array $object): bool => ($object['@self']['schema'] ?? null) === 'credentialproviderapproval'
+		));
+		$this->assertNotEmpty($seeds, 'the approval schema ships its seed rows');
+		foreach ($seeds as $seed) {
+			$this->assertSame('credential-broker', $seed['@self']['register']);
+			$this->assertStringStartsWith('example-', $seed['@self']['slug'], 'a seed row is an example row');
+			$this->assertSame('revoked', $seed['status'], 'a seed row can never admit a provider');
+			$this->assertSame('sha256:' . str_repeat('0', 64), $seed['declarationDigest']);
+		}
+
+	}//end testAFreshInstallMaterialisesTheApprovalSchemaWithItsSeedRows()
 
 	/**
 	 * The descriptor and the credential schema were bumped past their first

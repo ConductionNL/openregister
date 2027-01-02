@@ -27,8 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
+use OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck;
 use OCA\OpenRegister\Service\Object\ObjectValidatorInterface;
-use OCA\OpenRegister\Service\Object\PlannedAccountsCheck;
 use Psr\Container\ContainerInterface;
 use Throwable;
 

@@ -48,18 +48,18 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	private MagicSearchHandler $handler;
 
 	protected function setUp(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$this->handler = new MagicSearchHandler(
 			core: new MagicSearchCore(
-				db: $this->createMock(IDBConnection::class),
+				db: $this->createMock(type: IDBConnection::class),
 				logger: $logger,
 				schemaTypeConverter: new SchemaTypeConverter(),
-				dateTimeNormalizer: new DateTimeNormalizer($logger)
+				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
 			),
 			access: new MagicSearchAccess(
-				rbacHandler: $this->createMock(MagicRbacHandler::class),
-				organizationHandler: $this->createMock(MagicOrganizationHandler::class),
-				relatedRows: $this->createMock(RelatedRowQueryApplier::class)
+				rbacHandler: $this->createMock(type: MagicRbacHandler::class),
+				organizationHandler: $this->createMock(type: MagicOrganizationHandler::class),
+				relatedRows: $this->createMock(type: RelatedRowQueryApplier::class)
 			)
 		);
 	}//end setUp()
@@ -70,12 +70,12 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 	 * @return IQueryBuilder
 	 */
 	private function queryBuilder(): IQueryBuilder {
-		$qb = $this->createMock(IQueryBuilder::class);
+		$qb = $this->createMock(type: IQueryBuilder::class);
 		$qb->method('getColumnName')->willReturnCallback(
 			fn (string $column): string => implode('.', array_map(fn (string $part): string => '"'.$part.'"', explode('.', $column)))
 		);
 		$qb->method('createFunction')->willReturnCallback(function (string $sql): IQueryFunction {
-			$function = $this->createMock(IQueryFunction::class);
+			$function = $this->createMock(type: IQueryFunction::class);
 			$function->method('__toString')->willReturn($sql);
 			return $function;
 		});
@@ -103,8 +103,8 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 
 		$ref = $this->columnRef(field: $field, value: 'not-a-number');
 
-		$this->assertInstanceOf(IQueryFunction::class, $ref);
-		$this->assertSame('"t"."status_code"::text', (string) $ref);
+		$this->assertInstanceOf(expected: IQueryFunction::class, actual: $ref);
+		$this->assertSame(expected: '"t"."status_code"::text', actual: (string) $ref);
 	}//end testCastColumnOnPostgresIsQuotedBeforeTheCast()
 
 	public function testCastColumnOnMysqlIsQuotedInsideTheCast(): void {
@@ -112,13 +112,13 @@ class MagicSearchHandlerCastColumnQuotingTest extends TestCase {
 
 		$ref = $this->columnRef(field: $field, value: ['200', 'open']);
 
-		$this->assertInstanceOf(IQueryFunction::class, $ref);
-		$this->assertSame('CAST("t"."status_code" AS CHAR)', (string) $ref);
+		$this->assertInstanceOf(expected: IQueryFunction::class, actual: $ref);
+		$this->assertSame(expected: 'CAST("t"."status_code" AS CHAR)', actual: (string) $ref);
 	}//end testCastColumnOnMysqlIsQuotedInsideTheCast()
 
 	public function testUncastColumnStaysAPlainColumnName(): void {
 		$field = new ObjectFieldFilter(qb: $this->queryBuilder(), columnName: 'status_code', propertyType: 'integer', isPostgres: true);
 
-		$this->assertSame('t.status_code', $this->columnRef(field: $field, value: 404));
+		$this->assertSame(expected: 't.status_code', actual: $this->columnRef(field: $field, value: 404));
 	}//end testUncastColumnStaysAPlainColumnName()
 }//end class

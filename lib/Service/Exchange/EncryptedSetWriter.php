@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Exchange;
 
+use Generator;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -63,7 +64,13 @@ class EncryptedSetWriter {
 
 		[$state, $streamHeader] = sodium_crypto_secretstream_xchacha20poly1305_init_push($key);
 		$this->put(stream: $encrypted, bytes: $header->bytes . $streamHeader);
-		$this->pushChunks(plain: $plain, encrypted: $encrypted, state: $state, additional: $header->bytes);
+
+		// The first chunk carries the header as additional data, so the header cannot be swapped.
+		$additional = $header->bytes;
+		foreach (self::taggedChunks(stream: $plain) as [$chunk, $tag]) {
+			$this->put(stream: $encrypted, bytes: sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, $additional, $tag));
+			$additional = '';
+		}
 	}//end write()
 
 	/**
@@ -86,33 +93,25 @@ class EncryptedSetWriter {
 	}//end assertKeyFitsHeader()
 
 	/**
-	 * Push the plaintext through the stream one chunk at a time, tagging the last chunk final.
+	 * The plaintext one chunk at a time, each with its secretstream tag; the last chunk is tagged final.
 	 *
-	 * The first chunk carries the header as additional data, so the header cannot be swapped.
+	 * @param resource $stream The set in the clear, read to its end.
 	 *
-	 * @param resource $plain      The set in the clear, read to its end.
-	 * @param resource $encrypted  Where the encrypted chunks are written.
-	 * @param string   $state      The secretstream state from init_push.
-	 * @param string   $additional The additional data of the first chunk: the header bytes.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the output cannot be written.
+	 * @return Generator<int, array{0: string, 1: int}> The chunk and its tag.
 	 */
-	private function pushChunks($plain, $encrypted, string $state, string $additional): void {
-		$chunk = self::readChunk(stream: $plain);
+	private static function taggedChunks($stream): Generator {
+		$chunk = self::readChunk(stream: $stream);
 		do {
-			$next = self::readChunk(stream: $plain);
+			$next = self::readChunk(stream: $stream);
 			$tag = SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_MESSAGE;
 			if ($next === '') {
 				$tag = SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL;
 			}
 
-			$this->put(stream: $encrypted, bytes: sodium_crypto_secretstream_xchacha20poly1305_push($state, $chunk, $additional, $tag));
-			$additional = '';
+			yield [$chunk, $tag];
 			$chunk = $next;
 		} while ($tag !== SODIUM_CRYPTO_SECRETSTREAM_XCHACHA20POLY1305_TAG_FINAL);
-	}//end pushChunks()
+	}//end taggedChunks()
 
 	/**
 	 * Up to one chunk of plaintext, reading on through short reads; '' at the end.

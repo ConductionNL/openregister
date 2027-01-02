@@ -72,9 +72,8 @@ class TimeseriesDateRangeFilter {
 
 		$this->assertNotBucketed(input: $input);
 		$this->assertDateField(schema: $schema, field: $dateField);
-		$period = $this->period(input: $input, field: $dateField);
 
-		return $this->withPeriod(filter: $filter, period: $period);
+		return $this->withPeriod(filter: $filter, period: $this->period(input: $input, field: $dateField));
 	}//end apply()
 
 	/**

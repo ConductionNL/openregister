@@ -36,6 +36,7 @@ use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\BookmarkLinkMapper::class)]
@@ -48,10 +49,10 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DeckLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ObjectKeyLinkTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\FindLinksByObjectUuidTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\DeleteLinksByObjectUuidTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\ObjectKeyLinkTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\FindLinksByObjectUuidTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\DeleteLinksByObjectUuidTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class BookmarkCospendDeckAccessLinkMappersMigratedTest extends TestCase {
 

@@ -90,8 +90,8 @@ final class ContactCasesReaderTest extends TestCase {
 		);
 		$panel = $reader->forContact(contactUid: 'piet-jansen');
 
-		$this->assertSame(2, $panel['total'] - $panel['unreadable']);
-		$this->assertSame(1, $panel['unreadable']);
+		$this->assertSame(2, $panel['total']);
+		$this->assertArrayNotHasKey('unreadable', $panel);
 		$this->assertFalse($panel['truncated']);
 		$this->assertCount(1, $panel['groups']);
 		$group = $panel['groups'][0];
@@ -115,6 +115,6 @@ final class ContactCasesReaderTest extends TestCase {
 			schemas: $this->createMock(SchemaMapperInterface::class)
 		))->forContact(contactUid: 'nobody');
 
-		$this->assertSame(['groups' => [], 'unreadable' => 0, 'total' => 0, 'truncated' => false], $panel);
+		$this->assertSame(['groups' => [], 'total' => 0, 'truncated' => false], $panel);
 	}//end testAContactWithoutLinksIsAnEmptyPanel()
 }//end class

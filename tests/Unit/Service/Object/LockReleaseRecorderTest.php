@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Object\AdvisoryLockStore;
 use OCA\OpenRegister\Service\Object\LockReleaseRecorder;
 use OCA\OpenRegister\Service\Object\LockStores;
 use OCA\OpenRegister\Service\Object\RunLockRegistry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,9 +41,11 @@ use Psr\Log\LoggerInterface;
 /**
  * A release is recorded in order: the displaced run is forgotten, a break is
  * written under its own action, and the unlock row and log always follow.
- *
- * @covers \OCA\OpenRegister\Service\Object\LockReleaseRecorder
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\LockReleaseRecorder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LockStores::class)]
 class LockReleaseRecorderTest extends TestCase {
 	/** @var AuditTrailMapperInterface&MockObject */
 	private AuditTrailMapperInterface $audit;
@@ -62,7 +66,7 @@ class LockReleaseRecorderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->events = [];
-		$this->audit  = $this->createMock(AuditTrailMapperInterface::class);
+		$this->audit  = $this->createMock(type: AuditTrailMapperInterface::class);
 		$this->audit->method('writeObjectEvent')->willReturnCallback(
 			function (ObjectAuditEntry $entry): void {
 				$this->events[] = 'event:' . $entry->action;
@@ -75,13 +79,13 @@ class LockReleaseRecorderTest extends TestCase {
 				return new AuditTrail();
 			}
 		);
-		$this->runLocks = $this->createMock(RunLockRegistry::class);
+		$this->runLocks = $this->createMock(type: RunLockRegistry::class);
 		$this->runLocks->method('forget')->willReturnCallback(
 			function (string $runUuid, string $objectUuid): void {
 				$this->events[] = 'forget:' . $runUuid . ':' . $objectUuid;
 			}
 		);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->logger->method('info')->willReturnCallback(
 			function (string $message): void {
 				$this->events[] = 'info:' . $message;
@@ -103,9 +107,9 @@ class LockReleaseRecorderTest extends TestCase {
 		}
 
 		$stores = new LockStores(
-			magicMapper: $this->createMock(MagicMapperInterface::class),
+			magicMapper: $this->createMock(type: MagicMapperInterface::class),
 			auditTrailMapper: $this->audit,
-			advisory: $this->createMock(AdvisoryLockStore::class),
+			advisory: $this->createMock(type: AdvisoryLockStore::class),
 			runLocks: $runLocks
 		);
 
@@ -138,8 +142,8 @@ class LockReleaseRecorderTest extends TestCase {
 		);
 
 		$this->assertSame(
-			['forget:run-9:obj-1', 'event:lock.broken', 'change:unlock', 'info:[LockHandler] Object unlocked successfully'],
-			$this->events
+			expected: ['forget:run-9:obj-1', 'event:lock.broken', 'change:unlock', 'info:[LockHandler] Object unlocked successfully'],
+			actual: $this->events
 		);
 	}//end testABreakIsRecordedInOrder()
 
@@ -156,7 +160,7 @@ class LockReleaseRecorderTest extends TestCase {
 			isBreak: false
 		);
 
-		$this->assertSame(['change:unlock', 'info:[LockHandler] Object unlocked successfully'], $this->events);
+		$this->assertSame(expected: ['change:unlock', 'info:[LockHandler] Object unlocked successfully'], actual: $this->events);
 	}//end testAPlainReleaseWritesOnlyTheUnlockRow()
 
 	/**
@@ -172,6 +176,6 @@ class LockReleaseRecorderTest extends TestCase {
 			isBreak: false
 		);
 
-		$this->assertSame(['change:unlock', 'info:[LockHandler] Object unlocked successfully'], $this->events);
+		$this->assertSame(expected: ['change:unlock', 'info:[LockHandler] Object unlocked successfully'], actual: $this->events);
 	}//end testNoRunRegistryMeansNothingToForget()
 }//end class

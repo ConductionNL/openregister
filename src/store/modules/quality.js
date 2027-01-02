@@ -24,6 +24,7 @@
  * @spec openspec/changes/mdm-survivorship-override/tasks.md#2.1
  */
 
+import { readSessionSourcePick, writeSessionSourcePick } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { defineStore } from 'pinia'
@@ -192,11 +193,14 @@ function keepMergeOperations(store, page) {
  * @spec exclude Client-side initial state of the quality store.
  */
 function qualityListingState() {
+	// The pick made earlier in the session, shared with the library's picker pages.
+	const pick = readSessionSourcePick()
+
 	return {
 		// Shared (register, schema) selection — held here so switching
-		// between the four MDM views keeps the same selection.
-		selectedRegister: null,
-		selectedSchema: null,
+		// between the MDM views keeps the same selection.
+		selectedRegister: pick.register || null,
+		selectedSchema: pick.schema || null,
 		registers: [],
 		schemas: [],
 		qualityStats: null,
@@ -325,6 +329,23 @@ async function fetchRecentWebhookFailures() {
 	return failuresResponse.data?.results ?? []
 }
 
+/**
+ * The slug of the listed item a reference names by id or slug, or the reference itself as text.
+ *
+ * @param {Array<object>} list The loaded registers or schemas.
+ * @param {string|number|null} ref The id or slug, or null for none.
+ * @return {string} The slug, or '' for none.
+ */
+function slugFor(list, ref) {
+	if (ref === null || ref === undefined || ref === '') {
+		return ''
+	}
+	const found = (Array.isArray(list) ? list : []).find(
+		(item) => String(item.id) === String(ref) || item.slug === ref,
+	)
+	return String(found?.slug || ref)
+}
+
 export const useQualityStore = defineStore('quality', {
 	state: () => ({
 		...qualityListingState(),
@@ -351,11 +372,16 @@ export const useQualityStore = defineStore('quality', {
 		 *
 		 * @param {string|number|null} register Register id/slug.
 		 * @param {string|number|null} schema   Schema id/slug.
-		 * @spec exclude client-state setter — shared selection, no backend contract.
+		 * @spec openspec/specs/mdm-frontend/spec.md#scenario-selection-persists-across-mdm-views
 		 */
 		setSelection(register, schema) {
 			this.selectedRegister = register || null
 			this.selectedSchema = schema || null
+			// The library's picker matches its options by slug, so the pick is written as slugs.
+			writeSessionSourcePick({
+				register: slugFor(this.registers, this.selectedRegister),
+				schema: slugFor(this.schemas, this.selectedSchema),
+			})
 		},
 
 		/**

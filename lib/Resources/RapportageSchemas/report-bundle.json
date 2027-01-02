@@ -25,17 +25,17 @@
         "type": "object",
         "configuration": {
           "x-openregister-processing-activity": "rapportage-rendering",
-          "objectNameField": "titel"
+          "objectNameField": "title"
         },
         "properties": {
-          "titel": {
+          "title": {
             "type": "string",
-            "title": "Titel",
+            "title": "Title",
             "description": "Display title shown in the dashboard list + as the page header when rendered."
           },
-          "beschrijving": {
+          "description": {
             "type": "string",
-            "title": "Beschrijving",
+            "title": "Description",
             "description": "Free-form description; surfaced as a subheader on the rendered dashboard."
           },
           "category": {
@@ -235,7 +235,7 @@
             }
           }
         },
-        "required": ["titel", "widgets"]
+        "required": ["title", "widgets"]
       }
     }
   }

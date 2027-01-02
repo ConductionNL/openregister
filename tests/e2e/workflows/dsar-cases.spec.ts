@@ -5,7 +5,7 @@ import type { Page } from '@playwright/test'
  * SPDX-License-Identifier: EUPL-1.2
  *
  * DSAR case-management surface (dsar-case-ui) — behavioural e2e for the
- * Cases tab added to the AVG view (src/views/avg/AvgIndex.vue): the case
+ * Cases tab of the AVG page (src/views/avg/widgets/AvgCasesWidget.vue): the case
  * LIST (filter by status/handler/overdue, pack-driven labels, empty-state)
  * and the case DETAIL actions (lifecycle transitions, finalise gating,
  * denial composer, evidence harvest, redaction, one-time export bundle,

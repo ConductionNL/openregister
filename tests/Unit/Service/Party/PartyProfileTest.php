@@ -87,6 +87,8 @@ class PartyProfileTest extends TestCase {
 	/**
 	 * A schema that copies the profile's properties departs from it nowhere.
 	 *
+	 * @spec openspec/specs/party-model/spec.md#scenario-a-schema-that-carries-the-profile-saves-without-a-warning
+	 *
 	 * @return void
 	 */
 	public function testASchemaCarryingTheProfileHasNoDepartures(): void {

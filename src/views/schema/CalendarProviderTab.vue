@@ -162,6 +162,7 @@ import { translate as t } from '@nextcloud/l10n'
 </template>
 
 <script>
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
@@ -320,20 +321,37 @@ export default {
 		},
 
 		/**
-		 * Save the calendar provider configuration via schema update
+		 * Save the calendar provider configuration via schema update and tell the admin how it went
 		 *
-		 * @spec exclude UI plumbing — save action delegates to the schema store
+		 * @spec openspec/specs/calendar-provider/spec.md#scenario-saving-configuration-updates-schema
 		 * @return {Promise<void>}
 		 */
 		async save() {
 			this.saving = true
 			try {
 				await schemaStore.saveSchema(this.schemaWithProvider())
+				showSuccess(t('openregister', 'Configuration saved'))
 			} catch (error) {
-				console.error('Failed to save calendar provider config:', error)
+				this.reportSaveFailure(error)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Log a failed save and tell the admin why it failed
+		 *
+		 * @spec openspec/specs/calendar-provider/spec.md#scenario-saving-configuration-updates-schema
+		 * @param {Error} error The failure
+		 * @return {void}
+		 */
+		reportSaveFailure(error) {
+			console.error('Failed to save calendar provider config:', error)
+			showError(
+				t('openregister', 'Failed to save configuration: {error}', {
+					error: error?.message ?? String(error),
+				}),
+			)
 		},
 
 		/**

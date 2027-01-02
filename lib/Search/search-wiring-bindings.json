@@ -9,7 +9,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\MetricsRetentionInterface": "OCA\\OpenRegister\\Search\\Service\\MetricsService",
     "OCA\\OpenRegister\\Search\\Service\\Search\\SearchIndexMaintenanceInterface": "OCA\\OpenRegister\\Search\\Service\\Search\\SearchIndexMaintenance",
     "OCA\\OpenRegister\\Search\\Service\\Quality\\DuplicateDetectionServiceInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\DuplicateDetectionService",
-    "OCA\\OpenRegister\\Service\\Quality\\UniqueHintAnnotationValidatorInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\UniqueHintAnnotationValidator",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueHintAnnotationValidatorInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\UniqueHintAnnotationValidator",
     "OCA\\OpenRegister\\Search\\Service\\Aggregation\\AggregationAnnotationValidatorInterface": "OCA\\OpenRegister\\Search\\Service\\Aggregation\\AggregationAnnotationValidator",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TextSignatureStoreInterface": "OCA\\OpenRegister\\Service\\Quality\\TextSignatureStore",
     "OCA\\OpenRegister\\Search\\Service\\Quality\\DedupCreatePolicyInterface": "OCA\\OpenRegister\\Search\\Service\\Quality\\DedupCreatePolicy",

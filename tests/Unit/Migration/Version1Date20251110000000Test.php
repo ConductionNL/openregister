@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The organisation parent column and its index.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251110000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251110000000Test extends TestCase {

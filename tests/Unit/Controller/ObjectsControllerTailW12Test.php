@@ -113,9 +113,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\LockRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\CopyObject::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ListFacetCache::class)]
@@ -128,8 +125,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Support\UnknownFilterKeys::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\CrossTableTargets::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRequest::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\LockRunStep::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 class ObjectsControllerTailW12Test extends TestCase {
 	private IRequest&MockObject $request;
@@ -342,7 +337,7 @@ class ObjectsControllerTailW12Test extends TestCase {
 		$responses = $this->createMock(FacetResponseCache::class);
 		$responses->method('get')->willReturn(null);
 		$responses->expects($this->once())->method('put')
-			->with($this->isType('string'), $this->callback(fn (array $kept): bool => in_array(['status' => ['open' => 2]], $kept, true)));
+			->with($this->isString(), $this->callback(fn (array $kept): bool => in_array(['status' => ['open' => 2]], $kept, true)));
 		$this->services[ListFacetCache::class] = new ListFacetCache($responses, $this->userSession, $this->groupManager);
 
 		$magicMapper = $this->createMock(MagicMapper::class);

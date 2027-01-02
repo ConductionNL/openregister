@@ -178,3 +178,4 @@ Why: the apps' leaf listeners call `new LeafDescriptor(id: ..., label: ..., ...)
 - **GIVEN** hermiq's leaf listener builds its descriptor with `id`, `label`, `icon`, `kinds`, `requiredApp`, `group` and `surfaces`
 - **WHEN** OpenRegister collects the leaf providers
 - **THEN** the descriptor equals the one built from the value objects, and the leaf is registered
+- @e2e exclude leaf discovery with no screen of its own; asserted by phpunit:Service\Integration\LeafRegistryTest::testAFlatFormLeafIsRegisteredAsItsValueObjectForm (hermiq's flat-form leaf reaches the registry and equals the value-object descriptor) and Service\Integration\LeafDescriptorFlatFormTest::testHermiqsCallBuildsTheSameDescriptorAsTheValueObjects

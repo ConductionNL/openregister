@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.developer.overheid.nl/schemas/don/agendaevent",
+  "title": "Agenda event",
+  "description": "An event in an agenda, such as a conference, meetup or knowledge session",
+  "type": "object",
+  "required": [ "title", "startsAt", "endsAt", "url" ],
+  "properties": {
+    "title": {
+      "description": "The title of the event",
+      "examples": [ "PGDay Lowlands 2026", "Kennissessie API Design Rules" ],
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1
+    },
+    "summary": {
+      "description": "Short plain-text summary of the event",
+      "examples": [
+        "PostgreSQL-conferentie van PostgreSQL Europe, voor developers en databaseprofessionals.",
+        "Online sessie over het toepassen van de API Design Rules in nieuwe API's."
+      ],
+      "type": "string",
+      "maxLength": 2000
+    },
+    "startsAt": {
+      "description": "Start of the event (RFC 3339, with UTC offset)",
+      "examples": [ "2026-09-10T09:00:00+02:00", "2026-11-19T14:00:00+01:00" ],
+      "type": "string",
+      "format": "date-time"
+    },
+    "endsAt": {
+      "description": "End of the event (RFC 3339, with UTC offset). Must not be before `startsAt`.",
+      "examples": [ "2026-09-10T17:00:00+02:00", "2026-11-19T15:30:00+01:00" ],
+      "type": "string",
+      "format": "date-time"
+    },
+    "location": {
+      "description": "Where the event takes place: a venue and city, or an indication that it is online",
+      "examples": [ "TivoliVredenburg, Utrecht", "Online" ],
+      "type": "string",
+      "maxLength": 300
+    },
+    "url": {
+      "description": "Page with more information about the event",
+      "examples": [ "https://2026.pgday.nl/", "https://developer.overheid.nl/" ],
+      "type": "string",
+      "format": "uri",
+      "maxLength": 2000
+    }
+  }
+}

@@ -20,7 +20,8 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowFields;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -106,6 +107,72 @@ class ReportRowReaderTest extends TestCase {
 		$this->assertSame($schema, $this->reader($registers, $schemas)->pair('zaken', 'case')[1]);
 	}//end testANamedSchemaIsFoundBySlugInTheRegister()
 
+	/**
+	 * A pair keeps the asked register even when it does not list the schema; only a relation path moves.
+	 *
+	 * @return void
+	 */
+	public function testAPairKeepsTheAskedRegisterForASchemaItDoesNotList(): void {
+		$register = $this->register([8]);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('find')->willReturn($register);
+		$registers->expects($this->never())->method('getAllRegisterIdsWithSchema');
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willReturn($this->schema());
+
+		$this->assertSame($register, $this->reader($registers, $schemas)->pair('zaken', '7')[0]);
+	}//end testAPairKeepsTheAskedRegisterForASchemaItDoesNotList()
+
+	/**
+	 * A schema of another register is read in the first register holding it that the caller may see.
+	 *
+	 * @return void
+	 */
+	public function testASchemaOfAnotherRegisterIsHeldByTheFirstVisibleRegisterListingIt(): void {
+		$holder = new Register();
+		$holder->setId(9);
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->expects($this->once())->method('getAllRegisterIdsWithSchema')->with(7)->willReturn([5, 9]);
+		$registers->method('find')->willReturnCallback(
+			static function (int|string $ref) use ($holder): Register {
+				if ((int)$ref === 5) {
+					throw new DoesNotExistException('not visible');
+				}
+
+				return $holder;
+			}
+		);
+
+		$this->assertSame($holder, $this->reader($registers)->holderElsewhere($this->register([8]), $this->schema()));
+	}//end testASchemaOfAnotherRegisterIsHeldByTheFirstVisibleRegisterListingIt()
+
+	/**
+	 * A schema the register lists itself has no other holder, and no other register is looked up.
+	 *
+	 * @return void
+	 */
+	public function testASchemaTheRegisterListsHasNoHolderElsewhere(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->expects($this->never())->method('getAllRegisterIdsWithSchema');
+
+		$this->assertNull($this->reader($registers)->holderElsewhere($this->register([7]), $this->schema()));
+	}//end testASchemaTheRegisterListsHasNoHolderElsewhere()
+
+	/**
+	 * A schema no visible register lists has no holder, so the source register is kept.
+	 *
+	 * @return void
+	 */
+	public function testASchemaNoVisibleRegisterListsHasNoHolderElsewhere(): void {
+		$registers = $this->createMock(RegisterMapperInterface::class);
+		$registers->method('getAllRegisterIdsWithSchema')->willReturnOnConsecutiveCalls([], [5]);
+		$registers->method('find')->willThrowException(new DoesNotExistException('not visible'));
+		$reader = $this->reader($registers);
+
+		$this->assertNull($reader->holderElsewhere($this->register([8]), $this->schema()));
+		$this->assertNull($reader->holderElsewhere($this->register([8]), $this->schema()));
+	}//end testASchemaNoVisibleRegisterListsHasNoHolderElsewhere()
+
 	public function testRowsReadEveryPageAsArraysInUuidOrder(): void {
 		$entity = new ObjectEntity();
 		$entity->setUuid('u-entity');
@@ -150,6 +217,29 @@ class ReportRowReaderTest extends TestCase {
 
 		$this->assertCount(1, iterator_to_array($this->reader(null, null, $objects)->rows($this->register([7]), $this->schema(), [], []), false));
 	}//end testAShortPageIsTheLastPage()
+
+	public function testEntitiesYieldTheMatchingObjectsThemselvesAndSkipTheRest(): void {
+		$first = new ObjectEntity();
+		$first->setUuid('a');
+		$second = new ObjectEntity();
+		$second->setUuid('b');
+		$objects = $this->createMock(type: ObjectService::class);
+		$objects->method('buildSearchQuery')->willReturn([]);
+		$objects->expects($this->once())->method('searchObjectsPaginated')->willReturn(['total' => 3, 'results' => [$first, ['not' => 'an object'], $second]]);
+
+		$read = iterator_to_array(iterator: $this->reader(objects: $objects)->entities(pair: [$this->register(schemaIds: [7]), $this->schema()], filter: []), preserve_keys: false);
+
+		$this->assertSame(expected: [$first, $second], actual: $read);
+	}//end testEntitiesYieldTheMatchingObjectsThemselvesAndSkipTheRest()
+
+	public function testEntitiesKeepTheCap(): void {
+		$objects = $this->createMock(type: ObjectService::class);
+		$objects->method('buildSearchQuery')->willReturn([]);
+		$objects->method('searchObjectsPaginated')->willReturn(['total' => ReportRowReader::ROW_CAP + 1, 'results' => []]);
+
+		$this->expectException(exception: InvalidArgumentException::class);
+		iterator_to_array(iterator: $this->reader(objects: $objects)->entities(pair: [$this->register(schemaIds: [7]), $this->schema()], filter: []), preserve_keys: false);
+	}//end testEntitiesKeepTheCap()
 
 	public function testMoreMatchesThanTheCapAreRefused(): void {
 		$objects = $this->createMock(ObjectService::class);

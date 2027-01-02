@@ -23,5 +23,6 @@
     "parentRunUuid": "string",
     "correlationKey": "string",
     "created": "datetime",
-    "updated": "datetime"
+    "updated": "datetime",
+    "finishedAt": "datetime"
 }

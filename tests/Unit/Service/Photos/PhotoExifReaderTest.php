@@ -34,7 +34,7 @@ final class PhotoExifReaderTest extends TestCase {
 		$stream = fopen('php://memory', 'r+');
 		fwrite($stream, 'not an image');
 		rewind($stream);
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(type: File::class);
 		$file->expects($this->once())->method('fopen')->with('r')->willReturn($stream);
 		$file->expects($this->never())->method('putContent');
 
@@ -47,7 +47,7 @@ final class PhotoExifReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableFileGivesNothing(): void {
-		$file = $this->createMock(File::class);
+		$file = $this->createMock(type: File::class);
 		$file->method('fopen')->willThrowException(new NotPermittedException('no'));
 
 		$this->assertSame(expected: [], actual: (new PhotoExifReader())->read(file: $file));

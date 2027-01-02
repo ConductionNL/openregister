@@ -94,7 +94,7 @@
 				:error="error"
 				:saving="saving"
 				:submitLabel="
-					activity
+					editedActivity()
 						? t('openregister', 'Save changes')
 						: t('openregister', 'Create')
 				"
@@ -105,6 +105,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { NcSelect, NcTextField } from '@nextcloud/vue'
 import AvgFormFooter from './AvgFormFooter.vue'
@@ -146,7 +147,19 @@ export default {
 	},
 
 	props: {
+		/**
+		 * The activity to edit; null to create one.
+		 */
 		activity: {
+			type: Object,
+			default: null,
+		},
+
+		/**
+		 * The activity to edit as a record-list row action passes it, when
+		 * the dialog is opened from the declared AVG page (`open-modal`).
+		 */
+		row: {
 			type: Object,
 			default: null,
 		},
@@ -156,7 +169,7 @@ export default {
 
 	data() {
 		return {
-			form: this.makeForm(this.activity),
+			form: this.makeForm(this.editedActivity()),
 			saving: false,
 			error: null,
 		}
@@ -167,7 +180,7 @@ export default {
 		 * @spec exclude Presentation glue: edit-vs-create dialog title string; no standalone behavioural contract.
 		 */
 		dialogTitle() {
-			return this.activity
+			return this.editedActivity()
 				? t('openregister', 'Edit processing activity')
 				: t('openregister', 'New processing activity')
 		},
@@ -236,6 +249,17 @@ export default {
 
 	methods: {
 		/**
+		 * The activity being edited: the `activity` prop, else the record-list
+		 * `row`; null when a new activity is created.
+		 *
+		 * @return {object|null} The activity, or null
+		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+		 */
+		editedActivity() {
+			return this.activity ?? this.row ?? null
+		},
+
+		/**
 		 * Seed the form from an existing activity or with Art-30 defaults.
 		 *
 		 * @param activity
@@ -275,6 +299,10 @@ export default {
 			try {
 				await this.storeActivity()
 				this.$emit('saved')
+				// The declared AVG page's record lists reload on this channel,
+				// and the app root closes a modal it mounted on `close`.
+				emit('cn:page:refresh', {})
+				this.$emit('close')
 			} catch (e) {
 				this.error = avgStore.getError ?? e.message ?? 'Save failed'
 			} finally {
@@ -289,9 +317,10 @@ export default {
 		 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 		 */
 		storeActivity() {
-			if (this.activity) {
+			const edited = this.editedActivity()
+			if (edited) {
 				return avgStore.updateActivity(
-					this.activity.uuid,
+					edited.uuid,
 					this.buildPayload(),
 				)
 			}

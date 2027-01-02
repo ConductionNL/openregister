@@ -82,8 +82,8 @@ final class GraphMoveForms {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function acceptedValues(?array $form, array $data, string $action): array {
-		self::refuseUnknownInput(form: $form, data: $data, action: $action);
-		self::refuseMissingInput(form: $form, data: $data, action: $action);
+		self::refuseUnknownInput(unknown: self::unknownKeys(data: $data, properties: ($form['properties'] ?? [])), action: $action);
+		self::refuseMissingInput(missing: self::missingValues(data: $data, required: ($form['required'] ?? [])), action: $action);
 
 		return $data;
 	}//end acceptedValues()
@@ -91,16 +91,14 @@ final class GraphMoveForms {
 	/**
 	 * Refuse posted keys the form does not name.
 	 *
-	 * @param array|null           $form   The action's form.
-	 * @param array<string, mixed> $data   The posted values.
-	 * @param string               $action The action.
+	 * @param list<string> $unknown The posted keys the form does not name.
+	 * @param string       $action  The action.
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidTransitionInputException When the data holds a key the form does not name.
+	 * @throws InvalidTransitionInputException When there is such a key.
 	 */
-	private static function refuseUnknownInput(?array $form, array $data, string $action): void {
-		$unknown = self::unknownKeys(data: $data, properties: ($form['properties'] ?? []));
+	private static function refuseUnknownInput(array $unknown, string $action): void {
 		if ($unknown !== []) {
 			throw new InvalidTransitionInputException(
 				message: sprintf('Transition "%s" does not accept input field(s): "%s".', $action, implode('", "', $unknown)),
@@ -112,16 +110,14 @@ final class GraphMoveForms {
 	/**
 	 * Refuse a post that leaves a required form value out.
 	 *
-	 * @param array|null           $form   The action's form.
-	 * @param array<string, mixed> $data   The posted values.
-	 * @param string               $action The action.
+	 * @param list<string> $missing The required properties whose posted value is absent, null or empty.
+	 * @param string       $action  The action.
 	 *
 	 * @return void
 	 *
 	 * @throws RuntimeException When a required value is missing.
 	 */
-	private static function refuseMissingInput(?array $form, array $data, string $action): void {
-		$missing = self::missingValues(data: $data, required: ($form['required'] ?? []));
+	private static function refuseMissingInput(array $missing, string $action): void {
 		if ($missing !== []) {
 			throw new RuntimeException(
 				sprintf('Transition "%s" is missing required form value(s): "%s".', $action, implode('", "', $missing))

@@ -73,7 +73,7 @@ final class RelatedRowFieldCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAConditionOnARevealOnlyPropertyIsRefused(): void {
-		$schema = self::schema([
+		$schema = self::schema(properties: [
 			'case' => ['type' => 'string'],
 			'bsn' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']],
 		]);
@@ -83,8 +83,8 @@ final class RelatedRowFieldCheckTest extends TestCase {
 			conditions: [['field' => 'bsn', 'operator' => 'eq', 'value' => '123']]
 		);
 
-		$this->expectException(ExplicitRevealQueryException::class);
-		$this->expectExceptionMessage('\'bsn\' is shown only on request, so a related-row filter cannot match on it.');
+		$this->expectException(exception: ExplicitRevealQueryException::class);
+		$this->expectExceptionMessage(message: '\'bsn\' is shown only on request, so a related-row filter cannot match on it.');
 		$this->check()->assertReadable(filter: $filter, schema: $schema);
 	}//end testAConditionOnARevealOnlyPropertyIsRefused()
 
@@ -94,7 +94,7 @@ final class RelatedRowFieldCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testARevealOnlyForeignKeyIsRefusedOnAnInverseFilter(): void {
-		$schema = self::schema([
+		$schema = self::schema(properties: [
 			'kind' => ['type' => 'string'],
 			'owner' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']],
 		]);
@@ -104,8 +104,8 @@ final class RelatedRowFieldCheckTest extends TestCase {
 			conditions: []
 		);
 
-		$this->expectException(ExplicitRevealQueryException::class);
-		$this->expectExceptionMessage('\'owner\' is shown only on request');
+		$this->expectException(exception: ExplicitRevealQueryException::class);
+		$this->expectExceptionMessage(message: '\'owner\' is shown only on request');
 		$this->check()->assertReadable(filter: $filter, schema: $schema);
 	}//end testARevealOnlyForeignKeyIsRefusedOnAnInverseFilter()
 
@@ -116,7 +116,7 @@ final class RelatedRowFieldCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUncheckablePropertyIsRefused(): void {
-		$schema = self::schema([
+		$schema = self::schema(properties: [
 			'kind' => ['type' => 'string'],
 			'owner' => ['type' => 'string', 'authorization' => ['reveal' => 'explicit']],
 		]);
@@ -127,8 +127,8 @@ final class RelatedRowFieldCheckTest extends TestCase {
 			direction: RelatedRowFilter::DIRECTION_FORWARD
 		);
 
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('\'kind\' is not a property of schema \'person\' that a related-row filter can match on.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: '\'kind\' is not a property of schema \'person\' that a related-row filter can match on.');
 		$this->check()->assertReadable(filter: $filter, schema: $schema);
 	}//end testAnUncheckablePropertyIsRefused()
 
@@ -139,7 +139,7 @@ final class RelatedRowFieldCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAForwardFilterOnReadablePropertiesPasses(): void {
-		$schema = self::schema(['case' => ['type' => 'string'], 'status' => ['type' => 'string']]);
+		$schema = self::schema(properties: ['case' => ['type' => 'string'], 'status' => ['type' => 'string']]);
 		$filter = new RelatedRowFilter(
 			schema: 'aanvraag',
 			foreignKey: 'notOnThisSchema',
@@ -148,7 +148,7 @@ final class RelatedRowFieldCheckTest extends TestCase {
 		);
 
 		$this->check()->assertReadable(filter: $filter, schema: $schema);
-		self::addToAssertionCount(1);
+		self::addToAssertionCount(count: 1);
 	}//end testAForwardFilterOnReadablePropertiesPasses()
 
 	/**
@@ -157,15 +157,15 @@ final class RelatedRowFieldCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownForeignKeyIsRefused(): void {
-		$schema = self::schema(['status' => ['type' => 'string']]);
+		$schema = self::schema(properties: ['status' => ['type' => 'string']]);
 		$filter = new RelatedRowFilter(
 			schema: 'aanvraag',
 			foreignKey: 'case',
 			conditions: [['field' => 'status', 'operator' => 'eq', 'value' => 'open']]
 		);
 
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('\'case\' is not a property of schema \'aanvraag\' that a related-row filter can match on.');
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: '\'case\' is not a property of schema \'aanvraag\' that a related-row filter can match on.');
 		$this->check()->assertReadable(filter: $filter, schema: $schema);
 	}//end testAnUnknownForeignKeyIsRefused()
 }//end class

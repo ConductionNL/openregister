@@ -72,7 +72,9 @@ class StringPropertyReadbackTest extends TestCase {
 
 		self::assertSame('string', $reader->of(definition: ['type' => 'string']));
 		self::assertSame('array', $reader->of(definition: ['type' => 'array']));
-		self::assertSame(SchemaTypeConverterInterface::DECODED_STRING, $reader->of(definition: []));
+		self::assertSame(SchemaTypeConverterInterface::UNTYPED, $reader->of(definition: []));
+		self::assertSame(SchemaTypeConverterInterface::UNTYPED, $reader->of(definition: ['title' => 'LTS']));
+		self::assertSame(SchemaTypeConverterInterface::DECODED_STRING, $reader->of(definition: ['format' => 'date']));
 		self::assertSame(SchemaTypeConverterInterface::DECODED_STRING, $reader->of(definition: 'x'));
 		self::assertSame(
 			SchemaTypeConverterInterface::DECODED_STRING,

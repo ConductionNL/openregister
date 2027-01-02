@@ -41,21 +41,56 @@ final class ShippedConstraints {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function all(): array {
+		return [...self::valueTypes(), ...self::valueRanges(), ...self::stringBased()];
+	}//end all()
+
+	/**
+	 * The cardinality and value type components.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function valueTypes(): array {
 		return [
 			new MinCountConstraint(),
 			new MaxCountConstraint(),
 			new ClassConstraint(),
 			new DatatypeConstraint(),
 			new NodeKindConstraint(),
+		];
+	}//end valueTypes()
+
+	/**
+	 * The value range components, one per bound.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function valueRanges(): array {
+		return [
 			new ValueRangeConstraint(parameter: 'minExclusive'),
 			new ValueRangeConstraint(parameter: 'minInclusive'),
 			new ValueRangeConstraint(parameter: 'maxExclusive'),
 			new ValueRangeConstraint(parameter: 'maxInclusive'),
+		];
+	}//end valueRanges()
+
+	/**
+	 * The string-based components.
+	 *
+	 * @return array<int, ConstraintComponent>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	private static function stringBased(): array {
+		return [
 			new MinLengthConstraint(),
 			new MaxLengthConstraint(),
 			new PatternConstraint(),
 			new LanguageInConstraint(),
 			new UniqueLangConstraint(),
 		];
-	}//end all()
+	}//end stringBased()
 }//end class

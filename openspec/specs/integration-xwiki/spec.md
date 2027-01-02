@@ -105,6 +105,7 @@ The provider SHALL set `requiresPermission() === null`; XWiki's own ACLs govern 
 - **WHEN** the user opens the XWiki tab
 - **THEN** OR MUST NOT block the call at the NC layer
 - **AND** the XWiki backend MUST return its native `403` which the provider surfaces verbatim
+- @e2e exclude a provider contract with no screen of its own; asserted by phpunit:Service\Integration\Providers\XwikiProviderTest::testListSurfacesXwikisRefusalInsteadOfTheCachedRow and phpunit:Service\Integration\Providers\XwikiProviderTest::testListKeepsTheCachedRowWhenXwikiAnswersWithAnOutage
 
 ### Requirement: Object-Independent Free-Text Page Search
 

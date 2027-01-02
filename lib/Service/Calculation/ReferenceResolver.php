@@ -234,8 +234,10 @@ class ReferenceResolver implements ReferenceResolverInterface {
 	 *
 	 * @return array{entity: ObjectEntity|null, attempted: bool} The admitted object; attempted, since a key was set.
 	 *
+	 * The read is not a user-facing read, so it writes no `read` audit entry.
+	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/specs/computed-fields/spec.md
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/audit-trail-immutable/spec.md#requirement-a-read-made-to-compute-a-value-is-not-a-user-facing-read
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
 	 */
@@ -245,7 +247,7 @@ class ReferenceResolver implements ReferenceResolverInterface {
 		// boundary is enforced by the guard below instead of by the session.
 		$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(
 			id: $id,
-			options: new ObjectFindOptions(register: $query->register, schema: $query->schema),
+			options: new ObjectFindOptions(register: $query->register, schema: $query->schema, audit: false),
 			_rbac: false,
 			_multitenancy: false
 		));

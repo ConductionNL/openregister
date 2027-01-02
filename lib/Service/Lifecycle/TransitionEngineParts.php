@@ -106,33 +106,57 @@ final class TransitionEngineParts {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(TransitionEngineServices $services, callable $loadSchema) {
-		$subjects = $services->subjects;
-		$dispatch = $services->dispatch;
 		$platform = $services->platform;
 
-		$this->subjects   = new TransitionSubjectLookup(objectService: $subjects->objectService);
-		$this->save       = new TransitionSave(
-			writeBoundary: $dispatch->writeBoundary,
-			objectService: $subjects->objectService,
-			userSession: $platform->userSession
-		);
+		$this->subjects   = new TransitionSubjectLookup(objectService: $services->subjects->objectService);
+		$this->save       = self::save(services: $services);
 		$this->permission = new LifecycleCallerPermission(permissionHandler: $services->permissionHandler, userSession: $platform->userSession);
 		$this->words      = new LifecycleActionWords(l10nFactory: $platform->l10nFactory);
 		$this->inputs     = new TransitionInputs();
 		$this->announcer  = self::announcer(services: $services);
 
-		$announce = $this->announcer->announce(...);
-		$modes = new TransitionEngineModes(
+		$modes = $this->modes(services: $services, loadSchema: $loadSchema);
+		$this->providerMode = $modes->providerMode;
+		$this->graphMode    = $modes->graphMode;
+	}//end __construct()
+
+	/**
+	 * The save of a transitioned object's data, over the engine's write boundary and object service.
+	 *
+	 * @param TransitionEngineServices $services The subjects, the dispatch and the platform.
+	 *
+	 * @return TransitionSave The save.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private static function save(TransitionEngineServices $services): TransitionSave {
+		return new TransitionSave(
+			writeBoundary: $services->dispatch->writeBoundary,
+			objectService: $services->subjects->objectService,
+			userSession: $services->platform->userSession
+		);
+	}//end save()
+
+	/**
+	 * The provider and graph modes, over the parts built before them.
+	 *
+	 * @param TransitionEngineServices $services   The subjects, the dispatch, the platform and the access guard.
+	 * @param callable                 $loadSchema The engine's schema load, given an object, answering its schema or null.
+	 *
+	 * @return TransitionEngineModes The two delegating modes.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function modes(TransitionEngineServices $services, callable $loadSchema): TransitionEngineModes {
+		return new TransitionEngineModes(
 			services: $services,
 			inputs: $this->inputs,
 			save: $this->save,
 			permission: $this->permission,
-			announce: $announce,
+			announce: $this->announcer->announce(...),
 			loadSchema: $loadSchema
 		);
-		$this->providerMode = $modes->providerMode;
-		$this->graphMode    = $modes->graphMode;
-	}//end __construct()
+	}//end modes()
 
 	/**
 	 * The announcer of transitions, over the engine's event dispatch and event scope.

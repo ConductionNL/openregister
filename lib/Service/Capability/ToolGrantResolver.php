@@ -169,7 +169,7 @@ class ToolGrantResolver {
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_OPENER = '?';
+	public const CONSTRAINT_OPENER = ToolGrantCodec::CONSTRAINT_OPENER;
 
 	/**
 	 * Optional trailing fragment marking a grant entry as approval-waived,
@@ -183,14 +183,14 @@ class ToolGrantResolver {
 	 *
 	 * @var string
 	 */
-	public const WAIVER_FRAGMENT = '#noapproval';
+	public const WAIVER_FRAGMENT = ToolGrantCodec::WAIVER_FRAGMENT;
 
 	/**
 	 * Separates one argument constraint from the next.
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_SEPARATOR = '&';
+	public const CONSTRAINT_SEPARATOR = ToolGrantCodec::CONSTRAINT_SEPARATOR;
 
 	/**
 	 * Marks a constraint value as a CLOSED SET rather than a pinned literal:
@@ -198,21 +198,21 @@ class ToolGrantResolver {
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_SET_PREFIX = 'in:';
+	public const CONSTRAINT_SET_PREFIX = ToolGrantCodec::CONSTRAINT_SET_PREFIX;
 
 	/**
 	 * Constraint mode: the argument must equal one literal value exactly.
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_MODE_PIN = 'pin';
+	public const CONSTRAINT_MODE_PIN = ToolGrantCodec::CONSTRAINT_MODE_PIN;
 
 	/**
 	 * Constraint mode: the argument must be a member of a closed value set.
 	 *
 	 * @var string
 	 */
-	public const CONSTRAINT_MODE_SET = 'set';
+	public const CONSTRAINT_MODE_SET = ToolGrantCodec::CONSTRAINT_MODE_SET;
 
 	/**
 	 * Resolve `Agent.tools` grants into a concrete tool id whitelist.
@@ -380,11 +380,14 @@ class ToolGrantResolver {
 	 *                            original order preserved.
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-an-argument-scoped-grant-resolves-to-the-underlying-tool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function baseToolIds(array $grants): array {
 		$ids = [];
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$base] = $this->splitGrant(grant: $grant);
+			[$base] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 			$ids[$base] = true;
 		}
 
@@ -418,13 +421,16 @@ class ToolGrantResolver {
 	 *                                                                                                Tool id => list of alternative constraint sets.
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-argument-constraints-on-a-grant-are-enforced-at-invocation
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function argumentConstraints(array $grants): array {
 		$constrained = [];
 		$sets = [];
 
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$base, $query] = $this->splitGrant(grant: $grant);
+			[$base, $query] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 			if ($this->isWildcardGrant(grant: $base) === true) {
 				// A wildcard cannot be argument-scoped: the constraints would have
 				// to apply to ids only the catalog knows. `expandGrant()` drops
@@ -448,13 +454,16 @@ class ToolGrantResolver {
 	 * @param string|null $query The grant's constraint query, null when it has none.
 	 *
 	 * @return array<string, array{mode:string, values:array<int,string>}>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function constraintSetOf(?string $query): array {
 		if ($query === null) {
 			return [];
 		}
 
-		return $this->parseConstraints(query: $query);
+		return ToolGrantCodec::parseConstraintSet(query: $query);
 	}//end constraintSetOf()
 
 	/**
@@ -521,62 +530,6 @@ class ToolGrantResolver {
 	}//end violationFor()
 
 	/**
-	 * Split a grant into its base id and its raw constraint query, if any.
-	 *
-	 * Splits on the FIRST `?` only, so a constraint value may itself contain one.
-	 *
-	 * 🔴 The `#noapproval` fragment is stripped FIRST, before the `?` split.
-	 * Order is the whole correctness argument here: `mail.send?to=in:a,b#noapproval`
-	 * split the other way round yields a closed set whose last member is
-	 * `b#noapproval` — a constraint that can never be satisfied, silently
-	 * disabling the grant the owner thought they had widened. Doing it here, in
-	 * the ONE place every caller reaches the `?`, is why `baseToolIds()`,
-	 * `argumentConstraints()`, `hasWildcardGrant()` and `expandGrant()` all get
-	 * the fragment handled without each remembering to.
-	 *
-	 * @param string $grant The grant entry.
-	 *
-	 * @return array{0:string, 1:string|null} `[baseId, query|null]`.
-	 *
-	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-a-grant-may-carry-a-noapproval-waiver-fragment-parsed-before-any-other-grant-parsing
-	 */
-	private function splitGrant(string $grant): array {
-		[$grant] = self::splitWaiver(grant: $grant);
-
-		$position = strpos($grant, self::CONSTRAINT_OPENER);
-		if ($position === false) {
-			return [$grant, null];
-		}
-
-		$base = substr($grant, 0, $position);
-		$query = substr($grant, ($position + 1));
-		if ($query === '') {
-			// `id?` with nothing after it declares no constraint — identical to the
-			// bare exact-id grant rather than a grant that can never be satisfied.
-			return [$base, null];
-		}
-
-		return [$base, $query];
-	}//end splitGrant()
-
-	/**
-	 * Split a trailing `#noapproval` fragment off a grant entry.
-	 *
-	 * @param string $grant The raw grant entry.
-	 *
-	 * @return array{0:string, 1:bool} `[grantWithoutFragment, waived]`.
-	 *
-	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-a-grant-may-carry-a-noapproval-waiver-fragment-parsed-before-any-other-grant-parsing
-	 */
-	private static function splitWaiver(string $grant): array {
-		if (str_ends_with($grant, self::WAIVER_FRAGMENT) === false) {
-			return [$grant, false];
-		}
-
-		return [substr($grant, 0, (0 - strlen(self::WAIVER_FRAGMENT))), true];
-	}//end splitWaiver()
-
-	/**
 	 * The constraint sets belonging to WAIVED grant entries only, keyed by tool id.
 	 *
 	 * Shaped exactly like `argumentConstraints()` so the same pure
@@ -599,6 +552,9 @@ class ToolGrantResolver {
 	 * @return array<string, array<int, array<string, array{mode:string, values:array<int,string>}>>>
 	 *
 	 * @spec openspec/specs/agent-capability-reach/spec.md#requirement-the-waiver-suppresses-the-approval-gate-and-nothing-else
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function waivedConstraintSets(array $grants): array {
 		$sets = [];
@@ -618,14 +574,17 @@ class ToolGrantResolver {
 	 * @param string $grant One sanitised grant.
 	 *
 	 * @return array{0: string, 1: array}|null The base and its constraints, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function waivedBaseAndConstraints(string $grant): ?array {
-		[$stripped, $waived] = self::splitWaiver(grant: $grant);
+		[$stripped, $waived] = ToolGrantCodec::splitWaiver(grant: $grant);
 		if ($waived === false) {
 			return null;
 		}
 
-		[$base, $query] = $this->splitGrant(grant: $stripped);
+		[$base, $query] = ToolGrantCodec::splitGrantQuery(grant: $stripped);
 		// A waived wildcard would hand the model unattended use of every id the catalogue
 		// happens to contain, including ones added after the owner wrote the grant;
 		// `expandGrant()` refuses a CONSTRAINED wildcard for the same reason.
@@ -633,12 +592,7 @@ class ToolGrantResolver {
 			return null;
 		}
 
-		$parsed = [];
-		if ($query !== null) {
-			$parsed = $this->parseConstraints(query: $query);
-		}
-
-		return [$base, $parsed];
+		return [$base, $this->constraintSetOf(query: $query)];
 	}//end waivedBaseAndConstraints()
 
 	/**
@@ -669,70 +623,6 @@ class ToolGrantResolver {
 	}//end waivedBy()
 
 	/**
-	 * Parse a grant's raw constraint query into an `argument => constraint` map.
-	 *
-	 * `key=value` pins; `key=in:a,b,c` declares a closed set. Keys and values are
-	 * percent-decoded, so a value containing `&` or `,` can be expressed. An entry
-	 * with no `=`, or an empty key, is DROPPED — a constraint nobody can satisfy
-	 * would silently disable the grant, and a constraint nobody can violate would
-	 * silently widen it; dropping the malformed entry leaves the well-formed ones
-	 * enforced.
-	 *
-	 * @param string $query The raw constraint query (everything after the `?`).
-	 *
-	 * @return array<string, array{mode:string, values:array<int,string>}>
-	 */
-	private function parseConstraints(string $query): array {
-		$constraints = [];
-		foreach (explode(self::CONSTRAINT_SEPARATOR, $query) as $pair) {
-			if (str_contains($pair, '=') === false) {
-				continue;
-			}
-
-			[$rawKey, $rawValue] = explode('=', $pair, 2);
-
-			$key = rawurldecode(trim($rawKey));
-			if ($key === '') {
-				continue;
-			}
-
-			$constraints[$key] = $this->parseConstraintValue(rawValue: $rawValue);
-		}
-
-		return $constraints;
-	}//end parseConstraints()
-
-	/**
-	 * Parse one constraint's right-hand side into its mode and permitted values.
-	 *
-	 * @param string $rawValue The raw (still percent-encoded) value.
-	 *
-	 * @return array{mode:string, values:array<int,string>}
-	 */
-	private function parseConstraintValue(string $rawValue): array {
-		if (str_starts_with($rawValue, self::CONSTRAINT_SET_PREFIX) === false) {
-			return [
-				'mode' => self::CONSTRAINT_MODE_PIN,
-				'values' => [rawurldecode($rawValue)],
-			];
-		}
-
-		$members = explode(',', substr($rawValue, strlen(self::CONSTRAINT_SET_PREFIX)));
-
-		$values = [];
-		foreach ($members as $member) {
-			$decoded = rawurldecode($member);
-			if ($decoded === '' || in_array($decoded, $values, true) === true) {
-				continue;
-			}
-
-			$values[] = $decoded;
-		}
-
-		return ['mode' => self::CONSTRAINT_MODE_SET, 'values' => $values];
-	}//end parseConstraintValue()
-
-	/**
 	 * Whether any grant entry uses the `{app}.{schema}.*` (or `.*:write`) wildcard
 	 * form — used by `ToolLoop` to decide whether the full catalog must be fetched
 	 * to expand grants (an exact-id-only whitelist never needs it).
@@ -742,10 +632,13 @@ class ToolGrantResolver {
 	 * @return bool
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-schema-scoped-whitelist-grants-with-default-deny-for-writedestructive-tools
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public function hasWildcardGrant(array $grants): bool {
 		foreach ($this->sanitizeGrants(grants: $grants) as $grant) {
-			[$base] = $this->splitGrant(grant: $grant);
+			[$base] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 			if ($this->isWildcardGrant(grant: $base) === true) {
 				return true;
 			}
@@ -783,6 +676,9 @@ class ToolGrantResolver {
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-schema-scoped-whitelist-grants-with-default-deny-for-writedestructive-tools
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-declared-hint-overrides-a-conflicting-verb-suffix
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-a-hint-less-curated-tool-fails-closed
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	public static function isWriteOrDestructive(string $id, ?array $descriptor = null): bool {
 		if ($descriptor !== null) {
@@ -860,9 +756,12 @@ class ToolGrantResolver {
 	 * @return array<int, string>
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#scenario-an-argument-scoped-grant-resolves-to-the-underlying-tool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `ToolGrantCodec` is the stateless owner of the tool-id grammar
+	 *      (structured-tool-grants); there is nothing to inject.
 	 */
 	private function expandGrant(string $grant, array $catalogIds): array {
-		[$grant, $query] = $this->splitGrant(grant: $grant);
+		[$grant, $query] = ToolGrantCodec::splitGrantQuery(grant: $grant);
 
 		if ($query !== null && $this->isWildcardGrant(grant: $grant) === true) {
 			return [];

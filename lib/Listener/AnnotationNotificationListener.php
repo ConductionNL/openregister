@@ -406,7 +406,8 @@ class AnnotationNotificationListener implements IEventListener {
 		}
 
 		try {
-			return $this->schemaMapper->find((string)$object->getSchema());
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find((string)$object->getSchema(), _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

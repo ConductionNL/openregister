@@ -208,6 +208,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousUnpublishedRegisterReturns401(): void {
 		// Anonymous (no user) + register without public read → 401 (RBAC visibility guard).
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -223,6 +228,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(401, $result->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testShowAnonymousPublishedRegisterReturns200(): void {
 		// Anonymous + register with public read authorization → 200.
 		// Use a real Register entity so getAuthorization() (a __call magic) works without mocking.
@@ -250,6 +260,11 @@ class RegistersControllerTest extends TestCase {
 		$this->assertSame(200, $this->controller->show(1)->getStatus());
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/deprecate-published-metadata/spec.md#scenario-anonymous-registerschema-visibility-uses-rbac-not-columns
+	 */
 	public function testIndexAnonymousFiltersUnpublishedRegisters(): void {
 		// Anonymous list returns only registers whose authorization grants public read.
 		// Use real Register entities so getAuthorization() (a __call magic) works without mocking.
@@ -1104,6 +1119,30 @@ class RegistersControllerTest extends TestCase {
 		$this->assertArrayHasKey('logs', $data['results'][0]['stats']);
 		$this->assertArrayHasKey('files', $data['results'][0]['stats']);
 	}
+
+	/**
+	 * A non-admin who lists the registers with stats reads no audit trail and sees zero audit totals.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#scenario-a-non-admin-lists-the-registers-with-stats
+	 *
+	 * @return void
+	 */
+	public function testIndexWithSelfStatsReadsNoAuditTrailForANonAdmin(): void {
+		$register = $this->createRealRegister(1, 'Test');
+
+		$this->request->method('getParams')->willReturn([
+			'_extend' => ['@self.stats'],
+		]);
+		$this->registerService->method('findAll')->willReturn([$register]);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 5]);
+		$this->currentUserIsAdmin = false;
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotalsPerPair');
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(0, $data['results'][0]['stats']['logs']['total']);
+	}//end testIndexWithSelfStatsReadsNoAuditTrailForANonAdmin()
 
 	public function testIndexWithSchemasAndSelfStatsExtend(): void {
 		$register = $this->createRealRegister(1, 'Test');

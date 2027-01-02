@@ -3333,7 +3333,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 		}
 
 		try {
-			$schema = $this->data->schemaMapper->find($schemaId);
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			$schema = $this->data->schemaMapper->find($schemaId, _rbac: false);
 
 			return $caller->keptFromDraft(object: $object, schema: $schema) === false
 				&& $this->hasPermission(

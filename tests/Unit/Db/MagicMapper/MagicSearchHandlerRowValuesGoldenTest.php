@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\MagicMapper\TypedColumnRef;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverter;
 use OCA\OpenRegister\Service\Object\SchemaTypeConverterInterface;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
@@ -228,7 +228,7 @@ class MagicSearchHandlerRowValuesGoldenTest extends TestCase {
 		$schema->setProperties(['firstName' => ['type' => 'string', 'format' => 'email'], 'count' => ['type' => 'integer'], 'note' => []]);
 
 		$expected = [
-			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => SchemaTypeConverterInterface::DECODED_STRING],
+			'types'   => ['firstName' => 'string', 'count' => 'integer', 'note' => SchemaTypeConverterInterface::UNTYPED],
 			'formats' => ['firstName' => 'email'],
 			'columns' => ['first_name' => 'firstName', 'count' => 'count', 'note' => 'note'],
 		];

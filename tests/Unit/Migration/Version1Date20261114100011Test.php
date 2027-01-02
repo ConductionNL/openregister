@@ -12,8 +12,6 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -21,8 +19,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261114100011::class)]
-#[UsesClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class Version1Date20261114100011Test extends TestCase {
 	use SchemaTableMockTrait;
 

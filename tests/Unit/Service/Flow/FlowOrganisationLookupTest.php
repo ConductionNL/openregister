@@ -73,7 +73,7 @@ class FlowOrganisationLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingFlowIsNoSuchFlow(): void {
-		$mapper = $this->createMock(originalClassName: FlowMapperInterface::class);
+		$mapper = $this->createMock(type: FlowMapperInterface::class);
 		$mapper->method('findByUuid')->willThrowException(new DoesNotExistException('No such flow'));
 
 		$this->expectException(exception: DoesNotExistException::class);
@@ -101,7 +101,7 @@ class FlowOrganisationLookupTest extends TestCase {
 	 * @return FlowOrganisationLookup
 	 */
 	private function lookup(Flow $flow): FlowOrganisationLookup {
-		$mapper = $this->createMock(originalClassName: FlowMapperInterface::class);
+		$mapper = $this->createMock(type: FlowMapperInterface::class);
 		$mapper->method('findByUuid')->with('flow-1')->willReturn($flow);
 		return new FlowOrganisationLookup(mapper: $mapper);
 	}//end lookup()

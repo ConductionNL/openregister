@@ -155,8 +155,8 @@ class TransparencyComplianceReport {
 	 */
 	private static function annualDashboardHeader(TransparencyReportRequest $request, array $byYear): array {
 		return [
-			'titel' => 'Woo-jaarrapportage '.$request->year,
-			'beschrijving' => sprintf('Register %s, schema %s', $byYear['register'], $byYear['schema']),
+			'title' => 'Woo-jaarrapportage '.$request->year,
+			'description' => sprintf('Register %s, schema %s', $byYear['register'], $byYear['schema']),
 			'category' => '',
 			'generated' => $request->today->format(DATE_ATOM),
 		];

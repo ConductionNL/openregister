@@ -163,4 +163,19 @@ class FacetColumnFilterTest extends TestCase {
 			$this->log()
 		);
 	}//end testSearchConditionOnPostgres()
+
+	/**
+	 * An untyped property compares the JSON text of its column, on a scalar and on a list.
+	 *
+	 * @return void
+	 */
+	public function testAnUntypedPropertyComparesTheJsonTextOfItsColumn(): void {
+		(new FacetColumnFilter($this->recordingBuilder(), 'lts'))->matchesProperty('2024-11-01', 'untyped');
+		(new FacetColumnFilter($this->recordingBuilder(), 'lts'))->matchesProperty(['true', 'false'], 'untyped');
+
+		$log = implode("\n", $this->log());
+		$this->assertStringContainsString('param :p1 = "2024-11-01"', $log);
+		$this->assertStringContainsString('lts::text', $log);
+		$this->assertStringContainsString('param :p2 = ["true","false"]', $log);
+	}//end testAnUntypedPropertyComparesTheJsonTextOfItsColumn()
 }//end class

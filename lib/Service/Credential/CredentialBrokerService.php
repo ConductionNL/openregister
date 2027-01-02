@@ -462,6 +462,22 @@ class CredentialBrokerService implements CredentialBrokerInterface {
 	}//end providerOf()
 
 	/**
+	 * The id of a user's own personal credential for a provider (the oldest when there are
+	 * several), or null. Lets an app use the caller's credential without the browser
+	 * looking it up first; answers an id only, never a secret.
+	 *
+	 * @param string $uid      The user.
+	 * @param string $provider The provider id, for example `github`.
+	 *
+	 * @return string|null The credential object UUID.
+	 *
+	 * @spec openspec/changes/broker-personal-credential-lookup/specs/credential-broker/spec.md
+	 */
+	public function personalCredentialFor(string $uid, string $provider): ?string {
+		return $this->guards()->parts()->records()->personalCredentialFor(uid: $uid, provider: $provider);
+	}//end personalCredentialFor()
+
+	/**
 	 * Remove a credential object and its stored secret; both are attempted.
 	 *
 	 * @param string $credentialId The credential object UUID.

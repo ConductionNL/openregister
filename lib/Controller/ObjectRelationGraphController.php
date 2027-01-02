@@ -37,16 +37,14 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\ObjectRelationGraphServices;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
+use OCA\OpenRegister\Controller\Support\RelationGraphDownload;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\Export\SpreadsheetCell;
 use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
-use OCA\OpenRegister\Service\Relation\AffectedSetQuery;
 use OCA\OpenRegister\Service\Relation\AffectedSets;
 use OCA\OpenRegister\Service\Relation\GraphExportOptions;
-use OCA\OpenRegister\Service\Relation\ObjectTreeQuery;
 use OCA\OpenRegister\Service\Relation\ObjectTreeServiceInterface;
 use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 use OCP\AppFramework\Controller;
@@ -124,10 +122,7 @@ class ObjectRelationGraphController extends Controller {
 	 * @param IRequest                    $request  HTTP request.
 	 * @param ObjectRelationGraphServices $services The relation graph services.
 	 */
-	public function __construct(
-		IRequest $request,
-		ObjectRelationGraphServices $services,
-	) {
+	public function __construct(IRequest $request, ObjectRelationGraphServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->graphs = $services->graphs;
 		$this->exportGate = $services->exportGate;
@@ -216,28 +211,13 @@ class ObjectRelationGraphController extends Controller {
 		}
 
 		try {
-			$query = $this->affectedQuery();
+			$query = $this->params->affectedQuery();
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: 400);
 		}
 
 		return new JSONResponse(data: AffectedSets::deriver()->derive(graph: $this->graphWithinPurpose(object: $object), query: $query));
 	}//end affectedFor()
-
-	/**
-	 * The affected-set query the request asks for.
-	 *
-	 * @return AffectedSetQuery The query.
-	 *
-	 * @throws InvalidArgumentException When `types` is present but empty.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	private function affectedQuery(): AffectedSetQuery {
-		$query = new AffectedSetQuery(types: $this->params->listParam(name: 'types'), prune: ($this->params->listParam(name: 'prune') ?? []));
-
-		return $query->withPartySchemas(schemas: ($this->params->listParam(name: 'partySchemas') ?? []));
-	}//end affectedQuery()
 
 	/**
 	 * The object a graph or tree route answers for, or the refusal.
@@ -324,29 +304,8 @@ class ObjectRelationGraphController extends Controller {
 			);
 		}
 
-		return new JSONResponse(data: $this->treeOf(object: $object, direction: $direction));
+		return new JSONResponse(data: $this->trees->tree(query: $this->params->treeQuery(root: $object, direction: $direction)));
 	}//end treeFor()
-
-	/**
-	 * The tree walk from an object, at the depth and with the fields the request asks for.
-	 *
-	 * @param ObjectEntity $object    The root, already read under the caller's RBAC.
-	 * @param string       $direction The direction of the walk.
-	 *
-	 * @return array<string, mixed> The tree.
-	 *
-	 * @spec openspec/specs/referential-integrity/spec.md
-	 */
-	private function treeOf(ObjectEntity $object, string $direction): array {
-		return $this->trees->tree(
-			query: new ObjectTreeQuery(
-				root: $object,
-				direction: $direction,
-				depth: $this->params->optionalDepth(),
-				fields: $this->params->csvParam(name: 'fields')
-			)
-		);
-	}//end treeOf()
 
 	/**
 	 * The same graph, as rows a spreadsheet opens.
@@ -393,48 +352,11 @@ class ObjectRelationGraphController extends Controller {
 			registerId: $this->access->registerIdOf(object: $object)
 		);
 
-		return ($refusal ?? $this->graphDownload(object: $object));
+		return ($refusal ?? (new RelationGraphDownload())->of(
+			object: $object,
+			rows: $this->graphs->rowsOf(graph: $this->graphWithinPurpose(object: $object))
+		));
 	}//end exportGraphFor()
-
-	/**
-	 * The graph from an object as a CSV download.
-	 *
-	 * The CSV carries the titles and uuids of every node, so it is narrowed by
-	 * the same doelbinding rule as the graph answer before its rows are written.
-	 *
-	 * @param ObjectEntity $object The root, already read under the caller's RBAC and export right.
-	 *
-	 * @return DataDownloadResponse The export.
-	 */
-	private function graphDownload(ObjectEntity $object): DataDownloadResponse {
-		$csv = $this->csvOf(rows: $this->graphs->rowsOf(graph: $this->graphWithinPurpose(object: $object)));
-
-		return new DataDownloadResponse(
-			data: $csv,
-			filename: 'relation-graph-'.(string)$object->getUuid().'.csv',
-			contentType: 'text/csv'
-		);
-	}//end graphDownload()
-
-	/**
-	 * Rows as CSV text.
-	 *
-	 * @param iterable<array<int, mixed>> $rows The rows.
-	 *
-	 * @return string The CSV.
-	 */
-	private function csvOf(iterable $rows): string {
-		$handle = fopen('php://temp', 'r+');
-		foreach ($rows as $row) {
-			fputcsv($handle, SpreadsheetCell::csvRow(row: $row), escape: '');
-		}
-
-		rewind($handle);
-		$csv = (string)stream_get_contents($handle);
-		fclose($handle);
-
-		return $csv;
-	}//end csvOf()
 
 	/**
 	 * The object a route names, read under the caller's RBAC, or null when the caller may not read it.

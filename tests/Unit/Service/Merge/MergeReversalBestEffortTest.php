@@ -161,6 +161,13 @@ final class MergeReversalBestEffortTest extends TestCase {
 		return array_values(array_map(static fn (array $l): string => $l[1], $warnings));
 	}//end warnings()
 
+	/**
+	 * A reversal puts each moved back-reference back on its prior master before the objects are restored.
+	 *
+	 * @spec openspec/specs/mdm-reverse-fk-source-resolution/spec.md#scenario-reversal-restores-the-moved-back-references
+	 *
+	 * @return void
+	 */
 	public function testABackReferenceIsPutBackBeforeTheObjectsAreRestored(): void {
 		$this->wire(
 			[

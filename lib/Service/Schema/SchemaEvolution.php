@@ -24,8 +24,8 @@ use DateTime;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SchemaRun;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
-use OCA\OpenRegister\Service\SchemaApplicationMigratorInterface;
 
 /**
  * A thin facade over the schema versioning and migration services: each method calls

@@ -26,30 +26,35 @@ use OCA\OpenRegister\Service\Lifecycle\TransitionRequest;
 use OCA\OpenRegister\Service\Lifecycle\TransitionRun;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
- */
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionRun::class)]
 final class LifecycleProviderModeTest extends TestCase {
 	/** @var list<TransitionMove> */
 	private array $announced = [];
 
 	private function mode(LifecycleActionProviderInterface $provider, ?ObjectOperationsInterface $objects = null): LifecycleProviderMode {
-		$registry = $this->createMock(LifecycleActionProviderRegistry::class);
+		$registry = $this->createMock(type: LifecycleActionProviderRegistry::class);
 		$registry->method('resolve')->with('zaak')->willReturn($provider);
-		$user = $this->createMock(IUser::class);
+		$user = $this->createMock(type: IUser::class);
 		$user->method('getUID')->willReturn('anna');
-		$session = $this->createMock(IUserSession::class);
+		$session = $this->createMock(type: IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new LifecycleProviderMode(
 			move: new LifecycleProviderMove(
 				registry: $registry,
-				objectService: ($objects ?? $this->createMock(ObjectOperationsInterface::class)),
+				objectService: ($objects ?? $this->createMock(type: ObjectOperationsInterface::class)),
 				userSession: $session,
-				logger: $this->createMock(LoggerInterface::class)
+				logger: $this->createMock(type: LoggerInterface::class)
 			),
 			inputs: new TransitionInputs(),
 			announce: function (ObjectEntity $object, TransitionMove $move): void {
@@ -67,7 +72,7 @@ final class LifecycleProviderModeTest extends TestCase {
 	}
 
 	public function testEntriesAreDroppedOrPublishedOnTheContract(): void {
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(type: LifecycleActionProviderInterface::class);
 		$provider->method('availableActions')->willReturn([
 			'junk',
 			['to' => 'x'],
@@ -76,7 +81,7 @@ final class LifecycleProviderModeTest extends TestCase {
 		]);
 
 		self::assertSame(
-			[
+			expected: [
 				['action' => 'go', 'to' => 'done', 'requires' => null, 'description' => null, 'inputs' => []],
 				[
 					'action' => 'close',
@@ -88,39 +93,39 @@ final class LifecycleProviderModeTest extends TestCase {
 					'blocked' => true,
 				],
 			],
-			$this->mode(provider: $provider)->actions(object: self::object('open'), tag: 'zaak')
+			actual: $this->mode(provider: $provider)->actions(object: self::object(status: 'open'), tag: 'zaak')
 		);
 	}
 
 	public function testTheMoveIsAnnouncedWithTheReportedTarget(): void {
 		$this->announced = [];
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(type: LifecycleActionProviderInterface::class);
 		$provider->expects($this->once())->method('execute')->willReturn(['to' => 'archived']);
-		$reRead = self::object('closed');
-		$objects = $this->createMock(ObjectOperationsInterface::class);
+		$reRead = self::object(status: 'closed');
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn($reRead);
 		$run = new TransitionRun(
-			request: new TransitionRequest(object: self::object('open'), action: 'close', data: [], asSystem: false),
+			request: new TransitionRequest(object: self::object(status: 'open'), action: 'close', data: [], asSystem: false),
 			annotation: ['field' => 'status']
 		);
 
-		self::assertSame($reRead, $this->mode(provider: $provider, objects: $objects)->apply(run: $run, tag: 'zaak'));
-		self::assertCount(1, $this->announced);
-		self::assertSame(['close', 'open', 'archived'], [$this->announced[0]->action, $this->announced[0]->from, $this->announced[0]->to]);
+		self::assertSame(expected: $reRead, actual: $this->mode(provider: $provider, objects: $objects)->apply(run: $run, tag: 'zaak'));
+		self::assertCount(expectedCount: 1, haystack: $this->announced);
+		self::assertSame(expected: ['close', 'open', 'archived'], actual: [$this->announced[0]->action, $this->announced[0]->from, $this->announced[0]->to]);
 	}
 
 	public function testWithoutAReportedTargetTheStoredStateIsAnnounced(): void {
 		$this->announced = [];
-		$provider = $this->createMock(LifecycleActionProviderInterface::class);
+		$provider = $this->createMock(type: LifecycleActionProviderInterface::class);
 		$provider->method('execute')->willReturn(['status' => 'whatever']);
-		$objects = $this->createMock(ObjectOperationsInterface::class);
-		$objects->method('find')->willReturn(self::object('closed'));
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
+		$objects->method('find')->willReturn(self::object(status: 'closed'));
 		$run = new TransitionRun(
-			request: new TransitionRequest(object: self::object('open'), action: 'close', data: [], asSystem: true),
+			request: new TransitionRequest(object: self::object(status: 'open'), action: 'close', data: [], asSystem: true),
 			annotation: ['field' => 'status']
 		);
 
 		$this->mode(provider: $provider, objects: $objects)->apply(run: $run, tag: 'zaak');
-		self::assertSame('closed', $this->announced[0]->to);
+		self::assertSame(expected: 'closed', actual: $this->announced[0]->to);
 	}
 }

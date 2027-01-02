@@ -41,7 +41,7 @@ use DateInterval;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -199,14 +199,14 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * Evaluate one verwerkingsactiviteit. Null when its bewaartermijn
 	 * is unset or unparseable (caller increments `skippedActivities`).
 	 *
-	 * @param Verwerkingsactiviteit $activity Catalog entry.
+	 * @param ProcessingActivity $activity Catalog entry.
 	 * @param RetentionPass         $pass     Reference timestamp and dry-run flag.
 	 *
 	 * @return array<string, mixed>|null Per-activity result or null skip.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	private function processActivity(Verwerkingsactiviteit $activity, RetentionPass $pass): ?array {
+	private function processActivity(ProcessingActivity $activity, RetentionPass $pass): ?array {
 		$cutoff = $this->activityCutoff(activity: $activity, now: $pass->now);
 		if ($cutoff === null) {
 			return null;
@@ -228,14 +228,14 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	/**
 	 * The cut-off of an activity's bewaartermijn.
 	 *
-	 * @param Verwerkingsactiviteit $activity Catalog entry.
+	 * @param ProcessingActivity $activity Catalog entry.
 	 * @param DateTime              $now      Reference timestamp.
 	 *
 	 * @return DateTime|null The cut-off, or null when the period is unset or unparseable (logged).
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	private function activityCutoff(Verwerkingsactiviteit $activity, DateTime $now): ?DateTime {
+	private function activityCutoff(ProcessingActivity $activity, DateTime $now): ?DateTime {
 		$retentionPeriod = (string)($activity->getRetentionPeriod() ?? '');
 		if ($retentionPeriod === '') {
 			return null;
@@ -252,14 +252,14 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	/**
 	 * Warn that an activity is skipped for an unparseable bewaartermijn.
 	 *
-	 * @param Verwerkingsactiviteit $activity        Catalog entry.
+	 * @param ProcessingActivity $activity        Catalog entry.
 	 * @param string                $retentionPeriod The period as declared.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	private function warnUnparseablePeriod(Verwerkingsactiviteit $activity, string $retentionPeriod): void {
+	private function warnUnparseablePeriod(ProcessingActivity $activity, string $retentionPeriod): void {
 		$this->logger->warning(
 			message: '[AVG retention] Unparseable retentionPeriod — skipping activity',
 			context: [
@@ -273,13 +273,13 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * Erase the overdue objects of a live run, when there are any.
 	 *
 	 * @param array<int, array<string, mixed>> $candidates Overdue objects.
-	 * @param Verwerkingsactiviteit            $activity   Catalog entry.
+	 * @param ProcessingActivity            $activity   Catalog entry.
 	 *
 	 * @return array{erased: int, withheld: array<int, array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	private function erasureOutcome(array $candidates, Verwerkingsactiviteit $activity): array {
+	private function erasureOutcome(array $candidates, ProcessingActivity $activity): array {
 		if ($candidates === []) {
 			return self::NOTHING_ERASED;
 		}
@@ -293,14 +293,14 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	/**
 	 * The identity, period and cut-off an activity's report starts with.
 	 *
-	 * @param Verwerkingsactiviteit $activity Catalog entry.
+	 * @param ProcessingActivity $activity Catalog entry.
 	 * @param DateTime              $cutoff   The bewaartermijn cut-off.
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	private function activityHead(Verwerkingsactiviteit $activity, DateTime $cutoff): array {
+	private function activityHead(ProcessingActivity $activity, DateTime $cutoff): array {
 		return [
 			'uuid' => $activity->getUuid(),
 			'name' => $activity->getName(),
@@ -469,13 +469,13 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * apart from an erased one: there was no per-object channel at all.
 	 *
 	 * @param array<int, array<string, mixed>> $candidates Overdue objects.
-	 * @param Verwerkingsactiviteit $activity Owning activity.
+	 * @param ProcessingActivity $activity Owning activity.
 	 *
 	 * @return array{erased: int, withheld: array<int, array<string, mixed>>}
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
 	 */
-	private function erasePastRetention(array $candidates, Verwerkingsactiviteit $activity): array {
+	private function erasePastRetention(array $candidates, ProcessingActivity $activity): array {
 		$run = new AvgRetentionErasureRun(
 			deletionData: $this->retentionDeletionData(activity: $activity),
 			activityUuid: (string)$activity->getUuid()
@@ -498,11 +498,11 @@ class AvgRetentionService implements AvgRetentionPassInterface {
 	 * itself is left as `avg-bewaartermijn` — a stable internal category value, not a field
 	 * identifier, out of this rename's scope.
 	 *
-	 * @param Verwerkingsactiviteit $activity Owning activity.
+	 * @param ProcessingActivity $activity Owning activity.
 	 *
 	 * @return array<string, mixed> The stamp.
 	 */
-	private function retentionDeletionData(Verwerkingsactiviteit $activity): array {
+	private function retentionDeletionData(ProcessingActivity $activity): array {
 		return [
 			'deletedBy' => 'system',
 			'deletedAt' => (new DateTime())->format(DateTime::ATOM),

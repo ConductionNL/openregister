@@ -2818,7 +2818,8 @@ class CacheHandler implements CacheHandlerInterface, ObjectNameCacheInterface {
 	private function isMagicNameTable(Register $register, int $schemaId): bool {
 		$schemaSlug = null;
 		try {
-			$schemaSlug = $this->stores->schemaMapper->find($schemaId)->getSlug();
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			$schemaSlug = $this->stores->schemaMapper->find($schemaId, _rbac: false)->getSlug();
 		} catch (\Exception $e) {
 			// Schema not found, continue without slug.
 		}

@@ -53,7 +53,7 @@ class ExampleSetAccessLinksTailTest extends TestCase {
 		$mapper = $this->createMock(AccessLinkMapperInterface::class);
 		$mapper->method('findById')->with(12)->willReturn($link);
 		$container = $this->createMock(ContainerInterface::class);
-		$held      = new HeldAccessLinks(mapper: $mapper, links: $this->createMock(originalClassName: AccessLinkServiceInterface::class));
+		$held      = new HeldAccessLinks(mapper: $mapper, links: $this->createMock(type: AccessLinkServiceInterface::class));
 		$container->method('get')->with(HeldAccessLinksInterface::class)->willReturn($held);
 
 		return new ExampleSetAccessLinks(container: $container);

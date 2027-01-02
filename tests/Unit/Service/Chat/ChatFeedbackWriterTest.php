@@ -41,24 +41,23 @@ class ChatFeedbackWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testCreatesFeedbackWhenNoneExists(): void {
-		$feedbackMapper = $this->createMock(FeedbackMapperInterface::class);
+		$feedbackMapper = $this->createMock(type: FeedbackMapperInterface::class);
 		$feedbackMapper->method('findByMessage')->willReturn(null);
 		$feedbackMapper->expects($this->once())->method('insert')->willReturnCallback(fn (Feedback $f) => $f);
 		$feedbackMapper->expects($this->never())->method('update');
 
-		$writer = new ChatFeedbackWriter($feedbackMapper, static fn (int $id): int => 0, $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter(feedbackMapper: $feedbackMapper, messageConversation: static fn (int $id): int => 0, logger: $this->createMock(type: LoggerInterface::class));
 		$saved  = $writer->save(
 			conversation: $this->conversation(),
-			userId: 'alice',
-			input: ['messageId' => 42, 'type' => 'positive', 'comment' => 'good', 'organisation' => 'org-1']
+			input: ['messageId' => 42, 'userId' => 'alice', 'type' => 'positive', 'comment' => 'good', 'organisation' => 'org-1']
 		);
 
-		$this->assertSame(42, $saved->getMessageId());
-		$this->assertSame(7, $saved->getConversationId());
-		$this->assertSame(4, $saved->getAgentId());
-		$this->assertSame('alice', $saved->getUserId());
-		$this->assertSame('org-1', $saved->getOrganisation());
-		$this->assertSame('positive', $saved->getType());
+		$this->assertSame(expected: 42, actual: $saved->getMessageId());
+		$this->assertSame(expected: 7, actual: $saved->getConversationId());
+		$this->assertSame(expected: 4, actual: $saved->getAgentId());
+		$this->assertSame(expected: 'alice', actual: $saved->getUserId());
+		$this->assertSame(expected: 'org-1', actual: $saved->getOrganisation());
+		$this->assertSame(expected: 'positive', actual: $saved->getType());
 	}//end testCreatesFeedbackWhenNoneExists()
 
 	/**
@@ -69,20 +68,19 @@ class ChatFeedbackWriterTest extends TestCase {
 	public function testUpdatesExistingFeedback(): void {
 		$existing = new Feedback();
 		$existing->setType('positive');
-		$feedbackMapper = $this->createMock(FeedbackMapperInterface::class);
+		$feedbackMapper = $this->createMock(type: FeedbackMapperInterface::class);
 		$feedbackMapper->method('findByMessage')->willReturn($existing);
 		$feedbackMapper->expects($this->once())->method('update')->willReturnCallback(fn (Feedback $f) => $f);
 		$feedbackMapper->expects($this->never())->method('insert');
 
-		$writer = new ChatFeedbackWriter($feedbackMapper, static fn (int $id): int => 0, $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter(feedbackMapper: $feedbackMapper, messageConversation: static fn (int $id): int => 0, logger: $this->createMock(type: LoggerInterface::class));
 		$saved  = $writer->save(
 			conversation: $this->conversation(),
-			userId: 'alice',
-			input: ['messageId' => 42, 'type' => 'negative', 'comment' => 'bad', 'organisation' => null]
+			input: ['messageId' => 42, 'userId' => 'alice', 'type' => 'negative', 'comment' => 'bad', 'organisation' => null]
 		);
 
-		$this->assertSame('negative', $saved->getType());
-		$this->assertSame('bad', $saved->getComment());
+		$this->assertSame(expected: 'negative', actual: $saved->getType());
+		$this->assertSame(expected: 'bad', actual: $saved->getComment());
 	}//end testUpdatesExistingFeedback()
 
 	/**
@@ -101,10 +99,10 @@ class ChatFeedbackWriterTest extends TestCase {
 			throw new DoesNotExistException('none');
 		};
 
-		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), $messageConversation, $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter(feedbackMapper: $this->createMock(type: FeedbackMapperInterface::class), messageConversation: $messageConversation, logger: $this->createMock(type: LoggerInterface::class));
 
-		$this->assertTrue($writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
-		$this->assertFalse($writer->messageInConversation(conversation: $this->conversation(), messageId: 2));
+		$this->assertTrue(condition: $writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
+		$this->assertFalse(condition: $writer->messageInConversation(conversation: $this->conversation(), messageId: 2));
 	}//end testMessageInConversation()
 
 	/**
@@ -113,8 +111,8 @@ class ChatFeedbackWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testMessageWithoutConversationIsNotInTheConversation(): void {
-		$writer = new ChatFeedbackWriter($this->createMock(FeedbackMapperInterface::class), static fn (int $id): ?int => null, $this->createMock(LoggerInterface::class));
+		$writer = new ChatFeedbackWriter(feedbackMapper: $this->createMock(type: FeedbackMapperInterface::class), messageConversation: static fn (int $id): ?int => null, logger: $this->createMock(type: LoggerInterface::class));
 
-		$this->assertFalse($writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
+		$this->assertFalse(condition: $writer->messageInConversation(conversation: $this->conversation(), messageId: 1));
 	}//end testMessageWithoutConversationIsNotInTheConversation()
 }//end class

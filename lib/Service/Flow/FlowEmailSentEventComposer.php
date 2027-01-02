@@ -46,22 +46,21 @@ final class FlowEmailSentEventComposer {
 	/**
 	 * The event for one sent email.
 	 *
-	 * @param FlowSendItem         $item    The item: its json, recipient, channel kind, subject and body.
-	 * @param array<string, mixed> $context The run context: flow id and run id.
-	 * @param FlowEmailSender      $sender  The sending step and the acting user.
+	 * @param FlowSendItem    $item   The item: its json, recipient, channel kind, subject and body.
+	 * @param FlowEmailOrigin $origin The flow, the run, the step and the acting user, as origin() builds it.
 	 *
 	 * @return FlowEmailSentEvent The event.
 	 *
 	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
 	 */
-	public function compose(FlowSendItem $item, array $context, FlowEmailSender $sender): FlowEmailSentEvent {
+	public function compose(FlowSendItem $item, FlowEmailOrigin $origin): FlowEmailSentEvent {
 		return new FlowEmailSentEvent(
 			item: $this->emailItem(item: $item),
 			message: new FlowEmailMessage(
 				to: new FlowEmailRecipient(recipient: $item->recipient, channelKind: $item->kind),
 				content: new FlowEmailContent(subject: $item->title, body: $item->body)
 			),
-			origin: $this->origin(context: $context, sender: $sender)
+			origin: $origin
 		);
 	}//end compose()
 
@@ -89,8 +88,10 @@ final class FlowEmailSentEventComposer {
 	 * @param FlowEmailSender      $sender  The sending step and the acting user.
 	 *
 	 * @return FlowEmailOrigin The origin.
+	 *
+	 * @spec openspec/specs/flow-send-email-external-recipients/spec.md#requirement-every-sent-email-is-announced-to-listeners
 	 */
-	private function origin(array $context, FlowEmailSender $sender): FlowEmailOrigin {
+	public function origin(array $context, FlowEmailSender $sender): FlowEmailOrigin {
 
 		$run = new FlowEmailRunRef(
 			flowId: FlowScalarText::orNull(value: ($context[FlowRunServiceInterface::FLOW_ID_CONTEXT_KEY] ?? null)),

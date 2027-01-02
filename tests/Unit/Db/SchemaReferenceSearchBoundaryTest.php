@@ -29,6 +29,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
@@ -37,8 +38,8 @@ use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch::class)]
 #[CoversClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\ColumnFiltersTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MultiTenancyTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\ColumnFiltersTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]

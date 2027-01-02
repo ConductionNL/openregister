@@ -260,11 +260,11 @@ test.describe('a merge relinks every reference, and a reversal puts them back', 
 
 		// The address preselected the pair: the row is there with no clicks on the pickers.
 		const row = page
-			.getByTestId('mdm-duplicate-row')
+			.getByTestId('cn-object-row')
 			.filter({ hasText: survivor })
 			.filter({ hasText: merged })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
-		await row.getByTestId('mdm-merge-launch').click()
+		await row.getByRole('button', { name: 'Merge' }).click()
 
 		// The wizard names what points at the module that goes away: one suite.
 		const references = page.getByTestId('mdm-merge-reference-row')

@@ -24,11 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Calendar;
 use OCA\OpenRegister\Exception\CalendarDateKindException;
 use OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CalendarDateKindException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateTerm::class)]

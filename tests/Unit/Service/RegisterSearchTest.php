@@ -30,8 +30,8 @@ final class RegisterSearchTest extends TestCase {
 	public function testASearchWithoutAQueryReadsEveryRow(): void {
 		$search = new RegisterSearch();
 
-		$this->assertSame(ListQuery::UNBOUNDED, $search->query->limit);
-		$this->assertSame(0, $search->query->offset);
+		$this->assertSame(expected: ListQuery::UNBOUNDED, actual: $search->query->limit);
+		$this->assertSame(expected: 0, actual: $search->query->offset);
 	}//end testASearchWithoutAQueryReadsEveryRow()
 
 	/**
@@ -43,10 +43,10 @@ final class RegisterSearchTest extends TestCase {
 		$search = (new RegisterSearch(searchConditions: ['c'], searchParams: ['p' => 2], extend: ['schemas']))
 			->paged(limit: 10, offset: 5, filters: ['a' => 1]);
 
-		$this->assertEquals(new ListQuery(limit: 10, offset: 5, filters: ['a' => 1]), $search->query);
-		$this->assertSame(['c'], $search->searchConditions);
-		$this->assertSame(['p' => 2], $search->searchParams);
-		$this->assertSame(['schemas'], $search->extend);
+		$this->assertEquals(expected: new ListQuery(limit: 10, offset: 5, filters: ['a' => 1]), actual: $search->query);
+		$this->assertSame(expected: ['c'], actual: $search->searchConditions);
+		$this->assertSame(expected: ['p' => 2], actual: $search->searchParams);
+		$this->assertSame(expected: ['schemas'], actual: $search->extend);
 	}//end testPagedKeepsTheRestAndSetsThePage()
 
 	/**
@@ -57,7 +57,7 @@ final class RegisterSearchTest extends TestCase {
 	public function testNullLimitAndFiltersMeanEveryRowAndNoFilters(): void {
 		$search = (new RegisterSearch())->paged(limit: null, offset: null, filters: null);
 
-		$this->assertEquals(new ListQuery(limit: ListQuery::UNBOUNDED, offset: null, filters: []), $search->query);
+		$this->assertEquals(expected: new ListQuery(limit: ListQuery::UNBOUNDED, offset: null, filters: []), actual: $search->query);
 	}//end testNullLimitAndFiltersMeanEveryRowAndNoFilters()
 
 	/**
@@ -69,13 +69,13 @@ final class RegisterSearchTest extends TestCase {
 		$search = new RegisterSearch(query: new ListQuery(limit: 3, filters: ['slug' => 's']), searchConditions: ['c'], searchParams: ['p' => 1]);
 
 		$this->assertEquals(
-			new RegisterListing(
+			expected: new RegisterListing(
 				query: new ListQuery(limit: 3, offset: 0, filters: ['slug' => 's']),
 				searchConditions: ['c'],
 				searchParams: ['p' => 1],
 				multitenancy: false
 			),
-			$search->listing(multitenancy: false)
+			actual: $search->listing(multitenancy: false)
 		);
 	}//end testTheListingCarriesThePageConditionsAndMultitenancy()
 }//end class

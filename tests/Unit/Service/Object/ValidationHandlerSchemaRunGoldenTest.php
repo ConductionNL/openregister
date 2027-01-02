@@ -79,8 +79,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\BulkSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\MaskedWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\McpScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
 class ValidationHandlerSchemaRunGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/validation-handler-schema-run-golden.json';

@@ -63,10 +63,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\BundleObjectStamp::class)]
 #[UsesClass(\OCA\OpenRegister\AppHost\Store\StoreInstallChoice::class)]
@@ -576,6 +572,34 @@ class GenericStoreInstallerTest extends TestCase {
 		$report = $this->installer->install(plan: self::plan(store: $store), item: [
 			'components' => [
 				['op' => 'setAppConfig', 'key' => 'enableSoapAdapter', 'value' => true],
+			],
+		]);
+
+		$this->assertTrue($report['success']);
+		$this->assertSame('installed', $report['components'][0]['status']);
+	}
+
+	/**
+	 * A key that names another app's namespace is written as a plain key of the declaring app.
+	 *
+	 * The installer always writes under the store's own app id, so neither a dotted key nor an
+	 * `app` field on the component can turn a setting into a write to another app's config.
+	 *
+	 * @spec openspec/specs/apphost-store-plane/spec.md#scenario-a-config-write-cannot-address-another-app
+	 *
+	 * @return void
+	 */
+	public function testAConfigKeyNamingAnotherAppStaysInTheDeclaringApp(): void {
+		$store = StoreManifest::fromManifest('integriq', [
+			'store' => ['schema' => 'catalog_item', 'configurable' => ['opencatalogi.registryUrl']],
+		]);
+		$this->appConfig->expects($this->once())
+			->method('setValueString')
+			->with('integriq', 'opencatalogi.registryUrl', 'https://registry.invalid');
+
+		$report = $this->installer->install(plan: self::plan(store: $store), item: [
+			'components' => [
+				['op' => 'setAppConfig', 'app' => 'opencatalogi', 'key' => 'opencatalogi.registryUrl', 'value' => 'https://registry.invalid'],
 			],
 		]);
 

@@ -37,7 +37,7 @@ final class NextcloudLogReaderTest extends TestCase {
 	 * @return NextcloudLogReader The reader
 	 */
 	private function reader(IWriter $writer): NextcloudLogReader {
-		$factory = $this->createMock(originalClassName: ILogFactory::class);
+		$factory = $this->createMock(type: ILogFactory::class);
 		$factory->method('get')->with('file')->willReturn($writer);
 
 		return new NextcloudLogReader(logFactory: $factory);
@@ -76,6 +76,6 @@ final class NextcloudLogReaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testNewestEntriesIsEmptyForAWriterWithoutAFile(): void {
-		$this->assertSame(expected: [], actual: $this->reader(writer: $this->createMock(originalClassName: IWriter::class))->newestEntries());
+		$this->assertSame(expected: [], actual: $this->reader(writer: $this->createMock(type: IWriter::class))->newestEntries());
 	}//end testNewestEntriesIsEmptyForAWriterWithoutAFile()
 }//end class

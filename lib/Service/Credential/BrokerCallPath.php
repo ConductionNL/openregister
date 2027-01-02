@@ -69,7 +69,8 @@ final class BrokerCallPath {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
-		$run = $this->runOf(caller: $caller, call: $call);
+		$run = $this->openRun(caller: $caller, call: $call);
+
 		$this->admitCall(run: $run);
 		$run->url = $this->lockedCallUrl(run: $run);
 
@@ -77,16 +78,17 @@ final class BrokerCallPath {
 	}//end send()
 
 	/**
-	 * The run of one brokered call: the admitted credential, the caller and the call as asked.
+	 * The run of one brokered call: the credential's uuid, the calling app and acting user,
+	 * and the outbound method, path, headers and body as the caller gave them.
 	 *
-	 * @param BrokerCaller       $caller The calling app, acting user and credential.
-	 * @param BrokerOutboundCall $call   The method, path, headers and body asked for.
+	 * @param BrokerCaller       $caller The credential, the calling app and the acting user.
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
 	 *
-	 * @return BrokerCallRun The run, before the guards fill in its credential and provider.
+	 * @return BrokerCallRun The run, before any guard has read it.
 	 *
-	 * @throws CredentialAccessDeniedException When the credential name stands for more than one admitted credential.
+	 * @spec openspec/specs/credential-broker/spec.md
 	 */
-	private function runOf(BrokerCaller $caller, BrokerOutboundCall $call): BrokerCallRun {
+	private function openRun(BrokerCaller $caller, BrokerOutboundCall $call): BrokerCallRun {
 		$run = new BrokerCallRun();
 		$run->credentialId = $this->admission->credentialUuid(
 			ask: new CredentialAdmissionRequest(credentialId: $caller->credentialId, actingUserId: $caller->actingUserId)
@@ -100,7 +102,7 @@ final class BrokerCallPath {
 		$run->actingUserId = $caller->actingUserId;
 
 		return $run;
-	}//end runOf()
+	}//end openRun()
 
 	/**
 	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the

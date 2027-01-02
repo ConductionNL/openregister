@@ -52,6 +52,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\PropertyRbacRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PropertyWriteCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ProtectedCarryForward::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 class PropertyWriteRefusalsTest extends TestCase {
 
 	/**

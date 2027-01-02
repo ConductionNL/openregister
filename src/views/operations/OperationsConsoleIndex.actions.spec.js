@@ -145,6 +145,7 @@ describe('OperationsConsoleIndex actions', () => {
 			windowHours: 24,
 			bulkJobs: [],
 			unobserved: [],
+			flowRunJobs: [],
 			rulesHoldingAnError: [],
 			runs: [],
 			runOutcome: '',
