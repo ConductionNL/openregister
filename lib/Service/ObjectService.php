@@ -539,20 +539,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectPlatformServices $platform
     ) {
         $this->takeWrite(write: $write);
-        $this->storage = $platform->storage;
-        $this->read = $query->read;
-        $this->permissionHandler = $access->authorisation->permissionHandler;
-        $this->search = $query->search;
-        $this->utilityHandler = $query->shaping->utilityHandler;
-        $this->registerMapper = $platform->mappers->registerMapper;
-        $this->schemaMapper = $platform->mappers->schemaMapper;
-        $this->objectMapper = $platform->mappers->objectMapper;
-        $this->caller = $access->caller;
-        $this->organisationService = $access->authorisation->organisationService;
-        $this->logger = $platform->runtime->logger;
-        $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
-        $this->container = $platform->runtime->container;
+        $this->takeQuery(query: $query);
+        $this->takeAccess(access: $access);
+        $this->takePlatform(platform: $platform);
+        $this->finishConstruction();
+    }//end __construct()
 
+    /**
+     * Build the scoped schema resolver over the mappers just taken, and log that construction completed.
+     *
+     * @return void
+     */
+    private function finishConstruction(): void
+    {
         $this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
             registerMapper: $this->registerMapper,
             schemaMapper: $this->schemaMapper
@@ -562,7 +561,53 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             message: '[ObjectService] ObjectService constructor completed.',
             context: ['file' => __FILE__, 'line' => __LINE__]
         );
-    }//end __construct()
+    }//end finishConstruction()
+
+    /**
+     * Keep the read, search and shaping collaborators of the query bundle.
+     *
+     * @param ObjectQueryServices $query The query collaborators.
+     *
+     * @return void
+     */
+    private function takeQuery(ObjectQueryServices $query): void
+    {
+        $this->read               = $query->read;
+        $this->search             = $query->search;
+        $this->utilityHandler     = $query->shaping->utilityHandler;
+        $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
+    }//end takeQuery()
+
+    /**
+     * Keep the permission, caller and organisation collaborators of the access bundle.
+     *
+     * @param ObjectAccessServices $access The access collaborators.
+     *
+     * @return void
+     */
+    private function takeAccess(ObjectAccessServices $access): void
+    {
+        $this->permissionHandler   = $access->authorisation->permissionHandler;
+        $this->caller              = $access->caller;
+        $this->organisationService = $access->authorisation->organisationService;
+    }//end takeAccess()
+
+    /**
+     * Keep the storage, mappers, logger and container of the platform bundle.
+     *
+     * @param ObjectPlatformServices $platform The platform collaborators.
+     *
+     * @return void
+     */
+    private function takePlatform(ObjectPlatformServices $platform): void
+    {
+        $this->storage        = $platform->storage;
+        $this->registerMapper = $platform->mappers->registerMapper;
+        $this->schemaMapper   = $platform->mappers->schemaMapper;
+        $this->objectMapper   = $platform->mappers->objectMapper;
+        $this->logger         = $platform->runtime->logger;
+        $this->container      = $platform->runtime->container;
+    }//end takePlatform()
 
     /**
      * Fill the write properties now, or leave them unset until first use when the bundle is a factory.
@@ -1531,22 +1576,37 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $data = array_merge($existing->getObject(), $object);
         }
 
-        $errors = [];
+        [$data, $errors] = $this->preparedSample(data: $data, existing: $existing);
+        $errors = array_merge($errors, $this->sampleSchemaViolations(data: $data, existing: $existing));
+
+        return new ObjectValidationVerdict(errors: $errors);
+    }//end sampleVerdict()
+
+    /**
+     * The sample as the save path would prepare it, and the errors that preparation refused with.
+     *
+     * @param array             $data     The sample merged over the stored object.
+     * @param ObjectEntity|null $existing The stored object on an update.
+     *
+     * @return array{0: array, 1: array} The prepared (or unchanged) data and its errors.
+     *
+     * @SuppressWarnings(PHPMD.StaticAccess) SampleValidationErrors is a stateless helper over its arguments; there is nothing to inject.
+     */
+    private function preparedSample(array $data, ?ObjectEntity $existing): array
+    {
         try {
             $data = $this->prepareObjectForSave(
                 object: $data,
                 write: ['uuid' => $existing?->getUuid(), 'isCreate' => $existing === null]
             );
         } catch (ValidationException $refused) {
-            $errors = SampleValidationErrors::fromValidation(exception: $refused);
+            return [$data, SampleValidationErrors::fromValidation(exception: $refused)];
         } catch (CustomValidationException $refused) {
-            $errors = SampleValidationErrors::fromCustom(exception: $refused);
+            return [$data, SampleValidationErrors::fromCustom(exception: $refused)];
         }
 
-        $errors = array_merge($errors, $this->sampleSchemaViolations(data: $data, existing: $existing));
-
-        return new ObjectValidationVerdict(errors: $errors);
-    }//end sampleVerdict()
+        return [$data, []];
+    }//end preparedSample()
 
     /**
      * The save checks' violations of a sample against the current schema; none
@@ -1614,14 +1674,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_multitenancy=true
     ): ?ObjectEntity {
         $options ??= new ObjectFindOptions();
-        $request   = new ObjectFindRequest(
-            id: $id,
-            extend: $options->extend,
-            files: $options->files,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            audit: $options->audit
-        );
+        $request   = $this->findRequest(id: $id, options: $options)->withAccess(rbac: $_rbac, multitenancy: $_multitenancy);
         $target    = ObjectFindTarget::fromFindOptions(options: $options);
         if ($options->render === false) {
             return $this->findUnrendered(request: $request, target: $target);
@@ -1921,12 +1974,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function anchorToFoundObject(ObjectEntity $object, ObjectFindScope $scope): void
     {
         if ($scope->schema === null) {
-            $this->currentSchema    = $this->schemaMapper->find(
-                id: $object->getSchema(),
-                _rbac: false,
-                _multitenancy: false
-            );
-            $this->currentSchemaRef = null;
+            $this->anchorToFoundSchema(object: $object);
         }
 
         $registerRef = $object->getRegister();
@@ -1938,6 +1986,23 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             );
         }
     }//end anchorToFoundObject()
+
+    /**
+     * Make the found object's own schema the current one.
+     *
+     * @param ObjectEntity $object The found object.
+     *
+     * @return void
+     */
+    private function anchorToFoundSchema(ObjectEntity $object): void
+    {
+        $this->currentSchema    = $this->schemaMapper->find(
+            id: $object->getSchema(),
+            _rbac: false,
+            _multitenancy: false
+        );
+        $this->currentSchemaRef = null;
+    }//end anchorToFoundSchema()
 
     /**
      * Remember a uuid's resolved register and schema for the rest of the request.
@@ -1977,6 +2042,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function renderFoundObject(ObjectEntity $object, ObjectFindRequest $request): ObjectEntity
     {
+        $renderRequest = $this->foundObjectRenderRequest(request: $request);
+
+        // AVG / GDPR per-access read logging (verwerkingenlogging). Fail-soft and
+        // gated on the schema's `x-openregister-processing` opt-in.
+        $this->logProcessingRead(object: $object);
+
+        return $this->read->renderHandler->render(
+            entity: $object,
+            request: $renderRequest,
+            _rbac: $request->rbac,
+            _multitenancy: $request->multitenancy
+        );
+    }//end renderFoundObject()
+
+    /**
+     * The render request for a found object, preloading the current register and schema.
+     *
+     * @param ObjectFindRequest $request The find request; its `extend` selects what to render.
+     *
+     * @return RenderRequest
+     *
+     * @throws RuntimeException When no schema is current.
+     */
+    private function foundObjectRenderRequest(ObjectFindRequest $request): RenderRequest
+    {
         $registers = null;
         if ($this->currentRegister !== null) {
             $registers = [$this->currentRegister->getId() => $this->currentRegister];
@@ -1986,23 +2076,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new RuntimeException('Schema must be set before rendering entity.');
         }
 
-        $schemas = [$this->currentSchema->getId() => $this->currentSchema];
-
-        // AVG / GDPR per-access read logging (verwerkingenlogging). Fail-soft and
-        // gated on the schema's `x-openregister-processing` opt-in.
-        $this->logProcessingRead(object: $object);
-
-        return $this->read->renderHandler->render(
-            entity: $object,
-            request: new RenderRequest(
-                selection: new RenderSelection(extend: $request->extend, filter: [], fields: [], unset: []),
-                preloads: new RenderPreloads(registers: $registers, schemas: $schemas, objects: []),
-                path: new RenderPath(depth: 0, visitedIds: [])
-            ),
-            _rbac: $request->rbac,
-            _multitenancy: $request->multitenancy
+        return new RenderRequest(
+            selection: new RenderSelection(extend: $request->extend, filter: [], fields: [], unset: []),
+            preloads: new RenderPreloads(registers: $registers, schemas: [$this->currentSchema->getId() => $this->currentSchema], objects: []),
+            path: new RenderPath(depth: 0, visitedIds: [])
         );
-    }//end renderFoundObject()
+    }//end foundObjectRenderRequest()
 
     /**
      * Record an AVG processing-log entry for a single object read.
@@ -2100,16 +2179,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_multitenancy=true
     ): ObjectEntity {
         $options ??= new ObjectFindOptions();
-        $request   = new ObjectFindRequest(
+        $request   = $this->findRequest(id: $id, options: $options)->withAccess(rbac: $_rbac, multitenancy: $_multitenancy);
+
+        // The read goes through findWithoutAudit(), so it never writes an audit entry, whatever the options say.
+        return $this->findWithoutAudit(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
+    }//end findSilent()
+
+    /**
+     * The find request the options describe, with both access checks on.
+     *
+     * @param int|string                 $id      The object ID or UUID.
+     * @param PublishedObjectFindOptions $options What to retrieve with it.
+     *
+     * @return ObjectFindRequest
+     */
+    private function findRequest(int|string $id, PublishedObjectFindOptions $options): ObjectFindRequest
+    {
+        return new ObjectFindRequest(
             id: $id,
             extend: $options->extend,
             files: $options->files,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            audit: false
+            rbac: true,
+            multitenancy: true,
+            audit: $options->audit
         );
-        return $this->findWithoutAudit(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
-    }//end findSilent()
+    }//end findRequest()
 
     /**
      * Find one object without writing an audit row.
@@ -2134,19 +2228,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 $this->applyScope(register: $target->register, schema: $target->schema);
 
                 return $this->read->getHandler->findSilent(
-                    request: new ObjectFindRequest(
-                        id: (string) $request->id,
-                        extend: $request->extend,
-                        files: $request->files,
-                        rbac: $request->rbac,
-                        multitenancy: $request->multitenancy,
-                        audit: false
-                    ),
+                    request: $this->unaudited(request: $request),
                     scope: new ReadScope(register: $this->currentRegister, schema: $this->currentSchema)
                 );
             }
         );
     }//end findWithoutAudit()
+
+    /**
+     * The same find request with a string id and without an audit entry.
+     *
+     * @param ObjectFindRequest $request The request as the caller made it.
+     *
+     * @return ObjectFindRequest
+     */
+    private function unaudited(ObjectFindRequest $request): ObjectFindRequest
+    {
+        return new ObjectFindRequest(
+            id: (string) $request->id,
+            extend: $request->extend,
+            files: $request->files,
+            rbac: $request->rbac,
+            multitenancy: $request->multitenancy,
+            audit: false
+        );
+    }//end unaudited()
 
     /**
      * Find all objects matching the configuration.
@@ -2394,20 +2500,33 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            return $this->preservingScope(
-                operation: function () use ($config, $register, $schema): int {
-                    $this->applyScope(register: $register, schema: $schema);
-                    return $this->objectMapper->countAll(
-                        _filters: ($config['filters'] ?? []),
-                        schema: $this->currentSchema,
-                        register: $this->currentRegister
-                    );
-                }
-            );
+            return $this->preservingScope(operation: fn (): int => $this->countInConfigScope(config: $config));
         } catch (OcpDoesNotExistException | SchemaNotInRegisterException $e) {
             return null;
         }
     }//end countNamedTable()
+
+    /**
+     * Scope to the config's register and schema, then count the objects that match its filters.
+     *
+     * The caller has checked that both are named; scalarFilter() reads only the config.
+     *
+     * @param array $config The count config; its `filters` narrow the count.
+     *
+     * @return int
+     */
+    private function countInConfigScope(array $config): int
+    {
+        $this->applyScope(
+            register: $this->scalarFilter(config: $config, key: 'register'),
+            schema: $this->scalarFilter(config: $config, key: 'schema')
+        );
+        return $this->objectMapper->countAll(
+            _filters: ($config['filters'] ?? []),
+            schema: $this->currentSchema,
+            register: $this->currentRegister
+        );
+    }//end countInConfigScope()
 
     /**
      * Find objects by their relations.
