@@ -3839,3 +3839,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T09:13:19Z bb-5 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:19:49Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:27:07Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T10:08:25Z bb-7 end ConductionNL/pipelinq#6911 PR #7226 splits the last five listed methods (Closes); story moved to status:in-review
+2027-01-02T10:08:25Z bb-7 end ConductionNL/shillinq#4303 branch head bf1aacf4: MonthWindow and BillableHours out of the calculator; receivables, revenue, result and cash widgets read engine templates; claim kept, progress comments posted
+2027-01-02T10:08:25Z bb-7 end reviews: approved portaliq#6346, portaliq#6361, portaliq#6363
+- 2027-01-02T10:08:25Z bb-7 run-end 42m reason:story-done-next-taken stories:ConductionNL/pipelinq#6911,ConductionNL/shillinq#4303
