@@ -107,18 +107,33 @@ final class FlowInclusiveJoin {
 		$own        = array_map('strval', $transition->getFroms());
 		$next       = $this->successors(definition: $this->workflow->getDefinition());
 		$downstream = $this->reachable(from: array_map('strval', $transition->getTos()), next: $next);
+		$upstream   = $this->reachable(from: $own, next: $this->predecessors(next: $next));
 		foreach ($marked as $place) {
-			if (in_array($place, $own, true) === true || isset($downstream[$place]) === true) {
-				continue;
-			}
-
-			if (array_intersect_key($this->reachable(from: [$place], next: $next), array_flip($own)) !== []) {
+			if (in_array($place, $own, true) === false && isset($downstream[$place]) === false && isset($upstream[$place]) === true) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end waits()
+
+	/**
+	 * Place => the places one firing earlier: the successor map reversed.
+	 *
+	 * @param array<string, array<int, string>> $next The successor places of every place.
+	 *
+	 * @return array<string, array<int, string>> The predecessor places of every place.
+	 */
+	private function predecessors(array $next): array {
+		$previous = [];
+		foreach ($next as $from => $tos) {
+			foreach ($tos as $to) {
+				$previous[$to][] = (string)$from;
+			}
+		}
+
+		return $previous;
+	}//end predecessors()
 
 	/**
 	 * Place => the places one firing further, read from the transitions.

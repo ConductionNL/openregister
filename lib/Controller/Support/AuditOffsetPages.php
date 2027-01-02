@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\LogServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExplicitRevealTrailMaskerInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;

@@ -79,6 +79,7 @@ function duplicatePage(total: number, offset: number) {
 	const items = []
 	for (let i = offset; i < Math.min(offset + 2, total); i++) {
 		items.push({
+			id: `pair-${i + 1}-a:pair-${i + 1}-b`,
 			objectA: `pair-${i + 1}-a`,
 			objectB: `pair-${i + 1}-b`,
 			score: 0.9 - i / 100,
@@ -249,7 +250,9 @@ test.describe('mdm-frontend — data quality pages', () => {
 			await expect(link.locator('svg path').first()).toBeAttached()
 			await link.click()
 			await expect(page).toHaveURL(new RegExp(`${entry.path}(\\?|$)`))
-			await expect(page.locator('.viewHeader h1')).toHaveText(entry.heading)
+			await expect(
+				page.getByRole('heading', { name: entry.heading }).first(),
+			).toBeVisible()
 		}
 		expect(errors, errors.join('\n')).toEqual([])
 	})
@@ -308,16 +311,13 @@ test.describe('mdm-frontend — data quality pages', () => {
 		await page
 			.locator('.app-navigation a[href$="/apps/openregister/duplicates"]')
 			.click()
-		await expect(page.locator('.viewHeader h1')).toHaveText(
-			'Duplicate candidates',
-		)
 		await expect(
-			page.locator('[data-testid="mdm-register-select"]'),
-		).toContainText(REGISTER.title)
-		await expect(
-			page.locator('[data-testid="mdm-schema-select"]'),
-		).toContainText(SCHEMA.title)
-		await expect(page.getByTestId('mdm-duplicate-row')).toHaveCount(1)
+			page.getByRole('heading', { name: 'Duplicate candidates' }).first(),
+		).toBeVisible()
+		// The shared index page has no test ids on its pickers: the picked titles show in them.
+		await expect(page.getByText(REGISTER.title).first()).toBeVisible()
+		await expect(page.getByText(SCHEMA.title).first()).toBeVisible()
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(1)
 		expect(recorded.reads).toContain(
 			`GET /objects/duplicates/${REGISTER.id}/${SCHEMA.id}?limit=20&offset=0`,
 		)
@@ -420,7 +420,7 @@ test.describe('mdm-frontend — data quality pages', () => {
 		recorded = await stubMdm(page, { duplicates: (o) => duplicatePage(3, o) })
 		await open(page, `/duplicates${scoped}`)
 
-		const rows = page.getByTestId('mdm-duplicate-row')
+		const rows = page.getByTestId('cn-object-row')
 		await expect(rows).toHaveCount(2, { timeout: 15_000 })
 		const first = rows.first().locator('td')
 		await expect(first.nth(0)).toHaveText('pair-1-a')

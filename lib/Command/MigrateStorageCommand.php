@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Command;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\MigrationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;

@@ -195,17 +195,28 @@ class ShippedBaselineResetService implements ShippedBaselineResetServiceInterfac
 			return 'the schema has no slug, so no shipped baseline can be recorded for it';
 		}
 
+		return $this->unguardedPart(path: $path);
+	}//end refusal()
+
+	/**
+	 * Why a part is outside what the shipped baseline keeps, or null when its top key is guarded.
+	 *
+	 * @param string $path The part.
+	 *
+	 * @return string|null The reason, or null.
+	 */
+	private function unguardedPart(string $path): ?string {
 		$top = explode(DescriptorParts::SEPARATOR, $path)[0];
-		if (in_array($top, self::GUARDED_KEYS, true) === false) {
-			return sprintf(
-				'"%s" is not a part the shipped baseline keeps; it starts with one of: %s',
-				$path,
-				implode(', ', self::GUARDED_KEYS)
-			);
+		if (in_array($top, self::GUARDED_KEYS, true) === true) {
+			return null;
 		}
 
-		return null;
-	}//end refusal()
+		return sprintf(
+			'"%s" is not a part the shipped baseline keeps; it starts with one of: %s',
+			$path,
+			implode(', ', self::GUARDED_KEYS)
+		);
+	}//end unguardedPart()
 
 	/**
 	 * The parts of the schema the guard compares, as stored.

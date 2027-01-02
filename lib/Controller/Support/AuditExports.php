@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\BackgroundJob\ComplianceJobHandlesInterface;
 use OCA\OpenRegister\Service\Audit\AuditTrailPageServiceInterface;
-use OCA\OpenRegister\Service\LogServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;

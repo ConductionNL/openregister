@@ -312,13 +312,47 @@ class ReportReadLogTest extends TestCase {
 	}//end testAPackageExportLogsTheReadsOfItsDataSource()
 
 	/**
-	 * A template without `logReads` writes no read entries when it is exported as a package either.
+	 * A template without `logReads` writes no read entries when it is rendered as a JSON or XML export package.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testAPackageExportWithoutTheOptionWritesNoReadEntries(): void {
+		foreach ([ReportExportPackageRender::FORMAT_JSON, ReportExportPackageRender::FORMAT_XML] as $format) {
+			$rows = $this->rows(objects: [$this->object(uuid: 'a'), $this->object(uuid: 'b')]);
+			$rows->method('rows')->willReturnCallback(
+				static function (): \Generator {
+					yield ['title' => 'Besluit A'];
+				}
+			);
+			$generator = new ReportTemplateGenerator(
+				sectionQuery: new ReportRowSections(sections: $this->createMock(type: ReportSectionQuery::class)),
+				renderService: $this->createMock(type: ReportRenderService::class),
+				services: new ReportTemplateServices(package: new ReportExportPackageRender(rows: $rows)),
+				trail: new ReportAuditTrailUse(reads: new ReportReadLog(rows: $rows, reads: $this->recorder()))
+			);
+			$template = $this->template(extra: ['export' => ['elements' => ['title' => ['from' => 'title']], 'xml' => ['root' => 'publications', 'row' => 'publication']]]);
+
+			$rendered = $generator->generate(template: $template, period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: $format);
+
+			$this->assertNotSame(expected: '', actual: (string)$rendered['bytes'], message: $format.' still renders a package');
+			if ($format === ReportExportPackageRender::FORMAT_JSON) {
+				$this->assertSame(expected: 'application/json', actual: $rendered['mime']);
+			}
+
+			$this->assertSame(expected: [], actual: $this->entries, message: $format.' wrote read entries without logReads');
+		}
+	}//end testAPackageExportWithoutTheOptionWritesNoReadEntries()
+
+	/**
+	 * A `logReads: true` template logs the reads of its data source when it is rendered as an XML package, as it does for JSON.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testAnXmlPackageExportLogsTheReadsOfItsDataSource(): void {
 		$rows = $this->rows(objects: [$this->object(uuid: 'a'), $this->object(uuid: 'b')]);
 		$rows->method('rows')->willReturnCallback(
 			static function (): \Generator {
@@ -331,12 +365,13 @@ class ReportReadLogTest extends TestCase {
 			services: new ReportTemplateServices(package: new ReportExportPackageRender(rows: $rows)),
 			trail: new ReportAuditTrailUse(reads: new ReportReadLog(rows: $rows, reads: $this->recorder()))
 		);
-		$template = $this->template(extra: ['export' => ['elements' => ['title' => ['from' => 'title']]]]);
-		$period   = new ReportPeriod(from: '2026-01-01', to: '2026-12-31');
+		$template = $this->template(extra: ['logReads' => true, 'export' => ['elements' => ['title' => ['from' => 'title']], 'xml' => ['root' => 'publications', 'row' => 'publication']]]);
 
-		$rendered = $generator->generate(template: $template, period: $period, format: ReportExportPackageRender::FORMAT_JSON);
+		$generator->generate(template: $template, period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: ReportExportPackageRender::FORMAT_XML);
 
-		$this->assertSame(expected: 'application/json', actual: $rendered['mime']);
-		$this->assertSame(expected: [], actual: $this->entries);
-	}//end testAPackageExportWithoutTheOptionWritesNoReadEntries()
+		$this->assertSame(expected: ['a', 'b'], actual: array_map(static fn (AuditTrail $e): ?string => $e->getObjectUuid(), $this->entries));
+		foreach ($this->entries as $entry) {
+			$this->assertSame(expected: ['reportTemplate' => 'tpl-1'], actual: $entry->getResultSummary());
+		}
+	}//end testAnXmlPackageExportLogsTheReadsOfItsDataSource()
 }//end class

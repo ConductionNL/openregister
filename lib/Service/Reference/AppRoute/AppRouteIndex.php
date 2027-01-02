@@ -184,5 +184,5 @@ final class AppRouteIndex {
 		}
 
 		return AppPickerDeclaration::fromArray(data: $data);
-	}//end fromArray()
+	}//end pickerFromArray()
 }//end class
