@@ -44,6 +44,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\AnalyticsSeries;
 use OCA\OpenRegister\Db\AnalyticsSeriesMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\AnalyticsSeriesServiceInterface;
 use OCA\OpenRegister\Service\Integration\PageWidgetRegistryInterface;
 use OCP\IGroupManager;
 use OCP\IUserSession;

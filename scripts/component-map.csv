@@ -5089,7 +5089,6 @@ Service/AlbumLinkRun.php,,Service,,,,,Integrations
 Service/AnalyticsLinkServiceInterface.php,,Service,,,,,Integrations
 Service/AnalyticsReportDraft.php,,Service,,,,,Integrations
 Service/AnalyticsSeriesDraft.php,,Service,,,,,Integrations
-Service/AnalyticsSeriesServiceInterface.php,,Service,,,,,Integrations
 Service/AppConfigurationImporterInterface.php,,Service,,,,,Configuration
 Service/AppRegisterImportRunnerInterface.php,,Service,,,,,Configuration
 Service/ApplicationMove.php,,Service,,,,,Configuration
@@ -7669,6 +7668,7 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Integrations/AnalyticsSeriesServiceInterface.php,,Kernel,,,,,Integrations
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel

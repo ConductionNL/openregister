@@ -75,7 +75,7 @@
     "OCA\\OpenRegister\\Service\\Credential\\CredentialAppTokenServiceInterface": "OCA\\OpenRegister\\Service\\Credential\\CredentialAppTokenService",
     "OCA\\OpenRegister\\Service\\Credential\\ProviderCatalogueInterface": "OCA\\OpenRegister\\Service\\Credential\\ProviderCatalogue",
     "OCA\\OpenRegister\\Service\\ActivityFilterServiceInterface": "OCA\\OpenRegister\\Service\\ActivityFilterService",
-    "OCA\\OpenRegister\\Service\\AnalyticsSeriesServiceInterface": "OCA\\OpenRegister\\Service\\AnalyticsSeriesService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\AnalyticsSeriesServiceInterface": "OCA\\OpenRegister\\Service\\AnalyticsSeriesService",
     "OCA\\OpenRegister\\Service\\Connection\\ConnectionReporterInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReporter",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ConnectionReportsInterface": "OCA\\OpenRegister\\Service\\Connection\\ConnectionReporter",
     "OCA\\OpenRegister\\Service\\Integration\\Providers\\BrpPersonProviderInterface": "OCA\\OpenRegister\\Service\\Integration\\Providers\\BrpPersonProvider",

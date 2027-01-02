@@ -37,8 +37,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\AnalyticsSeriesServiceInterface;
 use OCA\OpenRegister\Service\AnalyticsSeriesDraft;
-use OCA\OpenRegister\Service\AnalyticsSeriesServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
