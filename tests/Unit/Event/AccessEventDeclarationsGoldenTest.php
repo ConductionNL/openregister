@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
+use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use OCA\OpenRegister\Event\PermissionsDeclaringEvent;
 use PHPUnit\Framework\TestCase;
 
@@ -118,8 +119,8 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 	public function testCustomScopeEvaluatedReportsAllowedAndRefused(): void {
 		$schema = new Schema();
 
-		$allowed = new CustomScopeEvaluatedEvent($schema, 'read', 'alice', true, true);
-		$refused = new CustomScopeEvaluatedEvent($schema, 'delete', null, false, false);
+		$allowed = new CustomScopeEvaluatedEvent(new EvaluatedSchemaAction($schema, 'read', 'alice'), true, true);
+		$refused = new CustomScopeEvaluatedEvent(new EvaluatedSchemaAction($schema, 'delete', null), false, false);
 
 		$this->assertSame(
 			[$schema, 'read', 'alice', true, true],
@@ -142,8 +143,8 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 		$object->setUuid('obj-1');
 		$object->setRegister('5');
 
-		$granted = new ActionEvaluatedEvent($schema, 'approve', true, 'alice', $object);
-		$refused = new ActionEvaluatedEvent($schema, 'approve', false, null);
+		$granted = new ActionEvaluatedEvent(new EvaluatedSchemaAction($schema, 'approve', 'alice'), true, $object);
+		$refused = new ActionEvaluatedEvent(new EvaluatedSchemaAction($schema, 'approve', null), false);
 
 		$this->assertSame(
 			[$schema, 'approve', true, false, 'alice', $object, '5', 'obj-1'],

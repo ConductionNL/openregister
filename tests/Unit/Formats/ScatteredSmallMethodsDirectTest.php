@@ -21,6 +21,7 @@ use OCA\OpenRegister\ContextChat\ContentProviderRegistrationListener;
 use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
+use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use OCA\OpenRegister\Formats\ExtendedFieldTypeValidator;
 use OCA\OpenRegister\Formats\FormattedProperty;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
@@ -109,7 +110,7 @@ class ScatteredSmallMethodsDirectTest extends TestCase
     public function testActionEvaluatedEventSchema(): void
     {
         $schema = new Schema();
-        $event  = new ActionEvaluatedEvent(schema: $schema, action: 'read', granted: true, actor: 'sanne');
+        $event  = new ActionEvaluatedEvent(asked: new EvaluatedSchemaAction(schema: $schema, action: 'read', userId: 'sanne'), granted: true);
 
         self::assertSame($schema, $event->getSchema());
     }//end testActionEvaluatedEventSchema()
