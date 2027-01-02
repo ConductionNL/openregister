@@ -88,18 +88,48 @@ class RegisterService implements RegisterServiceInterface {
 		private readonly OrganisationServiceInterface $organisationService,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->payload = new RegisterPayload(
+		$this->payload = self::payloadOf(storage: $storage, helpers: $helpers, logger: $logger);
+		$this->folders = self::foldersOf(storage: $storage, helpers: $helpers, logger: $logger);
+	}//end __construct()
+
+	/**
+	 * The register payload builder over the serializer, the schema mapper and the connection.
+	 *
+	 * @param RegisterServiceStorage $storage Register and schema mappers and the raw connection.
+	 * @param RegisterServiceHelpers $helpers File service and register serializer.
+	 * @param LoggerInterface        $logger  Logger for error tracking.
+	 *
+	 * @return RegisterPayload
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private static function payloadOf(RegisterServiceStorage $storage, RegisterServiceHelpers $helpers, LoggerInterface $logger): RegisterPayload {
+		return new RegisterPayload(
 			serializer: $helpers->registerSerializer,
 			schemaMapper: $storage->schemaMapper,
 			db: $storage->db,
 			logger: $logger
 		);
-		$this->folders = new RegisterFolderKeeper(
+	}//end payloadOf()
+
+	/**
+	 * The register folder keeper over the file service and the register mapper.
+	 *
+	 * @param RegisterServiceStorage $storage Register and schema mappers and the raw connection.
+	 * @param RegisterServiceHelpers $helpers File service and register serializer.
+	 * @param LoggerInterface        $logger  Logger for error tracking.
+	 *
+	 * @return RegisterFolderKeeper
+	 *
+	 * @spec exclude Construction helper; no business logic.
+	 */
+	private static function foldersOf(RegisterServiceStorage $storage, RegisterServiceHelpers $helpers, LoggerInterface $logger): RegisterFolderKeeper {
+		return new RegisterFolderKeeper(
 			fileService: $helpers->fileService,
 			registerMapper: $storage->registerMapper,
 			logger: $logger
 		);
-	}//end __construct()
+	}//end foldersOf()
 
 	/**
 	 * Find a register by ID with optional extensions
@@ -165,13 +195,26 @@ class RegisterService implements RegisterServiceInterface {
 		array|null $_extend = [],
 		bool $_multitenancy = true,
 	): array {
-		$search = (new RegisterSearch(
-			searchConditions: ($searchConditions ?? []),
-			searchParams: ($searchParams ?? []),
-			extend: ($_extend ?? [])
-		))->paged(limit: $limit, offset: $offset, filters: $filters);
+		$search = self::legacySearch(query: [$searchConditions, $searchParams, $_extend], page: [$limit, $offset, $filters]);
 		return $this->searchRegisters(search: $search, _multitenancy: $_multitenancy);
 	}//end findAll()
+
+	/**
+	 * The RegisterSearch the deprecated findAll() parameters describe.
+	 *
+	 * @param array{0: array<string, mixed>|null, 1: array<string, mixed>|null, 2: array<string>|null} $query Conditions, parameters, extend.
+	 * @param array{0: int|null, 1: int|null, 2: array<string, mixed>|null}                           $page  Limit, offset and filters.
+	 *
+	 * @return RegisterSearch
+	 *
+	 * @spec exclude Adapter for the deprecated findAll() signature; no business logic.
+	 */
+	private static function legacySearch(array $query, array $page): RegisterSearch {
+		[$conditions, $params, $extend] = $query;
+		[$limit, $offset, $filters]     = $page;
+		return (new RegisterSearch(searchConditions: ($conditions ?? []), searchParams: ($params ?? []), extend: ($extend ?? [])))
+			->paged(limit: $limit, offset: $offset, filters: $filters);
+	}//end legacySearch()
 
 	/**
 	 * Find the registers one search selects.
