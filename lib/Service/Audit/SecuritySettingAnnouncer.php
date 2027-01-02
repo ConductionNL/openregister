@@ -179,7 +179,11 @@ class SecuritySettingAnnouncer {
 	public function changes(array $before, array $after): array {
 		$changes = [];
 		foreach ($after as $path => $new) {
-			$change = $this->changeAt(before: $before, path: (string)$path, new: $new);
+			if (array_key_exists($path, $before) === false) {
+				continue;
+			}
+
+			$change = $this->changeAt(path: (string)$path, change: ['old' => $before[$path], 'new' => $new]);
 			if ($change !== null) {
 				$changes[(string)$path] = $change;
 			}
@@ -191,23 +195,21 @@ class SecuritySettingAnnouncer {
 	/**
 	 * The old and new value of one security-relevant setting, or null when it did not change.
 	 *
-	 * @param array<string,mixed> $before The settings before the write.
-	 * @param string              $path   The setting's path.
-	 * @param mixed               $new    The value after the write.
+	 * @param string                        $path   The setting's path.
+	 * @param array{old: mixed, new: mixed} $change The value before and after the write.
 	 *
 	 * @return array{old: mixed, new: mixed}|null The change, or null.
 	 */
-	private function changeAt(array $before, string $path, mixed $new): ?array {
-		if ($this->registry->isSecurityRelevant(path: $path) === false || array_key_exists($path, $before) === false) {
+	private function changeAt(string $path, array $change): ?array {
+		if ($this->registry->isSecurityRelevant(path: $path) === false) {
 			return null;
 		}
 
-		$old = $before[$path];
-		if (self::render(value: $old) === self::render(value: $new)) {
+		if (self::render(value: $change['old']) === self::render(value: $change['new'])) {
 			return null;
 		}
 
-		return ['old' => $old, 'new' => $new];
+		return $change;
 	}//end changeAt()
 
 	/**
