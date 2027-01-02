@@ -87,6 +87,7 @@
                     "correlationKey": null,
                     "created": "2024-01-01T10:00:00+02:00",
                     "updated": "2024-01-01T11:00:00+00:00",
+                    "finishedAt": null,
                     "mode": "run",
                     "summary": {
                         "outcomes": {
@@ -129,6 +130,7 @@
                     "correlationKey": null,
                     "created": "2024-02-01T10:00:00+00:00",
                     "updated": "2024-02-01T10:00:00+00:00",
+                    "finishedAt": null,
                     "mode": "run",
                     "summary": {
                         "outcomes": {
@@ -199,6 +201,7 @@
                     "correlationKey": null,
                     "created": "2024-03-01T10:00:00+00:00",
                     "updated": "2024-03-01T10:00:00+00:00",
+                    "finishedAt": null,
                     "mode": "run",
                     "summary": {
                         "outcomes": {
@@ -269,6 +272,7 @@
                     "correlationKey": null,
                     "created": "2024-03-02T10:00:00+00:00",
                     "updated": "2024-03-03T00:00:00+00:00",
+                    "finishedAt": null,
                     "mode": "run",
                     "summary": {
                         "outcomes": {
@@ -316,6 +320,7 @@
                     "correlationKey": null,
                     "created": "2024-02-01T10:00:00+00:00",
                     "updated": "2024-02-01T10:00:00+00:00",
+                    "finishedAt": null,
                     "mode": "run",
                     "summary": {
                         "outcomes": {
@@ -363,6 +368,7 @@
                     "correlationKey": null,
                     "created": "2024-02-01T10:00:00+00:00",
                     "updated": "2024-02-01T10:00:00+00:00",
+                    "finishedAt": null,
                     "mode": "run",
                     "summary": {
                         "outcomes": {
