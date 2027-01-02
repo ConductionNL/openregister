@@ -3823,3 +3823,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T08:46:05Z bb-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/learniq#4635
 - 2027-01-02T08:50:25Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T08:57:32Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:08:05Z bb-3 end ConductionNL/pipelinq#6910 PR pipelinq#7221 opened; ConductionNL/portaliq#6180 PR portaliq#6334 opened; review decidiq#3796 APPROVE (gates skipped, checks queued); openregister#24395 promotion claimed by another worker
+- 2027-01-02T09:08:05Z bb-3 run-end 22m reason:context-stop-early stories:ConductionNL/pipelinq#6910,ConductionNL/portaliq#6180
