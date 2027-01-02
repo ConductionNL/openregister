@@ -101,8 +101,7 @@ final class MergeServiceHelpersTest extends TestCase {
 		);
 
 		$this->service = new MergeService(
-			$this->objectService,
-			$this->propertyRbac,
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($this->objectService, $this->propertyRbac),
 			new MergeSurvivorshipServices($schemaMapper, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($this->objectService, $schemaMapper, $logger)),
 			new MergeReportingServices($this->createMock(IEventDispatcher::class), $this->auditTrail, $logger)
 		);

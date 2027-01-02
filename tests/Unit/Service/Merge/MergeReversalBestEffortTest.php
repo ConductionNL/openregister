@@ -83,8 +83,7 @@ final class MergeReversalBestEffortTest extends TestCase {
 		$rbac->method('canReadProperty')->willReturn(true);
 
 		$this->service = new MergeService(
-			$this->objectService,
-			$rbac,
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($this->objectService, $rbac),
 			new MergeSurvivorshipServices(
 				$schemaMapper,
 				new SurvivorshipResolver(),
