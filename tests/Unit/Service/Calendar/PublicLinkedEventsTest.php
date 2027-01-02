@@ -77,7 +77,7 @@ class PublicLinkedEventsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calendar-link-public-words/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
+	 * @spec openspec/specs/calendar-link-public-words/spec.md#requirement-an-objects-public-events-can-be-read-without-a-user
 	 */
 	public function testOnlyPublicDatedLinksComeBackEarliestFirst(): void {
 		$reader = $this->reader(links: [

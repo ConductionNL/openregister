@@ -77,8 +77,8 @@ class SpreadsheetReportWriter {
 	private function newWorkbook(array $dashboard): Spreadsheet {
 		$spreadsheet = new Spreadsheet();
 		$spreadsheet->getProperties()
-			->setTitle((string)($dashboard['titel'] ?? 'Dashboard'))
-			->setDescription((string)($dashboard['beschrijving'] ?? ''))
+			->setTitle((string)($dashboard['title'] ?? 'Dashboard'))
+			->setDescription((string)($dashboard['description'] ?? ''))
 			->setCreator('OpenRegister rapportage');
 		return $spreadsheet;
 	}//end newWorkbook()
@@ -93,8 +93,8 @@ class SpreadsheetReportWriter {
 	 */
 	private function writeOverviewSheet(Worksheet $sheet, array $dashboard): void {
 		$sheet->setTitle('Overview');
-		$title = (string)($dashboard['titel'] ?? 'Dashboard');
-		$this->writeHeading(sheet: $sheet, heading: new SheetHeading(title: $title, subtitle: ($dashboard['beschrijving'] ?? null), fontSize: 16));
+		$title = (string)($dashboard['title'] ?? 'Dashboard');
+		$this->writeHeading(sheet: $sheet, heading: new SheetHeading(title: $title, subtitle: ($dashboard['description'] ?? null), fontSize: 16));
 		$this->writeCells(
 			sheet: $sheet,
 			cells: [
@@ -221,7 +221,7 @@ class SpreadsheetReportWriter {
 	private function dataTable(array $data): array {
 		// A table with named columns (the Woo annual report): its header, then its rows.
 		if (is_array(($data['table']['columns'] ?? null)) === true) {
-			return $this->namedColumnTable(table: $data['table']);
+			return $this->namedColumnTable(table: (new ReportLevelColumns())->widen(table: $data['table']));
 		}
 
 		$groups = ($data['groups'] ?? null);

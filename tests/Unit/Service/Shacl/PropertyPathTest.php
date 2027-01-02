@@ -26,7 +26,9 @@ use EasyRdf\Graph;
 use EasyRdf\Literal;
 use EasyRdf\Resource;
 use InvalidArgumentException;
+use OCA\OpenRegister\Service\Shacl\PathCompiler;
 use OCA\OpenRegister\Service\Shacl\PathLimitExceededException;
+use OCA\OpenRegister\Service\Shacl\PathWalker;
 use OCA\OpenRegister\Service\Shacl\PropertyPath;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -39,6 +41,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.3
  */
 #[CoversClass(PropertyPath::class)]
+#[CoversClass(PathCompiler::class)]
+#[CoversClass(PathWalker::class)]
 #[CoversClass(PathLimitExceededException::class)]
 final class PropertyPathTest extends TestCase {
 
@@ -86,7 +90,7 @@ TTL;
 
 		return array_map(
 			static fn (Resource|Literal $node): string => $node instanceof Resource ? str_replace('http://example.org/', '', $node->getUri()) : (string)$node->getValue(),
-			$paths->values($graph, $graph->resource('http://example.org/'.$focus), $compiled)
+			$paths->over(data: $graph)->values(focus: $graph->resource('http://example.org/'.$focus), path: $compiled)
 		);
 	}//end reach()
 
@@ -193,4 +197,20 @@ TTL;
 			}
 		}
 	}//end testAnOverlongCyclicOrOpenListIsRefused()
+
+	/**
+	 * A path nested deeper than the cap is refused; one at the cap compiles.
+	 *
+	 * @return void
+	 */
+	public function testAPathNestedDeeperThanTheCapIsRefused(): void {
+		$nested = static fn (int $levels): string => str_repeat('[ sh:inversePath ', $levels).'ex:child'.str_repeat(' ]', $levels);
+		$shapes = $this->graph(self::PREFIXES.'ex:shape sh:path '.$nested(32).' .');
+		$path   = (new PropertyPath())->compile($shapes, $shapes->get('http://example.org/shape', '<http://www.w3.org/ns/shacl#path>'));
+		$this->assertArrayHasKey('inverse', $path, 'a path nested exactly to the cap compiles');
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A property path nests deeper than 32 levels.');
+		$this->reach($nested(33), 'a');
+	}//end testAPathNestedDeeperThanTheCapIsRefused()
 }//end class

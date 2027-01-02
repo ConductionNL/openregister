@@ -41,6 +41,8 @@ final class TermText {
 	 * @param Resource|Literal $node The term.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public function of(Resource|Literal $node): ?string {
 		if ($node instanceof Literal) {
@@ -53,4 +55,22 @@ final class TermText {
 
 		return $node->getUri();
 	}//end of()
+
+	/**
+	 * The length in characters of a term's text, or null for a blank node.
+	 *
+	 * @param Resource|Literal $node The term.
+	 *
+	 * @return int|null
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 */
+	public function length(Resource|Literal $node): ?int {
+		$text = $this->of(node: $node);
+		if ($text === null) {
+			return null;
+		}
+
+		return mb_strlen($text);
+	}//end length()
 }//end class

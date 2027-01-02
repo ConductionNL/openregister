@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleAudience;
@@ -80,16 +81,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskState::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskStateRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\AudienceContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteReach::class)]
 final class ActionLinkGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/action-link-golden.json';
@@ -291,7 +287,7 @@ final class ActionLinkGoldenTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $this->createMock(INotificationManager::class),
 					logger: $logger,
-					userManager: $this->createMock(IUserManager::class)
+					webPush: new NcWebPushQueue(userManager: $this->createMock(IUserManager::class))
 				),
 				emailSender: new EmailSender(
 					userManager: $this->createMock(IUserManager::class),

@@ -12,6 +12,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Tests\Unit\Db\DbBindingMaps;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -24,9 +25,8 @@ use PHPUnit\Framework\TestCase;
  *
  * The rows are discovered from the interfaces rather than listed, so every
  * change that hides one more mapper carries this same file unchanged.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class C04InterfaceBindingsTest extends TestCase {
 
 	/**

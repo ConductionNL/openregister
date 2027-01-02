@@ -57,10 +57,10 @@ if (class_exists('OCA\\Talk\\Service\\ParticipantService') === false) {
 #[CoversClass(TalkInviter::class)]
 #[UsesClass(ExternalInvitation::class)]
 #[UsesClass(LinkedRoom::class)]
-#[UsesClass(TalkInvitee::class)]
 #[UsesClass(LinkServiceRuntime::class)]
 #[UsesClass(TalkGateway::class)]
 #[UsesClass(TalkSession::class)]
+#[UsesClass(TalkInvitee::class)]
 final class TalkInviterTest extends TestCase {
 
 	private LoggerInterface $logger;
@@ -137,7 +137,10 @@ final class TalkInviterTest extends TestCase {
 	}
 
 	private function invitation(?string $displayName): ExternalInvitation {
-		return new ExternalInvitation(room: new LinkedRoom(objectUuid: 'obj-1', roomToken: 'room-1'), invitee: new TalkInvitee(email: 'guest@example.org', displayName: $displayName));
+		return new ExternalInvitation(
+			room: new LinkedRoom(objectUuid: 'obj-1', roomToken: 'room-1'),
+			invitee: new TalkInvitee(email: 'guest@example.org', displayName: $displayName)
+		);
 	}
 
 	public function testTheGuestIsAddedUnderTheirDisplayName(): void {

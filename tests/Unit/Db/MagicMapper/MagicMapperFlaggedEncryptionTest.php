@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Db\MagicMapper\MagicBulkHandler;
 use OCA\OpenRegister\Db\Register;
@@ -89,7 +90,7 @@ class MagicMapperFlaggedEncryptionTest extends TestCase {
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		$reflection->getProperty('container')->setValue($mapper, $container);
 		$reflection->getProperty('logger')->setValue($mapper, $this->createMock(LoggerInterface::class));
-		$reflection->getProperty('bulkHandler')->setValue($mapper, $bulk);
+		MagicMapperFields::set('bulkHandler', $mapper, $bulk);
 
 		return $mapper;
 	}//end mapper()

@@ -1,4 +1,4 @@
-/**
+/*!
  * The schema property modal's form logic: option lookups, the concept tree,
  * calculation trials, facet state in and out, code-list annotations, relation
  * pickers and the inversedBy options. Computed values and methods run against
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import EditSchemaProperty from './EditSchemaProperty.vue'
 

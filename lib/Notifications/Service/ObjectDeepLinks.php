@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RouteUrlsInterface;
 use OCP\IURLGenerator;
 
 /**
@@ -40,11 +41,14 @@ final class ObjectDeepLinks {
 	 *                                                  null only where the container cannot build one.
 	 * @param MagicObjectFinderInterface|null $objects  Reads the object (as the current user) when the owning
 	 *                                                  app's route names a property beyond uuid and id.
+	 * @param RouteUrlsInterface|null         $routes   Core's Open Register route URLs, kept in the shared route
+	 *                                                  cache; null in hand-built tests.
 	 */
 	public function __construct(
 		public readonly IURLGenerator $urls,
 		public readonly ?AppDeepLinksInterface $resolver = null,
 		public readonly ?MagicObjectFinderInterface $objects = null,
+		public readonly ?RouteUrlsInterface $routes = null,
 	) {
 	}//end __construct()
 }//end class

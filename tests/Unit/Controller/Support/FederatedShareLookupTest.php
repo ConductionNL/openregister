@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\FederationController;
 use OCA\OpenRegister\Controller\Support\FederatedShareLookup;
 use OCA\OpenRegister\Controller\Support\FederationControllerServices;
-use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
 use OCA\OpenRegister\Controller\Support\FederationShareLimits;
+use OCA\OpenRegister\Controller\Support\FederationSharePrincipals;
 use OCA\OpenRegister\Controller\Support\FederationShareStore;
 use OCA\OpenRegister\Controller\Support\FederationShares;
 use OCA\OpenRegister\Db\FederatedShare;
@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\FederationShareServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -44,6 +45,12 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(FederatedShareLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShareLimits::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationSharePrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShareStore::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\FederationShares::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FederatedShare::class)]
 final class FederatedShareLookupTest extends TestCase {
 
 	/**

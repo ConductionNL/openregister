@@ -22,14 +22,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
  * IterationSliceConfig lists the slice fields and refuses a slice setting that cannot run.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig::class)]
 final class IterationSliceConfigTest extends TestCase {
 
 	/**
@@ -102,7 +102,7 @@ final class IterationSliceConfigTest extends TestCase {
 	 * @return IterationSliceConfig
 	 */
 	private function config(): IterationSliceConfig {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(type: IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 
 		return new IterationSliceConfig(l10n: $l10n);

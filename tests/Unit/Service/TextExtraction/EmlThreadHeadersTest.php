@@ -39,6 +39,8 @@ use ZBateson\MailMimeParser\MailMimeParser;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlStructure::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlBody::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderParser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlAttachmentReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\EmlHeaderReader::class)]
 final class EmlThreadHeadersTest extends TestCase {
 
 	/**

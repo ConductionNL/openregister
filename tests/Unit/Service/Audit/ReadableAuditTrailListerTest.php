@@ -119,7 +119,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\WriteOnlyPathWalker::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaProperty::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\PurposeRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
@@ -130,6 +129,17 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\HistoryWriteOnlyStripper::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Audit\PurposeRefusalTrail::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyRuleEvaluation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\StateHiddenProperties::class)]
 class ReadableAuditTrailListerTest extends TestCase {
 
 	use BuildsStateFieldRuleResolver;

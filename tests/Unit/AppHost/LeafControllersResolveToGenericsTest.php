@@ -70,12 +70,12 @@ class LeafControllersResolveToGenericsTest extends TestCase {
 
 		$this->assertArrayHasKey(key: $leafClass, array: $context->factories, message: 'Bootstrap binds the leaf settings controller name');
 
-		$settingsService = $this->createMock(originalClassName: AppHostSettingsService::class);
+		$settingsService = $this->createMock(type: AppHostSettingsService::class);
 		$settingsService->method('getSettings')->willReturn(value: ['register' => 'register-uuid', 'isAdmin' => true, 'configured' => true]);
 		$settingsService->method('featureSettings')->willReturn(value: ['features' => ['ai' => false]]);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$request = $this->createMock(type: IRequest::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			callback: static fn (string $id) => match ($id) {
 				'OCP\\IRequest' => $request,

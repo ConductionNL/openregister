@@ -16,12 +16,10 @@ use OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsGraph;
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface;
 use OCA\OpenRegister\Service\Relation\ParentInheritance;
-use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -37,6 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\GraphExportOptions::class)]
 final class ObjectRelationsDeriverTest extends TestCase {
 
 	private ObjectRelationServiceInterface&MockObject $relations;
@@ -70,9 +69,7 @@ final class ObjectRelationsDeriverTest extends TestCase {
 		return new ObjectRelationsDeriver(
 			graph: new ObjectRelationsGraph(
 				relations: $this->relations,
-				graphs: $this->createMock(RelationGraphServiceInterface::class),
 				objectService: $this->objectService,
-				exportGate: $this->createMock(ExportGuardInterface::class),
 			),
 			params: new ObjectRelationsRequest(request: $this->request),
 		);

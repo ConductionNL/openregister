@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Integration;
 
+use OCA\OpenRegister\Kernel\Contracts\Integrations\LeafRegistryInterface;
+
 /**
  * The cross-layer half of render-surface parity for the render mode.
  *

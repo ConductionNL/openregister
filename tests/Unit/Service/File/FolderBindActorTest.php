@@ -16,10 +16,10 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderBindActor;
-use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
-use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -28,16 +28,20 @@ use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\FolderBindActor
- * @uses   \OCA\OpenRegister\Service\File\FolderManagementHandlerServices
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- */
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderBindActor::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderBindActorTest extends TestCase {
 
 	/** @var IUserSession&MockObject */
@@ -71,23 +75,14 @@ final class FolderBindActorTest extends TestCase {
 
 		return new FolderBindActor(
 			new FolderManagementHandlerServices(
-				tree: new FolderTree(
-					rootFolder: $this->createMock(IRootFolder::class),
-					mountCache: $this->createMock(IUserMountCache::class)
-				),
+				tree: new FolderTree(rootFolder: $this->createMock(IRootFolder::class), mountCache: $this->createMock(IUserMountCache::class)),
 				records: new FolderRecordMappers(
 					objectEntityMapper: $this->createMock(MagicMapperInterface::class),
 					registerMapper: $this->createMock(RegisterMapperInterface::class),
 					folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
 				),
-				caller: new FolderCaller(
-					userSession: $this->session,
-					groupManager: $this->createMock(IGroupManager::class)
-				),
-				signals: new FolderSignals(
-					logger: $this->logger,
-					eventDispatcher: $this->createMock(IEventDispatcher::class)
-				)
+				caller: new FolderCaller(userSession: $this->session, groupManager: $this->createMock(IGroupManager::class)),
+				signals: new FolderSignals(logger: $this->logger, eventDispatcher: $this->createMock(IEventDispatcher::class))
 			),
 			static function () use (&$asked, $calls, $fileAccount, $test): mixed {
 				$asked++;

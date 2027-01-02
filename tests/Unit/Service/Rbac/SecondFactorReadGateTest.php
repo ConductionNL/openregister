@@ -51,7 +51,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\SecondFactorProviders::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\SecondFactorProviders::class)]
 final class SecondFactorReadGateTest extends TestCase {
 
 	/**

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Flow\MessageSend;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthorityFactory;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -46,7 +47,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
-use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
+use OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException;
 use OCP\BackgroundJob\IJobList;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
@@ -266,8 +267,7 @@ class FlowMessagingServiceTest extends TestCase {
 					inAppSender: new NcNotificationSender(
 					notificationManager: $this->notificationManager,
 					logger: $logger,
-					userManager: $this->userManager,
-					jobList: $this->jobList,
+					webPush: new NcWebPushQueue(userManager: $this->userManager, jobList: $this->jobList),
 					channelPolicy: $this->channelPolicy()
 				),
 					talkSender: $this->talkSender,

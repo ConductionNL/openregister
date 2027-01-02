@@ -30,6 +30,8 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -37,9 +39,11 @@ use RuntimeException;
 
 /**
  * Index values that are not the subject's own name another subject; an unreadable index counts as shared.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\CoSubjectProbe::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Gdpr\SubjectMatch::class)]
 final class CoSubjectProbeTest extends TestCase {
 
 	/**

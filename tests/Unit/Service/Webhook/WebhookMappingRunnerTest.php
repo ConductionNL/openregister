@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(WebhookStores::class)]
 #[UsesClass(WebhookDelivery::class)]
 #[UsesClass(WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookMappingRunnerTest extends TestCase {
 
 	private MappingMapperInterface&MockObject $mappingMapper;
@@ -44,12 +46,12 @@ final class WebhookMappingRunnerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mappingMapper = $this->createMock(originalClassName: MappingMapperInterface::class);
-		$this->mappingService = $this->createMock(originalClassName: MappingService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->mappingMapper = $this->createMock(type: MappingMapperInterface::class);
+		$this->mappingService = $this->createMock(type: MappingService::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$stores = new WebhookStores(
-			webhookMapper: $this->createMock(originalClassName: WebhookMapperInterface::class),
-			webhookLogMapper: $this->createMock(originalClassName: WebhookLogMapperInterface::class),
+			webhookMapper: $this->createMock(type: WebhookMapperInterface::class),
+			webhookLogMapper: $this->createMock(type: WebhookLogMapperInterface::class),
 			mappingMapper: $this->mappingMapper,
 			mappingService: $this->mappingService
 		);

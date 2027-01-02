@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Anonymisation\CapacitySuggester;
 use OCA\OpenRegister\Service\Anonymisation\OfficialsDirectory;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSettings;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -85,7 +86,7 @@ class PersonDetectionLookups implements EntityVocabulary {
 	 *
 	 * @return PersonRegisterRun
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
@@ -95,8 +96,10 @@ class PersonDetectionLookups implements EntityVocabulary {
 		}
 
 		return $this->personRegisters->run(
-			personRegister: $this->fileSettings->personRegister(),
-			boost: $this->fileSettings->personRegisterBoost(),
+			persons: new PersonRegisterSettings(
+				personRegister: $this->fileSettings->personRegister(),
+				boost: $this->fileSettings->personRegisterBoost()
+			),
 			placeRegister: $this->fileSettings->placeRegister()
 		);
 	}//end registerRun()
@@ -109,7 +112,7 @@ class PersonDetectionLookups implements EntityVocabulary {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-3.3
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
@@ -144,7 +147,7 @@ class PersonDetectionLookups implements EntityVocabulary {
 	 *
 	 * @return array{policy: CapacityPolicy, officials: list<array<string, string>>}|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */
@@ -191,7 +194,7 @@ class PersonDetectionLookups implements EntityVocabulary {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-1.3
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
 	 *
 	 * @spec openspec/specs/pii-entity-detection/spec.md
 	 */

@@ -116,7 +116,7 @@ class ReportRenderJobTest extends TestCase {
 		$dashboard->setId(1);
 		$dashboard->setObject(
 			[
-				'titel' => 'Quarterly WOO report',
+				'title' => 'Quarterly WOO report',
 				'schedule' => [
 					'active' => true,
 					'intervalSec' => 86400,

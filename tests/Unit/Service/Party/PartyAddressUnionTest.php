@@ -18,16 +18,19 @@ use OCA\OpenRegister\Listener\Support\PartyCarryOver;
 use OCA\OpenRegister\Service\Party\PartyAddressUnion;
 use OCA\OpenRegister\Service\Party\PartyDefinitionReader;
 use OCA\OpenRegister\Service\Party\PartyServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Party\PartyAddressUnion
- * @uses   \OCA\OpenRegister\Listener\PartyAddressUnionRun
- * @uses   \OCA\OpenRegister\Listener\Support\PartyCarryOver
- * @uses   \OCA\OpenRegister\Service\Party\PartyDefinition
- * @uses   \OCA\OpenRegister\Service\Party\PartyDefinitionReader
- */
+#[UsesClass(\OCA\OpenRegister\Listener\PartyAddressUnionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\Support\PartyCarryOver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyDefinitionReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyMergeRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Party\PartyPropertyNames::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Party\PartyAddressUnion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class PartyAddressUnionTest extends TestCase {
 
 	/** @var PartyServiceInterface&MockObject */

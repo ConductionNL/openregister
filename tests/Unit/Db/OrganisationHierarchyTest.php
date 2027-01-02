@@ -84,10 +84,10 @@ final class OrganisationHierarchyTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->db     = $this->createMock(originalClassName: IDBConnection::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->mapper = $this->createMock(originalClassName: OrganisationMapperInterface::class);
+		$this->db     = $this->createMock(type: IDBConnection::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
+		$this->config = $this->createMock(type: IConfig::class);
+		$this->mapper = $this->createMock(type: OrganisationMapperInterface::class);
 		$this->config->method('getSystemValue')->willReturn('nc_');
 	}//end setUp()
 
@@ -99,15 +99,12 @@ final class OrganisationHierarchyTest extends TestCase {
 	 * @return OrganisationHierarchy
 	 */
 	private function hierarchy(?OrganisationReadCache $reads=null): OrganisationHierarchy {
+		$database = new OrganisationHierarchyDatabase(db: $this->db, config: $this->config);
+		$lookups  = new OrganisationHierarchyLookups(mapper: $this->mapper, reads: $reads);
+
 		return new OrganisationHierarchy(
-			storage: new OrganisationHierarchyStorage(
-				database: new OrganisationHierarchyDatabase(db: $this->db, config: $this->config),
-				table: 'openregister_organisations'
-			),
-			reading: new OrganisationHierarchyReading(
-				logger: $this->logger,
-				lookups: new OrganisationHierarchyLookups(mapper: $this->mapper, reads: $reads)
-			)
+			storage: new OrganisationHierarchyStorage(database: $database, table: 'openregister_organisations'),
+			reading: new OrganisationHierarchyReading(logger: $this->logger, lookups: $lookups)
 		);
 	}//end hierarchy()
 
@@ -122,10 +119,10 @@ final class OrganisationHierarchyTest extends TestCase {
 	private function statement(array $uuids, string $uuid): IPreparedStatement&MockObject {
 		$rows   = array_map(callback: static fn (string $u): array => ['uuid' => $u], array: $uuids);
 		$rows[] = false;
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(type: IResult::class);
 		$result->method('fetch')->willReturnOnConsecutiveCalls(...$rows);
 
-		$stmt = $this->createMock(originalClassName: IPreparedStatement::class);
+		$stmt = $this->createMock(type: IPreparedStatement::class);
 		$stmt->expects($this->once())->method('bindValue')->with(':org_uuid', $uuid)->willReturn(true);
 		$stmt->method('execute')->willReturn($result);
 
@@ -205,9 +202,9 @@ final class OrganisationHierarchyTest extends TestCase {
 	 * @return void
 	 */
 	public function testParentChainGoesThroughTheSharedReadCache(): void {
-		$reads = $this->createMock(originalClassName: OrganisationReadCache::class);
+		$reads = $this->createMock(type: OrganisationReadCache::class);
 		$reads->expects($this->once())->method('remember')
-			->with('parents org', $this->isType(type: 'callable'))
+			->with('parents org', $this->isCallable())
 			->willReturnCallback(static fn (string $question, callable $read): array => $read());
 		$this->db->method('prepare')->willReturnCallback(fn (): IPreparedStatement => $this->statement(uuids: ['p9'], uuid: 'org'));
 
@@ -220,7 +217,7 @@ final class OrganisationHierarchyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadBehindTheSharedCacheIsEmpty(): void {
-		$reads = $this->createMock(originalClassName: OrganisationReadCache::class);
+		$reads = $this->createMock(type: OrganisationReadCache::class);
 		$reads->expects($this->exactly(count: 2))->method('remember')
 			->willReturnCallback(static fn (string $question, callable $read): array => $read());
 		$this->db->method('prepare')->willThrowException(new Exception('down'));

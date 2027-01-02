@@ -1645,6 +1645,7 @@ SHALL be used unchanged.
 - **GIVEN** a synonym group larger than the administered cap
 - **WHEN** a query matching it runs
 - **THEN** the expansion stops at the cap and the response reports it as capped
+- @e2e exclude covered by tests/Unit/Service/Search/SearchDictionaryTest.php::testAWordCutByThePerGroupCapIsReportedAsCapped (phpunit; the capped word is listed under `capped` in the dictionary report) and tests/Unit/Service/Search/SearchDictionaryTest.php::testAWordCutByThePerQueryCapIsReportedAsCapped (phpunit)
 
 #### Scenario: a query of only stopwords still searches
 

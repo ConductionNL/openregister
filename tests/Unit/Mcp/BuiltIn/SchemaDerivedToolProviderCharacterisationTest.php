@@ -43,6 +43,14 @@ use OCA\OpenRegister\Mcp\BuiltIn\SchemaDerivedToolServices;
 #[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationAudit::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationDigest::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\ToolInvocationOutcome::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolDescriptors::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolInvocation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolResults::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolVerbs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Capability\ToolGrantCodec::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Support\NameList::class)]
 class SchemaDerivedToolProviderCharacterisationTest extends TestCase
 {
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -20,6 +20,7 @@
  *
  * ⚠️ SETTINGS ENTRIES ARE ATTACHED, NOT VISIBLE, inside a collapsed foldout.
  */
+
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
@@ -106,10 +107,9 @@ test.describe('app chrome (ADR-114)', () => {
 		await nav.locator('[data-testid="cn-nav-settings"]').click()
 		await nav.locator('[data-testid="cn-nav-entry-Reports"] a').first().click()
 
-		// By PATH. This app's reports surface is `type: "custom"` at the
-		// canonical /reports path rather than the built-in `reports` page type,
-		// which is deliberate and documented in the manifest — a first version
-		// of gate-107 tested the page TYPE alone and called this MISSING.
+		// By PATH. This app's reports surface is the built-in `reports` page
+		// type at the canonical /reports path; a first version of gate-107
+		// tested the page TYPE alone, so the path is what this checks.
 		await expect(page).toHaveURL(/\/apps\/openregister\/reports(\?|$)/, {
 			timeout: 15_000,
 		})

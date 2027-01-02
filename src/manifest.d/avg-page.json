@@ -1,0 +1,137 @@
+{
+	"_note": "avg-page (story openregister#21926, change declarative-pages-avg). The GDPR processing register as a declared dashboard: one tabs widget with the tabs Activities, Accountability, DSAR, Cases and Compliance, in that order. Activities, Accountability and Compliance are record lists over /api/avg/processing-activities, /api/avg/accountability and /api/avg/compliance; an activity is created and edited in the registered EditActivityDialog and archived with DELETE on its own endpoint, as AvgIndex did. DSAR and Cases mount the registered widgets AvgDsarWidget and AvgCasesWidget, cut from AvgIndex, because a subject search and a case with its deadline, lifecycle and denial panels are not an index.",
+	"pages": [
+		{
+			"id": "avg",
+			"route": "/avg",
+			"type": "dashboard",
+			"title": "GDPR / AVG processing register",
+			"config": {
+				"description": "Processing activities, accountability, subject requests and compliance across registers",
+				"allowEdit": false,
+				"showActionsMenu": false,
+				"showWidgetActions": false,
+				"headerActions": [
+					{
+						"id": "avg-new-activity",
+						"label": "New activity",
+						"icon": "Plus",
+						"variant": "primary",
+						"type": "open-modal",
+						"target": "EditActivityDialog"
+					}
+				],
+				"widgets": [
+					{
+						"id": "avg-tabs",
+						"title": "GDPR / AVG processing register",
+						"type": "tabs",
+						"showTitle": false,
+						"content": {
+							"showActions": false,
+							"tabs": [
+								{ "id": "activities", "widgetId": "avg-activities", "label": "Activities" },
+								{ "id": "accountability", "widgetId": "avg-accountability", "label": "Accountability" },
+								{ "id": "dsar", "widgetId": "avg-dsar", "label": "DSAR" },
+								{ "id": "cases", "widgetId": "avg-cases", "label": "Cases" },
+								{ "id": "compliance", "widgetId": "avg-compliance", "label": "Compliance" }
+							]
+						}
+					},
+					{
+						"id": "avg-activities",
+						"title": "Processing activities",
+						"type": "record-list",
+						"content": {
+							"endpointSource": { "url": "/apps/openregister/api/v1/avg/processing-activities", "responsePath": "results" },
+							"presentation": "table",
+							"limit": 200,
+							"rowRoute": "avg-activity",
+							"rowIdField": "uuid",
+							"columns": [
+								{ "label": "Name", "value": "{name}" },
+								{ "label": "Code", "value": "{code}" },
+								{ "label": "Legal basis", "value": "{legalBasis}" },
+								{ "label": "Retention period", "value": "{retentionPeriod}" },
+								{ "label": "Status", "value": "{status}", "tone": { "field": "status", "map": { "active": "success", "draft": "info", "archived": "default" }, "default": "default" } }
+							],
+							"rowActionsLabel": "Actions for this processing activity",
+							"rowActions": [
+								{ "label": "Edit", "type": "open-modal", "target": "EditActivityDialog" },
+								{ "label": "Archive", "type": "open-modal", "target": "ArchiveActivityDialog" }
+							],
+							"emptyText": "No processing activities yet",
+							"errorText": "The processing activities could not be read"
+						}
+					},
+					{
+						"id": "avg-accountability",
+						"title": "Accountability",
+						"type": "record-list",
+						"content": {
+							"endpointSource": { "url": "/apps/openregister/api/v1/avg/accountability", "responsePath": "activities" },
+							"presentation": "table",
+							"limit": 200,
+							"columns": [
+								{ "label": "Activity", "value": "{name}" },
+								{ "label": "Legal basis", "value": "{legalBasis}" },
+								{ "label": "Retention period", "value": "{retentionPeriod}" },
+								{ "label": "Total events", "value": "{activity.totalEvents}" },
+								{ "label": "Create", "value": "{activity.byAction.create}" },
+								{ "label": "Update", "value": "{activity.byAction.update}" },
+								{ "label": "Delete", "value": "{activity.byAction.delete}" },
+								{ "label": "Read", "value": "{activity.byAction.read}" }
+							],
+							"emptyText": "No processing activity has audit-trail rows yet",
+							"errorText": "The accountability document could not be generated"
+						}
+					},
+					{
+						"id": "avg-dsar",
+						"title": "Data-subject access request",
+						"type": "custom",
+						"component": "AvgDsarWidget"
+					},
+					{
+						"id": "avg-cases",
+						"title": "Cases",
+						"type": "custom",
+						"component": "AvgCasesWidget"
+					},
+					{
+						"id": "avg-compliance",
+						"title": "Compliance",
+						"type": "record-list",
+						"content": {
+							"endpointSource": { "url": "/apps/openregister/api/v1/avg/compliance", "responsePath": "issues.unannotatedSchemasWithPii" },
+							"presentation": "table",
+							"limit": 200,
+							"columns": [
+								{ "label": "Schema", "value": "{schemaTitle}" },
+								{ "label": "Register", "value": "{registerId}" },
+								{ "label": "PII rows", "value": "{piiCount}" },
+								{ "label": "Schema annotation", "value": "{schemaHasAnnotation}" },
+								{ "label": "Register annotation", "value": "{registerHasAnnotation}" }
+							],
+							"emptyText": "No schema holds personal data without an annotation",
+							"errorText": "The compliance scan could not be run"
+						}
+					}
+				],
+				"layout": [
+					{ "id": "avg-1", "widgetId": "avg-tabs", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 10 }
+				]
+			}
+		},
+		{
+			"id": "avg-activity",
+			"route": "/avg/activities/:id",
+			"type": "detail",
+			"title": "Processing activity",
+			"config": {
+				"entitySource": "endpoint",
+				"sourceConfig": { "url": "/apps/openregister/api/v1/avg/processing-activities/{id}" }
+			}
+		}
+	]
+}

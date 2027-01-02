@@ -57,7 +57,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\OfficeServerRequiredException::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
@@ -202,7 +201,7 @@ final class RecordPdfControllerTest extends TestCase {
 			}
 		);
 		$this->export->expects($this->once())->method('recordToPdf')
-			->with($record, $this->schema, $this->user)
+			->with($record, ['schema' => $this->schema, 'user' => $this->user])
 			->willReturn('%PDF-1.7 record');
 
 		$response = $this->controller()->show(register: 'zaken', schema: 'zaak', id: 'uuid-42');

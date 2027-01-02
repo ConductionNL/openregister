@@ -133,6 +133,10 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\DenyRowSql::class)]
 class UnknownMetadataConditionFailsClosedTest extends TestCase {
 
 	/**

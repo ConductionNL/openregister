@@ -13,24 +13,25 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Db\ExportRun;
 use OCA\OpenRegister\Db\ExportRunMapper;
+use OCA\OpenRegister\Db\ExportRunMapperInterface;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRunWriter;
 use OCA\OpenRegister\Service\Export\ExportRunContent;
 use OCA\OpenRegister\Service\Export\ExportRunFile;
 use OCA\OpenRegister\Service\Export\ExportRunOrigin;
 use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCP\Files\File;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRunWriter
- * @uses   \OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue
- * @uses   \OCA\OpenRegister\Service\Export\ExportRunContent
- * @uses   \OCA\OpenRegister\Service\Export\ExportRunFile
- * @uses   \OCA\OpenRegister\Service\Export\ExportRunOrigin
- * @uses   \OCA\OpenRegister\Db\ExportRun
- */
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunContent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Export\ExportRunOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ExportRun::class)]
+#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetExportRunWriter::class)]
 final class ExampleSetExportRunWriterTest extends TestCase {
 
 	/** @var ExportRunRecorder&MockObject */
@@ -56,7 +57,7 @@ final class ExampleSetExportRunWriterTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap([
 			[ExportRunRecorder::class, $this->recorder],
-			[ExportRunMapper::class, $this->mapper],
+			[ExportRunMapperInterface::class, $this->mapper],
 		]);
 		$this->file = $this->createMock(File::class);
 		$this->file->method('getId')->willReturn(55);

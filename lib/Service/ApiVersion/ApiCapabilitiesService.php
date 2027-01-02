@@ -247,6 +247,7 @@ class ApiCapabilitiesService implements ApiCapabilitiesServiceInterface, UploadC
 	 *
 	 * @spec openspec/specs/api-surface-governance/spec.md
 	 */
+	#[\Override]
 	public function uploadCeilingBytes(): int|null {
 		$candidates = [];
 		foreach (['upload_max_filesize', 'post_max_size'] as $directive) {

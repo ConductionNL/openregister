@@ -39,29 +39,36 @@ use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Service\Object\DeletionStore;
 use OCA\OpenRegister\Service\Object\DeletionTarget;
 use OCA\OpenRegister\Service\Object\ObjectRemoval;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Folder;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Object\ObjectRemoval
- * @uses   \OCA\OpenRegister\Service\Object\AuditRecording
- * @uses   \OCA\OpenRegister\Service\Object\DeletionAttribution
- * @uses   \OCA\OpenRegister\Service\Object\DeletionDelegates
- * @uses   \OCA\OpenRegister\Service\Object\DeletionRecording
- * @uses   \OCA\OpenRegister\Service\Object\DeletionStore
- * @uses   \OCA\OpenRegister\Service\Object\DeletionTarget
- * @uses   \OCA\OpenRegister\Service\Object\DraftRemovalRecord
- * @uses   \OCA\OpenRegister\Service\Object\ObjectEventGate
- * @uses   \OCA\OpenRegister\Service\Object\RemovedDraft
- *
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectDelete::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\AuditRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionDelegates::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionRecording::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionStore::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeletionTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftRemovalRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RemovedDraft::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ObjectRemoval::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectRemovalTest extends TestCase {
 
 	/**
@@ -181,9 +188,8 @@ class ObjectRemovalTest extends TestCase {
 	 * @param string|null $binding The folder binding.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unboundFolders
 	 */
+	#[DataProvider('unboundFolders')]
 	public function testAnObjectWithoutAFolderAsksTheFileServiceNothing(?string $binding): void {
 		$files = $this->createMock(ObjectFolderLookupInterface::class);
 		$files->expects($this->never())->method('getObjectFolder');

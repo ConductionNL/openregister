@@ -102,15 +102,15 @@ final class FlowRunKit {
 	}//end graph()
 
 	/**
-	 * Which published step a direct-invoke run names, and the caller's config it accepts.
+	 * The runner of a direct-invoke run's one node.
 	 *
-	 * @return FlowNodeCallerConfig The lookup.
+	 * @return FlowNodeRunner The runner.
 	 *
-	 * @spec openspec/specs/flow-runs/spec.md
+	 * @spec openspec/specs/flow-run-node/spec.md#requirement-a-node-type-opts-in-to-direct-invocation
 	 */
-	public function callerConfig(): FlowNodeCallerConfig {
-		return new FlowNodeCallerConfig(registry: $this->walk->registry, logger: $this->logger);
-	}//end callerConfig()
+	public function nodeRunner(): FlowNodeRunner {
+		return new FlowNodeRunner(kit: $this, walk: $this->walk, logger: $this->logger);
+	}//end nodeRunner()
 
 	/**
 	 * One walk of a run through the engine, with its write-back or failure.

@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck;
 use Opis\JsonSchema\ValidationResult;
 use stdClass;
 

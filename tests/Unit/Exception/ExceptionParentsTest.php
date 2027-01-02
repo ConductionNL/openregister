@@ -71,7 +71,7 @@ final class ExceptionParentsTest extends TestCase {
 			'ImportCancelledException'                    => [\OCA\OpenRegister\Service\Import\ImportCancelledException::class, \RuntimeException::class],
 			'MaintenanceModeHeldException'                => [\OCA\OpenRegister\Middleware\MaintenanceModeHeldException::class, \Exception::class],
 			'DuplicateDispatchException'                  => [\OCA\OpenRegister\Notifications\Db\DuplicateDispatchException::class, \RuntimeException::class],
-			'TalkSendException'                           => [\OCA\OpenRegister\Notifications\Service\Notification\TalkSendException::class, \RuntimeException::class],
+			'TalkSendException'                           => [\OCA\OpenRegister\Kernel\Contracts\Notifications\TalkSendException::class, \RuntimeException::class],
 			'TimelinePermissionException'                 => [\OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException::class, \Exception::class],
 			'TaskSubjectWriteRefusedException'            => [\OCA\OpenRegister\Exception\TaskSubjectWriteRefusedException::class, \RuntimeException::class],
 			'UploadPartSizeOutOfRangeException'           => [\OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException::class, \InvalidArgumentException::class],
@@ -144,7 +144,7 @@ final class ExceptionParentsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('bareExceptions')]
-	public function testABareExceptionPassesMessageCodeAndCauseOn(string $class): void {
+	public function testABareExceptionPassesMessageCodeAndCauseOn(string $class, string $parent): void {
 		$cause     = new RuntimeException('cause');
 		$exception = new $class('Something was refused.', 12, $cause);
 

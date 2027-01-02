@@ -43,6 +43,7 @@ use Symfony\Component\Workflow\Workflow;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSuspension::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowPendingCommit::class)]
 final class FlowStreamHopDirectTest extends TestCase {
 
 	/**
@@ -176,7 +177,7 @@ final class FlowStreamHopDirectTest extends TestCase {
 		$resumeAt = new DateTime('2026-12-07T09:00:00+00:00');
 		$this->workflow->method('getEnabledTransitions')->willReturn($enabled);
 		$this->streams->method('pathOf')->willReturn('1');
-		$this->streams->expects($this->once())->method('workRemains')->with($enabled, [], 's-2')->willReturn(true);
+		$this->streams->expects($this->once())->method('workRemains')->with($enabled, new \OCA\OpenRegister\Service\Flow\FlowPendingCommit(settling: 's-2'))->willReturn(true);
 		$this->streams->expects($this->once())->method('park')->with(
 			$this->callback(
 				static fn (FlowStreamHalt $halt): bool => $halt->streamId === 's-2'

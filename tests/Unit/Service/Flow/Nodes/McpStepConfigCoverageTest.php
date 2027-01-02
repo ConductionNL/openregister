@@ -23,17 +23,18 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 use OCA\OpenRegister\Kernel\Contracts\McpEndpoint;
 use OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpEndpoint
- * @uses   \OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused
- *
  * @spec openspec/specs/flow-mcp/spec.md#requirement-a-flow-step-calls-a-tool-on-an-external-mcp-server-req-fmcp-002
  */
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\McpToolCallRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\McpStepConfig::class)]
 final class McpStepConfigCoverageTest extends TestCase {
 
 	private const VALID = ['serverUrl' => 'https://mcp.example.org/rpc', 'toolName' => 'lookup'];
@@ -128,20 +129,20 @@ final class McpStepConfigCoverageTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testArguments(): void {
+	public function testArgumentsComeFromAnArrayOrJsonText(): void {
 		$this->assertSame(['a' => 1], $this->config->arguments(config: ['arguments' => ['a' => 1]]));
 		$this->assertSame(['a' => [1, 2]], $this->config->arguments(config: ['arguments' => '{"a": [1, 2]}']));
 		$this->assertSame([], $this->config->arguments(config: []));
 		$this->assertSame([], $this->config->arguments(config: ['arguments' => '']));
 		$this->assertSame([], $this->config->arguments(config: ['arguments' => '{}']));
-	}//end testArguments()
+	}//end testArgumentsComeFromAnArrayOrJsonText()
 
 	/**
 	 * The endpoint carries the trimmed url, the credential and the acting user.
 	 *
 	 * @return void
 	 */
-	public function testEndpoint(): void {
+	public function testTheEndpointCarriesUrlCredentialAndUser(): void {
 		$endpoint = $this->config->endpoint(
 			config: ['serverUrl' => ' https://h/rpc ', 'credentialId' => ' c-1 '],
 			context: ['credentialIdentity' => ' svc ', 'runAs' => 'alice']
@@ -151,7 +152,7 @@ final class McpStepConfigCoverageTest extends TestCase {
 		$this->assertSame('https://h/rpc', $endpoint->url);
 		$this->assertSame('c-1', $endpoint->credentialId);
 		$this->assertSame('svc', $endpoint->actingUserId);
-	}//end testEndpoint()
+	}//end testTheEndpointCarriesUrlCredentialAndUser()
 
 	/**
 	 * A blank credential id is none.
@@ -181,20 +182,20 @@ final class McpStepConfigCoverageTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testResultKey(): void {
+	public function testTheResultKeyDefaultsToMcp(): void {
 		$this->assertSame('mcp', McpStepConfig::DEFAULT_RESULT_KEY);
 		$this->assertSame('mcp', $this->config->resultKey(config: ['resultKey' => ' ']));
 		$this->assertSame('mcp', $this->config->resultKey(config: []));
 		$this->assertSame('out', $this->config->resultKey(config: ['resultKey' => ' out ']));
-	}//end testResultKey()
+	}//end testTheResultKeyDefaultsToMcp()
 
 	/**
 	 * A tool error names the tool and its text, or says no details were given.
 	 *
 	 * @return void
 	 */
-	public function testToolError(): void {
+	public function testAToolErrorNamesTheToolAndItsText(): void {
 		$this->assertSame('The MCP tool lookup reported an error: rate limited', $this->config->toolError(toolName: 'lookup', text: 'rate limited')->getMessage());
 		$this->assertSame('The MCP tool lookup reported an error: no details given', $this->config->toolError(toolName: 'lookup', text: '')->getMessage());
-	}//end testToolError()
+	}//end testAToolErrorNamesTheToolAndItsText()
 }//end class

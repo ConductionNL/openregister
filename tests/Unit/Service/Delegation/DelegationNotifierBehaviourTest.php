@@ -82,7 +82,7 @@ class DelegationNotifierBehaviourTest extends TestCase {
 		$this->notification->expects($this->once())->method('setUser')->with('bob')->willReturnSelf();
 		$this->notification->expects($this->once())->method('setObject')->with('delegation', 'g-1')->willReturnSelf();
 		$this->notification->expects($this->once())->method('setSubject')
-			->with('delegation_consent_requested', ['principal' => 'alice', 'actingAs' => 'bob', 'grantUuid' => 'g-1'])
+			->with('delegation_consent_requested', ['principal' => 'alice', 'actingAs' => 'bob', 'grantUuid' => 'g-1', 'scope' => '', 'expiresAt' => ''])
 			->willReturnSelf();
 		$this->manager->expects($this->once())->method('notify')->with($this->notification);
 

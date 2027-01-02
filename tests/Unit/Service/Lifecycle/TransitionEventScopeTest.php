@@ -1,19 +1,12 @@
 <?php
 
 /**
- * Unit tests for TransitionEventScope.
- *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Tests
- * @package  OCA\OpenRegister\Tests\Unit\Service\Lifecycle
- *
- * @author    Conduction Development Team <info@conduction.nl>
- * @copyright 2026 Conduction B.V.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- *
- * @link https://OpenRegister.app
+ * TransitionEventScope::of directly: the register and schema a transition
+ * event advertises, as slugs under the slug contract and as ids without it,
+ * falling back to the id when a slug is missing or its lookup fails.
  *
  * @spec openspec/specs/object-lifecycle/spec.md
  */
@@ -22,152 +15,154 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
+// phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
+
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Lifecycle\TransitionEventScope;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
-/**
- * The register and schema a transitioned event advertises: slugs by default, ids on opt-out or a miss.
- */
-#[CoversClass(TransitionEventScope::class)]
-class TransitionEventScopeTest extends TestCase {
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+class TransitionEventScopeTest extends TestCase
+{
+    /**
+     * Reads the register slug.
+     *
+     * @var RegisterMapperInterface&MockObject
+     */
+    private RegisterMapperInterface&MockObject $registers;
 
-	/** @var RegisterMapperInterface&MockObject */
-	private RegisterMapperInterface $registerMapper;
+    /**
+     * Reads the schema slug.
+     *
+     * @var SchemaMapperInterface&MockObject
+     */
+    private SchemaMapperInterface&MockObject $schemas;
 
-	/** @var SchemaMapperInterface&MockObject */
-	private SchemaMapperInterface $schemaMapper;
+    /**
+     * Holds the slug-contract flag.
+     *
+     * @var IAppConfig&MockObject
+     */
+    private IAppConfig&MockObject $config;
 
-	/** @var IAppConfig&MockObject */
-	private IAppConfig $appConfig;
+    /**
+     * Takes the debug line of a missed slug.
+     *
+     * @var LoggerInterface&MockObject
+     */
+    private LoggerInterface&MockObject $logger;
 
-	/** @var LoggerInterface&MockObject */
-	private LoggerInterface $logger;
+    protected function setUp(): void
+    {
+        $this->registers = $this->createMock(RegisterMapperInterface::class);
+        $this->schemas   = $this->createMock(SchemaMapperInterface::class);
+        $this->config    = $this->createMock(IAppConfig::class);
+        $this->logger    = $this->createMock(LoggerInterface::class);
+    }
 
-	/**
-	 * Build the doubles; the slug contract is on unless a test says otherwise.
-	 *
-	 * @return void
-	 */
-	protected function setUp(): void {
-		parent::setUp();
-		$this->registerMapper = $this->createMock(originalClassName: RegisterMapperInterface::class);
-		$this->schemaMapper   = $this->createMock(originalClassName: SchemaMapperInterface::class);
-		$this->appConfig      = $this->createMock(originalClassName: IAppConfig::class);
-		$this->logger         = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->appConfig->method('getValueString')->willReturn('yes');
-	}//end setUp()
+    public function testSlugContractAdvertisesBothSlugs(): void
+    {
+        $this->contract('yes');
+        $this->registers->expects($this->once())->method('find')->with('7')->willReturn($this->register('cases'));
+        $this->schemas->expects($this->once())->method('find')->with('12', [], true, false)->willReturn($this->schema('case'));
 
-	/**
-	 * The scope under test.
-	 *
-	 * @return TransitionEventScope The scope.
-	 */
-	private function scope(): TransitionEventScope {
-		return new TransitionEventScope(
-			registerMapper: $this->registerMapper,
-			schemaMapper: $this->schemaMapper,
-			appConfig: $this->appConfig,
-			logger: $this->logger
-		);
-	}//end scope()
+        $ref = $this->scope()->of($this->object());
 
-	/**
-	 * An object in register 3, schema 5.
-	 *
-	 * @return ObjectEntity The object.
-	 */
-	private function object(): ObjectEntity {
-		$object = new ObjectEntity();
-		$object->setRegister('3');
-		$object->setSchema('5');
+        $this->assertSame('cases', $ref->register);
+        $this->assertSame('case', $ref->schema);
+    }
 
-		return $object;
-	}//end object()
+    public function testOptedOutInstanceKeepsTheIdsWithoutLookups(): void
+    {
+        $this->contract('no');
+        $this->registers->expects($this->never())->method('find');
+        $this->schemas->expects($this->never())->method('find');
 
-	/**
-	 * With the slug contract on, the event carries the register and schema slugs.
-	 *
-	 * @return void
-	 */
-	public function testTheSlugsAreAdvertisedByDefault(): void {
-		$register = new Register();
-		$register->setSlug('cases');
-		$schema = new Schema();
-		$schema->setSlug('case');
-		$this->registerMapper->method('find')->willReturn($register);
-		$this->schemaMapper->method('find')->willReturn($schema);
+        $ref = $this->scope()->of($this->object());
 
-		$ref = $this->scope()->of(object: $this->object());
+        $this->assertSame('7', $ref->register);
+        $this->assertSame('12', $ref->schema);
+    }
 
-		$this->assertSame(expected: 'cases', actual: $ref->register);
-		$this->assertSame(expected: 'case', actual: $ref->schema);
-	}//end testTheSlugsAreAdvertisedByDefault()
+    public function testFailedLookupKeepsTheIdAndLogsItsKind(): void
+    {
+        $this->contract('yes');
+        $this->registers->method('find')->willReturn($this->register('cases'));
+        $this->schemas->method('find')->willThrowException(new DoesNotExistException('gone'));
+        $this->logger->expects($this->once())->method('debug')->with(
+            '[TransitionEngine] Schema slug not resolved, keeping the id',
+            ['schema' => '12', 'exception' => 'gone']
+        );
 
-	/**
-	 * An instance that opted out of the slug contract keeps the numeric ids, with no lookup.
-	 *
-	 * @return void
-	 */
-	public function testAnInstanceThatOptedOutKeepsTheIds(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('no');
-		$this->registerMapper->expects($this->never())->method('find');
-		$this->schemaMapper->expects($this->never())->method('find');
+        $ref = $this->scope()->of($this->object());
 
-		$scope = new TransitionEventScope(
-			registerMapper: $this->registerMapper,
-			schemaMapper: $this->schemaMapper,
-			appConfig: $appConfig,
-			logger: $this->logger
-		);
-		$ref = $scope->of(object: $this->object());
+        $this->assertSame('cases', $ref->register);
+        $this->assertSame('12', $ref->schema);
+    }
 
-		$this->assertSame(expected: '3', actual: $ref->register);
-		$this->assertSame(expected: '5', actual: $ref->schema);
-	}//end testAnInstanceThatOptedOutKeepsTheIds()
+    public function testEmptySlugKeepsTheId(): void
+    {
+        $this->contract('yes');
+        $this->registers->method('find')->willReturn($this->register(''));
+        $this->schemas->method('find')->willReturn($this->schema('case'));
+        $this->logger->expects($this->never())->method('debug');
 
-	/**
-	 * A slug that does not resolve falls back to the id and is only logged at debug level.
-	 *
-	 * @return void
-	 */
-	public function testALookupThatFailsFallsBackToTheId(): void {
-		$this->registerMapper->method('find')->willThrowException(new RuntimeException('gone'));
-		$this->schemaMapper->method('find')->willThrowException(new RuntimeException('gone'));
-		$this->logger->expects($this->exactly(count: 2))->method('debug');
+        $ref = $this->scope()->of($this->object());
 
-		$ref = $this->scope()->of(object: $this->object());
+        $this->assertSame('7', $ref->register);
+        $this->assertSame('case', $ref->schema);
+    }
 
-		$this->assertSame(expected: '3', actual: $ref->register);
-		$this->assertSame(expected: '5', actual: $ref->schema);
-	}//end testALookupThatFailsFallsBackToTheId()
+    private function contract(string $value): void
+    {
+        $this->config->method('getValueString')
+            ->with('openregister', TransitionEventScope::SLUG_CONTRACT_FLAG, TransitionEventScope::SLUG_CONTRACT_DEFAULT)
+            ->willReturn($value);
+    }
 
-	/**
-	 * An empty or missing slug also falls back to the id, per side.
-	 *
-	 * @return void
-	 */
-	public function testAnEmptySlugFallsBackToTheId(): void {
-		$register = new Register();
-		$register->setSlug('');
-		$schema = new Schema();
-		$schema->setSlug('case');
-		$this->registerMapper->method('find')->willReturn($register);
-		$this->schemaMapper->method('find')->willReturn($schema);
+    private function scope(): TransitionEventScope
+    {
+        return new TransitionEventScope(
+            registerMapper: $this->registers,
+            schemaMapper: $this->schemas,
+            appConfig: $this->config,
+            logger: $this->logger,
+        );
+    }
 
-		$ref = $this->scope()->of(object: $this->object());
+    private function object(): ObjectEntity
+    {
+        $object = new ObjectEntity();
+        $object->setRegister('7');
+        $object->setSchema('12');
+        return $object;
+    }
 
-		$this->assertSame(expected: '3', actual: $ref->register);
-		$this->assertSame(expected: 'case', actual: $ref->schema);
-	}//end testAnEmptySlugFallsBackToTheId()
-}//end class
+    private function register(string $slug): Register
+    {
+        $register = new Register();
+        $register->setSlug($slug);
+        return $register;
+    }
+
+    private function schema(string $slug): Schema
+    {
+        $schema = new Schema();
+        $schema->setSlug($slug);
+        return $schema;
+    }
+}

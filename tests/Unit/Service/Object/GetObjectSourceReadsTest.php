@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Object\GetObjectSourceReads;
 use OCA\OpenRegister\Service\Object\GetObjectSources;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\Object\ObjectSourceBinding;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -54,7 +55,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ObjectSourceBinding::class)]
 #[UsesClass(ObjectFindRequest::class)]
 #[UsesClass(ObjectListRequest::class)]
-#[UsesClass(ObjectSelection::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(PermissionAsk::class)]
 #[UsesClass(ReadScope::class)]
@@ -63,6 +63,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ObjectReadChecks::class)]
 final class GetObjectSourceReadsTest extends TestCase
 {
 
@@ -143,7 +144,7 @@ final class GetObjectSourceReadsTest extends TestCase
      */
     private static function findRequest(bool $rbac): ObjectFindRequest
     {
-        return new ObjectFindRequest(id: 'x1', extend: null, files: false, rbac: $rbac, multitenancy: true, audit: false);
+        return new ObjectFindRequest(id: 'x1', extend: null, files: false, checks: new ObjectReadChecks(rbac: $rbac, multitenancy: true, audit: false));
     }//end findRequest()
 
     /**
@@ -321,4 +322,35 @@ final class GetObjectSourceReadsTest extends TestCase
         $this->assertSame([], $this->reads()->findAll(source: new ObjectSourceBinding(provider: $provider, register: new Register(), schema: $schema), request: new ObjectListRequest()));
         $this->assertSame([], $this->reads()->findAll(source: new ObjectSourceBinding(provider: null, register: new Register(), schema: $schema), request: new ObjectListRequest()));
     }//end testFindAllUnboundedAndWithoutAProvider()
+
+    /**
+     * A find without a register is not found, and the provider is not asked.
+     *
+     * @return void
+     */
+    public function testFindWithoutARegisterIsNotFound(): void
+    {
+        $provider = $this->provider();
+        $provider->expects($this->never())->method('find');
+        $binding = new ObjectSourceBinding(provider: $provider, register: null, schema: self::virtualSchema());
+
+        $this->expectException(DoesNotExistException::class);
+        $this->expectExceptionMessage('Object x1 not found');
+
+        $this->reads()->find(source: $binding, request: self::findRequest(rbac: true));
+    }//end testFindWithoutARegisterIsNotFound()
+
+    /**
+     * A list without a register is empty, and the provider is not asked.
+     *
+     * @return void
+     */
+    public function testFindAllWithoutARegisterIsEmpty(): void
+    {
+        $provider = $this->provider();
+        $provider->expects($this->never())->method('findAll');
+        $binding = new ObjectSourceBinding(provider: $provider, register: null, schema: self::virtualSchema());
+
+        $this->assertSame([], $this->reads()->findAll(source: $binding, request: new ObjectListRequest()));
+    }//end testFindAllWithoutARegisterIsEmpty()
 }//end class

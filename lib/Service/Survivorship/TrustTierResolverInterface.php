@@ -43,7 +43,7 @@ interface TrustTierResolverInterface {
 	 *
 	 * @return string|null The effective tier, or null when no row applies.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function resolveTier(TierResolutionRun $run, array $trustRows): ?string;
 
@@ -58,7 +58,7 @@ interface TrustTierResolverInterface {
 	 *
 	 * @return string The (possibly stepped-down) tier.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function applyFreshnessDecay(TierPosition $position, SourceFreshness $freshness): string;
 
@@ -72,7 +72,7 @@ interface TrustTierResolverInterface {
 	 *
 	 * @return string The stepped-down tier.
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function stepDown(string $tier, array $tierOrder): string;
 
@@ -85,7 +85,7 @@ interface TrustTierResolverInterface {
 	 *
 	 * @return int Rank (0 = weakest declared tier; -1 = unknown).
 	 *
-	 * @spec openspec/changes/mdm-survivorship-engine/tasks.md#1.1
+	 * @spec openspec/specs/mdm-survivorship/spec.md
 	 */
 	public function tierRank(string $tier, array $tierOrder): int;
 }//end interface

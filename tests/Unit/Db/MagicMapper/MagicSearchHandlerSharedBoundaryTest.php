@@ -52,31 +52,20 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
 class MagicSearchHandlerSharedBoundaryTest extends TestCase {
 
 	/**
-	 * The handler answers with the very rules object it was given.
-	 *
-	 * @return void
-	 */
-	public function testTheGivenRulesAreTheHandlersRules(): void {
-		$access  = $this->access();
-		$rules   = new OrganisationBoundaryRules(access: $access);
-		$handler = $this->handler(access: $access, rules: $rules);
-
-		self::assertSame(expected: $rules, actual: $handler->getOrganisationBoundary());
-	}//end testTheGivenRulesAreTheHandlersRules()
-
-	/**
 	 * A read the caller runs outside the organisation context through the
-	 * shared rules is outside it for the handler too.
+	 * rules it read from the handler is outside it for the handler too.
 	 *
 	 * @return void
 	 */
 	public function testAReadOutsideTheContextIsSharedWithTheHandler(): void {
-		$access  = $this->access();
-		$rules   = new OrganisationBoundaryRules(access: $access);
-		$handler = $this->handler(access: $access, rules: $rules);
+		$handler = $this->handler(access: $this->access());
+		$rules   = $handler->getOrganisationBoundary();
 		$schema  = new Schema();
 		$posture = new ReadPosture(rbac: false, multitenancy: false, multitenancyExplicit: false);
 
@@ -96,18 +85,18 @@ class MagicSearchHandlerSharedBoundaryTest extends TestCase {
 	}//end testAReadOutsideTheContextIsSharedWithTheHandler()
 
 	/**
-	 * Without given rules the handler creates its own once and keeps them.
+	 * The handler creates its rules once and keeps them.
 	 *
 	 * @return void
 	 */
-	public function testWithoutGivenRulesTheHandlerCreatesThemOnce(): void {
-		$handler = $this->handler(access: $this->access(), rules: null);
+	public function testTheHandlerCreatesItsRulesOnce(): void {
+		$handler = $this->handler(access: $this->access());
 
 		$first = $handler->getOrganisationBoundary();
 
 		self::assertInstanceOf(expected: OrganisationBoundaryRules::class, actual: $first);
 		self::assertSame(expected: $first, actual: $handler->getOrganisationBoundary());
-	}//end testWithoutGivenRulesTheHandlerCreatesThemOnce()
+	}//end testTheHandlerCreatesItsRulesOnce()
 
 	/**
 	 * The access collaborators, all mocked.
@@ -116,33 +105,31 @@ class MagicSearchHandlerSharedBoundaryTest extends TestCase {
 	 */
 	private function access(): MagicSearchAccess {
 		return new MagicSearchAccess(
-			rbacHandler: $this->createMock(originalClassName: MagicRbacHandler::class),
-			organizationHandler: $this->createMock(originalClassName: MagicOrganizationHandler::class),
-			relatedRows: $this->createMock(originalClassName: RelatedRowQueryApplier::class),
-			explicitReveal: $this->createMock(originalClassName: ExplicitRevealInterface::class)
+			rbacHandler: $this->createMock(type: MagicRbacHandler::class),
+			organizationHandler: $this->createMock(type: MagicOrganizationHandler::class),
+			relatedRows: $this->createMock(type: RelatedRowQueryApplier::class),
+			explicitReveal: $this->createMock(type: ExplicitRevealInterface::class)
 		);
 	}//end access()
 
 	/**
 	 * A search handler on a mocked connection.
 	 *
-	 * @param MagicSearchAccess              $access The access collaborators.
-	 * @param OrganisationBoundaryRules|null $rules  The rules to give it, or none.
+	 * @param MagicSearchAccess $access The access collaborators.
 	 *
 	 * @return MagicSearchHandler The handler.
 	 */
-	private function handler(MagicSearchAccess $access, ?OrganisationBoundaryRules $rules): MagicSearchHandler {
+	private function handler(MagicSearchAccess $access): MagicSearchHandler {
 		$logger = new NullLogger();
 
 		return new MagicSearchHandler(
 			core: new MagicSearchCore(
-				db: $this->createMock(originalClassName: IDBConnection::class),
+				db: $this->createMock(type: IDBConnection::class),
 				logger: $logger,
 				schemaTypeConverter: new SchemaTypeConverter(),
 				dateTimeNormalizer: new DateTimeNormalizer(logger: $logger)
 			),
-			access: $access,
-			organisationBoundary: $rules
+			access: $access
 		);
 	}//end handler()
 }//end class

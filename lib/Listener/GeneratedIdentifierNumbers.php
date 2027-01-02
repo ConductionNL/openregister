@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -30,6 +30,7 @@ namespace OCA\OpenRegister\Listener;
 use DateTimeImmutable;
 use OCA\OpenRegister\Kernel\Contracts\Core\RunningNumbersInterface;
 use OCA\OpenRegister\Service\Schemas\GeneratedIdentifierDeclarationInterface;
+use OCA\OpenRegister\Service\Schemas\SequenceDraw;
 use OCP\IConfig;
 use RuntimeException;
 
@@ -64,7 +65,7 @@ final class GeneratedIdentifierNumbers {
 	 *
 	 * @return string|null The rendered identifier, or null when the supplied value is kept.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-property-declares-a-generated-identifier-from-a-sequence-and-a-format
 	 */
 	public function numberFor(GeneratedIdentifierIssueRun $run, string $field): ?string {
 		$declaration = $run->declarations[$field];
@@ -94,17 +95,14 @@ final class GeneratedIdentifierNumbers {
 	 *
 	 * @throws RuntimeException When every value tried is reserved.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	private function firstUnreserved(GeneratedIdentifierCounter $counter, DateTimeImmutable $moment): string {
 		$declaration = $counter->declaration;
 		$scope       = $counter->scopeKey(period: $declaration->periodAt(moment: $moment));
 		for ($tried = 0; $tried <= GeneratedIdentifierDeclarationInterface::MAX_RESERVED_SKIPS; $tried++) {
-			$value = $declaration->render(
-				sequenceValue: $this->sequences->reserveNext($scope),
-				moment: $moment,
-				randomKey: $this->randomKey(declaration: $declaration)
-			);
+			$draw  = new SequenceDraw(value: $this->sequences->reserveNext($scope), randomKey: $this->randomKey(declaration: $declaration));
+			$value = $declaration->render(draw: $draw, moment: $moment);
 			if ($declaration->isReserved(value: $value) === false) {
 				return $value;
 			}
@@ -123,7 +121,7 @@ final class GeneratedIdentifierNumbers {
 	 *
 	 * @throws RuntimeException When the instance has no secret to key a random sequence with.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
 	private function randomKey(GeneratedIdentifierDeclarationInterface $declaration): ?string {
 		if ($declaration->isRandom() === false) {
@@ -151,7 +149,7 @@ final class GeneratedIdentifierNumbers {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-generated-identifier-is-frozen-after-creation
 	 */
 	private function advancePast(GeneratedIdentifierCounter $counter, string $value): void {
 		$parsed = $counter->declaration->parse(value: $value);

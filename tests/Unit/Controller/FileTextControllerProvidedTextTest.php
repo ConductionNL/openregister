@@ -51,6 +51,14 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Files\Service\ProvidedTextRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationPlanner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\AnonymizeRequestOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessScopes::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileTextEndpoints::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ManualEntityEndpoint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\PdfAnonymisationFailure::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Controller\Support\ProvidedTextReader::class)]
 final class FileTextControllerProvidedTextTest extends TestCase {
 
 	private const WORDS = [
@@ -159,6 +167,7 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 		$response = $this->controller(['text' => 'Iets anders'], [$this->file(false)])->provideFileText(42);
 
 		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(expected: ['success' => false, 'message' => 'You may not change this file.', 'fileId' => 42], actual: $response->getData());
 	}//end testAReadOnlyShareMayNotRewriteTheText()
 
 	public function testAFileTheCallerCannotOpenIsNotFound(): void {
@@ -167,6 +176,7 @@ final class FileTextControllerProvidedTextTest extends TestCase {
 		$response = $this->controller(['text' => 'Iets'], [])->provideFileText(42);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(expected: ['success' => false, 'message' => 'File not found.', 'fileId' => 42], actual: $response->getData());
 	}//end testAFileTheCallerCannotOpenIsNotFound()
 
 	public function testABoxOutsideTheImageIsRefusedBeforeAnythingIsStored(): void {

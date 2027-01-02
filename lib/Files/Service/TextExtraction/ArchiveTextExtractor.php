@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use ZipArchive;
  * text returned here. A member path is only ever used as a name inside the
  * archive, never against the file system.
  *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+ * @spec openspec/specs/text-extraction/spec.md
  */
 class ArchiveTextExtractor {
 
@@ -89,7 +89,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function opens(string $mimeType): bool {
@@ -104,7 +104,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function handles(string $mimeType): bool {
@@ -118,7 +118,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public static function isZip(string $mimeType): bool {
 		return in_array($mimeType, self::ZIP_TYPES, true);
@@ -131,7 +131,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	public static function isUnsupportedArchive(string $mimeType): bool {
 		return in_array($mimeType, self::UNSUPPORTED_TYPES, true);
@@ -144,7 +144,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return ArchiveExtraction The member texts and what could not be read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function extractFile(File $file): ArchiveExtraction {
 		$mimeType = (string) $file->getMimeType();
@@ -174,7 +174,7 @@ class ArchiveTextExtractor {
 				return $this->unreadable(archiveType: $mimeType, name: (string) $file->getName());
 			}
 
-			return $this->extractPath(path: $path, archiveType: $mimeType);
+			return $this->extractPath(archive: new ArchiveOnDisk(path: $path, archiveType: $mimeType));
 		} finally {
 			// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
 			unlink($path);
@@ -205,19 +205,18 @@ class ArchiveTextExtractor {
 	/**
 	 * The text of each member of a zip archive on disk.
 	 *
-	 * @param string             $path        The archive path.
-	 * @param string             $archiveType The archive MIME type.
-	 * @param ArchiveBounds|null $bounds      The bounds; the file settings when null.
+	 * @param ArchiveOnDisk      $archive The archive path and its MIME type.
+	 * @param ArchiveBounds|null $bounds  The bounds; the file settings when null.
 	 *
 	 * @return ArchiveExtraction The member texts and what could not be read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
-	public function extractPath(string $path, string $archiveType='application/zip', ?ArchiveBounds $bounds=null): ArchiveExtraction {
-		$extraction = new ArchiveExtraction(archiveType: $archiveType);
-		$listing    = $this->enumerator->enumeratePath(path: $path, bounds: $bounds);
-		$zip        = self::openZip(path: $path);
+	public function extractPath(ArchiveOnDisk $archive, ?ArchiveBounds $bounds=null): ArchiveExtraction {
+		$extraction = new ArchiveExtraction(archiveType: $archive->archiveType);
+		$listing    = $this->enumerator->enumeratePath(path: $archive->path, bounds: $bounds);
+		$zip        = self::openZip(path: $archive->path);
 		if ($zip === null) {
 			$extraction->addUnread(path: '', reason: 'unreadable');
 			return $extraction;
@@ -241,7 +240,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
 	 */
 	private static function noteStop(ArchiveListing $listing, ArchiveExtraction $extraction): void {
 		if ($listing->stoppedAt() !== null) {
@@ -381,7 +380,7 @@ class ArchiveTextExtractor {
 	 *
 	 * @return string|null The text, or null for a type without an extractor.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	public function memberText(string $bytes, string $mimeType): ?string {
 		return $this->reader->memberText(bytes: $bytes, mimeType: $mimeType);

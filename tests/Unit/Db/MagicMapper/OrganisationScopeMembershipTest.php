@@ -13,14 +13,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Whether an organisation scope holds an object's organisation, for every
  * scope mode, with and without an organisation on the object.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeMembership::class)]
 class OrganisationScopeMembershipTest extends TestCase {
 
 	/**
@@ -54,9 +55,8 @@ class OrganisationScopeMembershipTest extends TestCase {
 	 * @param bool                 $expected     Whether the scope holds it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTheScopeHoldsTheOrganisationAsItsModeSays(array $scope, ?string $organisation, bool $expected): void {
 		$this->assertSame($expected, OrganisationScopeMembership::holds($scope, $organisation));
 	}

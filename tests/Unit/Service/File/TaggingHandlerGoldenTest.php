@@ -230,6 +230,22 @@ class TaggingHandlerGoldenTest extends TestCase {
 				return $this->tagsMatching(pattern: $pattern);
 			}
 		);
+		$manager->method('getTag')->willReturnCallback(
+			function (string $tagName, bool $userVisible, bool $userAssignable) use ($scenario): ISystemTag {
+				$this->calls[] = 'getTag(' . $tagName . ', ' . var_export($userVisible, true) . ', ' . var_export($userAssignable, true) . ')';
+				if (($scenario['all'] ?? null) === 'throw') {
+					throw new RuntimeException('store down');
+				}
+
+				foreach ($this->store as $id => $data) {
+					if ($data['name'] === $tagName && $data['visible'] === $userVisible && $data['assignable'] === $userAssignable) {
+						return $this->tag(id: (string)$id);
+					}
+				}
+
+				throw new TagNotFoundException('no such tag');
+			}
+		);
 		$manager->method('getTagsByIds')->willReturnCallback(
 			function ($ids) use ($scenario): array {
 				$this->calls[] = 'getTagsByIds(' . json_encode($ids) . ')';

@@ -119,6 +119,9 @@ final class FlowTaskListenerRegistrarTest extends TestCase {
 			[ObjectCreatedEvent::class, ApplicationPublishListener::class],
 			[ObjectUpdatedEvent::class, ApplicationPublishListener::class],
 			[ObjectDeletedEvent::class, ApplicationPublishListener::class],
+			[ObjectCreatedEvent::class, LifecycleScheduleListener::class],
+			[ObjectUpdatedEvent::class, LifecycleScheduleListener::class],
+			[ObjectDeletedEvent::class, LifecycleScheduleListener::class],
 		];
 
 		$cases = [];

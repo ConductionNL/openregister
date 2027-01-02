@@ -223,7 +223,8 @@ class AggregationThresholdListener implements IEventListener {
 
 		// SchemaMapper resolves slug/uuid/id.
 		try {
-			return $this->schemaMapper->find($schemaRef);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

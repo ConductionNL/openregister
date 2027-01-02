@@ -55,6 +55,13 @@ final class ReportGroupRanking {
 	public const DIRECTIONS = ['asc', 'desc'];
 
 	/**
+	 * The ordering options with a fixed set of values, and those values.
+	 *
+	 * @var array<string, list<string>>
+	 */
+	private const CHOICES = ['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS];
+
+	/**
 	 * The label of the rest row when the section names none.
 	 *
 	 * @var string
@@ -122,18 +129,31 @@ final class ReportGroupRanking {
 	 * @return string|null
 	 */
 	private static function choiceProblem(array $section): ?string {
-		foreach (['orderBy' => self::ORDER_FIELDS, 'direction' => self::DIRECTIONS] as $option => $allowed) {
-			if ($option === 'orderBy' && is_array($section['orderBy'] ?? null) === true) {
-				continue;
-			}
-
-			if (isset($section[$option]) === true && in_array(needle: $section[$option], haystack: $allowed, strict: true) === false) {
+		foreach (self::CHOICES as $option => $allowed) {
+			if (self::choiceIsAllowed(option: $option, value: ($section[$option] ?? null)) === false) {
 				return sprintf('`%s` MUST be one of: %s', $option, implode(', ', $allowed));
 			}
 		}
 
 		return null;
 	}//end choiceProblem()
+
+	/**
+	 * Whether one ordering option holds an allowed value. An absent option is
+	 * allowed, and so is an `orderBy` list, which is checked elsewhere.
+	 *
+	 * @param string $option The option name, a key of CHOICES.
+	 * @param mixed  $value  The option's value in the section.
+	 *
+	 * @return bool
+	 */
+	private static function choiceIsAllowed(string $option, mixed $value): bool {
+		if ($value === null || ($option === 'orderBy' && is_array($value) === true)) {
+			return true;
+		}
+
+		return in_array(needle: $value, haystack: self::CHOICES[$option], strict: true);
+	}//end choiceIsAllowed()
 
 	/**
 	 * What is wrong with `limit`, or null.

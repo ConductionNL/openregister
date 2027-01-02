@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/clients-vault-event-flow-triggers/specs/flow-triggers/spec.md
+ * @spec openspec/specs/flow-triggers/spec.md
  */
 
 declare(strict_types=1);

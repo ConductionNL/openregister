@@ -65,9 +65,8 @@ class ObjectFileWriter implements ObjectFileWriterInterface {
 	/**
 	 * Save a file in the object's folder and share a new file by link.
 	 *
-	 * @param ObjectEntityInterface $object   The object.
-	 * @param string                $fileName The file name.
-	 * @param string                $content  The bytes.
+	 * @param ObjectEntityInterface                $object The object.
+	 * @param array{name: string, content: string} $file   The file name and the bytes.
 	 *
 	 * @return File The saved file.
 	 *
@@ -76,8 +75,8 @@ class ObjectFileWriter implements ObjectFileWriterInterface {
 	 * @spec openspec/specs/flow-rule-parity/spec.md#requirement-anything-a-rule-can-do-a-flow-can-do
 	 */
 	#[\Override]
-	public function writeSharedObjectFile(ObjectEntityInterface $object, string $fileName, string $content): File {
-		return $this->save(object: $object, upload: new FileUpload(fileName: $fileName, content: $content, share: true));
+	public function writeSharedObjectFile(ObjectEntityInterface $object, array $file): File {
+		return $this->save(object: $object, upload: new FileUpload(fileName: $file['name'], content: $file['content'], share: true));
 	}//end writeSharedObjectFile()
 
 	/**

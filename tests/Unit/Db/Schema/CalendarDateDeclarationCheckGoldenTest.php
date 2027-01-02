@@ -42,6 +42,7 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\DateDeclarationRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateExtent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateTerm::class)]
@@ -135,7 +136,7 @@ final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
 	#[DataProvider('cases')]
-	public function testThePortRefusesWhatTheCheckRefuses(array $config): void {
+	public function testThePortRefusesWhatTheCheckRefuses(array $config, ?array $expected): void {
 		$port = new CalendarDateDeclarationCheck();
 		$this->assertInstanceOf(expected: CalendarDateDeclarationCheckInterface::class, actual: $port);
 		$this->assertSame(
@@ -169,7 +170,7 @@ final class CalendarDateDeclarationCheckGoldenTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('cases')]
-	public function testTheCheckRefusesWhatTheReaderRefuses(array $config): void {
+	public function testTheCheckRefusesWhatTheReaderRefuses(array $config, ?array $expected): void {
 		$this->assertSame(
 			$this->outcome(call: fn () => ObjectDateDeclaration::allFromConfig(calendarConfig: $config)),
 			$this->outcome(call: fn () => CalendarDateDeclarationCheck::assertDeclarable(calendarConfig: $config))

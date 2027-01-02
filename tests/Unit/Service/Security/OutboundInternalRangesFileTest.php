@@ -13,15 +13,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Security;
 
 use OCA\OpenRegister\Service\Security\OutboundAddressGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * The internal ranges OutboundAddressGuard reads from outbound-internal-ranges.json:
  * the twenty ranges in order, each a valid CIDR block.
- *
- * @covers \OCA\OpenRegister\Service\Security\OutboundAddressGuard
  */
+#[CoversClass(\OCA\OpenRegister\Service\Security\OutboundAddressGuard::class)]
 class OutboundInternalRangesFileTest extends TestCase {
 
 	/**

@@ -18,16 +18,16 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxSubjectSources;
 use OCA\OpenRegister\Service\Task\TaskSubjectContexts;
 use OCA\OpenRegister\Service\Task\TaskSubjectLocator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskSubjectContexts
- * @uses   \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
- * @uses   \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses   \OCA\OpenRegister\Db\Task
- */
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskSubjectContexts::class)]
 final class TaskSubjectContextsTest extends TestCase {
 
 	/**

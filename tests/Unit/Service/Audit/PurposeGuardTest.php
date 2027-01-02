@@ -28,12 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Audit;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
-use OCA\OpenRegister\Db\AuditTrail\PurposeRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\PurposeRefusal;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject;
 use OCA\OpenRegister\Db\ProcessingPurpose;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Service\Audit\PurposeContext;
 use OCA\OpenRegister\Service\Audit\PurposeGuard;
 use OCA\OpenRegister\Service\Audit\PurposeRefusedException;
@@ -80,8 +80,8 @@ final class PurposeGuardTest extends TestCase {
 		return $purpose;
 	}//end purpose()
 
-	private function activity(): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid('activity-uuid');
 		$activity->setCode('VA-01');
 

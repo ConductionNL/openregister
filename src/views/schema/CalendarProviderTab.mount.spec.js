@@ -1,4 +1,4 @@
-/**
+/*!
  * The calendar provider tab mounted through its own setup: switching the
  * provider on, filling its fields through their v-model events, and saving
  * the result onto the schema.
@@ -7,9 +7,15 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import CalendarProviderTab from './CalendarProviderTab.vue'
 
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showSuccess: jest.fn(),
+	showError: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	translate: (app, text) => text,
 	translatePlural: (app, one) => one,

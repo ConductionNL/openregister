@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\RuleRunSummary;
 
 use DateTime;
 use OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rule evaluation is an error only when it carries a non-empty error.
- *
- * @covers \OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation
  */
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunSummary\RuleEvaluation::class)]
 class RuleEvaluationTest extends TestCase {
 
 	public function testAnEvaluationWithAnErrorIsAnError(): void {

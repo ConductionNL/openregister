@@ -45,7 +45,7 @@ class CardDavIntegrationTest extends TestCase {
 
 	private const NC_PASS = 'admin';
 
-	private string $contactUid;
+	private string $contactUid = '';
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -59,6 +59,12 @@ class CardDavIntegrationTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		// PHPUnit 13 runs tearDown() after a skip in setUp(), before the UID exists.
+		if ($this->contactUid === '') {
+			parent::tearDown();
+			return;
+		}
+
 		$this->httpRequest(
 			method: 'DELETE',
 			path: $this->contactPath(),

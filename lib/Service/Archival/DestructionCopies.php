@@ -100,20 +100,26 @@ final class DestructionCopies {
 	private ?string $refusal = null;
 
 	/**
+	 * Writes each copy. It holds no state, so the copies build it themselves.
+	 *
+	 * @var DestructionCopyWriter
+	 */
+	private readonly DestructionCopyWriter $writer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, mixed> $settings     The archival settings.
-	 * @param DestructionCopyWriter $writer      Writes each copy.
 	 * @param Closure              $sealers      Answers the ExportKeySealersInterface, resolved only when a copy is encrypted.
 	 * @param string|null          $organisation The organisation the list belongs to.
 	 */
 	public function __construct(
 		private readonly array $settings,
-		private readonly DestructionCopyWriter $writer,
 		private readonly Closure $sealers,
 		private readonly ?string $organisation,
 	) {
-		$this->mode = self::mode(value: ($settings[self::SETTING] ?? null));
+		$this->writer = new DestructionCopyWriter();
+		$this->mode   = self::mode(value: ($settings[self::SETTING] ?? null));
 	}//end __construct()
 
 	/**

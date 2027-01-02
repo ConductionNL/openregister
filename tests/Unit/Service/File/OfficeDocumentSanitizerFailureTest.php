@@ -32,6 +32,7 @@ use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMaskingSanitizerInterface;
+use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths;
 use OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizerInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -51,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\MetadataMask::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Sanitizer\SanitizationPaths::class)]
 class OfficeDocumentSanitizerFailureTest extends TestCase {
 
 	/**
@@ -282,7 +284,7 @@ class OfficeDocumentSanitizerFailureTest extends TestCase {
 		$strategy = $this->createMock(MetadataMaskingSanitizerInterface::class);
 		$strategy->method('supports')->willReturn(true);
 		$strategy->expects($this->never())->method('sanitize');
-		$strategy->expects($this->once())->method('sanitizeMasked')->with($temp, $temp, $mask)->willReturn($report);
+		$strategy->expects($this->once())->method('sanitizeMasked')->with(new SanitizationPaths(sourcePath: $temp, destPath: $temp), $mask)->willReturn($report);
 
 		$result = $this->service($strategy)->sanitize(11, $mask);
 

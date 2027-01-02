@@ -22,25 +22,24 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Listener\Support;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
- * What decides a held change and applies it: the chain's task sequence and the object write path.
+ * What decides a held change and applies it: the chain's task sequence and the writes it makes.
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
  */
 final readonly class ChangeGateDecision {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param ApprovalChainSequences|null    $sequences The chain's task sequence, started for each held change.
-	 * @param ObjectOperationsInterface|null $objects   The object write path an approved change is applied through.
+	 * @param ApprovalChainSequences|null $sequences The chain's task sequence, started for each held change.
+	 * @param ChangeGateWrites|null       $writes    The write path an approved change goes through and the audit of held changes.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	public function __construct(
 		public ?ApprovalChainSequences $sequences = null,
-		public ?ObjectOperationsInterface $objects = null,
+		public ?ChangeGateWrites $writes = null,
 	) {
 	}//end __construct()
 }//end class

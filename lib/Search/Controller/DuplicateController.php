@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+ * @spec openspec/specs/mdm-quality-api/spec.md
  */
 
 declare(strict_types=1);
@@ -95,7 +95,7 @@ class DuplicateController extends Controller {
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 *
-	 * @spec openspec/changes/mdm-surface-api/tasks.md#task-2
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	public function index(string $register, string $schema): JSONResponse {
 		$threshold = $this->thresholdFromRequest(key: 'threshold');
@@ -114,9 +114,13 @@ class DuplicateController extends Controller {
 	/**
 	 * One page of candidate pairs, from the request's `limit` (default 20) and `offset` (default 0).
 	 *
+	 * Each pair carries an `id`, `<objectA>:<objectB>`, so a list keys its rows by it.
+	 *
 	 * @param array<int, mixed> $pairs Every candidate pair.
 	 *
 	 * @return JSONResponse `items`, `total`, `limit` and `offset`.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md
 	 */
 	private function pageOfPairs(array $pairs): JSONResponse {
 		$limit = (int)$this->request->getParam('limit', 20);
@@ -128,13 +132,43 @@ class DuplicateController extends Controller {
 
 		return new JSONResponse(
 			[
-				'items' => array_slice($pairs, $offset, $limit),
+				'items' => $this->withPairIds(pairs: array_slice($pairs, $offset, $limit)),
 				'total' => count($pairs),
 				'limit' => $limit,
 				'offset' => $offset,
 			]
 		);
 	}//end pageOfPairs()
+
+	/**
+	 * Every candidate pair of a page with its `id`.
+	 *
+	 * @param array<int, mixed> $pairs The pairs of one page.
+	 *
+	 * @return array<int, mixed> The pairs with their ids.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md
+	 */
+	private function withPairIds(array $pairs): array {
+		return array_map(fn (mixed $pair): mixed => $this->withPairId(pair: $pair), $pairs);
+	}//end withPairIds()
+
+	/**
+	 * A candidate pair with its `id`, `<objectA>:<objectB>`; anything else as it is.
+	 *
+	 * @param mixed $pair The pair.
+	 *
+	 * @return mixed The pair with its id.
+	 *
+	 * @spec openspec/specs/mdm-quality-api/spec.md
+	 */
+	private function withPairId(mixed $pair): mixed {
+		if (is_array($pair) === false || isset($pair['objectA'], $pair['objectB']) === false) {
+			return $pair;
+		}
+
+		return ['id' => $pair['objectA'].':'.$pair['objectB']] + $pair;
+	}//end withPairId()
 
 	/**
 	 * A JSON error body carrying a refusal's message.

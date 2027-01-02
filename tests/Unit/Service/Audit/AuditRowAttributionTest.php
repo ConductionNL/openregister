@@ -28,6 +28,7 @@ use ArrayObject;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Service\Audit\AuditRowAttribution;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -37,6 +38,7 @@ use stdClass;
  * Tests AuditRowAttribution.
  */
 #[CoversClass(AuditRowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 class AuditRowAttributionTest extends TestCase
 {
 	/**
@@ -47,7 +49,7 @@ class AuditRowAttributionTest extends TestCase
 	public function testRequestContextReturnsTheContextOfTheAskedClass(): void
 	{
 		$context   = new ArrayObject();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(ArrayObject::class)->willReturn($context);
 
 		$this->assertSame(expected: $context, actual: (new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
@@ -61,7 +63,7 @@ class AuditRowAttributionTest extends TestCase
 	 */
 	public function testRequestContextIsNullWhenTheContainerThrows(): void
 	{
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('no request here'));
 
 		$this->assertNull(actual: (new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));
@@ -75,7 +77,7 @@ class AuditRowAttributionTest extends TestCase
 	 */
 	public function testRequestContextIsNullWhenTheServiceIsOfAnotherClass(): void
 	{
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->willReturn(new stdClass());
 
 		$this->assertNull(actual: (new AuditRowAttribution())->requestContext(container: $container, class: ArrayObject::class));

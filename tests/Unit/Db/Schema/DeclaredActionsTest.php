@@ -24,14 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\Schema;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\Schema\DeclaredActions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The actions a configuration declares are the named, described entries of x-openregister-action that are neither a
  * canonical verb nor a control key.
- *
- * @covers \OCA\OpenRegister\Db\Schema\DeclaredActions
  */
+#[CoversClass(\OCA\OpenRegister\Db\Schema\DeclaredActions::class)]
 class DeclaredActionsTest extends TestCase {
 
 	/**

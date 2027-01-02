@@ -39,7 +39,7 @@ use Psr\Log\LoggerInterface;
  * because the trail is append-only. A failed write is logged at ERROR and
  * never fails the edit, which has already been stored.
  *
- * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+ * @spec openspec/specs/audit-trail-immutable/spec.md
  */
 final class EntityEditAuditor {
 
@@ -101,7 +101,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return int The rows written: 1, or 0 when the write failed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function recordCreated(Schema|Register|OrganisationInterface $entity): int {
 		$changed = $this->rows->identity(entity: $entity) + ['properties' => $this->propertyNames(entity: $entity)];
@@ -117,7 +117,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return int The rows written: 1, 0 for no change or a failed write.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function recordUpdated(Schema|Register|OrganisationInterface $old, Schema|Register|OrganisationInterface $new): int {
 		$fields = $this->diff(old: $old->jsonSerialize(), new: $new->jsonSerialize());
@@ -156,7 +156,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return int The rows written: 1, or 0 when the write failed.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function recordDeleted(Schema|Register|OrganisationInterface $entity): int {
 		$changed = $this->rows->identity(entity: $entity) + [
@@ -177,7 +177,7 @@ final class EntityEditAuditor {
 	 *
 	 * @return array<int, array{path: string, old: mixed, new: mixed}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/design.md
+	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	public function diff(array $old, array $new): array {
 		$entity = new EditedValue(before: $old, after: $new);

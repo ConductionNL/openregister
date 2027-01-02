@@ -27,7 +27,7 @@ final class ObjectWriteItemCallerNoticeTest extends TestCase {
 	 */
 	public function testAnObjectOfTheRunIdentitySkipsTheNotice(): void {
 		$item = new ObjectWriteItem(item: ['json' => ['title' => 'A']], index: 0);
-		$item->ownerFromRunIdentity = true;
+		$item->ownership->fromRunIdentity = true;
 
 		$this->assertSame(CallerNotice::Skip, $item->callerNotice());
 	}//end testAnObjectOfTheRunIdentitySkipsTheNotice()

@@ -72,11 +72,24 @@ final class ReportGroupedColumns {
 			}
 		}
 
+		self::assertLimit(section: $section);
+	}//end assertValid()
+
+	/**
+	 * Refuse a `limit` that is set but not a whole number of 1 or more.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the limit cannot be applied.
+	 */
+	private static function assertLimit(array $section): void {
 		$limit = ($section['limit'] ?? null);
 		if ($limit !== null && (is_int($limit) === false || $limit < 1)) {
 			throw new InvalidArgumentException('`limit` MUST be a whole number of 1 or more');
 		}
-	}//end assertValid()
+	}//end assertLimit()
 
 	/**
 	 * The groups ordered on the columns and cut after `limit`, with the number of groups before the cut.
@@ -116,27 +129,50 @@ final class ReportGroupedColumns {
 	private static function entries(array $section): array {
 		$entries = [];
 		foreach ((array)$section['orderBy'] as $entry) {
-			$column    = $entry;
-			$direction = 'desc';
-			if (is_array($entry) === true) {
-				$column    = ($entry['as'] ?? null);
-				$direction = ($entry['direction'] ?? 'desc');
-			}
-
-			if (is_string($column) === false || $column === '' || in_array($direction, ['asc', 'desc'], true) === false) {
-				throw new InvalidArgumentException('`orderBy` entries MUST be a column key or `{as, direction}` with `asc` or `desc`.');
-			}
-
-			$sign = 1;
-			if ($direction === 'desc') {
-				$sign = -1;
-			}
-
-			$entries[] = ['as' => $column, 'sign' => $sign];
+			$entries[] = self::entry(entry: $entry);
 		}
 
 		return $entries;
 	}//end entries()
+
+	/**
+	 * One ordering entry as `{as, sign}`: a column key sorts descending, `{as, direction}` as it says.
+	 *
+	 * @param mixed $entry The declared entry.
+	 *
+	 * @return array{as: string, sign: int}
+	 *
+	 * @throws InvalidArgumentException When the entry is neither a column key nor `{as, direction}`.
+	 */
+	private static function entry(mixed $entry): array {
+		$column    = $entry;
+		$direction = 'desc';
+		if (is_array($entry) === true) {
+			$column    = ($entry['as'] ?? null);
+			$direction = ($entry['direction'] ?? 'desc');
+		}
+
+		if (is_string($column) === false || $column === '' || in_array($direction, ['asc', 'desc'], true) === false) {
+			throw new InvalidArgumentException('`orderBy` entries MUST be a column key or `{as, direction}` with `asc` or `desc`.');
+		}
+
+		return ['as' => $column, 'sign' => self::sign(direction: $direction)];
+	}//end entry()
+
+	/**
+	 * The sort sign of a direction: -1 for `desc`, 1 for `asc`.
+	 *
+	 * @param string $direction The direction.
+	 *
+	 * @return int
+	 */
+	private static function sign(string $direction): int {
+		if ($direction === 'desc') {
+			return -1;
+		}
+
+		return 1;
+	}//end sign()
 
 	/**
 	 * Two groups compared column by column, then by key ascending.

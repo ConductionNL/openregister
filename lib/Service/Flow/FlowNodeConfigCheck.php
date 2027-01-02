@@ -93,7 +93,7 @@ class FlowNodeConfigCheck {
 	 * @return array{blocking: array<int, array<string, string>>, warnings: array<int, array<string, string>>}
 	 *
 	 * @spec openspec/specs/flow-preflight/spec.md
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	public function findings(IFlowNode $node, FlowPreflightStep $step): array {
 		$report = self::NO_FINDINGS;
@@ -141,7 +141,7 @@ class FlowNodeConfigCheck {
 	 *
 	 * @return string|null The node's reason, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-13-flow-code-step-in-a-sidecar/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
+	 * @spec openspec/specs/flow-engine/spec.md#requirement-without-the-runner-the-code-step-is-hidden-and-refused
 	 */
 	private function runtimeUnavailable(IFlowNode $node): ?string {
 		if (($node instanceof IFlowNodeRuntime) === false) {

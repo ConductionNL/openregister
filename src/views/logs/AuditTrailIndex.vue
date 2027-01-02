@@ -6,6 +6,7 @@ import { auditTrailStore, navigationStore } from '../../store/store.js'
 
 <template>
 	<NcAppContent>
+		<!-- eslint-disable @nextcloud/no-deprecated-library-props -- NcRadioGroup migration is a separate change -->
 		<CnIndexPage
 			:documentationUrl="documentationUrl"
 			:title="t('openregister', 'Audit trails')"
@@ -724,7 +725,7 @@ export default {
 		 * @param {object} row The audit trail row
 		 * @return {string} The setting, or '-' for any other row
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 * @spec openspec/specs/apphost-settings-plane/spec.md
 		 */
 		settingOf(row) {
 			const change = settingsChangeOf(row)
@@ -743,7 +744,7 @@ export default {
 		 * @param {object} row The audit trail row
 		 * @return {string} The change, or '-' for any other row
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+		 * @spec openspec/specs/apphost-settings-plane/spec.md
 		 */
 		settingDiffOf(row) {
 			const change = settingsChangeOf(row)
@@ -765,7 +766,7 @@ export default {
 		 * @param {string} category - `domain` or `administrative`
 		 * @return {void}
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-history-schema-and-settings-edits-audited/tasks.md
+		 * @spec openspec/specs/audit-trail-immutable/spec.md
 		 */
 		setCategory(category) {
 			auditTrailStore.setAuditTrailCategory(category)

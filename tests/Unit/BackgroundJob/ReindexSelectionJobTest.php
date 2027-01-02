@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Operations\JobRunRecorder;
 use OCA\OpenRegister\Kernel\Contracts\JobRunStart;
 use OCA\OpenRegister\Service\Operations\RecordingRun;
 use OCA\OpenRegister\Service\Operations\ReindexProgress;
+use OCA\OpenRegister\Service\Operations\ReindexRun;
 use OCA\OpenRegister\Service\Operations\ReindexSelectionServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -57,6 +58,7 @@ use RuntimeException;
 #[UsesClass(JobRunContext::class)]
 #[UsesClass(RecordingRun::class)]
 #[UsesClass(ReindexProgress::class)]
+#[UsesClass(ReindexRun::class)]
 final class ReindexSelectionJobTest extends TestCase {
 
 	/** @var list<string|null> The details each update wrote, in order. */
@@ -87,9 +89,9 @@ final class ReindexSelectionJobTest extends TestCase {
 	public function testTheRunWritesEachProgressOntoItsRowAndCompletes(): void {
 		$reindex = $this->createMock(ReindexSelectionServiceInterface::class);
 		$reindex->expects($this->once())->method('run')
-			->willReturnCallback(function (string $runKey, string $actor, callable $onProgress): ReindexProgress {
-				$this->assertSame('k1', $runKey);
-				$this->assertSame('admin', $actor);
+			->willReturnCallback(function (ReindexRun $run, callable $onProgress): ReindexProgress {
+				$this->assertSame('k1', $run->runKey);
+				$this->assertSame('admin', $run->actor);
 				$progress = new ReindexProgress(total: 2);
 				$onProgress($progress->toArray());
 				$progress->succeeded();

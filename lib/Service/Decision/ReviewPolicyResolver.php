@@ -209,15 +209,27 @@ class ReviewPolicyResolver implements ReviewPolicySettingsInterface {
 
 			$object = $this->fileOwners->owners->find(file: $node);
 		} catch (Throwable $error) {
-			$this->logger->info(
-				message: '[ReviewPolicyResolver] The file\'s object could not be found; the decision stays with its decider.',
-				context: ['fileId' => $fileId, 'error' => $error->getMessage()]
-			);
+			$this->logOwnerLookupFailure(fileId: $fileId, error: $error);
 			return $this->withLookupFailed(subject: $subject);
 		}
 
 		return $this->withOwner(subject: $subject, object: $object);
 	}//end withFileOwner()
+
+	/**
+	 * Log that the object owning a file could not be looked up.
+	 *
+	 * @param int       $fileId The file the relation is on.
+	 * @param Throwable $error  What the lookup threw.
+	 *
+	 * @return void
+	 */
+	private function logOwnerLookupFailure(int $fileId, Throwable $error): void {
+		$this->logger->info(
+			message: '[ReviewPolicyResolver] The file\'s object could not be found; the decision stays with its decider.',
+			context: ['fileId' => $fileId, 'error' => $error->getMessage()]
+		);
+	}//end logOwnerLookupFailure()
 
 	/**
 	 * Mark a subject whose owning object is unknown or absent, so its policy is closed.

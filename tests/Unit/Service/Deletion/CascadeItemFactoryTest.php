@@ -29,10 +29,18 @@ use OCA\OpenRegister\Service\Deletion\CascadeRestoreService;
 use OCA\OpenRegister\Service\Deletion\CascadeVerdict;
 use OCA\OpenRegister\Service\Deletion\DeletedObjectAuthorizerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeItemFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeVerdict::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
 final class CascadeItemFactoryTest extends TestCase {
 	private DeletedObjectAuthorizerInterface&MockObject $authorizer;
 	private CascadeItemFactory $factory;
@@ -84,7 +92,7 @@ final class CascadeItemFactoryTest extends TestCase {
 		$this->authorizer->method('resolveSchema')->willReturn(null);
 		$this->rights(read: false, update: true);
 
-		$item = $this->factory->judged(object: self::entity(), class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored since');
+		$item = $this->factory->item(object: self::entity(), verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored since'));
 
 		self::assertSame(CascadeRestoreService::CLASS_ALREADY, $item->class);
 		self::assertSame('restored since', $item->reason);
@@ -105,14 +113,14 @@ final class CascadeItemFactoryTest extends TestCase {
 
 	public function testWritableKeepsTheItemWhenTheCallerMayUpdate(): void {
 		$this->rights(read: true, update: true);
-		$item = $this->factory->judged(object: self::entity(), class: CascadeRestoreService::CLASS_RESTORE, reason: 'r');
+		$item = $this->factory->item(object: self::entity(), verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_RESTORE, reason: 'r'));
 
 		self::assertSame($item, $this->factory->writable(item: $item, object: self::entity()));
 	}//end testWritableKeepsTheItemWhenTheCallerMayUpdate()
 
 	public function testWritableTurnsAnItemTheCallerMayNotUpdateIntoAForbiddenOneThatHidesItsSubject(): void {
 		$this->rights(read: true, update: false);
-		$item = $this->factory->judged(object: self::entity(), class: CascadeRestoreService::CLASS_RESTORE, reason: 'r');
+		$item = $this->factory->item(object: self::entity(), verdict: new CascadeVerdict(class: CascadeRestoreService::CLASS_RESTORE, reason: 'r'));
 
 		$forbidden = $this->factory->writable(item: $item, object: self::entity());
 

@@ -110,7 +110,7 @@ class BulkSaveOutcomesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStreamedFailureKeepsItsRow(): void {
-		$status = $this->createStub(originalClassName: BatchOperationStatusInterface::class);
+		$status = $this->createStub(type: BatchOperationStatusInterface::class);
 		$status->method('getFailed')->willReturn(
 			[['uuid' => 'u-2', 'message' => 'conflict', 'exceptionClass' => 'LockedException', 'index' => 4]]
 		);
@@ -131,7 +131,7 @@ class BulkSaveOutcomesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStreamedBatchCountsRowsItLost(): void {
-		$status = $this->createStub(originalClassName: BatchOperationStatusInterface::class);
+		$status = $this->createStub(type: BatchOperationStatusInterface::class);
 		$status->method('getFailed')->willReturn([]);
 		$status->method('getFailedCount')->willReturn(0);
 

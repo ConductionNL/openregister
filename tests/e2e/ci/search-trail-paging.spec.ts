@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,6 +15,7 @@
  * from the statistics read taken after the searches. Seeds its own
  * register and schema and removes them in afterAll; the trail rows stay.
  */
+
 import type { APIRequestContext } from '@playwright/test'
 import type { SeededTarget } from '../_fixtures.ts'
 

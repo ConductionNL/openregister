@@ -29,14 +29,13 @@ use OCA\OpenRegister\Db\ConfigurationDraftMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapper;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F06ConfigurationDeploymentInterfaceBindingsTest extends TestCase {
 
 	/**

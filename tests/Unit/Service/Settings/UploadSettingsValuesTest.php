@@ -26,11 +26,10 @@ use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface as UploadSettings;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Service\Settings\UploadSettingsValues;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Settings\UploadSettingsValues
- */
+#[CoversClass(\OCA\OpenRegister\Service\Settings\UploadSettingsValues::class)]
 class UploadSettingsValuesTest extends TestCase {
 
 	private UploadSettingsValues $values;

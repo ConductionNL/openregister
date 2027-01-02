@@ -21,16 +21,11 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 
 use OCP\DB\Schema\ITable;
 use Doctrine\DBAL\Types\Types;
-use OCA\OpenRegister\Migration\TargetedMigrationStep;
 use OCA\OpenRegister\Migration\Version1Date20261121180000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(Version1Date20261121180000::class)]
-#[UsesClass(TargetedMigrationStep::class)]
 final class Version1Date20261121180000Test extends TestCase {
 
 	public function testAddsTheNullableTextColumnWhenAbsent(): void {

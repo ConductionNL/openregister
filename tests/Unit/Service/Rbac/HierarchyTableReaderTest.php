@@ -29,19 +29,20 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rbac\HierarchyTableReader
- * @uses   \OCA\OpenRegister\Service\Rbac\ChildrenRead
- * @uses   \OCA\OpenRegister\Service\Rbac\HierarchyLevel
- * @uses   \OCA\OpenRegister\Db\CatalogueScope
- *
  * @spec openspec/specs/rbac-scopes/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ChildrenRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\HierarchyLevel::class)]
+#[UsesClass(\OCA\OpenRegister\Db\CatalogueScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\HierarchyTableReader::class)]
 class HierarchyTableReaderTest extends TestCase {
 
 	/**
@@ -216,11 +217,11 @@ class HierarchyTableReaderTest extends TestCase {
 	 * The instance's tables and their columns, as information_schema answers them.
 	 *
 	 * @param list<array<string, string>> $rows  The information_schema rows.
-	 * @param int                         $reads How many catalogue reads are expected: one per table asked about.
+	 * @param int                         $reads How many catalogue reads are expected.
 	 *
 	 * @return void
 	 */
-	private function catalogueHolds(array $rows, int $reads = 1): void {
+	private function catalogueHolds(array $rows, int $reads=1): void {
 		$this->db->method('getDatabasePlatform')->willReturn(new PostgreSQLPlatform());
 		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn($rows);
@@ -238,7 +239,7 @@ class HierarchyTableReaderTest extends TestCase {
 				['TABLE_NAME' => 'oc_openregister_table_1_2', 'COLUMN_NAME' => '_uuid'],
 				['table_name' => 'oc_openregister_table_1_3', 'column_name' => 'other'],
 			],
-			reads: 2
+			2
 		);
 		$reader = $this->reader();
 
@@ -248,12 +249,12 @@ class HierarchyTableReaderTest extends TestCase {
 		$this->assertFalse($reader->tableHasColumn(table: 'openregister_table_9_9', column: 'parent'));
 	}
 
-	public function testATablesColumnsAreReadOnceUntilTheyAreForgotten(): void {
-		$this->catalogueHolds([['table_name' => 'openregister_table_1_2', 'column_name' => 'parent']], reads: 2);
+	public function testTheCatalogueIsReadOncePerTableUntilColumnsAreForgotten(): void {
+		$this->catalogueHolds([['table_name' => 'openregister_table_1_2', 'column_name' => 'parent']], 2);
 		$reader = $this->reader();
 
 		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'));
-		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'), 'the second ask is answered from the memo');
+		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'));
 		$reader->forgetColumns();
 		$this->assertTrue($reader->tableHasColumn(table: 'openregister_table_1_2', column: 'parent'), 'a forgotten table is read again');
 	}
@@ -263,7 +264,9 @@ class HierarchyTableReaderTest extends TestCase {
 		$this->db->expects($this->once())->method('prepare')->willThrowException(new RuntimeException('no access'));
 		$this->logger->expects($this->once())->method('warning')->with(
 			'[HierarchyDescender] Could not read the columns of {table}; nothing is inherited this request',
-			$this->callback(static fn (array $context): bool => $context['exception'] === 'no access' && $context['table'] === 'openregister_table_1_2')
+			$this->callback(
+				static fn (array $context): bool => $context['exception'] === 'no access' && $context['table'] === 'openregister_table_1_2'
+			)
 		);
 		$reader = $this->reader();
 

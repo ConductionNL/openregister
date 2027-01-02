@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-11
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\GitHubRequestValidator::class)]
 class GitHubRequestValidatorTest extends TestCase {

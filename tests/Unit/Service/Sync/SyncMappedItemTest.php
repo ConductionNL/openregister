@@ -17,8 +17,8 @@ use OCA\OpenRegister\Db\Mapping;
 use OCA\OpenRegister\Db\MappingMapperInterface;
 use OCA\OpenRegister\Db\Source;
 use OCA\OpenRegister\Db\SyncRecord;
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableEvaluatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Dmn\DecisionTableEvaluator;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\Sync\ConflictCase;
 use OCA\OpenRegister\Service\Sync\HarvestImportServices;
@@ -27,17 +27,21 @@ use OCA\OpenRegister\Service\Sync\ResolutionRefused;
 use OCA\OpenRegister\Service\Sync\SourceMapping;
 use OCA\OpenRegister\Service\Sync\SyncConflictResolver;
 use OCA\OpenRegister\Service\Sync\SyncMappedItem;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Sync\SyncMappedItem
- * @uses \OCA\OpenRegister\Service\Sync\ConflictCase
- * @uses \OCA\OpenRegister\Service\Sync\HarvestImportServices
- * @uses \OCA\OpenRegister\Service\Sync\ResolutionRefused
- * @uses \OCA\OpenRegister\Service\Sync\SourceMapping
- */
+#[UsesClass(\OCA\OpenRegister\Service\Sync\ConflictCase::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\HarvestImportServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\ResolutionRefused::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SyncMappedItem::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Source::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SyncRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceMapping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SyncConflictResolver::class)]
 final class SyncMappedItemTest extends TestCase {
 
 	/**
@@ -74,7 +78,7 @@ final class SyncMappedItemTest extends TestCase {
 				mappingMapper: $this->mappings,
 				mappingService: $this->createMock(MappingService::class),
 				objectService: $this->createMock(ObjectOperationsInterface::class),
-				conflictResolver: new SyncConflictResolver(new DecisionTableEvaluator())
+				conflictResolver: new SyncConflictResolver(evaluator: $this->createMock(DecisionTableEvaluatorInterface::class))
 			),
 			pipeline: $this->pipeline
 		);
@@ -103,34 +107,30 @@ final class SyncMappedItemTest extends TestCase {
 		$source = new Source();
 		$source->setMappingId(5);
 		$mapping = new Mapping();
+		$record  = self::record();
 		$this->mappings->expects($this->once())->method('find')->with(5)->willReturn($mapping);
 		$this->pipeline->expects($this->once())->method('writablePayload')
-			->with(
-				$this->callback(fn (SourceMapping $target): bool => ($target->source === $source && $target->mapping === $mapping)),
-				$this->callback(fn (SyncRecord $record): bool => ($record->getRawData() === ['title' => 'A'] && $record->getExternalId() === 'ext-1'))
-			)
+			->with(new SourceMapping(source: $source, mapping: $mapping), $this->identicalTo($record))
 			->willReturn(['title' => 'A', 'mapped' => true]);
 
-		$this->assertSame(['mappedData' => ['title' => 'A', 'mapped' => true]], $this->item->of(source: $source, record: self::record()));
+		$this->assertSame(['mappedData' => ['title' => 'A', 'mapped' => true]], $this->item->of(source: $source, record: $record));
 	}//end testASourceWithAMappingMapsThroughIt()
 
 	/**
-	 * A source without a mapping passes no mapping, and a record without raw data passes an empty list.
+	 * A source without a mapping passes no mapping, and a record without raw data is handed over as it is.
 	 *
 	 * @return void
 	 */
-	public function testNoMappingAndNoRawDataPassNullAndAnEmptyList(): void {
+	public function testNoMappingPassesNullAndTheRecordAsItIs(): void {
 		$source = new Source();
+		$record = self::record(raw: null);
 		$this->mappings->expects($this->never())->method('find');
 		$this->pipeline->expects($this->once())->method('writablePayload')
-			->with(
-				$this->callback(fn (SourceMapping $target): bool => ($target->source === $source && $target->mapping === null)),
-				$this->callback(fn (SyncRecord $record): bool => ($record->getRawData() === null && $record->getExternalId() === 'ext-1'))
-			)
+			->with(new SourceMapping(source: $source, mapping: null), $this->identicalTo($record))
 			->willReturn([]);
 
-		$this->assertSame(['mappedData' => []], $this->item->of(source: $source, record: self::record(raw: null)));
-	}//end testNoMappingAndNoRawDataPassNullAndAnEmptyList()
+		$this->assertSame(['mappedData' => []], $this->item->of(source: $source, record: $record));
+	}//end testNoMappingPassesNullAndTheRecordAsItIs()
 
 	/**
 	 * A mapping that fails gives no data and the reason, instead of throwing.

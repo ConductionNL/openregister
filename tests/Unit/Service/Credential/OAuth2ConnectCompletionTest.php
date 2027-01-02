@@ -35,11 +35,13 @@ use OCA\OpenRegister\Service\Credential\OAuth2ConnectionWriter;
 use OCA\OpenRegister\Service\Credential\OAuth2ConnectSteps;
 use OCA\OpenRegister\Service\Credential\OAuth2UpstreamRevoker;
 use OCA\OpenRegister\Service\Credential\RedeemedConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Credential\OAuth2ConnectCompletion
- */
+#[CoversClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectCompletion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2CodeGrant::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2ConnectSteps::class)]
 class OAuth2ConnectCompletionTest extends TestCase
 {
     private const PROVIDER = ['id' => 'github', 'oauth2' => ['defaultScopes' => ['repo']]];

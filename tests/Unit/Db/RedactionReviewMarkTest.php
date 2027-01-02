@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
 use OCA\OpenRegister\Db\RedactionReviewMark;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A redaction review mark records who checked which redaction run of a file, and when.
- *
- * @covers \OCA\OpenRegister\Db\RedactionReviewMark
  */
+#[CoversClass(\OCA\OpenRegister\Db\RedactionReviewMark::class)]
 class RedactionReviewMarkTest extends TestCase {
 
 	public function testItSerialisesWhoCheckedWhichRunAndWhen(): void {

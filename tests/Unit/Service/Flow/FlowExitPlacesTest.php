@@ -22,15 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowExitPlaces;
 use OCA\OpenRegister\Service\Flow\FlowNodeExits;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowExitPlaces
- * @uses   \OCA\OpenRegister\Service\Flow\FlowGraph
- * @uses   \OCA\OpenRegister\Service\Flow\FlowNodeExits
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowGraph::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowNodeExits::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowExitPlaces::class)]
 class FlowExitPlacesTest extends TestCase {
 
 	/**
@@ -169,10 +171,10 @@ class FlowExitPlacesTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testGuardOf(): void {
+	public function testOnlyANonEmptyArrayConditionIsAGuard(): void {
 		$this->assertSame(['var' => 'x'], $this->places->guardOf(exit: ['condition' => ['var' => 'x']]));
 		$this->assertNull($this->places->guardOf(exit: ['condition' => []]));
 		$this->assertNull($this->places->guardOf(exit: ['condition' => 'x > 1']));
 		$this->assertNull($this->places->guardOf(exit: []));
-	}//end testGuardOf()
+	}//end testOnlyANonEmptyArrayConditionIsAGuard()
 }//end class

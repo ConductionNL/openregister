@@ -26,6 +26,8 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectDestructionInterface;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureBucket;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureSchemaResolver;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -33,9 +35,10 @@ use RuntimeException;
 
 /**
  * The destruction preview's file and timeline counts, or zeros when it cannot be read.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\ErasureScopeCounter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ErasureScopeCounterTest extends TestCase {
 
 	/**

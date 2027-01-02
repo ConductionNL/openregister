@@ -1,4 +1,4 @@
-/**
+/*!
  * The configuration preview modal: it loads the preview of the selected
  * configuration, shows each row's action and changed fields, picks every
  * create and update row, and imports the picked keys.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'

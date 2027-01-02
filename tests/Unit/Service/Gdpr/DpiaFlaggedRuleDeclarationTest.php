@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/dsar-escalation-and-dpia/specs/dsar-dpia-detection/spec.md
+ * @spec openspec/specs/dsar-dpia-detection/spec.md
  */
 
 declare(strict_types=1);

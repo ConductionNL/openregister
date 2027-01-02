@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service;
 
 use DateTime;
 use OCA\OpenRegister\Search\Service\DashboardScope;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\DashboardScope
- * @uses   \OCA\OpenRegister\Search\Service\DashboardPeriod
- * @uses   \OCA\OpenRegister\Search\Service\ActivityWindow
- */
+#[UsesClass(\OCA\OpenRegister\Search\Service\DashboardPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\ActivityWindow::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\DashboardScope::class)]
 final class DashboardScopeTest extends TestCase {
 
 	public function testAnOpenScopeContainsEveryPairAndFiltersNothing(): void {

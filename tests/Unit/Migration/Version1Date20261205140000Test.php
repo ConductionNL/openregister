@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the search index table, one row per object, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205140000
  */
 final class Version1Date20261205140000Test extends TestCase {
 	use SchemaTableMockTrait;

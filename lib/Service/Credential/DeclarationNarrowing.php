@@ -212,7 +212,7 @@ final class DeclarationNarrowing {
 				continue;
 			}
 
-			$reach = self::literalStep(reach: $reach, declared: $declared, literal: $base[$i]);
+			$reach = self::literalStep(reach: $reach, matches: self::matchesOf(declared: $declared, literal: $base[$i]));
 		}
 
 		return $reach[$declaredLength];
@@ -237,21 +237,37 @@ final class DeclarationNarrowing {
 	/**
 	 * One base literal: it only matches the same declared literal, never a declared `*`.
 	 *
-	 * @param array<int, bool> $reach    Which declared prefixes the base prefix so far consumes.
-	 * @param string           $declared The declared pattern.
-	 * @param string           $literal  The base literal.
+	 * @param array<int, bool> $reach   Which declared prefixes the base prefix so far consumes.
+	 * @param array<int, bool> $matches Per declared token, whether it is the base literal.
 	 *
 	 * @return array<int, bool> The same after the literal.
 	 */
-	private static function literalStep(array $reach, string $declared, string $literal): array {
+	private static function literalStep(array $reach, array $matches): array {
 		$next   = [0 => false];
 		$length = count($reach);
 		for ($j = 1; $j < $length; $j++) {
-			$next[$j] = ($reach[($j - 1)] === true && $declared[($j - 1)] === $literal);
+			$next[$j] = ($reach[($j - 1)] === true && $matches[($j - 1)] === true);
 		}
 
 		return $next;
 	}//end literalStep()
+
+	/**
+	 * Per token of the declared pattern, whether it is the given base literal.
+	 *
+	 * @param string $declared The declared pattern.
+	 * @param string $literal  The base literal.
+	 *
+	 * @return array<int, bool> One flag per declared token, in order.
+	 */
+	private static function matchesOf(string $declared, string $literal): array {
+		$matches = [];
+		for ($j = 0; $j < strlen($declared); $j++) {
+			$matches[$j] = ($declared[$j] === $literal);
+		}
+
+		return $matches;
+	}//end matchesOf()
 
 	/**
 	 * Whether a declared pattern is simple enough to reason about.

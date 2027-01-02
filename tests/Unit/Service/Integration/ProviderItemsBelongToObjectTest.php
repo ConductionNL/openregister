@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\TaskLocation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\BuiltinProviders\TasksProviderServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ProviderItemsBelongToObjectTest extends TestCase {
 
 	/**

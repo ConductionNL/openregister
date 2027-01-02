@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
  */
 
 declare(strict_types=1);
@@ -69,7 +69,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 * @return array{verdict: string, mayBePublished: bool, outputMode: string, routesChecked: list<string>,
 	 *     findings: list<array{route: string, count: int}>}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public static function publicForm(array $verification): array {
 		$verdict = (string)($verification['verdict'] ?? RedactionIrreversibilityVerifier::UNVERIFIABLE);
@@ -114,7 +114,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @return bool True when the verdict was kept.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function record(int $fileId, array $verification): bool {
 		$encoded = json_encode(self::publicForm(verification: $verification));
@@ -122,6 +122,18 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			return false;
 		}
 
+		return $this->keep(fileId: $fileId, encoded: $encoded);
+	}//end record()
+
+	/**
+	 * Write an encoded verdict into the copy's file metadata.
+	 *
+	 * @param int    $fileId  The written copy, a positive id.
+	 * @param string $encoded The verdict as JSON.
+	 *
+	 * @return bool True when the metadata was saved; false, with a warning, when it could not be.
+	 */
+	private function keep(int $fileId, string $encoded): bool {
 		try {
 			$metadata = $this->metadataManager->getMetadata($fileId, true);
 			$metadata->setString(self::METADATA_KEY, $encoded);
@@ -134,7 +146,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 			);
 			return false;
 		}
-	}//end record()
+	}//end keep()
 
 	/**
 	 * The verdict word kept on a copy, or null when it has none or its metadata cannot be read.
@@ -171,7 +183,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @throws Throwable When the file's metadata cannot be read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function read(int $fileId): ?array {
 		$metadata = $this->metadataManager->getMetadata($fileId, true);
@@ -201,7 +213,7 @@ class RedactionVerdictStore implements RedactionVerdictReaderInterface {
 	 *
 	 * @throws RedactionNotPublishableException When the copy is leaking, unverifiable, or its verdict cannot be read.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.4
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	public function assertMayBePublished(File $file): void {
 		if (str_contains((string)$file->getName(), '_anonymized') === false) {

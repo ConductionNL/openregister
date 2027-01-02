@@ -1,10 +1,11 @@
-/**
+/*!
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * The Web Push client (js/openregister-push-client.js): opt-in subscribe on a
  * gesture, POST of the subscription, DELETE on disable.
  *
  * @spec openspec/specs/web-push-delivery/spec.md#scenario-user-opts-in-via-the-toggle
- * @license EUPL-1.2
- * @copyright 2026 Conduction B.V.
  */
 
 const CLIENT = '../../js/openregister-push-client.js'

@@ -15,14 +15,14 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMergeChain;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\OrganisationMergeChain
- * @uses   \OCA\OpenRegister\Db\Organisation
- */
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationMergeChain::class)]
 final class OrganisationMergeChainTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */
@@ -130,7 +130,7 @@ final class OrganisationMergeChainTest extends TestCase {
 	}//end testACycleDownTheChainIsCaught()
 
 	/**
-	 * A chain longer than sixteen hops stops at the limit and is logged, on the last organisation it loaded (the sixteenth is only named, never loaded); fifteen hops still reach the end.
+	 * A chain longer than sixteen hops stops on the last uuid it loaded and is logged; fifteen hops still reach the end.
 	 *
 	 * @return void
 	 */

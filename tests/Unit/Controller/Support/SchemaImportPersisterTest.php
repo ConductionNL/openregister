@@ -24,22 +24,25 @@ use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
 use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SchemaImport\ImportedSchemaInterface;
 use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\SchemaImportPersister
- * @uses   \OCA\OpenRegister\Controller\Support\SchemaImportControllerServices
- * @uses   \OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices
- * @uses   \OCA\OpenRegister\Service\Schema\IncomingDefinition
- * @uses   \OCA\OpenRegister\Service\Schema\SchemaChangeRecord
- * @uses   \OCA\OpenRegister\Service\Schema\SchemaChangeSet
- * @uses   \OCA\OpenRegister\Service\SchemaImport\ImportOptions
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\IncomingDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schema\SchemaChangeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\ImportOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\SchemaImportPersister::class)]
 final class SchemaImportPersisterTest extends TestCase {
 
 	/** @var SchemaMapperInterface&MockObject */

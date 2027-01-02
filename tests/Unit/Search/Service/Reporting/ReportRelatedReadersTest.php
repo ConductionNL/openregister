@@ -44,4 +44,18 @@ class ReportRelatedReadersTest extends TestCase {
 		$this->expectExceptionMessage('Grouping by a relation path is not available here');
 		(new ReportRelatedReaders(current: $this->createMock(ReportCurrentValueFilter::class)))->groups();
 	}
+
+	public function testWithoutARelationGroupReaderNoGroupingIsARelation(): void {
+		$source = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource(['dataSource' => ['register' => 'r', 'schema' => 's']], []);
+
+		self::assertFalse((new ReportRelatedReaders())->groupsRelation($source, 'person.department'));
+	}
+
+	public function testTheRelationGroupReaderDecidesWhetherAGroupingIsARelation(): void {
+		$source = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource(['dataSource' => ['register' => 'r', 'schema' => 's']], []);
+		$groups = $this->createMock(ReportRelationGroups::class);
+		$groups->method('readsPath')->with($source, 'person.department')->willReturn(true);
+
+		self::assertTrue((new ReportRelatedReaders(groups: $groups))->groupsRelation($source, 'person.department'));
+	}
 }

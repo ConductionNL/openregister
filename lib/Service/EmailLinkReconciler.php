@@ -128,9 +128,9 @@ class EmailLinkReconciler {
 
 		$copies = $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
 		$taken  = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
+		$scope  = compact('copies', 'taken', 'expungedId');
 		foreach ($gone as $link) {
-			$copy = ($copies[(string) $link->getRfcMessageId()] ?? null);
-			$tally[$this->settle(link: $link, copy: $copy, taken: $taken, expungedId: $expungedId)]++;
+			$tally[$this->settleOne(link: $link, scope: $scope)]++;
 		}
 
 		return $tally;
@@ -157,16 +157,15 @@ class EmailLinkReconciler {
 	}//end goneLinks()
 
 	/**
-	 * Repoint, keep or remove one link whose message row is gone.
+	 * Repoint or remove one link whose message row is gone and that does not stay as it is.
 	 *
-	 * @param EmailLink                        $link       The link.
-	 * @param array{id: int, uid: string}|null $copy       The stored copy of its mail, if any.
-	 * @param array<string, true>              $taken      The link keys in use; the repointed key is added.
-	 * @param int                              $expungedId The Mail message id leaving the account, or 0.
+	 * @param EmailLink                        $link  The link.
+	 * @param array{id: int, uid: string}|null $copy  The stored copy of its mail, if any.
+	 * @param array<string, true>              $taken The link keys in use; the repointed key is added.
 	 *
-	 * @return 'kept'|'repointed'|'removed' What happened.
+	 * @return 'repointed'|'removed' What happened.
 	 */
-	private function settle(EmailLink $link, array|null $copy, array &$taken, int $expungedId): string {
+	private function settle(EmailLink $link, array|null $copy, array &$taken): string {
 		if ($copy !== null && isset($taken[$this->keyOf(link: $link, copy: $copy)]) === false) {
 			$taken[$this->keyOf(link: $link, copy: $copy)] = true;
 			$this->accountLinks->repointToMessage(linkId: (int) $link->getId(), copy: $copy);
@@ -174,14 +173,27 @@ class EmailLinkReconciler {
 			return 'repointed';
 		}
 
-		if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true) {
-			return 'kept';
-		}
-
 		$this->accountLinks->delete($link);
 		$this->moveObjectRelation(link: $link, toMessageId: null);
 		return 'removed';
 	}//end settle()
+
+	/**
+	 * Settle one gone link: it stays, moves to its stored copy, or is removed.
+	 *
+	 * @param EmailLink $link  The gone link.
+	 * @param array     $scope The stored copies by Rfc message id, the keys already taken (updated here), and the expunged message id.
+	 *
+	 * @return string The tally key: kept, repointed or removed.
+	 */
+	private function settleOne(EmailLink $link, array &$scope): string {
+		$copy = ($scope['copies'][(string) $link->getRfcMessageId()] ?? null);
+		if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $scope['expungedId']) === true) {
+			return 'kept';
+		}
+
+		return $this->settle(link: $link, copy: $copy, taken: $scope['taken']);
+	}//end settleOne()
 
 	/**
 	 * Whether a link with no stored copy stays: nothing is leaving, or another message is.

@@ -37,6 +37,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
+use OCA\OpenRegister\Files\Service\TextExtractionRunsInterface;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Tests\Unit\Service\Support\TextExtractionServiceFactory;
@@ -78,6 +79,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\ChunkRelationCarryOver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\DocumentChunker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\ExtractionSource::class)]
 final class FileTextExtractionCeilingTest extends TestCase {
 
 	/**
@@ -208,7 +212,7 @@ final class FileTextExtractionCeilingTest extends TestCase {
 			fn (string $id): object => match ($id) {
 				LoggerInterface::class => $this->createMock(LoggerInterface::class),
 				AppSettingsInterface::class => $settings,
-				TextExtractionService::class => $service,
+				TextExtractionRunsInterface::class => $service,
 			}
 		);
 		$job = new CronFileTextExtractionJob($this->createMock(ITimeFactory::class), $container);

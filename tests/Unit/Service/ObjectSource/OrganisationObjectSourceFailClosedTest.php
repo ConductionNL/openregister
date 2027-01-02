@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser;
 use OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IGroupManager;
@@ -55,6 +56,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate::class)]
 final class OrganisationObjectSourceFailClosedTest extends TestCase {
 
 	/**
@@ -215,7 +217,7 @@ final class OrganisationObjectSourceFailClosedTest extends TestCase {
 		$this->organisationMapper->expects($this->never())->method('save');
 
 		try {
-			$this->provider()->update(source: $this->table(), id: 'gone-uuid', data: ['name' => 'Renamed']);
+			$this->provider()->update(source: $this->table(), update: new SourcedObjectUpdate(id: 'gone-uuid', data: ['name' => 'Renamed']));
 		} catch (RuntimeException $e) {
 			$this->assertSame('Organisation "gone-uuid" does not exist.', $e->getMessage());
 			$this->assertSame($cause, $e->getPrevious());
@@ -242,6 +244,6 @@ final class OrganisationObjectSourceFailClosedTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Organisation "org-uuid" does not exist.');
 
-		$this->provider()->update(source: $this->table(), id: 'org-uuid', data: ['name' => 'Renamed']);
+		$this->provider()->update(source: $this->table(), update: new SourcedObjectUpdate(id: 'org-uuid', data: ['name' => 'Renamed']));
 	}//end testAnUpdateWhoseAuthorityCheckFailsIsRefused()
 }//end class

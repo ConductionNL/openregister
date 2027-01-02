@@ -197,7 +197,7 @@ class McpAgentScope {
 	 */
 	private function refuseNotGranted(Agent $agent, ToolCall $call): never {
 		$refusal = $this->notGranted(agent: $agent, toolId: $call->name);
-		$summary = $this->refusalSummary(agent: $agent, refusal: $refusal, detail: ['refused' => 'not-granted']);
+		$summary = $this->refusalSummary(refusal: $refusal, detail: ['agent' => (string) $agent->getUuid(), 'refused' => 'not-granted']);
 		$this->recordRefusal(call: $call, summary: $summary);
 
 		throw $refusal;
@@ -238,16 +238,32 @@ class McpAgentScope {
 			return;
 		}
 
-		$constraint = $this->constraintText(violation: $violation);
-		$refusal    = new InvalidArgumentException(
+		$detail  = $this->scopeDetail(agent: $agent, violation: $violation);
+		$refusal = new InvalidArgumentException(
 			message: 'Tool ' . $call->name . ' is granted to agent ' . (string) $agent->getName()
-				. ' only with argument ' . $constraint
+				. ' only with argument ' . $detail['constraint']
 		);
-		$detail     = ['refused' => 'argument-scope', 'argument' => $violation['argument'], 'constraint' => $constraint];
-		$this->recordRefusal(call: $call, summary: $this->refusalSummary(agent: $agent, refusal: $refusal, detail: $detail));
+		$this->recordRefusal(call: $call, summary: $this->refusalSummary(refusal: $refusal, detail: $detail));
 
 		throw $refusal;
 	}//end assertArguments()
+
+	/**
+	 * The audit detail of an argument-scope refusal.
+	 *
+	 * @param Agent                                                               $agent     The session agent
+	 * @param array{argument: string, mode: string, values: array<int, string>} $violation The violated constraint
+	 *
+	 * @return array{agent: string, refused: string, argument: string, constraint: string} The detail
+	 */
+	private function scopeDetail(Agent $agent, array $violation): array {
+		return [
+			'agent'      => (string) $agent->getUuid(),
+			'refused'    => 'argument-scope',
+			'argument'   => $violation['argument'],
+			'constraint' => $this->constraintText(violation: $violation),
+		];
+	}//end scopeDetail()
 
 	/**
 	 * The first argument of a call that the agent's argument-scoped grant of the tool excludes.
@@ -271,20 +287,15 @@ class McpAgentScope {
 	/**
 	 * What the audit trail keeps about a refused call: the refusal, the agent and why it was refused.
 	 *
-	 * @param Agent                    $agent   The session agent
 	 * @param InvalidArgumentException $refusal The refusal about to be thrown
-	 * @param array<string, string>    $detail  Why it was refused (and the argument and constraint)
+	 * @param array<string, string>    $detail  The agent's uuid under `agent`, then why it was refused (and the argument and constraint)
 	 *
 	 * @return array<string, mixed> The result summary of the refused call
 	 *
 	 * @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
 	 */
-	private function refusalSummary(Agent $agent, InvalidArgumentException $refusal, array $detail): array {
-		return array_merge(
-			ToolInvocationDigest::errorSummary(error: $refusal),
-			['agent' => (string) $agent->getUuid()],
-			$detail
-		);
+	private function refusalSummary(InvalidArgumentException $refusal, array $detail): array {
+		return array_merge(ToolInvocationDigest::errorSummary(error: $refusal), $detail);
 	}//end refusalSummary()
 
 	/**

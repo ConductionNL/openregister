@@ -93,7 +93,7 @@ final class EveryEntityConstructsFreshTest extends TestCase {
 	public function testTheEntitiesAreFound(): void {
 		$entities = self::entities();
 
-		$this->assertGreaterThanOrEqual(expected: 100, actual: count($entities));
+		$this->assertGreaterThanOrEqual(minimum: 100, actual: count($entities));
 		$this->assertArrayHasKey(key: 'Db/Schema', array: $entities);
 		$this->assertArrayHasKey(key: 'Notifications/Db/TimelineEntry', array: $entities);
 	}//end testTheEntitiesAreFound()

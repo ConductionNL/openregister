@@ -21,8 +21,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\AvgComplianceService;
 use OCA\OpenRegister\Service\UnclassifiedProcessing;
 use PHPUnit\Framework\TestCase;
@@ -39,10 +39,10 @@ class UnclassifiedProcessingTest extends TestCase {
 	 *
 	 * @param string $uuid The uuid.
 	 *
-	 * @return Verwerkingsactiviteit The activity.
+	 * @return ProcessingActivity The activity.
 	 */
-	private function activity(string $uuid): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private function activity(string $uuid): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid($uuid);
 
 		return $activity;
@@ -55,7 +55,7 @@ class UnclassifiedProcessingTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoLogMapperCountsZero(): void {
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->expects(self::never())->method('findByCode');
 
 		self::assertSame(0, (new UnclassifiedProcessing(logMapper: null, vrwMapper: $vrw))->count());
@@ -81,7 +81,7 @@ class UnclassifiedProcessingTest extends TestCase {
 	 * @return void
 	 */
 	public function testMissingFallbackActivityCountsZero(): void {
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->with(AvgComplianceService::FALLBACK_CODE)->willReturn(null);
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 		$log->expects(self::never())->method('countByActivity');
@@ -96,7 +96,7 @@ class UnclassifiedProcessingTest extends TestCase {
 	 * @return void
 	 */
 	public function testCountsEntriesOfTheFallbackActivityOnly(): void {
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->with(AvgComplianceService::FALLBACK_CODE)->willReturn($this->activity('fallback-uuid'));
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 		$log->method('countByActivity')->willReturn(['fallback-uuid' => '7', 'other-uuid' => 40]);
@@ -111,7 +111,7 @@ class UnclassifiedProcessingTest extends TestCase {
 	 * @return void
 	 */
 	public function testFallbackActivityWithoutEntriesCountsZero(): void {
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->willReturn($this->activity('fallback-uuid'));
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 		$log->method('countByActivity')->willReturn(['other-uuid' => 40]);
@@ -126,7 +126,7 @@ class UnclassifiedProcessingTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingLookupIsThrownToTheCaller(): void {
-		$vrw = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$vrw = $this->createMock(ProcessingActivityMapperInterface::class);
 		$vrw->method('findByCode')->willThrowException(new RuntimeException('db down'));
 		$log = $this->createMock(ProcessingLogMapperInterface::class);
 

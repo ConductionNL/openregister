@@ -152,4 +152,42 @@ class ReportConditionCountTest extends TestCase {
 		$scope = new ReportReadScope(self::source(), new ReportReadWindow(self::period(), self::today()));
 		$this->assertSame(0, $counter->count($scope, new ReportCondition("category = 'z'")));
 	}//end testNoMatchIsZero()
+
+	/**
+	 * Each group's totals hold the readable objects and those meeting the condition.
+	 *
+	 * @return void
+	 */
+	public function testGroupTotalsCountTheReadableObjectsAndThoseMeetingTheCondition(): void {
+		$counter = $this->counter(expectedFilter: self::period()->narrow(filter: [], field: self::source()->dateField));
+
+		$scope = (new ReportReadScope(self::source(), new ReportReadWindow(self::period(), self::today())))->groupedBy('category');
+		$totals = $counter->groupTotals($scope, new ReportCondition('doneAt IS NULL AND deadline < TODAY'));
+
+		$this->assertSame(
+			[
+				'a' => ['count' => 2, 'matching' => 1],
+				'b' => ['count' => 2, 'matching' => 1],
+				'' => ['count' => 1, 'matching' => 1],
+			],
+			$totals
+		);
+	}//end testGroupTotalsCountTheReadableObjectsAndThoseMeetingTheCondition()
+
+	/**
+	 * A group nothing meets the condition in has a total but no conditional count, and stays out of the counts.
+	 *
+	 * @return void
+	 */
+	public function testAGroupWithoutAMatchKeepsItsTotalAndStaysOutOfTheCounts(): void {
+		$scope = (new ReportReadScope(self::source(), new ReportReadWindow(self::period(), self::today())))->groupedBy('category');
+		$filter = self::period()->narrow(filter: [], field: self::source()->dateField);
+
+		$totals = $this->counter(expectedFilter: $filter)->groupTotals($scope, new ReportCondition("category = 'a'"));
+		$this->assertSame(['count' => 2, 'matching' => 2], $totals['a']);
+		$this->assertSame(['count' => 2, 'matching' => 0], $totals['b']);
+
+		$counts = $this->counter(expectedFilter: $filter)->groupCounts($scope, new ReportCondition("category = 'a'"));
+		$this->assertSame(['a' => 2], $counts);
+	}//end testAGroupWithoutAMatchKeepsItsTotalAndStaysOutOfTheCounts()
 }//end class

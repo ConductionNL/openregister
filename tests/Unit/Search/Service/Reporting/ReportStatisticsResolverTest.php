@@ -15,7 +15,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportStatisticsResolver;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -34,8 +34,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\DashboardPeriod::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 class ReportStatisticsResolverTest extends TestCase {
 	private DashboardAuditReads&MockObject $reads;
 
@@ -114,7 +114,7 @@ class ReportStatisticsResolverTest extends TestCase {
 			$this->resolver('admin', admin: true)
 		);
 
-		$rendered = $render->render(['titel' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'statistics', 'endpoint' => 'audit-trail/statistics']]]], 'pdf');
+		$rendered = $render->render(['title' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'statistics', 'endpoint' => 'audit-trail/statistics']]]], 'pdf');
 
 		$this->assertSame('[{"total":7,"creates":7,"updates":0,"deletes":0,"reads":0}]', $rendered['bytes']);
 	}
@@ -134,7 +134,7 @@ class ReportStatisticsResolverTest extends TestCase {
 			$this->resolver('admin', admin: true)
 		);
 
-		$rendered = $render->render(['titel' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'sparql']]]], 'pdf');
+		$rendered = $render->render(['title' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'sparql']]]], 'pdf');
 
 		$this->assertSame('[null]', $rendered['bytes']);
 	}

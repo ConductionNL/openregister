@@ -110,7 +110,8 @@ final class PurgeCandidates {
 		}
 
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

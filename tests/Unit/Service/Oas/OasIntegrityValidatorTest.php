@@ -29,12 +29,13 @@ use OCA\OpenRegister\Service\Oas\OasIntegrityValidator;
 use OCA\OpenRegister\Service\Oas\OasMetaSchemaCheck;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Oas\OasIntegrityValidator
- */
+#[CoversClass(\OCA\OpenRegister\Service\Oas\OasIntegrityValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 class OasIntegrityValidatorTest extends TestCase {
 
 	/**
@@ -170,7 +171,7 @@ class OasIntegrityValidatorTest extends TestCase {
 		$validator->expects($this->never())->method('validate');
 		$check = $this->createMock(OasMetaSchemaCheck::class);
 		$check->expects($this->once())->method('errors')
-			->with($validator, $this->isType('array'), $this->callback(static fn (array $meta): bool => isset($meta['$schema']) === true))
+			->with($validator, $this->isArray(), $this->callback(static fn (array $meta): bool => isset($meta['$schema']) === true))
 			->willReturn([['path' => 'info.title', 'message' => 'must be a string']]);
 
 		$oas = self::document();

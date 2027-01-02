@@ -26,15 +26,18 @@ use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DraftFinder
- * @covers \OCA\OpenRegister\Service\Object\DraftFinderLifecycle
- * @uses   \OCA\OpenRegister\Service\Object\DraftStatusPolicy
- * @uses   \OCA\OpenRegister\Service\Object\ObjectEventGate
- */
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ObjectEventGate::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLifecycle::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class DraftFinderLifecycleTest extends TestCase {
 
 	protected function tearDown(): void {

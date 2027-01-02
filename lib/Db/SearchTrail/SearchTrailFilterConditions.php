@@ -20,7 +20,9 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\SearchTrail;
 
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\QueryBuilder\IQueryFunction;
 
 /**
  * Turns one search-trail list filter into its WHERE condition: a list is any-of,
@@ -46,7 +48,7 @@ final class SearchTrailFilterConditions {
 	 */
 	public function apply(SearchTrailFilterRun $run, mixed $value): void {
 		if (is_array($value) === true) {
-			$this->applyAnyOfFilter(run: $run, values: $value);
+			$this->applyArrayFilter(run: $run, value: $value);
 			return;
 		}
 
@@ -57,6 +59,48 @@ final class SearchTrailFilterConditions {
 
 		$run->qb->andWhere($this->valueCondition(run: $run, value: $value));
 	}//end apply()
+
+	/**
+	 * An array filter: a moment bound when it carries `beforeNow` or `before`, otherwise any of its values.
+	 *
+	 * @param SearchTrailFilterRun $run   The query and the column.
+	 * @param array<mixed>         $value The filter value.
+	 *
+	 * @return void
+	 */
+	private function applyArrayFilter(SearchTrailFilterRun $run, array $value): void {
+		$bound = $this->momentBound(run: $run, value: $value);
+		if ($bound !== null) {
+			$run->qb->andWhere($run->qb->expr()->lt($run->field, $bound));
+			return;
+		}
+
+		$this->applyAnyOfFilter(run: $run, values: $value);
+	}//end applyArrayFilter()
+
+	/**
+	 * The moment an array filter bounds its column by, or null when it is a list of values.
+	 *
+	 * `beforeNow` reads the database clock, the same clock clearLogs() compares `expires` with,
+	 * so the render moment and the stored expiry are read in one time zone. `before` is a
+	 * 'Y-m-d H:i:s' moment given by the caller.
+	 *
+	 * @param SearchTrailFilterRun $run   The query and the column.
+	 * @param array<mixed>         $value The filter value.
+	 *
+	 * @return IQueryFunction|IParameter|null
+	 */
+	private function momentBound(SearchTrailFilterRun $run, array $value): IQueryFunction|IParameter|null {
+		if (($value['beforeNow'] ?? false) === true) {
+			return $run->qb->createFunction('CURRENT_TIMESTAMP');
+		}
+
+		if (isset($value['before']) === true) {
+			return $run->qb->createNamedParameter((string)$value['before']);
+		}
+
+		return null;
+	}//end momentBound()
 
 	/**
 	 * Equality on a value, or membership of its trimmed parts when it is a string holding commas.

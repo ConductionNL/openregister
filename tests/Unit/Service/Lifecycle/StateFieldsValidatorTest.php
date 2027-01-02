@@ -14,14 +14,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionSite;
 use OCA\OpenRegister\Service\Lifecycle\StateConditionValidator;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateConditionSite
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateConditionValidator
- * @uses   \OCA\OpenRegister\Service\Lifecycle\StateFieldRuleScope
- */
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateConditionSite::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateConditionValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldRuleScope::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldsValidator::class)]
 final class StateFieldsValidatorTest extends TestCase {
 
 	/**

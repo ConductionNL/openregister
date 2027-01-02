@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaPage;
+use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
@@ -44,7 +44,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaListing\SchemaPage::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]

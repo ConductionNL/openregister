@@ -48,7 +48,7 @@ use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
 use OCA\OpenRegister\Service\Organisation\PromotionServiceInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\OrganisationUsageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditorInterface;
@@ -1162,7 +1162,7 @@ class OrganisationController extends Controller {
 			return;
 		}
 
-		$this->applyNestedQuotaFields(organisation: $organisation, data: $data, quota: $quota);
+		$this->applyNestedQuotaFields(organisation: $organisation, data: $data);
 
 		// A flat `objectQuotaSchema` wins over the nested one.
 		if (array_key_exists('objectQuotaSchema', $data) === false) {
@@ -1171,17 +1171,17 @@ class OrganisationController extends Controller {
 	}//end applyNestedQuotaUpdates()
 
 	/**
-	 * Apply the numeric limits of a nested `quota` block; a flat key in the same request wins.
+	 * Apply each numeric quota of the nested `quota` block that no flat key in the request overrides.
 	 *
 	 * @param object               $organisation Organisation entity.
-	 * @param array<string, mixed> $data         Request data.
-	 * @param array<string, mixed> $quota        The nested quota block.
+	 * @param array<string, mixed> $data         Request data; its `quota` block is an array.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/organisation-quota/spec.md#requirement-the-edit-dialog-saves-the-quotas-it-shows
 	 */
-	private function applyNestedQuotaFields(object $organisation, array $data, array $quota): void {
+	private function applyNestedQuotaFields(object $organisation, array $data): void {
+		$quota = $data['quota'];
 		foreach (self::NESTED_QUOTA_FIELDS as $key => $field) {
 			// A flat key in the same request wins; a non-numeric value is ignored.
 			if (array_key_exists($field, $data) === true || self::hasQuotaValue(quota: $quota, key: $key) === false) {

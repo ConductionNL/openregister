@@ -89,16 +89,16 @@ class SyncDataJob extends TimedJob {
 	}//end run()
 
 	/**
-	 * Sync every source this job schedules that is due now.
+	 * Sync every source on this job whose schedule is due now.
 	 *
 	 * @return void
 	 *
-	 * @throws Throwable When the sources cannot be read or selected.
+	 * @throws Throwable When the sources cannot be listed or scheduled; run() logs it.
 	 */
 	private function syncDueSources(): void {
 		$sources = $this->jobSources(sources: $this->services->sources->enabled->findBySyncEnabled());
-		$now = new DateTime();
-		$due = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
+		$now     = new DateTime();
+		$due     = $this->services->scheduleService->selectDueSources(sources: $sources, now: $now);
 
 		$this->logger->info(
 			message: sprintf('[SyncDataJob] %d source(s) enabled, %d due', count($sources), count($due))
@@ -131,21 +131,23 @@ class SyncDataJob extends TimedJob {
 			)
 		);
 
-		if ($onJob !== []) {
-			$this->warnStillOnJob(onJob: $onJob);
-		}
+		$this->warnStillOnJob(onJob: $onJob);
 
 		return $onJob;
 	}//end jobSources()
 
 	/**
-	 * Name, in one warning, the sources this job still schedules.
+	 * Name, in one warning, the sources still scheduled by this job rather than a harvest flow; none says nothing.
 	 *
-	 * @param Source[] $onJob The sources without a flow, at least one.
+	 * @param Source[] $onJob The sources without a flow.
 	 *
 	 * @return void
 	 */
 	private function warnStillOnJob(array $onJob): void {
+		if ($onJob === []) {
+			return;
+		}
+
 		$this->logger->warning(
 			message: sprintf(
 				'[SyncDataJob] %d source(s) are still scheduled by this job rather than a harvest flow: %s',

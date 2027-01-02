@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/register-resolver-service/specs/register-resolver-service/spec.md
+ * @spec openspec/specs/register-resolver-service/spec.md
  */
 
 declare(strict_types=1);

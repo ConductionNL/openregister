@@ -7,7 +7,7 @@
  * Schema properties may declare `referenceSemanticType: <absolute-IRI>` to
  * indicate they reference a cross-app object by canonical semantic type
  * (e.g. `https://schema.org/Organization`), resolved across all installed
- * schemas by {@see \OCA\OpenRegister\Service\SemanticTypeResolverInterface}. An
+ * schemas by {@see \OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface}. An
  * optional `referenceSemanticApp` string is a provider hint only.
  *
  * This validator enforces the write-time contract:
@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 /**
  * Validate the optional `referenceSemanticType` marker on schema properties.
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 class PropertySemanticReferenceValidator {
 	use PropertyReferenceValidationTrait;
@@ -86,7 +86,7 @@ class PropertySemanticReferenceValidator {
 	 *                                  well-formed absolute IRI, or the app
 	 *                                  hint is non-string.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: A property can reference a semantic type)
 	 */
 	#[\Override]

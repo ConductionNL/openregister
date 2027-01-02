@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of ObjectsTab::onAttachmentDrop: what a dropped Mail
  * attachment uploads to which object, the toasts and the upload marker.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import ObjectsTab from './ObjectsTab.vue'
 import { ATTACHMENT_MIME } from '../composables/useAttachmentDrag.js'

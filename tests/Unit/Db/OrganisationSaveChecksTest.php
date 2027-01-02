@@ -17,15 +17,15 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationSaveChecks;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Uid\Uuid;
 
-/**
- * @covers \OCA\OpenRegister\Db\OrganisationSaveChecks
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Exception\OrganisationSlugConflictException
- */
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\OrganisationSlugConflictException::class)]
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationSaveChecks::class)]
 final class OrganisationSaveChecksTest extends TestCase {
 
 	private const UUID = '0b5d3c1e-6a3f-4f1e-9d2a-1c2b3d4e5f60';

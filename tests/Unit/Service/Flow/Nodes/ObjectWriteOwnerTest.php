@@ -27,24 +27,27 @@ use OCP\IAppConfig;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSync
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItem::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteItemOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteSync::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnerHandoff::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwnerPort::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnerTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOwner::class)]
 final class ObjectWriteOwnerTest extends TestCase {
 
 	/** @var IUserManager&MockObject */
@@ -150,12 +153,12 @@ final class ObjectWriteOwnerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testNamed(): void {
+	public function testOnlyANonEmptyOwnerNamesOne(): void {
 		$this->assertFalse(ObjectWriteOwner::named([]));
 		$this->assertFalse(ObjectWriteOwner::named(['owner' => '']));
 		$this->assertTrue(ObjectWriteOwner::named(['owner' => 'alice']));
 		$this->assertTrue(ObjectWriteOwner::named(['owner' => ['{{ a }}']]));
-	}//end testNamed()
+	}//end testOnlyANonEmptyOwnerNamesOne()
 
 	/**
 	 * A step that names an owner is refused where owner assignment is not available.
@@ -180,8 +183,8 @@ final class ObjectWriteOwnerTest extends TestCase {
 		$item = $this->item();
 		$this->owner()->resolve($this->plan([]), $item);
 
-		$this->assertNull($item->owner);
-		$this->assertNull($item->ownerUnresolved);
+		$this->assertNull($item->ownership->uid);
+		$this->assertNull($item->ownership->unresolved);
 	}//end testNoOwnerResolvesNothing()
 
 	/**
@@ -201,10 +204,10 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => ['{{ missing }}', '{{ assignee }}', '{{ backup }}']]), $item);
 
-		$this->assertSame('bob', $item->owner);
-		$this->assertNull($item->ownerUnresolved);
-		$this->assertFalse($item->ownerChanged);
-		$this->assertFalse($item->ownerFromRunIdentity);
+		$this->assertSame('bob', $item->ownership->uid);
+		$this->assertNull($item->ownership->unresolved);
+		$this->assertFalse($item->ownership->changed);
+		$this->assertFalse($item->ownership->fromRunIdentity);
 	}//end testTheFirstAccountWinsAndANewRecordIsChecked()
 
 	/**
@@ -218,8 +221,8 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => ['{{ a }}', '{{ b }}', '{{ c }}']]), $item);
 
-		$this->assertNull($item->owner);
-		$this->assertSame('42', $item->ownerUnresolved);
+		$this->assertNull($item->ownership->uid);
+		$this->assertSame('42', $item->ownership->unresolved);
 	}//end testAnUnresolvedOwnerReportsTheFirstNamedUid()
 
 	/**
@@ -233,7 +236,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => '{{ missing }}']), $item);
 
-		$this->assertSame('', $item->ownerUnresolved);
+		$this->assertSame('', $item->ownership->unresolved);
 	}//end testNothingNamedReportsAnEmptyUid()
 
 	/**
@@ -247,7 +250,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		$this->owner()->resolve($this->plan(['owner' => 'flowbot']), $item);
 
-		$this->assertSame('flowbot', $item->owner);
+		$this->assertSame('flowbot', $item->ownership->uid);
 	}//end testANewRecordForTheRunIdentityIsNotChecked()
 
 	/**
@@ -263,13 +266,13 @@ final class ObjectWriteOwnerTest extends TestCase {
 		)->willReturn(true);
 
 		$this->owner()->resolve($this->plan(['owner' => 'alice']), $same);
-		$this->assertFalse($same->ownerChanged);
+		$this->assertFalse($same->ownership->changed);
 
 		$changed = $this->item();
 		$changed->matched = $this->stored('flowbot');
 		$this->owner()->resolve($this->plan(['owner' => 'alice']), $changed);
-		$this->assertTrue($changed->ownerChanged);
-		$this->assertTrue($changed->ownerFromRunIdentity);
+		$this->assertTrue($changed->ownership->changed);
+		$this->assertTrue($changed->ownership->fromRunIdentity);
 	}//end testAMatchedRecordIsCheckedOnlyWhenItsOwnerChanges()
 
 	/**
@@ -294,8 +297,8 @@ final class ObjectWriteOwnerTest extends TestCase {
 	 */
 	public function testApplyAssignsTheOwner(): void {
 		$item = $this->item();
-		$item->owner = 'alice';
-		$item->ownerFromRunIdentity = true;
+		$item->ownership->uid = 'alice';
+		$item->ownership->fromRunIdentity = true;
 		$object = $this->stored('flowbot');
 		$target = $this->owner()->target($this->plan([]), $object);
 		$this->ownership->expects($this->once())->method('assignOwner')->with(
@@ -304,7 +307,7 @@ final class ObjectWriteOwnerTest extends TestCase {
 		)->willReturn(true);
 
 		$this->assertSame($object, $this->owner()->apply($target, $item));
-		$this->assertTrue($item->ownerChanged);
+		$this->assertTrue($item->ownership->changed);
 	}//end testApplyAssignsTheOwner()
 
 	/**
@@ -319,10 +322,10 @@ final class ObjectWriteOwnerTest extends TestCase {
 
 		foreach ([[null, true], ['bob', false], ['alice', true]] as [$owner, $withOwnership]) {
 			$item = $this->item();
-			$item->owner = $owner;
-			$item->ownerChanged = true;
+			$item->ownership->uid = $owner;
+			$item->ownership->changed = true;
 			$this->assertSame($object, $this->owner($withOwnership)->apply($target, $item));
-			$this->assertFalse($item->ownerChanged);
+			$this->assertFalse($item->ownership->changed);
 		}
 	}//end testApplyDoesNothingWhenThereIsNothingToHandOver()
 }//end class

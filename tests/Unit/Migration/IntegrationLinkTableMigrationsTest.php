@@ -48,20 +48,6 @@ use PHPUnit\Framework\TestCase;
  * step's own later checks, as on a real schema, and adding one twice is recorded so a
  * test can fail on it (Nextcloud would refuse the duplicate).
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525110000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525130000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525170000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525180000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525190000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525200000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525210000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525220000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525230000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260525240000
  *
  * @spec openspec/specs/nextcloud-entity-relations/spec.md
  */
@@ -88,6 +74,24 @@ class IntegrationLinkTableMigrationsTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $duplicates = [];
+
+	/**
+	 * The step, its table, the create columns and indexes and the unique index.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: string, 2: list<string>, 3: list<string>, 4: string}>
+	 */
+	public static function stepsOnCreate(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 5), self::steps());
+	}//end stepsOnCreate()
+
+	/**
+	 * The step, its table and the columns and indexes it creates.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: string, 2: list<string>, 3: list<string>}>
+	 */
+	public static function stepsUpToIndexes(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 4), self::steps());
+	}//end stepsUpToIndexes()
 
 	/**
 	 * Per step: class, table, columns on create (in order), indexes on create, the unique index,
@@ -240,7 +244,7 @@ class IntegrationLinkTableMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepsOnCreate')]
 	public function testAFreshInstallCreatesTheWholeTable(string $class, string $table, array $columns, array $indexes, string $unique): void {
 		$schema = $this->runStep($class);
 
@@ -304,7 +308,7 @@ class IntegrationLinkTableMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepsUpToIndexes')]
 	public function testACurrentTableIsLeftAlone(string $class, string $table, array $columns, array $indexes): void {
 		$this->tables[$table] = ['columns' => $columns, 'indexes' => $indexes, 'unique' => [], 'primary' => ['id']];
 

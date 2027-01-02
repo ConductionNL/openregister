@@ -31,7 +31,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
 #[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportGroupLabel::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
 final class ReportForecastWritersTest extends TestCase {
 
 	private const NOTE = 'No forecast: the linear method needs at least 2 periods of history, this series has 1.';
@@ -51,7 +51,7 @@ final class ReportForecastWritersTest extends TestCase {
 	}
 
 	public function testTheSpreadsheetLabelsAProjectedRowAndAddsTheNote(): void {
-		$bytes = (new SpreadsheetReportWriter())->write(new ReportContent(['titel' => 'Bookings'], [self::projected(), self::unprojected()]), 'xlsx');
+		$bytes = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'Bookings'], [self::projected(), self::unprojected()]), 'xlsx');
 		$path = tempnam(sys_get_temp_dir(), 'forecast') . '.xlsx';
 		file_put_contents($path, $bytes);
 		try {
@@ -71,7 +71,7 @@ final class ReportForecastWritersTest extends TestCase {
 	}
 
 	public function testTheHtmlLabelsAProjectedRowAndShowsTheNote(): void {
-		$html = (new HtmlReportWriter())->write(['titel' => 'Bookings'], [self::projected(), self::unprojected()]);
+		$html = (new HtmlReportWriter())->write(['title' => 'Bookings'], [self::projected(), self::unprojected()]);
 
 		$this->assertStringContainsString('<td>2027-01 (forecast)</td>', $html);
 		$this->assertStringContainsString('<td>2026-12</td>', $html);
@@ -80,7 +80,7 @@ final class ReportForecastWritersTest extends TestCase {
 	}
 
 	public function testTheJsonKeepsTheMarkAndTheForecastBlock(): void {
-		$json = (new JsonReportWriter())->write(['titel' => 'Bookings'], [self::projected(), self::unprojected()]);
+		$json = (new JsonReportWriter())->write(['title' => 'Bookings'], [self::projected(), self::unprojected()]);
 		$document = json_decode($json, true, 512, JSON_THROW_ON_ERROR);
 
 		$this->assertTrue($document['sections'][0]['groups'][1]['forecast']);

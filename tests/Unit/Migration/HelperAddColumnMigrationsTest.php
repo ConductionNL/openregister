@@ -47,17 +47,6 @@ use PHPUnit\Framework\TestCase;
  * its later checks, and a column or index added twice, or a missing table read, is recorded so
  * a test fails on it.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20241227153853
- * @covers \OCA\OpenRegister\Migration\Version1Date20251107170000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251110000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251111000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20251117000000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260831020000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260901090000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260903100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915040000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916094217
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916121200
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
@@ -209,10 +198,13 @@ class HelperAddColumnMigrationsTest extends TestCase {
 	/**
 	 * The steps that check their table exists before they read it.
 	 *
-	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: array<string, array{0: list<string>, 1: list<string>}>}>
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>}>
 	 */
 	public static function stepsThatCheckTheirTable(): array {
-		return array_diff_key(self::steps(), array_flip(self::READ_WITHOUT_CHECK));
+		return array_map(
+			static fn (array $step): array => [$step[0]],
+			array_diff_key(self::steps(), array_flip(self::READ_WITHOUT_CHECK))
+		);
 	}//end stepsThatCheckTheirTable()
 
 	/**

@@ -102,6 +102,13 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\ArchivedLens::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\SearchedProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TmloFilterSql::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchTermTokenizer::class)]
 class MagicSearchHandlerAccentFoldingTest extends TestCase {
 
 	/**
@@ -232,7 +239,7 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testExactAccentsDropsTheStemmedMatch(): void {
 		$textSearch = $this->createMock(TextSearchConfiguration::class);
@@ -267,7 +274,7 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-accent-folding-is-visible-to-administrators-and-can-be-bypassed
 	 */
 	public function testSwitchedOffFoldingKeepsTheHistoricalComparison(): void {
 		$off = $this->createMock(IAppConfig::class);
@@ -285,7 +292,7 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function testTheRelevanceOrderScoresFoldedText(): void {
 		$handler = $this->handler(isPostgres: true, available: true, fuzzy: true);
@@ -333,7 +340,7 @@ class MagicSearchHandlerAccentFoldingTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-accent-insensitive/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-object-search-ignores-accents-where-the-database-supports-it
 	 */
 	public function testTheRelevanceColumnScoresFoldedText(): void {
 		$handler = $this->handler(isPostgres: true, available: true, fuzzy: true);

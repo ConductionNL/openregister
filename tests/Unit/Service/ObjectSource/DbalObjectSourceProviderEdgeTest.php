@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalWriteException;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -61,6 +62,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\DbalReadGuards::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate::class)]
 final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 	/**
@@ -380,8 +382,7 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 
 		$updated = $provider->update(
 			source: $this->table(properties: $this->peopleProperties()),
-			id: '2',
-			data: ['status' => 'archived']
+			update: new SourcedObjectUpdate(id: '2', data: ['status' => 'archived'])
 		);
 
 		$this->assertSame('archived', $updated->getObject()['status']);
@@ -400,8 +401,7 @@ final class DbalObjectSourceProviderEdgeTest extends TestCase {
 		try {
 			$provider->update(
 				source: $this->table(properties: $this->peopleProperties()),
-				id: '1',
-				data: ['name' => null]
+				update: new SourcedObjectUpdate(id: '1', data: ['name' => null])
 			);
 		} catch (DbalWriteException $e) {
 			$this->assertStringNotContainsString('people', $e->getMessage());

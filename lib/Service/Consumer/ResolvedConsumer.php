@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Service\Consumer;
  * so a caller that keys rate limits or call logs on it gets back exactly what
  * its source handed in.
  *
- * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+ * @spec openspec/specs/auth-system/spec.md
  */
 final class ResolvedConsumer {
 
@@ -85,7 +85,7 @@ final class ResolvedConsumer {
 	 * @param ConsumerAuthorization $authorization How it authenticates and whom it acts as.
 	 * @param mixed                 $record        The store's own row.
 	 *
-	 * @spec openspec/changes/authorization-service-public-hardened/specs/auth-system/spec.md
+	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function __construct(
 		public readonly ConsumerIdentity $identity,

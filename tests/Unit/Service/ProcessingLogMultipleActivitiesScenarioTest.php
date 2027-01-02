@@ -32,8 +32,8 @@ use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaCatalog;
 use OCA\OpenRegister\Db\SchemaMapper;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapper;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapper;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCP\IUser;
@@ -71,15 +71,15 @@ class ProcessingLogMultipleActivitiesScenarioTest extends TestCase {
 		$registers = $this->createMock(RegisterMapper::class);
 		$registers->method('find')->willReturn($register);
 
-		$complaints = new Verwerkingsactiviteit();
+		$complaints = new ProcessingActivity();
 		$complaints->setUuid('act-klachten');
 		$complaints->setStatus('published');
-		$frontOffice = new Verwerkingsactiviteit();
+		$frontOffice = new ProcessingActivity();
 		$frontOffice->setUuid('act-front-office');
 		$frontOffice->setStatus('published');
-		$activities = $this->createMock(VerwerkingsactiviteitMapper::class);
+		$activities = $this->createMock(ProcessingActivityMapper::class);
 		$activities->method('resolveReference')->willReturnCallback(
-			static fn (string $reference): ?Verwerkingsactiviteit => match ($reference) {
+			static fn (string $reference): ?ProcessingActivity => match ($reference) {
 				'klachtenafhandeling'          => $complaints,
 				'dienstverlening-front-office' => $frontOffice,
 				default                        => null,

@@ -39,9 +39,9 @@ class FlowVersionGraphsTest extends TestCase {
 	 * @return void
 	 */
 	public function testItKeepsItsCollaboratorsAndBuildsTheNumbering(): void {
-		$pin      = $this->createMock(originalClassName: FlowDefinitionPin::class);
-		$guard    = $this->createMock(originalClassName: FlowLifecycleGuard::class);
-		$triggers = $this->createMock(originalClassName: FlowTriggerIndex::class);
+		$pin      = $this->createMock(type: FlowDefinitionPin::class);
+		$guard    = $this->createMock(type: FlowLifecycleGuard::class);
+		$triggers = $this->createMock(type: FlowTriggerIndex::class);
 
 		$graphs = new FlowVersionGraphs(pin: $pin, guard: $guard, triggers: $triggers);
 

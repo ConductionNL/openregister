@@ -54,6 +54,7 @@ final class ExampleSetNextcloudSettings {
 	 * @var array<string, list<string>>
 	 */
 	private const USER_PREFERENCES = [
+		'core' => ['lang', 'locale'],
 		'firstrunwizard' => ['show'],
 		'weather_status' => ['mode', 'address', 'lat', 'lon', 'altitude'],
 	];

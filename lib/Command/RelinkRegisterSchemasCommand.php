@@ -77,6 +77,8 @@ class RelinkRegisterSchemasCommand extends Command {
 	 * @param OutputInterface $output The console output.
 	 *
 	 * @return int The exit code.
+	 *
+	 * @spec openspec/specs/occ-commands/spec.md#requirement-a-command-that-changes-data-shows-what-it-would-do-before-it-writes
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

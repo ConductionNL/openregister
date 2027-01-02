@@ -25,13 +25,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\QueryPage;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A query page sets only the limit and offset it was given.
- *
- * @covers \OCA\OpenRegister\Db\QueryPage
  */
+#[CoversClass(\OCA\OpenRegister\Db\QueryPage::class)]
 class QueryPageTest extends TestCase {
 
 	/**

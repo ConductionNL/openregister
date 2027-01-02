@@ -26,15 +26,18 @@ use OCA\OpenRegister\Service\Retention\ExpiredObjectSweeper;
 use OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes;
 use OCA\OpenRegister\Service\Retention\ExpiredTableSweep;
 use OCA\OpenRegister\Service\Retention\ExpiryDeclaration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes
- * @uses \OCA\OpenRegister\Service\Retention\ExpiredTableSweep
- * @uses \OCA\OpenRegister\Service\Retention\ExpiryDeclaration
- * @uses \OCA\OpenRegister\Service\Archival\TrailRedactionRequest
- */
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiredTableSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Retention\ExpiryDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\TrailRedactionRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Retention\ExpiredSweepOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ExpiredSweepOutcomesTest extends TestCase {
 
 	/**

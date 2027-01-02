@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Processes\DeclaredStateWritesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowDefinitionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowGraphMaintenanceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\FlowRunSeedInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FailedFlowRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\OperationsRunsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\PartyLinkSeedInterface;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ReviewPolicySettingsInterface;
@@ -97,7 +98,7 @@ use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidator;
 use OCA\OpenRegister\Service\Decision\ReviewAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\Dmn\DecisionTableValidator;
-use OCA\OpenRegister\Service\Dmn\DecisionTableValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableValidatorInterface;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchange;
 use OCA\OpenRegister\Service\Flow\Bpmn\FlowBpmnInterchangeInterface;
 use OCA\OpenRegister\Service\Flow\EventCatalogService;
@@ -123,7 +124,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodePreflightInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowNodeRegistryInterface;
 use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuard;
-use OCA\OpenRegister\Service\Flow\FlowNodeRightsGuardInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraph;
 use OCA\OpenRegister\Service\Flow\FlowPublishedGraphInterface;
 use OCA\OpenRegister\Service\Flow\FlowRunAdvancer;
@@ -551,6 +552,7 @@ final class ProcessesServiceBindings {
 		UserTaskNodeInterface::class                     => UserTaskNode::class,
 		ZaaktypeCaseSkeletonMapperInterface::class       => ZaaktypeCaseSkeletonMapper::class,
 		CalculationEvaluatorInterface::class             => CalculationEvaluator::class,
+		\OCA\OpenRegister\Kernel\Contracts\Core\TemporalValuesInterface::class => \OCA\OpenRegister\Service\Calculation\TemporalReadValues::class,
 		TaskServiceInterface::class                      => \OCA\OpenRegister\Service\Task\TaskService::class,
 		\OCA\OpenRegister\Kernel\Contracts\VtodoCalendarCheckInterface::class => \OCA\OpenRegister\Service\Task\VtodoCalendarLocator::class,
 		\OCA\OpenRegister\Kernel\Contracts\TaskCalendarCopyRemoverInterface::class => \OCA\OpenRegister\Service\Task\TaskCalendarProjector::class,
@@ -591,6 +593,7 @@ final class ProcessesServiceBindings {
 		PartyLinkSeedInterface::class                    => PartyLinkSeeds::class,
 		DeclaredStateWritesInterface::class              => LifecycleActionContext::class,
 		OperationsRunsInterface::class                   => OperationsRuns::class,
+		FailedFlowRunsInterface::class                   => OperationsConsoleFlowRuns::class,
 		ReviewPolicySettingsInterface::class             => ReviewPolicyResolver::class,
 		TrustedObjectReadInterface::class                => PartyService::class,
 	];

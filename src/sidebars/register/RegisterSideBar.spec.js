@@ -1,4 +1,4 @@
-/**
+/*!
  * The register sidebar: the active tab through the store, the object
  * breakdown and size labels, and the size, API specification and schema
  * actions with their error notices. Computed values and methods run against
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError } from '@nextcloud/dialogs'
 import RegisterSideBar from './RegisterSideBar.vue'
 

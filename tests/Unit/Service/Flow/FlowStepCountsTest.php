@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 use OCA\OpenRegister\Service\Flow\FlowStepCounts;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/flow-iteration-slices/specs/flow-run-outcome-summary/spec.md
  */
 #[CoversClass(FlowStepCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepReport::class)]
 final class FlowStepCountsTest extends TestCase {
 
 	/**

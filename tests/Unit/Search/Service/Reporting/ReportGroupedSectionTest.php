@@ -21,8 +21,13 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryRules;
+use OCA\OpenRegister\Search\Service\Aggregation\AggregationQueryShape;
+use OCA\OpenRegister\Search\Service\Reporting\ReportDistribution;
+use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedColumns;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
+use OCA\OpenRegister\Search\Service\Reporting\ReportMetricExpression;
+use OCA\OpenRegister\Search\Service\Reporting\ReportMetricTokens;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +37,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AggregationQuery::class)]
 #[UsesClass(AggregationLayout::class)]
 #[UsesClass(AggregationQueryRules::class)]
+#[UsesClass(AggregationQueryShape::class)]
+#[UsesClass(ReportDistribution::class)]
+#[UsesClass(ReportGroupedColumns::class)]
+#[UsesClass(ReportMetricExpression::class)]
+#[UsesClass(ReportMetricTokens::class)]
 final class ReportGroupedSectionTest extends TestCase {
 	/**
 	 * The queries the section sent, in order.
@@ -188,5 +198,37 @@ final class ReportGroupedSectionTest extends TestCase {
 		} finally {
 			$this->assertSame([], $this->sent);
 		}
+	}
+
+	public function testItAppliesToATotalSectionThatListsMetrics(): void {
+		$section = $this->section([]);
+
+		$this->assertTrue($section->applies(['type' => 'total', 'metrics' => [['metric' => 'count']]]));
+		$this->assertFalse($section->applies(['type' => 'total']));
+	}
+
+	public function testATotalSectionIsOneRowWithAFigurePerMetricAndNoGrouping(): void {
+		$section = $this->section(['value' => 12]);
+
+		$data = $section->data(
+			['type' => 'total', 'title' => 'Loyalty', 'metrics' => [['metric' => 'count'], ['metric' => 'sum', 'field' => 'points', 'as' => 'points']]],
+			['type' => 'member']
+		);
+
+		$this->assertCount(2, $this->sent, 'one ungrouped query per metric');
+		$this->assertNull($this->sent[0]->getGroupByField());
+		$this->assertSame(['type' => 'member'], $this->sent[1]->filter);
+		$this->assertSame([['key' => 'Loyalty', 'value' => 12]], $data['groups']);
+		$this->assertSame([['Loyalty', 12, 12]], $data['table']['rows']);
+		$this->assertSame(1, $data['groupCount']);
+	}
+
+	public function testACalculatedColumnOnATotalSectionIsRefused(): void {
+		$section = $this->section([]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('needs a grouped section');
+
+		$section->assertValid(['type' => 'total', 'metrics' => [['metric' => 'count'], ['expression' => 'SUM(points) / SUM(weight)', 'as' => 'half']]]);
 	}
 }

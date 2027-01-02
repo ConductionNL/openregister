@@ -49,7 +49,7 @@ final class CrashedSliceRecovery {
 	 * @param FlowStreamMapperInterface $streams The stream store.
 	 * @param FlowLocatorInterface      $flows   Resolves a run's flow definition.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function __construct(
 		private readonly FlowRunMapperInterface $runs,
@@ -65,7 +65,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return bool True when this handled the claim, false when the reaper's usual path must.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	public function recover(AbandonedFlowClaim $abandoned): bool {
 		$run = $this->runs->findByUuid(uuid: $abandoned->runUuid);
@@ -93,7 +93,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return CrashedSliceResume|null The decision.
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function decisionFor(FlowRun $run, string $transition): ?CrashedSliceResume {
 		if ($transition === '') {
@@ -133,7 +133,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function park(AbandonedFlowClaim $abandoned, FlowRun $run): void {
 		$this->writeStream(abandoned: $abandoned, error: null);
@@ -152,7 +152,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function fail(AbandonedFlowClaim $abandoned, FlowRun $run): void {
 		$this->writeStream(abandoned: $abandoned, error: (string)$run->getError());
@@ -170,7 +170,7 @@ final class CrashedSliceRecovery {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-26-flow-resume-crashed-slice/tasks.md#task-3
+	 * @spec openspec/specs/flow-iteration/spec.md
 	 */
 	private function writeStream(AbandonedFlowClaim $abandoned, ?string $error): void {
 		$stream = $this->streams->findByRunAndStream(runUuid: $abandoned->runUuid, streamId: $abandoned->branch);

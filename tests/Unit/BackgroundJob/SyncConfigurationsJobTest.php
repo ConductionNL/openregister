@@ -367,7 +367,7 @@ class SyncConfigurationsJobTest extends TestCase {
 
 		$this->configurationService->expects($this->once())
 			->method('importApp')
-			->with(AppImportArgs::matching('urlapp', $this->isType('array'), '2.0.0', true));
+			->with(AppImportArgs::matching('urlapp', $this->isArray(), '2.0.0', true));
 
 		$this->runJob(null);
 	}
@@ -602,14 +602,19 @@ class SyncConfigurationsJobTest extends TestCase {
 		$this->configurationMapper->method('updateSyncStatus')
 			->willThrowException(new Exception('Status update failed'));
 
+		// The sync error is logged first, then the failed status update.
+		$messages = [];
 		$this->logger->expects($this->atLeastOnce())
 			->method('error')
-			->with(
-				$this->stringContains('Failed to update sync status'),
-				$this->anything()
-			);
+			->willReturnCallback(static function (string|\Stringable $message) use (&$messages): void {
+				$messages[] = (string) $message;
+			});
 
 		$this->runJob(null);
+
+		$this->assertNotEmpty(
+			array_filter($messages, static fn (string $m): bool => str_contains($m, 'Failed to update sync status'))
+		);
 	}
 
 	public function testRunLocalFallbackAppUnknown(): void {

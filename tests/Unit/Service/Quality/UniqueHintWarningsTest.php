@@ -26,11 +26,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Quality;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Quality\UniqueHintWarnings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Quality\UniqueHintWarnings
- */
+#[CoversClass(\OCA\OpenRegister\Service\Quality\UniqueHintWarnings::class)]
 class UniqueHintWarningsTest extends TestCase
 {
     public function testAFreshCollectorHasNothingToDrain(): void

@@ -22,15 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Delegation;
 
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The answer to "may this principal act as that one": each factory sets the permission, the reason,
  * the detail and the grant, and only some refusals let the caller ask for consent.
- *
- * @covers \OCA\OpenRegister\Service\Delegation\DelegationVerdict
  */
+#[CoversClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DelegationGrant::class)]
 class DelegationVerdictTest extends TestCase {
 
 	/**

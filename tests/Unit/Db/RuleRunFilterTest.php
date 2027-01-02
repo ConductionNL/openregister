@@ -27,13 +27,13 @@ use DateTime;
 use OCA\OpenRegister\Db\RuleRunFilter;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rule run filter adds a condition for the verdict, the start and the end it was given, and none for the rest.
- *
- * @covers \OCA\OpenRegister\Db\RuleRunFilter
  */
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunFilter::class)]
 class RuleRunFilterTest extends TestCase {
 
 	/**

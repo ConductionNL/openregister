@@ -1,0 +1,14 @@
+{
+  "change": "integrations-refusal-403",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 20736,
+  "feature_branch": "feature/20736/integrations-refusal-403",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "1.1 ObjectIntegrationsController::respondUnavailable() answers 403 for cause provider-auth", "status": "done" },
+    { "id": 2, "title": "1.2 Controller unit tests for both scenarios", "status": "done" },
+    { "id": 3, "title": "1.3 Check the integrations tab in the frontend reads a 403 as a refusal", "status": "done" }
+  ]
+}

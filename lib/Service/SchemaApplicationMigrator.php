@@ -39,6 +39,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface;
 use OCP\IDBConnection;
 
 /**

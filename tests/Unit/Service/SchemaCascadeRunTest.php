@@ -82,7 +82,10 @@ final class SchemaCascadeRunTest extends TestCase {
 
 		$stores = new SchemaDeletionStores(
 			objects: new SchemaObjectPorts(tables: $this->tables, reader: $this->tables, access: new FileGuardOnlyAccess()),
-			definitions: new SchemaDefinitionMappers(registerMapper: $registers, schemaMapper: $this->createMock(SchemaMapper::class)),
+			definitions: new SchemaDefinitionMappers(
+				registerMapper: $registers,
+				schemaMapper: $this->createMock(SchemaMapper::class)
+			),
 			auditTrailMapper: $this->createMock(AuditTrailMapper::class)
 		);
 
@@ -140,7 +143,10 @@ final class SchemaCascadeRunTest extends TestCase {
 		$tables->method('getAllRegisterSchemaPairs')->willThrowException(new RuntimeException('catalogue down'));
 		$stores = new SchemaDeletionStores(
 			objects: new SchemaObjectPorts(tables: $tables, reader: $tables, access: new FileGuardOnlyAccess()),
-			definitions: new SchemaDefinitionMappers(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)),
+			definitions: new SchemaDefinitionMappers(
+				registerMapper: $this->createMock(RegisterMapper::class),
+				schemaMapper: $this->createMock(SchemaMapper::class)
+			),
 			auditTrailMapper: $this->createMock(AuditTrailMapper::class)
 		);
 		$logger = $this->createMock(LoggerInterface::class);

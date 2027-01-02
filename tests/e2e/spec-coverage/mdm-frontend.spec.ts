@@ -1,11 +1,11 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Spec-coverage e2e tests for: mdm-frontend (ADR-045 #3).
  *
  * TAG CONVENTION: each test carries
- *   @e2e `openspec/changes/mdm-frontend/specs/mdm-frontend/spec.md#<scenario-slug>`
+ *   @e2e `openspec/specs/mdm-frontend/spec.md#<scenario-slug>`
  *
  * Methodology: drive the real UI. The five MDM views live under the hash-mode
  * router (`/index.php/apps/openregister/<route>`); the shared
@@ -301,17 +301,17 @@ test.describe('mdm-frontend — Duplicate Candidates', () => {
 		const selected = await gotoScoped(page, '/duplicates')
 		test.skip(!selected, 'No register/schema available — seed data needed')
 
-		const emptyState = page.getByText(/No duplicate candidates found/i)
-		const table = page.locator('.duplicatesTable')
+		const emptyState = page.getByText(/No candidate pairs were detected/i)
+		const table = page.getByTestId('cn-object-list-table')
 		await expect(emptyState.or(table)).toBeVisible({ timeout: 15_000 })
 
 		// With the seeded duplicate pair, at least one candidate row + its
 		// per-pair Merge launch renders.
 		if (seed) {
-			await expect(page.getByTestId('mdm-duplicate-row').first()).toBeVisible({
+			await expect(page.getByTestId('cn-object-row').first()).toBeVisible({
 				timeout: 15_000,
 			})
-			await expect(page.getByTestId('mdm-merge-launch').first()).toBeVisible()
+			await expect(page.getByRole('button', { name: 'Merge' }).first()).toBeVisible()
 		}
 
 		// No delete/write control anywhere on the view beyond the merge launch.

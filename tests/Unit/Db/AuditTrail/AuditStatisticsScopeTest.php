@@ -26,13 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Audit statistics narrow to the register and schema they name, and count the lines created in the last hours.
- *
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope
  */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope::class)]
 class AuditStatisticsScopeTest extends TestCase {
 
 	/**

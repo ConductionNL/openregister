@@ -20,7 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Db\CalendarLink;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectCalendarEventLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
-use OCA\OpenRegister\Service\CalendarEventKey;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey;
 use OCA\OpenRegister\Service\CalendarLinkService;
 use OCA\OpenRegister\Service\LinkTarget;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -33,7 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\CalendarLink::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
-#[UsesClass(\OCA\OpenRegister\Service\CalendarEventKey::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarEventKey::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkTarget::class)]
 class CalendarLinkServiceObjectRefTest extends TestCase {
 

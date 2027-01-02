@@ -1,4 +1,4 @@
-/**
+/*!
  * LoadSheddingConfiguration: shows the thresholds in force with their defaults,
  * refuses a wrong field before sending, and stores the whole form as numbers.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import SettingsSection from '../../../components/shared/SettingsSection.vue'
 import LoadSheddingConfiguration from './LoadSheddingConfiguration.vue'
@@ -202,7 +203,7 @@ describe('LoadSheddingConfiguration', () => {
 		expect(wrapper.find('button').exists()).toBe(false)
 	})
 
-	// @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/tasks.md#1-build (1.5)
+	// @spec openspec/specs/admin-settings/spec.md (1.5)
 	it('is a settings section card titled Load shedding, like every other section of its tab', async () => {
 		const wrapper = await mounted()
 		const card = wrapper.findComponent(SettingsSection)

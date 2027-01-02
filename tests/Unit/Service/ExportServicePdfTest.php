@@ -19,7 +19,7 @@
  * @version   GIT: <git-id>
  * @link      https://OpenRegister.app
  *
- * @spec openspec/changes/export-pdf-format/specs/export-pdf-format/spec.md
+ * @spec openspec/specs/export-pdf-format/spec.md
  */
 
 declare(strict_types=1);
@@ -559,7 +559,7 @@ class ExportServicePdfTest extends TestCase {
 
 		$object = $this->createObjectEntity('uuid-42', 'Z-2026-0042', ['omschrijving' => 'Bouwvergunning', 'status' => 'open', 'bsn' => '999999990', 'intern' => 'geheim']);
 
-		$pdf = $this->service->recordToPdf(object: $object, schema: $schema, currentUser: null);
+		$pdf = $this->service->recordToPdf(object: $object, reader: ['schema' => $schema, 'user' => null]);
 		$text = $this->convertedOdtText();
 
 		$this->assertSame('%PDF-1.7 converted', $pdf);
@@ -582,7 +582,7 @@ class ExportServicePdfTest extends TestCase {
 		$this->propertyRbacHandler->expects($this->never())->method('canReadProperty');
 
 		$this->expectException(OfficeServerRequiredException::class);
-		$this->service->recordToPdf(object: $this->createObjectEntity('u', 'n', []), schema: new Schema(), currentUser: null);
+		$this->service->recordToPdf(object: $this->createObjectEntity('u', 'n', []), reader: ['schema' => new Schema(), 'user' => null]);
 	}
 
 	public function testBuildPdfSectionEscapesHtmlInCellValues(): void {

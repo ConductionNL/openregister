@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCA\OpenRegister\Service\ExecutedDestruction;
 use DateTime;
 use Exception;
@@ -37,7 +38,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\ExportKeySealersInterface;
 use OCA\OpenRegister\Service\Archival\DestructionCopies;
 use OCA\OpenRegister\Service\Archival\DestructionCopy;
-use OCA\OpenRegister\Service\Archival\DestructionCopyWriter;
 use OCA\OpenRegister\Service\Archival\AppraisalInterface;
 use OCA\OpenRegister\Service\Archival\DestructionReviewServiceInterface;
 use OCA\OpenRegister\Service\Archival\RecordStateInterface;
@@ -119,13 +119,6 @@ final class DestructionListRun {
 	private readonly ObjectDestructionInterface $destruction;
 
 	/**
-	 * Writes the restorable copy of each object before it is destroyed.
-	 *
-	 * @var DestructionCopyWriter
-	 */
-	private readonly DestructionCopyWriter $copyWriter;
-
-	/**
 	 * Writes this run's copies, encrypted as `destructionCopyEncryption` asks; set once the list is claimed.
 	 *
 	 * @var DestructionCopies|null
@@ -179,7 +172,6 @@ final class DestructionListRun {
 		$this->destruction      = $container->get(ObjectDestructionInterface::class);
 		$this->objectWriter     = $container->get(ObjectWriterInterface::class);
 		$this->settings         = $settingsHandler->getArchivalSettingsOnly();
-		$this->copyWriter       = new DestructionCopyWriter();
 	}//end __construct()
 
 	/**
@@ -253,7 +245,6 @@ final class DestructionListRun {
 	private function openCopies(?string $organisation): void {
 		$this->copies = new DestructionCopies(
 			settings: $this->settings,
-			writer: $this->copyWriter,
 			sealers: fn (): mixed => $this->container->get(ExportKeySealersInterface::class),
 			organisation: $organisation
 		);
@@ -590,7 +581,7 @@ final class DestructionListRun {
 	 * @return IUser[]
 	 */
 	private function archivists(): array {
-		$group = $this->container->get(IGroupManager::class)->get('archivaris');
+		$group = $this->container->get(IGroupManager::class)->get(ArchivistRole::GROUP);
 		if ($group === null) {
 			return [];
 		}

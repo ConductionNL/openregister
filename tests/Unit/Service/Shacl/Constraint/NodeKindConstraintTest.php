@@ -24,7 +24,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl\Constraint;
 
 use EasyRdf\Graph;
 use EasyRdf\Literal;
+use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -35,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */
 #[CoversClass(NodeKindConstraint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes::class)]
 final class NodeKindConstraintTest extends TestCase {
 
 	private const SH = 'http://www.w3.org/ns/shacl#';
@@ -85,7 +89,10 @@ final class NodeKindConstraintTest extends TestCase {
 		];
 		$parameters = [self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.$kind]]];
 
-		$result = (new NodeKindConstraint())->validate($graph, $nodes['iri'], array_values($nodes), $parameters);
+		$result = (new NodeKindConstraint())->validate(
+			new ConstraintInput($graph, new ValueNodes($nodes['iri'], array_values($nodes))),
+			$parameters
+		);
 
 		$expected = array_map(static fn (string $name) => $nodes[$name], $refused);
 		$this->assertSame($expected, $result);
@@ -101,9 +108,7 @@ final class NodeKindConstraintTest extends TestCase {
 		$values = [new Literal('text'), $graph->resource('http://example.org/a')];
 
 		$result = (new NodeKindConstraint())->validate(
-			$graph,
-			$values[1],
-			$values,
+			new ConstraintInput($graph, new ValueNodes($values[1], $values)),
 			[self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.'Nonsense']]]
 		);
 
@@ -119,9 +124,7 @@ final class NodeKindConstraintTest extends TestCase {
 		$graph = new Graph();
 
 		$result = (new NodeKindConstraint())->validate(
-			$graph,
-			$graph->resource('http://example.org/a'),
-			[],
+			new ConstraintInput($graph, new ValueNodes($graph->resource('http://example.org/a'), [])),
 			[self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.'IRI']]]
 		);
 

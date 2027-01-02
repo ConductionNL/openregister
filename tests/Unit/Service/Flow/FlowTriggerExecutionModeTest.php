@@ -35,7 +35,7 @@ use stdClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOrigin::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunPass::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 class FlowTriggerExecutionModeTest extends TestCase {
 
 	/**
@@ -158,7 +158,7 @@ class FlowTriggerExecutionModeTest extends TestCase {
 		$elapsed = (microtime(as_float: true) - $started);
 
 		$this->assertSame(expected: 1, actual: $fired);
-		$this->assertLessThan(expected: 1.0, actual: $elapsed, message: 'the trigger waited for the suspension');
+		$this->assertLessThan(maximum: 1.0, actual: $elapsed, message: 'the trigger waited for the suspension');
 
 	}//end testASuspendedSyncFlowReturnsAndLeavesTheRunForTheWorker()
 

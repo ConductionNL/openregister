@@ -41,7 +41,7 @@ final class NlGovConformanceReportTailTest extends TestCase {
 	public function testAPassingProbeLeavesAManualRuleManual(): void {
 		$probe = ['rules' => ['/core/naming-resources' => ['result' => 'pass', 'findings' => []]]];
 
-		$report = (new NlGovConformanceReport())->build(report: new OasValidationReport(), probe: $probe, generatedAt: 'now');
+		$report = (new NlGovConformanceReport(generatedAt: 'now'))->build(report: new OasValidationReport(), probe: $probe);
 		$rules  = array_column($report['rules'], null, 'id');
 
 		$this->assertSame('manual', $rules['/core/naming-resources']['result']);
@@ -51,7 +51,7 @@ final class NlGovConformanceReportTailTest extends TestCase {
 		$validation = new OasValidationReport();
 		$validation->addError(issue: new OasIssue(path: 'paths./x', message: 'something else', code: 'unrelated-code'));
 
-		$report = (new NlGovConformanceReport())->build(report: $validation, probe: null, generatedAt: 'now');
+		$report = (new NlGovConformanceReport(generatedAt: 'now'))->build(report: $validation, probe: null);
 
 		$this->assertSame(0, $report['counts']['fail']);
 		$this->assertSame([], array_merge(...array_column($report['rules'], 'findings')));

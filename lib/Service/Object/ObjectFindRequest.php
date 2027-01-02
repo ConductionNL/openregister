@@ -30,24 +30,54 @@ namespace OCA\OpenRegister\Service\Object;
 final class ObjectFindRequest {
 
 	/**
+	 * Whether to apply RBAC checks.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $rbac;
+
+	/**
+	 * Whether to apply multitenancy filtering.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $multitenancy;
+
+	/**
+	 * Whether this read is worth an audit-trail row.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $audit;
+
+	/**
+	 * Whether a uuid that misses in the schema is looked for in the register.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $retryWithoutSchema;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int|string $id           The object ID or UUID.
-	 * @param array|null $extend       Properties to extend the object with.
-	 * @param bool       $files        Whether to include file information.
-	 * @param bool       $rbac         Whether to apply RBAC checks.
-	 * @param bool       $multitenancy Whether to apply multitenancy filtering.
-	 * @param bool       $audit        Whether this read is worth an audit-trail row.
+	 * @param int|string       $id     The object ID or UUID.
+	 * @param array|null       $extend Properties to extend the object with.
+	 * @param bool             $files  Whether to include file information.
+	 * @param ObjectReadChecks $checks The RBAC, multitenancy, audit and retry flags of the read.
 	 *
 	 * @spec exclude Value object of the ObjectService::find() facade; read behaviour owned by object-interactions.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Value object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
 		public readonly int|string $id,
 		public readonly ?array $extend,
 		public readonly bool $files,
-		public readonly bool $rbac,
-		public readonly bool $multitenancy,
-		public readonly bool $audit,
+		ObjectReadChecks $checks,
 	) {
+		$this->rbac               = $checks->rbac;
+		$this->multitenancy       = $checks->multitenancy;
+		$this->audit              = $checks->audit;
+		$this->retryWithoutSchema = $checks->retryWithoutSchema;
 	}//end __construct()
 }//end class

@@ -83,9 +83,24 @@ final class FacetSchemaScope {
 			return $this->lookups->schemaMapper->findMultiple(ids: $schemaFilter, _rbac: false, _multitenancy: false);
 		}
 
-		// A slug is unique within a register, not across the instance: the
-		// query's one register answers first. A list of registers names no
-		// single one, so it scopes nothing.
+		return $this->single(schemaRef: $schemaFilter, register: $register);
+	}//end matching()
+
+	/**
+	 * The schema one id or slug names, without RBAC; none when it cannot be loaded.
+	 *
+	 * A slug is unique within a register, not across the instance: the
+	 * query's one register answers first. A list of registers names no
+	 * single one, so it scopes nothing.
+	 *
+	 * @param mixed $schemaRef A schema id or slug.
+	 * @param mixed $register  The query's `@self.register`.
+	 *
+	 * @return array<int, mixed> The schema, or none.
+	 *
+	 * @spec openspec/specs/faceting-configuration/spec.md#requirement-facet-discovery-via-facetable-parameter
+	 */
+	private function single(mixed $schemaRef, mixed $register): array {
 		$within = $register;
 		if (is_array($register) === true) {
 			$within = null;
@@ -94,11 +109,11 @@ final class FacetSchemaScope {
 		try {
 			return [
 				(new SchemaRefInRegister(schemas: $this->lookups->schemaMapper, registers: $this->lookups->registerMapper))
-					->find(schemaRef: $schemaFilter, register: $within, _rbac: false, _multitenancy: false),
+					->find(schemaRef: $schemaRef, register: $within, _rbac: false, _multitenancy: false),
 			];
 		} catch (\Exception $e) {
 			return [];
 		}
-	}//end matching()
+	}//end single()
 
 }//end class

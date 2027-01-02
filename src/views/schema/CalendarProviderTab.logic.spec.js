@@ -1,4 +1,4 @@
-/**
+/*!
  * The calendar provider tab's own logic: which schema properties it offers as
  * date and text fields, when the form counts as valid, how a stored provider
  * is read back with its defaults, and that a failed save still ends saving.
@@ -8,9 +8,16 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
+import { showError, showSuccess } from '@nextcloud/dialogs'
 import CalendarProviderTab from './CalendarProviderTab.vue'
 import { schemaStore } from '../../store/store.js'
 
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showSuccess: jest.fn(),
+	showError: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	translate: (app, text) => text,
@@ -122,6 +129,12 @@ describe('CalendarProviderTab validity', () => {
 })
 
 describe('CalendarProviderTab loading and saving', () => {
+	beforeEach(() => {
+		showSuccess.mockClear()
+		showError.mockClear()
+		schemaStore.saveSchema.mockClear()
+	})
+
 	it('fills the defaults for a schema without a stored provider', () => {
 		const vm = tab({ id: 1 })
 
@@ -215,6 +228,22 @@ describe('CalendarProviderTab loading and saving', () => {
 			'Failed to save calendar provider config:',
 			failure,
 		)
+		expect(showError).toHaveBeenCalledWith(
+			expect.stringContaining('Failed to save configuration'),
+		)
+		expect(showSuccess).not.toHaveBeenCalled()
 		console.error.mockRestore()
+	})
+
+	it('Saving configuration updates schema: a success notification follows the save', async () => {
+		schemaStore.saveSchema.mockResolvedValueOnce({})
+		const vm = tab({ id: 8, configuration: {} })
+
+		await vm.save()
+
+		expect(schemaStore.saveSchema).toHaveBeenCalledTimes(1)
+		expect(showSuccess).toHaveBeenCalledWith('Configuration saved')
+		expect(showError).not.toHaveBeenCalled()
+		expect(vm.saving).toBe(false)
 	})
 })

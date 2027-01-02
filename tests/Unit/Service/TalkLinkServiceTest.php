@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-talk/tasks.md
+ * @spec openspec/specs/integration-talk/spec.md
  */
 
 declare(strict_types=1);

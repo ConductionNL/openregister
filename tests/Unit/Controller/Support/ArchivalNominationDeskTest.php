@@ -47,6 +47,9 @@ use RuntimeException;
 #[UsesClass(ArchivalNominationSubject::class)]
 #[UsesClass(ArchivalReclassification::class)]
 #[UsesClass(NominationRecompute::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 final class ArchivalNominationDeskTest extends ArchivalSupportTestCase {
 
 	/**
@@ -83,7 +86,7 @@ final class ArchivalNominationDeskTest extends ArchivalSupportTestCase {
 	 * @return ArchivalNominationDesk
 	 */
 	private function desk(): ArchivalNominationDesk {
-		return new ArchivalNominationDesk(access: $this->access(), services: $this->services());
+		return new ArchivalNominationDesk(access: $this->access(), nominations: $this->nominations, mappers: $this->services()->mappers);
 	}//end desk()
 
 	/**
@@ -274,7 +277,7 @@ final class ArchivalNominationDeskTest extends ArchivalSupportTestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame(['classification' => '1.1', 'nomination' => $nomination], $response->getData());
-		$this->assertSame('archival.classification_changed', $this->audited[0]->action);
+		$this->assertSame('archival.classification_set', $this->audited[0]->action);
 		$this->assertSame(
 			['classification' => '1.1', 'status' => 'nominated', 'rule' => '1.1', 'reason' => 'wrong category'],
 			$this->audited[0]->context
@@ -305,20 +308,20 @@ final class ArchivalNominationDeskTest extends ArchivalSupportTestCase {
 	}//end testANotApplicableClassificationRestoresTheRetention()
 
 	/**
-	 * An invalid classification is a 400 with the validator's message.
+	 * An invalid classification is a 422 with the validator's message.
 	 *
 	 * @return void
 	 */
-	public function testAnInvalidClassificationIsA400(): void {
+	public function testAnInvalidClassificationIsA422(): void {
 		$this->signIn(uid: 'anna', archivist: true);
 		$this->recordExists();
 		$this->nominations->method('reclassify')->willThrowException(new ValidationException('Unknown category 9.9'));
 
 		$response = $this->desk()->classifyFor(id: 'rec-1', change: new ArchivalReclassification(classification: '9.9', reason: 'r'));
 
-		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertSame(['error' => 'Unknown category 9.9'], $response->getData());
-	}//end testAnInvalidClassificationIsA400()
+	}//end testAnInvalidClassificationIsA422()
 
 	/**
 	 * A classification that cannot be saved is logged and a 500; nothing is audited.

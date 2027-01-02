@@ -1,11 +1,11 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
  * Spec-coverage e2e tests for: mdm-merge-ui (ADR-045 follow-on #C).
  *
  * TAG CONVENTION: each test carries
- *   @e2e `openspec/changes/mdm-merge-ui/specs/mdm-merge-ui/spec.md#<scenario-slug>`
+ *   @e2e `openspec/specs/mdm-merge-ui/spec.md#<scenario-slug>`
  *
  * Methodology: drive the real UI. When the self-seeding MDM fixture
  * (tests/e2e/mdm-seed.ts, run in globalSetup) has planted a duplicate pair,
@@ -127,13 +127,13 @@ test.describe('mdm-merge-ui — duplicate → merge → reverse chain', () => {
 		const selected = await gotoScoped(page, '/duplicates')
 		test.skip(!selected, 'No register/schema available — seed data needed')
 
-		const mergeButton = page.getByTestId('mdm-merge-launch').first()
+		const mergeButton = page.getByRole('button', { name: 'Merge' }).first()
 		const hasPair = await mergeButton
 			.isVisible({ timeout: 8_000 })
 			.catch(() => false)
 		test.skip(!hasPair, 'No candidate pairs available — seed data needed')
 
-		const rowCountBefore = await page.getByTestId('mdm-duplicate-row').count()
+		const rowCountBefore = await page.getByTestId('cn-object-row').count()
 
 		await mergeButton.click()
 		const dialog = page.getByRole('dialog', { name: /Merge objects/i })
@@ -179,8 +179,8 @@ test.describe('mdm-merge-ui — duplicate → merge → reverse chain', () => {
 
 		// On success the dialog closes and the candidate list is reloaded.
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
-		const emptyAfter = page.getByText(/No duplicate candidates found/i)
-		const rowsAfter = page.getByTestId('mdm-duplicate-row')
+		const emptyAfter = page.getByText(/No candidate pairs were detected for this register and schema/i)
+		const rowsAfter = page.getByTestId('cn-object-row')
 		await expect(emptyAfter.or(rowsAfter.first())).toBeVisible({
 			timeout: 15_000,
 		})

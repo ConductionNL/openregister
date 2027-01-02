@@ -47,15 +47,14 @@ use OCA\OpenRegister\BackgroundJob\SubjectExportJob;
 use OCA\OpenRegister\BackgroundJob\TransferExecutionJob;
 use OCA\OpenRegister\BackgroundJob\TranslationProjectionJob;
 use OCP\BackgroundJob\IJob;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use ReflectionClass;
 use RecursiveIteratorIterator;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class F07JobHandlesTest extends TestCase {
 
 	/**

@@ -26,12 +26,14 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+ * @spec openspec/specs/register-descriptor-admin/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Configuration;
+
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 
 /**
  * Maps an OpenRegister descriptor file to the configuration id its import runs under.
@@ -52,7 +54,7 @@ final class DescriptorConfigIds implements DescriptorConfigIdsInterface {
 	 *
 	 * @return string The configuration id.
 	 *
-	 * @spec openspec/changes/reimport-real-register-configuration/specs/register-descriptor-admin/spec.md
+	 * @spec openspec/specs/register-descriptor-admin/spec.md
 	 */
 	public static function forFile(string $appId, string $file): string {
 		if ($appId !== self::SHARED) {

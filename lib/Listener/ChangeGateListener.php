@@ -31,7 +31,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  */
 
 declare(strict_types=1);
@@ -58,8 +58,11 @@ use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
 use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
+use OCA\OpenRegister\Listener\Support\ChangeGateWrites;
 use OCA\OpenRegister\Listener\Support\GatedWrite;
 use OCA\OpenRegister\Listener\Support\HeldChange;
+use OCA\OpenRegister\Listener\Support\HeldChangeAudit;
+use OCA\OpenRegister\Listener\Support\HeldChangeFacts;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
@@ -74,7 +77,7 @@ use Symfony\Component\Uid\Uuid;
  *
  * @template-implements IEventListener<ObjectCreatingEvent|ObjectUpdatingEvent>
  *
- * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+ * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
@@ -161,6 +164,13 @@ class ChangeGateListener implements IEventListener {
 	private readonly ?ObjectOperationsInterface $objects;
 
 	/**
+	 * Records each held change and its rejection on the record's audit trail.
+	 *
+	 * @var HeldChangeAudit|null
+	 */
+	private readonly ?HeldChangeAudit $audit;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ChangeGateRecords       $records  The schema lookup and the pending-change store.
@@ -179,7 +189,8 @@ class ChangeGateListener implements IEventListener {
 		$this->userSession = $caller->userSession;
 		$this->groups      = $caller->groups;
 		$this->sequences   = $decision?->sequences;
-		$this->objects     = $decision?->objects;
+		$this->objects     = $decision?->writes?->objects;
+		$this->audit       = $decision?->writes?->audit;
 	}//end __construct()
 
 	/**
@@ -189,7 +200,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	#[\Override]
 	public function handle(Event $event): void {
@@ -218,7 +229,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function decideSequence(TaskSequenceCompletedEvent|TaskSequenceRejectedEvent $event): void {
 		$held = $this->heldChangeOf(sequence: $event->getSequence());
@@ -227,7 +238,7 @@ class ChangeGateListener implements IEventListener {
 		}
 
 		if ($event instanceof TaskSequenceRejectedEvent) {
-			$this->discardRejected(held: $held);
+			$this->discardRejected(held: $held, event: $event);
 			return;
 		}
 
@@ -290,7 +301,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	private function gateWrite(GatedWrite $write): void {
 		$changes = self::changesToJudge(write: $write);
@@ -315,7 +326,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return bool True when this gate refused or held the write, so no later gate is asked.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	private function stoppedByGate(HeldChange $change, array $spec): bool {
 		$gate = ChangeGateDeclaration::fromChain(chain: $spec);
@@ -369,7 +380,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return bool True when the write is held.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-an-approval-chain-can-hold-a-change-until-it-is-approved
 	 */
 	private function holds(ChangeGateDeclaration $gate, HeldChange $change): bool {
 		if ($gate->gates(operation: $change->write->operation) === false) {
@@ -395,7 +406,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function hold(HeldChange $change): void {
 		$base     = ($change->write->stored ?? self::reservedBase(written: $change->write->written));
@@ -406,6 +417,8 @@ class ChangeGateListener implements IEventListener {
 
 		$pending = ['base' => $base, 'key' => $this->nextKey(objectUuid: (string)$base->getUuid()), 'template' => $template];
 		$this->queuePending(change: $change, pending: $pending);
+		$facts = new HeldChangeFacts(chainKey: $change->chainKey, draftKey: (string)$pending['key']);
+		$this->audit?->held(record: $base, facts: $facts->by(actor: (string)$this->userSession->getUser()?->getUID()));
 
 		$event = $change->write->event;
 		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
@@ -423,7 +436,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|false|null The template, false when refused, null without a sequence store.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function templateToHold(HeldChange $change, ObjectEntity $base): array|false|null {
 		$open = $this->openPendingChange(objectUuid: (string)$base->getUuid(), chainKey: $change->chainKey);
@@ -451,7 +464,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function queuePending(HeldChange $change, array $pending): void {
 		$submitter = (string)$this->userSession->getUser()?->getUID();
@@ -474,7 +487,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private static function refuseWhileOpen(HeldChange $change, DraftVersion $open): void {
 		$event = $change->write->event;
@@ -522,7 +535,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return array<string, mixed>|false|null The template, false when uncompilable, null without a sequence store.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	private function chainTemplate(ObjectEntity $object, string $chainKey): array|false|null {
 		if ($this->sequences === null) {
@@ -550,25 +563,36 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.1
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	private function startDecision(array $pending, string $submitter): void {
 		if ($this->sequences === null) {
 			return;
 		}
 
-		$requester = null;
-		if ($submitter !== '') {
-			$requester = $submitter;
-		}
-
 		$base    = $pending['base'];
 		$service = $this->sequences->sequenceService;
 		$service->provision(
 			chain: $service->chain(template: $pending['template']),
-			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: $requester, registerId: self::registerIdOf(object: $base))
+			anchor: $service->anchorOf(objectUuid: (string)$base->getUuid(), requesterId: self::requesterOf(submitter: $submitter))
+				->inRegister(registerId: self::registerIdOf(object: $base))
 		);
 	}//end startDecision()
+
+	/**
+	 * The sequence's requester: the submitter, or null when the change has no named submitter.
+	 *
+	 * @param string $submitter The user whose change is held, or empty.
+	 *
+	 * @return string|null The requester.
+	 */
+	private static function requesterOf(string $submitter): ?string {
+		if ($submitter === '') {
+			return null;
+		}
+
+		return $submitter;
+	}//end requesterOf()
 
 	/**
 	 * The numeric register id of a record, or null when its register is not a number.
@@ -666,13 +690,15 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Discard a rejected pending change; the rejecting decision stays on the task's own audit trail.
 	 *
-	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held The decided change.
+	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held  The decided change.
+	 * @param TaskSequenceRejectedEvent                                                              $event The rejection.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	private function discardRejected(array $held): void {
+	private function discardRejected(array $held, TaskSequenceRejectedEvent $event): void {
+		$this->audit?->rejectedChange(draft: $held['draft'], task: $event->getTask());
 		$this->drafts->deleteDraftVersion(draft: $held['draft']);
 		$this->logger->info(
 			message: '[ChangeGateListener] the pending change {key} of {object} was rejected and discarded.',
@@ -785,7 +811,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function applyChange(array $held, ?string $decider): void {
 		if ($this->objects === null) {
@@ -805,7 +831,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function releaseApproved(array $held, ?string $decider): void {
 		$anchor = $held['anchor'];
@@ -832,7 +858,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @throws \Throwable When the save refuses the change.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function saveApproved(array $held, ObjectOperationsInterface $objects): void {
 		$draft    = $held['draft'];
@@ -908,7 +934,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return DraftVersion|null The open pending change.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function openPendingChange(string $objectUuid, string $chainKey): ?DraftVersion {
 		foreach ($this->drafts->draftVersionsOf(objectUuid: $objectUuid) as $draft) {
@@ -1033,7 +1059,7 @@ class ChangeGateListener implements IEventListener {
 	 *
 	 * @return ObjectEntity The base the pending change is drafted against.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
 	private static function reservedBase(ObjectEntity $written): ObjectEntity {
 		$uuid = (string)$written->getUuid();

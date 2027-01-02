@@ -20,13 +20,15 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\PropertyReadRulesInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaPermissionCheckInterface;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard
- * @uses   \OCA\OpenRegister\Search\Service\Reporting\ReportRowFields
- */
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportRowFields::class)]
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportReadGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
 final class ReportReadGuardTest extends TestCase {
 
 	/**

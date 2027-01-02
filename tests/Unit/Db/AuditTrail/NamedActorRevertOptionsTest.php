@@ -26,13 +26,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 use DateTime;
 use OCA\OpenRegister\Db\AuditTrail\NamedActor;
 use OCA\OpenRegister\Db\AuditTrail\RevertOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrail\NamedActor
- * @covers \OCA\OpenRegister\Db\AuditTrail\RevertOptions
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\RevertOptions::class)]
 final class NamedActorRevertOptionsTest extends TestCase {
 
 	public function testANamedActorCarriesItsIdAndName(): void {

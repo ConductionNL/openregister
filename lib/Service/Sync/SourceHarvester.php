@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use Throwable;
  * Looks the source up, checks it can run, holds its lock, runs the pipeline and records the
  * last sync status and date on the source.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class SourceHarvester implements SourceHarvesterInterface {
 
@@ -65,7 +65,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public static function lockKey(string $sourceUuid): string {
 		return 'openregister/harvest/'.$sourceUuid;
@@ -81,26 +81,41 @@ class SourceHarvester implements SourceHarvesterInterface {
 	 *
 	 * @throws SourceHarvestRefused When the source cannot run now.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function harvest(string $sourceId, string $executionId): array {
 		$source  = $this->ledger->find(sourceId: $sourceId);
 		$fetcher = $this->runnable(source: $source);
 
-		$key = self::lockKey(sourceUuid: (string)$source->getUuid());
+		$key = $this->lock(sourceUuid: (string)$source->getUuid());
+		try {
+			$since = $source->getLastSyncToken();
+			return $this->run(run: new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: $since));
+		} finally {
+			$this->locks->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
+		}
+	}//end harvest()
+
+	/**
+	 * Take the lock of a source's harvest.
+	 *
+	 * @param string $sourceUuid The source uuid.
+	 *
+	 * @return string The lock key, to release when the harvest ends.
+	 *
+	 * @throws SourceHarvestRefused When a harvest of the source is already running.
+	 */
+	private function lock(string $sourceUuid): string {
+		$key = self::lockKey(sourceUuid: $sourceUuid);
 		try {
 			$this->locks->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
 		} catch (LockedException) {
 			throw new SourceHarvestRefused(reason: SourceHarvestRefused::ALREADY_RUNNING, isError: false);
 		}
 
-		try {
-			return $this->run(source: $source, fetcher: $fetcher, executionId: $executionId);
-		} finally {
-			$this->locks->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
-		}
-	}//end harvest()
+		return $key;
+	}//end lock()
 
 	/**
 	 * The fetcher of a source that can run, or the refusal.
@@ -133,23 +148,19 @@ class SourceHarvester implements SourceHarvesterInterface {
 	/**
 	 * Run the pipeline and record the outcome on the source.
 	 *
-	 * @param Source                 $source      The source.
-	 * @param SourceFetcherInterface $fetcher     Its fetcher.
-	 * @param string                 $executionId The run.
+	 * @param HarvestRun $run The source, its fetcher, the run id and the checkpoint to harvest from.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function run(Source $source, SourceFetcherInterface $fetcher, string $executionId): array {
+	private function run(HarvestRun $run): array {
 		try {
-			$summary = $this->pipeline->run(
-				new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: $source->getLastSyncToken())
-			);
+			$summary = $this->pipeline->run($run);
 		} catch (Throwable $e) {
-			$this->ledger->record(source: $source, status: 'failed');
+			$this->ledger->record(source: $run->source, status: 'failed');
 			throw $e;
 		}
 
-		$this->ledger->record(source: $source, status: (string)($summary['status'] ?? 'success'));
+		$this->ledger->record(source: $run->source, status: (string)($summary['status'] ?? 'success'));
 
 		return $summary;
 	}//end run()

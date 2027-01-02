@@ -165,7 +165,8 @@ final class SearchResultShaper {
 	 */
 	private static function schemaHasPropertyAuthorization(SchemaMapperInterface $schemaMapper, mixed $schemaId): bool {
 		try {
-			return (new PropertyAuthorization())->hasAny(properties: $schemaMapper->find($schemaId)->getProperties());
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			return (new PropertyAuthorization())->hasAny(properties: $schemaMapper->find($schemaId, _rbac: false)->getProperties());
 		} catch (\Exception $e) {
 			return false;
 		}

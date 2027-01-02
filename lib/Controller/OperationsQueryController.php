@@ -55,11 +55,17 @@ use OCP\IRequest;
 class OperationsQueryController extends Controller {
 
 	/**
+	 * The first-list flattener and CSV/JSON writer. It holds no state, so the controller builds it itself.
+	 *
+	 * @var AdminQueryExport
+	 */
+	private readonly AdminQueryExport $export;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest         $request The HTTP request.
 	 * @param AdminQueryRunnerInterface $runner  The read-only, bounded GraphQL runner.
-	 * @param AdminQueryExport $export  The first-list flattener and CSV/JSON writer.
 	 * @param AdminQueryAudit  $audit   The run and download audit writer.
 	 *
 	 * @return void
@@ -67,9 +73,9 @@ class OperationsQueryController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly AdminQueryRunnerInterface $runner,
-		private readonly AdminQueryExport $export,
 		private readonly AdminQueryAudit $audit,
 	) {
+		$this->export = new AdminQueryExport();
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
 

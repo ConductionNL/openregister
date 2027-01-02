@@ -107,6 +107,7 @@ interface MagicRelationReaderInterface {
 	 *
 	 * @return array<int, ObjectEntity>
 	 *
+	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 * @spec openspec/specs/magic-table-reads/spec.md
 	 */
 	public function findLinkedTo(Schema $schema, LinkedEntityRef $link): array;

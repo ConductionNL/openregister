@@ -337,7 +337,7 @@ export default {
 		 *
 		 * @param {object} relation The relation
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
+		 * @spec openspec/specs/person-aware-detection/spec.md
 		 */
 		async confirmRelationCapacity(relation) {
 			this.confirmingCapacity = relation.id

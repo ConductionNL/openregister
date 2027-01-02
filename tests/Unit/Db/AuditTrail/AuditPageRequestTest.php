@@ -26,12 +26,11 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AuditTrail;
 use Error;
 use OCA\OpenRegister\Db\AuditTrail\AuditPageRequest;
 use OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditPageRequest
- * @covers \OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditPageRequest::class)]
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailCriteria::class)]
 final class AuditPageRequestTest extends TestCase {
 
 	public function testCriteriaCarryTheFiltersAndTheSearchTerm(): void {

@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\ObjectFindRequest;
 use OCA\OpenRegister\Service\Object\ReadScope;
 use OCA\OpenRegister\Service\Object\GetObjectSources;
+use OCA\OpenRegister\Service\Object\ObjectReadChecks;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -193,27 +194,27 @@ class GetObjectFindGoldenTest extends TestCase {
 
 		$this->assertSame(
 			['v-x', [['source', 2, 4, 'x', ['k' => 'v']]], null],
-			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: $live)))
+			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)), scope: new ReadScope(register: self::register(), schema: $live)))
 		);
 		$this->assertSame(
 			['404: Object missing not found', [['source', 2, 4, 'missing', ['k' => 'v']]], null],
-			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'missing', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: $live)))
+			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'missing', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)), scope: new ReadScope(register: self::register(), schema: $live)))
 		);
 		$this->assertSame(
 			['404: Object x not found', [], null],
-			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'off']))))
+			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'off']))))
 		);
 		$this->assertSame(
 			['404: Object x not found', [], null],
-			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'gone']))))
+			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'gone']))))
 		);
 		$this->assertSame(
 			['v-y', [['source', 2, 4, 'y', []]], null],
-			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'y', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'live']))))
+			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'y', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'live']))))
 		);
 
 		$table = $this->route(
-			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: true, rbac: false, multitenancy: false, audit: false), scope: new ReadScope(register: self::register(), schema: self::schema(null)))
+			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: true, checks: new ObjectReadChecks(rbac: false, multitenancy: false, audit: false)), scope: new ReadScope(register: self::register(), schema: self::schema(null)))
 		);
 		$this->assertSame('t-1', $table[0]);
 		// An unaudited find does not register a read, so the object carries no last log.
@@ -223,7 +224,7 @@ class GetObjectFindGoldenTest extends TestCase {
 		$this->auditRow = false;
 		$this->assertSame(
 			['t-1', [['table', 'x', null, null, false, true, true], ['audit', 't-1', true]], null],
-			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true)))
+			$this->route(fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true))))
 		);
 	}//end testFindRoutes()
 
@@ -238,14 +239,14 @@ class GetObjectFindGoldenTest extends TestCase {
 		$quiet = self::schema(null);
 		$quiet->setConfiguration([Schema::AUDIT_READS_ANNOTATION => false]);
 		$read = $this->route(
-			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: $quiet))
+			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)), scope: new ReadScope(register: self::register(), schema: $quiet))
 		);
 		$this->assertCount(1, $read[1], 'a schema that does not audit reads registers no read');
 
 		$loud = self::schema(null);
 		$loud->setConfiguration([Schema::AUDIT_READS_ANNOTATION => true]);
 		$read = $this->route(
-			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: true), scope: new ReadScope(register: self::register(), schema: $loud))
+			fn (GetObject $g) => $g->find(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: true)), scope: new ReadScope(register: self::register(), schema: $loud))
 		);
 		$this->assertSame(['audit', 't-1', true], $read[1][1]);
 	}//end testASchemaCanStopReadAudit()
@@ -260,23 +261,23 @@ class GetObjectFindGoldenTest extends TestCase {
 
 		$this->assertSame(
 			['v-x', [['source', 2, 4, 'x', ['k' => 'v']]], null],
-			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: false), scope: new ReadScope(register: self::register(), schema: $live)))
+			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false)), scope: new ReadScope(register: self::register(), schema: $live)))
 		);
 		$this->assertSame(
 			['404: Object missing not found', [['source', 2, 4, 'missing', ['k' => 'v']]], null],
-			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'missing', extend: [], files: false, rbac: true, multitenancy: true, audit: false), scope: new ReadScope(register: self::register(), schema: $live)))
+			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'missing', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false)), scope: new ReadScope(register: self::register(), schema: $live)))
 		);
 		$this->assertSame(
 			['404: Object x not found', [], null],
-			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: false), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'off']))))
+			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false)), scope: new ReadScope(register: self::register(), schema: self::schema(['provider' => 'off']))))
 		);
 		$this->assertSame(
 			['t-1', [['table', 'x', 2, 4, false, false, true]], null],
-			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: true, rbac: false, multitenancy: true, audit: false), scope: new ReadScope(register: self::register(), schema: self::schema(null))))
+			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: true, checks: new ObjectReadChecks(rbac: false, multitenancy: true, audit: false)), scope: new ReadScope(register: self::register(), schema: self::schema(null))))
 		);
 		$this->assertSame(
 			['t-1', [['table', 'x', null, null, false, true, true]], null],
-			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: false, rbac: true, multitenancy: true, audit: false)))
+			$this->route(fn (GetObject $g) => $g->findSilent(request: new ObjectFindRequest(id: 'x', extend: [], files: false, checks: new ObjectReadChecks(rbac: true, multitenancy: true, audit: false))))
 		);
 	}//end testFindSilentRoutes()
 }//end class

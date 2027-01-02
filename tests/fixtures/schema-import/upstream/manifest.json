@@ -1,0 +1,219 @@
+{
+  "hosts": {
+    "schemas.example.org": [
+      "93.184.215.14"
+    ],
+    "intranet.example.org": [
+      "10.20.30.40"
+    ],
+    "mixed.example.org": [
+      "93.184.215.14",
+      "192.168.1.10"
+    ],
+    "api.github.com": [
+      "140.82.121.6"
+    ],
+    "static.developer.overheid.nl": [
+      "93.184.215.14"
+    ],
+    "objecttypen.example.org": [
+      "93.184.215.14"
+    ],
+    "api.fixture.example.org": [
+      "93.184.215.14"
+    ],
+    "raw.githubusercontent.com": [
+      "185.199.108.133"
+    ],
+    "vocab.fixture.example.org": [
+      "93.184.215.14"
+    ]
+  },
+  "responses": {
+    "https://schemas.example.org/person.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"person-v1\""
+      },
+      "file": "cases/person.json"
+    },
+    "https://schemas.example.org/moved.json": {
+      "status": 301,
+      "headers": {
+        "Location": "https://schemas.example.org/person.json"
+      }
+    },
+    "https://schemas.example.org/to-intranet.json": {
+      "status": 302,
+      "headers": {
+        "Location": "https://intranet.example.org/secret.json"
+      }
+    },
+    "https://schemas.example.org/to-metadata.json": {
+      "status": 302,
+      "headers": {
+        "Location": "http://169.254.169.254/latest/meta-data/"
+      }
+    },
+    "https://schemas.example.org/gone.json": {
+      "status": 404
+    },
+    "https://schemas.example.org/unchanged.json": {
+      "status": 304,
+      "headers": {
+        "ETag": "\"person-v1\""
+      }
+    },
+    "https://schemas.example.org/rate-limited.json": {
+      "status": 403,
+      "headers": {
+        "X-RateLimit-Remaining": "0",
+        "X-RateLimit-Reset": "1798675200"
+      }
+    },
+    "https://intranet.example.org/secret.json": {
+      "status": 200,
+      "body": "{\"secret\": true}"
+    },
+    "https://mixed.example.org/schema.json": {
+      "status": 200,
+      "body": "{}"
+    },
+    "https://unknown-host.example.org/schema.json": {
+      "status": 200,
+      "body": "{}"
+    },
+    "https://static.developer.overheid.nl/schemas/don/api.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"api-v1\"",
+        "Cache-Control": "max-age=300"
+      },
+      "file": "don/schemas/api.json"
+    },
+    "https://static.developer.overheid.nl/schemas/don/apilifecycle.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"apilifecycle-v1\"",
+        "Cache-Control": "max-age=300"
+      },
+      "file": "don/schemas/apilifecycle.json"
+    },
+    "https://static.developer.overheid.nl/schemas/don/organisation.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"organisation-v1\"",
+        "Cache-Control": "max-age=300"
+      },
+      "file": "don/schemas/organisation.json"
+    },
+    "https://static.developer.overheid.nl/schemas/don/repository.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"repository-v1\"",
+        "Cache-Control": "max-age=300"
+      },
+      "file": "don/schemas/repository.json"
+    },
+    "https://static.developer.overheid.nl/schemas/don/contact.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"contact-v1\"",
+        "Cache-Control": "max-age=300"
+      },
+      "file": "don/schemas/contact.json"
+    },
+    "https://static.developer.overheid.nl/schemas/don/problem.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"problem-v1\"",
+        "Cache-Control": "max-age=300"
+      },
+      "file": "don/schemas/problem.json"
+    },
+    "https://static.developer.overheid.nl/schemas/don/link.json": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/schema+json",
+        "ETag": "\"link-v1\"",
+        "Cache-Control": "max-age=300"
+      },
+      "file": "don/schemas/link.json"
+    },
+    "https://api.github.com/repos/developer-overheid-nl/don-static/git/trees/main?recursive=1": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "ETag": "\"tree-v1\""
+      },
+      "file": "don/tree.json"
+    },
+    "https://api.github.com/repos/developer-overheid-nl/don-static/commits/main": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "ETag": "\"commit-v1\""
+      },
+      "file": "don/commit.json"
+    },
+    "https://objecttypen.example.org/api/v2/objecttypes": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json",
+        "ETag": "\"objecttypes-v1\""
+      },
+      "file": "objecttypen/objecttypes-page-1.json"
+    },
+    "https://objecttypen.example.org/api/v2/objecttypes?page=2": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "file": "objecttypen/objecttypes-page-2.json"
+    },
+    "https://objecttypen.example.org/api/v2/objecttypes/0b6f3c1e-2a4d-4f6b-9c1e-7d8a9b0c1d2e": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "file": "objecttypen/objecttype-boom.json"
+    },
+    "https://objecttypen.example.org/api/v2/objecttypes/0b6f3c1e-2a4d-4f6b-9c1e-7d8a9b0c1d2e/versions": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "file": "objecttypen/versions-boom.json"
+    },
+    "https://api.fixture.example.org/openapi.yaml": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "application/yaml",
+        "ETag": "\"openapi-v1.2.0\""
+      },
+      "file": "openapi/cases.yaml"
+    },
+    "https://raw.githubusercontent.com/Gemeente-Delft/Gemeentelijk-Gegevensmodel/v3.0.0/v3.0.0/linked%20data/Gemeentelijk%20Gegevensmodel%20Linked%20Data-shapes.ttl": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "text/plain; charset=utf-8",
+        "ETag": "\"ggm-shapes-v3\""
+      },
+      "file": "ggm/shapes.ttl"
+    },
+    "https://vocab.fixture.example.org/shapes": {
+      "status": 200,
+      "headers": {
+        "Content-Type": "text/turtle"
+      },
+      "file": "turtle/shapes.ttl"
+    }
+  }
+}

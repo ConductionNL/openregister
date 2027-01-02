@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ConsentAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunConsentGateTest extends TestCase {
 
 	private FlowRunMapperInterface&MockObject $runs;
@@ -42,11 +43,11 @@ final class FlowRunConsentGateTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->runs = $this->createMock(originalClassName: FlowRunMapperInterface::class);
-		$this->verdicts = $this->createMock(originalClassName: DelegationVerdictsInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->runs = $this->createMock(type: FlowRunMapperInterface::class);
+		$this->verdicts = $this->createMock(type: DelegationVerdictsInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(DelegationVerdictsInterface::class)->willReturn($this->verdicts);
-		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(type: LoggerInterface::class));
 	}
 
 	public function testARunThatActsAsItsDeclarerNeedsNoDelegationCheck(): void {

@@ -63,6 +63,13 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunnableGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunSampledJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTerminalItems::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTerminalPlaceItems::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunMode::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunOutcomeSummary::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowWriteOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class FlowRunSubjectsReadTest extends TestCase {
 
 	/**

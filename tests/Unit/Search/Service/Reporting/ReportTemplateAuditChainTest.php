@@ -41,7 +41,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -101,94 +101,94 @@ final class ReportTemplateAuditChainTest extends TestCase {
 	private function resolved(?ReportAuditChainSection $auditChain): array {
 		$schema = new Schema();
 		$schema->setProperties(['status' => ['type' => 'string']]);
-		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner = $this->createMock(type: AggregationRunnerInterface::class);
 		$runner->method('findSchema')->willReturn($schema);
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static fn (string $register, string $schemaRef, AggregationQuery $query): array => ['groups' => [['key' => 'paid', 'value' => 3]]]
 		);
 		$captured = [];
-		$render = $this->createMock(ReportRenderService::class);
+		$render = $this->createMock(type: ReportRenderService::class);
 		$render->method('renderContent')->willReturnCallback(static function (ReportContent $content) use (&$captured): array {
 			$captured = $content->resolvedWidgets;
 			return ['bytes' => '', 'mime' => 'text/html', 'filename' => 'report.html'];
 		});
 		$generator = new ReportTemplateGenerator(
-			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
-			$render,
-			new ReportTemplateServices(),
-			new ReportGroupedExtras(),
-			$auditChain
+			sectionQuery: new ReportRowSections(sections: new ReportSectionQuery(services: new AggregationControllerServices(runner: $runner, validator: $this->createMock(type: TimeseriesRequestValidator::class)))),
+			renderService: $render,
+			services: new ReportTemplateServices(),
+			grouped: new ReportGroupedExtras(),
+			auditChain: $auditChain
 		);
-		$generator->generate(self::template(), new ReportPeriod('2026-12-01', '2026-12-31'), 'html');
+		$generator->generate(self::template(), new ReportPeriod(from: '2026-12-01', to: '2026-12-31'), 'html');
 
 		return $captured;
 	}//end resolved()
 
 	public function testTheChainSectionIsResolvedByTheChainCheckOverItsOwnFilter(): void {
-		$auditChain = $this->createMock(ReportAuditChainSection::class);
+		$auditChain = $this->createMock(type: ReportAuditChainSection::class);
 		$auditChain->expects($this->once())->method('data')->willReturnCallback(
 			function (ReportSectionSource $source, ReportPeriod $period): array {
-				$this->assertSame('payroll', $source->register);
-				$this->assertSame('payslip', $source->schema);
-				$this->assertSame('run-7', $source->filter['run']);
+				$this->assertSame(expected: 'payroll', actual: $source->register);
+				$this->assertSame(expected: 'payslip', actual: $source->schema);
+				$this->assertSame(expected: 'run-7', actual: $source->filter['run']);
 				return self::BROKEN;
 			}
 		);
 
-		$resolved = $this->resolved($auditChain);
+		$resolved = $this->resolved(auditChain: $auditChain);
 
-		$this->assertCount(2, $resolved);
-		$this->assertSame([['key' => 'paid', 'value' => 3]], $resolved[0]['data']['groups'], 'the rest of the report still renders');
-		$this->assertSame('audit-chain', $resolved[1]['widget']['type']);
-		$this->assertSame('Audit trail', $resolved[1]['widget']['title']);
-		$this->assertSame(self::BROKEN, $resolved[1]['data']);
+		$this->assertCount(expectedCount: 2, haystack: $resolved);
+		$this->assertSame(expected: [['key' => 'paid', 'value' => 3]], actual: $resolved[0]['data']['groups'], message: 'the rest of the report still renders');
+		$this->assertSame(expected: 'audit-chain', actual: $resolved[1]['widget']['type']);
+		$this->assertSame(expected: 'Audit trail', actual: $resolved[1]['widget']['title']);
+		$this->assertSame(expected: self::BROKEN, actual: $resolved[1]['data']);
 	}//end testTheChainSectionIsResolvedByTheChainCheckOverItsOwnFilter()
 
 	public function testARefusedChainSectionRefusesTheReport(): void {
-		$auditChain = $this->createMock(ReportAuditChainSection::class);
+		$auditChain = $this->createMock(type: ReportAuditChainSection::class);
 		$auditChain->method('data')->willThrowException(new NotAuthorizedException(message: 'no'));
 
-		$this->expectException(NotAuthorizedException::class);
-		$this->resolved($auditChain);
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->resolved(auditChain: $auditChain);
 	}//end testARefusedChainSectionRefusesTheReport()
 
 	public function testAChainSectionIsRefusedWhereTheInstanceCannotVerifyTheChain(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('cannot verify the audit-trail chain');
-		$this->resolved(null);
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'cannot verify the audit-trail chain');
+		$this->resolved(auditChain: null);
 	}//end testAChainSectionIsRefusedWhereTheInstanceCannotVerifyTheChain()
 
 	public function testTheJsonWriterStatesTheChainResult(): void {
 		$json = json_decode(
 			(new JsonReportWriter())->write(
-				['titel' => 'Payroll audit'],
+				['title' => 'Payroll audit'],
 				[['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]
 			),
 			true
 		);
 
-		$this->assertSame(self::BROKEN['auditChain'], $json['sections'][0]['auditChain']);
-		$this->assertSame(self::BROKEN['table'], $json['sections'][0]['table']);
+		$this->assertSame(expected: self::BROKEN['auditChain'], actual: $json['sections'][0]['auditChain']);
+		$this->assertSame(expected: self::BROKEN['table'], actual: $json['sections'][0]['table']);
 	}//end testTheJsonWriterStatesTheChainResult()
 
 	public function testTheHtmlWriterShowsTheChainResultAsATable(): void {
 		$html = (new HtmlReportWriter())->write(
-			['titel' => 'Payroll audit'],
+			['title' => 'Payroll audit'],
 			[['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]
 		);
 
-		$this->assertStringContainsString('Chain intact', $html);
-		$this->assertStringContainsString('Broken at entry', $html);
-		$this->assertStringContainsString('10 to 40', $html);
+		$this->assertStringContainsString(needle: 'Chain intact', haystack: $html);
+		$this->assertStringContainsString(needle: 'Broken at entry', haystack: $html);
+		$this->assertStringContainsString(needle: '10 to 40', haystack: $html);
 	}//end testTheHtmlWriterShowsTheChainResultAsATable()
 
 	public function testTheSpreadsheetWriterLaysTheChainResultOutAsRows(): void {
 		$bytes = (new SpreadsheetReportWriter())->write(
-			new ReportContent(['titel' => 'Payroll audit', 'widgets' => []], [['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]),
+			new ReportContent(dashboard: ['title' => 'Payroll audit', 'widgets' => []], resolvedWidgets: [['widget' => ['title' => 'Audit trail', 'type' => 'audit-chain'], 'data' => self::BROKEN]]),
 			'csv'
 		);
 
-		$this->assertStringContainsString('Broken at entry', $bytes);
-		$this->assertStringContainsString('22', $bytes);
+		$this->assertStringContainsString(needle: 'Broken at entry', haystack: $bytes);
+		$this->assertStringContainsString(needle: '22', haystack: $bytes);
 	}//end testTheSpreadsheetWriterLaysTheChainResultOutAsRows()
 }//end class

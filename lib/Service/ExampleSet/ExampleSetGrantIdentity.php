@@ -22,7 +22,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use OCP\Share\IShare;
 /**
  * The identity of a share a grant made, on the share and in the record.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
  */
 final class ExampleSetGrantIdentity {
 	/**
@@ -45,7 +45,7 @@ final class ExampleSetGrantIdentity {
 	 *
 	 * @return array{id: string, object: string, node: int, sharedBy: string, sharedWith: string, shareType: int}
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function entry(string $uuid, array $grant): array {
 		return [
@@ -65,7 +65,7 @@ final class ExampleSetGrantIdentity {
 	 *
 	 * @return array{node: int, sharedBy: string, sharedWith: string, shareType: int}
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function ofShare(IShare $share): array {
 		return [
@@ -83,7 +83,7 @@ final class ExampleSetGrantIdentity {
 	 *
 	 * @return array{node: int, sharedBy: string, sharedWith: string, shareType: int}
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-grants-on-its-objects
 	 */
 	public function recorded(array $entry): array {
 		return [

@@ -111,7 +111,7 @@ class TransferPackagingTest extends TestCase {
 		}
 	}
 
-	private function attempt(array $transferList): TransferAttempt {
+	private function transferAttempt(array $transferList): TransferAttempt {
 		$run = new TransferAttempt(number: 2, transport: $this->transport);
 		$run->transferList = $transferList;
 		return $run;
@@ -124,7 +124,7 @@ class TransferPackagingTest extends TestCase {
 	}
 
 	public function testBuildPackagesTheTransferInItsFormat(): void {
-		$run = $this->attempt(['uuid' => 'tl-1', 'packageFormat' => 'tar']);
+		$run = $this->transferAttempt(['uuid' => 'tl-1', 'packageFormat' => 'tar']);
 		$run->objectsWithFiles = [['object' => 'o1', 'files' => []]];
 
 		$this->sipBuilder->expects($this->once())->method('package')
@@ -146,7 +146,7 @@ class TransferPackagingTest extends TestCase {
 			->with($this->callback(static fn (TransferPackageRequest $request): bool => $request->format === 'zip'))
 			->willReturn([]);
 
-		$this->packaging->build($this->attempt(['uuid' => 'tl-2']));
+		$this->packaging->build($this->transferAttempt(['uuid' => 'tl-2']));
 	}
 
 	public function testDeliverSendsEverySipWithTheTransportConfigAndRemovesIt(): void {
@@ -160,7 +160,7 @@ class TransferPackagingTest extends TestCase {
 			}
 		);
 
-		$this->packaging->deliver($this->attempt(['uuid' => 'tl-3']), [$first, $second]);
+		$this->packaging->deliver($this->transferAttempt(['uuid' => 'tl-3']), [$first, $second]);
 
 		$this->assertSame([[$first, 'https://edepot.test/in', true], [$second, 'https://edepot.test/in', true]], $sent);
 		$this->assertFileDoesNotExist($first);
@@ -171,7 +171,7 @@ class TransferPackagingTest extends TestCase {
 		$this->transport->method('send')->willReturn(new TransportResult(transferReference: 'ref-1'));
 		$this->notifications->expects($this->once())->method('notify');
 
-		$transferList = $this->packaging->deliver($this->attempt(['uuid' => 'tl-4']), [$this->sipFile()]);
+		$transferList = $this->packaging->deliver($this->transferAttempt(['uuid' => 'tl-4']), [$this->sipFile()]);
 
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $transferList['status']);
 		$this->assertCount(1, $transferList['attempts']);
@@ -188,7 +188,7 @@ class TransferPackagingTest extends TestCase {
 			(new TransportResult())->failed('second failure')
 		);
 
-		$transferList = $this->packaging->deliver($this->attempt(['uuid' => 'tl-5']), [$this->sipFile(), $this->sipFile()]);
+		$transferList = $this->packaging->deliver($this->transferAttempt(['uuid' => 'tl-5']), [$this->sipFile(), $this->sipFile()]);
 
 		$this->assertSame('endpoint refused the package', $transferList['attempts'][0]['error']);
 	}
@@ -196,7 +196,7 @@ class TransferPackagingTest extends TestCase {
 	public function testAMissingSipFileIsStillSent(): void {
 		$this->transport->expects($this->once())->method('send')->with('/nonexistent/x.sip')->willReturn(new TransportResult());
 
-		$transferList = $this->packaging->deliver($this->attempt(['uuid' => 'tl-6']), ['/nonexistent/x.sip']);
+		$transferList = $this->packaging->deliver($this->transferAttempt(['uuid' => 'tl-6']), ['/nonexistent/x.sip']);
 
 		$this->assertSame(TransferListService::STATUS_COMPLETED, $transferList['status']);
 	}

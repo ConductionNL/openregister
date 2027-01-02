@@ -556,16 +556,40 @@ export default {
 
 @include stat-card;
 
-.statCard.create {
-	border-left: 4px solid var(--color-success);
-}
-
-.statCard.update {
-	border-left: 4px solid var(--color-warning);
-}
-
+.statCard.create,
+.statCard.update,
 .statCard.delete {
-	border-left: 4px solid var(--color-error);
+	position: relative;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.statCard.create::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--color-success);
+	pointer-events: none;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.statCard.update::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--color-warning);
+	pointer-events: none;
+}
+
+/* The edge stops where the corner curve starts: a straight bar, never one that bends into the radius. */
+.statCard.delete::before {
+	content: '';
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block: var(--border-radius);
+	border-inline-start: 4px solid var(--color-error);
+	pointer-events: none;
 }
 
 .actionDistribution,

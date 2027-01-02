@@ -1,4 +1,4 @@
-/**
+/*!
  * The organisation roles modal: the groups still on offer, change detection,
  * reading the organisation's roles, loading Nextcloud groups, adding and
  * removing roles, and saving them. Methods run against a plain `this` with
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import ManageOrganisationRoles from './ManageOrganisationRoles.vue'
 

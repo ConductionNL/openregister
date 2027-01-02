@@ -20,10 +20,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Files\Service\File;
 
-use DateTime;
 use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use Exception;
-use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Exception\PdfAnonymisationException;
 use OCA\OpenRegister\Exception\SanitizationException;
@@ -178,6 +176,13 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	private readonly DossierFiles $dossierFiles;
 
 	/**
+	 * Writes the per-run anonymisation log row.
+	 *
+	 * @var AnonymisationLogWriter
+	 */
+	private readonly AnonymisationLogWriter $logWriter;
+
+	/**
 	 * Constructor for DocumentProcessingHandler.
 	 *
 	 * @param DocumentProcessingPlatform $platform  Root folder, user session and the optional acting-user localisation.
@@ -190,6 +195,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		private readonly LoggerInterface $logger,
 	) {
 		$this->dossierFiles = new DossierFiles(rootFolder: $platform->rootFolder);
+		$this->logWriter = new AnonymisationLogWriter(redaction: $redaction, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -242,7 +248,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @return array<string, mixed>|null The public form, or null when the last run verified no copy
 	 *                                   (a standalone image, or no run yet).
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 */
 	#[\Override]
 	public function getLastVerification(): ?array {
@@ -321,7 +327,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 
 		$fileExtension = strtolower(pathinfo($job->node->getName(), PATHINFO_EXTENSION));
 		if (in_array($fileExtension, ['doc', 'docx'], true) === true) {
-			return $this->replaceWordsInWordDocument(job: $job);
+			return $this->wordDocuments()->replace(job: $job);
 		}
 
 		if ($fileExtension === 'pdf') {
@@ -682,7 +688,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-1.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-written-copy-cannot-be-read-back-req-rrs-001-carried-from-filinq-req-rwb-01
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) RedactionOutputMode is a stateless helper over its arguments; there is nothing to inject.
 	 * RedactionVerdictStore is a stateless helper over its arguments; there is nothing to inject.
@@ -1153,7 +1159,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 *
 	 * @return array<string, array{form: string, n?: int}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
+	 * @spec openspec/specs/redaction-policy/spec.md#REQ-RPD-006
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) MaskForm is a stateless helper over its arguments; there is nothing to inject.
 	 */
@@ -1165,39 +1171,9 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	}//end maskFormsFor()
 
 	/**
-	 * Put the run's verdict and redaction profile, as JSON, on its log row.
+	 * Persist the per-run anonymisation log row for a source node.
 	 *
-	 * @param AnonymisationLog $entity The log row.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-policy-as-data/specs/redaction-policy/spec.md#REQ-RPD-006
-	 */
-	private function setRunRecords(AnonymisationLog $entity): void {
-		if ($this->runProfile !== null) {
-			$profile = json_encode(array_diff_key($this->runProfile, ['maskForms' => true]));
-			if (is_string($profile) === true) {
-				$entity->setProfile($profile);
-			}
-		}
-
-		if ($this->lastVerification !== null) {
-			$verification = json_encode($this->lastVerification);
-			if (is_string($verification) === true) {
-				$entity->setVerification($verification);
-			}
-		}
-	}//end setRunRecords()
-
-	/**
-	 * Persist a per-run anonymisation log row.
-	 *
-	 * Best-effort: the file is already written; a DB-side failure is logged
-	 * (PII-free) and swallowed. The row carries the JSON-serialised
-	 * sanitisation report when an Office document was sanitised; non-Office
-	 * runs leave `sanitization = null` (spec invariant).
-	 *
-	 * @param Node $node The source file node; its id (0 when absent) keys the row.
+	 * @param Node $node         The source file node; its id (0 when absent) keys the row.
 	 * @param int  $replacements The number of substitutions applied, or of regions burned.
 	 *
 	 * @return void
@@ -1205,115 +1181,20 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
 	private function persistAnonymisationLog(Node $node, int $replacements): void {
-		if ($this->redaction->records->anonymisationLogs === null) {
-			return;
-		}
-
-		$entity = $this->anonymisationLogEntry(node: $node, replacements: $replacements);
-
-		try {
-			$this->redaction->records->anonymisationLogs->insert(entity: $entity);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DocumentProcessingHandler: AnonymisationLog persistence failed',
-				['fileId' => $entity->getFileId(), 'error' => $e->getMessage()]
-			);
-		}
+		$this->logWriter->persist(
+			run: new AnonymisationRunRecord(
+				fileId: $this->sourceFileId(node: $node),
+				mimeType: $this->logMimeType(node: $node),
+				replacements: $replacements,
+				stepsRan: $this->stepsRan,
+				sanitization: $this->lastSanitization,
+				profile: $this->runProfile,
+				verification: $this->lastVerification,
+			)
+		);
 	}//end persistAnonymisationLog()
 
-	/**
-	 * The log row of this run: the source, its engine, the substitution count and what ran.
-	 *
-	 * @param Node $node         The source file node; its id (0 when absent) keys the row.
-	 * @param int  $replacements The number of substitutions applied, or of regions burned.
-	 *
-	 * @return AnonymisationLog The unsaved row.
-	 */
-	private function anonymisationLogEntry(Node $node, int $replacements): AnonymisationLog {
-		$entity = new AnonymisationLog();
-		$entity->setFileId($this->sourceFileId(node: $node));
 
-		$mimeType = $this->logMimeType(node: $node);
-		$entity->setMimeType($mimeType);
-		$entity->setEngine($this->resolveEngineName(mimeType: $mimeType));
-		$entity->setStatus(AnonymisationLog::STATUS_SUCCESS);
-		$entity->setReplacements($replacements);
-		$this->setRunDiagnostics(entity: $entity, mimeType: $mimeType);
-		$this->setRunRecords(entity: $entity);
-		$entity->setCreated(new DateTime());
-
-		return $entity;
-	}//end anonymisationLogEntry()
-
-	/**
-	 * Set on a log row every step's outcome, the detector that ran and the sanitisation report.
-	 *
-	 * @param AnonymisationLog $entity   The row.
-	 * @param string           $mimeType The logged MIME type.
-	 *
-	 * @return void
-	 */
-	private function setRunDiagnostics(AnonymisationLog $entity, string $mimeType): void {
-		// Every content-altering step: ran, skipped with the reason, or not-applicable (REQ-ADI-006).
-		$steps = json_encode((new PipelineSteps())->outcomes(ran: $this->stepsRan, mimeType: $mimeType));
-		if (is_string($steps) === true) {
-			$entity->setSteps($steps);
-		}
-
-		// The version record of the detection backend that ran (REQ-ADI-001).
-		$detector = $this->detectorRecord();
-		if ($detector !== null) {
-			$entity->setDetector($detector);
-		}
-
-		$this->setSanitizationDiagnostics(entity: $entity);
-	}//end setRunDiagnostics()
-
-	/**
-	 * Record the last sanitization report on the log row, when there is one.
-	 *
-	 * @param AnonymisationLog $entity The row.
-	 *
-	 * @return void
-	 */
-	private function setSanitizationDiagnostics(AnonymisationLog $entity): void {
-		if ($this->lastSanitization === null) {
-			return;
-		}
-
-		$encoded = json_encode($this->lastSanitization->jsonSerialize());
-		if (is_string($encoded) === true) {
-			$entity->setSanitization($encoded);
-		}
-	}//end setSanitizationDiagnostics()
-
-	/**
-	 * The version record of the detection backend in effect, as JSON, with the
-	 * backend's name under `backend`.
-	 *
-	 * Best-effort like the row it goes on: without the backend state, without a
-	 * record for the effective backend, or when reading the state fails, the run
-	 * stores no record rather than failing (the file is already written).
-	 *
-	 * @return string|null The JSON record, or null.
-	 *
-	 * @spec openspec/changes/anonymisation-discloses-itself/specs/anonymisation-disclosure/spec.md#requirement-every-detection-backend-reports-what-it-is-built-from-req-adi-001
-	 */
-	private function detectorRecord(): ?string {
-		if ($this->redaction->records->detectors === null) {
-			return null;
-		}
-
-		try {
-			return $this->redaction->records->detectors->detectorRecord();
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				'DocumentProcessingHandler: detector version record unavailable',
-				['error' => $e->getMessage()]
-			);
-			return null;
-		}
-	}//end detectorRecord()
 
 	/**
 	 * The source file id of a run, 0 when the node has none.
@@ -1354,28 +1235,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		}
 	}//end logMimeType()
 
-	/**
-	 * Resolve a stable engine label for the anonymisation log row.
-	 *
-	 * @param string $mimeType The MIME type of the source file (when known).
-	 *
-	 * @return string The engine class short name used for the run.
-	 */
-	private function resolveEngineName(string $mimeType): string {
-		if ($this->redaction->sanitizer->isSanitizable($mimeType) === true) {
-			return 'OfficeDocumentSanitizer';
-		}
-
-		if ($mimeType === 'application/pdf') {
-			return 'PdfTextReplacer';
-		}
-
-		if (in_array($mimeType, ImageRedactionService::STANDALONE_TYPES, true) === true) {
-			return 'ImageBurner';
-		}
-
-		return 'TextReplacer';
-	}//end resolveEngineName()
 
 	/**
 	 * Anonymise a sanitisable Office document (DOCX / ODT).
@@ -1405,7 +1264,7 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 		// ODT and other non-DOCX office text route through the text replacer;
 		// DOCX runs the DOCX word replacement. Both read the sanitised temp file.
 		if ($fileExtension === 'docx') {
-			return $this->replaceWordsInWordDocument(job: $job->withSanitizedSource(path: $result->path));
+			return $this->wordDocuments()->replace(job: $job->withSanitizedSource(path: $result->path));
 		}
 
 		return $this->officeContainers()->replace(job: $job->withSanitizedSource(path: $result->path));
@@ -1514,6 +1373,18 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 	}//end placeholderRun()
 
 	/**
+	 * The replacement of words in a Word document.
+	 *
+	 * @return WordDocumentReplacement
+	 */
+	private function wordDocuments(): WordDocumentReplacement {
+		return new WordDocumentReplacement(
+			removeExistingOutput: fn (DocumentReplacement $job) => $this->removeExistingOutput(job: $job),
+			logger: $this->logger
+		);
+	}//end wordDocuments()
+
+	/**
 	 * Delete an existing file with the run's output name next to the source.
 	 *
 	 * @param DocumentReplacement $job The run.
@@ -1526,143 +1397,6 @@ class DocumentProcessingHandler implements DocumentProcessingHandlerInterface {
 			$parentFolder->get($job->outputName)->delete();
 		}
 	}//end removeExistingOutput()
-
-	/**
-	 * Replace words in a Word document.
-	 *
-	 * Copies the DOCX to a temporary file, lets {@see DocxTextReplacer} edit
-	 * its text parts (body, headers, footers, notes, comments) in place, and
-	 * saves the result as a new file in the same parent folder. When the run
-	 * carries a sanitised source path, those cleaned bytes are edited instead
-	 * of the original node content.
-	 *
-	 * @param DocumentReplacement $job The run.
-	 *
-	 * @return File The new file node with replaced content.
-	 *
-	 * @throws Exception If replacement fails.
-	 */
-	private function replaceWordsInWordDocument(DocumentReplacement $job): File {
-		$tempFile = tempnam(sys_get_temp_dir(), 'openregister_word_');
-		if ($tempFile === false) {
-			throw new Exception('Failed to create temporary file');
-		}
-
-		try {
-			return $this->replaceInWordCopy(job: $job, tempFile: $tempFile);
-		} catch (\Throwable $e) {
-			throw $this->wordReplaceFailure(cause: $e);
-		} finally {
-			if (file_exists($tempFile) === true) {
-				// NOSEMGREP: php.lang.security.unlink-use.unlink-use -- The path is the tempnam() file this method created.
-				unlink($tempFile);
-			}
-		}//end try
-	}//end replaceWordsInWordDocument()
-
-	/**
-	 * Log a failed Word replacement and wrap it in the exception the caller throws.
-	 *
-	 * @param \Throwable $cause What went wrong.
-	 *
-	 * @return Exception The exception to throw, with $cause as its previous.
-	 */
-	private function wordReplaceFailure(\Throwable $cause): Exception {
-		$this->logger->error(
-			message: '[DocumentProcessingHandler] Failed to replace words in Word document: ' . $cause->getMessage(),
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'exception' => $cause,
-			]
-		);
-		return new Exception('Failed to replace words in Word document: ' . $cause->getMessage(), 0, $cause);
-	}//end wordReplaceFailure()
-
-	/**
-	 * Fill a local copy with the run's source, replace its words and save it as the run's output.
-	 *
-	 * @param DocumentReplacement $job      The run.
-	 * @param string              $tempFile The local copy to work on.
-	 *
-	 * @return File The new file node with replaced content.
-	 *
-	 * @throws Exception If the source cannot be copied.
-	 */
-	private function replaceInWordCopy(DocumentReplacement $job, string $tempFile): File {
-		$this->fillLocalCopy(job: $job, tempFile: $tempFile);
-
-		(new DocxTextReplacer())->replaceInFile(path: $tempFile, replacements: $job->replacements);
-
-		$this->removeExistingOutput(job: $job);
-
-		// Nextcloud closes the stream once the file is written.
-		$newFile = $job->node->getParent()->newFile(path: $job->outputName, content: fopen($tempFile, 'r'));
-		$this->logWordCopyWritten(job: $job, newFile: $newFile);
-
-		return $newFile;
-	}//end replaceInWordCopy()
-
-	/**
-	 * Log that a Word copy was written with its words replaced.
-	 *
-	 * @param DocumentReplacement $job     The replacement job.
-	 * @param File                $newFile The written copy.
-	 *
-	 * @return void
-	 */
-	private function logWordCopyWritten(DocumentReplacement $job, File $newFile): void {
-		$this->logger->debug(
-			message: '[DocumentProcessingHandler] Words replaced in Word document',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'originalFile' => $job->node->getPath(),
-				'outputFile' => $newFile->getPath(),
-				'replacements' => count($job->replacements),
-			]
-		);
-	}//end logWordCopyWritten()
-
-	/**
-	 * Fill a local copy with the run's source: the sanitised copy when there is one, else the node itself.
-	 *
-	 * @param DocumentReplacement $job      The run.
-	 * @param string              $tempFile The local copy to fill.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception If the sanitised source cannot be copied.
-	 */
-	private function fillLocalCopy(DocumentReplacement $job, string $tempFile): void {
-		if ($job->sanitizedSourcePath() === null) {
-			$this->copyNodeTo(node: $job->node, target: $tempFile);
-		} elseif (copy($job->sanitizedSourcePath(), $tempFile) === false) {
-			throw new Exception('Failed to copy sanitised source for processing');
-		}
-	}//end fillLocalCopy()
-
-	/**
-	 * Copy a file node's bytes into a local file.
-	 *
-	 * @param File   $node   The source file node.
-	 * @param string $target The local file to fill.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the source cannot be read or the target written.
-	 */
-	private function copyNodeTo(File $node, string $target): void {
-		$stream = $node->fopen('r');
-		$tempStream = fopen($target, 'w');
-		if ($stream === false || $tempStream === false) {
-			throw new Exception('Failed to open the document for processing');
-		}
-
-		stream_copy_to_stream($stream, $tempStream);
-		fclose($tempStream);
-		fclose($stream);
-	}//end copyNodeTo()
 
 	/**
 	 * Replace words in a text-based document.

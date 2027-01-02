@@ -29,24 +29,29 @@ use OCA\OpenRegister\Service\Shacl\ShapesDocument;
 use OCA\OpenRegister\Service\Shacl\ShapeSlicer;
 use OCA\OpenRegister\Service\Shacl\ShapeSlicing;
 use OCA\OpenRegister\Service\Shacl\ShapesParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A shapes document is attached to a schema as a slice with provenance,
  * through the schema update path (shacl-validation REQ-SHV-001).
  *
- * @covers \OCA\OpenRegister\Service\Shacl\ShapeAttachment
- * @covers \OCA\OpenRegister\Service\Shacl\SchemaClassIri
- * @covers \OCA\OpenRegister\Service\Shacl\ShapesDocument
- * @covers \OCA\OpenRegister\Service\Shacl\ShapeSlicing
- * @uses \OCA\OpenRegister\Service\Shacl\ShapeTriples
- * @uses \OCA\OpenRegister\Service\Shacl\ShapesParser
- * @uses \OCA\OpenRegister\Service\Shacl\ShapeSlicer
- * @uses \OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser
- * @uses \OCA\OpenRegister\Db\Schema\ShaclConfigurationException
  *
  * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapeAttachment::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\SchemaClassIri::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapesDocument::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Shacl\ShapeSlicing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapeTriples::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapesParser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Shacl\ShapeSlicer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class ShapeAttachmentTest extends TestCase
 {
 
@@ -67,7 +72,7 @@ class ShapeAttachmentTest extends TestCase
 	 * @return ShapeAttachment The subject.
 	 */
 	private function attachment(): ShapeAttachment {
-		$writer = $this->createMock(SchemaMapperInterface::class);
+		$writer = $this->createMock(type: SchemaMapperInterface::class);
 		$writer->method('updateFromArray')->willReturnCallback(
 			function (int $id, array $object): Schema {
 				$this->saved[] = ['id' => $id] + $object;
@@ -127,28 +132,28 @@ class ShapeAttachmentTest extends TestCase
 
 		$this->attachment()->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: $document->with(about: ['userId' => 'admin']));
 
-		$this->assertCount(1, $this->saved);
-		$this->assertSame(7, $this->saved[0]['id']);
+		$this->assertCount(expectedCount: 1, haystack: $this->saved);
+		$this->assertSame(expected: 7, actual: $this->saved[0]['id']);
 		$shacl = $this->saved[0]['configuration']['shacl'];
-		$this->assertSame('enforce', $shacl['mode']);
-		$this->assertSame(self::NUMMERAANDUIDING, $this->saved[0]['configuration']['x-rdf-class'], 'the rest of the configuration is kept');
-		$this->assertCount(1, $shacl['shapes']);
+		$this->assertSame(expected: 'enforce', actual: $shacl['mode']);
+		$this->assertSame(expected: self::NUMMERAANDUIDING, actual: $this->saved[0]['configuration']['x-rdf-class'], message: 'the rest of the configuration is kept');
+		$this->assertCount(expectedCount: 1, haystack: $shacl['shapes']);
 
 		$slice = $shacl['shapes'][0];
-		$this->assertContains(self::NUMMERAANDUIDING, $slice['targetIris']);
-		$this->assertLessThan(50, $slice['shapeCount']);
-		$this->assertLessThan(65536, strlen($slice['body']));
-		$this->assertSame('Nummeraanduiding', $slice['title']);
-		$this->assertSame('turtle', $slice['format']);
-		$this->assertSame(hash('sha256', $document->body), $slice['sha256']);
-		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $slice['uuid']);
-		$this->assertSame('provider', $slice['source']['kind']);
-		$this->assertSame(self::GGM_URL, $slice['source']['url']);
-		$this->assertSame('v3.0.0', $slice['source']['version']);
-		$this->assertSame('EUPL-1.2', $slice['source']['license']['spdx']);
-		$this->assertSame('admin', $slice['source']['importedBy']);
-		$this->assertArrayHasKey('fetchedAt', $slice['source']);
-		$this->assertArrayNotHasKey('unexpected', $slice['source']);
+		$this->assertContains(needle: self::NUMMERAANDUIDING, haystack: $slice['targetIris']);
+		$this->assertLessThan(maximum: 50, actual: $slice['shapeCount']);
+		$this->assertLessThan(maximum: 65536, actual: strlen($slice['body']));
+		$this->assertSame(expected: 'Nummeraanduiding', actual: $slice['title']);
+		$this->assertSame(expected: 'turtle', actual: $slice['format']);
+		$this->assertSame(expected: hash('sha256', $document->body), actual: $slice['sha256']);
+		$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f-]{36}$/', string: $slice['uuid']);
+		$this->assertSame(expected: 'provider', actual: $slice['source']['kind']);
+		$this->assertSame(expected: self::GGM_URL, actual: $slice['source']['url']);
+		$this->assertSame(expected: 'v3.0.0', actual: $slice['source']['version']);
+		$this->assertSame(expected: 'EUPL-1.2', actual: $slice['source']['license']['spdx']);
+		$this->assertSame(expected: 'admin', actual: $slice['source']['importedBy']);
+		$this->assertArrayHasKey(key: 'fetchedAt', array: $slice['source']);
+		$this->assertArrayNotHasKey(key: 'unexpected', array: $slice['source']);
 	}//end testAttachTheGgmShapes()
 
 	/**
@@ -162,8 +167,8 @@ class ShapeAttachmentTest extends TestCase
 		$attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING]), document: self::ggm()->with(about: ['mode' => 'warn']));
 		$attachment->attach(schema: self::schema(configuration: ['x-rdf-class' => self::NUMMERAANDUIDING, 'shacl' => ['mode' => 'warn']]), document: self::ggm());
 
-		$this->assertSame('warn', $this->saved[0]['configuration']['shacl']['mode']);
-		$this->assertSame('warn', $this->saved[1]['configuration']['shacl']['mode']);
+		$this->assertSame(expected: 'warn', actual: $this->saved[0]['configuration']['shacl']['mode']);
+		$this->assertSame(expected: 'warn', actual: $this->saved[1]['configuration']['shacl']['mode']);
 	}//end testAWarnModeIsKept()
 
 	/**
@@ -179,13 +184,13 @@ class ShapeAttachmentTest extends TestCase
 				schema: self::schema(configuration: ['x-rdf-class' => 'https://example.org/Person']),
 				document: new ShapesDocument(body: $turtle, about: ['format' => 'turtle', 'userId' => 'admin'])
 			);
-			$this->fail('The file was attached.');
+			$this->fail(message: 'The file was attached.');
 		} catch (ShaclConfigurationException $refusal) {
-			$this->assertSame('shapes_no_target', $refusal->getErrorCode());
-			$this->assertSame(['classIri' => 'https://example.org/Person', 'targetsFound' => ['https://example.org/Organisation']], $refusal->getDetail());
+			$this->assertSame(expected: 'shapes_no_target', actual: $refusal->getErrorCode());
+			$this->assertSame(expected: ['classIri' => 'https://example.org/Person', 'targetsFound' => ['https://example.org/Organisation']], actual: $refusal->getDetail());
 		}
 
-		$this->assertSame([], $this->saved, 'the schema\'s configuration is unchanged');
+		$this->assertSame(expected: [], actual: $this->saved, message: 'the schema\'s configuration is unchanged');
 	}//end testAFileTargetingAnotherClassIsRefused()
 
 	/**
@@ -198,9 +203,9 @@ class ShapeAttachmentTest extends TestCase
 		$attachment = $this->attachment();
 
 		$attachment->attach(schema: self::schema(configuration: ['jsonld' => ['type' => 'https://example.org/Person']]), document: new ShapesDocument(body: $turtle));
-		$this->assertSame('Person', $this->saved[0]['configuration']['shacl']['shapes'][0]['title']);
+		$this->assertSame(expected: 'Person', actual: $this->saved[0]['configuration']['shacl']['shapes'][0]['title']);
 
-		$this->expectException(ShaclConfigurationException::class);
+		$this->expectException(exception: ShaclConfigurationException::class);
 		$attachment->attach(schema: self::schema(configuration: ['jsonld' => ['type' => 'Person']]), document: new ShapesDocument(body: $turtle));
 	}//end testTheClassIriComesFromJsonLdTypeOrTheAttachIsRefused()
 
@@ -217,9 +222,9 @@ class ShapeAttachmentTest extends TestCase
 
 		$result = $attachment->refresh(schema: $schema, document: $document->with(about: ['shape' => $uuid]));
 
-		$this->assertFalse($result['changed']);
-		$this->assertSame(hash('sha256', $document->body), $result['sha256']);
-		$this->assertCount(1, $this->saved, 'only the attach saved');
+		$this->assertFalse(condition: $result['changed']);
+		$this->assertSame(expected: hash('sha256', $document->body), actual: $result['sha256']);
+		$this->assertCount(expectedCount: 1, haystack: $this->saved, message: 'only the attach saved');
 	}//end testRefreshReportsNoChange()
 
 	/**
@@ -235,11 +240,11 @@ class ShapeAttachmentTest extends TestCase
 
 		$result = $attachment->refresh(schema: $schema, document: $changed);
 
-		$this->assertTrue($result['changed']);
+		$this->assertTrue(condition: $result['changed']);
 		$slices = $this->saved[1]['configuration']['shacl']['shapes'];
-		$this->assertCount(1, $slices);
-		$this->assertSame($uuid, $slices[0]['uuid']);
-		$this->assertSame(hash('sha256', $changed->body), $slices[0]['sha256']);
+		$this->assertCount(expectedCount: 1, haystack: $slices);
+		$this->assertSame(expected: $uuid, actual: $slices[0]['uuid']);
+		$this->assertSame(expected: hash('sha256', $changed->body), actual: $slices[0]['sha256']);
 	}//end testRefreshOfAChangedDocumentReplacesTheSlice()
 
 	/**
@@ -253,14 +258,14 @@ class ShapeAttachmentTest extends TestCase
 		$uuid       = $schema->getConfiguration()['shacl']['shapes'][0]['uuid'];
 
 		$attachment->remove(schema: $schema, uuid: $uuid);
-		$this->assertSame([], $this->saved[1]['configuration']['shacl']['shapes']);
+		$this->assertSame(expected: [], actual: $this->saved[1]['configuration']['shacl']['shapes']);
 
 		try {
 			$attachment->remove(schema: $schema, uuid: 'no-such-slice');
-			$this->fail('An unknown slice was removed.');
+			$this->fail(message: 'An unknown slice was removed.');
 		} catch (ShaclConfigurationException $refusal) {
-			$this->assertSame('shape_not_found', $refusal->getErrorCode());
-			$this->assertSame(['shape' => 'no-such-slice'], $refusal->getDetail());
+			$this->assertSame(expected: 'shape_not_found', actual: $refusal->getErrorCode());
+			$this->assertSame(expected: ['shape' => 'no-such-slice'], actual: $refusal->getDetail());
 		}
 	}//end testRemoveASlice()
 }//end class

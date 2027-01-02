@@ -43,7 +43,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @throws \OCA\OpenRegister\Exception\UnknownMaskFormException When a form is unknown or n is below 1.
 	 *
-	 * @spec openspec/changes/anonymisation-placeholder-id-scope/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
 	 */
 	#[\Override]
 	public function normaliseMaskForms(array $maskForms): array {
@@ -57,7 +57,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @return array{maxMembers: int, maxTotalBytes: int, maxRatio: int, maxDepth: int}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	#[\Override]
 	public function archiveBounds(array $fileSettings): array {
@@ -69,7 +69,7 @@ final class FileSettingRules implements FileSettingRulesInterface {
 	 *
 	 * @return array{maxMembers: int, maxTotalBytes: int, maxRatio: int, maxDepth: int}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs
+	 * @spec openspec/specs/text-extraction/spec.md
 	 */
 	#[\Override]
 	public function archiveDefaults(): array {

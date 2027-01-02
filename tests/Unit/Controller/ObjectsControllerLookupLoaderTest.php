@@ -31,6 +31,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
 class ObjectsControllerLookupLoaderTest extends TestCase {
 
 	public function testTheLoaderFindsTheUuidWithTheListingsOptions(): void {
@@ -55,7 +56,7 @@ class ObjectsControllerLookupLoaderTest extends TestCase {
 	public function testEachLoadIsALookup(): void {
 		(new WriteCause())->reset();
 		$seen    = [];
-		$service = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$service = $this->createMock(type: ObjectOperationsInterface::class);
 		$service->method('find')->willReturnCallback(
 			static function () use (&$seen): ObjectEntity {
 				$seen[] = (new WriteCause())->current()['cause'];

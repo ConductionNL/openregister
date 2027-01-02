@@ -22,11 +22,12 @@ use DateTimeImmutable;
 use Error;
 use OCA\OpenRegister\Service\Rules\RelativeTimeCheck;
 use OCA\OpenRegister\Service\Rules\RelativeTimeMoment;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rules\RelativeTimeCheck
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rules\RelativeTimeCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rules\RelativeTimeMoment::class)]
 final class RelativeTimeCheckTest extends TestCase {
 
 	/**

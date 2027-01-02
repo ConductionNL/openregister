@@ -22,14 +22,17 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Service\Flow\FlowCredentialIdentity;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\FlowCredentialIdentity
- * @uses   \OCA\OpenRegister\Db\Flow
  *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowCredentialIdentity::class)]
 class FlowCredentialIdentityTest extends TestCase {
 
 	/**
@@ -64,9 +67,8 @@ class FlowCredentialIdentityTest extends TestCase {
 	 * @param string|null $owner The flow's owner.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider missingOwners
 	 */
+	#[DataProvider('missingOwners')]
 	public function testAnOwnerIdentityFlowWithoutAnOwnerFallsBackToTheRunner(?string $owner): void {
 		$this->assertSame('bob', FlowCredentialIdentity::resolve(flow: $this->flow(Flow::CREDENTIAL_IDENTITY_OWNER, $owner), runAs: 'bob'));
 	}
@@ -84,9 +86,8 @@ class FlowCredentialIdentityTest extends TestCase {
 	 * @param string|null $identity The credential identity setting.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider runnerIdentities
 	 */
+	#[DataProvider('runnerIdentities')]
 	public function testEveryOtherSettingRunsWithTheRunnersCredentials(?string $identity): void {
 		$flow = $this->flow($identity, 'alice');
 
