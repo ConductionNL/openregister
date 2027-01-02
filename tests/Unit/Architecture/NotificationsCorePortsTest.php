@@ -56,6 +56,7 @@ final class NotificationsCorePortsTest extends TestCase {
 	private const CALLERS = [
 		'Service/Notification/ReferenceLookupServices.php' => 'RelationCascadeHandler',
 		'Service/Notification/ReferencedAddressNotifier.php' => 'RelationCascadeHandler',
+		'Service/Interaction/WatcherAccessGuard.php' => 'ObjectScopeResolver',
 		'Service/Interaction/WatcherService.php' => 'ObjectScopeResolver',
 	];
 

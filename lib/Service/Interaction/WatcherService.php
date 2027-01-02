@@ -57,7 +57,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWatchMarkersInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Db\Watcher;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Service\Object\PermissionAsk;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 
 /**
@@ -68,25 +67,10 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
  * (a mention, an assignment, the deprecated star), four are read by the render layer
  * (the marker, its notify switch, the count, and who may see the count), two are the
  * notification dispatcher's (resolve the audience, drop a watcher who lost read), one is
- * the deletion cleanup and one is the caller's uid. Splitting them would put the three permission
- * postures in more than one class, which is the drift this class exists to prevent.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) The count is 51 against a threshold of
- * 50, and almost all of it is guard clauses: every public method is wrapped so a
- * subscription lookup can never take out an object read or a dispatch. Removing a branch
- * here means removing a fail-safe.
+ * the deletion cleanup and one is the caller's uid. WatcherAccessGuard owns the three permission
+ * postures; this class keeps the public surface of the two interfaces it implements.
  */
 class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInterface {
-
-	/**
-	 * What the current user follows, loaded once per request: uuid to whether
-	 * that follow notifies.
-	 *
-	 * `@self.watching` is rendered on every row of every list, so reading it
-	 * per row would be an N+1 on the hot read path. Null until first read.
-	 *
-	 * @var array<string, bool>|null
-	 */
-	private ?array $watchedByCallerMemo = null;
 
 	/**
 	 * The watcher counts this request already knows.
@@ -94,6 +78,20 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @var WatcherCountCache
 	 */
 	private readonly WatcherCountCache $counts;
+
+	/**
+	 * The permission postures: signed-in caller, `update` to list, `manage` to change.
+	 *
+	 * @var WatcherAccessGuard
+	 */
+	private readonly WatcherAccessGuard $access;
+
+	/**
+	 * What the current user follows, loaded once per request.
+	 *
+	 * @var CallerFollowMemo
+	 */
+	private readonly CallerFollowMemo $followMemo;
 
 	/**
 	 * Constructor.
@@ -105,11 +103,18 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	public function __construct(
 		private readonly WatcherStore $store,
-		private readonly WatcherCaller $caller,
-		private readonly PermissionCheckInterface $permissions,
-		private readonly ObjectAccessInterface $scopeResolver,
+		WatcherCaller $caller,
+		PermissionCheckInterface $permissions,
+		ObjectAccessInterface $scopeResolver,
 	) {
 		$this->counts = new WatcherCountCache(store: $store);
+		$this->access = new WatcherAccessGuard(
+			store: $store,
+			caller: $caller,
+			permissions: $permissions,
+			scopeResolver: $scopeResolver
+		);
+		$this->followMemo = new CallerFollowMemo(store: $store, access: $this->access);
 	}//end __construct()
 
 	/**
@@ -121,7 +126,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function callerUid(): ?string {
-		return $this->caller->userSession->getUser()?->getUID();
+		return $this->access->callerUid();
 	}//end callerUid()
 
 	/**
@@ -144,7 +149,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function watch(AddressedObject $target, ?bool $notify = null): Watcher {
-		return $this->store->mapper->subscribe(watcher: $this->newFollow(userId: $this->requireCaller(), target: $target), notify: $notify);
+		return $this->store->mapper->subscribe(watcher: $this->newFollow(userId: $this->access->requireCaller(), target: $target), notify: $notify);
 	}//end watch()
 
 	/**
@@ -164,9 +169,9 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-star-an-object-without-changing-it
 	 */
 	public function followQuietlyAt(AddressedObject $target): Watcher {
-		$uid = $this->requireCaller();
+		$uid = $this->access->requireCaller();
 
-		$existing = $this->store->mapper->findOne(userId: $uid, objectUuid: $this->requireUuid(object: $target->object));
+		$existing = $this->store->mapper->findOne(userId: $uid, objectUuid: $this->access->requireUuid(object: $target->object));
 		if ($existing !== null) {
 			return $existing;
 		}
@@ -187,8 +192,8 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function unwatch(ObjectEntity $object): bool {
-		$uid = $this->requireCaller();
-		$uuid = $this->requireUuid(object: $object);
+		$uid = $this->access->requireCaller();
+		$uuid = $this->access->requireUuid(object: $object);
 
 		$this->forgetMemos();
 
@@ -208,9 +213,9 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function listWatchers(ObjectEntity $object): array {
-		$this->requireUpdate(object: $object);
+		$this->access->requireUpdate(object: $object);
 
-		return $this->store->mapper->findByObject(objectUuid: $this->requireUuid(object: $object));
+		return $this->store->mapper->findByObject(objectUuid: $this->access->requireUuid(object: $object));
 	}//end listWatchers()
 
 	/**
@@ -227,7 +232,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function addWatcher(AddressedObject $target, string $userId): Watcher {
-		$this->requireManage(object: $target->object);
+		$this->access->requireManage(object: $target->object);
 
 		return $this->store->mapper->subscribe(watcher: $this->newFollow(userId: $userId, target: $target));
 	}//end addWatcher()
@@ -323,15 +328,15 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function removeWatcher(ObjectEntity $object, string $userId): bool {
-		if ($this->callerUid() !== $userId) {
-			$this->requireManage(object: $object);
+		if ($this->access->callerUid() !== $userId) {
+			$this->access->requireManage(object: $object);
 		}
 
 		$this->forgetMemos();
 
 		return $this->store->mapper->unsubscribe(
 			userId: $userId,
-			objectUuid: $this->requireUuid(object: $object)
+			objectUuid: $this->access->requireUuid(object: $object)
 		);
 	}//end removeWatcher()
 
@@ -353,7 +358,7 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 			return false;
 		}
 
-		return array_key_exists($objectUuid, $this->watchedSetForCaller());
+		return array_key_exists($objectUuid, $this->followMemo->all());
 	}//end isWatchedByCaller()
 
 	/**
@@ -371,35 +376,8 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 			return null;
 		}
 
-		return ($this->watchedSetForCaller()[$objectUuid] ?? null);
+		return ($this->followMemo->all()[$objectUuid] ?? null);
 	}//end notifyForCaller()
-
-	/**
-	 * What the caller follows, with each follow's notify switch.
-	 *
-	 * Private: the `_watching=true` lens is an `EXISTS` in the query
-	 * (SearchQueryHandler explains why), so the only caller of this is the
-	 * per-request memo below.
-	 *
-	 * @return array<string, bool> Uuid to notify; empty when anonymous.
-	 *
-	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-user-can-watch-an-object-they-may-read
-	 */
-	private function followsOfCaller(): array {
-		$uid = $this->callerUid();
-		if ($uid === null || $uid === '') {
-			return [];
-		}
-
-		try {
-			return $this->store->mapper->notifyMapForUser(userId: $uid);
-		} catch (\Throwable $e) {
-			$this->store->logger->warning(
-				sprintf('[WatcherService] follow lookup failed for "%s": %s', $uid, $e->getMessage())
-			);
-			return [];
-		}
-	}//end followsOfCaller()
 
 	/**
 	 * How many users watch one object.
@@ -445,36 +423,8 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 */
 	#[\Override]
 	public function maySeeWatchers(ObjectEntity $object): bool {
-		$ask = $this->updateAsk(object: $object);
-		if ($ask === null) {
-			return false;
-		}
-
-		try {
-			return $this->permissions->hasPermission(ask: $ask);
-		} catch (\Throwable $e) {
-			return false;
-		}
+		return $this->access->maySeeWatchers(object: $object);
 	}//end maySeeWatchers()
-
-	/**
-	 * The question whether the caller has `update` on the object's schema; null without a schema.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @return PermissionAsk|null The ask, or null when the schema cannot be read.
-	 */
-	private function updateAsk(ObjectEntity $object): ?PermissionAsk {
-		try {
-			$schema = $this->store->schemaMapper->find(id: $object->getSchema(), _rbac: false, _multitenancy: false);
-			return (new PermissionAsk(schema: $schema, action: 'update'))
-				->askedBy(userId: null, objectOwner: $object->getOwner())
-				->about(object: $object, register: null);
-		} catch (\Throwable $e) {
-			// No schema, no verdict, and the fail-closed answer hides the count.
-			return null;
-		}
-	}//end updateAsk()
 
 	/**
 	 * The uids following one object with notifications on, for the dispatcher.
@@ -670,40 +620,9 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @return void
 	 */
 	private function forgetMemos(): void {
-		$this->watchedByCallerMemo = null;
+		$this->followMemo->forget();
 		$this->counts->forget();
 	}//end forgetMemos()
-
-	/**
-	 * The per-request map of what the caller follows.
-	 *
-	 * @return array<string, bool> Uuid to whether that follow notifies.
-	 */
-	private function watchedSetForCaller(): array {
-		if ($this->watchedByCallerMemo !== null) {
-			return $this->watchedByCallerMemo;
-		}
-
-		$this->watchedByCallerMemo = $this->followsOfCaller();
-
-		return $this->watchedByCallerMemo;
-	}//end watchedSetForCaller()
-
-	/**
-	 * The calling uid, or a refusal.
-	 *
-	 * @throws NotAuthorizedException When there is no session user.
-	 *
-	 * @return string The uid.
-	 */
-	private function requireCaller(): string {
-		$uid = $this->callerUid();
-		if ($uid === null || $uid === '') {
-			throw new NotAuthorizedException(message: 'Watching an object requires a signed-in user');
-		}
-
-		return $uid;
-	}//end requireCaller()
 
 	/**
 	 * An unsaved follow of one user on the addressed object, carrying the
@@ -718,105 +637,16 @@ class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInter
 	 * @return Watcher The follow, without a notify switch.
 	 */
 	private function newFollow(string $userId, AddressedObject $target): Watcher {
-		$uuid = $this->requireUuid(object: $target->object);
+		$uuid = $this->access->requireUuid(object: $target->object);
 
 		$this->forgetMemos();
 
-		$follow = self::follow(userId: $userId, objectUuid: $uuid);
+		$follow = new Watcher();
+		$follow->setUserId($userId);
+		$follow->setObjectUuid($uuid);
 		$follow->setRegister($target->register);
 		$follow->setSchema($target->schema);
 
 		return $follow;
 	}//end newFollow()
-
-	/**
-	 * An unsaved follow of one user on one object, for the mapper to subscribe.
-	 *
-	 * @param string $userId The following user.
-	 * @param string $objectUuid The followed object's uuid.
-	 *
-	 * @return Watcher The follow, without register, schema or notify switch.
-	 */
-	private static function follow(string $userId, string $objectUuid): Watcher {
-		$follow = new Watcher();
-		$follow->setUserId($userId);
-		$follow->setObjectUuid($objectUuid);
-		return $follow;
-	}//end follow()
-
-	/**
-	 * The object's uuid, or a refusal.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @throws NotAuthorizedException When the object carries no uuid.
-	 *
-	 * @return string The uuid.
-	 */
-	private function requireUuid(ObjectEntity $object): string {
-		$uuid = (string)$object->getUuid();
-		if ($uuid === '') {
-			throw new NotAuthorizedException(message: 'This object cannot be watched');
-		}
-
-		return $uuid;
-	}//end requireUuid()
-
-	/**
-	 * Require `update` on the object's schema.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @throws NotAuthorizedException When the caller may not update it.
-	 *
-	 * @return void
-	 */
-	private function requireUpdate(ObjectEntity $object): void {
-		if ($this->maySeeWatchers(object: $object) === false) {
-			throw new NotAuthorizedException(
-				message: 'Only a user who may edit this object can see who follows it'
-			);
-		}
-	}//end requireUpdate()
-
-	/**
-	 * Require `manage`: the object's owner, or an administrator.
-	 *
-	 * ADR-010 Rule 4 — `manage` is not one of core's five verbs, so RBAC cannot
-	 * decide it and the acting endpoint must. This is that decision, taken
-	 * through the same resolver the read side uses.
-	 *
-	 * @param ObjectEntity $object The object.
-	 *
-	 * @throws NotAuthorizedException When the caller is neither owner nor admin.
-	 *
-	 * @return void
-	 */
-	private function requireManage(ObjectEntity $object): void {
-		if ($this->scopeResolver->admitsUnconditionally(
-			userId: $this->callerUid(),
-			userGroups: $this->callerGroupIds(),
-			objectOwner: $object->getOwner(),
-			authorization: $object->getAuthorization()
-		) === false
-		) {
-			throw new NotAuthorizedException(
-				message: 'Only the owner or an administrator may change who follows this object'
-			);
-		}
-	}//end requireManage()
-
-	/**
-	 * The group ids of the signed-in caller; none without a session user.
-	 *
-	 * @return array<int, string> The caller's group ids.
-	 */
-	private function callerGroupIds(): array {
-		$user = $this->caller->userSession->getUser();
-		if ($user === null) {
-			return [];
-		}
-
-		return $this->caller->groupManager->getUserGroupIds($user);
-	}//end callerGroupIds()
 }//end class
