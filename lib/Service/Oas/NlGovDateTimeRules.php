@@ -211,16 +211,9 @@ final class NlGovDateTimeRules {
 	 */
 	private function checkValue(string $format, array $at): void {
 		['path' => $path, 'value' => $value] = $at;
-		if (preg_match(self::RFC_FORMATS[$format], $value) === 1) {
-			return;
-		}
-
-		if ($format === 'date' && preg_match('/^\d{4}-\d{2}-\d{2}[Tt ]/', $value) === 1) {
-			$this->findings->add(
-				ruleId: '/core/date-time/date-omit-time-portion',
-				path: $path,
-				message: sprintf('The date "%s" carries a time portion.', $value)
-			);
+		if (preg_match(self::RFC_FORMATS[$format], $value) === 1
+			|| $this->flagDateWithTime(format: $format, value: $value, path: $path) === true
+		) {
 			return;
 		}
 
@@ -230,6 +223,30 @@ final class NlGovDateTimeRules {
 			message: sprintf('The value "%s" is not an RFC 3339 %s.', $value, $format)
 		);
 	}//end checkValue()
+
+	/**
+	 * Record a date that carries a time portion, the one malformed date with a rule of its own.
+	 *
+	 * @param string $format The declared format.
+	 * @param string $value  The value.
+	 * @param string $path   Where the value sits in the document.
+	 *
+	 * @return bool Whether the value was such a date and got its finding.
+	 *
+	 * @spec exclude Refactoring: split out of checkValue() for unit size, no behaviour change.
+	 */
+	private function flagDateWithTime(string $format, string $value, string $path): bool {
+		if ($format !== 'date' || preg_match('/^\d{4}-\d{2}-\d{2}[Tt ]/', $value) !== 1) {
+			return false;
+		}
+
+		$this->findings->add(
+			ruleId: '/core/date-time/date-omit-time-portion',
+			path: $path,
+			message: sprintf('The date "%s" carries a time portion.', $value)
+		);
+		return true;
+	}//end flagDateWithTime()
 
 	/**
 	 * The value when it is an array, else an empty array.

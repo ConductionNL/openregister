@@ -72,13 +72,7 @@ final class NlGovConformanceReport {
 	 * @spec openspec/changes/openregister-legacy-quality-cleanup/tasks.md
 	 */
 	public function build(OasValidationReport $report, ?array $probe): array {
-		$found  = $this->findingsByRule(report: $report);
-		$probed = self::probedRules(probe: $probe);
-		$rules  = [];
-		foreach ((new NlGovRuleCatalogue())->all() as $rule) {
-			$evidence = ['findings' => ($found[$rule['id']] ?? []), 'probed' => ($probed[$rule['id']] ?? null)];
-			$rules[]  = $this->ruleResult(rule: $rule, evidence: $evidence);
-		}
+		$rules = $this->ruleResults(report: $report, probe: $probe);
 
 		return [
 			'ruleset' => NlGovRuleCatalogue::RULESET_VERSION,
@@ -88,6 +82,28 @@ final class NlGovConformanceReport {
 			'counts' => self::countsOf(rules: $rules),
 		];
 	}//end build()
+
+	/**
+	 * One result per catalogue rule, from the report's findings and the probe's evidence.
+	 *
+	 * @param OasValidationReport       $report The validation report of the generated document.
+	 * @param array<string, mixed>|null $probe  The last response probe, or null when none ran.
+	 *
+	 * @return list<array<string, mixed>> The rule results, in catalogue order.
+	 *
+	 * @spec exclude Refactoring: split out of build() for unit size, no behaviour change.
+	 */
+	private function ruleResults(OasValidationReport $report, ?array $probe): array {
+		$found  = $this->findingsByRule(report: $report);
+		$probed = self::probedRules(probe: $probe);
+		$rules  = [];
+		foreach ((new NlGovRuleCatalogue())->all() as $rule) {
+			$evidence = ['findings' => ($found[$rule['id']] ?? []), 'probed' => ($probed[$rule['id']] ?? null)];
+			$rules[]  = $this->ruleResult(rule: $rule, evidence: $evidence);
+		}
+
+		return $rules;
+	}//end ruleResults()
 
 	/**
 	 * The kept probe's verdicts by rule id, or none.
