@@ -64,7 +64,7 @@ class LifecycleEditReaderBehaviourTest extends TestCase {
 	public function testAnEditOnADeclaringSchemaCarriesStoredObjectAndAnnotation(): void {
 		$annotation = ['field' => 'status', 'transitions' => []];
 		$mapper     = $this->createMock(SchemaMapperInterface::class);
-		$mapper->expects($this->once())->method('find')->with('7', [], true, false)
+		$mapper->expects($this->once())->method('find')->with('7', [], false, false)
 			->willReturn($this->schema(['x-openregister-lifecycle' => $annotation]));
 		$stored = $this->object('7');
 

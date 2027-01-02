@@ -252,8 +252,8 @@
             }
         },
         "calls": [
-            "registers.find [1,true,true]",
-            "schemas.find [10,[],true,true]",
+            "registers.find [1,false,true]",
+            "schemas.find [10,[],false,true]",
             "registers.find [1,false,false]",
             "schemas.find [10,[],false,false]",
             "objects.findAllInRegisterSchemaTable [\"OCA\\\\OpenRegister\\\\Db\\\\Register#1\",\"OCA\\\\OpenRegister\\\\Db\\\\Schema#10\",null,null,null,[]]",
@@ -269,22 +269,22 @@
     "calculate foreign": {
         "thrown": "Exception: Size calculation failed: Schema not found or invalid: Schema does not belong to the specified register",
         "calls": [
-            "registers.find [1,true,true]",
-            "schemas.find [99,[],true,true]",
+            "registers.find [1,false,true]",
+            "schemas.find [99,[],false,true]",
             "log [DashboardService] Size calculation failed: Schema not found or invalid: Schema does not belong to the specified register []"
         ]
     },
     "calculate no register": {
         "thrown": "Exception: Size calculation failed: Register not found: no register",
         "calls": [
-            "registers.find [404,true,true]",
+            "registers.find [404,false,true]",
             "log [DashboardService] Size calculation failed: Register not found: no register []"
         ]
     },
     "calculate no schema": {
         "thrown": "Exception: Size calculation failed: Schema not found or invalid: no schema",
         "calls": [
-            "schemas.find [404,[],true,true]",
+            "schemas.find [404,[],false,true]",
             "log [DashboardService] Size calculation failed: Schema not found or invalid: no schema []"
         ]
     },
