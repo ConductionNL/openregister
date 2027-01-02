@@ -2336,3 +2336,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T06:40:23Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T06:47:20Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:53:28Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:32:26Z cx-6 end ConductionNL/openregister#23692 PR #24547 into feature/refactoring: TaskInboxFilter and TaskInboxAnchor at four parameters; three deprecated mapper methods left with reason. Also put openregister#19604 on hold (six identical change requests on one head).
+- 2027-01-02T07:32:26Z cx-6 run-end 41m reason:other: 45-minute window used stories:ConductionNL/openregister#23692
