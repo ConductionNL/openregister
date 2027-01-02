@@ -539,20 +539,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         ObjectPlatformServices $platform
     ) {
         $this->takeWrite(write: $write);
-        $this->storage = $platform->storage;
-        $this->read = $query->read;
-        $this->permissionHandler = $access->authorisation->permissionHandler;
-        $this->search = $query->search;
-        $this->utilityHandler = $query->shaping->utilityHandler;
-        $this->registerMapper = $platform->mappers->registerMapper;
-        $this->schemaMapper = $platform->mappers->schemaMapper;
-        $this->objectMapper = $platform->mappers->objectMapper;
-        $this->caller = $access->caller;
-        $this->organisationService = $access->authorisation->organisationService;
-        $this->logger = $platform->runtime->logger;
-        $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
-        $this->container = $platform->runtime->container;
+        $this->takeQuery(query: $query);
+        $this->takeAccess(access: $access);
+        $this->takePlatform(platform: $platform);
+        $this->finishConstruction();
+    }//end __construct()
 
+    /**
+     * Build the scoped schema resolver over the mappers just taken, and log that construction completed.
+     *
+     * @return void
+     */
+    private function finishConstruction(): void
+    {
         $this->scopedSchemaResolver = new RegisterScopedSchemaResolver(
             registerMapper: $this->registerMapper,
             schemaMapper: $this->schemaMapper
@@ -562,7 +561,53 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             message: '[ObjectService] ObjectService constructor completed.',
             context: ['file' => __FILE__, 'line' => __LINE__]
         );
-    }//end __construct()
+    }//end finishConstruction()
+
+    /**
+     * Keep the read, search and shaping collaborators of the query bundle.
+     *
+     * @param ObjectQueryServices $query The query collaborators.
+     *
+     * @return void
+     */
+    private function takeQuery(ObjectQueryServices $query): void
+    {
+        $this->read               = $query->read;
+        $this->search             = $query->search;
+        $this->utilityHandler     = $query->shaping->utilityHandler;
+        $this->dateTimeNormalizer = $query->shaping->dateTimeNormalizer;
+    }//end takeQuery()
+
+    /**
+     * Keep the permission, caller and organisation collaborators of the access bundle.
+     *
+     * @param ObjectAccessServices $access The access collaborators.
+     *
+     * @return void
+     */
+    private function takeAccess(ObjectAccessServices $access): void
+    {
+        $this->permissionHandler   = $access->authorisation->permissionHandler;
+        $this->caller              = $access->caller;
+        $this->organisationService = $access->authorisation->organisationService;
+    }//end takeAccess()
+
+    /**
+     * Keep the storage, mappers, logger and container of the platform bundle.
+     *
+     * @param ObjectPlatformServices $platform The platform collaborators.
+     *
+     * @return void
+     */
+    private function takePlatform(ObjectPlatformServices $platform): void
+    {
+        $this->storage        = $platform->storage;
+        $this->registerMapper = $platform->mappers->registerMapper;
+        $this->schemaMapper   = $platform->mappers->schemaMapper;
+        $this->objectMapper   = $platform->mappers->objectMapper;
+        $this->logger         = $platform->runtime->logger;
+        $this->container      = $platform->runtime->container;
+    }//end takePlatform()
 
     /**
      * Fill the write properties now, or leave them unset until first use when the bundle is a factory.
