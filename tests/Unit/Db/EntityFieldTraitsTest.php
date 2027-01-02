@@ -3,7 +3,8 @@
 /**
  * The entity columns moved into field traits stay columns of their entity.
  *
- * Task declares most of its columns in traits (lib/Db/Task). Nextcloud's Entity only
+ * Task and Schema declare most of their columns in traits
+ * (lib/Db/Task, lib/Db/Schema). Nextcloud's Entity only
  * maps a property it can see on the object, so a column dropped from a trait,
  * or a trait dropped from its entity, loses its accessors and its type. These
  * tests read every moved column back through the entity.
@@ -19,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Task;
 use OCP\AppFramework\Db\Entity;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -36,6 +38,7 @@ class EntityFieldTraitsTest extends TestCase
 	{
 		return [
 			'Task'   => [Task::class, ['TaskProvenanceFields', 'TaskRoutingFields', 'TaskWorkFields']],
+			'Schema' => [Schema::class, ['SchemaAccessFields', 'SchemaDocumentFields', 'SchemaIdentityFields']],
 		];
 	}//end entities()
 
@@ -84,6 +87,20 @@ class EntityFieldTraitsTest extends TestCase
 
 		$this->assertGreaterThan(expected: 5, actual: $seen);
 	}//end testTraitPropertiesAreEntityFields()
+
+	/**
+	 * The annotation constants moved into SchemaAnnotationKeys still resolve on Schema.
+	 *
+	 * @return void
+	 */
+	public function testSchemaAnnotationConstantsResolveOnSchema(): void
+	{
+		$this->assertSame(expected: 'x-openregister-writeonly-paths', actual: Schema::WRITEONLY_PATHS_ANNOTATION);
+		$this->assertSame(expected: 'strict', actual: Schema::CONFIGURATION_CHECK_STRICT);
+		$this->assertSame(expected: 'lenient', actual: Schema::CONFIGURATION_CHECK_LENIENT);
+		$this->assertContains(needle: 'default', haystack: Schema::VALUE_CARRYING_PROPERTY_KEYS);
+		$this->assertTrue(condition: (new ReflectionClass(objectOrClass: Schema::class))->hasConstant(name: 'LIST_ANNOTATION'));
+	}//end testSchemaAnnotationConstantsResolveOnSchema()
 
 	/**
 	 * A value of a field type, or null for a type this test does not sample.
