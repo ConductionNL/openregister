@@ -5610,6 +5610,7 @@ Service/File/ImageRedactionBookkeeping.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
 Service/File/ImageRedactionTools.php,,Service,,,,,Files
 Service/File/ImageRegion.php,,Service,,,,,Kernel
+Service/File/RegionFinding.php,,Service,,,,,Files
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
 Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Files
 Service/File/OcrWordLocator.php,,Service,,,,,Files
