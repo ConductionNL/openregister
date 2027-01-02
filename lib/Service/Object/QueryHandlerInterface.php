@@ -23,8 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 /**
- * The page-size cap the objects controller clamps to. Outside lib/Service only
- * this constant is read; QueryHandler implements the interface and so keeps
+ * The page-size default and cap the objects controller clamps to. Outside
+ * lib/Service only these constants are read; QueryHandler implements the interface and so keeps
  * `QueryHandler::MAX_PAGE_SIZE` working for its own component.
  *
  * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
@@ -37,4 +37,9 @@ interface QueryHandlerInterface {
 	 * `_limit=1000000`) cannot force an unbounded result load (DoS/OOM).
 	 */
 	public const MAX_PAGE_SIZE = 1000;
+
+	/**
+	 * Page size of a list/search request that names no `_limit`.
+	 */
+	public const DEFAULT_PAGE_SIZE = 20;
 }//end interface

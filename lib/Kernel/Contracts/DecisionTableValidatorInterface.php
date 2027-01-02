@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service\Dmn
+ * @package  OCA\OpenRegister\Kernel\Contracts
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,13 +20,14 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Dmn;
+namespace OCA\OpenRegister\Kernel\Contracts;
 
 /**
- * The decision-table validator, typed for callers outside the Service component.
+ * The decision-table validator, a Kernel contract for callers outside the Processes area.
  *
- * Its only outside caller, the decision-table validation listener, calls validate(),
- * so that is the whole contract. Binding it in ContractBindings lets that caller
+ * Its outside callers, the decision-table validation listener and the source
+ * validators (`conflictRules`), call validate(), so that is the whole contract.
+ * Binding it in ProcessesServiceBindings lets its callers
  * resolve the validator without naming the class.
  *
  * @spec openspec/specs/flow-decision-tables/spec.md#requirement-a-table-the-evaluator-cannot-execute-is-refused-at-save
