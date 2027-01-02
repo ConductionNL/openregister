@@ -57,4 +57,18 @@ interface FlowTimerMomentsInterface {
 	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
 	 */
 	public function findMomentsOf(string $objectUuid): array;
+
+	/**
+	 * Delete an object's moments, or only the one for one subject (`calc:<name>`, `rule:<key>`).
+	 *
+	 * Only rows with purpose `moment` are deleted; a legal timer of the same object is never touched.
+	 *
+	 * @param string      $objectUuid The object's uuid.
+	 * @param string|null $subject    The moment's subject, or null for all of the object's moments.
+	 *
+	 * @return int How many rows were deleted.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	public function deleteMoments(string $objectUuid, ?string $subject = null): int;
 }//end interface

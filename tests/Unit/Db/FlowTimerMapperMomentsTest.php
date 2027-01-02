@@ -126,6 +126,25 @@ final class FlowTimerMapperMomentsTest extends TestCase {
 	}//end testAnObjectsMomentsAreReadByPurposeAndSubject()
 
 	/**
+	 * Deleting moments is guarded by the moment purpose, and narrows to one subject when asked.
+	 *
+	 * @return void
+	 */
+	public function testDeletingMomentsNeverReachesALegalTimer(): void {
+		$mapper = new FlowTimerMapper(db: $this->connectionWith(affectedRows: 2));
+		self::assertSame(2, $mapper->deleteMoments(objectUuid: 'case-1'));
+		self::assertTrue($this->saw('delete'));
+		self::assertTrue($this->saw('expr.eq', 'purpose'));
+		self::assertTrue($this->saw('expr.eq', 'subject_uuid'));
+		self::assertFalse($this->saw('expr.eq', 'node_id'), 'all of the object\'s moments without a subject');
+
+		$mapper = new FlowTimerMapper(db: $this->connectionWith(affectedRows: 1));
+		self::assertSame(1, $mapper->deleteMoments(objectUuid: 'case-1', subject: 'calc:isOverdue'));
+		self::assertTrue($this->saw('expr.eq', 'purpose'));
+		self::assertTrue($this->saw('expr.eq', 'node_id'));
+	}//end testDeletingMomentsNeverReachesALegalTimer()
+
+	/**
 	 * The subject read the cancel and recalendar paths use leaves moments out, keeping rows without a purpose.
 	 *
 	 * @return void

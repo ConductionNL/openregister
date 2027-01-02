@@ -63,7 +63,7 @@ final class FlowTimerMapperRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(13, $declared);
+		$this->assertCount(14, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
 	}
 }

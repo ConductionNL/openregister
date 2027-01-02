@@ -401,6 +401,33 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	}//end findMomentsOf()
 
 	/**
+	 * Delete an object's moments, or only the one for one subject (`calc:<name>`, `rule:<key>`).
+	 *
+	 * Only rows with purpose `moment` are deleted; a legal timer of the same object is never touched.
+	 *
+	 * @param string      $objectUuid The object's uuid.
+	 * @param string|null $subject    The moment's subject, or null for all of the object's moments.
+	 *
+	 * @return int How many rows were deleted.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	#[\Override]
+	public function deleteMoments(string $objectUuid, ?string $subject = null): int {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete($this->getTableName())
+			->where($qb->expr()->eq('purpose', $qb->createNamedParameter(FlowTimer::PURPOSE_MOMENT)))
+			->andWhere($qb->expr()->eq('subject_type', $qb->createNamedParameter('object')))
+			->andWhere($qb->expr()->eq('subject_uuid', $qb->createNamedParameter($objectUuid)));
+
+		if ($subject !== null) {
+			$qb->andWhere($qb->expr()->eq('node_id', $qb->createNamedParameter($subject)));
+		}
+
+		return $qb->executeStatement();
+	}//end deleteMoments()
+
+	/**
 	 * The condition that a row is a legal timer, not a calculation moment.
 	 *
 	 * A row without a purpose counts as a legal timer, so the NULL case is spelled out.
