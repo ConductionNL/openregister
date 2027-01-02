@@ -2662,6 +2662,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                                  SYSTEM owner of a new row). See SavePolicy and SaveActor.
      * @param bool                       $_rbac         Whether to apply RBAC checks (default: true)
      * @param bool                       $_multitenancy Whether to apply multitenancy filtering (default: true)
+     * @param ObjectAccess|null          $access        Which access checks apply; when given it is used instead of the two flags
      *
      * @return ObjectEntity The saved and rendered object
      *
@@ -2679,11 +2680,17 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array | ObjectEntity $object,
         PublishedObjectSaveOptions $options=new ObjectSaveOptions(),
         bool $_rbac=true,
-        bool $_multitenancy=true
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
     ): ObjectEntity {
+        $access ??= ObjectAccess::fromFlags(rbac: $_rbac, multitenancy: $_multitenancy);
         return $this->saveAtTransitionBoundary(
             object: $object,
-            options: $this->saveRunOptions(options: $options, rbac: $_rbac, multitenancy: $_multitenancy)
+            options: $this->saveRunOptions(
+                options: $options,
+                rbac: $access->checksRbac(),
+                multitenancy: $access->scopesTenancy()
+            )
         );
     }//end saveObject()
 
@@ -9609,6 +9616,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param array $data          Object data
      * @param bool  $_rbac         Apply RBAC checks
      * @param bool  $_multitenancy Apply multitenancy filtering
+     * @param ObjectAccess|null $access Which access checks apply; when given it is used instead of the two flags
      *
      * @return ObjectEntity Created object entity
      *
@@ -9617,10 +9625,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec exclude Facade delegating to saveObject(); create behavior owned by object-interactions / object-lifecycle.
      */
     #[\Override]
-    public function createObject(array $data, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity
-    {
+    public function createObject(
+        array $data,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
+    ): ObjectEntity {
         // REFACTORED: Removed CrudHandler (was unimplemented stub). Use saveObject() instead.
-        return $this->saveObject(object: $data, _rbac: $_rbac, _multitenancy: $_multitenancy);
+        return $this->saveObject(object: $data, _rbac: $_rbac, _multitenancy: $_multitenancy, access: $access);
     }//end createObject()
 
     /**
@@ -9644,6 +9656,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param array  $data          The object's COMPLETE new data. Anything omitted is dropped.
      * @param bool   $_rbac         Apply RBAC checks; passed to the save as saveObject() takes it
      * @param bool   $_multitenancy Apply multitenancy filtering; passed to the save as saveObject() takes it
+     * @param ObjectAccess|null $access Which access checks apply; when given it is used instead of the two flags
      *
      * @return ObjectEntity Replaced object entity
      *
@@ -9659,18 +9672,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         string $objectId,
         array $data,
         bool $_rbac=true,
-        bool $_multitenancy=true
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
     ): ObjectEntity {
+        $access ??= ObjectAccess::fromFlags(rbac: $_rbac, multitenancy: $_multitenancy);
+
         // The save is addressed at the stored row's own register and schema, so it
         // neither inherits the service's last context nor turns into a create elsewhere.
-        $stored = $this->objectMapper->find(identifier: $objectId, _rbac: $_rbac, _multitenancy: $_multitenancy);
+        $stored = $this->objectMapper->find(
+            identifier: $objectId,
+            _rbac: $access->checksRbac(),
+            _multitenancy: $access->scopesTenancy()
+        );
 
         $data['id'] = ($stored->getUuid() ?? $objectId);
         return $this->saveObject(
             object: $data,
             options: self::storedRowSaveOptions(stored: $stored),
-            _rbac: $_rbac,
-            _multitenancy: $_multitenancy
+            _rbac: $access->checksRbac(),
+            _multitenancy: $access->scopesTenancy()
         );
     }//end updateObject()
 
