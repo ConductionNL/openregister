@@ -2041,3 +2041,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T00:32:33Z bb-4 end ConductionNL/humaniq#1748 slice PR #2299 (0 uncovered); launchpad#5376 slice PR #5405; filinq#3514 closed, #3516/#3526 drift named in #3572; reviews pipelinq#7124, #7123 approved
 - 2027-01-02T00:32:33Z bb-4 run-end 33m reason:context-full stories:ConductionNL/humaniq#1748,ConductionNL/launchpad#5376,ConductionNL/filinq#3514,ConductionNL/filinq#3516,ConductionNL/filinq#3526
 2027-01-02T01:04:55Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T01:14:40Z bb-4 end ConductionNL/.github#1475 tasks slice pushed: tables#176 (draft), insight updated, no live check
