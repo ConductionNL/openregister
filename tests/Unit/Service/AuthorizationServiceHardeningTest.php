@@ -159,8 +159,7 @@ class AuthorizationServiceHardeningTest extends TestCase {
 		return new AuthorizationService(
 			directory: new \OCA\OpenRegister\Service\UserDirectory(session: $session, users: $users, groups: $groups),
 			consumerMapper: $mapper,
-			cacheFactory: $cacheFactory,
-			request: $request
+			guard: new \OCA\OpenRegister\Service\AuthorizationRequest(cacheFactory: $cacheFactory, request: $request)
 		);
 	}//end service()
 

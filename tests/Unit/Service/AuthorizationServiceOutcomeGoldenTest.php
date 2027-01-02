@@ -130,10 +130,8 @@ class AuthorizationServiceOutcomeGoldenTest extends TestCase {
 		return new AuthorizationService(
 			new \OCA\OpenRegister\Service\UserDirectory(session: $session, users: $users, groups: $groups),
 			$mapper,
-			$grants,
-			$tokenContext,
-			null,
-			$theRequest
+			new \OCA\OpenRegister\Service\AuthorizationTokens(grants: $grants, attribution: $tokenContext),
+			new \OCA\OpenRegister\Service\AuthorizationRequest(cacheFactory: null, request: $theRequest)
 		);
 	}//end service()
 

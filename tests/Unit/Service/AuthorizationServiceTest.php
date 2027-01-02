@@ -87,8 +87,7 @@ class AuthorizationServiceTest extends TestCase {
 		$this->service = new AuthorizationService(
 			directory: new \OCA\OpenRegister\Service\UserDirectory(session: $this->userSession, users: $this->userManager, groups: $this->createMock(\OCP\IGroupManager::class)),
 			consumerMapper: $this->consumerMapper,
-			cacheFactory: $cacheFactory,
-			request: $request
+			guard: new \OCA\OpenRegister\Service\AuthorizationRequest(cacheFactory: $cacheFactory, request: $request)
 		);
 	}
 

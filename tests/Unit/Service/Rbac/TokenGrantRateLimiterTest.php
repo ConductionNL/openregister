@@ -147,8 +147,8 @@ final class TokenGrantRateLimiterTest extends TestCase {
 		return new AuthorizationService(
 			directory: new UserDirectory(session: $this->createMock(IUserSession::class), users: $users, groups: $this->createMock(IGroupManager::class)),
 			consumerMapper: $this->createMock(ConsumerMapper::class),
-			tokenGrantSource: $grants,
-			cacheFactory: $this->cacheFactory()
+			tokens: new \OCA\OpenRegister\Service\AuthorizationTokens(grants: $grants),
+			guard: new \OCA\OpenRegister\Service\AuthorizationRequest(cacheFactory: $this->cacheFactory())
 		);
 	}//end service()
 

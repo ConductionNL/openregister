@@ -103,8 +103,8 @@ class AuthorizationServiceConsumerGrantTest extends TestCase {
 		return new AuthorizationService(
 			directory: new \OCA\OpenRegister\Service\UserDirectory(session: $this->createMock(IUserSession::class), users: $users, groups: $this->createMock(\OCP\IGroupManager::class)),
 			consumerMapper: $this->createMock(ConsumerMapper::class),
-			tokenGrantSource: $grants,
-			cacheFactory: $cacheFactory
+			tokens: new \OCA\OpenRegister\Service\AuthorizationTokens(grants: $grants),
+			guard: new \OCA\OpenRegister\Service\AuthorizationRequest(cacheFactory: $cacheFactory)
 		);
 	}//end service()
 

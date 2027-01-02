@@ -31,6 +31,7 @@ use OCA\OpenRegister\Kernel\Contracts\Compliance\TokenAttributionContextInterfac
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadableObjectHistoryInterface;
 use OCA\OpenRegister\Service\Audit\TokenContext;
 use OCA\OpenRegister\Service\AuthorizationService;
+use OCA\OpenRegister\Service\AuthorizationTokens;
 use OCA\OpenRegister\Service\ComplianceServiceBindings;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyProvider;
 use OCA\OpenRegister\Service\Gdpr\Identity\IdentityVerifyRegistry;
@@ -88,7 +89,8 @@ final class Y22IntegrationsComplianceSeamsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCallersTypeAgainstTheContracts(): void {
-		$this->assertSame(TokenAttributionContextInterface::class, $this->parameterType(class: AuthorizationService::class, name: 'tokenContext'));
+		$this->assertSame(AuthorizationTokens::class, $this->parameterType(class: AuthorizationService::class, name: 'tokens'));
+		$this->assertSame(TokenAttributionContextInterface::class, $this->parameterType(class: AuthorizationTokens::class, name: 'attribution'));
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: ActivityFeedService::class, name: 'history'));
 		$this->assertSame(ReadableObjectHistoryInterface::class, $this->parameterType(class: AuditTrailProvider::class, name: 'history'));
 

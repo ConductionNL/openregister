@@ -110,32 +110,59 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 	private readonly IGroupManager $groupManager;
 
 	/**
+	 * What the calling token may do (the consumer grant binder), or null.
+	 *
+	 * @var ConsumerTokenGrantBinderInterface|null
+	 */
+	private readonly ?ConsumerTokenGrantBinderInterface $tokenGrantSource;
+
+	/**
+	 * Carries the calling token to the audit writer, or null.
+	 *
+	 * @var TokenAttributionContextInterface|null
+	 */
+	private readonly ?TokenAttributionContextInterface $tokenContext;
+
+	/**
+	 * Distributed cache for jti replay refusal, or null.
+	 *
+	 * @var ICacheFactory|null
+	 */
+	private readonly ?ICacheFactory $cacheFactory;
+
+	/**
+	 * The current request (the OAuth Bearer guard), or null.
+	 *
+	 * @var IRequest|null
+	 */
+	private readonly ?IRequest $request;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param UserDirectory $directory Nextcloud user session, user manager and group lookups for an
-	 *                                 endpoint's users/groups allow-list
+	 * @param UserDirectory           $directory      Nextcloud user session, user manager and group lookups for an
+	 *                                                endpoint's users/groups allow-list
 	 * @param ConsumerMapperInterface $consumerMapper Consumer database mapper
-	 * @param ConsumerTokenGrantBinderInterface|null $tokenGrantSource What the calling token may do
-	 * @param TokenAttributionContextInterface|null $tokenContext Carries the calling token to the audit writer
-	 * @param ICacheFactory|null $cacheFactory Distributed cache for jti replay refusal
-	 * @param IRequest|null $request The current request (the OAuth Bearer guard)
+	 * @param AuthorizationTokens     $tokens         What the calling token may do, and who presented it
+	 * @param AuthorizationRequest    $guard          The current request and the jti replay cache
 	 */
 	public function __construct(
 		UserDirectory $directory,
 		private readonly ConsumerMapperInterface $consumerMapper,
-		// BOTH SIDES OF THIS MERGE ADDED A NULLABLE-LAST PARAMETER and neither
-		// replaces the other: `tokenGrantSource` answers what a token may DO,
-		// `tokenContext` carries who presented it to the audit writer. Keeping
-		// only one would have compiled, and quietly disabled the other's
+		// BOTH TOKEN COLLABORATORS STAY: `tokens->grants` answers what a token
+		// may DO, `tokens->attribution` carries who presented it to the audit
+		// writer. Dropping either would compile and quietly disable the other's
 		// feature on an authorisation path.
-		private readonly ?ConsumerTokenGrantBinderInterface $tokenGrantSource = null,
-		private readonly ?TokenAttributionContextInterface $tokenContext = null,
-		private readonly ?ICacheFactory $cacheFactory = null,
-		private readonly ?IRequest $request = null,
+		AuthorizationTokens $tokens = new AuthorizationTokens(),
+		AuthorizationRequest $guard = new AuthorizationRequest(),
 	) {
-		$this->userManager = $directory->users;
-		$this->userSession = $directory->session;
-		$this->groupManager = $directory->groups;
+		$this->userManager      = $directory->users;
+		$this->userSession      = $directory->session;
+		$this->groupManager     = $directory->groups;
+		$this->tokenGrantSource = $tokens->grants;
+		$this->tokenContext     = $tokens->attribution;
+		$this->cacheFactory     = $guard->cacheFactory;
+		$this->request          = $guard->request;
 	}//end __construct()
 
 	/**

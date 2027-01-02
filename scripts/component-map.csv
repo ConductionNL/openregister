@@ -5353,6 +5353,8 @@ Service/Translation/TranslationOutcome.php,,Service,,,,,Configuration
 Service/UnclassifiedProcessing.php,,Service,,,,,Compliance
 Service/UrnServiceInterface.php,,Service,,,,,Core
 Service/UserDirectory.php,,Service,,,,,Integrations
+Service/AuthorizationTokens.php,,Service,,,,,Integrations
+Service/AuthorizationRequest.php,,Service,,,,,Integrations
 Service/UserLinkRequest.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
 Service/ValidationChunkResult.php,,Service,,,,,Configuration
