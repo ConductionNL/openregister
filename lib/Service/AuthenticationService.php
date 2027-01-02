@@ -19,7 +19,6 @@
 namespace OCA\OpenRegister\Service;
 
 use GuzzleHttp\Client;
-use OCA\OpenRegister\Kernel\Contracts\TwigSandboxFilters;
 use Jose\Component\Core\AlgorithmManager;
 use Jose\Component\Core\JWK;
 use Jose\Component\KeyManagement\JWKFactory;
@@ -34,9 +33,7 @@ use Jose\Component\Signature\JWSBuilder;
 use Jose\Component\Signature\Serializer\CompactSerializer;
 use Symfony\Component\HttpFoundation\Exception\BadRequestException;
 use Twig\Environment;
-use Twig\Extension\SandboxExtension;
 use Twig\Loader\ArrayLoader;
-use Twig\Sandbox\SecurityPolicy;
 
 /**
  * Service for handling authentication against external services.
@@ -89,45 +86,6 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 	private Environment $twig;
 
 	/**
-	 * The Twig tags a JWT payload template may use.
-	 *
-	 * @var list<string>
-	 */
-	private const JWT_SANDBOX_TAGS = [
-		'if',
-		'for',
-		'set',
-		'apply',
-	];
-
-	/**
-	 * The Twig filters a JWT payload template may use: the common ones, then
-	 * the ones that build a claim set.
-	 *
-	 * @var list<string>
-	 */
-	private const JWT_SANDBOX_FILTERS = [
-		...TwigSandboxFilters::COMMON,
-		'merge',
-		'keys',
-		'escape',
-		'raw',
-		'json_encode',
-	];
-
-	/**
-	 * The Twig functions a JWT payload template may use.
-	 *
-	 * @var list<string>
-	 */
-	private const JWT_SANDBOX_FUNCTIONS = [
-		'max',
-		'min',
-		'range',
-		'date',
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param ArrayLoader $loader The Twig array loader
@@ -135,24 +93,7 @@ class AuthenticationService implements AuthenticationTokenFetcherInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function __construct(ArrayLoader $loader) {
-		$this->twig = new Environment($loader);
-
-		// SSTI hardening (SEC-SVC-4): the JWT payload template is user-authored
-		// source configuration, so it MUST be compiled inside a Twig sandbox.
-		// Only the tags/filters/functions needed to build a JWT claim set are
-		// allowlisted; method/property access on objects is denied entirely.
-		$policy = new SecurityPolicy(
-			allowedTags: self::JWT_SANDBOX_TAGS,
-			allowedFilters: self::JWT_SANDBOX_FILTERS,
-			allowedMethods: [],
-			allowedProperties: [],
-			allowedFunctions: self::JWT_SANDBOX_FUNCTIONS
-		);
-		// Twig marks SandboxExtension internal since 3.29; registering it is still how an existing environment is sandboxed.
-		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @psalm-suppress from a /** */ block.
-		/** @psalm-suppress InternalClass, InternalMethod */
-		$this->twig->addExtension(new SandboxExtension($policy, sandboxed: true));
-
+		$this->twig = JwtTwigSandbox::environment(loader: $loader);
 	}//end __construct()
 
 	/**

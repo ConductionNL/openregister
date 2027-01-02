@@ -70,6 +70,29 @@ final class CoreListenerSlotsTest extends TestCase {
 	}//end testAnUndeclaredSlotIsRefused()
 
 	/**
+	 * Every slot in the JSON table says why it is there and names only classes that exist.
+	 *
+	 * The table moved out of PHP, so a renamed event or listener is no longer caught by
+	 * static analysis; this test catches it instead.
+	 *
+	 * @return void
+	 */
+	public function testEverySlotNamesExistingClassesAndSaysWhy(): void {
+		$table = json_decode((string) file_get_contents(__DIR__ . '/../../../lib/Listener/core-listener-slots.json'), true);
+		$this->assertIsArray(actual: $table);
+		$this->assertCount(expectedCount: 21, haystack: $table);
+		foreach ($table as $slot => $entry) {
+			$this->assertNotSame(expected: '', actual: trim((string) ($entry['why'] ?? '')), message: $slot);
+			$this->assertNotEmpty(actual: $entry['lines'], message: $slot);
+			$this->assertSame(expected: $entry['lines'], actual: (new CoreListenerSlots())->linesOf(slot: $slot), message: $slot);
+			foreach ($entry['lines'] as [$event, $listener]) {
+				$this->assertTrue(condition: class_exists($event) || interface_exists($event), message: $slot . ': ' . $event);
+				$this->assertTrue(condition: class_exists($listener), message: $slot . ': ' . $listener);
+			}
+		}
+	}//end testEverySlotNamesExistingClassesAndSaysWhy()
+
+	/**
 	 * The registrar registers exactly the table's lines for a slot, in their order.
 	 *
 	 * @return void
