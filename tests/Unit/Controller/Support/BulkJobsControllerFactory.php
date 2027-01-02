@@ -38,6 +38,7 @@ final class BulkJobsControllerFactory {
 		\OCA\OpenRegister\Service\BulkActionRegistry $registry,
 		\OCP\IUserSession $userSession,
 		\OCP\IGroupManager $groupManager,
+		?\OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface $limits = null,
 	): array {
 		return [
 			$request,
@@ -47,6 +48,7 @@ final class BulkJobsControllerFactory {
 					service: $service,
 					reversal: $reversal,
 					registry: $registry,
+					limits: ($limits ?? self::defaultLimits()),
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\BulkJobsPlatform(
 					userSession: $userSession,
@@ -65,5 +67,26 @@ final class BulkJobsControllerFactory {
 	 */
 	public static function create(mixed ...$args): BulkJobsController {
 		return new BulkJobsController(...self::args(...$args));
+	}
+
+	/**
+	 * Limits that answer the defaults, for a controller test that does not look at them.
+	 *
+	 * @return \OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface
+	 */
+	private static function defaultLimits(): \OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface {
+		return new class implements \OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface {
+			public function getCeiling(): int {
+				return 1000;
+			}
+
+			public function getBatchSize(): int {
+				return 25;
+			}
+
+			public function getUndoCeiling(): int {
+				return 1048576;
+			}
+		};
 	}
 }

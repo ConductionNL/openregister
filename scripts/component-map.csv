@@ -174,7 +174,9 @@ BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
 Command/RegisterFilesShareCommand.php,119,Command,Service,Service/Command/RegisterFilesShareCommand.php,0,,Core
 Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/ExampleSetController.php,170,Controller,Configuration,Configuration/Controller/ExampleSetController.php,0,,Configuration
+Controller/ImportBaseRollbackController.php,,Controller,,,,,Configuration
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
+Controller/Support/BaseImportSource.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
@@ -363,6 +365,7 @@ Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Co
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
 Controller/Support/HeldGrantApplier.php,74,Controller,Compliance,Compliance/Controller/Support/HeldGrantApplier.php,0,,Compliance
 Controller/Support/HeldGrantChangeLog.php,,Controller,,,,,Compliance
+Controller/Support/ImportPreviewQueue.php,,Controller,,,,,Configuration
 Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
@@ -2017,6 +2020,7 @@ Service/Configuration/RegisterSchemaLinks.php,144,Service,Configuration,Configur
 Service/Configuration/RegisterScopedSchemaIds.php,224,Service,Configuration,Configuration/Service/Configuration/RegisterScopedSchemaIds.php,0,,Configuration
 Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
+Service/Object/SaveTarget.php,,Service,,,,,Core
 Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
 Service/Object/ObjectActivityAudit.php,,Service,,,,,Core
 Service/Object/DeferredFileAccess.php,,Service,,,,,Core
@@ -2443,6 +2447,7 @@ Service/BulkJob/BulkJobReversal.php,104,Service,Flows,Flows/Service/BulkJob/Bulk
 Service/BulkJob/BulkJobService.php,290,Service,Flows,Flows/Service/BulkJob/BulkJobService.php,2,,Processes
 Service/BulkJob/BulkJobRules.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobControlInterface.php,,Service,,,,,Processes
+Service/BulkJob/BulkJobLimits.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobLimitsInterface.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobProgressInterface.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobSetupInterface.php,,Service,,,,,Processes
@@ -2546,6 +2551,7 @@ Service/Config/FederatedConfigAccess.php,41,Service,Configuration,Configuration/
 Service/Config/FederatedConfigService.php,318,Service,Integrations,Integrations/Service/Config/FederatedConfigService.php,0,67,Configuration
 Service/Config/GitHubApiCall.php,20,Service,Integrations,Integrations/Service/Config/GitHubApiCall.php,0,,Configuration
 Service/Config/GitHubArchiveExtractor.php,126,Service,Integrations,Integrations/Service/Config/GitHubArchiveExtractor.php,0,,Configuration
+Service/Config/ExtractedTreeRemoval.php,,Service,,,,,Configuration
 Service/Config/GitHubFileBudget.php,,Service,,,,,Configuration
 Service/Config/GitHubFileSelection.php,,Service,,,,,Configuration
 Service/Config/GitHubReadAccess.php,20,Service,Integrations,Integrations/Service/Config/GitHubReadAccess.php,0,,Configuration
@@ -2647,6 +2653,7 @@ Service/Consumer/ConsumerMapperSource.php,45,Service,Integrations,Integrations/S
 Service/Consumer/ConsumerSource.php,7,Service,Integrations,Integrations/Service/Consumer/ConsumerSource.php,16,,Integrations
 Service/Consumer/CorsOriginReflection.php,,Service,Integrations,Integrations/Service/Consumer/CorsOriginReflection.php,0,,Integrations
 Service/Consumer/EndpointAllowList.php,34,Service,Integrations,Integrations/Service/Consumer/EndpointAllowList.php,4,,Integrations
+Service/Consumer/JwtReference.php,,Service,,,,,Integrations
 Service/Consumer/JwtValidator.php,154,Service,Integrations,Integrations/Service/Consumer/JwtValidator.php,3,,Integrations
 Service/Consumer/ResolvedConsumer.php,15,Service,Integrations,Integrations/Service/Consumer/ResolvedConsumer.php,10,,Integrations
 Service/Consumer/RsaJwsVerifier.php,65,Service,Integrations,Integrations/Service/Consumer/RsaJwsVerifier.php,0,,Integrations
@@ -2747,6 +2754,7 @@ Service/DeepLinkRegistryService.php,186,Service,Integrations,Integrations/Servic
 Service/Deferral/DeferredEntryObjectResolver.php,55,Service,Flows,Flows/Service/Deferral/DeferredEntryObjectResolver.php,0,363,Core
 Service/Deferral/DeferredListenerContext.php,50,Service,Flows,Flows/Service/Deferral/DeferredListenerContext.php,73,391,Kernel
 Service/Deferral/ListenerDeferralService.php,206,Service,Flows,Flows/Service/Deferral/ListenerDeferralService.php,98,111,Core
+Service/Deferral/DeferralBuffers.php,,Service,,,,,Core
 Service/Delegation/DelegationConsentService.php,120,Service,Access,Access/Service/Delegation/DelegationConsentService.php,0,,Core
 Service/Delegation/DelegationNotifier.php,69,Service,Access,Access/Service/Delegation/DelegationNotifier.php,0,,Core
 Service/Delegation/DelegationRefused.php,32,Service,Access,Access/Service/Delegation/DelegationRefused.php,0,449,Core
@@ -4446,6 +4454,10 @@ Controller/Support/TaskInboxRequest.php,36,Controller,Work,Work/Controller/Suppo
 Controller/Support/TaskInboxAnswers.php,76,Controller,Work,Work/Controller/Support/TaskInboxAnswers.php,0,,Processes
 Controller/Support/TaskInboxCaller.php,36,Controller,Work,Work/Controller/Support/TaskInboxCaller.php,0,,Processes
 Controller/Support/TaskInboxQuery.php,77,Controller,Work,Work/Controller/Support/TaskInboxQuery.php,0,,Processes
+Controller/Support/TaskInboxCounts.php,,Controller,,,,,Processes
+Controller/Support/TaskInboxCriteriaBuilder.php,,Controller,,,,,Processes
+Controller/Support/TaskRefusals.php,,Controller,,,,,Processes
+Controller/Support/TaskSessionCaller.php,,Controller,,,,,Processes
 Controller/Support/TaskLeafGuard.php,43,Controller,Work,Work/Controller/Support/TaskLeafGuard.php,0,,Processes
 Controller/Support/TaskNotesControllerServices.php,16,Controller,Work,Work/Controller/Support/TaskNotesControllerServices.php,0,,Processes
 Controller/Support/TermExplanationRequest.php,12,Controller,Work,Work/Controller/Support/TermExplanationRequest.php,0,,Processes
@@ -7818,4 +7830,7 @@ Service/Object/SaveObject/TwigVariableScan.php,,Service,,,,,Core
 Db/Task/TaskProvenanceFields.php,,Db,,,,,Processes
 Db/Task/TaskRoutingFields.php,,Db,,,,,Processes
 Db/Task/TaskWorkFields.php,,Db,,,,,Processes
+Service/Object/SaveObject/RegisterContextKey.php,,Service,,,,,Core
+Db/RegisterBatchFinder.php,,Db,,,,,Core
+Listener/SaveRuleListenerRegistrar.php,,Listener,,,,,Processes
 Service/Credential/DeclaredProviderStatus.php,,Service,,,,,Integrations

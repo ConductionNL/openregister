@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\CascadingHandler;
 use OCA\OpenRegister\Service\Object\DataManipulationHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
+use OCA\OpenRegister\Service\Object\SaveTarget;
 // BulkOperationsHandler was removed from ObjectService.
 use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\GetObject;
@@ -464,7 +465,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 		// Should not call validator when hard validation is disabled.
 		$this->invokePrivateMethod(
 			'validateObjectIfRequired',
-			[$object]
+			[$object, new SaveTarget()]
 		);
 
 		$this->assertTrue(true, 'No exception thrown when hard validation is disabled.');
@@ -497,7 +498,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 
 		// Spec scenario: a type-invalid draft is refused.
 		$this->expectException(\OCA\OpenRegister\Exception\ValidationException::class);
-		$this->invokePrivateMethod('validateObjectIfRequired', [$object, null]);
+		$this->invokePrivateMethod('validateObjectIfRequired', [$object, new SaveTarget()]);
 	}
 
 	/**
@@ -526,7 +527,7 @@ class ObjectServiceRefactoredMethodsTest extends TestCase {
 
 		$this->invokePrivateMethod(
 			'validateObjectIfRequired',
-			[$object]
+			[$object, new SaveTarget()]
 		);
 
 		$this->assertTrue(true, 'Validation passed without exception.');

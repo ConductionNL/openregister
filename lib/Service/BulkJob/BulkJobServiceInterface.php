@@ -28,10 +28,9 @@ namespace OCA\OpenRegister\Service\BulkJob;
  * Declares only what callers outside the component use; the rest of the
  * class stays its own.
  *
- * The union of four role interfaces; a caller that needs one role can depend on that role alone.
+ * The union of three role interfaces; a caller that needs one role can depend on that role alone.
  */
 interface BulkJobServiceInterface extends
-	BulkJobLimitsInterface,
 	BulkJobSetupInterface,
 	BulkJobControlInterface,
 	BulkJobProgressInterface {

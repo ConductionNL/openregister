@@ -38,6 +38,7 @@
     "OCA\\OpenRegister\\Service\\Lifecycle\\AutoTransitionSelectorInterface": "OCA\\OpenRegister\\Service\\Lifecycle\\AutoTransitionSelector",
     "OCA\\OpenRegister\\Service\\BulkActionRegistryInterface": "OCA\\OpenRegister\\Service\\BulkActionRegistry",
     "OCA\\OpenRegister\\Service\\BulkJob\\BulkJobReversalInterface": "OCA\\OpenRegister\\Service\\BulkJob\\BulkJobReversal",
+    "OCA\\OpenRegister\\Service\\BulkJob\\BulkJobLimitsInterface": "OCA\\OpenRegister\\Service\\BulkJob\\BulkJobLimits",
     "OCA\\OpenRegister\\Service\\BulkJob\\BulkJobServiceInterface": "OCA\\OpenRegister\\Service\\BulkJob\\BulkJobService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\RunRecordsInterface": "OCA\\OpenRegister\\Service\\BulkJob\\BulkJobRunRecords",
     "OCA\\OpenRegister\\Service\\Calculation\\CalculationPayloadBuilderInterface": "OCA\\OpenRegister\\Service\\Calculation\\CalculationPayloadBuilder",

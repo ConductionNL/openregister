@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ImportPreviewController index and rollbackBase.
+ * ImportPreviewController index and ImportBaseRollbackController rollbackBase.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\ImportBaseRollbackController;
 use OCA\OpenRegister\Controller\ImportPreviewController;
 use OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices;
 use OCA\OpenRegister\Controller\Support\ImportPreviewDomain;
@@ -55,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * The caller's own previews, paged and filtered; a whole-base rollback for administrators only.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\ImportPreviewController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ImportBaseRollbackController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewMappers::class)]
@@ -93,6 +95,29 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 	}
 
 	private function controller(?string $uid, ?BaseImportRollback $rollback = null): ImportPreviewController {
+		return new ImportPreviewController(...$this->arguments(uid: $uid, rollback: $rollback));
+	}
+
+	private function rollbackController(?string $uid, ?BaseImportRollback $rollback = null): ImportBaseRollbackController {
+		[$request, $services] = $this->arguments(uid: $uid, rollback: $rollback);
+
+		return new ImportBaseRollbackController(
+			request: $request,
+			domain: $services->domain,
+			userSession: $services->platform->userSession,
+			groupManager: $services->platform->groupManager
+		);
+	}
+
+	/**
+	 * The request and the services both controllers are built from.
+	 *
+	 * @param string|null             $uid      The signed-in caller, or null.
+	 * @param BaseImportRollback|null $rollback The rollback service, or null when absent.
+	 *
+	 * @return array{0: IRequest, 1: ImportPreviewControllerServices}
+	 */
+	private function arguments(?string $uid, ?BaseImportRollback $rollback): array {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
@@ -118,7 +143,7 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 			$this->groups
 		);
 		$services = $args[1];
-		return new ImportPreviewController(
+		return [
 			$request,
 			new ImportPreviewControllerServices(
 				mappers: $services->mappers,
@@ -136,8 +161,8 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 				),
 				platform: $services->platform,
 				logger: $services->logger
-			)
-		);
+			),
+		];
 	}
 
 	public function testListingNeedsASignedInCaller(): void {
@@ -184,15 +209,15 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 		$rollback->expects($this->never())->method('rollBack');
 		$this->groups->method('isAdmin')->with('anna')->willReturn(false);
 
-		$this->assertSame(401, $this->controller(null, $rollback)->rollbackBase(3)->getStatus());
-		$response = $this->controller('anna', $rollback)->rollbackBase(3);
+		$this->assertSame(401, $this->rollbackController(null, $rollback)->rollbackBase(3)->getStatus());
+		$response = $this->rollbackController('anna', $rollback)->rollbackBase(3);
 		$this->assertSame(403, $response->getStatus());
 		$this->assertSame(['error' => 'Only administrators may import a whole base, so only they may roll one back'], $response->getData());
 	}
 
 	public function testRollingBackWithoutTheServiceIs503(): void {
 		$this->groups->method('isAdmin')->willReturn(true);
-		$response = $this->controller('admin')->rollbackBase(3);
+		$response = $this->rollbackController('admin')->rollbackBase(3);
 		$this->assertSame(503, $response->getStatus());
 		$this->assertSame(['error' => 'Rolling back a whole base is not available'], $response->getData());
 	}
@@ -202,7 +227,7 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 		$rollback = $this->createMock(BaseImportRollback::class);
 		$rollback->expects($this->once())->method('rollBack')->with(3, 'admin')->willReturn(['rolledBack' => 12]);
 
-		$response = $this->controller('admin', $rollback)->rollbackBase(3);
+		$response = $this->rollbackController('admin', $rollback)->rollbackBase(3);
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['rolledBack' => 12], $response->getData());
 	}
@@ -212,7 +237,7 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 		$rollback = $this->createMock(BaseImportRollback::class);
 		$rollback->method('rollBack')->willThrowException(new InvalidArgumentException('That job is still running'));
 
-		$response = $this->controller('admin', $rollback)->rollbackBase(3);
+		$response = $this->rollbackController('admin', $rollback)->rollbackBase(3);
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame(['error' => 'That job is still running'], $response->getData());
 	}

@@ -305,7 +305,7 @@ class DependentValueListenerTest extends TestCase {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheListenerIsSubscribedToBothWriteEvents(): void {
-		$application = file_get_contents(__DIR__ . '/../../../lib/Listener/ListenerRegistrar.php');
+		$application = file_get_contents(__DIR__ . '/../../../lib/Listener/SaveRuleListenerRegistrar.php');
 
 		$this->assertIsString($application);
 		$this->assertStringContainsString(

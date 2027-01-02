@@ -44,6 +44,9 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Exception\BulkJobRefusedException;
 use OCA\OpenRegister\Service\BulkActionRegistryInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobReversalInterface;
+use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
+use OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface;
+use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
 use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 use OCA\OpenRegister\Service\BulkJob\ReversalRequest;
 use OCP\AppFramework\Controller;
@@ -84,6 +87,13 @@ class BulkJobsController extends Controller {
 	 * @var BulkJobServiceInterface
 	 */
 	private readonly BulkJobServiceInterface $service;
+
+	/**
+	 * The ceilings jobs run under.
+	 *
+	 * @var BulkJobLimitsInterface
+	 */
+	private readonly BulkJobLimitsInterface $limits;
 
 	/**
 	 * The inverse of a reversible job.
@@ -148,6 +158,7 @@ class BulkJobsController extends Controller {
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->service = $services->domain->service;
+		$this->limits = $services->domain->limits;
 		$this->reversal = $services->domain->reversal;
 		$this->jobMapper = $services->domain->jobMapper;
 		$this->registry = $services->domain->registry;
@@ -174,8 +185,8 @@ class BulkJobsController extends Controller {
 		return new JSONResponse(
 			data: [
 				'results' => $this->registry->describe(),
-				'ceiling' => $this->service->getCeiling(),
-				'undoCeiling' => $this->service->getUndoCeiling(),
+				'ceiling' => $this->limits->getCeiling(),
+				'undoCeiling' => $this->limits->getUndoCeiling(),
 			]
 		);
 	}//end actions()
@@ -301,8 +312,8 @@ class BulkJobsController extends Controller {
 		$schema = $this->params->nullableInt(name: 'schema');
 
 		return new BulkJobRequest(
-			call: $this->service->actionCall(actionId: $action, parameters: $parameters),
-			selection: $this->service->selection(criteria: $selection, registerId: $register, schemaId: $schema),
+			call: new BulkJobActionCall(actionId: $action, parameters: $parameters),
+			selection: new BulkJobSelection(criteria: $selection, registerId: $register, schemaId: $schema),
 			actorUid: $uid,
 			justification: $this->params->nullableString(name: 'justification')
 		);

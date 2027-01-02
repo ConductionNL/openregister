@@ -280,6 +280,23 @@ trait TenancyIdentityTrait {
 	}//end tenancyGroupManager()
 
 	/**
+	 * The organisation mapper of the host mapper, or null when it has none.
+	 *
+	 * Same probe as tenancyLogger(), for the same reason. Hosts declare it as
+	 * OrganisationMapperInterface or OrganisationListInterface, so it is returned untyped.
+	 *
+	 * @return object|null The organisation mapper, or null.
+	 */
+	private function tenancyOrganisationMapper(): ?object {
+		$organisationMapper = $this->optionalHostProperty(name: 'organisationMapper');
+		if (is_object($organisationMapper) === true) {
+			return $organisationMapper;
+		}
+
+		return null;
+	}//end tenancyOrganisationMapper()
+
+	/**
 	 * Get the active organisation UUID from the session.
 	 *
 	 * Falls back to the default organisation from config if no active organisation is set.
@@ -297,23 +314,24 @@ trait TenancyIdentityTrait {
 		}
 
 		$user = $userSession->getUser();
-		if ($user === null || isset($this->organisationMapper) === false) {
+		$organisationMapper = $this->tenancyOrganisationMapper();
+		if ($user === null || $organisationMapper === null) {
 			// No user, or no OrganisationMapper to ask: the configured default.
 			return $this->getDefaultOrganisationUuid();
 		}
 
-		return $this->activeOrganisationOf(user: $user);
+		return $this->activeOrganisationOf(user: $user, organisationMapper: $organisationMapper);
 	}//end getActiveOrganisationUuid()
 
 	/**
 	 * The user's active organisation, with OrganisationMapper's automatic fallback to the default.
 	 *
-	 * @param IUser $user The session user.
+	 * @param IUser  $user               The session user.
+	 * @param object $organisationMapper The host's organisation mapper.
 	 *
 	 * @return string|null The organisation UUID.
 	 */
-	private function activeOrganisationOf(IUser $user): ?string {
-		$organisationMapper = $this->organisationMapper;
+	private function activeOrganisationOf(IUser $user, object $organisationMapper): ?string {
 		$logger = $this->tenancyLogger();
 		if ($logger !== null) {
 			$logger->debug(
@@ -353,8 +371,8 @@ trait TenancyIdentityTrait {
 	 */
 	protected function getDefaultOrganisationUuid(): ?string {
 		// Prefer using OrganisationMapper if available.
-		if (isset($this->organisationMapper) === true) {
-			$organisationMapper = $this->organisationMapper;
+		$organisationMapper = $this->tenancyOrganisationMapper();
+		if ($organisationMapper !== null) {
 			// @psalm-suppress UndefinedMethod
 			return $organisationMapper->getDefaultOrganisationFromConfig();
 		}
@@ -411,8 +429,9 @@ trait TenancyIdentityTrait {
 		}
 
 		// If we have OrganisationMapper, get the full hierarchy (active + parents).
-		if (isset($this->organisationMapper) === true) {
-			$uuids = $this->organisationHierarchy(activeOrgUuid: $activeOrgUuid);
+		$organisationMapper = $this->tenancyOrganisationMapper();
+		if ($organisationMapper !== null) {
+			$uuids = $this->organisationHierarchy(organisationMapper: $organisationMapper, activeOrgUuid: $activeOrgUuid);
 			if (empty($uuids) === false) {
 				return $uuids;
 			}
@@ -425,13 +444,13 @@ trait TenancyIdentityTrait {
 	/**
 	 * The active organisation and its parents, or an empty list when the lookup fails.
 	 *
-	 * @param string $activeOrgUuid The active organisation.
+	 * @param object $organisationMapper The host's organisation mapper.
+	 * @param string $activeOrgUuid      The active organisation.
 	 *
 	 * @return array The hierarchy, empty on failure.
 	 */
-	private function organisationHierarchy(string $activeOrgUuid): array {
+	private function organisationHierarchy(object $organisationMapper, string $activeOrgUuid): array {
 		try {
-			$organisationMapper = $this->organisationMapper;
 			// @psalm-suppress UndefinedMethod
 			return $organisationMapper->getOrganisationHierarchy($activeOrgUuid);
 		} catch (\Exception $e) {
