@@ -15,6 +15,9 @@ use OCA\OpenRegister\Db\ConsumerMapper;
 // Consumer entity is used directly in JWT algorithm tests.
 use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Service\AuthorizationService;
+use OCA\OpenRegister\Service\Consumer\ConsumerAuthorization;
+use OCA\OpenRegister\Service\Consumer\ConsumerIdentity;
+use OCA\OpenRegister\Service\Consumer\ResolvedConsumer;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
 use OCP\IUser;
@@ -1378,5 +1381,26 @@ class AuthorizationServiceTest extends TestCase {
 		$this->assertContains('HS256', $all);
 		$this->assertContains('RS512', $all);
 		$this->assertContains('PS256', $all);
+	}
+
+	public function testJwtReferenceIsTheTokenIdWhenItCarriesOne(): void {
+		$issuer = $this->resolvedIssuer();
+
+		$this->assertSame('token-7', $this->callAuth('jwtReference', ['jti' => 'token-7'], $issuer));
+	}
+
+	public function testJwtReferenceFallsBackToTheIssuerWithoutAUsableTokenId(): void {
+		$issuer = $this->resolvedIssuer();
+
+		$this->assertSame('issuer-uuid', $this->callAuth('jwtReference', [], $issuer));
+		$this->assertSame('issuer-uuid', $this->callAuth('jwtReference', ['jti' => ''], $issuer));
+		$this->assertSame('issuer-uuid', $this->callAuth('jwtReference', ['jti' => 42], $issuer));
+	}
+
+	private function resolvedIssuer(): ResolvedConsumer {
+		return new ResolvedConsumer(
+			identity: new ConsumerIdentity(source: 'openregister', uuid: 'issuer-uuid', name: 'issuer'),
+			authorization: new ConsumerAuthorization(userId: 'admin', authorizationType: 'jwt', configuration: [])
+		);
 	}
 }
