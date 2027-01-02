@@ -89,9 +89,11 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	// 24 hours in seconds.
 
 	/**
-	 * Seconds a page search answer is reused, per user and query.
+	 * Seconds a page search answer is reused, per user and query. An
+	 * uncached answer costs 0.6-0.7 s (a call through the integriq source);
+	 * wiki pages change slowly.
 	 */
-	private const SEARCH_CACHE_TTL = 60;
+	private const SEARCH_CACHE_TTL = 300;
 
 	/**
 	 * Constructor.
@@ -469,13 +471,49 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 			$filters['_search'] = $search;
 		}
 
+		// The widget and the picker list the same pages on every page load; a
+		// failure is never cached, so a recovered source shows at once.
+		$cache  = $this->searchCache();
+		$cached = $cache?->get($this->availablePagesCacheKey(filters: $filters));
+		if (is_array($cached) === true) {
+			return $cached;
+		}
+
+		return $this->freshAvailablePages(filters: $filters, cache: $cache);
+	}//end getAvailablePages()
+
+	/**
+	 * List the available pages from the source; a full answer is cached, an unavailable one is not.
+	 *
+	 * @param array<string,mixed> $filters Provider list filters.
+	 * @param ICache|null         $cache   The search cache, when there is one.
+	 *
+	 * @return array<string,mixed> `{ results, total }`, or the unconfigured-source descriptor.
+	 */
+	private function freshAvailablePages(array $filters, ?ICache $cache): array {
 		$outcome = $this->browse(filters: $filters, caller: 'getAvailablePages');
 		if ($outcome['cause'] !== null) {
 			return $this->unavailableState(cause: $outcome['cause']);
 		}
 
-		return ['results' => $outcome['results'], 'total' => count($outcome['results'])];
-	}//end getAvailablePages()
+		$result = ['results' => $outcome['results'], 'total' => count($outcome['results'])];
+		$cache?->set($this->availablePagesCacheKey(filters: $filters), $result, self::SEARCH_CACHE_TTL);
+
+		return $result;
+	}//end freshAvailablePages()
+
+	/**
+	 * The cache key of the available pages, per user and filters; it never equals a search's key.
+	 *
+	 * @param array<string,mixed> $filters Provider list filters.
+	 *
+	 * @return string
+	 */
+	private function availablePagesCacheKey(array $filters): string {
+		$userId = (string)($this->runtime->userSession()->getUser()?->getUID() ?? '');
+
+		return hash('sha256', json_encode(['available', $userId, $filters], JSON_THROW_ON_ERROR));
+	}//end availablePagesCacheKey()
 
 	/**
 	 * Run the provider's browse/list path with an empty OR context and normalise the rows.
@@ -574,11 +612,22 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 * @return ICache|null
 	 */
 	private function searchCache(): ?ICache {
-		if ($this->cacheFactory === null || $this->cacheFactory->isAvailable() === false) {
+		// Nextcloud's container hands an optional constructor parameter its
+		// default (null) instead of autowiring it, so resolve the factory here.
+		$factory = $this->cacheFactory;
+		if ($factory === null) {
+			try {
+				$factory = $this->container->get(ICacheFactory::class);
+			} catch (Throwable) {
+				return null;
+			}
+		}
+
+		if ($factory instanceof ICacheFactory === false || $factory->isAvailable() === false) {
 			return null;
 		}
 
-		return $this->cacheFactory->createDistributed('openregister-xwiki-search');
+		return $factory->createDistributed('openregister-xwiki-search');
 	}//end searchCache()
 
 	/**
