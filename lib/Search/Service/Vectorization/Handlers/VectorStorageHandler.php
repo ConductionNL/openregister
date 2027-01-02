@@ -41,6 +41,13 @@ use Psr\Log\LoggerInterface;
  */
 class VectorStorageHandler implements VectorStorageHandlerInterface {
 	/**
+	 * Store-path logging.
+	 *
+	 * @var VectorStorageLog
+	 */
+	private readonly VectorStorageLog $log;
+
+	/**
 	 * Constructor
 	 *
 	 * @param IDBConnection $db Database connection
@@ -52,6 +59,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 		private readonly PgVectorPlatform $pgVector,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->log = new VectorStorageLog(logger: $logger);
 	}//end __construct()
 
 	/**
@@ -84,7 +92,7 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	private function storeVectorInDatabase(StoredVector $vector): int {
-		$this->logStoring(vector: $vector);
+		$this->log->storing(vector: $vector);
 
 		try {
 			$vectorId = $this->insertVector(vector: $vector);
@@ -92,11 +100,11 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 			// Additive pgvector dual-write (hybrid-document-search, decision 1): the
 			// fast-path column is filled when it fits; the BLOB stays the storage of record.
 			$this->populateVectorColumn(vectorId: $vectorId, embedding: $vector->embedding);
-			$this->logStored(vector: $vector, vectorId: $vectorId);
+			$this->log->stored(vector: $vector, vectorId: $vectorId);
 
 			return $vectorId;
 		} catch (Exception $e) {
-			$this->logStoreFailure(vector: $vector, error: $e);
+			$this->log->storeFailure(vector: $vector, error: $e);
 			throw new Exception('Vector storage failed: ' . $e->getMessage());
 		}//end try
 	}//end storeVectorInDatabase()
@@ -195,80 +203,6 @@ class VectorStorageHandler implements VectorStorageHandlerInterface {
 
 		return $this->sanitizeText(text: $vector->chunkText);
 	}//end sanitizedChunkText()
-
-	/**
-	 * Log that a vector is about to be stored.
-	 *
-	 * @param StoredVector $vector The vector.
-	 *
-	 * @return void
-	 */
-	private function logStoring(StoredVector $vector): void {
-		$this->logger->debug(
-			message: '[VectorStorageHandler] Storing vector in database',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				...$this->entityContext(vector: $vector),
-				'chunk_index' => $vector->chunkIndex,
-				'dimensions' => $vector->dimensions,
-			]
-		);
-	}//end logStoring()
-
-	/**
-	 * Log that a vector was stored.
-	 *
-	 * @param StoredVector $vector   The vector.
-	 * @param int          $vectorId The ID of the inserted row.
-	 *
-	 * @return void
-	 */
-	private function logStored(StoredVector $vector, int $vectorId): void {
-		$this->logger->info(
-			message: '[VectorStorageHandler] Vector stored successfully in database',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'vector_id' => $vectorId,
-				...$this->entityContext(vector: $vector),
-			]
-		);
-	}//end logStored()
-
-	/**
-	 * Log that storing a vector failed.
-	 *
-	 * @param StoredVector $vector The vector.
-	 * @param Exception    $error  The failure.
-	 *
-	 * @return void
-	 */
-	private function logStoreFailure(StoredVector $vector, Exception $error): void {
-		$this->logger->error(
-			message: '[VectorStorageHandler] Failed to store vector in database',
-			context: [
-				'file' => __FILE__,
-				'line' => __LINE__,
-				'error' => $error->getMessage(),
-				...$this->entityContext(vector: $vector),
-			]
-		);
-	}//end logStoreFailure()
-
-	/**
-	 * The entity a vector belongs to, as log context.
-	 *
-	 * @param StoredVector $vector The vector.
-	 *
-	 * @return array{entity_type: string, entity_id: string} The context.
-	 */
-	private function entityContext(StoredVector $vector): array {
-		return [
-			'entity_type' => $vector->entityType,
-			'entity_id' => $vector->entityId,
-		];
-	}//end entityContext()
 
 	/**
 	 * Upsert the pgvector ANN sidecar row for a stored vector.
