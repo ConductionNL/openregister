@@ -25,12 +25,14 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCA\OpenRegister\Db\MagicMapper\SearchLeafScope;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +43,7 @@ use OCA\OpenRegister\Search\Service\Search\PropertySearchProfile;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSchemaColumns::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectReferenceShape::class)]
@@ -66,6 +68,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes::class)]
 class MagicNumericPropertyKeyTest extends TestCase {
 	private const PROPERTIES = ['7' => ['type' => 'string', 'facetable' => true], 'title' => ['type' => 'string']];
 
@@ -97,7 +100,7 @@ class MagicNumericPropertyKeyTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		(new MagicTableIndexer($db, $logger, new MagicPgTrgmProbe($db, $logger)))->create(new MagicTableIndexRun('t', 'oc_t'), $this->schema());
+		(new MagicTableIndexer(new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger))))->create(new MagicTableIndexRun('t', 'oc_t'), $this->schema());
 
 		$this->assertStringContainsString('t_7_facet_idx', implode("\n", $statements));
 	}//end testTheFacetIndexIsCreated()

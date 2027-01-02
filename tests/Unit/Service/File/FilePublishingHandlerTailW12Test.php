@@ -44,6 +44,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\FileDigest::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ObjectFilesZip::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
 class FilePublishingHandlerTailW12Test extends TestCase {
 	use PassThroughDigestsTrait;
 

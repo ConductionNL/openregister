@@ -13,11 +13,11 @@ namespace OCA\OpenRegister\Tests\Unit\AppHost\Store;
 
 use OCA\OpenRegister\AppHost\Store\StoreActionCheck;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\AppHost\Store\StoreActionCheck
- */
+#[CoversClass(\OCA\OpenRegister\AppHost\Store\StoreActionCheck::class)]
 final class StoreActionCheckTest extends TestCase {
 
 	/**
@@ -35,9 +35,7 @@ final class StoreActionCheckTest extends TestCase {
 		];
 	}//end appIds()
 
-	/**
-	 * @dataProvider appIds
-	 */
+	#[DataProvider('appIds')]
 	public function testTheLeafClassIsTheStudlyAppNamespace(string $appId, string $expected): void {
 		$check = new StoreActionCheck(appId: $appId, action: 'install', user: $this->createMock(IUser::class));
 

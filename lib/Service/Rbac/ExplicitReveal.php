@@ -162,6 +162,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public function isTrusted(): bool {
 		// NOSEMGREP: php.lang.security.exec-use.exec-use -- SystemOperationContext is a scope flag, no process is started.
 		return $this->trusted > 0 || ($this->systemScope ?? new SystemOperationContext())->isActive() === true;
@@ -221,6 +222,7 @@ class ExplicitReveal implements ExplicitRevealInterface, RevealInterface {
 	 *
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
+	#[\Override]
 	public static function mask(mixed $value): string {
 		return ExplicitRevealRules::mask(value: $value);
 	}//end mask()

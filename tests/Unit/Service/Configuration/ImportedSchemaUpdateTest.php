@@ -18,11 +18,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ImportedSchemaUpdate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ImportedSchemaUpdateTest extends TestCase {
 
 	/**

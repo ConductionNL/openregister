@@ -24,6 +24,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\AbstractPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
@@ -124,9 +125,7 @@ class MagicMapperSearchableIndexTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'logger' => $logger, 'config' => $config] as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

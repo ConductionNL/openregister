@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Flow\FlowAccessInterface;
 use OCA\OpenRegister\Service\Flow\FlowDryRunServiceInterface;
 use OCP\AppFramework\Controller;
@@ -183,6 +184,8 @@ class FlowDryRunController extends Controller {
 			return new JSONResponse(['error' => 'Name the object: register, schema and objectId.'], Http::STATUS_BAD_REQUEST);
 		}
 
-		return new JSONResponse($this->service->dryRun(flowId: $flowId, register: $register, schema: $schema, objectId: $objectId));
+		$ref = new ObjectRef(register: $register, schema: $schema, id: $objectId);
+
+		return new JSONResponse($this->service->dryRunObject(flowId: $flowId, ref: $ref));
 	}//end objectAnswer()
 }//end class

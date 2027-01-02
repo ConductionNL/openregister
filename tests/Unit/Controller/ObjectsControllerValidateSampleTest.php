@@ -71,7 +71,6 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\Support\ApiPathAliases::class)]
 #[UsesClass(\OCA\OpenRegister\Middleware\Support\StandardProtocolPaths::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectValidationVerdict::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\FormerSlugSignal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]

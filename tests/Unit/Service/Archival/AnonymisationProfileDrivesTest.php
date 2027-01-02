@@ -27,6 +27,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Archival;
 
 use OCA\OpenRegister\Service\Archival\AnonymisationProfile;
+use OCA\OpenRegister\Service\Archival\AnonymisationProfileSource;
+use OCA\OpenRegister\Service\Archival\AnonymisationRecord;
 use OCA\OpenRegister\Service\Archival\AnonymisationRun;
 use OCA\OpenRegister\Service\Archival\AnonymisationSubject;
 use PHPUnit\Framework\TestCase;
@@ -64,7 +66,10 @@ final class AnonymisationProfileDrivesTest extends TestCase {
 		];
 
 		$plan = (new AnonymisationRun())->plan(
-			subject: new AnonymisationSubject(objectUuid: 'obj-1', payload: $payload, annotation: $annotation, profileName: 'zaak-statistiek'),
+			subject: new AnonymisationSubject(
+				record: new AnonymisationRecord(objectUuid: 'obj-1', payload: $payload),
+				profile: new AnonymisationProfileSource(annotation: $annotation, profileName: 'zaak-statistiek')
+			),
 			salt: 'instance-salt'
 		);
 
@@ -92,10 +97,12 @@ final class AnonymisationProfileDrivesTest extends TestCase {
 		);
 		$this->assertSame(['subject', 'salt'], $parameters);
 
-		$fields = array_map(
+		$names = static fn (string $class): array => array_map(
 			static fn (\ReflectionProperty $property): string => $property->getName(),
-			(new ReflectionClass(AnonymisationSubject::class))->getProperties()
+			(new ReflectionClass($class))->getProperties()
 		);
-		$this->assertSame(['objectUuid', 'payload', 'annotation', 'profileName'], $fields);
+		$this->assertSame(['record', 'profile'], $names(AnonymisationSubject::class));
+		$this->assertSame(['objectUuid', 'payload'], $names(AnonymisationRecord::class));
+		$this->assertSame(['annotation', 'profileName'], $names(AnonymisationProfileSource::class));
 	}//end testThePlanTakesNoPropertyListFromTheCaller()
 }//end class

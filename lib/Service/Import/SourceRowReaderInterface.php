@@ -73,7 +73,7 @@ interface SourceRowReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the file cannot be hashed.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function hash(string $filePath): string;
 
@@ -93,7 +93,7 @@ interface SourceRowReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the copy cannot be made.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function stage(string $filePath, string $token): string;
 }//end interface

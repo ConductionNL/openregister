@@ -23,14 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Nodes;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge
- * @uses   \OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions
- *
  * @spec openspec/specs/flow-engine/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookChallenge::class)]
 class WebhookChallengeTest extends TestCase {
 
 	public function testAValidChallengeIsEchoed(): void {
@@ -55,9 +57,8 @@ class WebhookChallengeTest extends TestCase {
 	 * @param array<string, mixed> $query The request's query.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider unusableValues
 	 */
+	#[DataProvider('unusableValues')]
 	public function testAnUnusableValueIsNotEchoed(array $query): void {
 		$config = ['challenge' => ['queryParam' => 'c', 'pattern' => '.*']];
 

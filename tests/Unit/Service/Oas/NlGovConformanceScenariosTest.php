@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\SemVerFormat::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class NlGovConformanceScenariosTest extends TestCase {
 
 	/**
@@ -88,7 +89,7 @@ class NlGovConformanceScenariosTest extends TestCase {
 		$validation = new OasValidationReport();
 		(new NlGovConformance())->check(report: $validation, oas: $oas);
 
-		return (new NlGovConformanceReport())->build(report: $validation, probe: null, generatedAt: '2026-12-23T09:00:00+00:00');
+		return (new NlGovConformanceReport(generatedAt: '2026-12-23T09:00:00+00:00'))->build(report: $validation, probe: null);
 	}//end report()
 
 	/**

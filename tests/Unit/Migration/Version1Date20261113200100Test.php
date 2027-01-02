@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Creates the mail headers table, one row per mail file, indexed by message id and reply target, only when it is missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113200100
  */
 final class Version1Date20261113200100Test extends TestCase {
 	use SchemaTableMockTrait;

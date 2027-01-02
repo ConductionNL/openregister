@@ -53,6 +53,9 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowNames::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaRefInRegister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Query\ReferenceRegister::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schemas\ReferenceFilterDeclaration::class)]
 class RelatedRowReferenceFollowingTest extends TestCase {
 
 	/**

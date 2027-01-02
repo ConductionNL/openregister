@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Service\Object\PerformanceOptimizationHandler;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,6 +34,7 @@ use RuntimeException;
  * Tests for the active organisation context lookup.
  */
 #[CoversClass(PerformanceOptimizationHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 class PerformanceOptimizationHandlerTest extends TestCase {
 
 	/**
@@ -44,9 +46,9 @@ class PerformanceOptimizationHandlerTest extends TestCase {
 		$organisation = new Organisation();
 		$organisation->setUuid('org-1');
 		$organisation->setName('Gemeente');
-		$organisations = $this->createStub(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willReturn(value: $organisation);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$handler = new PerformanceOptimizationHandler(organisationService: $organisations, logger: $logger);
@@ -60,9 +62,9 @@ class PerformanceOptimizationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoActiveOrganisationGivesNull(): void {
-		$organisations = $this->createStub(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willReturn(value: null);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->never())->method('warning');
 
 		$handler = new PerformanceOptimizationHandler(organisationService: $organisations, logger: $logger);
@@ -76,10 +78,10 @@ class PerformanceOptimizationHandlerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingLookupIsLoggedAndGivesNull(): void {
-		$organisations = $this->createStub(originalClassName: OrganisationServiceInterface::class);
+		$organisations = $this->createStub(type: OrganisationServiceInterface::class);
 		$organisations->method('getActiveOrganisation')->willThrowException(exception: new RuntimeException(message: 'session gone'));
 		$contexts = [];
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->willReturnCallback(
 			static function (string $message, array $context) use (&$contexts): void {
 				$contexts[] = $context;

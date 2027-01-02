@@ -476,7 +476,11 @@ class LockObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigF
 	 */
 	private function lockTargets(LockStepRun $run): void {
 		$hold = $this->holdFor(run: $run);
-		$targets = $this->lockContext->targets(items: $run->items, config: $run->config, refusal: $this->l10n->t(self::REFUSE_NO_TARGET));
+		$targets = $this->lockContext->targets(items: $run->items, config: $run->config);
+		if ($targets === null) {
+			throw new RuntimeException($this->l10n->t(self::REFUSE_NO_TARGET));
+		}
+
 		$deadline = $this->deadline(run: $run);
 		foreach ($targets as $uuid) {
 			$this->lockOne(hold: $hold, attempt: new LockAttempt(resume: $run->resume, deadline: $deadline, uuid: $uuid));

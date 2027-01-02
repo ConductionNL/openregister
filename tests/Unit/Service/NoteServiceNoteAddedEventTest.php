@@ -12,7 +12,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  *
- * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -57,6 +57,12 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\TimelineVisibilityService::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ObjectTimeline::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Event\AddedNote::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteCommentView::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteExternalId::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteMetadata::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NotePoster::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\NoteSyncFields::class)]
 final class NoteServiceNoteAddedEventTest extends TestCase {
 
 	private ICommentsManager&MockObject $comments;

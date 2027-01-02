@@ -61,7 +61,7 @@ class ProviderSetTest extends TestCase
 	 */
 	protected function setUp(): void
 	{
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->set    = new ProviderSet(logger: $this->logger, duplicateWarning: 'Provider "%s" is already registered');
 
 	}//end setUp()

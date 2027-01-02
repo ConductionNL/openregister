@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
 use OCA\OpenRegister\Service\Reference\ObjectPreviewText;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Reference\ObjectPreviewText
- */
+#[CoversClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewText::class)]
 final class ObjectPreviewTextTest extends TestCase {
 
 	/**

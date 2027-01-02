@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Archival\ObjectTrailRedaction;
 use OCA\OpenRegister\Service\Archival\TrailRedactionRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface;
 
 /**
  * Deletes, anonymises, archives or keeps one expired object for ExpiredObjectSweeper.

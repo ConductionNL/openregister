@@ -33,6 +33,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -42,6 +43,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/saved-search-views/spec.md#requirement-a-view-alert-fires-once-per-crossing-and-re-arms
  */
 #[CoversClass(ViewAlertMailer::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertDeliveryRun::class)]
+#[UsesClass(\OCA\OpenRegister\Listener\ViewAlertMail::class)]
 final class ViewAlertMailerTest extends TestCase {
 
 	/**

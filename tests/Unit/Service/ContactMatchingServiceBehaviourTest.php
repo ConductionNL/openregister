@@ -45,8 +45,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ContactDetails::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 class ContactMatchingServiceBehaviourTest extends TestCase
 {
     /** @var ObjectOperationsInterface&MockObject */
@@ -77,10 +75,19 @@ class ContactMatchingServiceBehaviourTest extends TestCase
         $this->logger       = $this->createMock(LoggerInterface::class);
     }//end setUp()
 
+    /**
+     * Whether createDistributed() is already configured in this test.
+     *
+     * @var boolean
+     */
+    private bool $cacheWired = false;
+
     private function service(bool $withCache = true): ContactMatchingService
     {
-        if ($withCache === true) {
+        // PHPUnit 13 refuses a second with() for the same arguments, so the cache is wired once per test.
+        if ($withCache === true && $this->cacheWired === false) {
             $this->cacheFactory->method('createDistributed')->with('openregister_contacts')->willReturn($this->cache);
+            $this->cacheWired = true;
         }
 
         return new ContactMatchingService(

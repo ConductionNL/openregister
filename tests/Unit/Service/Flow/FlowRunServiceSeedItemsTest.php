@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-flow-partial-run/specs/flow-partial-run/spec.md
+ * @spec openspec/specs/flow-partial-run/spec.md
  */
 
 declare(strict_types=1);
@@ -25,6 +25,7 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItemShape::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowItems::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunKit::class)]
 final class FlowRunServiceSeedItemsTest extends TestCase {
 
 	/**

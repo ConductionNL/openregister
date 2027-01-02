@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitExcerpt::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLinks::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\SearchHitLanguage::class)]
 final class ObjectSearchResultFormatterHelpersTest extends TestCase {
 
 	/**

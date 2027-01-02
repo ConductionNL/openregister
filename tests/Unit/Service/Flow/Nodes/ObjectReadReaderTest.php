@@ -125,7 +125,7 @@ final class ObjectReadReaderTest extends TestCase {
 			->with(['filters' => ['status' => 'open'], 'limit' => 100, 'offset' => 0])
 			->willReturn([$object, 'not an object']);
 		$this->objects->expects($this->once())->method('runAs')
-			->with($owner, $this->isType('callable'))
+			->with($owner, $this->isCallable())
 			->willReturnCallback(static fn (IUser $user, callable $operation): array => $operation());
 
 		$this->assertSame([['id' => 'u-1', 'title' => 'lock', 'uuid' => 'u-1']], $this->reader()->recordsFor(run: $this->aRun(owner: $owner), json: []));

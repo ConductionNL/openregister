@@ -1,4 +1,4 @@
-/**
+/*!
  * The view-source modal mounted: what it shows of the selected source, the
  * registers that belong to it, the empty and logs tabs, and the actions that
  * edit or delete the source, open or edit a register and close the modal.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import ViewSource from './ViewSource.vue'
 

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use OCA\OpenRegister\Service\Object\PermissionAsk;
  * the schema by its slug can be attributed to it; the register may be named
  * by slug or by id.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+ * @spec openspec/specs/schema-migration/spec.md
  */
 class SchemaChangeNoticeService {
 
@@ -88,7 +88,7 @@ class SchemaChangeNoticeService {
 	 * @param SchemaNoticeDelivery $delivery The changelog, the job queue and the notification channel.
 	 * @param LoggerInterface      $logger   The log.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md
+	 * @spec openspec/specs/schema-migration/spec.md
 	 */
 	public function __construct(
 		private readonly SchemaNoticeAudience $audience,
@@ -105,7 +105,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array{affectedCallers: array<string, mixed>, followers: int} The reach.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	public function reach(Schema $schema): array {
 		return [
@@ -121,7 +121,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<string, mixed> The affected callers: whether they are recorded, and their count and top callers.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	private function affectedCallers(Schema $schema): array {
 		if ($this->audience->callers->isRecording() === false) {
@@ -147,7 +147,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<int, array{principal: mixed, calls: mixed, lastSeen: mixed}> The top callers.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 */
 	private function topCallers(RouteCallWindow $window): array {
 		return array_map(
@@ -168,7 +168,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function queue(SchemaChangelog $entry, ?string $note): void {
 		$this->delivery->jobs->add(SchemaChangeNoticeJob::class, ['changelogId' => (int)$entry->getId(), 'note' => $note]);
@@ -182,7 +182,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return int How many were told.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function send(int $changelogId, ?string $note): int {
 		$entry = $this->delivery->changelog->find($changelogId);
@@ -209,7 +209,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<int, string> The user ids.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	public function recipients(Schema $schema): array {
 		$candidates = $this->callerUids(schema: $schema);
@@ -271,7 +271,7 @@ class SchemaChangeNoticeService {
 	 *
 	 * @return array<int, string> The prefixes.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-the-breaking-change-gate-shows-who-will-be-affected
 	 * @spec openspec/changes/archive/2026-11-30-server-hands-out-versioned-paths/tasks.md
 	 */
 	public function routePrefixes(Schema $schema): array {

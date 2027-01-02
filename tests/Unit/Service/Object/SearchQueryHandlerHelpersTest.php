@@ -11,7 +11,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
-use OCA\OpenRegister\Service\LanguageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchTrailRecorderInterface;
 use OCA\OpenRegister\Service\Object\SearchQueryHandler;
@@ -21,7 +21,7 @@ use OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup;
 use OCA\OpenRegister\Service\Object\SearchQueryTermServices;
 use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use Psr\Log\LoggerInterface;

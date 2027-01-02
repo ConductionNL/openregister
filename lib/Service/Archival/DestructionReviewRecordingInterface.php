@@ -55,7 +55,7 @@ interface DestructionReviewRecordingInterface {
 	 * @throws InvalidArgumentException When the answer, the entry, the reviewer or the reason is wrong.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
 	public function recordAnswer(
 		array $listData,
@@ -73,17 +73,17 @@ interface DestructionReviewRecordingInterface {
 	 * established counts as one with conflicts, so a check that could not run
 	 * never reads as "nothing to acknowledge".
 	 *
-	 * @param string $entryUuid    The uuid of the record the entry is about.
-	 * @param string $answer       The answer given.
-	 * @param bool   $acknowledged Whether the request carries `acknowledgeConflicts: true`.
+	 * @param string                                   $entryUuid The uuid of the record the entry is about.
+	 * @param array{answer: string, acknowledged: bool} $asked     The answer given, and whether the request carries
+	 *                                                             `acknowledgeConflicts: true`.
 	 *
 	 * @return array<int, array<string, mixed>> The conflicts an acknowledged destroy overrides; empty when none.
 	 *
 	 * @throws LinkConflictsNotAcknowledgedException When the entry has conflicts and they were not acknowledged.
 	 *
-	 * @spec openspec/changes/retention-linked-destruction-conflict/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
+	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-destroying-over-a-conflict-needs-an-explicit-acknowledgement
 	 */
-	public function assertConflictsAcknowledged(string $entryUuid, string $answer, bool $acknowledged): array;
+	public function assertConflictsAcknowledged(string $entryUuid, array $asked): array;
 
 	/**
 	 * A reviewer's answer, as the reviewer gave it.

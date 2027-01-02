@@ -26,7 +26,6 @@ use OCA\OpenRegister\Db\RunObjectLock;
 use OCA\OpenRegister\Migration\Version1Date20260905120000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
@@ -34,7 +33,6 @@ use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 /**
  * The migration.
  */
-#[CoversClass(Version1Date20260905120000::class)]
 #[UsesClass(RunObjectLock::class)]
 class Version1Date20260905120000Test extends TestCase {
 	use SchemaTableMockTrait;

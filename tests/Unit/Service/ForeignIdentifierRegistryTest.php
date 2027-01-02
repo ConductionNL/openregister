@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -232,6 +232,12 @@ class ForeignIdentifierRegistryTest extends TestCase {
 		$this->expectExceptionMessage('A foreign identifier value is at most 191 characters.');
 		$this->registry->record('zaak-1', 'zgw:gemeente-x', str_repeat('9', 192));
 	}//end testAValueLongerThanTheIndexHoldsIsRefused()
+
+	public function testAnIssuerIsHeldToItsOwnShorterLimit(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A foreign identifier issuer is at most 128 characters.');
+		$this->registry->record('zaak-1', str_repeat('i', 129), '1001');
+	}//end testAnIssuerIsHeldToItsOwnShorterLimit()
 
 	public function testAnIdentifierWithoutAnObjectIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);

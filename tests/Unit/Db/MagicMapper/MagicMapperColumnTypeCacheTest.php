@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IConfig;
@@ -72,9 +73,7 @@ class MagicMapperColumnTypeCacheTest extends TestCase {
 	private function resetStaticCaches(): void {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		foreach (['columnExistsCache', 'columnTypeCache'] as $name) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue(null, []);
+			MagicMapperFields::set($name, null, []);
 		}
 	}//end resetStaticCaches()
 
@@ -122,9 +121,7 @@ class MagicMapperColumnTypeCacheTest extends TestCase {
 			'config' => $config,
 		];
 		foreach ($values as $name => $value) {
-			$prop = $reflection->getProperty($name);
-			$prop->setAccessible(true);
-			$prop->setValue($mapper, $value);
+			MagicMapperFields::set($name, $mapper, $value);
 		}
 
 		return $mapper;

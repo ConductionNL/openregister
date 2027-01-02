@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 /**
  * A value object: the per-object values of one section, a percentile or a histogram.
  *
- * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+ * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
  */
 final class ReportValueSpan {
 	/**
@@ -64,7 +64,7 @@ final class ReportValueSpan {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function reading(array $value): self {
 		return new self(source: $this->source, read: ['filter' => $this->filter, 'value' => $value]);
@@ -75,7 +75,7 @@ final class ReportValueSpan {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function field(): ?string {
 		$field = ($this->value['field'] ?? null);
@@ -91,7 +91,7 @@ final class ReportValueSpan {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function names(): bool {
 		return $this->field() !== null || ($this->later() !== '' && $this->earlier() !== '');
@@ -102,7 +102,7 @@ final class ReportValueSpan {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function later(): string {
 		return $this->date(key: 'later');
@@ -113,7 +113,7 @@ final class ReportValueSpan {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function earlier(): string {
 		return $this->date(key: 'earlier');
@@ -124,7 +124,7 @@ final class ReportValueSpan {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function unit(): string {
 		$unit = $this->date(key: 'unit');
@@ -140,7 +140,7 @@ final class ReportValueSpan {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-reports-must-offer-percentiles-and-histograms-over-per-object-values
 	 */
 	public function readFields(): array {
 		$field = $this->field();

@@ -7,6 +7,7 @@ exports[`OperationsConsoleIndex.load falls back to empty panes and a 24-hour win
     "bulkJobs": [],
     "error": "",
     "facts": {},
+    "flowRunJobs": [],
     "loading": false,
     "maintenance": {
       "actor": null,
@@ -70,6 +71,7 @@ exports[`OperationsConsoleIndex.load fills the panes and loads the runs, mainten
     ],
     "error": "",
     "facts": {},
+    "flowRunJobs": [],
     "loading": false,
     "maintenance": {
       "actor": null,
@@ -141,6 +143,7 @@ exports[`OperationsConsoleIndex.load shows the error when a console read fails, 
     "bulkJobs": [],
     "error": "t:The console could not be read. Try again, or check the server log.",
     "facts": {},
+    "flowRunJobs": [],
     "loading": false,
     "maintenance": {
       "actor": null,
@@ -204,6 +207,7 @@ exports[`OperationsConsoleIndex.load shows the error when a further pane fails 1
     ],
     "error": "t:The console could not be read. Try again, or check the server log.",
     "facts": {},
+    "flowRunJobs": [],
     "loading": false,
     "maintenance": {
       "actor": null,

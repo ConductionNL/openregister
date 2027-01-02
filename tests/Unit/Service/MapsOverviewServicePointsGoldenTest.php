@@ -44,6 +44,7 @@ use OCA\OpenRegister\Search\Service\MapOverview;
 #[UsesClass(\OCA\OpenRegister\Search\Service\MapsOverviewSources::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\IntegrationRegistry::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\MapOverview::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Geo\MapMarkerGeometry::class)]
 final class MapsOverviewServicePointsGoldenTest extends TestCase {
 
 	/**

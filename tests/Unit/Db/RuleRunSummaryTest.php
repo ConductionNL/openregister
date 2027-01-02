@@ -28,13 +28,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use DateTime;
 use DateTimeZone;
 use OCA\OpenRegister\Db\RuleRunSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rule's run summary serialises under the API's own keys, with dates as ATOM strings and nothing invented.
- *
- * @covers \OCA\OpenRegister\Db\RuleRunSummary
  */
+#[CoversClass(\OCA\OpenRegister\Db\RuleRunSummary::class)]
 class RuleRunSummaryTest extends TestCase {
 
 	public function testAFreshSummaryIsAllNull(): void {

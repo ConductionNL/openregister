@@ -27,13 +27,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\GraphQL\Scalar;
 
 use GraphQL\Language\Parser;
 use OCA\OpenRegister\Search\Service\GraphQL\Scalar\JsonType;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An inline JSON literal in a query becomes the PHP value it spells.
- *
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\Scalar\JsonType
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\Scalar\JsonType::class)]
 class JsonTypeTest extends TestCase {
 
 	/**

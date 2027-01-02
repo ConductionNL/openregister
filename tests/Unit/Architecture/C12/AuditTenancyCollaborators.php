@@ -30,7 +30,7 @@ return [
 		ObjectAction\ObjectActionElevationScope::class => null,
 		Service\AuditRetentionResolver::class => Service\AuditRetentionResolverInterface::class,
 		Service\FieldEncryptionHandler::class => Service\FieldEncryptionHandlerInterface::class,
-		Service\SharedMasterDataService::class => Service\SharedMasterDataServiceInterface::class,
+		Service\SharedMasterDataService::class => \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface::class,
 		Service\TenantLogRedactor::class => Service\TenantLogRedactorInterface::class,
 	],
 	'kept' => [],

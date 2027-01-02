@@ -1,4 +1,4 @@
-/**
+/*!
  * The audit trail page's export and table columns: the export request
  * carries the format, inclusions and every set filter, the returned file is
  * handed to the browser, and a failed export says why.
@@ -7,6 +7,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import AuditTrailIndex from './AuditTrailIndex.vue'
 import eventBus from '../../eventBus.js'

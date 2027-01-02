@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/specs/magic-mapper/spec.md
+ * @spec openspec/specs/data-import-export/spec.md#requirement-import-must-support-duplicate-detection-and-upsert-idempotent-import
  */
 
 declare(strict_types=1);
@@ -24,11 +24,12 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSqliteUpsertStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun::class)]
 class MagicSqliteUpsertStatementSqlTest extends TestCase {
 
 	/**

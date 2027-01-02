@@ -716,7 +716,7 @@ class PresentationExtractorTest extends TestCase {
 
 		$this->logger->expects($this->once())
 			->method('warning')
-			->with('[PresentationExtractor] PHP zip extension not available', $this->isType('array'));
+			->with('[PresentationExtractor] PHP zip extension not available', $this->isArray());
 
 		$this->expectException(Exception::class);
 		$this->expectExceptionMessage('The PHP zip extension is not installed. Install php-zip to read presentations.');

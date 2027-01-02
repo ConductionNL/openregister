@@ -61,6 +61,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
 class SaveObjectsMixedSchemaPreparationGoldenTest extends TestCase {
 
 	private const UUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/';

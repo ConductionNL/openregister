@@ -144,7 +144,7 @@ class RbacComprehensiveTest extends TestCase {
 	 *
 	 * @return array
 	 */
-	public function rbacScenarioProvider(): array {
+	public static function rbacScenarioProvider(): array {
 		return [
 			// OPEN ACCESS SCHEMA (12 scenarios).
 			['open_access', 'admin', 'create', true, 'Open Access - Admin can create'],
@@ -313,7 +313,7 @@ class RbacComprehensiveTest extends TestCase {
 	 *
 	 * @return array
 	 */
-	public function ownerPrivilegeProvider(): array {
+	public static function ownerPrivilegeProvider(): array {
 		return [
 			// Test owner privilege for restricted operations across schema types.
 			['public_read', 'viewers', 'create', 'Owner override - Viewer can create their objects'],

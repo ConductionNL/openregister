@@ -329,32 +329,68 @@ class ContactService implements ContactServiceInterface {
 		$user = $this->requireUser();
 
 		$vcard = Reader::read($found['carddata']);
-		$contactUid = $this->cards->text(vcard: $vcard, property: 'UID') ?? '';
-
-		// Tier-2: the widened payload (phone / org / avatar) lets the row serve
-		// future list calls without round-tripping CardDAV.
-		$vfields = $this->extractVcardFields(card: $card, contactUid: $contactUid);
+		$fields = $this->linkFields(vcard: $vcard, card: $card);
 
 		$this->tagVcard(vcard: $vcard, placement: $placement);
 
 		$this->cardDavBackend->updateCard($card->addressbookId, $card->contactUri, $vcard->serialize());
 
-		$existing = $this->existingLink(objectUuid: $placement->objectUuid, contactUid: $contactUid);
-		$link = $existing ?? $this->newLink(objectUuid: $placement->objectUuid, contactUid: $contactUid);
+		$existing = $this->existingLink(objectUuid: $placement->objectUuid, contactUid: $fields['contactUid']);
+		$link = $existing ?? $this->newLink(objectUuid: $placement->objectUuid, contactUid: $fields['contactUid']);
 		$this->place(link: $link, placement: $placement);
 
-		$link->setAddressbookId($card->addressbookId);
-		$link->setContactUri($card->contactUri);
-		$link->setDisplayName($this->cards->text(vcard: $vcard, property: 'FN'));
-		$link->setEmail($this->cards->text(vcard: $vcard, property: 'EMAIL'));
-		$link->setPhone($vfields['phone']);
-		$link->setOrg($vfields['org']);
-		$link->setAvatarUrl($vfields['avatarUrl']);
+		$this->applyLinkFields(link: $link, fields: $fields);
 		$link->setRole($placement->role);
 		$this->stampLinkedBy(link: $link, uid: $user->getUID());
 
 		return $this->saveLink(link: $link, existing: $existing);
 	}//end linkCard()
+
+	/**
+	 * The fields a link row caches from its vCard: UID, coordinates, name, email, phone, org and avatar.
+	 *
+	 * Tier-2: the widened payload (phone / org / avatar) lets the row serve
+	 * future list calls without round-tripping CardDAV.
+	 *
+	 * @param Document       $vcard The parsed vCard.
+	 * @param ContactCardRef $card  Where the vCard lives.
+	 *
+	 * @return array<string, int|string|null> The fields, keyed contactUid, addressbookId, contactUri, displayName,
+	 *                                         email, phone, org and avatarUrl.
+	 */
+	private function linkFields(Document $vcard, ContactCardRef $card): array {
+		$contactUid = $this->cards->text(vcard: $vcard, property: 'UID') ?? '';
+		$vfields = $this->extractVcardFields(card: $card, contactUid: $contactUid);
+
+		return [
+			'contactUid' => $contactUid,
+			'addressbookId' => $card->addressbookId,
+			'contactUri' => $card->contactUri,
+			'displayName' => $this->cards->text(vcard: $vcard, property: 'FN'),
+			'email' => $this->cards->text(vcard: $vcard, property: 'EMAIL'),
+			'phone' => $vfields['phone'],
+			'org' => $vfields['org'],
+			'avatarUrl' => $vfields['avatarUrl'],
+		];
+	}//end linkFields()
+
+	/**
+	 * Copy the cached vCard fields onto a link row.
+	 *
+	 * @param ContactLink                     $link   The link row.
+	 * @param array<string, int|string|null> $fields The fields, from linkFields().
+	 *
+	 * @return void
+	 */
+	private function applyLinkFields(ContactLink $link, array $fields): void {
+		$link->setAddressbookId($fields['addressbookId']);
+		$link->setContactUri($fields['contactUri']);
+		$link->setDisplayName($fields['displayName']);
+		$link->setEmail($fields['email']);
+		$link->setPhone($fields['phone']);
+		$link->setOrg($fields['org']);
+		$link->setAvatarUrl($fields['avatarUrl']);
+	}//end applyLinkFields()
 
 	/**
 	 * The CardDAV row of a vCard that must exist.
@@ -520,7 +556,7 @@ class ContactService implements ContactServiceInterface {
 		$this->cardDavBackend->createCard(
 			$addressbook['id'],
 			$contactUri,
-			$this->newCardData(placement: $placement, contact: $contact)
+			(new NewContactCard())->text(placement: $placement, contact: $contact)
 		);
 
 		$link = $this->newContactLink(placement: $placement, contact: $contact + ['addressbookId' => $addressbook['id'], 'contactUri' => $contactUri]);
@@ -590,67 +626,6 @@ class ContactService implements ContactServiceInterface {
 			'org' => $data['org'] ?? null,
 		];
 	}//end newContactFields()
-
-	/**
-	 * The vCard 3.0 text of a new contact tagged with the object it is linked to.
-	 *
-	 * @param ContactPlacement    $placement The linked object and the contact's role.
-	 * @param array<string,mixed> $contact   uid, displayName, email, phone and org.
-	 *
-	 * @return string
-	 */
-	private function newCardData(ContactPlacement $placement, array $contact): string {
-		$lines = [
-			'BEGIN:VCARD',
-			'VERSION:3.0',
-			'UID:' . $contact['uid'],
-			'FN:' . $contact['displayName'],
-		];
-		$lines = array_merge($lines, self::optionalCardLines(contact: $contact), self::objectCardLines(placement: $placement));
-		$lines[] = 'END:VCARD';
-
-		return implode("\r\n", $lines) . "\r\n";
-	}//end newCardData()
-
-	/**
-	 * The email, phone and organisation lines of a new card, for the fields that are set.
-	 *
-	 * @param array<string, mixed> $contact The contact's fields.
-	 *
-	 * @return list<string>
-	 */
-	private static function optionalCardLines(array $contact): array {
-		$lines = [];
-		if (empty($contact['email']) === false) {
-			$lines[] = 'EMAIL;TYPE=INTERNET:' . $contact['email'];
-		}
-
-		if (empty($contact['phone']) === false) {
-			$lines[] = 'TEL;TYPE=CELL:' . $contact['phone'];
-		}
-
-		if (empty($contact['org']) === false) {
-			$lines[] = 'ORG:' . $contact['org'];
-		}
-
-		return $lines;
-	}//end optionalCardLines()
-
-	/**
-	 * The lines that tie a new card to its object and role.
-	 *
-	 * @param ContactPlacement $placement The object and role.
-	 *
-	 * @return list<string>
-	 */
-	private static function objectCardLines(ContactPlacement $placement): array {
-		$lines = ['X-OPENREGISTER-OBJECT:' . $placement->objectUuid];
-		if ($placement->role !== null) {
-			$lines[] = 'X-OPENREGISTER-ROLE:' . $placement->role;
-		}
-
-		return $lines;
-	}//end objectCardLines()
 
 	/**
 	 * Update the role on a contact-object link.
@@ -750,19 +725,26 @@ class ContactService implements ContactServiceInterface {
 	public function unlinkContact(int $linkId, ?string $objectUuid = null): void {
 		$link = $this->findLinkOf(linkId: $linkId, objectUuid: $objectUuid);
 
-		// Best-effort: remove X-OPENREGISTER-* from the vCard. If the
-		// vCard is gone or unreadable, skip the cleanup and proceed with
-		// the link-row delete — orphan link rows would otherwise only
-		// be cleanable via direct DB DELETE.
-		try {
-			$card = $this->linkedCard(link: $link);
+		$this->untagLinkedCard(link: $link, linkId: $linkId);
 
-			if ($card !== false) {
-				$vcard = Reader::read($card['carddata']);
-				$vcard->remove('X-OPENREGISTER-OBJECT');
-				$vcard->remove('X-OPENREGISTER-ROLE');
-				$this->cardDavBackend->updateCard($link->getAddressbookId(), $link->getContactUri(), $vcard->serialize());
-			}
+		$this->contactLinkMapper->delete($link);
+	}//end unlinkContact()
+
+	/**
+	 * Remove the X-OPENREGISTER-* properties from the vCard behind a link, best-effort.
+	 *
+	 * If the vCard is gone or unreadable the cleanup is skipped and logged,
+	 * so the link row can still be deleted: orphan link rows would otherwise
+	 * only be cleanable via direct DB DELETE.
+	 *
+	 * @param ContactLink $link   The link being removed.
+	 * @param int         $linkId The link ID, for the log context.
+	 *
+	 * @return void
+	 */
+	private function untagLinkedCard(ContactLink $link, int $linkId): void {
+		try {
+			$this->untagCard(link: $link);
 		} catch (\Throwable $e) {
 			$this->runtime->logger->warning(
 				'Failed to clean vCard properties (link row will still be removed): ' . $e->getMessage(),
@@ -772,10 +754,27 @@ class ContactService implements ContactServiceInterface {
 					'contactUri' => $link->getContactUri(),
 				]
 			);
+		}//end try
+	}//end untagLinkedCard()
+
+	/**
+	 * Remove the X-OPENREGISTER-* properties from the vCard behind a link, when it still exists.
+	 *
+	 * @param ContactLink $link The link being removed.
+	 *
+	 * @return void
+	 */
+	private function untagCard(ContactLink $link): void {
+		$card = $this->linkedCard(link: $link);
+		if ($card === false) {
+			return;
 		}
 
-		$this->contactLinkMapper->delete($link);
-	}//end unlinkContact()
+		$vcard = Reader::read($card['carddata']);
+		$vcard->remove('X-OPENREGISTER-OBJECT');
+		$vcard->remove('X-OPENREGISTER-ROLE');
+		$this->cardDavBackend->updateCard($link->getAddressbookId(), $link->getContactUri(), $vcard->serialize());
+	}//end untagCard()
 
 	/**
 	 * A link by id, optionally only when it belongs to the given object.

@@ -26,13 +26,13 @@ use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskSequence;
 use OCA\OpenRegister\Service\Task\ChainPosition;
 use OCA\OpenRegister\Service\Task\PositionTaskData;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\PositionTaskData
- * @uses \OCA\OpenRegister\Service\Task\ChainPosition
- * @uses \OCA\OpenRegister\Db\TaskSequence
- */
+#[UsesClass(\OCA\OpenRegister\Service\Task\ChainPosition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskSequence::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\PositionTaskData::class)]
 class PositionTaskDataTest extends TestCase {
 
 	private function sequence(): TaskSequence {

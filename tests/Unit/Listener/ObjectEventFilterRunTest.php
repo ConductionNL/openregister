@@ -179,14 +179,14 @@ class ObjectEventFilterRunTest extends TestCase
      *
      * @return void
      */
-    public function testDefaults(): void
+    public function testAFreshRunHasNoIdAndIsNoSchemaRun(): void
     {
         $run = new ObjectEventFilterRun();
 
         $this->assertNull($run->id);
         $this->assertFalse($run->isSchema);
 
-    }//end testDefaults()
+    }//end testAFreshRunHasNoIdAndIsNoSchemaRun()
 
 
 }//end class

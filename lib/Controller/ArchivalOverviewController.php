@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Archival\ArchivalOverviewService;
+use OCA\OpenRegister\Service\Archival\ArchivistRole;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -43,11 +44,6 @@ use OCP\IUserSession;
  * @spec openspec/specs/archival-destruction-workflow/spec.md
  */
 class ArchivalOverviewController extends Controller {
-
-	/**
-	 * The group that does the archiving work.
-	 */
-	private const ARCHIVIST_GROUP = 'archivaris';
 
 	/**
 	 * Constructor.
@@ -171,6 +167,6 @@ class ArchivalOverviewController extends Controller {
 	 * @return boolean
 	 */
 	private function mayArchive(string $uid): bool {
-		return $this->groupManager->isInGroup($uid, self::ARCHIVIST_GROUP) === true || $this->groupManager->isAdmin($uid) === true;
+		return (new ArchivistRole(groupManager: $this->groupManager))->isArchivistOrAdmin(uid: $uid);
 	}//end mayArchive()
 }//end class

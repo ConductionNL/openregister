@@ -70,7 +70,7 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 	protected function setUp(): void {
 		$this->links   = $this->createMock(ContactLinkMapperInterface::class);
 		$this->parties = $this->createMock(PartyServiceInterface::class);
-		$this->readable = $this->createMock(originalClassName: ObjectReadCheckInterface::class);
+		$this->readable = $this->createMock(type: ObjectReadCheckInterface::class);
 		$this->readable->method('isReadable')->willReturnCallback(
 			fn (ObjectRef $ref): bool => in_array($ref->id, $this->unreadable, true) === false
 		);
@@ -202,7 +202,7 @@ final class PartyIndicatorGuardMutationTest extends TestCase {
 		]);
 
 		$asked = [];
-		$readable = $this->createMock(originalClassName: ObjectReadCheckInterface::class);
+		$readable = $this->createMock(type: ObjectReadCheckInterface::class);
 		$readable->method('isReadable')->willReturnCallback(
 			static function (ObjectRef $ref) use (&$asked): bool {
 				$asked[] = [$ref->register, $ref->schema, $ref->id];

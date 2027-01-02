@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The calendar links table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260524120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260524120000Test extends TestCase {

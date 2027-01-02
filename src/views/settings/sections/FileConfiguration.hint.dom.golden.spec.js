@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the OpenAnonymiser hint markup: the note with its install
  * link, under the backend status list and under the internal-source choice.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import FileConfiguration from './FileConfiguration.vue'
 

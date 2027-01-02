@@ -24,17 +24,21 @@ use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftListLens;
 use OCA\OpenRegister\Service\Object\DraftOwner;
 use OCA\OpenRegister\Service\Object\OwnDraftSearch;
+use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\DraftFinder
- * @covers \OCA\OpenRegister\Service\Object\DraftFinderLookup
- * @uses   \OCA\OpenRegister\Service\Object\DraftOwner
- * @uses   \OCA\OpenRegister\Service\Object\DraftAddress
- * @uses   \OCA\OpenRegister\Service\Object\OwnDraftSearch
- */
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftOwner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\DraftAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\OwnDraftSearch::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftFinder::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\Object\DraftFinderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class DraftFinderLookupTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

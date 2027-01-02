@@ -22,6 +22,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Integration\Providers\KvkMockRegister;
+use OCA\OpenRegister\Service\Integration\Providers\MockRegisterPage;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -124,8 +125,8 @@ class KvkMockRegisterTest extends TestCase {
 		);
 		$mock = new KvkMockRegister(container: $this->container($this->createMock(RegisterMapperInterface::class), $objects));
 
-		$rows = $mock->search(text: '  groen ', limit: 500, page: 3);
-		$mock->search(text: ' ', limit: 0, page: 0);
+		$rows = $mock->search(text: '  groen ', asked: new MockRegisterPage(limit: 500, page: 3));
+		$mock->search(text: ' ', asked: new MockRegisterPage(limit: 0, page: 0));
 
 		$this->assertSame(
 			['filters' => ['register' => 'kvk', 'schema' => KvkMockRegister::SCHEMA], 'limit' => 100, 'offset' => 200, 'search' => 'groen'],

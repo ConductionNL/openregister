@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\SchemaImport\Ref;
 
+use OCA\OpenRegister\Service\SchemaImport\Provider\SchemaProvider;
+
 /**
  * Inlines local non-object definitions, lists object and external references with a bound or
  * imported suggestion, and keeps a reference it may not fetch as a string with x-source-ref.
@@ -63,6 +65,33 @@ class RefResolver {
 
 		return $pass->result;
 	}//end resolve()
+
+	/**
+	 * The fetchable URL of a remote `$ref`, or null when the host policy refuses it.
+	 *
+	 * @param RefOrigin $origin The document carrying the reference (with its fetch URL) and its provider.
+	 * @param string    $ref    The `$ref` value.
+	 *
+	 * @return string|null The resolved URL, or null for a local ref or a host that may not be fetched.
+	 *
+	 * @spec openspec/changes/schema-import-external-sources/specs/schema-import/spec.md#REQ-SIE-003
+	 */
+	public function allowedUrl(RefOrigin $origin, string $ref): ?string {
+		if (str_starts_with($ref, '#') === true) {
+			return null;
+		}
+
+		$document = $origin->document;
+		$provider = $origin->provider;
+
+		$base = $this->urls->rewrite(url: $this->urls->base(document: $document->document, fetchUrl: $document->fetchUrl), provider: $provider);
+		$url  = $this->urls->rewrite(url: $this->urls->resolve(base: $base, ref: $ref), provider: $provider);
+		if ($this->hosts->allows(url: $url, provider: $provider) === false) {
+			return null;
+		}
+
+		return $url;
+	}//end allowedUrl()
 
 	/**
 	 * Resolve one property, or the items of an array property.

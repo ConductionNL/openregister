@@ -71,7 +71,7 @@ class GitHubRepoReader {
 	 * @param LoggerInterface          $logger    The logger.
 	 * @param IAppConfig|null          $appConfig Names another API base for anonymous reads; GitHub when null.
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 */
 	public function __construct(
 		private readonly FederatedConfigTransport $transport,
@@ -85,19 +85,16 @@ class GitHubRepoReader {
 	/**
 	 * The files of a repository a read wants, from one archive or else file by file.
 	 *
-	 * @param GitHubRepoRead     $read     The repository, ref and identity.
-	 * @param array<int, string> $paths    Exact paths, and prefixes ending in `/`; [] wants every file.
-	 * @param int                $maxBytes The most bytes the files may hold together.
-	 * @param int                $maxFiles The most files a file-by-file read fetches.
+	 * @param GitHubRepoRead      $read      The repository, ref and identity.
+	 * @param GitHubFileSelection $selection The paths the read wants ([] wants every file) and its bounds.
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 *
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
-	public function files(GitHubRepoRead $read, array $paths, int $maxBytes, int $maxFiles): array {
-		$wanted = $this->paths->matcher(paths: $paths);
-
-		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $maxBytes]);
+	public function files(GitHubRepoRead $read, GitHubFileSelection $selection): array {
+		$wanted  = $this->paths->matcher(paths: $selection->paths);
+		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $selection->budget->maxBytes]);
 		if ($archive !== null) {
 			return ['files' => $archive, 'truncated' => false, 'source' => self::SOURCE_ARCHIVE];
 		}
@@ -109,7 +106,7 @@ class GitHubRepoReader {
 
 		return $this->filesOneByOne(
 			read: $read,
-			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'bytes' => $maxBytes, 'files' => $maxFiles]
+			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'budget' => $selection->budget]
 		);
 	}//end files()
 
@@ -160,7 +157,7 @@ class GitHubRepoReader {
 	 *
 	 * @return array{ok: bool, status: int, body: string, brokerUsed: bool}
 	 *
-	 * @spec openspec/changes/federated-store-api-base/specs/federated-config-sharing/spec.md
+	 * @spec openspec/specs/federated-config-sharing/spec.md
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function get(GitHubRepoRead $read, string $path): array {
@@ -242,44 +239,62 @@ class GitHubRepoReader {
 	/**
 	 * Read the given files one contents call each, stopping at the bounds.
 	 *
-	 * The plan names the wanted file paths, the most bytes the files may hold
-	 * together, and the most files.
+	 * The plan names the wanted file paths and the budget: the most bytes the
+	 * files may hold together, and the most files.
 	 *
-	 * @param GitHubRepoRead                                           $read The repository, ref and identity.
-	 * @param array{paths: array<int, string>, bytes: int, files: int} $plan The paths and the bounds.
+	 * @param GitHubRepoRead                                                   $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, budget: GitHubFileBudget} $plan The paths and the bounds.
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 */
 	private function filesOneByOne(GitHubRepoRead $read, array $plan): array {
 		$paths = $plan['paths'];
 		sort($paths, SORT_STRING);
-		$files     = [];
-		$bytes     = 0;
-		$truncated = false;
-		foreach ($paths as $path) {
-			if (count($files) >= $plan['files']) {
-				$truncated = true;
-				break;
-			}
-
-			$contents = $this->file(read: $read, path: $path);
-			if ($contents === null) {
-				continue;
-			}
-
-			if ($bytes + strlen($contents) > $plan['bytes']) {
-				$truncated = true;
-				break;
-			}
-
-			$bytes += strlen($contents);
-			$files[$path] = $contents;
-		}//end foreach
+		[$files, $truncated] = $this->readWithinBounds(read: $read, plan: ['paths' => $paths, 'budget' => $plan['budget']]);
 
 		$this->warnWhenTruncated(read: $read, truncated: $truncated);
 
 		return ['files' => $files, 'truncated' => $truncated, 'source' => self::SOURCE_TREE];
 	}//end filesOneByOne()
+
+	/**
+	 * Read the paths in order, one contents call each, until the file count or the byte total would pass its bound.
+	 *
+	 * A path whose contents cannot be read is skipped and counts toward neither bound.
+	 *
+	 * @param GitHubRepoRead                                             $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, budget: GitHubFileBudget} $plan The paths in reading order, and the bounds.
+	 *
+	 * @return array{0: array<string, string>, 1: bool} The files read, and whether a bound stopped the read.
+	 */
+	private function readWithinBounds(GitHubRepoRead $read, array $plan): array {
+		$files = [];
+		foreach ($plan['paths'] as $path) {
+			if (count($files) >= $plan['budget']->maxFiles) {
+				return [$files, true];
+			}
+
+			$next = array_filter([$path => $this->file(read: $read, path: $path)], is_string(...));
+			if (self::bytesOf(files: $files + $next) > $plan['budget']->maxBytes) {
+				return [$files, true];
+			}
+
+			$files += $next;
+		}
+
+		return [$files, false];
+	}//end readWithinBounds()
+
+	/**
+	 * The bytes the files hold together.
+	 *
+	 * @param array<string, string> $files The files, by path.
+	 *
+	 * @return int The total length of their contents.
+	 */
+	private static function bytesOf(array $files): int {
+		return array_sum(array_map(strlen(...), $files));
+	}//end bytesOf()
 
 	/**
 	 * Warn that a file-by-file read stopped at its bound, when it did.

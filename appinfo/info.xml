@@ -40,7 +40,7 @@ Open Register drijft apps zoals OpenCatalogi, Procest, Pipelinq en Software Cata
 
 Vrij en open source onder de EUPL-licentie.
     ]]></description>
-    <version>2.2.0-beta.21</version>
+    <version>2.2.0-beta.26</version>
     <licence>EUPL-1.2</licence>
     <author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
     <namespace>OpenRegister</namespace>
@@ -544,6 +544,9 @@ Vrij en open source onder de EUPL-licentie.
 			     schema provider, upstream release and licence (REQ-SIE-009). Idempotent: a migrated
 			     block names its provider and is skipped. -->
 			<step>OCA\OpenRegister\Repair\MigrateImportSourceSnapshots</step>
+			<!-- Moves the stored maxFileSizeMB into textExtraction.maxBytes (REQ-LFH-001).
+			     Idempotent: settings without the legacy key are not written. -->
+			<step>OCA\OpenRegister\Repair\MigrateTextExtractionCeiling</step>
 		</post-migration>
 		<install>
 			<!-- FIRST, before any step writes an audit row: a fresh install runs the

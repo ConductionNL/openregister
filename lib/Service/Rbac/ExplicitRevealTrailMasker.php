@@ -164,7 +164,7 @@ class ExplicitRevealTrailMasker implements ExplicitRevealTrailMaskerInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-settings-change-audit/tasks.md
+	 * @spec openspec/specs/apphost-settings-plane/spec.md#requirement-every-settings-change-is-on-the-audit-chain
 	 * @spec openspec/specs/enhanced-audit-trail/spec.md#requirement-changes-to-authorisation-rules-api-tokens-and-record-types-are-on-the-audit-trail
 	 */
 	private static function isAdministrativeChange(array $row): bool {

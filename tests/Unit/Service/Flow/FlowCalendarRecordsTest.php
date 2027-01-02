@@ -14,6 +14,8 @@ use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\FlowCalendarRecords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
@@ -21,10 +23,10 @@ use Psr\Container\ContainerInterface;
  * The records a calendar trigger places on enabling: one register and schema,
  * read without RBAC or multitenancy, keyed by uuid, records without a uuid left out.
  *
- * @covers \OCA\OpenRegister\Service\Flow\FlowCalendarRecords
- *
  * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowCalendarRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class FlowCalendarRecordsTest extends TestCase {
 
 	/**
@@ -53,7 +55,7 @@ class FlowCalendarRecordsTest extends TestCase {
 	 */
 	private function recordsOver(array $objects): FlowCalendarRecords {
 		$calls   = $this->calls;
-		$service = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$service = $this->createMock(type: ObjectOperationsInterface::class);
 		$service->method('findAll')->willReturnCallback(
 			static function (array $config=[], bool $_rbac=true, bool $_multitenancy=true) use ($calls, $objects): array {
 				$calls->append(['config' => $config, 'rbac' => $_rbac, 'multitenancy' => $_multitenancy]);
@@ -62,7 +64,7 @@ class FlowCalendarRecordsTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($service);
 
 		return new FlowCalendarRecords(container: $container);

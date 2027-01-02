@@ -54,6 +54,7 @@ use ReflectionNamedType;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
 final class FilesCoreCallerPortsTest extends TestCase {
 
 	public function testTheMatrixKeysOnThePortEqualTheCoreClassConstants(): void {

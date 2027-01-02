@@ -38,8 +38,8 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * related object. Related objects are read with the caller's rights. An empty
  * relation, a missing related object or one the caller may not read gives
  * null, so no field of an unreadable object reaches the row. A path reads one
- * field of one related object in the source's own register: a nested path, a
- * one-to-many relation and a schema in another register are refused.
+ * field of one related object, in the register that holds the related schema:
+ * a nested path and a one-to-many relation are refused.
  *
  * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
  */
@@ -123,7 +123,7 @@ class ReportRelationPaths {
 	 * @return list<array<string, mixed>>
 	 *
 	 * @throws InvalidArgumentException When a path's first segment is not a single relation of the schema, when a
-	 *                                   path is nested, or when the related schema lives in another register.
+	 *                                   path is nested.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
@@ -189,8 +189,9 @@ class ReportRelationPaths {
 	 *
 	 * @return array<string, array<string, mixed>>
 	 *
-	 * @throws InvalidArgumentException When the relation is not a relation of the schema, or its schema lives in
-	 *                                   another register.
+	 * @throws InvalidArgumentException When the relation is not a relation of the schema.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function related(ReportRelationSource $source, array $request): array {
 		if ($request['ids'] === []) {
@@ -209,22 +210,23 @@ class ReportRelationPaths {
 	}//end related()
 
 	/**
-	 * The source register and the schema a relation points at, refused when the register does not hold it.
+	 * The register and the schema a relation points at; the register is another one when the schema lives there.
 	 *
 	 * @param ReportRelationSource $source   The source.
 	 * @param string               $relation The relation property.
 	 *
 	 * @return array{0: Register, 1: Schema}
 	 *
-	 * @throws InvalidArgumentException When the relation is not a relation of the schema, or its schema lives in
-	 *                                   another register.
+	 * @throws InvalidArgumentException When the relation is not a relation of the schema.
 	 * @throws DoesNotExistException    When the caller may not see the related schema, or it does not exist.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	private function targetPair(ReportRelationSource $source, string $relation): array {
-		$targetRef = self::targetRef(schema: $source->schema, relation: $relation);
-		$pair      = $this->reader->pair(registerRef: (string)$source->register->getId(), schemaRef: $targetRef);
+		$targetRef           = self::targetRef(schema: $source->schema, relation: $relation);
+		[$register, $schema] = $this->reader->pair(registerRef: (string)$source->register->getId(), schemaRef: $targetRef);
 
-		return self::inSourceRegister(pair: $pair, relation: $relation);
+		return [$this->reader->holderElsewhere(register: $register, schema: $schema) ?? $register, $schema];
 	}//end targetPair()
 
 	/**
@@ -281,35 +283,6 @@ class ReportRelationPaths {
 	}//end refuseNested()
 
 	/**
-	 * The pair of the source register and a related schema, refused when the register does not hold the schema.
-	 *
-	 * The related objects are read in the source's register, so a schema found
-	 * outside it would read nothing and count every object under `unknown`.
-	 *
-	 * @param array{0: Register, 1: Schema} $pair     The source register and the related schema found for the relation.
-	 * @param string                       $relation The relation property.
-	 *
-	 * @return array{0: Register, 1: Schema} The pair, unchanged.
-	 *
-	 * @throws InvalidArgumentException When the register does not list the schema.
-	 */
-	private static function inSourceRegister(array $pair, string $relation): array {
-		[$register, $schema] = $pair;
-		$listed = array_map('strval', $register->getSchemas());
-		$names  = array_filter(
-			[(string)$schema->getId(), (string)$schema->getUuid(), (string)$schema->getSlug()],
-			static fn (string $name): bool => $name !== ''
-		);
-		if (array_intersect($names, $listed) === []) {
-			throw new InvalidArgumentException(
-				'"'.$relation.'" references a schema in another register; a relation path reads only related objects in the source register'
-			);
-		}
-
-		return $pair;
-	}//end inSourceRegister()
-
-	/**
 	 * The found objects whose id was asked for, by id.
 	 *
 	 * @param iterable<array<string, mixed>> $found The objects read.
@@ -364,8 +337,10 @@ class ReportRelationPaths {
 	 * @param mixed $value The relation property's value.
 	 *
 	 * @return string|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	private static function relatedId(mixed $value): ?string {
+	public static function relatedId(mixed $value): ?string {
 		if (is_array($value) === true) {
 			$value = ($value['id'] ?? $value['uuid'] ?? null);
 		}

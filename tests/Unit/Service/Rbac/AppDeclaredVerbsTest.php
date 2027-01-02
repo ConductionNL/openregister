@@ -29,6 +29,10 @@ use RuntimeException;
 
 class AppDeclaredVerbsTest extends TestCase {
 
+	protected function setUp(): void {
+		(new AppDeclaredVerbs())->useSource(null);
+	}
+
 	protected function tearDown(): void {
 		(new AppDeclaredVerbs())->useSource(null);
 	}

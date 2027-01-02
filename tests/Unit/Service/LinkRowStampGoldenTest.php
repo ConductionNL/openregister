@@ -93,6 +93,11 @@ if (class_exists('OCA\\Bookmarks\\Db\\Bookmark') === false) {
 #[UsesClass(\OCA\OpenRegister\Service\CospendProjectDraft::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Service\PollIdentity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BookmarkPeerMappers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\BookmarkRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CospendTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\DeckCardFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PhotoAlbumReader::class)]
 class LinkRowStampGoldenTest extends TestCase {
 
 	/**

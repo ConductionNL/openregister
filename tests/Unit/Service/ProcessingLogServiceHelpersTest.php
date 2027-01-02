@@ -13,7 +13,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ProcessingLogMapperInterface;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
+use OCA\OpenRegister\Service\ProcessingLogLookups;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,6 +24,7 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\ProcessingLogService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ProcessingLogReadScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ProcessingLogLookups::class)]
 final class ProcessingLogServiceHelpersTest extends TestCase {
 
 	/**
@@ -45,8 +47,7 @@ final class ProcessingLogServiceHelpersTest extends TestCase {
 
 		$this->service = new ProcessingLogService(
 			$this->createMock(ProcessingLogMapperInterface::class),
-			$this->createMock(VerwerkingsactiviteitMapperInterface::class),
-			$catalog,
+			new ProcessingLogLookups(catalog: $catalog, activities: $this->createMock(ProcessingActivityMapperInterface::class)),
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class)
 		);

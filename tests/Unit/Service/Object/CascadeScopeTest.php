@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Service\Object\DeletionRun;
 use OCA\OpenRegister\Service\Object\ReferentialIntegrityService;
 use OCA\OpenRegister\Service\Object\RefusedDeletion;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\IDBConnection;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -69,6 +69,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(DeletionAnalysis::class)]
 #[UsesClass(DeletionEffects::class)]
 #[UsesClass(ReferentialIntegrityException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class CascadeScopeTest extends TestCase {
 
 	/**

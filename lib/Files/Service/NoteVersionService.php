@@ -66,6 +66,11 @@ class NoteVersionService {
 	public const LOCK_AUDIT_ACTION = 'note.locked';
 
 	/**
+	 * The audit action of a note created on an object.
+	 */
+	public const CREATE_AUDIT_ACTION = 'note.created';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param NoteVersionMapper $mapper      Reads and writes the version rows.
@@ -285,6 +290,29 @@ class NoteVersionService {
 	}//end auditEdit()
 
 	/**
+	 * Record on the object that a note was created on it, with the note's text.
+	 *
+	 * Unlike an edit entry this one carries the text: the first version of the
+	 * note has no earlier version to hold it, so the entry is where it is kept.
+	 *
+	 * @param ObjectEntity         $object The object the note hangs on.
+	 * @param array<string, mixed> $note   The created note, carrying its id and message.
+	 *
+	 * @return boolean True when an audit entry was written.
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	public function auditCreate(ObjectEntity $object, array $note): bool {
+		return $this->writeEditEntry(
+			entry: new ObjectAuditEntry(
+				object: $object,
+				action: self::CREATE_AUDIT_ACTION,
+				context: ['noteId' => (int)($note['id'] ?? 0), 'message' => (string)($note['message'] ?? '')]
+			)
+		);
+	}//end auditCreate()
+
+	/**
 	 * Record on the object that one of its notes was locked, by whom and when.
 	 *
 	 * @param ObjectEntity         $object The object the note hangs on.
@@ -292,7 +320,7 @@ class NoteVersionService {
 	 *
 	 * @return boolean True when an audit entry was written.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notes-leaf-rich-text-lock-export/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
+	 * @spec openspec/specs/object-interactions/spec.md#requirement-a-note-can-be-locked-and-a-locked-note-is-immutable
 	 */
 	public function auditLock(ObjectEntity $object, array $note): bool {
 		return $this->writeEditEntry(
@@ -346,11 +374,15 @@ class NoteVersionService {
 	 *
 	 * @param string $action The audit action.
 	 *
-	 * @return string `locked` for a lock, `edited` for anything else.
+	 * @return string `locked` for a lock, `created` for a creation, `edited` for anything else.
 	 */
 	private function pastTense(string $action): string {
 		if ($action === self::LOCK_AUDIT_ACTION) {
 			return 'locked';
+		}
+
+		if ($action === self::CREATE_AUDIT_ACTION) {
+			return 'created';
 		}
 
 		return 'edited';

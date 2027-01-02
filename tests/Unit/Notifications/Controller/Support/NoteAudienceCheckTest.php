@@ -48,16 +48,16 @@ class NoteAudienceCheckTest extends TestCase {
 	 * @return NoteAudienceCheck The check.
 	 */
 	private function check(?TimelineAudience $audience, ?string $visibility = null): NoteAudienceCheck {
-		$visibilities = $this->createMock(originalClassName: TimelineVisibilityService::class);
+		$visibilities = $this->createMock(type: TimelineVisibilityService::class);
 		$visibilities->method('normalise')->willReturnMap(
 			valueMap: [['public', TimelineVisibilityService::PUBLIC_ENTRY], [null, 'internal']]
 		);
 
 		$services = new NotesControllerServices(
-			noteService: $this->createMock(originalClassName: NoteServiceInterface::class),
-			objectService: $this->createMock(originalClassName: ObjectOperationsInterface::class),
+			noteService: $this->createMock(type: NoteServiceInterface::class),
+			objectService: $this->createMock(type: ObjectOperationsInterface::class),
 			visibility: $visibilities,
-			timeline: $this->createMock(originalClassName: TimelineWriteService::class),
+			timeline: $this->createMock(type: TimelineWriteService::class),
 			audience: $audience
 		);
 
@@ -73,7 +73,7 @@ class NoteAudienceCheckTest extends TestCase {
 	 * @return TimelineAudience The service.
 	 */
 	private function audience(?array $groups, bool $can = true): TimelineAudience {
-		$audience = $this->createMock(originalClassName: TimelineAudience::class);
+		$audience = $this->createMock(type: TimelineAudience::class);
 		$audience->method('canRestrict')->willReturn(value: $can);
 		if ($groups === null) {
 			$audience->method('fromPayload')->willThrowException(exception: new TimelineValidationException(errors: ['audienceGroups' => 'not a list']));
@@ -114,7 +114,7 @@ class NoteAudienceCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoGroupsRequestedNeverAsksTheAudience(): void {
-		$audience = $this->createMock(originalClassName: TimelineAudience::class);
+		$audience = $this->createMock(type: TimelineAudience::class);
 		$audience->expects($this->never())->method('canRestrict');
 		$audience->expects($this->never())->method('fromPayload');
 

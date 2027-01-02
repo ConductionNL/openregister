@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Oas\OasReferenceRepair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Oas\OasValidationReport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Oas\OasDocumentReferenceWalk::class)]
 class OasReferenceRepairOperationsTest extends TestCase {
 
 	/**

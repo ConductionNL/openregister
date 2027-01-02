@@ -167,9 +167,8 @@ final class CredentialAdmission {
 	 * @spec openspec/changes/credential-broker-ref-by-name/specs/credential-broker/spec.md#requirement-a-credential-reference-may-be-the-credentials-name
 	 */
 	public function credentialUuid(CredentialAdmissionRequest $ask): string {
-		return $this->lookup->names()->uuidOf(
+		return $this->lookup->names(multitenancy: ($this->shares->sessionUser !== null))->uuidOf(
 			ref: $ask->credentialId,
-			multitenancy: ($this->shares->sessionUser !== null),
 			admits: fn (string $uuid): bool => $this->admits(
 				ask: new CredentialAdmissionRequest(credentialId: $uuid, actingUserId: $ask->actingUserId, actingOrganisationId: $ask->actingOrganisationId)
 			)
