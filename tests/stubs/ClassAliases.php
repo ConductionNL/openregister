@@ -252,6 +252,11 @@ namespace OCA\OpenRegister\Service {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface TenantLogRedactorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantLogRedactorInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface TenantStatusInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface {
 	}
 }
