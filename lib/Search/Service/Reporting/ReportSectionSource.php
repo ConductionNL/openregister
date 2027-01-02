@@ -34,7 +34,7 @@ final class ReportSectionSource {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TYPES = ['objects', 'auditTrail', 'searchTrail'];
+	public const TYPES = ['objects', 'auditTrail', 'searchTrail', 'tasks'];
 
 	/**
 	 * What the section counts: `objects`, `auditTrail` or `searchTrail`.
@@ -289,7 +289,7 @@ final class ReportSectionSource {
 			return;
 		}
 
-		if ($this->type === 'objects' && ($this->register === '' || $this->schema === '')) {
+		if (in_array(needle: $this->type, haystack: ['objects', 'tasks'], strict: true) === true && ($this->register === '' || $this->schema === '')) {
 			throw new InvalidArgumentException('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
 		}
 	}//end assertScope()

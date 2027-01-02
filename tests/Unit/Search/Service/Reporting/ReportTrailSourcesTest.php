@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSearchTrailCounts;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportTrailCounters;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources;
 use OCP\IGroupManager;
 use OCP\IUser;
@@ -65,7 +66,7 @@ final class ReportTrailSourcesTest extends TestCase {
 		$audit = $this->createMock(type: ReportAuditTrailCounts::class);
 		$audit->expects($this->never())->method('data');
 
-		$data = (new ReportTrailSources(auditTrail: $audit, searchTrail: $this->searchTrail(count: 7)))->data($this->sectionRun(type: 'searchTrail'));
+		$data = (new ReportTrailSources(trails: new ReportTrailCounters(auditTrail: $audit, searchTrail: $this->searchTrail(count: 7))))->data($this->sectionRun(type: 'searchTrail'));
 
 		$this->assertSame(expected: ['groups' => [['key' => 'All', 'value' => 7]]], actual: $data);
 	}
@@ -74,7 +75,7 @@ final class ReportTrailSourcesTest extends TestCase {
 		$audit = $this->createMock(type: ReportAuditTrailCounts::class);
 		$audit->expects($this->once())->method('data')->willReturn(['groups' => [['key' => 'All', 'value' => 3]]]);
 
-		$data = (new ReportTrailSources(auditTrail: $audit, searchTrail: $this->searchTrail(count: 7)))->data($this->sectionRun(type: 'auditTrail'));
+		$data = (new ReportTrailSources(trails: new ReportTrailCounters(auditTrail: $audit, searchTrail: $this->searchTrail(count: 7))))->data($this->sectionRun(type: 'auditTrail'));
 
 		$this->assertSame(expected: ['groups' => [['key' => 'All', 'value' => 3]]], actual: $data);
 	}
@@ -89,5 +90,13 @@ final class ReportTrailSourcesTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: 'The audit trail is not available as a report data source here');
 		(new ReportTrailSources())->data($this->sectionRun(type: 'auditTrail'));
+	}
+
+	public function testATasksSectionWithoutATaskCounterIsEmptyWithAReason(): void {
+		$section = ['type' => 'total', 'title' => 'All'];
+		$source  = new ReportSectionSource(template: ['dataSource' => ['type' => 'tasks', 'register' => 'dossiq', 'schema' => 'consultation']], section: $section);
+		$data    = (new ReportTrailSources())->data(new ReportSectionRun(source: $source, section: $section, period: new ReportPeriod(from: '2026-03-01', to: '2026-03-31')));
+
+		$this->assertSame(expected: ['groups' => [], 'note' => \OCA\OpenRegister\Search\Service\Reporting\ReportTaskCounts::NO_TASK_STORE], actual: $data);
 	}
 }
