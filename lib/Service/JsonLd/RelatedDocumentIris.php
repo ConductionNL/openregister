@@ -26,7 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\JsonLd;
 
-use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexLocator;
+use OCA\OpenRegister\Db\ObjectIndexNames;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -54,13 +55,13 @@ class RelatedDocumentIris {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectIndexMapper       $index     The uuid-to-table index.
+	 * @param ObjectIndexLocator      $index     The read side of the uuid-to-table index.
 	 * @param RegisterMapperInterface $registers The registers (for the route slug).
 	 * @param SchemaMapperInterface   $schemas   The schemas (for the route slug).
 	 * @param IURLGenerator           $urls      The URL generator (for the show route).
 	 */
 	public function __construct(
-		private readonly ObjectIndexMapper $index,
+		private readonly ObjectIndexLocator $index,
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly IURLGenerator $urls,
@@ -121,10 +122,10 @@ class RelatedDocumentIris {
 	 *
 	 * @return array{0: string, 1: string}|null The register slug and the schema slug.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectIndexMapper::tableIds parses a name; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectIndexNames::tableIds parses a name; there is nothing to inject.
 	 */
 	private function routePlace(string $table): ?array {
-		$ids = ObjectIndexMapper::tableIds(tableName: $table);
+		$ids = ObjectIndexNames::tableIds(tableName: $table);
 		if ($ids === null) {
 			return null;
 		}

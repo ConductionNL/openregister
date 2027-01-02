@@ -35,6 +35,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Service\Timeline\EntryPin;
 use OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector;
 use OCA\OpenRegister\Notifications\Service\Timeline\NoteRewrite;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelinePermissionException;
@@ -90,6 +91,13 @@ class TimelineEntryServiceTest extends TestCase {
 	 */
 	private TimelineEntryService $service;
 
+	/**
+	 * Reading, pinning, closing and withdrawing an entry, built on the same collaborators.
+	 *
+	 * @var TimelineEntryActions
+	 */
+	private TimelineEntryActions $actions;
+
 	protected function setUp(): void {
 		parent::setUp();
 
@@ -109,6 +117,19 @@ class TimelineEntryServiceTest extends TestCase {
 		);
 
 		$this->service = new TimelineEntryService(
+			new TimelineEntryRecords(
+				entryMapper: $this->entryMapper,
+				kinds: $this->kinds,
+				languages: new LanguageDetector()
+			),
+			$this->visibility,
+			new TimelineEntryGuards(
+				audience: new TimelineAudience(userSession: $this->userSession, groups: null)
+			),
+			$this->createMock(LoggerInterface::class)
+		);
+
+		$this->actions = new TimelineEntryActions(
 			new TimelineEntryRecords(
 				entryMapper: $this->entryMapper,
 				kinds: $this->kinds,
@@ -246,7 +267,7 @@ class TimelineEntryServiceTest extends TestCase {
 			]
 		);
 
-		$source = $this->service->sourceFor($entry);
+		$source = $this->actions->sourceFor($entry);
 
 		$this->assertStringContainsString('Received: from mail.example', (string)$source['source']);
 		$this->assertSame(['Date' => 'Mon, 14 Sep 2026 09:12:00 +0200'], $source['headers']);
@@ -258,7 +279,7 @@ class TimelineEntryServiceTest extends TestCase {
 	public function testAnEntryWithNoInboundSourceSaysSo(): void {
 		$entry = new TimelineEntry();
 
-		$this->assertNull($this->service->sourceFor($entry)['source']);
+		$this->assertNull($this->actions->sourceFor($entry)['source']);
 		$this->assertFalse($entry->jsonSerialize()['hasSource']);
 	}
 
@@ -267,7 +288,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$this->echoUpdate();
 		$this->visibility->method('mayManage')->willReturn(true);
 
-		$entry = $this->service->pin($this->object(), new EntryPin(new TimelineEntry(), true));
+		$entry = $this->actions->pin($this->object(), new EntryPin(new TimelineEntry(), true));
 
 		$this->assertTrue($entry->getPinned());
 		$this->assertSame('supervisor', $entry->getPinnedBy());
@@ -279,8 +300,8 @@ class TimelineEntryServiceTest extends TestCase {
 		$this->echoUpdate();
 		$this->visibility->method('mayManage')->willReturn(true);
 
-		$pinned = $this->service->pin($this->object(), new EntryPin(new TimelineEntry(), true));
-		$entry = $this->service->pin($this->object(), new EntryPin($pinned, false));
+		$pinned = $this->actions->pin($this->object(), new EntryPin(new TimelineEntry(), true));
+		$entry = $this->actions->pin($this->object(), new EntryPin($pinned, false));
 
 		$this->assertFalse($entry->getPinned());
 		$this->assertNull($entry->getPinnedBy());
@@ -293,7 +314,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$this->entryMapper->expects($this->never())->method('update');
 
 		$this->expectException(TimelinePermissionException::class);
-		$this->service->pin($this->object(), new EntryPin(new TimelineEntry(), true));
+		$this->actions->pin($this->object(), new EntryPin(new TimelineEntry(), true));
 	}
 
 	public function testClosingAFollowUpNamesTheCloserAndTheTime(): void {
@@ -304,7 +325,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$open = new TimelineEntry();
 		$open->setFollowUp(TimelineEntry::FOLLOW_UP_OPEN);
 
-		$entry = $this->service->closeFollowUp($this->object(), $open);
+		$entry = $this->actions->closeFollowUp($this->object(), $open);
 
 		$this->assertSame(TimelineEntry::FOLLOW_UP_DONE, $entry->getFollowUp());
 		$this->assertSame('kcc', $entry->getClosedBy());
@@ -317,7 +338,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$this->entryMapper->expects($this->never())->method('update');
 
 		$this->expectException(TimelineValidationException::class);
-		$this->service->closeFollowUp($this->object(), new TimelineEntry());
+		$this->actions->closeFollowUp($this->object(), new TimelineEntry());
 	}
 
 	public function testAReaderCannotCloseAFollowUp(): void {
@@ -328,7 +349,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$open->setFollowUp(TimelineEntry::FOLLOW_UP_OPEN);
 
 		$this->expectException(TimelinePermissionException::class);
-		$this->service->closeFollowUp($this->object(), $open);
+		$this->actions->closeFollowUp($this->object(), $open);
 	}
 
 	public function testOneNoteOnTwoCasesLeavesEachNamingTheOther(): void {
@@ -362,8 +383,8 @@ class TimelineEntryServiceTest extends TestCase {
 		$entry->setObjectUuid('case-1');
 		$this->entryMapper->method('findByUuid')->willReturn($entry);
 
-		$this->assertNotNull($this->service->get($this->object('case-1'), 'entry-a'));
-		$this->assertNull($this->service->get($this->object('case-2'), 'entry-a'));
+		$this->assertNotNull($this->actions->get($this->object('case-1'), 'entry-a'));
+		$this->assertNull($this->actions->get($this->object('case-2'), 'entry-a'));
 	}
 
 	public function testANoteWrittenBeforeThisChangeHasNoRecordToSync(): void {
@@ -390,11 +411,11 @@ class TimelineEntryServiceTest extends TestCase {
 	// ---------------------------------------------------------------------
 
 	/**
-	 * The service with an audit trail that keeps every event it is given.
+	 * The entry actions with an audit trail that keeps every event it is given.
 	 *
 	 * @param array<int, ObjectAuditEvent> $events Filled with the audited events.
 	 */
-	private function auditedService(array &$events): TimelineEntryService {
+	private function auditedActions(array &$events): TimelineEntryActions {
 		$this->visibility->method('auditTimelineEvent')->willReturnCallback(
 			static function (ObjectAuditEntry $event) use (&$events): bool {
 				$events[] = new ObjectAuditEvent(object: $event->object, action: $event->action, context: $event->context);
@@ -402,7 +423,7 @@ class TimelineEntryServiceTest extends TestCase {
 			}
 		);
 
-		return new TimelineEntryService(
+		return new TimelineEntryActions(
 			new TimelineEntryRecords(entryMapper: $this->entryMapper, kinds: $this->kinds, languages: new LanguageDetector()),
 			$this->visibility,
 			new TimelineEntryGuards(
@@ -420,7 +441,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$entry = new TimelineEntry();
 		$entry->setUuid('entry-1');
 
-		$written = $this->auditedService($events)->withdraw($this->object(), $entry, '  wrongly filed  ');
+		$written = $this->auditedActions($events)->withdraw($this->object(), $entry, '  wrongly filed  ');
 
 		$this->assertSame('archivist', $written->getWithdrawnBy());
 		$this->assertNotNull($written->getWithdrawnAt());
@@ -442,7 +463,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$entry->setWithdrawnAt(new \DateTime('2026-11-01T10:00:00+00:00'));
 		$entry->setWithdrawnReason('original');
 
-		$same = $this->auditedService($events)->withdraw($this->object(), $entry, 'again');
+		$same = $this->auditedActions($events)->withdraw($this->object(), $entry, 'again');
 
 		$this->assertSame(['first', 'original'], [$same->getWithdrawnBy(), $same->getWithdrawnReason()]);
 		$this->assertSame([], $events);
@@ -456,7 +477,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$this->expectException(TimelinePermissionException::class);
 		$this->expectExceptionMessage('You do not have permission to withdraw entries on this object');
 
-		$this->service->withdraw($this->object(), new TimelineEntry(), 'reason');
+		$this->actions->withdraw($this->object(), new TimelineEntry(), 'reason');
 	}
 
 	public function testAWithdrawalNeedsAReason(): void {
@@ -464,7 +485,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$this->entryMapper->expects($this->never())->method('update');
 
 		try {
-			$this->service->withdraw($this->object(), new TimelineEntry(), '   ');
+			$this->actions->withdraw($this->object(), new TimelineEntry(), '   ');
 			$this->fail('A withdrawal without a reason must be refused.');
 		} catch (TimelineValidationException $e) {
 			$this->assertSame(['withdrawn.reason' => 'A withdrawal needs a reason'], $e->getErrors());
@@ -475,7 +496,7 @@ class TimelineEntryServiceTest extends TestCase {
 		$this->visibility->method('mayManage')->willReturn(true);
 		$this->entryMapper->expects($this->never())->method('update');
 
-		$this->assertSame('wrongly filed', $this->service->assertMayWithdraw($this->object(), '  wrongly filed '));
+		$this->assertSame('wrongly filed', $this->actions->assertMayWithdraw($this->object(), '  wrongly filed '));
 	}
 
 	public function testTheWithdrawalPrecheckRefusesAReader(): void {
@@ -483,7 +504,7 @@ class TimelineEntryServiceTest extends TestCase {
 
 		$this->expectException(TimelinePermissionException::class);
 
-		$this->service->assertMayWithdraw($this->object(), 'reason');
+		$this->actions->assertMayWithdraw($this->object(), 'reason');
 	}
 
 	public function testTheWorkingTimelineLeavesWithdrawnEntriesOutUnlessAsked(): void {

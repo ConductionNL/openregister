@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OfficeMediaBurner;
 use OCA\OpenRegister\Service\File\TypedImage;
@@ -108,7 +109,7 @@ class OfficeMediaBurnerDirectTest extends TestCase
 
     private function region(int $page, ?int $relationId = null): ImageRegion
     {
-        return new ImageRegion($page, ['x' => 0.1, 'y' => 0.1, 'w' => 0.2, 'h' => 0.2], 'PERSON', 0.9, 'detector', $relationId);
+        return new ImageRegion(page: $page, box: ['x' => 0.1, 'y' => 0.1, 'w' => 0.2, 'h' => 0.2], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'detector', relationId: $relationId));
     }
 
     /**

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
+use OCA\OpenRegister\Service\Import\InstanceSetConfigurationPorts;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
 use OCA\OpenRegister\Service\Import\InstanceSetUnlistedObjects;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
@@ -48,6 +49,7 @@ use RuntimeException;
  * Recovery paths of the instance set loader.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Import\InstanceSetLoader::class)]
+#[UsesClass(InstanceSetConfigurationPorts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\ExportedObjectUuid::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
@@ -92,7 +94,7 @@ final class InstanceSetLoaderRecoveryTest extends TestCase {
 		$configurations = $this->createMock(ConfigurationMapperInterface::class);
 		$configurations->method('createFromArray')->willReturn(new Configuration());
 
-		return new InstanceSetLoader($transfer, $configurations, $this->createMock(ObjectFileCarrierInterface::class), ($appConfig ?? $this->createMock(IAppConfig::class)), new InstanceSetUnlistedObjects($objects, $registers));
+		return new InstanceSetLoader(new InstanceSetConfigurationPorts($transfer, $configurations), $this->createMock(ObjectFileCarrierInterface::class), ($appConfig ?? $this->createMock(IAppConfig::class)), new InstanceSetUnlistedObjects($objects, $registers));
 	}//end loader()
 
 	/**

@@ -68,6 +68,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantMoments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkInvitation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\LinkProtection::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]

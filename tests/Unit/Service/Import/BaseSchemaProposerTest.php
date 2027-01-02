@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseColumnLink;
 use OCA\OpenRegister\Service\Import\BaserowBaseReader;
 use OCA\OpenRegister\Service\Import\BaserowCells;
 use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(BaseSet::class)]
 #[CoversClass(BaseTable::class)]
 #[CoversClass(BaseColumn::class)]
+#[UsesClass(BaseColumnLink::class)]
 #[UsesClass(BaserowBaseReader::class)]
 #[UsesClass(BaserowCells::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\BaseViewNames::class)]
@@ -85,7 +87,7 @@ final class BaseSchemaProposerTest extends TestCase {
 	public function testAMultipleLinkIsAnArrayOfReferences(): void {
 		$set = new BaseSet('B', 'test', [
 			new BaseTable('A', [new BaseColumn('Naam', BaseColumn::TYPE_STRING, primary: true)], ['1' => ['Naam' => 'x']]),
-			new BaseTable('C', [new BaseColumn('Links', BaseColumn::TYPE_LINK, 'A', true)], ['1' => ['Links' => ['1']]]),
+			new BaseTable('C', [new BaseColumn('Links', BaseColumn::TYPE_LINK, new BaseColumnLink('A', true))], ['1' => ['Links' => ['1']]]),
 		]);
 
 		$proposal = (new BaseSchemaProposer())->propose($set);
@@ -132,6 +134,6 @@ final class BaseSchemaProposerTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('links to table "Elders", which is not in the base');
-		new BaseSet('B', 'test', [new BaseTable('A', [new BaseColumn('L', BaseColumn::TYPE_LINK, 'Elders')], [])]);
+		new BaseSet('B', 'test', [new BaseTable('A', [new BaseColumn('L', BaseColumn::TYPE_LINK, new BaseColumnLink('Elders'))], [])]);
 	}
 }

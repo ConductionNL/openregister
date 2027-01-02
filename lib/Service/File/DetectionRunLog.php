@@ -64,14 +64,14 @@ final class DetectionRunLog {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-region-detectors-plug-into-the-seam-and-an-absent-one-is-never-read-as-run-req-ais-002
 	 */
 	public function recordRun(File $file, ImageDetection $detection): ImageDetection {
-		if ($this->records->runs === null) {
+		if ($this->records->bookkeeping?->runs === null) {
 			return $detection;
 		}
 
 		$run = $this->detectionLog(file: $file, detection: $detection);
 		$run->setSteps((string)json_encode(['image-detection' => $this->detectionStep(detection: $detection)]));
 		$run->setCreated(new DateTime());
-		$this->records->runs->insert(entity: $run);
+		$this->records->bookkeeping->runs->insert(entity: $run);
 
 		return $detection;
 	}//end recordRun()

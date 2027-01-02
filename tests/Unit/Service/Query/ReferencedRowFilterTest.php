@@ -41,11 +41,13 @@ use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterParser;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -57,7 +59,7 @@ class ReferencedRowFilterTest extends TestCase {
 	private function forwardFilter(): RelatedRowFilter {
 		$conditions = [['field' => 'case', 'operator' => 'eq', 'value' => 'case-1']];
 
-		return new RelatedRowFilter('subsidieAanvraag', 'subsidieaanvraag', $conditions, RelatedRowFilter::DIRECTION_FORWARD);
+		return new RelatedRowFilter('subsidieAanvraag', 'subsidieaanvraag', $conditions, new RelatedRowLink(RelatedRowFilter::DIRECTION_FORWARD));
 	}
 
 	private function forwardQuery(): array {
@@ -91,7 +93,7 @@ class ReferencedRowFilterTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_1_7',
 				outerAlias: 't',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'rel0',
@@ -132,7 +134,7 @@ class ReferencedRowFilterTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_1_2',
 				outerAlias: 't',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'rel0',
@@ -190,7 +192,7 @@ class ReferencedRowFilterTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_1_2',
 				outerAlias: 't',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'rel0',

@@ -14,6 +14,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\BaseImportPass;
+use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
+use OCA\OpenRegister\Service\Import\BaseImportTarget;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseStagedImport;
 use OCA\OpenRegister\Service\Import\BaseTable;
@@ -26,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Import\BaseTableStep::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Import\BaseStagedImport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(BaseImportTarget::class)]
+#[UsesClass(BaseImportWriteMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseTableStepTest extends TestCase {
@@ -40,10 +44,8 @@ final class BaseTableStepTest extends TestCase {
 		$pass    = new BaseImportPass(
 			set: new BaseSet(name: 'crm', source: 'airtable', tables: [$klanten]),
 			proposal: [],
-			registerId: 1,
-			schemaIds: ['klanten' => 2],
-			policy: 'upsert',
-			user: null
+			target: new BaseImportTarget(registerId: 1, schemaIds: ['klanten' => 2]),
+			mode: new BaseImportWriteMode(policy: 'upsert', user: null)
 		);
 
 		$step = new BaseTableStep(pass: $pass, table: 'klanten', withDeferred: false);

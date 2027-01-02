@@ -39,6 +39,7 @@ use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
 use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
 use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
 use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\LanguageService;
@@ -170,11 +171,13 @@ class AggregationRunnerArrayGroupByTest extends TestCase {
 		$orgHandler->method('resolveOrganizationScope')->willReturn(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['org']]);
 
 		return new AggregationRunner(
-			sources: new AggregationSources(
-				catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapper::class), tables: $magicMapper),
-				db: $db
+			reads: new AggregationReads(
+				sources: new AggregationSources(
+					catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(\OCA\OpenRegister\Db\SchemaMapper::class), tables: $magicMapper),
+					db: $db
+				),
+				cache: $cache
 			),
-			cache: $cache,
 			access: new AggregationAccess(permissionHandler: $permissionHandler, organizationHandler: $orgHandler),
 			caller: new AggregationCaller(userSession: $userSession, organisationService: $organisationService, placeholders: new PlaceholderResolver($userSession)),
 			presentation: new AggregationPresentation(translationHandler: $translationHandler, languageService: $languageService)

@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
@@ -83,7 +84,7 @@ class FacetsObeyThePropertyReadRuleTest extends TestCase {
 			$this->createMock(IDBConnection::class),
 			new NullLogger(),
 			null,
-			$container
+			new MagicFacetLazyParts(container: $container)
 		);
 	}//end handlerWhereReadIs()
 

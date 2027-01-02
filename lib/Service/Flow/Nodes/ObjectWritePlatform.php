@@ -30,6 +30,34 @@ use OCP\IUserManager;
  */
 final class ObjectWritePlatform {
 	/**
+	 * Writes one step execution may perform when it declares no `maxWrites`.
+	 *
+	 * Matches `FlowEngine::MAX_TRANSITIONS`'s order of magnitude so the two
+	 * ceilings read as a pair. It is load-bearing rather than decorative:
+	 * `openregister.synchronization-run` emits one item per synchronised object,
+	 * so `sync -> object-write` is a pipeline whose item count comes from an
+	 * external source. Without a cap that pair is a write amplifier bounded only
+	 * by the size of someone else's API.
+	 *
+	 * @var integer
+	 */
+	private const DEFAULT_MAX_WRITES = 1000;
+
+	/**
+	 * App id the instance-wide cap default is read from.
+	 *
+	 * @var string
+	 */
+	private const APP_ID = 'openregister';
+
+	/**
+	 * App-config key holding the instance-wide cap default.
+	 *
+	 * @var string
+	 */
+	private const MAX_WRITES_KEY = 'flowObjectWriteMaxWrites';
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param IUserManager                 $userManager Resolves the user the run acts as.
@@ -57,4 +85,21 @@ final class ObjectWritePlatform {
 	public function accountOf(string $uid): ?string {
 		return $this->userManager->get($uid)?->getUID();
 	}//end accountOf()
+
+	/**
+	 * The cap a step execution stays within when it declares no `maxWrites`: the
+	 * instance-wide app-config value, or DEFAULT_MAX_WRITES when that is unset or below 1.
+	 *
+	 * @return int The cap.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md
+	 */
+	public function defaultWriteCap(): int {
+		$default = $this->appConfig->getValueInt(self::APP_ID, self::MAX_WRITES_KEY, self::DEFAULT_MAX_WRITES);
+		if ($default < 1) {
+			return self::DEFAULT_MAX_WRITES;
+		}
+
+		return $default;
+	}//end defaultWriteCap()
 }//end class

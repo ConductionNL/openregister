@@ -67,6 +67,7 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Listener\FlowTriggerListener::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowInlineDeferral::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowInlineRun::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowLocator::class)]

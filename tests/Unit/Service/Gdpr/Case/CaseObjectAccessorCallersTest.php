@@ -36,7 +36,6 @@ final class CaseObjectAccessorCallersTest extends TestCase {
 	 * @var list<string>
 	 */
 	private const ALLOWED = [
-		'Service/ComplianceServiceBindings.php',
 		'Service/Gdpr/Case/CaseObjectAccessor.php',
 	];
 
@@ -51,7 +50,7 @@ final class CaseObjectAccessorCallersTest extends TestCase {
 		}
 
 		$this->assertContains(needle: CaseObjectAccessorInterface::class, haystack: class_implements(object_or_class: CaseObjectAccessor::class));
-		$this->assertSame(expected: CaseObjectAccessor::class, actual: ComplianceServiceBindings::BINDINGS[CaseObjectAccessorInterface::class]);
+		$this->assertSame(expected: CaseObjectAccessor::class, actual: ComplianceServiceBindings::bindings()[CaseObjectAccessorInterface::class]);
 	}//end testTheInterfaceCarriesWhatTheCallersUse()
 
 	/**

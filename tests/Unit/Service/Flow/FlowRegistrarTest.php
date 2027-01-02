@@ -54,7 +54,7 @@ class FlowRegistrarTest extends TestCase {
 		FlowRegistrar::register(context: $context);
 
 		$expected = [];
-		foreach (ProcessesServiceBindings::BINDINGS as $contract => $class) {
+		foreach (ProcessesServiceBindings::bindings() as $contract => $class) {
 			$expected[] = ['alias' => $contract, 'target' => $class];
 		}
 
