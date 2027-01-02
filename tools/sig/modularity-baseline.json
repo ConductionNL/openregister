@@ -1162,6 +1162,7 @@
   "lib/Service/Rbac/RbacRegistrar.php",
   "lib/Service/Rbac/TokenGrantIssue.php",
   "lib/Service/RecordUpdate.php",
+  "lib/Service/Reference/AppRoute/AppRouteObjects.php",
   "lib/Service/Reference/ReferenceCardDeclaration.php",
   "lib/Service/RegisterSchemaMappers.php",
   "lib/Service/RegisterSearch.php",
@@ -2058,6 +2059,6 @@
   "lib/Support/UnknownFilterKeys.php"
  ],
  "kernel_loc": 16315,
- "total_loc": 640226,
- "violation_degree": 0.0027
+ "total_loc": 640256,
+ "violation_degree": 0.0028
 }
