@@ -1,4 +1,4 @@
-# PRs the pool merge held at 2027-01-02T07:26:47Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
+# PRs the pool merge held at 2027-01-02T08:23:43Z: <repo>#<n> <reason>. Rewritten every run; red-PR stories fix these.
 buildiq#2972 not mergeable (CONFLICTING)
 buildiq#2979 not mergeable (CONFLICTING)
 decidiq#3481 not mergeable (CONFLICTING)
@@ -9,8 +9,8 @@ decidiq#3771 not mergeable (CONFLICTING)
 decidiq#3792 not mergeable (CONFLICTING)
 decidiq#3795 not mergeable (CONFLICTING)
 dossiq#10908 not mergeable (CONFLICTING)
-dossiq#11002 not mergeable (CONFLICTING)
-dossiq#11360 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+dossiq#11501 not mergeable (CONFLICTING)
+dossiq#11503 not mergeable (CONFLICTING)
 filinq#3484 not mergeable (CONFLICTING)
 filinq#3497 not mergeable (CONFLICTING)
 filinq#3500 not mergeable (CONFLICTING)
@@ -32,7 +32,6 @@ learniq#4665 not mergeable (CONFLICTING)
 learniq#4669 not mergeable (CONFLICTING)
 learniq#4689 not mergeable (CONFLICTING)
 nextcloud-vue#3791 not mergeable (CONFLICTING)
-nextcloud-vue#3837 not mergeable (CONFLICTING)
 opencatalogi#4034 new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 opencatalogi#4168 not mergeable (CONFLICTING)
 opencatalogi#4209 not mergeable (CONFLICTING)
@@ -73,6 +72,7 @@ openregister#23602 not mergeable (CONFLICTING)
 openregister#23616 not mergeable (CONFLICTING)
 openregister#23643 not mergeable (CONFLICTING)
 openregister#24383 not mergeable (CONFLICTING)
+openregister#24457 new red: ratchet;
 openregister#24515 not mergeable (CONFLICTING)
 pipelinq#5581 not mergeable (CONFLICTING)
 pipelinq#6285 not mergeable (CONFLICTING)
@@ -85,19 +85,17 @@ planninq#2077 not mergeable (CONFLICTING)
 portaliq#5865 not mergeable (CONFLICTING)
 portaliq#5997 not mergeable (CONFLICTING)
 portaliq#6161 not mergeable (CONFLICTING)
-portaliq#6282 not mergeable (CONFLICTING)
+portaliq#6323 merge refused (clean): gh: Merge already in progress (HTTP 405) 
 shillinq#4836 not mergeable (CONFLICTING)
 shillinq#4878 not mergeable (CONFLICTING)
-shillinq#4939 new red: Hydra Gates;
 shillinq#4951 new red: Hydra Gates;
 shillinq#5055 new red: Hydra Gates;
-shillinq#5517 new red: Hydra Gates;
 shillinq#5555 not mergeable (CONFLICTING)
 shillinq#5557 not mergeable (CONFLICTING)
 shillinq#5570 not mergeable (CONFLICTING)
 shillinq#5572 not mergeable (CONFLICTING)
-shillinq#5578 new red: Hydra Gates;
 shillinq#5588 new red: Hydra Gates;
+shillinq#5598 not mergeable (CONFLICTING)
 stackiq#3754 not mergeable (CONFLICTING)
 thematiq#4337 not mergeable (CONFLICTING)
 thematiq#4658 not mergeable (CONFLICTING)
