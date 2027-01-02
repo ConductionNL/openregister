@@ -2071,6 +2071,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\SchemaApplicationMigratorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaApplicationMigratorInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Rbac\\RevealFlusherInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RevealFlusherInterface",
 			"eager": false,
@@ -2093,6 +2098,16 @@
 		},
 		"OCA\\OpenRegister\\Service\\MdiIconSvgInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MdiIconSvgInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\FileVectorizationStrategyInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\FileVectorizationStrategyInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\ObjectVectorizationStrategyInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectVectorizationStrategyInterface",
 			"eager": false,
 			"service": true
 		},
@@ -2123,6 +2138,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
 			"eager": false,
 			"service": true
 		}

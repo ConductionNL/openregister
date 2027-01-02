@@ -54,7 +54,7 @@ final class FieldTypesFilesGoldenTest extends TestCase {
 		'Db\\ExportProfile\\ExportProfileFieldTypes' => '747d6675fc1f4ac294430dff801be100',
 		'Db\\ExportRun\\ExportRunFieldTypes' => '837f082730e4059b1c7f810c9c4a4161',
 		'Db\\FederatedShare\\FederatedShareFieldTypes' => 'b80c50f91c01bd9ab8fc865dec5839e6',
-		'Db\\FlowRun\\FlowRunFieldTypes' => '0e4705d626b8d8b054297838ad7d1b2b',
+		'Db\\FlowRun\\FlowRunFieldTypes' => '39917ff2231acc3fbdfea414c5edc53b',
 		'Db\\FlowTimer\\FlowTimerFieldTypes' => '3b28da823112a4068c50802b2072c53c',
 		'Db\\FlowVersion\\FlowVersionFieldTypes' => 'cce59f8b6fbce41eab336e7134854231',
 		'Db\\Flow\\FlowFieldTypes' => 'cf0741c4782283c4c19f805ca655ca78',

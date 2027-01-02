@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Operations;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCP\IUser;
 use OCP\IUserManager;
 use RuntimeException;
 use Throwable;
@@ -150,7 +151,10 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 				throw new RuntimeException('The selection of reindex run '.$run->runKey.' is no longer stored.');
 			}
 
-			return $this->reindexAsActor(run: $run, stored: $stored, onProgress: $onProgress);
+			$actor     = $this->actorOf(run: $run);
+			$selection = ReindexSelection::fromArray(stored: $stored);
+
+			return $this->objects->runAs($actor, fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress));
 		} finally {
 			$this->runs->forget(runKey: $run->runKey);
 		}
@@ -158,29 +162,22 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	}//end run()
 
 	/**
-	 * Reindex a stored selection as the administrator who started the run.
+	 * The administrator who started the run.
 	 *
-	 * @param ReindexRun           $run        The run key and the administrator who started it.
-	 * @param array<string, mixed> $stored     The selection the run stored.
-	 * @param callable             $onProgress Called with the progress details.
+	 * @param ReindexRun $run The run key and the administrator who started it.
 	 *
-	 * @return ReindexProgress The counts at the end.
+	 * @return IUser The administrator.
 	 *
 	 * @throws RuntimeException When the administrator no longer exists.
 	 */
-	private function reindexAsActor(ReindexRun $run, array $stored, callable $onProgress): ReindexProgress {
+	private function actorOf(ReindexRun $run): IUser {
 		$user = $this->users->get($run->actor);
 		if ($user === null) {
 			throw new RuntimeException('The account that started reindex run '.$run->runKey.' no longer exists.');
 		}
 
-		$selection = ReindexSelection::fromArray(stored: $stored);
-
-		return $this->objects->runAs(
-			$user,
-			fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress)
-		);
-	}//end reindexAsActor()
+		return $user;
+	}//end actorOf()
 
 	/**
 	 * Reindex every object the selection holds now, batch by batch, reporting after each batch.

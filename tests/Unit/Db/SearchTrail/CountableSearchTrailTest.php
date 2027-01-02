@@ -68,6 +68,19 @@ final class CountableSearchTrailTest extends TestCase {
 		$this->assertSame(expected: 'ada', actual: $rows[0]['user']);
 	}
 
+	public function testCountPerValueAsksTheLogForOneGroupedCountOfTheColumn(): void {
+		$from = new DateTime('2026-03-01 00:00:00');
+		$to = new DateTime('2026-03-31 23:59:59');
+		$log = $this->createMock(type: SearchTrailLogInterface::class);
+		$log->expects($this->once())->method('countGrouped')
+			->with('user', $this->callback(callback: static fn (SearchTrailCriteria $c): bool => $c->filters === ['register' => 4] && $c->from === $from && $c->to === $to))
+			->willReturn(['ada' => 2, 'bob' => 1]);
+
+		$counts = (new CountableSearchTrail(log: $log))->countPerValue(new SearchTrailWindow(filters: ['register' => 4], created: new DateSpan(from: $from, to: $to)), 'user');
+
+		$this->assertSame(expected: ['ada' => 2, 'bob' => 1], actual: $counts);
+	}
+
 	public function testEveryDependencyIsBoundSoTheContainerCanBuildIt(): void {
 		$this->assertSame(expected: CountableSearchTrail::class, actual: ComplianceMapperBindings::BINDINGS[CountableSearchTrailInterface::class] ?? null);
 		foreach ((new ReflectionClass(CountableSearchTrail::class))->getConstructor()?->getParameters() ?? [] as $parameter) {
