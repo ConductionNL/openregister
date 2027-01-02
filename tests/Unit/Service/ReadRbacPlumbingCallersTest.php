@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/authorization-rbac/spec.md#scenario-an-explicit-system-read-still-works
+ * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -34,6 +34,8 @@ final class ReadRbacPlumbingCallersTest extends TestCase {
 
 	/**
 	 * The services whose definition reads are plumbing, relative to the app root.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 *
 	 * @return array<string, array{0: string}>
 	 */
@@ -87,6 +89,8 @@ final class ReadRbacPlumbingCallersTest extends TestCase {
 	 * Every register or schema find() in a plumbing service passes the flag, in the call or on the lines after it.
 	 *
 	 * @param string $file The service file.
+	 *
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 *
 	 * @return void
 	 */
