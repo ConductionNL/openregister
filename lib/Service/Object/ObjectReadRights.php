@@ -105,11 +105,25 @@ class ObjectReadRights implements ObjectReadRightsInterface {
 			return false;
 		}
 
-		$this->session->setVolatileActiveUser($user);
+		return $this->runAs(session: $this->session, user: $user, previous: $previous, check: $check);
+	}//end asUser()
+
+	/**
+	 * Run the check with the user as the volatile session user, and put the previous user back afterwards.
+	 *
+	 * @param IUserSession $session  The session.
+	 * @param IUser        $user     The user to check as.
+	 * @param IUser|null   $previous The session user before the switch.
+	 * @param callable     $check    The check.
+	 *
+	 * @return bool The check's answer.
+	 */
+	private function runAs(IUserSession $session, IUser $user, ?IUser $previous, callable $check): bool {
+		$session->setVolatileActiveUser($user);
 		try {
 			return $check();
 		} finally {
-			$this->session->setVolatileActiveUser($previous);
+			$session->setVolatileActiveUser($previous);
 		}
-	}//end asUser()
+	}//end runAs()
 }//end class
