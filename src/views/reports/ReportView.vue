@@ -10,7 +10,7 @@
 						{{ t('openregister', 'Back') }}
 					</NcButton>
 					<h1 class="viewHeaderTitleIndented">
-						{{ dashboard?.titel || t('openregister', 'Dashboard') }}
+						{{ dashboard?.title || t('openregister', 'Dashboard') }}
 					</h1>
 					<NcButton
 						variant="tertiary"
@@ -58,8 +58,8 @@
 						</NcActionButton>
 					</NcActions>
 				</div>
-				<p v-if="dashboard?.beschrijving">
-					{{ dashboard.beschrijving }}
+				<p v-if="dashboard?.description">
+					{{ dashboard.description }}
 				</p>
 			</div>
 
@@ -612,7 +612,7 @@ export default {
 				const response = await requestRender(id, format)
 				const filename =
 					this._extractFilename(response)
-					|| `${this.dashboard?.titel || 'dashboard'}.${format}`
+					|| `${this.dashboard?.title || 'dashboard'}.${format}`
 				saveBlob(response.data, filename)
 			} catch (e) {
 				showError(await this._downloadErrorMessage(e))

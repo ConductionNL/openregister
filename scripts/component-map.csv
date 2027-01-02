@@ -387,6 +387,7 @@ Controller/ObjectIntegrationsController.php,247,Controller,Integrations,Integrat
 Controller/ObjectOwnershipController.php,172,Controller,Access,Access/Controller/ObjectOwnershipController.php,0,,Core
 Controller/ObjectPermissionsController.php,85,Controller,Access,Access/Controller/ObjectPermissionsController.php,0,,Core
 Controller/ObjectReadStateController.php,124,Controller,Service,Service/Controller/ObjectReadStateController.php,0,,Core
+Controller/ObjectRelationGraphController.php,,Controller,,,,,Core
 Controller/ObjectRelationsController.php,542,Controller,Service,Service/Controller/ObjectRelationsController.php,0,,Core
 Controller/ObjectShareLinkController.php,137,Controller,Integrations,Integrations/Controller/ObjectShareLinkController.php,0,,Integrations
 Controller/ObjectSharingController.php,205,Controller,Access,Access/Controller/ObjectSharingController.php,0,,Core
@@ -627,10 +628,10 @@ Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
 Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Kernel
 Controller/Support/ObjectOwnershipControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectOwnershipControllerServices.php,0,,Core
+Controller/Support/ObjectRelationGraphServices.php,,Controller,,,,,Core
 Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,Service/Controller/Support/ObjectRelationsControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
-Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRelationsProvenance.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsProvenance.php,0,,Core
 Controller/Support/ObjectRelationsRecorder.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecorder.php,0,,Core
 Controller/Support/ObjectRelationsRecordings.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecordings.php,0,,Core
@@ -2111,6 +2112,9 @@ Repair/RegisterOpenRegisterWithDoriath.php,158,Repair,Integrations,Integrations/
 Repair/RegisterRiskLevelMetadata.php,19,Repair,Platform,Platform/Repair/RegisterRiskLevelMetadata.php,0,,Files
 Repair/RemoveRetiredCronJobs.php,45,Repair,Platform,Platform/Repair/RemoveRetiredCronJobs.php,0,,Platform
 Repair/RenameDutchColumns.php,194,Repair,Platform,Platform/Repair/RenameDutchColumns.php,0,,Platform
+Repair/Support/ColumnMover.php,125,Repair,Platform,Platform/Repair/Support/ColumnMover.php,0,,Platform
+Repair/RenameReportDashboardColumns.php,125,Repair,Platform,Platform/Repair/RenameReportDashboardColumns.php,0,,Platform
+Repair/RenameReportDashboardSchemaProperties.php,230,Repair,Platform,Platform/Repair/RenameReportDashboardSchemaProperties.php,0,,Platform
 Repair/Support/DutchColumnCatalogue.php,150,Repair,Platform,Platform/Repair/Support/DutchColumnCatalogue.php,0,,Platform
 Repair/NarrowMagicJsonColumns.php,,Repair,,,,,Core
 Repair/CreateMissingMagicTableIndexes.php,,Repair,,,,,Core
@@ -5331,7 +5335,7 @@ Service/TenancyCollaborators.php,,Service,,,,,Core
 Service/TenantDirectory.php,,Service,,,,,Core
 Service/TenantLifecycleServiceInterface.php,,Service,,,,,Core
 Service/TenantEnvironmentInterface.php,,Service,,,,,Core
-Service/TenantStatusInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TenantStatusInterface.php,,Service,,,,,Core
 Service/TenantTransitionsInterface.php,,Service,,,,,Core
 Service/TenantLogRedactorInterface.php,,Service,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
