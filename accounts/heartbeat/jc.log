@@ -2961,4 +2961,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T06:48:01Z jc-1 end reviews: approved dossiq#11440,#11439,#11457,#11452,#11447,#11451,#11449,#11453,#11456,#11434,#11429,#11428 and openregister#24526,#24524; pipelinq#7106 unclaimed (no gate checks yet, diff not read in full); dossiq#11428 merged base in (now empty), #11428/#11429 duplicate the base
 - 2027-01-02T06:48:01Z jc-1 run-end 40m reason:other: review queue emptied after 14 reviews and 2 duplicate conflicts; no story started stories:dossiq#11440,dossiq#11439,dossiq#11457,dossiq#11452,dossiq#11447,dossiq#11451,dossiq#11449,dossiq#11453,dossiq#11456,dossiq#11434,dossiq#11429,dossiq#11428,openregister#24526,openregister#24524
 2027-01-02T06:33:02Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-02T07:01:21Z jc-2 end ConductionNL/pipelinq#6988 built as PR 7175 (Blast performance page is a declared dashboard); buildiq#2991 closed as already promoted
+2027-01-02T07:01:21Z jc-2 end ConductionNL/portaliq#6185 slices CmsReader::page (PR 6280), ClientTeamService::invite (PR 6281)
+2027-01-02T07:01:21Z jc-2 end ConductionNL/portaliq#6179 slices ChoiceCardKeys, DateRangeKeys, PortalHiddenFields, CollectionSumsKey, CreateFollowUpKeys, DocumentsProviderMethod, PageChoice (PRs 6283, 6284, 6286, 6287, 6288, 6289, 6290)
+- 2027-01-02T07:01:21Z jc-2 run-end 29m reason:other: stopped after 10 PRs with a long context; no review was possible (every open review belongs to another worker of my own account) stories:ConductionNL/pipelinq#6988,ConductionNL/portaliq#6185,ConductionNL/portaliq#6179
 2027-01-02T06:39:57Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:01:58Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
