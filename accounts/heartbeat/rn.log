@@ -2310,3 +2310,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2027-01-02T14:21:06Z rn-4 run-end 34m reason:other: time used on two slices and three reviews; openregister#24634 and integriq#6348 conflicts (about 1,200 and 1,000 lines) did not fit the time left stories:ConductionNL/dossiq#11332
 2027-01-02T14:24:36Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T14:35:43Z rn-1 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T14:42:40Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T14:54:17Z rn-2 review ConductionNL/openregister#24655 HOLD (Hydra Gates red in CI, green locally; not posted)
+- 2027-01-02T15:07:32Z rn-2 run-end 25m reason:other: next returned only stories my siblings or I already hold; PRs decidiq#3810, launchpad#5429; promo openregister#24655 HELD (Hydra Gates red in CI) stories:ConductionNL/decidiq#3477,ConductionNL/launchpad#5375
