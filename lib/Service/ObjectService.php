@@ -54,6 +54,8 @@ use OCA\OpenRegister\Contract\ObjectDeletion as PublishedObjectDeletion;
 use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
 use OCA\OpenRegister\Contract\ObjectPatch as PublishedObjectPatch;
 use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
+use OCA\OpenRegister\Contract\SaveActor as PublishedSaveActor;
+use OCA\OpenRegister\Contract\SavePolicy as PublishedSavePolicy;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Adbar\Dot;
@@ -2687,25 +2689,71 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     ): ObjectEntity {
         return $this->saveAtTransitionBoundary(
             object: $object,
-            options: [
-                'extend'         => $options->extend,
-                'register'       => $options->target->register,
-                'schema'         => $options->target->schema,
-                'uuid'           => $options->uuid,
-                '_rbac'          => $_rbac,
-                '_multitenancy'  => $_multitenancy,
-                'silent'         => $options->policy->silent,
-                '_validation'    => $options->policy->validation,
-                'uploadedFiles'  => $options->uploadedFiles,
-                'currentUser'    => $options->actor->currentUser,
-                'failIfExists'   => $options->policy->failIfExists,
-                '_unowned'       => $options->actor->unowned,
-                '_dedupOverride' => $options->policy->dedupOverride,
-                '_owner'         => $options->actor->owner,
-                '_organisation'  => $options->actor->organisation,
-            ]
+            options: $this->saveRunOptions(options: $options, rbac: $_rbac, multitenancy: $_multitenancy)
         );
     }//end saveObject()
+
+    /**
+     * The options array a save run reads, built from the published save options.
+     *
+     * @param PublishedObjectSaveOptions $options      The published save options.
+     * @param bool                       $rbac         Whether RBAC checks apply.
+     * @param bool                       $multitenancy Whether multitenancy filtering applies.
+     *
+     * @return array<string, mixed> The save run's options.
+     *
+     * @spec exclude Private step of saveObject(); maps the value objects onto the run's option keys.
+     */
+    private function saveRunOptions(PublishedObjectSaveOptions $options, bool $rbac, bool $multitenancy): array
+    {
+        return [
+            'extend'        => $options->extend,
+            'register'      => $options->target->register,
+            'schema'        => $options->target->schema,
+            'uuid'          => $options->uuid,
+            '_rbac'         => $rbac,
+            '_multitenancy' => $multitenancy,
+            'uploadedFiles' => $options->uploadedFiles,
+        ] + self::savePolicyOptions(policy: $options->policy) + self::saveActorOptions(actor: $options->actor);
+    }//end saveRunOptions()
+
+    /**
+     * The save run's option keys that come from the save policy.
+     *
+     * @param PublishedSavePolicy $policy The save policy.
+     *
+     * @return array<string, mixed> The silent, validation, fail-if-exists and dedup-override options.
+     *
+     * @spec exclude Private step of saveObject(); maps the value object onto option keys.
+     */
+    private static function savePolicyOptions(PublishedSavePolicy $policy): array
+    {
+        return [
+            'silent'         => $policy->silent,
+            '_validation'    => $policy->validation,
+            'failIfExists'   => $policy->failIfExists,
+            '_dedupOverride' => $policy->dedupOverride,
+        ];
+    }//end savePolicyOptions()
+
+    /**
+     * The save run's option keys that come from the save actor.
+     *
+     * @param PublishedSaveActor $actor The save actor.
+     *
+     * @return array<string, mixed> The current user, unowned, owner and organisation options.
+     *
+     * @spec exclude Private step of saveObject(); maps the value object onto option keys.
+     */
+    private static function saveActorOptions(PublishedSaveActor $actor): array
+    {
+        return [
+            'currentUser'   => $actor->currentUser,
+            '_unowned'      => $actor->unowned,
+            '_owner'        => $actor->owner,
+            '_organisation' => $actor->organisation,
+        ];
+    }//end saveActorOptions()
 
     /**
      * Runs one save inside the automatic-transition boundary, with its scope kept local.
@@ -2988,11 +3036,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $renderedObject = $this->read->renderHandler->render(
             entity: $saved,
-            request: new RenderRequest(
-                selection: new RenderSelection(extend: ($run->options['extend'] ?? []), filter: [], fields: [], unset: []),
-                preloads: new RenderPreloads(registers: null, schemas: null, objects: []),
-                path: new RenderPath(depth: 0, visitedIds: [])
-            ),
+            request: self::saveRenderRequest(run: $run),
             _rbac: $run->options['_rbac'],
             _multitenancy: $run->options['_multitenancy']
         );
@@ -3001,6 +3045,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $renderedObject;
     }//end renderSave()
+
+    /**
+     * The render request for a saved object: the run's extend, no filter, from the top.
+     *
+     * @param ObjectSaveRun $run The save run.
+     *
+     * @return RenderRequest The render request.
+     *
+     * @spec exclude Private step of renderSave(); builds the request value object.
+     */
+    private static function saveRenderRequest(ObjectSaveRun $run): RenderRequest
+    {
+        return new RenderRequest(
+            selection: new RenderSelection(extend: ($run->options['extend'] ?? []), filter: [], fields: [], unset: []),
+            preloads: new RenderPreloads(registers: null, schemas: null, objects: []),
+            path: new RenderPath(depth: 0, visitedIds: [])
+        );
+    }//end saveRenderRequest()
 
     /**
      * Refuse a write the target does not take, and say whether the write must insert only.
@@ -3103,14 +3165,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function prepareObjectForSave(array $object, array $write): array
     {
-        // A schema that could not be resolved from the request is a structured
-        // 400 here, not a raw TypeError 500 in the steps below.
-        if ($this->currentSchema === null) {
-            throw new ValidationException(
-                message: 'Schema could not be resolved for this object; provide a valid register/schema.'
-            );
-        }
-
+        $this->assertSaveSchemaResolved();
         $this->enforceSystemOwned(object: $object, write: $write);
         $object = $this->applySaveDefaults(object: $object, isCreate: $write['isCreate']);
 
@@ -3122,6 +3177,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->assertSaveIsValid(object: $object, write: $write);
         return $object;
     }//end prepareObjectForSave()
+
+    /**
+     * Refuse a save whose schema could not be resolved from the request.
+     *
+     * It is a structured 400 here, not a raw TypeError 500 in the steps after it.
+     *
+     * @return void
+     *
+     * @throws ValidationException When no schema is set.
+     *
+     * @spec exclude Private step of prepareObjectForSave(); the guard itself.
+     */
+    private function assertSaveSchemaResolved(): void
+    {
+        if ($this->currentSchema === null) {
+            throw new ValidationException(
+                message: 'Schema could not be resolved for this object; provide a valid register/schema.'
+            );
+        }
+    }//end assertSaveSchemaResolved()
 
     /**
      * Refuse an API client's write that sets or changes a system-owned property, administrators included.
@@ -3155,12 +3230,44 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return;
         }
 
-        $stored = null;
-        if ($write['isCreate'] === false) {
-            $stored = ($this->writeRuleBaseline(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null)) ?? []);
+        $stored = $this->systemOwnedBaseline(object: $object, write: $write);
+        self::refuseSystemOwnedViolations(
+            violations: $owned->violations(schema: $this->currentSchema, payload: array_diff_key($object, ['@self' => true]), stored: $stored)
+        );
+    }//end enforceSystemOwned()
+
+    /**
+     * The stored values a system-owned check compares an update against; null for a create.
+     *
+     * @param array $object The object data as sent.
+     * @param array $write  The `uuid`, `isCreate` and optional `stored` row of this write.
+     *
+     * @return array|null The stored values, an empty array when none were found, or null for a create.
+     *
+     * @spec exclude Private step of enforceSystemOwned(); reads the baseline.
+     */
+    private function systemOwnedBaseline(array $object, array $write): ?array
+    {
+        if ($write['isCreate'] !== false) {
+            return null;
         }
 
-        $violations = $owned->violations(schema: $this->currentSchema, payload: array_diff_key($object, ['@self' => true]), stored: $stored);
+        return ($this->writeRuleBaseline(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null)) ?? []);
+    }//end systemOwnedBaseline()
+
+    /**
+     * Refuse a write with system-owned violations; a write without any passes.
+     *
+     * @param array $violations The violations, each with a `message`.
+     *
+     * @return void
+     *
+     * @throws WriteRuleRefusedException When there is at least one violation.
+     *
+     * @spec exclude Private step of enforceSystemOwned(); raises the refusal.
+     */
+    private static function refuseSystemOwnedViolations(array $violations): void
+    {
         if ($violations === []) {
             return;
         }
@@ -3169,7 +3276,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             message: implode(' ', array_column($violations, 'message')),
             violations: $violations
         );
-    }//end enforceSystemOwned()
+    }//end refuseSystemOwnedViolations()
 
     /**
      * Fills the defaults of the current schema and normalises date values.
@@ -3251,13 +3358,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         return $this->saveHandler->saveObject(
             data: $object,
-            options: new ObjectSaveOptions(
-                target: new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema),
-                uuid: $options['uuid'],
-                uploadedFiles: $options['uploadedFiles'],
-                policy: self::savePolicyOf(options: $options),
-                actor: self::saveActorOf(options: $options)
-            ),
+            options: $this->persistOptions(options: $options),
             guards: new ObjectSaveGuards(
                 rbac: $options['_rbac'],
                 multitenancy: $options['_multitenancy'],
@@ -3265,6 +3366,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             )
         );
     }//end persistObject()
+
+    /**
+     * The save options the save handler gets: this service's register and schema and the run's options.
+     *
+     * @param array $options The save run's options.
+     *
+     * @return ObjectSaveOptions The save options.
+     *
+     * @spec exclude Private step of persistObject(); builds the options value object.
+     */
+    private function persistOptions(array $options): ObjectSaveOptions
+    {
+        return new ObjectSaveOptions(
+            target: new ObjectFindTarget(register: $this->currentRegister, schema: $this->currentSchema),
+            uuid: $options['uuid'],
+            uploadedFiles: $options['uploadedFiles'],
+            policy: self::savePolicyOf(options: $options),
+            actor: self::saveActorOf(options: $options)
+        );
+    }//end persistOptions()
 
     /**
      * The save policy carried in a resolved save-options array.
@@ -3521,15 +3642,32 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $run->stored = $this->assertMayUpdateStored(request: $request);
             return $run->stored->getUuid();
         } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            $stored = $this->assertMayWriteUnseen(request: $request);
-            if ($stored === null) {
-                $this->refuseANumericUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
-                $this->refuseAnUpperCaseUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
-            }
-
-            return $stored;
+            return $this->authoriseUnseenWrite(request: $request);
         }
     }//end authoriseSave()
+
+    /**
+     * Authorise a write to a uuid this schema has no visible row for.
+     *
+     * A row hidden from the caller is refused or returned; a new object's uuid
+     * must not be numeric or upper case.
+     *
+     * @param SaveAccessRequest $request The write being authorised.
+     *
+     * @return string|null The stored uuid when a hidden row takes the write, else null (a create).
+     *
+     * @spec exclude Private step of authoriseSave(); the not-found branch.
+     */
+    private function authoriseUnseenWrite(SaveAccessRequest $request): ?string
+    {
+        $stored = $this->assertMayWriteUnseen(request: $request);
+        if ($stored === null) {
+            $this->refuseANumericUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
+            $this->refuseAnUpperCaseUuidForANewObject(uuid: $request->uuid, _rbac: $request->rbac);
+        }
+
+        return $stored;
+    }//end authoriseUnseenWrite()
 
     /**
      * Refuse a new object whose caller-chosen uuid is only digits.
@@ -3819,19 +3957,36 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         try {
-            // A soft-deleted row counts too: the write would land on it.
-            return $this->objectMapper->find(
-                identifier: $uuid,
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                includeDeleted: true,
-                _rbac: false,
-                _multitenancy: false
-            );
+            return $this->findStoredRowUnfiltered(uuid: $uuid);
         } catch (\OCP\AppFramework\Db\DoesNotExistException) {
             return null;
         }
     }//end hiddenStoredRow()
+
+    /**
+     * The stored row of a uuid in this register and schema, read without RBAC or multitenancy.
+     *
+     * A soft-deleted row counts too: the write would land on it.
+     *
+     * @param string $uuid The uuid.
+     *
+     * @return ObjectEntity The stored row.
+     *
+     * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such row.
+     *
+     * @spec exclude Private step of hiddenStoredRow(); the unfiltered lookup.
+     */
+    private function findStoredRowUnfiltered(string $uuid): ObjectEntity
+    {
+        return $this->objectMapper->find(
+            identifier: $uuid,
+            register: $this->currentRegister,
+            schema: $this->currentSchema,
+            includeDeleted: true,
+            _rbac: false,
+            _multitenancy: false
+        );
+    }//end findStoredRowUnfiltered()
 
     /**
      * Refuse a write to a stored draft the caller cannot read.
@@ -3915,31 +4070,41 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // Pre-validation cascading: Handle inversedBy properties BEFORE validation.
         // This creates related objects and replaces them with UUIDs so validation sees UUIDs, not objects.
         // Note: If currentRegister is NULL (e.g., for seedData objects), pass NULL as registerId.
-        $currentRegisterId = null;
-        if ($this->currentRegister !== null) {
-            $currentRegisterId = $this->currentRegister->getId();
-        }
-
         $cascadeResult = $this->removal->cascadingHandler->handlePreValidationCascading(
             object: $object,
             schema: $parentSchema,
             uuid: $uuid,
-            currentRegister: $currentRegisterId
+            currentRegister: $this->currentRegister?->getId()
         );
         // The handler returns an [array $object, ?string $uuid] tuple; offset 0
         // always exists, offset 1 may be null — keep the current uuid then.
         $object = $cascadeResult[0];
         $uuid   = ($cascadeResult[1] ?? $uuid);
 
-        // Restore the parent object's register and schema context after cascading.
-        // Entities, already resolved — clear the pending ref for the same reason
-        // as the restore in find().
-        $this->currentRegister  = $parentRegister;
-        $this->currentSchema    = $parentSchema;
-        $this->currentSchemaRef = null;
+        $this->restoreParentContext(register: $parentRegister, schema: $parentSchema);
 
         return [$object, $uuid];
     }//end handleCascadingWithContextPreservation()
+
+    /**
+     * Restore the parent object's register and schema context after cascading.
+     *
+     * Entities, already resolved: clear the pending ref for the same reason
+     * as the restore in find().
+     *
+     * @param Register|null $register The parent's register.
+     * @param Schema        $schema   The parent's schema.
+     *
+     * @return void
+     *
+     * @spec exclude Private step of handleCascadingWithContextPreservation(); the context restore.
+     */
+    private function restoreParentContext(?Register $register, Schema $schema): void
+    {
+        $this->currentRegister  = $register;
+        $this->currentSchema    = $schema;
+        $this->currentSchemaRef = null;
+    }//end restoreParentContext()
 
     /**
      * Validate an object when its schema has hard validation on, or when the write is a draft.
