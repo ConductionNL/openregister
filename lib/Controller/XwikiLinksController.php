@@ -41,7 +41,6 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\XwikiLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -133,7 +132,7 @@ class XwikiLinksController extends Controller {
 	 *   every user's picker lists, so there is no per-user Xwiki item to reach by id.
 	 */
 	public function link(string $register, string $schema, string $id): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(
+		$action = $this->linkActions()->linkByTexts(
 			params: ['pageReference'],
 			link: fn (ObjectEntity $object, string $pageReference) => $this->services->xwikiLinkService->linkPage(
 				$this->linkTargetOf(object: $object),
@@ -163,7 +162,7 @@ class XwikiLinksController extends Controller {
 	 *   multitenancy); the item is created through the administrator-configured Xwiki source.
 	 */
 	public function createAndLink(string $register, string $schema, string $id): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->linkByTexts(
+		$action = $this->linkActions()->linkByTexts(
 			params: ['space', 'title'],
 			link: fn (ObjectEntity $object, string $space, string $title) => $this->services->xwikiLinkService->createAndLinkPage(
 				$this->linkTargetOf(object: $object),
@@ -196,7 +195,7 @@ class XwikiLinksController extends Controller {
 	 *   multitenancy); the delete is scoped to that object's uuid.
 	 */
 	public function destroy(string $register, string $schema, string $id, string $pageRef): JSONResponse {
-		$action = (new LinkedSourceActions(request: $this->request))->unlink(
+		$action = $this->linkActions()->unlink(
 			unlink: fn (string $uuid) => $this->services->xwikiLinkService->unlinkPage($uuid, rawurldecode($pageRef))
 		);
 
@@ -218,7 +217,7 @@ class XwikiLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	public function available(): JSONResponse {
-		$result = $this->services->xwikiLinkService->getAvailablePages((new LinkedSourceActions(request: $this->request))->search());
+		$result = $this->services->xwikiLinkService->getAvailablePages($this->linkActions()->search());
 
 		// Unconfigured-source / upstream-down → 503 with details.cause so
 		// the picker renders its Configure-XWiki CTA (4-state UX).
@@ -253,7 +252,7 @@ class XwikiLinksController extends Controller {
 	 * @spec openspec/specs/integration-xwiki/spec.md
 	 */
 	public function search(): JSONResponse {
-		$result = $this->services->xwikiLinkService->searchPages((new LinkedSourceActions(request: $this->request))->searchPage());
+		$result = $this->services->xwikiLinkService->searchPages($this->linkActions()->searchPage());
 
 		// Unconfigured-source / upstream-down → 503 with details.cause so the
 		// consumer renders its Configure-XWiki / unavailable state (4-state UX).

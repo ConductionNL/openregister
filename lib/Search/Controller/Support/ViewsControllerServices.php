@@ -49,4 +49,15 @@ final class ViewsControllerServices {
 		public readonly ViewAlertsInterface $alerts,
 	) {
 	}//end __construct()
+
+	/**
+	 * The error answers of the saved-views API, logging to this bundle's logger.
+	 *
+	 * @return ViewResponsesInterface The answers.
+	 *
+	 * @spec openspec/specs/saved-search-views/spec.md
+	 */
+	public function responses(): ViewResponsesInterface {
+		return new ViewResponses(logger: $this->logger);
+	}//end responses()
 }//end class

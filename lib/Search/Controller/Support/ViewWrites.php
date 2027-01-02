@@ -70,14 +70,14 @@ final class ViewWrites {
 	 * Constructor.
 	 *
 	 * @param ViewsControllerServices $services  The views controller services.
-	 * @param ViewResponses           $responses The shared responses.
+	 * @param ViewResponsesInterface  $responses The shared responses.
 	 * @param IRequest                $request   The current request.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		ViewsControllerServices $services,
-		private readonly ViewResponses $responses,
+		private readonly ViewResponsesInterface $responses,
 		private readonly IRequest $request,
 	) {
 		$this->viewService = $services->views->viewService;

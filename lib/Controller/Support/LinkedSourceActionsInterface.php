@@ -1,0 +1,98 @@
+<?php
+
+/**
+ * OpenRegister linked source actions interface
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V.
+ *
+ * @category Controller
+ * @package  OCA\OpenRegister\Controller\Support
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @version GIT: <git_id>
+ *
+ * @link https://www.OpenRegister.nl
+ */
+
+declare(strict_types=1);
+
+namespace OCA\OpenRegister\Controller\Support;
+
+use Closure;
+use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+
+/**
+ * The link steps and picker params the Tier-2 link controllers use. Implemented by LinkedSourceActions.
+ *
+ * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+ */
+interface LinkedSourceActionsInterface {
+
+	/**
+	 * The optional `search` param of a picker, as a string.
+	 *
+	 * @return string|null The search, or null when absent.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	public function search(): ?string;
+
+	/**
+	 * The page of a free-text search: the query from `q`, else `search`, with `limit` and `offset`.
+	 *
+	 * @return ListQuery The page.
+	 *
+	 * @spec openspec/specs/integration-xwiki/spec.md
+	 */
+	public function searchPage(): ListQuery;
+
+	/**
+	 * An optional request param, as a string.
+	 *
+	 * @param string $param The param's name.
+	 *
+	 * @return string|null The value, or null when absent.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	public function optionalString(string $param): ?string;
+
+	/**
+	 * A step that links the item a required numeric id param names: 400 without it, 201 with the link.
+	 *
+	 * @param string  $param The id param's name.
+	 * @param Closure $link  Given the object and the id, links the item; returns the link.
+	 *
+	 * @return Closure The step.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	public function linkById(string $param, Closure $link): Closure;
+
+	/**
+	 * A step that links with required text params, read and checked in order: 400 for the first blank one, else 201.
+	 *
+	 * @param string[] $params The text params' names.
+	 * @param Closure  $link   Given the object and the texts (untrimmed), links the item; returns the link.
+	 *
+	 * @return Closure The step.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	public function linkByTexts(array $params, Closure $link): Closure;
+
+	/**
+	 * A step that removes a link of the object.
+	 *
+	 * @param Closure $unlink Given the object's uuid, removes the link.
+	 *
+	 * @return Closure The step.
+	 *
+	 * @spec openspec/specs/generic-integrations/spec.md#requirement-tier-2-integration-leaf-link-controller-contract
+	 */
+	public function unlink(Closure $unlink): Closure;
+}//end interface

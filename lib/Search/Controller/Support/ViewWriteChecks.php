@@ -51,14 +51,14 @@ final class ViewWriteChecks {
 	/**
 	 * Constructor.
 	 *
-	 * @param ViewerReachInterface $viewers   Who is asking, and how far they reach over views.
-	 * @param ViewResponses        $responses The refusal answers.
+	 * @param ViewerReachInterface   $viewers   Who is asking, and how far they reach over views.
+	 * @param ViewResponsesInterface $responses The refusal answers.
 	 *
 	 * @spec openspec/specs/saved-search-views/spec.md
 	 */
 	public function __construct(
 		private readonly ViewerReachInterface $viewers,
-		private readonly ViewResponses $responses,
+		private readonly ViewResponsesInterface $responses,
 	) {
 	}//end __construct()
 
