@@ -28,7 +28,9 @@ use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Db\TaskInboxFilter;
+use OCA\OpenRegister\Db\TaskInboxFlowNode;
 use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Db\TaskInboxStates;
 
 /**
  * Every open task an administrator reading `scope=all` would see, optionally
@@ -52,9 +54,9 @@ final class FlowProgressTaskReads {
 		return new TaskInboxCriteria(
 			audience: new TaskInboxAudience(uid: '', groupIds: [], isAdmin: true, scope: TaskInboxCriteria::SCOPE_ALL),
 			selection: new TaskInboxSelection(
-				filter: new TaskInboxFilter(isTerminal: false),
+				filter: new TaskInboxFilter(state: new TaskInboxStates(isTerminal: false)),
 				window: new TaskInboxDueWindow(overdueAt: $overdueAt),
-				anchor: new TaskInboxAnchor(flowId: $flowId)
+				anchor: new TaskInboxAnchor(flow: new TaskInboxFlowNode(flowId: $flowId))
 			)
 		);
 	}//end openTasks()

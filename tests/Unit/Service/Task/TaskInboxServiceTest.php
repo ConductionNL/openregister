@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
 use OCA\OpenRegister\Db\TaskInboxFilter;
 use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Db\TaskInboxStates;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Service\Task\InboxListing;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
@@ -170,7 +171,7 @@ class TaskInboxServiceTest extends TestCase {
 	public function testAStateFilterNarrowsTheQueryAndTheTotalNotThePage(): void {
 		$criteria = new TaskInboxCriteria(
 			audience: new TaskInboxAudience(uid: 'alice'),
-			selection: new TaskInboxSelection(filter: new TaskInboxFilter(states: [Task::STATE_ACTIVE]))
+			selection: new TaskInboxSelection(filter: new TaskInboxFilter(state: new TaskInboxStates(states: [Task::STATE_ACTIVE])))
 		);
 		$statesSeenByFind = null;
 		$statesSeenByCount = null;

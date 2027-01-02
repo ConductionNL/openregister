@@ -4949,8 +4949,10 @@ Db/TaskInboxAnchor.php,,Db,,,,,Processes
 Db/TaskInboxAudience.php,,Db,,,,,Processes
 Db/TaskInboxDueWindow.php,,Db,,,,,Processes
 Db/TaskInboxFilter.php,,Db,,,,,Processes
+Db/TaskInboxFlowNode.php,,Db,,,,,Processes
 Db/TaskInboxOrder.php,,Db,,,,,Processes
 Db/TaskInboxSelection.php,,Db,,,,,Processes
+Db/TaskInboxStates.php,,Db,,,,,Processes
 Db/TaskProjectionStateMapperInterface.php,,Db,,,,,Processes
 Db/TaskRelationMapperInterface.php,,Db,,,,,Processes
 Db/TaskSequenceMapperInterface.php,,Db,,,,,Processes

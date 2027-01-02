@@ -34,8 +34,7 @@ final class TaskInboxFilter {
 	/**
 	 * Constructor.
 	 *
-	 * @param array<int, string> $states     Restrict to these states.
-	 * @param bool|null          $isTerminal Restrict on terminality, or null for both.
+	 * @param TaskInboxStates    $state      Restrict on state and terminality.
 	 * @param string|null        $priority   Restrict to one priority.
 	 * @param string|null        $kind       When set, only tasks carrying this kind.
 	 * @param string|null        $term       When set, only tasks whose title or description holds every word of it.
@@ -43,8 +42,7 @@ final class TaskInboxFilter {
 	 * @spec openspec/specs/unified-search-provider/spec.md#requirement-nextcloud-search-finds-the-flow-tasks-a-user-may-see
 	 */
 	public function __construct(
-		public readonly array $states = [],
-		public readonly ?bool $isTerminal = null,
+		public readonly TaskInboxStates $state = new TaskInboxStates(),
 		public readonly ?string $priority = null,
 		public readonly ?string $kind = null,
 		public readonly ?string $term = null,
