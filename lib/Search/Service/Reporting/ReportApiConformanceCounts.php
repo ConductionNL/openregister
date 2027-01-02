@@ -96,6 +96,10 @@ class ReportApiConformanceCounts {
 			return (string)$filter;
 		}
 
+		if ($filter !== null) {
+			throw new InvalidArgumentException('A conformance source can name one register: the `register` filter MUST be a single id');
+		}
+
 		if ($run->source->register !== '') {
 			return $run->source->register;
 		}

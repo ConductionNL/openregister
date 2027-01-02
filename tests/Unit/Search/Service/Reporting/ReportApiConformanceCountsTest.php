@@ -103,6 +103,13 @@ class ReportApiConformanceCountsTest extends TestCase {
 		$this->counts()->data(self::sectionRun(['type' => 'total'], ['filters' => ['ipAddress' => '1.2.3.4']]));
 	}
 
+	public function testAListOfRegistersIsRefusedInsteadOfJudgingTheCombinedDocument(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('single id');
+
+		$this->counts()->data(self::sectionRun(['type' => 'total'], ['filters' => ['register' => ['a', 'b']]]));
+	}
+
 	public function testAGroupingOrColumnTheRulesCannotAnswerIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
