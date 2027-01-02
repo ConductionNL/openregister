@@ -81,8 +81,8 @@ final class CascadeChildren {
 		$children = [];
 		foreach ($table->schema->getProperties() as $propertyName => $property) {
 			if ($this->shapes->isCascadeProperty(property: $property) === true) {
-				$cascade   = new CascadeProperty(name: (string)$propertyName, definition: $property);
-				$children += $this->permittedChildrenOf(run: $run, link: new CascadeLink(owner: $table, property: $cascade));
+				$link      = $this->shapes->cascadeLink(owner: $table, name: (string)$propertyName, definition: $property);
+				$children += $this->permittedChildrenOf(run: $run, link: $link);
 			}
 		}
 
