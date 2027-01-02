@@ -51,12 +51,7 @@ use OCA\OpenRegister\Exception\MergeNotFullyReadableException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\ReadOnlyStamp;
-use OCA\OpenRegister\Service\Survivorship\MasterRecord;
-use OCA\OpenRegister\Service\Survivorship\GoldenRecordRequest;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
-use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
-use OCA\OpenRegister\Service\Survivorship\SurvivorshipTrustLookup;
-use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
@@ -109,7 +104,7 @@ class MergeService implements ObjectMergerInterface {
 	 *
 	 * @var string
 	 */
-	private const TRUST_CONFIGURATION_SCHEMA = 'trustConfiguration';
+	public const TRUST_CONFIGURATION_SCHEMA = 'trustConfiguration';
 
 	/**
 	 * Fallback reversal window (days) when the annotation omits `reversalWindowDays`.
@@ -153,20 +148,6 @@ class MergeService implements ObjectMergerInterface {
 	 * @var SchemaMapperInterface
 	 */
 	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Pure golden-record resolver, reused for recompute.
-	 *
-	 * @var SurvivorshipResolver
-	 */
-	private readonly SurvivorshipResolver $resolver;
-
-	/**
-	 * Pure trust-tier lookup + decay engine.
-	 *
-	 * @var TrustTierResolver
-	 */
-	private readonly TrustTierResolver $trustResolver;
 
 	/**
 	 * Mode-aware source-record resolver (embedded | reverseFk).
@@ -232,6 +213,13 @@ class MergeService implements ObjectMergerInterface {
 	private readonly MergeReverseFkRelinker $reverseFkRelinker;
 
 	/**
+	 * Resolves the survivor's golden record over both objects' source records and the trust tiers.
+	 *
+	 * @var MergeSurvivorRecompute
+	 */
+	private readonly MergeSurvivorRecompute $survivorRecompute;
+
+	/**
 	 * Wire collaborators.
 	 *
 	 * @param ObjectOperationsInterface $objectService Object read/write path (RBAC + tenant scoped).
@@ -251,14 +239,16 @@ class MergeService implements ObjectMergerInterface {
 		private readonly ?ReferenceRelinker $relinker=null,
 	) {
 		$this->schemaMapper         = $survivorship->schemaMapper;
-		$this->resolver             = $survivorship->resolver;
-		$this->trustResolver        = $survivorship->trustResolver;
 		$this->sourceRecordResolver = $survivorship->sourceRecordResolver;
 		$this->eventDispatcher      = $reporting->eventDispatcher;
 		$this->auditTrailMapper     = $reporting->auditTrailMapper;
 		$this->logger               = $reporting->logger;
 		$this->store                = new MergeObjectStore(objectService: $objectService);
 		$this->decisions            = new MergeFieldDecisions();
+		$this->survivorRecompute    = new MergeSurvivorRecompute(
+			objectService: $objectService,
+			survivorship: $survivorship
+		);
 		$this->reverseFkRelinker    = new MergeReverseFkRelinker(
 			objectService: $objectService,
 			store: $this->store,
@@ -358,7 +348,7 @@ class MergeService implements ObjectMergerInterface {
 	public function previewMerge(string $from, string $into): array {
 		$pair       = $this->previewPair(from: $from, into: $into);
 		$config     = $pair->config;
-		$resolution = $this->recomputeSurvivor(pair: $pair);
+		$resolution = $this->survivorRecompute->recomputeSurvivor(pair: $pair, survivorshipConfig: $this->getSurvivorshipConfig(schema: $pair->schema));
 
 		$now = new DateTimeImmutable();
 
@@ -631,7 +621,10 @@ class MergeService implements ObjectMergerInterface {
 			return null;
 		}
 
-		$preMergeResolution = $this->recomputeSurvivor(pair: $run->pair);
+		$preMergeResolution = $this->survivorRecompute->recomputeSurvivor(
+			pair: $run->pair,
+			survivorshipConfig: $this->getSurvivorshipConfig(schema: $run->pair->schema)
+		);
 		$decision           = new MergeDecision(decisions: $decisions, decidedBy: $run->instruction->mergedBy, reason: $run->instruction->reason);
 
 		return $this->decisions->overridesFromDecisions(
@@ -750,7 +743,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function survivorPayload(MergeRun $run): array {
 		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $run->pair->schema);
-		$resolution         = $this->resolveSurvivor(run: $run, survivorshipConfig: $survivorshipConfig);
+		$resolution         = $this->survivorRecompute->resolveSurvivor(run: $run, survivorshipConfig: $survivorshipConfig);
 
 		foreach (($run->overrides ?? []) as $property => $override) {
 			$run->intoData[$property] = $override['value'];
@@ -765,25 +758,6 @@ class MergeService implements ObjectMergerInterface {
 
 		return $run->intoData;
 	}//end survivorPayload()
-
-	/**
-	 * The golden record and provenance the resolver makes of both objects' sources.
-	 *
-	 * @param MergeRun             $run                The merge.
-	 * @param array<string, mixed> $survivorshipConfig The `x-openregister-survivorship` block.
-	 *
-	 * @return array<string, mixed> The resolution.
-	 */
-	private function resolveSurvivor(MergeRun $run, array $survivorshipConfig): array {
-		return $this->resolver->resolve(
-			request: new GoldenRecordRequest(
-				sourceRecords: $this->survivorSources(pair: $run->pair, intoData: $run->intoData),
-				config: $survivorshipConfig,
-				trust: $this->survivorTrust(pair: $run->pair),
-				overrides: $run->overrides
-			)
-		);
-	}//end resolveSurvivor()
 
 	/**
 	 * Persist the merge-operation row with the pre-merge snapshot.
@@ -1042,94 +1016,6 @@ class MergeService implements ObjectMergerInterface {
 	}//end normaliseRoundTripDates()
 
 	/**
-	 * Recompute the survivor's golden record over the union of both objects'
-	 * linked source records, via the pure `SurvivorshipResolver`, with no
-	 * per-property decisions applied.
-	 *
-	 * @param MergePair $pair Both objects, the resolved schema (survivorship config + trust rows)
-	 *                        and the `x-openregister-merge` annotation.
-	 *
-	 * @return array{goldenRecord: array<string, mixed>, attributeProvenance: array<string, mixed>}
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 */
-	private function recomputeSurvivor(MergePair $pair): array {
-		return $this->resolver->resolve(
-			request: new GoldenRecordRequest(
-				sourceRecords: $this->survivorSources(pair: $pair, intoData: $pair->intoObject->getObject()),
-				config: $this->getSurvivorshipConfig(schema: $pair->schema),
-				trust: $this->survivorTrust(pair: $pair)
-			)
-		);
-	}//end recomputeSurvivor()
-
-	/**
-	 * The union of both masters' source records, via the mode-aware resolver.
-	 *
-	 * Embedded: reads each payload's `sourceLinkField`. Reverse-FK: queries
-	 * each master's uuid — this is correct both for preview (the loser's
-	 * sources still point at the loser) and after relink at execute time (they
-	 * now point at the survivor; the loser query then yields none). A
-	 * single-valued back-reference means no source is double-counted.
-	 *
-	 * @param MergePair            $pair     Both objects and their schema.
-	 * @param array<string, mixed> $intoData The survivor payload (already relinked at execute time).
-	 *
-	 * @return array<int, mixed> The source records.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 */
-	private function survivorSources(MergePair $pair, array $intoData): array {
-		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $pair->schema);
-
-		return array_merge(
-			$this->sourceRecordResolver->resolveSources(
-				master: self::masterRecordOf(object: $pair->intoObject, data: $intoData),
-				config: $survivorshipConfig
-			),
-			$this->sourceRecordResolver->resolveSources(
-				master: self::masterRecordOf(object: $pair->fromObject, data: $pair->fromObject->getObject()),
-				config: $survivorshipConfig
-			)
-		);
-	}//end survivorSources()
-
-	/**
-	 * A master as the source resolver reads it: its data, uuid and register.
-	 *
-	 * @param ObjectEntity         $object The master object.
-	 * @param array<string, mixed> $data   The data to resolve from.
-	 *
-	 * @return MasterRecord The master.
-	 */
-	private static function masterRecordOf(ObjectEntity $object, array $data): MasterRecord {
-		return new MasterRecord(data: $data, uuid: (string)$object->getUuid(), register: (string)$object->getRegister());
-	}//end masterRecordOf()
-
-	/**
-	 * The trust lookup the resolver ranks the pair's source records with.
-	 *
-	 * @param MergePair $pair The pair; its annotation, survivorship block or schema slug names the entity type.
-	 *
-	 * @return SurvivorshipTrustLookup
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 */
-	private function survivorTrust(MergePair $pair): SurvivorshipTrustLookup {
-		$survivorshipConfig = $this->getSurvivorshipConfig(schema: $pair->schema);
-		$entityType         = (string)(
-			$pair->config['entityType'] ?? $survivorshipConfig['entityType'] ?? ($pair->schema?->getSlug() ?? '')
-		);
-
-		return new SurvivorshipTrustLookup(
-			entityType: $entityType,
-			trustRows: $this->loadTrustRows(entityType: $entityType),
-			trustResolver: $this->trustResolver,
-			asOf: new DateTimeImmutable()
-		);
-	}//end survivorTrust()
-
-	/**
 	 * Resolve a source-record entry's own uuid (for the snapshot's
 	 * `sourceLinks` map), from either an embedded record or a plain
 	 * uuid/id reference string.
@@ -1244,45 +1130,4 @@ class MergeService implements ObjectMergerInterface {
 		return [];
 	}//end getSurvivorshipConfig()
 
-	/**
-	 * Load the candidate trust-configuration rows for an entity type via the
-	 * OR-owned `trustConfiguration` register (RBAC + tenant scoped).
-	 *
-	 * @param string $entityType Entity type to scope the lookup.
-	 *
-	 * @return array<int, array<string, mixed>> Trust-configuration rows.
-	 *
-	 * @spec openspec/specs/mdm-merge/spec.md
-	 */
-	private function loadTrustRows(string $entityType): array {
-		if ($entityType === '') {
-			return [];
-		}
-
-		$rows = [];
-		foreach ($this->trustObjects(entityType: $entityType) as $object) {
-			if ($object instanceof ObjectEntity) {
-				$rows[] = $object->getObject();
-			}
-		}
-
-		return $rows;
-	}//end loadTrustRows()
-
-	/**
-	 * The trust-configuration objects of one entity type; none when they cannot be read.
-	 *
-	 * @param string $entityType The entity type.
-	 *
-	 * @return array<int, mixed> The objects found.
-	 */
-	private function trustObjects(string $entityType): array {
-		try {
-			$filters = ['schema' => self::TRUST_CONFIGURATION_SCHEMA, 'entityType' => $entityType];
-			return $this->objectService->findAll(['filters' => $filters], _rbac: true, _multitenancy: true);
-		} catch (Throwable) {
-			return [];
-		}
-
-	}//end trustObjects()
 }//end class

@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
 use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeReverser;
 use OCA\OpenRegister\Service\Merge\MergeService;
+use OCA\OpenRegister\Service\Merge\MergeSurvivorRecompute;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
 use OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan;
@@ -138,6 +139,20 @@ final class MergeServiceHelpersTest extends TestCase {
 
 		return (new ReflectionMethod(MergeReadabilityGuard::class, $method))->invokeArgs($guard, $args);
 	}//end callGuard()
+
+	/**
+	 * Invoke a private method of the service's survivor recompute.
+	 *
+	 * @param string $method The method name
+	 * @param array  $args   Named arguments
+	 *
+	 * @return mixed The return value.
+	 */
+	private function callRecompute(string $method, array $args) {
+		$recompute = (new \ReflectionProperty(MergeService::class, 'survivorRecompute'))->getValue($this->service);
+
+		return (new ReflectionMethod(MergeSurvivorRecompute::class, $method))->invokeArgs($recompute, $args);
+	}//end callRecompute()
 
 	/**
 	 * Invoke a method of the service's reverse-FK relinker.
@@ -326,7 +341,7 @@ final class MergeServiceHelpersTest extends TestCase {
 		$this->objectService->expects($this->never())->method('findAll');
 
 		$this->assertSame([], $this->call('getSurvivorshipConfig', ['schema' => null]));
-		$this->assertSame([], $this->call('loadTrustRows', ['entityType' => '']));
+		$this->assertSame([], $this->callRecompute('loadTrustRows', ['entityType' => '']));
 	}//end testNoSchemaAndNoEntityTypeYieldNothing()
 
 	/**
