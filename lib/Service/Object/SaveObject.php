@@ -477,6 +477,23 @@ class SaveObject implements SaveObjectInterface {
 			return;
 		}
 
+		$this->assertWritableOrRecordRefusal(resolver: $resolver, target: $target, activeOrgUuids: $activeOrgUuids);
+	}//end refuseSharedMasterDataWrite()
+
+	/**
+	 * Refuse a write on a resource the acting organisations only consume, and record the refusal first.
+	 *
+	 * @param SharedMasterDataService $resolver       The shared master data resolver.
+	 * @param ObjectWriteTarget       $target         The register and schema being written.
+	 * @param array<int, string>      $activeOrgUuids The acting user's organisations, never empty.
+	 *
+	 * @return void
+	 *
+	 * @throws SharedMasterDataWriteException When the acting organisation only consumes the resource.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
+	 */
+	private function assertWritableOrRecordRefusal(SharedMasterDataService $resolver, ObjectWriteTarget $target, array $activeOrgUuids): void {
 		try {
 			$this->assertTargetWritable(resolver: $resolver, target: $target, activeOrgUuids: $activeOrgUuids);
 		} catch (SharedMasterDataWriteException $refusal) {
@@ -487,7 +504,7 @@ class SaveObject implements SaveObjectInterface {
 
 			throw $refusal;
 		}//end try
-	}//end refuseSharedMasterDataWrite()
+	}//end assertWritableOrRecordRefusal()
 
 	/**
 	 * Ask the shared master data guard whether the target's register and schema rows accept this write.
@@ -616,19 +633,8 @@ class SaveObject implements SaveObjectInterface {
 		$actorId = $this->sessionActorId();
 
 		try {
-			$redactor = $this->tenantLogRedactor();
-			$options  = new SharedMasterDataRefusalOptions(
-				context: $redactor->redact(context: $context),
-				target: new AuditedObject(register: $context['register'], schema: $context['schema'], objectUuid: $context['objectUuid']),
-				actor: new NamedActor(id: $actorId, name: $redactor->pseudonym(userId: $actorId))
-			);
 			$this->records->auditTrailMapper->recordSharedMasterDataRefusal(
-				refusal: new SharedMasterDataRefusal(
-					holderOrganisation: $refusal->getHolderUuid(),
-					sourceOrganisation: ($context['sourceOrganisation'] ?? ''),
-					resourceType: $refusal->getResourceType(),
-					options: $options
-				)
+				refusal: $this->sharedRefusalRecord(refusal: $refusal, context: $context, actorId: $actorId)
 			);
 		} catch (\Throwable $e) {
 			// Best effort by design: see the docblock on refuseSharedMasterDataWrite(). The
@@ -640,6 +646,33 @@ class SaveObject implements SaveObjectInterface {
 			);
 		}//end try
 	}//end auditSharedRefusal()
+
+	/**
+	 * The audit record of one refused cross-entity write, with the context redacted and the actor pseudonymised.
+	 *
+	 * @param SharedMasterDataWriteException $refusal The refusal.
+	 * @param array<string, mixed>           $context The refusal's context from sharedRefusalContext().
+	 * @param string|null                    $actorId The acting user.
+	 *
+	 * @return SharedMasterDataRefusal
+	 *
+	 * @spec openspec/specs/tenant-isolation-audit/spec.md#requirement-a-log-line-names-the-tenant-pseudonymously-and-never-carries-a-secret-req-sle-003
+	 */
+	private function sharedRefusalRecord(SharedMasterDataWriteException $refusal, array $context, ?string $actorId): SharedMasterDataRefusal {
+		$redactor = $this->tenantLogRedactor();
+		$options  = new SharedMasterDataRefusalOptions(
+			context: $redactor->redact(context: $context),
+			target: new AuditedObject(register: $context['register'], schema: $context['schema'], objectUuid: $context['objectUuid']),
+			actor: new NamedActor(id: $actorId, name: $redactor->pseudonym(userId: $actorId))
+		);
+
+		return new SharedMasterDataRefusal(
+			holderOrganisation: $refusal->getHolderUuid(),
+			sourceOrganisation: ($context['sourceOrganisation'] ?? ''),
+			resourceType: $refusal->getResourceType(),
+			options: $options
+		);
+	}//end sharedRefusalRecord()
 
 	/**
 	 * A service from the injected app container, or null when there is no container,
@@ -1215,7 +1248,6 @@ class SaveObject implements SaveObjectInterface {
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
 	 */
 	private function cascadeObjects(CascadeRun $run, Schema $schema): array {
 		try {
@@ -1224,6 +1256,24 @@ class SaveObject implements SaveObjectInterface {
 			return $run->data;
 		}
 
+		$this->cascadeProperties(run: $run, properties: $properties);
+
+		return $run->data;
+	}//end cascadeObjects()
+
+	/**
+	 * Cascade the object properties of a schema, then its array properties, into the run's data.
+	 *
+	 * @param CascadeRun           $run        The cascade pass; its data is rewritten in place.
+	 * @param array<string, mixed> $properties The schema's property definitions.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CascadeRules is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function cascadeProperties(CascadeRun $run, array $properties): void {
 		// Single object properties first, then array properties, as each pass rewrites the data.
 		$objectProperties = array_filter($properties, fn (array $property) => CascadeRules::isObjectProperty(property: $property));
 		$arrayObjProps = array_filter($properties, fn (array $property) => CascadeRules::isArrayProperty(property: $property));
@@ -1238,9 +1288,7 @@ class SaveObject implements SaveObjectInterface {
 			$run->definition = $definition;
 			$this->cascadeArrayProperty(run: $run);
 		}
-
-		return $run->data;
-	}//end cascadeObjects()
+	}//end cascadeProperties()
 
 	/**
 	 * Cascade the single object of the run's property into its own object.
@@ -1602,17 +1650,7 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function orphanScope(ObjectEntity $objectEntity, array $definition): array {
-		$subSchemaRef = $definition['items']['$ref'] ?? $definition['$ref'] ?? null;
-		$subSchemaId = null;
-		if ($subSchemaRef !== null) {
-			$subSchemaId = $this->resolveSchemaReference(reference: $subSchemaRef, register: $objectEntity->getRegister());
-		}
-
-		$subSchema = null;
-		if ($subSchemaId !== null) {
-			$subSchema = $this->getCachedSchema(schemaId: $subSchemaId);
-		}
-
+		$subSchema   = $this->orphanSubSchema(objectEntity: $objectEntity, definition: $definition);
 		$subRegister = null;
 		if ($objectEntity->getRegister() !== null) {
 			$subRegister = $this->getCachedRegister(registerId: $objectEntity->getRegister());
@@ -1625,6 +1663,30 @@ class SaveObject implements SaveObjectInterface {
 			'parent' => $objectEntity->getUuid(),
 		];
 	}//end orphanScope()
+
+	/**
+	 * The schema of a cascading property's sub-objects, or null when its reference does not resolve.
+	 *
+	 * @param ObjectEntity $objectEntity The parent object.
+	 * @param array        $definition   The property definition.
+	 *
+	 * @return Schema|null
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function orphanSubSchema(ObjectEntity $objectEntity, array $definition): ?Schema {
+		$subSchemaRef = $definition['items']['$ref'] ?? $definition['$ref'] ?? null;
+		if ($subSchemaRef === null) {
+			return null;
+		}
+
+		$subSchemaId = $this->resolveSchemaReference(reference: $subSchemaRef, register: $objectEntity->getRegister());
+		if ($subSchemaId === null) {
+			return null;
+		}
+
+		return $this->getCachedSchema(schemaId: $subSchemaId);
+	}//end orphanSubSchema()
 
 	/**
 	 * Cascade a single object form an object in the source data
@@ -2131,16 +2193,7 @@ class SaveObject implements SaveObjectInterface {
 			throw new InvalidArgumentException('An object save names the schema it validates against');
 		}
 
-		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
-		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
-
-		$call = new ObjectSaveCall();
-		$call->flags = $this->saveFlags(options: $options, guards: $guards);
-		$call->data = $data;
-		$call->selfData = $selfData;
-		$call->uuid = $uuid;
-		$call->stored = $guards->stored;
+		$call = $this->newSaveCall(data: $data, schema: $schema, options: $options, guards: $guards);
 		$this->takeDedupOverrideFromBody(call: $call);
 		$this->readClientCauseAttempt(call: $call);
 
@@ -2152,6 +2205,33 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->saveInNestedTransaction(call: $call);
 	}//end saveObject()
+
+	/**
+	 * The save call of one object: its own identity split from the data, the uploaded files put in, and the flags.
+	 *
+	 * @param array             $data    The object data to save.
+	 * @param mixed             $schema  The schema the save validates against.
+	 * @param ObjectSaveOptions $options The save's options.
+	 * @param ObjectSaveGuards  $guards  The save's guards and the stored row, when known.
+	 *
+	 * @return ObjectSaveCall
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function newSaveCall(array $data, mixed $schema, ObjectSaveOptions $options, ObjectSaveGuards $guards): ObjectSaveCall {
+		// Extract UUID and @self metadata from data, then put the uploaded files in.
+		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
+		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
+
+		$call = new ObjectSaveCall();
+		$call->flags = $this->saveFlags(options: $options, guards: $guards);
+		$call->data = $data;
+		$call->selfData = $selfData;
+		$call->uuid = $uuid;
+		$call->stored = $guards->stored;
+
+		return $call;
+	}//end newSaveCall()
 
 	/**
 	 * The flags of one save, read from its options and guards.
@@ -2205,14 +2285,25 @@ class SaveObject implements SaveObjectInterface {
 				save: fn (): ObjectEntity => $this->saveResolvedObject(call: $call)
 			);
 		} catch (\Throwable $e) {
-			if ($this->writing->nestedSave->isOpen() === false) {
-				$this->cascade()->createdSubObjects = [];
-				$this->cascade()->pendingOrphans = [];
-			}
+			$this->forgetCascadeOnceClosed();
 
 			throw $e;
 		}
 	}//end saveInNestedTransaction()
+
+	/**
+	 * Forget the sub-objects and orphans a failed save queued, once no outer save transaction is still open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function forgetCascadeOnceClosed(): void {
+		if ($this->writing->nestedSave->isOpen() === false) {
+			$this->cascade()->createdSubObjects = [];
+			$this->cascade()->pendingOrphans = [];
+		}
+	}//end forgetCascadeOnceClosed()
 
 	/**
 	 * Whether this save opens the write transaction when none is open yet.
@@ -2574,9 +2665,7 @@ class SaveObject implements SaveObjectInterface {
 			return $delegated;
 		}
 
-		$this->normalizeCallTranslations(call: $call);
-		$this->guardPropertyAuthorization(call: $call);
-		$this->guardClassificationFloor(call: $call);
+		$this->prepareLocalSave(call: $call);
 
 		$existingObject = $this->existingObjectForSave(call: $call);
 		if ($existingObject !== null) {
@@ -2585,6 +2674,21 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->createNewForSave(call: $call);
 	}//end saveResolvedObject()
+
+	/**
+	 * Normalise a locally stored save's translations, then refuse it on property authorization or the classification floor.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function prepareLocalSave(ObjectSaveCall $call): void {
+		$this->normalizeCallTranslations(call: $call);
+		$this->guardPropertyAuthorization(call: $call);
+		$this->guardClassificationFloor(call: $call);
+	}//end prepareLocalSave()
 
 	/**
 	 * Hand a persisting write on a schema served from an external source to that source.
