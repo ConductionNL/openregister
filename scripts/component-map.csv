@@ -5900,6 +5900,7 @@ Controller/Support/WebhookOwnership.php,,Controller,,,,,Integrations
 Controller/Support/WebhookActionRef.php,,Controller,,,,,Integrations
 Controller/Support/WebhookAccess.php,,Controller,,,,,Integrations
 Controller/Support/WebhookDesks.php,,Controller,,,,,Integrations
+Controller/Support/WebhookRequestParams.php,,Controller,,,,,Integrations
 Controller/Support/WebhookFailedDelivery.php,,Controller,,,,,Integrations
 Controller/Support/WebhookFailures.php,,Controller,,,,,Integrations
 Controller/Support/WebhookLogViews.php,,Controller,,,,,Integrations
@@ -7416,6 +7417,8 @@ Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportGroupedColumns.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupedSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupedTable.php,,Search,,,,,Search
+Search/Service/Reporting/ReportMetricCalls.php,,Search,,,,,Search
+Search/Service/Reporting/ReportMetricCursor.php,,Search,,,,,Search
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
