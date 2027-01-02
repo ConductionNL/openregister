@@ -2187,3 +2187,5 @@
 2027-01-02T14:12:42Z portaliq story portaliq#6473 not linked under epic #5080
 2027-01-02T14:12:43Z portaliq feature/refactoring #6463 red told on portaliq#5080 (story #6473)
 2027-01-02T14:12:56Z humaniq feature/refactoring #2326 held: needs a bypass (ruleset blocks a normal merge)
+2027-01-02T15:10:57Z pipelinq feature/refactoring #7206 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T15:11:08Z integriq feature/test-coverage #6348 held: needs a bypass (ruleset blocks a normal merge)
