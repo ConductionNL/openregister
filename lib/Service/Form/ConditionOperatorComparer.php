@@ -82,23 +82,11 @@ class ConditionOperatorComparer {
 	 * @return string Its comparison form.
 	 */
 	private function normalise(mixed $value): string {
-		if ($value === null) {
-			return '';
-		}
-
-		if ($value === true) {
-			return 'true';
-		}
-
-		if ($value === false) {
-			return 'false';
-		}
-
-		if (is_scalar($value) === true) {
-			return (string)$value;
-		}
-
-		return '';
+		return match (true) {
+			is_bool($value) => var_export($value, true),
+			is_scalar($value) => (string)$value,
+			default => '',
+		};
 	}//end normalise()
 
 	/**

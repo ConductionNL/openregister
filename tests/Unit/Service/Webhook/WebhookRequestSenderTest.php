@@ -50,7 +50,7 @@ final class WebhookRequestSenderTest extends TestCase {
 	 */
 	private array $seen = [];
 
-	private function sender(string $body = 'ok', int $status = 200): WebhookRequestSender {
+	private function sender(string $body = 'ok', int $status = 200, bool $allowPrivate = false): WebhookRequestSender {
 		$client = $this->createMock(GuzzleClient::class);
 		$client->method('request')->willReturnCallback(
 			function (string $method, $uri, array $options) use ($body, $status): GuzzleResponse {
@@ -69,7 +69,8 @@ final class WebhookRequestSenderTest extends TestCase {
 		return new WebhookRequestSender(
 			client: $client,
 			guard: new OutboundUrlGuard(addresses: $addresses, label: 'Webhook target URL'),
-			capBody: static fn (string $text): string => substr($text, 0, 4)
+			capBody: static fn (string $text): string => substr($text, 0, 4),
+			allowPrivate: $allowPrivate
 		);
 	}//end sender()
 
@@ -84,8 +85,7 @@ final class WebhookRequestSenderTest extends TestCase {
 	public function testSendPostsTheJsonPayloadAndCapsTheBody(): void {
 		$result = $this->sender(body: 'abcdefgh', status: 201)->send(
 			delivery: $this->delivery(),
-			payload: ['id' => 5],
-			allowPrivate: false
+			payload: ['id' => 5]
 		);
 
 		$this->assertSame(['status_code' => 201, 'body' => 'abcd'], $result, 'the body passes through the cap');
@@ -96,7 +96,7 @@ final class WebhookRequestSenderTest extends TestCase {
 	}//end testSendPostsTheJsonPayloadAndCapsTheBody()
 
 	public function testGetSendsThePayloadAsQuery(): void {
-		$this->sender()->send(delivery: $this->delivery(method: 'get'), payload: ['a' => 'b'], allowPrivate: false);
+		$this->sender()->send(delivery: $this->delivery(method: 'get'), payload: ['a' => 'b']);
 
 		$this->assertSame(['a' => 'b'], $this->seen['options']['query']);
 		$this->assertArrayNotHasKey('json', $this->seen['options']);
@@ -105,7 +105,7 @@ final class WebhookRequestSenderTest extends TestCase {
 	}//end testGetSendsThePayloadAsQuery()
 
 	public function testAGuardedHookIsPinnedAndFollowsNoRedirect(): void {
-		$options = $this->sender()->options(delivery: $this->delivery(), payload: [], allowPrivate: false);
+		$options = $this->sender()->options(delivery: $this->delivery(), payload: []);
 
 		$this->assertFalse($options['allow_redirects'], 'a redirect would leave the pinned address');
 		if (defined('CURLOPT_RESOLVE') === true) {
@@ -117,7 +117,7 @@ final class WebhookRequestSenderTest extends TestCase {
 		$sender = $this->sender();
 
 		try {
-			$sender->send(delivery: $this->delivery(url: 'http://10.0.0.5/hook'), payload: [], allowPrivate: false);
+			$sender->send(delivery: $this->delivery(url: 'http://10.0.0.5/hook'), payload: []);
 			$this->fail('a private target must be refused');
 		} catch (RuntimeException $e) {
 			$this->assertStringContainsString('Webhook target URL', $e->getMessage());
@@ -127,7 +127,7 @@ final class WebhookRequestSenderTest extends TestCase {
 	}//end testAPrivateTargetIsRefusedBeforeAnyRequest()
 
 	public function testAPrivateOptInFollowsRedirectsAndChecksEachHop(): void {
-		$options = $this->sender()->options(delivery: $this->delivery(url: 'http://10.0.0.5/hook'), payload: [], allowPrivate: true);
+		$options = $this->sender(allowPrivate: true)->options(delivery: $this->delivery(url: 'http://10.0.0.5/hook'), payload: []);
 
 		$this->assertIsArray($options['allow_redirects']);
 		$this->assertArrayNotHasKey('curl', $options, 'an opted-in hook is not pinned');

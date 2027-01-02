@@ -45,6 +45,7 @@ partially failed, failed) MUST be written through the audited object write path.
 
 - **WHEN** a list moves through review → approved → in-progress → completed
 - **THEN** each transition is a persisted, audited write on the transfer-list object
+- @e2e exclude {a background job with no screen of its own; asserted by phpunit:BackgroundJob\TransferExecutionJobStatusHistoryTest::testApprovedListIsSavedInProgressBeforeDeliveryAndCompletedAfter}
 
 ### Requirement: Immutable proof-of-transfer record per transferred object
 For every object confirmed transferred, OpenRegister SHALL create a durable proof-of-transfer

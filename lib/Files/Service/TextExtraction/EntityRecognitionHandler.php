@@ -935,20 +935,131 @@ class EntityRecognitionHandler implements TextEntityDetectorInterface, EntityVoc
 	}//end detectWithLLM()
 
 	/**
-	 * Detect entities using hybrid approach (combines multiple methods).
+	 * The entities the local patterns and OpenAnonymiser find together.
+	 *
+	 * Each entity says which method found it (`detectionMethod`), an entity both find at the
+	 * same place is kept once, and when OpenAnonymiser is not configured or does not answer the
+	 * pattern results stand and the failure is logged.
 	 *
 	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
 	 *
-	 * @return array Detected entities with type, value, category, position, and confidence.
+	 * @return array The merged entities.
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
 	 */
 	private function detectWithHybrid(EntityDetectionQuery $query): array {
-		// Start with regex for fast detection.
-		$regexEntities = $this->detectWithRegex(query: $query);
+		$found = self::taggedWith(entities: $this->detectWithRegex(query: $query), method: self::METHOD_REGEX);
+		$model = $this->hybridModelEntities(query: $query);
+		if ($model === null) {
+			return $found;
+		}
 
-		// TODO: Add Presidio validation for higher confidence.
-		// TODO: Add LLM validation for ambiguous cases.
-		return $regexEntities;
+		return self::withoutDoubles(entities: [...$found, ...self::taggedWith(entities: $model, method: self::METHOD_OPENANONYMISER)]);
 	}//end detectWithHybrid()
+
+	/**
+	 * What OpenAnonymiser finds for a hybrid run, or null when it is not configured or failed (logged).
+	 *
+	 * @param EntityDetectionQuery $query Text, entity filter and minimum confidence.
+	 *
+	 * @return array|null The entities, null when the pattern results must stand alone.
+	 */
+	private function hybridModelEntities(EntityDetectionQuery $query): ?array {
+		try {
+			$model = $this->openAnonymiser->analyze(query: $query);
+		} catch (Exception $e) {
+			$this->logHybridFallback(level: 'error', reason: 'failed: ' . $e->getMessage());
+			return null;
+		}
+
+		if ($model === null) {
+			$this->logHybridFallback(level: 'warning', reason: 'is not configured or not reachable');
+		}
+
+		return $model;
+	}//end hybridModelEntities()
+
+	/**
+	 * Say that a hybrid run continues on the pattern results alone.
+	 *
+	 * @param string $level  The log level, `error` or `warning`.
+	 * @param string $reason What happened to OpenAnonymiser.
+	 *
+	 * @return void
+	 */
+	private function logHybridFallback(string $level, string $reason): void {
+		$this->logger->{$level}(
+			message: '[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser ' . $reason . ', using the pattern results only',
+			context: ['file' => __FILE__, 'line' => __LINE__]
+		);
+	}//end logHybridFallback()
+
+	/**
+	 * The entities, each marked with the method that found it.
+	 *
+	 * @param array  $entities The detected entities.
+	 * @param string $method   The method that found them.
+	 *
+	 * @return array The same entities with `detectionMethod` set.
+	 */
+	private static function taggedWith(array $entities, string $method): array {
+		return array_map(static fn (array $entity): array => ($entity + ['detectionMethod' => $method]), array_values($entities));
+	}//end taggedWith()
+
+	/**
+	 * One entity where several of the same type overlap; the more confident one stays, the earlier on a tie.
+	 *
+	 * @param array $entities Entities of both methods, patterns first.
+	 *
+	 * @return array The entities without doubles.
+	 */
+	private static function withoutDoubles(array $entities): array {
+		$kept = [];
+		foreach ($entities as $entity) {
+			$twin = self::twinOf(entity: $entity, kept: $kept);
+			if ($twin === null) {
+				$kept[] = $entity;
+			} elseif ((float)($entity['confidence'] ?? 0) > (float)($kept[$twin]['confidence'] ?? 0)) {
+				$kept[$twin] = $entity;
+			}
+		}
+
+		return $kept;
+	}//end withoutDoubles()
+
+	/**
+	 * The index of the kept entity this one doubles, or null.
+	 *
+	 * @param array $entity The entity.
+	 * @param array $kept   The entities kept so far.
+	 *
+	 * @return int|null
+	 */
+	private static function twinOf(array $entity, array $kept): ?int {
+		foreach ($kept as $index => $other) {
+			if (self::sameSpot(a: $entity, b: $other) === true) {
+				return $index;
+			}
+		}
+
+		return null;
+	}//end twinOf()
+
+	/**
+	 * Whether two entities are the same type and their text ranges overlap.
+	 *
+	 * @param array $a One entity.
+	 * @param array $b Another entity.
+	 *
+	 * @return bool
+	 */
+	private static function sameSpot(array $a, array $b): bool {
+		if (($a['type'] ?? null) !== ($b['type'] ?? null)) {
+			return false;
+		}
+
+		return ($a['position_start'] ?? 0) < ($b['position_end'] ?? 0) && ($b['position_start'] ?? 0) < ($a['position_end'] ?? 0);
+	}//end sameSpot()
 
 	/**
 	 * The organisation a new entity found in a chunk belongs to: the chunk's, else the active one.

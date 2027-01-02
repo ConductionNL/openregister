@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\CountableSearchTrailInterface;
 use OCA\OpenRegister\Kernel\Contracts\DateSpan;
 use OCA\OpenRegister\Kernel\Contracts\SearchTrailWindow;
+use OCP\IL10N;
 
 /**
  * The data of a report section whose template reads the data source `searchTrail`.
@@ -51,19 +52,16 @@ final class ReportSearchTrailCounts {
 	public const GROUP_FIELDS = ['register', 'schema', 'user'];
 
 	/**
-	 * The most entries one grouped section reads; a longer walk is refused, never cut short.
-	 */
-	public const MAX_ENTRIES = 50000;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param CountableSearchTrailInterface $trail Counts and lists the search trail.
 	 * @param ReportAdministratorGuard      $guard Refuses a reader who is not an administrator.
+	 * @param IL10N                         $l10n  Translates the caption of the group without a value.
 	 */
 	public function __construct(
 		private readonly CountableSearchTrailInterface $trail,
 		private readonly ReportAdministratorGuard $guard,
+		private readonly IL10N $l10n,
 	) {
 	}//end __construct()
 
@@ -72,7 +70,7 @@ final class ReportSearchTrailCounts {
 	 *
 	 * @param ReportSectionRun $run The section, its source and its period.
 	 *
-	 * @return array{groups: list<array{key: string, value: int}>}
+	 * @return array{groups: list<array{key: string, value: int, label?: string}>}
 	 *
 	 * @throws NotAuthorizedException When the reader is not an administrator.
 	 * @throws InvalidArgumentException When the section asks for something the search trail cannot answer.
@@ -88,8 +86,28 @@ final class ReportSearchTrailCounts {
 		}
 
 		$field = $this->groupField(run: $run);
-		return ['groups' => $this->countsPerValue(rows: $this->rows(window: $window), field: $field)];
+		$groups = (new ReportRankedGroups())->fromCounts(counts: $this->trail->countPerValue(window: $window, column: $field));
+		return ['groups' => $this->captioned(groups: $groups)];
 	}//end data()
+
+	/**
+	 * The groups with the one for entries without a value captioned, as the roll-up section captions it.
+	 *
+	 * The key stays empty, so the group still means "no value"; only its label is translated.
+	 *
+	 * @param list<array{key: string, value: int}> $groups The ranked groups.
+	 *
+	 * @return list<array{key: string, value: int, label?: string}>
+	 */
+	private function captioned(array $groups): array {
+		foreach ($groups as $at => $group) {
+			if ($group['key'] === '') {
+				$groups[$at]['label'] = $this->l10n->t('(no value)');
+			}
+		}
+
+		return $groups;
+	}//end captioned()
 
 	/**
 	 * The section's group field, refused unless the section is grouped by a known field.
@@ -112,40 +130,6 @@ final class ReportSearchTrailCounts {
 	}//end groupField()
 
 	/**
-	 * The entries of the window, refused when there are more than MAX_ENTRIES.
-	 *
-	 * @param SearchTrailWindow $window The period and filters.
-	 *
-	 * @return list<array<string, mixed>>
-	 *
-	 * @throws InvalidArgumentException When the trail is longer than MAX_ENTRIES.
-	 */
-	private function rows(SearchTrailWindow $window): array {
-		$rows = $this->trail->rows(window: $window, limit: (self::MAX_ENTRIES + 1));
-		if (count($rows) > self::MAX_ENTRIES) {
-			throw new InvalidArgumentException(
-				sprintf('A search trail section reads at most %d entries; narrow the period or the filters.', self::MAX_ENTRIES)
-			);
-		}
-
-		return $rows;
-	}//end rows()
-
-	/**
-	 * The counts per value of a field, largest first and then by key.
-	 *
-	 * @param list<array<string, mixed>> $rows  The entries.
-	 * @param string                     $field The group field.
-	 *
-	 * @return list<array{key: string, value: int}>
-	 */
-	private function countsPerValue(array $rows, string $field): array {
-		$values = array_map(static fn (array $row): string => (string)($row[$field] ?? ''), $rows);
-
-		return (new ReportRankedGroups())->fromCounts(counts: array_count_values($values));
-	}//end countsPerValue()
-
-	/**
 	 * The period and the section's filters as a search trail window.
 	 *
 	 * @param ReportSectionRun $run The section.
@@ -162,6 +146,8 @@ final class ReportSearchTrailCounts {
 			);
 		}
 
+		$this->assertFiltersSpecified(filters: $run->source->filter);
+
 		return new SearchTrailWindow(
 			filters: $this->withExpiry(filters: $run->source->filter),
 			created: new DateSpan(from: new DateTime($run->period->from . ' 00:00:00'), to: new DateTime($run->period->to . ' 23:59:59')),
@@ -169,7 +155,52 @@ final class ReportSearchTrailCounts {
 	}//end window()
 
 	/**
-	 * The filters with `expired: true` read as an expiry before the render moment.
+	 * Refuse the filter shapes the search trail does not specify.
+	 *
+	 * `before` is specified for `expires` only, and `expires` with `expired: true` would let
+	 * `expired` replace the filter without a word.
+	 *
+	 * @param array<string, mixed> $filters The section's filters.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a filter is not one the search trail specifies.
+	 */
+	private function assertFiltersSpecified(array $filters): void {
+		if (array_key_exists(key: 'expires', array: $filters) === true && ($filters['expired'] ?? false) === true) {
+			throw new InvalidArgumentException('A search trail section cannot set both an `expires` filter and `expired: true`; use one of them.');
+		}
+
+		foreach ($filters as $column => $value) {
+			if (is_array($value) === true) {
+				$this->assertBoundSpecified(column: (string)$column, value: $value);
+			}
+		}
+	}//end assertFiltersSpecified()
+
+	/**
+	 * Refuse a moment bound a section may not set: `beforeNow` anywhere, `before` outside `expires`.
+	 *
+	 * @param string       $column The filtered column.
+	 * @param array<mixed> $value  Its array filter value.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the bound is not one the search trail specifies for the column.
+	 */
+	private function assertBoundSpecified(string $column, array $value): void {
+		if (array_key_exists(key: 'beforeNow', array: $value) === true) {
+			throw new InvalidArgumentException(sprintf('`beforeNow` is not a search trail filter; use `expired: true` instead of it on `%s`.', $column));
+		}
+
+		if ($column !== 'expires' && array_key_exists(key: 'before', array: $value) === true) {
+			throw new InvalidArgumentException(sprintf('The `before` filter is accepted on `expires` only, not on `%s`.', $column));
+		}
+	}//end assertBoundSpecified()
+
+	/**
+	 * The filters with `expired: true` read as an expiry before the render moment, taken from the
+	 * database clock because `expires` is compared with that clock where it is cleared.
 	 *
 	 * @param array<string, mixed> $filters The section's filters.
 	 *
@@ -179,7 +210,7 @@ final class ReportSearchTrailCounts {
 		$expired = ($filters['expired'] ?? false);
 		unset($filters['expired']);
 		if ($expired === true) {
-			$filters['expires'] = ['before' => (new DateTime())->format('Y-m-d H:i:s')];
+			$filters['expires'] = ['beforeNow' => true];
 		}
 
 		return $filters;

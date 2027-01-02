@@ -111,6 +111,13 @@ final class ReportMetricExpression {
 	public const SUMEXPR = 'sumexpr';
 
 	/**
+	 * The metric name of a LOOKUP call: the keyed sum of a lookup the section declares under `lookups`.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public const LOOKUP = 'lookup';
+
+	/**
 	 * The metric name of a MEDIAN or P<n> call; its rank is the fifth argument of the aggregator.
 	 */
 	public const PERCENTILE = 'percentile';
@@ -459,6 +466,7 @@ final class ReportMetricExpression {
 			'DATEDIFF' => $this->parseDateDiff(),
 			'SUMPRODUCT' => $this->parseSumProduct(),
 			'SUMEXPR' => $this->parseSumExpression(),
+			'LOOKUP' => $this->parseLookup(),
 			'ANNUALISE' => $this->parseAnnualise(),
 			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
 			default => $this->parsePercentile(name: $name),
@@ -505,7 +513,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, LOOKUP, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -592,6 +600,23 @@ final class ReportMetricExpression {
 
 		return ['metric' => self::SUMPRODUCT, 'field' => null, 'filter' => [], 'dates' => ['factors' => [$first, $second]]];
 	}//end parseSumProduct()
+
+	/**
+	 * The argument of LOOKUP: the name of a lookup the section declares under `lookups`.
+	 *
+	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{lookup: string}}
+	 *
+	 * @throws InvalidArgumentException When the name is missing.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function parseLookup(): array {
+		$this->expect(operator: '(');
+		$name = $this->take(kinds: ['name'], message: 'LOOKUP needs the name of a lookup the section declares');
+		$this->expect(operator: ')');
+
+		return ['metric' => self::LOOKUP, 'field' => null, 'filter' => [], 'dates' => ['lookup' => $name]];
+	}//end parseLookup()
 
 	/**
 	 * The argument of SUMEXPR: a per-object expression up to its matching bracket.

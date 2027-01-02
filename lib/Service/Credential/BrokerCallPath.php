@@ -69,6 +69,26 @@ final class BrokerCallPath {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	public function send(BrokerCaller $caller, BrokerOutboundCall $call): array {
+		$run = $this->openRun(caller: $caller, call: $call);
+
+		$this->admitCall(run: $run);
+		$run->url = $this->lockedCallUrl(run: $run);
+
+		return $this->dispatch->dispatchCall(run: $run);
+	}//end send()
+
+	/**
+	 * The run of one brokered call: the credential's uuid, the calling app and acting user,
+	 * and the outbound method, path, headers and body as the caller gave them.
+	 *
+	 * @param BrokerCaller       $caller The credential, the calling app and the acting user.
+	 * @param BrokerOutboundCall $call   The method, path, extra headers and body of the outbound call.
+	 *
+	 * @return BrokerCallRun The run, before any guard has read it.
+	 *
+	 * @spec openspec/specs/credential-broker/spec.md
+	 */
+	private function openRun(BrokerCaller $caller, BrokerOutboundCall $call): BrokerCallRun {
 		$run = new BrokerCallRun();
 		$run->credentialId = $this->admission->credentialUuid(
 			ask: new CredentialAdmissionRequest(credentialId: $caller->credentialId, actingUserId: $caller->actingUserId)
@@ -81,11 +101,8 @@ final class BrokerCallPath {
 		$run->body         = $call->body;
 		$run->actingUserId = $caller->actingUserId;
 
-		$this->admitCall(run: $run);
-		$run->url = $this->lockedCallUrl(run: $run);
-
-		return $this->dispatch->dispatchCall(run: $run);
-	}//end send()
+		return $run;
+	}//end openRun()
 
 	/**
 	 * Guards 1 to 3 of a brokered call: admit the caller to the credential, check the

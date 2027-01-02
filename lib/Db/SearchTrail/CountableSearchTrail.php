@@ -80,6 +80,21 @@ final class CountableSearchTrail implements CountableSearchTrailInterface {
 	}//end rows()
 
 	/**
+	 * How many entries fall in the window per value of a column, largest first, from one grouped query.
+	 *
+	 * @param SearchTrailWindow $window The column filters and the created range.
+	 * @param string            $column The column to group by: `register`, `schema` or `user`.
+	 *
+	 * @return array<string, int>
+	 *
+	 * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
+	 */
+	#[\Override]
+	public function countPerValue(SearchTrailWindow $window, string $column): array {
+		return $this->log->countGrouped(column: $column, criteria: self::criteria(window: $window));
+	}//end countPerValue()
+
+	/**
 	 * The window as the search trail mapper's criteria.
 	 *
 	 * @param SearchTrailWindow $window The column filters and the created range.

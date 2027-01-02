@@ -73,6 +73,7 @@ final class ReportRelationPathsTest extends TestCase {
 				'tags' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'tags']],
 				'owner' => ['type' => 'string', '$ref' => 'elsewhere'],
 				'hidden' => ['type' => 'string', '$ref' => 'secret-types'],
+				'address' => ['type' => 'string', 'format' => 'uuid', '$ref' => 15],
 			]
 		);
 		$this->related = new Schema();
@@ -82,6 +83,10 @@ final class ReportRelationPathsTest extends TestCase {
 		$this->reader = $this->createMock(ReportRowReader::class);
 		$this->reader->method('pair')->willReturnCallback(
 			function (string $registerRef, string $schemaRef): array {
+				if (ctype_digit($schemaRef) === true && in_array((int)$schemaRef, $this->schemaIds, true) === true) {
+					$schemaRef = (string)array_search((int)$schemaRef, $this->schemaIds, true);
+				}
+
 				if ($schemaRef === 'cases') {
 					return [$this->register, $this->source];
 				}
@@ -171,6 +176,16 @@ final class ReportRelationPathsTest extends TestCase {
 		self::assertSame('case-types', $this->reads[0]['schema']);
 		self::assertSame(['ct-1', 'ct-2'], $this->reads[0]['filter']['_ids']);
 		self::assertSame(['normDays', 'name'], $this->reads[0]['fields']);
+	}
+
+	public function testARelationWhoseRefIsANumericSchemaIdIsRead(): void {
+		$this->objects['addresses'] = [self::object(uuid: 'ad-1', data: ['city' => 'Hoorn'])];
+
+		$filled = $this->fill(rows: [['address' => 'ad-1']], fields: ['address.city']);
+
+		self::assertSame('addresses', $this->reads[0]['schema']);
+		self::assertSame(['city'], $this->reads[0]['fields']);
+		self::assertSame(['Hoorn'], array_column($filled, 'address.city'));
 	}
 
 	public function testAnEmptyMissingOrUnreadableRelationGivesNoValueAndAFalseComparison(): void {

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions;
 use OCP\Files\Folder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;

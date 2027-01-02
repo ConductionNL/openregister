@@ -67,7 +67,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationlessAdmission::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
-#[UsesClass(\OCA\OpenRegister\Service\DeclaredPair::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TenancyCollaborators::class)]

@@ -1,0 +1,6 @@
+{
+  "change": "report-lookup-metric",
+  "tracking_issue": 24421,
+  "feature_branch": "feature/24421/report-lookup-metric",
+  "repo": "ConductionNL/openregister"
+}

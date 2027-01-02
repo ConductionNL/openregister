@@ -303,7 +303,7 @@ class ReportRelationPaths {
 	}//end byId()
 
 	/**
-	 * The schema reference a relation property points at.
+	 * The schema reference a relation property points at: a slug, a `#/.../slug` pointer or a numeric schema id.
 	 *
 	 * @param Schema $schema   The source schema.
 	 * @param string $relation The relation property.
@@ -313,13 +313,8 @@ class ReportRelationPaths {
 	 * @throws InvalidArgumentException When the property does not exist or references no schema.
 	 */
 	private static function targetRef(Schema $schema, string $relation): string {
-		$definition = ($schema->getProperties()[$relation] ?? null);
-		$ref = null;
-		if (is_array($definition) === true) {
-			$ref = ($definition['$ref'] ?? null);
-		}
-
-		if (is_string($ref) === false || trim($ref) === '') {
+		$ref = self::declaredRef(definition: ($schema->getProperties()[$relation] ?? null));
+		if ($ref === null || trim($ref) === '') {
 			throw new InvalidArgumentException('"'.$relation.'" is not a relation of this schema, so "'.$relation.'.<field>" cannot be read');
 		}
 
@@ -330,6 +325,31 @@ class ReportRelationPaths {
 
 		return $ref;
 	}//end targetRef()
+
+	/**
+	 * The `$ref` a property definition declares, as a string; null when it declares none.
+	 *
+	 * @param mixed $definition The property definition.
+	 *
+	 * @return string|null
+	 */
+	private static function declaredRef(mixed $definition): ?string {
+		$ref = null;
+		if (is_array($definition) === true) {
+			$ref = ($definition['$ref'] ?? null);
+		}
+
+		// An imported schema stores `$ref` as the target schema's numeric id.
+		if (is_int($ref) === true && $ref > 0) {
+			return (string)$ref;
+		}
+
+		if (is_string($ref) === false) {
+			return null;
+		}
+
+		return $ref;
+	}//end declaredRef()
 
 	/**
 	 * The id a relation value holds: a uuid string, or an object with `id` or `uuid`.

@@ -556,6 +556,7 @@ OpenRegister SHALL declare a page `Archival` at `/archival`, in the Administrati
 - **GIVEN** the merged manifest
 - **WHEN** the navigation is built
 - **THEN** an `Archival` entry sits in the Administration group and its page's widgets read `/apps/openregister/api/archival/overview`
+- @e2e exclude {navigation and widget wiring are manifest config; asserted by vitest:src/tests/archival-overview-page.spec.js "sits in the Administration group with a registered icon" and "reads every list and fact card from the overview endpoint" (the Archival menu entry relocates to AdministrationGroup, and every list and fact card reads the overview endpoint under its /api/v1/ alias)}
 
 ### Requirement: A destruction list can be drawn up from the page (REQ-AOV-003)
 

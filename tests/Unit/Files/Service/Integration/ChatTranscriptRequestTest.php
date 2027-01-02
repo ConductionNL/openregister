@@ -42,7 +42,7 @@ class ChatTranscriptRequestTest extends TestCase {
 	}
 
 	#[DataProvider('conversations')]
-	public function testTitle(string $conversation, string $expected): void {
+	public function testTheTitleIsTheTrimmedConversationOrChat(string $conversation, string $expected): void {
 		$request = new ChatTranscriptRequest(conversation: $conversation, messages: [], savedBy: 'alice', savedAt: new DateTimeImmutable('2026-12-30'));
 
 		$this->assertSame(expected: $expected, actual: $request->title());

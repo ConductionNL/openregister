@@ -548,12 +548,13 @@ class WebhookService implements WebhookServiceInterface {
 		$started = hrtime(true);
 		try {
 			$cap    = $this->deliveryRecorder()->capResponseBody(...);
-			$sender = new WebhookRequestSender(client: $this->client, guard: $this->urlGuard(), capBody: $cap);
-			return $sender->send(
-				delivery: $delivery,
-				payload: $payload,
+			$sender = new WebhookRequestSender(
+				client: $this->client,
+				guard: $this->urlGuard(),
+				capBody: $cap,
 				allowPrivate: $this->allowsPrivateTargets(webhook: $delivery->webhook)
 			);
+			return $sender->send(delivery: $delivery, payload: $payload);
 		} finally {
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters -- Entity __call breaks with named args.
 			$log->setDurationMs((int) round((hrtime(true) - $started) / 1000000));

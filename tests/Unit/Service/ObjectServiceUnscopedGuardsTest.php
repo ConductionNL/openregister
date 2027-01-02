@@ -30,6 +30,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectFindRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ObjectReadChecks::class)]
 final class ObjectServiceUnscopedGuardsTest extends TestCase {
 
 	/**

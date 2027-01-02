@@ -41,7 +41,7 @@ final class ScheduledReportMapperUpdateReportTest extends TestCase {
 	public function testAStoredRowIsUpdated(): void {
 		$report = new ScheduledReport();
 		$mapper = $this->getMockBuilder(className: ScheduledReportMapper::class)
-			->setConstructorArgs(arguments: [$this->createMock(type: IDBConnection::class)])
+			->setConstructorArgs(arguments: [$this->createMock(IDBConnection::class)])
 			->onlyMethods(methods: ['update'])
 			->getMock();
 		$mapper->expects($this->once())->method('update')->with($report)->willReturnArgument(0);
@@ -56,12 +56,12 @@ final class ScheduledReportMapperUpdateReportTest extends TestCase {
 	 */
 	public function testAnythingElseIsRefusedWithoutAWrite(): void {
 		$mapper = $this->getMockBuilder(className: ScheduledReportMapper::class)
-			->setConstructorArgs(arguments: [$this->createMock(type: IDBConnection::class)])
+			->setConstructorArgs(arguments: [$this->createMock(IDBConnection::class)])
 			->onlyMethods(methods: ['update'])
 			->getMock();
 		$mapper->expects($this->never())->method('update');
 
 		$this->expectException(exception: InvalidArgumentException::class);
-		$mapper->updateReport(report: $this->createMock(type: ScheduledReportInterface::class));
+		$mapper->updateReport(report: $this->createMock(ScheduledReportInterface::class));
 	}//end testAnythingElseIsRefusedWithoutAWrite()
 }//end class

@@ -82,7 +82,6 @@ final class ScanCompilerTest extends TestCase {
 			$access = $access->withBranch(branch: $branch);
 		}
 
-
 		return $compiler->compile(scan: self::scan(), resolved: new ResolvedScan(subject: $subject, access: $access));
 	}
 

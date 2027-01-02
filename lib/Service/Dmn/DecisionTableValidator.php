@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Dmn;
 
+use OCA\OpenRegister\Kernel\Contracts\DecisionTableValidatorInterface;
+
 /**
  * Says, at save time, whether the evaluator could execute a table.
  *

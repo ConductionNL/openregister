@@ -69,6 +69,32 @@ class SlaCalculatorTest extends TestCase {
 	}//end at()
 
 	/**
+	 * Three exception dates added to a municipal calendar are skipped by the next timer armed on it.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-script-pushes-a-municipal-holiday-list
+	 *
+	 * @return void
+	 */
+	public function testThreeAddedExceptionDatesAreSkippedByTheNextTimer(): void {
+		$definition = WorkingCalendarTest::nlNational();
+		$definition['slug'] = 'gemeente-x';
+		$definition['organisation'] = 'org-1';
+		$definition['exceptions'] = [
+			['date' => '2026-09-08', 'name' => 'Sluitingsdag 1'],
+			['date' => '2026-09-09', 'name' => 'Sluitingsdag 2'],
+			['date' => '2026-09-10', 'name' => 'Sluitingsdag 3'],
+		];
+		$municipal = WorkingCalendar::fromArray(definition: $definition);
+		$start = DateTimeImmutable::createFromInterface($this->at('2026-09-03 10:00'));
+
+		$national = $this->calculator->add(new SlaAddition(start: $start, value: 3, unit: 'businessDays', calendar: $this->calendar));
+		$landing = $this->calculator->add(new SlaAddition(start: $start, value: 3, unit: 'businessDays', calendar: $municipal));
+
+		self::assertSame('2026-09-08', $national->format('Y-m-d'), 'without the exceptions the third business day is Tuesday');
+		self::assertSame('2026-09-11 10:00 Friday', $landing->format('Y-m-d H:i l'));
+	}//end testThreeAddedExceptionDatesAreSkippedByTheNextTimer()
+
+	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#a-business-day-deadline-skips-non-working-days
 	 *
 	 * @return void
