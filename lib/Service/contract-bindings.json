@@ -88,7 +88,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RetentionSettingsInterface": "OCA\\OpenRegister\\Service\\Settings\\ObjectRetentionHandler",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ScheduledReportRunnerInterface": "OCA\\OpenRegister\\Service\\ScheduledReportService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ScheduledReportsInterface": "OCA\\OpenRegister\\Service\\ScheduledReportService",
-    "OCA\\OpenRegister\\Service\\SchemaApplicationMigratorInterface": "OCA\\OpenRegister\\Service\\SchemaApplicationMigrator",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaApplicationMigratorInterface": "OCA\\OpenRegister\\Service\\SchemaApplicationMigrator",
     "OCA\\OpenRegister\\Kernel\\Contracts\\SchemaExplorationInterface": "OCA\\OpenRegister\\Service\\SchemaService",
     "OCA\\OpenRegister\\Service\\Config\\SchemaShareableConfigScannerInterface": "OCA\\OpenRegister\\Service\\Config\\SchemaShareableConfigScanner",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ShareableConfigCatalogueInterface": "OCA\\OpenRegister\\Service\\Config\\ShareableConfigCatalogue",
