@@ -147,3 +147,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T02:24:18Z bb-2 end ConductionNL/dossiq#11366 PR dossiq#11394 opened (public status endpoint, tests, openspec); closed launchpad#5378 (already covered); shillinq#5076 red gate is stale vendored schema, waits on .github#1454; reviewed shillinq#5569 and dossiq#11393 (approved)
 - 2027-01-02T02:24:18Z bb-2 run-end 39m reason:other: GitHub secondary rate limits slowed picking; no further ready story taken in the last minutes stories:ConductionNL/dossiq#11366,ConductionNL/launchpad#5378
 - 2027-01-02T03:27:49Z bb-2 note dossiq#11394: gate 122 (maintainability) red, refactor of PublicStatusController planned for the next run; review fix 8f9089c1 pushed
+- 2027-01-02T04:50:52Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
