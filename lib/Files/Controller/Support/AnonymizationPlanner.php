@@ -83,13 +83,13 @@ class AnonymizationPlanner {
 		FileTextControllerServices $services,
 	) {
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
-		$this->profiles             = $services->domain->profiles;
+		$this->profiles             = $services->domain->options->profiles;
 		$this->logger               = $services->session->logger;
 		$this->fileAccess           = new CallerFileAccess(
-			fileReadScope: $services->domain->scopes->read,
+			fileReadScope: $services->domain->options->scopes->read,
 			userSession: $services->session->userSession,
 			rootFolder: $services->platform->rootFolder,
-			fileChangeScope: $services->domain->scopes->change
+			fileChangeScope: $services->domain->options->scopes->change
 		);
 	}//end __construct()
 

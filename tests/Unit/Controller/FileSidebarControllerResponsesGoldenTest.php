@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use Exception;
 use OCA\OpenRegister\Files\Controller\FileSidebarController;
+use OCA\OpenRegister\Files\Controller\Support\FileSidebarCaller;
 use OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCP\Files\Folder;
@@ -116,7 +117,7 @@ final class FileSidebarControllerResponsesGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn(null);
 		$controller = new FileSidebarController(
 			$this->createMock(IRequest::class),
-			new FileSidebarControllerServices($this->sidebar, $this->createMock(IRootFolder::class), $session, $this->logger)
+			new FileSidebarControllerServices($this->sidebar, new FileSidebarCaller(rootFolder: $this->createMock(IRootFolder::class), userSession: $session), $this->logger)
 		);
 
 		$response = $controller->$method(5);
@@ -186,7 +187,7 @@ final class FileSidebarControllerResponsesGoldenTest extends TestCase {
 
 		return new FileSidebarController(
 			$this->createMock(IRequest::class),
-			new FileSidebarControllerServices($this->sidebar, $root, $session, $this->logger)
+			new FileSidebarControllerServices($this->sidebar, new FileSidebarCaller(rootFolder: $root, userSession: $session), $this->logger)
 		);
 	}//end controller()
 }//end class

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Files\Controller\FileTextController;
 use OCA\OpenRegister\Files\Controller\Support\FileTextControllerServices;
 use OCA\OpenRegister\Files\Controller\Support\FileAccessScopes;
 use OCA\OpenRegister\Files\Controller\Support\FileTextDomain;
+use OCA\OpenRegister\Files\Controller\Support\FileTextOptions;
 use OCA\OpenRegister\Files\Controller\Support\FileTextMappers;
 use OCA\OpenRegister\Files\Controller\Support\FileTextPlatform;
 use OCA\OpenRegister\Files\Service\File\FileChangeScope;
@@ -173,8 +174,7 @@ class FileTextControllerAnonymizeEdgesTest extends TestCase {
 					textExtractor: $this->extractor,
 					fileService: $this->fileService,
 					manualEntityService: $this->createMock(ManualEntityService::class),
-					profiles: $profiles,
-					scopes: new FileAccessScopes(change: $changes)
+					options: new FileTextOptions(profiles: $profiles, scopes: new FileAccessScopes(change: $changes))
 				),
 				platform: new FileTextPlatform(rootFolder: $rootFolder)
 			)

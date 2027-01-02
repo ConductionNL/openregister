@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Controller\FileSidebarController;
+use OCA\OpenRegister\Files\Controller\Support\FileSidebarCaller;
 use OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices;
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\File\ManualEntityService;
@@ -185,7 +186,7 @@ final class FileAccessGuardGoldenTest extends TestCase {
 		if (in_array($endpoint, ['getObjectsForFile', 'getExtractionStatus'], true) === true) {
 			return new FileSidebarController(
 				$request,
-				new FileSidebarControllerServices($this->mocks['sidebar'], $root, $session, new NullLogger()),
+				new FileSidebarControllerServices($this->mocks['sidebar'], new FileSidebarCaller(rootFolder: $root, userSession: $session), new NullLogger()),
 				$scope
 			);
 		}

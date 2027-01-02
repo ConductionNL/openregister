@@ -58,13 +58,13 @@ final class FileSettingsEndpoints {
 	public function read(): JSONResponse {
 		try {
 			$data = $this->services->settingsService->getFileSettingsOnly();
-			if ($this->services->documentStore !== null) {
+			if ($this->services->options->documentStore !== null) {
 				$data['documentStore'] = $this->describeDocumentStore();
 			}
 
-			if ($this->services->malwareScanState !== null) {
+			if ($this->services->options->malwareScanState !== null) {
 				// Whether uploads can be scanned for malware (upload-malware-scan REQ-UMS-001).
-				$data[MalwareScanGate::METADATA_KEY] = $this->services->malwareScanState->state();
+				$data[MalwareScanGate::METADATA_KEY] = $this->services->options->malwareScanState->state();
 			}
 
 			return new JSONResponse(data: $data);
@@ -85,7 +85,7 @@ final class FileSettingsEndpoints {
 	 */
 	private function describeDocumentStore(): ?array {
 		try {
-			return $this->services->documentStore?->describe();
+			return $this->services->options->documentStore?->describe();
 		} catch (Throwable $e) {
 			$this->services->logger->warning(
 				message: '[FileSettingsController] The document store cannot be described: {error}',

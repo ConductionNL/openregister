@@ -153,6 +153,7 @@ class FilesControllerActionsGoldenTest extends TestCase {
 		'updateMetadata' => ['description' => 'd', 'category' => 'c', 'labels' => ['l']],
 		'saveMetadataForm' => ['files' => []],
 		'updateLabels' => ['labels' => ['a', 'b']],
+		'restoreVersion' => ['versionId' => 'v1'],
 	];
 
 	/** Worlds every action meets. */
@@ -361,7 +362,6 @@ class FilesControllerActionsGoldenTest extends TestCase {
 	private function routeArguments(): array {
 		return match ($this->action) {
 			'attach', 'saveChat', 'create', 'save', 'createMultipart', 'batch', 'saveMetadataForm', 'index' => ['reg', 'sch', 'obj'],
-			'restoreVersion' => ['reg', 'sch', 'obj', 7, 'v1'],
 			'downloadById' => [7],
 			default => ['reg', 'sch', 'obj', 7],
 		};

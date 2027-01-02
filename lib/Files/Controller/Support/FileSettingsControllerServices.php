@@ -23,9 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use Psr\Container\ContainerInterface;
-use OCA\OpenRegister\Service\File\MalwareScanState;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -40,8 +38,7 @@ final class FileSettingsControllerServices {
 	 * @param ContainerInterface   $container       DI container, for the optional extraction backends.
 	 * @param AppSettingsInterface $settingsService Settings service.
 	 * @param LoggerInterface      $logger          Logger.
-	 * @param DocumentStoreInterface|null $documentStore Where the documents live; null leaves it out of the file settings.
-	 * @param MalwareScanState|null $malwareScanState Whether uploads can be scanned for malware (upload-malware-scan).
+	 * @param FileSettingsOptions  $options         The optional document store and malware scan state.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
@@ -49,8 +46,7 @@ final class FileSettingsControllerServices {
 		public readonly ContainerInterface $container,
 		public readonly AppSettingsInterface $settingsService,
 		public readonly LoggerInterface $logger,
-		public readonly ?DocumentStoreInterface $documentStore = null,
-		public readonly ?MalwareScanState $malwareScanState = null,
+		public readonly FileSettingsOptions $options = new FileSettingsOptions(),
 	) {
 	}//end __construct()
 }//end class
