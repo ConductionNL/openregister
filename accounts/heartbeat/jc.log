@@ -2984,3 +2984,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T07:46:57Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T08:01:37Z jc-3 end ConductionNL/portaliq#6183 slices NextcloudSecondStep (PR 6317), LocationAnswer (PR 6318); reviews approved: thematiq#4783, openregister#24529, dossiq#11494
 - 2027-01-02T08:01:37Z jc-3 run-end 47m reason:auto-mode refused one review post (dossiq#11454, unclaimed), otherwise time used stories:ConductionNL/portaliq#6183
+2027-01-02T08:00:41Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
