@@ -170,11 +170,12 @@ PHP is needed in your app.
 }
 ```
 
-- `"picker": true` searches every schema your app has an object route for
-  (a `deepLinks` entry or a `detail` page with literal `register` and `schema`).
+- `"picker": true` searches every schema your app declares a `deepLinks`
+  entry for.
 - `"picker": { "schemas": [...] }` narrows that to the listed schema slugs. A
-  listed schema your app has no object route for is left out, because each
-  hit links to your app's own route.
+  listed schema without a `deepLinks` entry is left out, because a hit links
+  to your app through its deep link (a schema reached only through a `detail`
+  page would link to OpenRegister's own page).
 - The entry has the id `openregister-ref-app-<appId>`, your app's name and
   icon, and searches through the unified search provider
   `openregister_objects_app_<appId>`: one query over the listed schemas, with

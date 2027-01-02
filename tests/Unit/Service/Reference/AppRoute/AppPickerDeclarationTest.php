@@ -79,7 +79,7 @@ final class AppPickerDeclarationTest extends TestCase {
 	}//end testDeclaredSchemasAreTheTargets()
 
 	/**
-	 * `picker: true` and an object without `schemas` search every schema the app routes to, pages without an object excluded.
+	 * `picker: true` and an object without `schemas` search every deep-linked schema; a detail-only schema and list pages are left out.
 	 *
 	 * @return void
 	 */
@@ -88,12 +88,12 @@ final class AppPickerDeclarationTest extends TestCase {
 			$index = AppRouteIndex::fromManifest(appId: 'pipelinq', manifest: self::pipelinq(references: ['picker' => $picker]));
 
 			$this->assertNotNull($index->picker);
-			$this->assertEqualsCanonicalizing(['lead', 'client', 'request'], $index->picker->schemaSlugs());
+			$this->assertSame(['lead', 'client'], $index->picker->schemaSlugs());
 		}
 	}//end testWithoutSchemasEveryRoutedSchemaIsATarget()
 
 	/**
-	 * A declared schema the app has no object route for is not searched, because its hits could not link to the app.
+	 * A declared schema without a deep link is not searched, because its hits could not link to the app.
 	 *
 	 * @return void
 	 */
@@ -102,8 +102,8 @@ final class AppPickerDeclarationTest extends TestCase {
 
 		$this->assertSame([['register' => 'pipelinq', 'schema' => 'lead']], $index->picker?->targets);
 
-		$none = AppRouteIndex::fromManifest(appId: 'pipelinq', manifest: self::pipelinq(references: ['picker' => ['schemas' => ['invoice']]]));
-		$this->assertNull($none->picker);
+		$none = AppRouteIndex::fromManifest(appId: 'pipelinq', manifest: self::pipelinq(references: ['picker' => ['schemas' => ['invoice', 'request']]]));
+		$this->assertNull($none->picker, 'invoice has no route and request only a detail page');
 	}//end testAnUnroutedSchemaIsNotATarget()
 
 	/**

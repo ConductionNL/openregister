@@ -27,10 +27,11 @@ use Psr\Log\LoggerInterface;
 /**
  * The register and schema pairs an app's own Smart Picker entry searches.
  *
- * `references.picker` is `true` (search every schema the app has an object
- * route for) or an object with an optional `schemas` list of schema slugs.
- * Only schemas the app routes to are searched, because each hit links to the
- * app's own route. A block of any other shape is ignored with one debug line:
+ * `references.picker` is `true` (search every schema the app declares a deep
+ * link for) or an object with an optional `schemas` list of schema slugs.
+ * Only schemas with a `deepLinks` entry are searched, because a search hit
+ * links to the app through its deep link; a schema routed only by a `detail`
+ * page would link to OpenRegister's own page instead. A block of any other shape is ignored with one debug line:
  * the app then gets no picker entry, and its routes still compile.
  *
  * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
@@ -179,7 +180,7 @@ final class AppPickerDeclaration {
 	}//end slugList()
 
 	/**
-	 * The register and schema pairs of the object routes, narrowed to the declared schemas.
+	 * The register and schema pairs of the deep-link routes, narrowed to the declared schemas.
 	 *
 	 * @param array<int, AppRoute> $routes  The compiled routes.
 	 * @param list<string>|null    $schemas The declared schema slugs, or null for all.
@@ -189,7 +190,7 @@ final class AppPickerDeclaration {
 	private static function targetsOf(array $routes, ?array $schemas): array {
 		$targets = [];
 		foreach ($routes as $route) {
-			if ($route->kind !== AppRoute::KIND_OBJECT || $route->registerSlug === null || $route->schemaSlug === null) {
+			if ($route->source !== AppRoute::SOURCE_DEEP_LINK || $route->registerSlug === null || $route->schemaSlug === null) {
 				continue;
 			}
 
