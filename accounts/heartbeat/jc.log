@@ -2970,3 +2970,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T07:13:56Z jc-3 run-end 42m reason:other: stopped near 42 of 45 minutes after the review round; thematiq#4676 and openregister#16499 unreviewed (over 2,000 hand-written lines) stories:ConductionNL/keepiq#3315,ConductionNL/portaliq#6186
 2027-01-02T07:01:58Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T07:09Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:15:15Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
