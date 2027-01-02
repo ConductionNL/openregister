@@ -84,9 +84,9 @@ class MappingServiceCastGoldenTest extends TestCase {
 
 	#[DataProvider('cases')]
 	public function testCastMatchesGolden(string $cast): void {
-		$service = $this->service();
-		$handleCast = new \ReflectionMethod(MappingService::class, 'handleCast');
-		$parseCast = new \ReflectionMethod(MappingService::class, 'parseCast');
+		$service = new \OCA\OpenRegister\Service\MappingCaster();
+		$handleCast = new \ReflectionMethod(\OCA\OpenRegister\Service\MappingCaster::class, 'handleCast');
+		$parseCast = new \ReflectionMethod(\OCA\OpenRegister\Service\MappingCaster::class, 'parseCast');
 
 		$actual = [];
 		foreach (self::values() as $label => $value) {

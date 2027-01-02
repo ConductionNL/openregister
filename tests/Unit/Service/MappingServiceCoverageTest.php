@@ -431,24 +431,24 @@ class MappingServiceCoverageTest extends TestCase {
 	// =========================================================================
 
 	public function testAreAllArrayKeysNullEmpty(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [[]]);
+		$result = $this->invokeMethod(new \OCA\OpenRegister\Service\MappingCaster(), 'areAllArrayKeysNull', [[]]);
 		$this->assertTrue($result);
 	}
 
 	public function testAreAllArrayKeysNullAllNull(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [['a' => null, 'b' => '']]);
+		$result = $this->invokeMethod(new \OCA\OpenRegister\Service\MappingCaster(), 'areAllArrayKeysNull', [['a' => null, 'b' => '']]);
 		$this->assertTrue($result);
 	}
 
 	public function testAreAllArrayKeysNullNested(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [
+		$result = $this->invokeMethod(new \OCA\OpenRegister\Service\MappingCaster(), 'areAllArrayKeysNull', [
 			['nested' => ['a' => null, 'b' => null]],
 		]);
 		$this->assertTrue($result);
 	}
 
 	public function testAreAllArrayKeysNullHasValue(): void {
-		$result = $this->invokeMethod($this->service, 'areAllArrayKeysNull', [['a' => 'hello']]);
+		$result = $this->invokeMethod(new \OCA\OpenRegister\Service\MappingCaster(), 'areAllArrayKeysNull', [['a' => 'hello']]);
 		$this->assertFalse($result);
 	}
 

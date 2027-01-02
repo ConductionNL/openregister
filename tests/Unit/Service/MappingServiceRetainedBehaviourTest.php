@@ -187,9 +187,9 @@ class MappingServiceRetainedBehaviourTest extends TestCase {
 	 * @return array The outcome.
 	 */
 	private function cast(string $cast, mixed $value): array {
-		$service    = $this->service();
-		$handleCast = new \ReflectionMethod(MappingService::class, 'handleCast');
-		$parseCast  = new \ReflectionMethod(MappingService::class, 'parseCast');
+		$service    = new \OCA\OpenRegister\Service\MappingCaster();
+		$handleCast = new \ReflectionMethod(\OCA\OpenRegister\Service\MappingCaster::class, 'handleCast');
+		$parseCast  = new \ReflectionMethod(\OCA\OpenRegister\Service\MappingCaster::class, 'parseCast');
 		$dot        = new Dot(['f' => $value, 'other' => [1, 2, 3], 'scalar' => 5]);
 
 		return $this->outcome(
