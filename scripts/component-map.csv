@@ -2454,6 +2454,7 @@ Service/BulkTranslationService.php,131,Service,Flows,Flows/Service/BulkTranslati
 Service/PropertyTranslator.php,,Service,,,,,Configuration
 Service/Calculation/AggregateReferenceResolver.php,98,Service,Flows,Flows/Service/Calculation/AggregateReferenceResolver.php,0,,Processes
 Service/Calculation/CalculationAnnotationValidator.php,322,Service,Flows,Flows/Service/Calculation/CalculationAnnotationValidator.php,1,44,Processes
+Service/Calculation/CalculationReferenceValidator.php,,Service,,,,,Processes
 Service/Calculation/CalculationDeclarationException.php,16,Service,Flows,Flows/Service/Calculation/CalculationDeclarationException.php,0,480,Processes
 Service/Calculation/AbsentOperand.php,,Service,,,,,Processes
 Service/Calculation/CalculationEvaluator.php,909,Service,Flows,Flows/Service/Calculation/CalculationEvaluator.php,1,10,Processes
@@ -3774,6 +3775,7 @@ Service/ObjectSource/DbalAggregationShape.php,10,Service,Service,Service/ObjectS
 Service/ObjectSource/DbalIdShape.php,68,Service,Service,Service/ObjectSource/DbalIdShape.php,0,,Core
 Service/ObjectSource/DbalObjectSourceException.php,15,Service,Service,Service/ObjectSource/DbalObjectSourceException.php,0,482,Core
 Service/ObjectSource/DbalObjectSourceProvider.php,760,Service,Service,Service/ObjectSource/DbalObjectSourceProvider.php,0,,Core
+Service/ObjectSource/DbalMetricReader.php,,Service,,,,,Core
 Service/ObjectSource/DbalSourceConfig.php,,Service,,,,,Core
 Service/ObjectSource/DbalWritePayload.php,,Service,,,,,Core
 Service/ObjectSource/DbalInserter.php,,Service,,,,,Core
