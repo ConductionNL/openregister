@@ -431,6 +431,7 @@ The system MUST leverage the existing `EntityRecognitionHandler` and `GdprEntity
 - **THEN** both regex patterns (fast, local) and the OpenAnonymiser API (Dutch-focused, higher accuracy) MUST be used
 - **AND** results MUST be deduplicated across methods
 - **AND** the detection method MUST be recorded on each `GdprEntity` record for audit purposes
+- @e2e exclude a background detection step with no screen of its own; asserted by tests/Unit/Files/Service/TextExtraction/EntityRecognitionHandlerBehaviourTest.php::testHybridCombinesThePatternsWithOpenAnonymiserAndNamesTheMethodOfEachEntity, ::testHybridKeepsOneEntityWhereBothMethodsFindTheSameSpot and ::testHybridStoresThePatternResultsAndLogsWhenOpenAnonymiserDoesNotAnswer (phpunit)
 
 ### Requirement: Retention enforcement MUST automatically trigger deletion or anonymization
 When an object's retention period expires and its archivering status permits destruction, the system MUST automatically initiate deletion or anonymization workflows, integrating with the `archivering-vernietiging` spec's retention infrastructure.
