@@ -601,3 +601,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T06:53:48Z jc-4 end ConductionNL/portaliq#6182 4 of 21 methods split, PR portaliq#6282 open
 - 2027-01-02T06:53:48Z jc-4 run-end 37m reason:other: story slice built and PR opened; run started 6 min late, remaining stories left for next run stories:ConductionNL/portaliq#6182
 2027-01-02T08:47:07Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:57:19Z jc-4 end ConductionNL/portaliq#6182 remaining methods split, PR portaliq#6330 open
+- 2027-01-02T08:57:19Z jc-4 run-end 40m reason:other: story built and PR opened; shillinq#5552 review held (required Hydra Gates red on head from vendored schema, no base run to compare) stories:ConductionNL/portaliq#6182
+2027-01-02T09:00:54Z jc-4 end ConductionNL/portaliq#6186 attachFile slice, PR portaliq#6331 open
+- 2027-01-02T09:00:54Z jc-4 run-end 25m reason:other: two stories worked (portaliq#6182 PR #6330, #6186 PR #6331); shillinq#5552 review held on red required check; later stories left for next run stories:ConductionNL/portaliq#6182,ConductionNL/portaliq#6186
+- 2027-01-02T09:01:54Z jc-4 run-end 27m reason:other: EventRsvpService::attempt already takes one value on the base, the rest of portaliq#6186 is big or held by siblings; stopped after two PRs stories:ConductionNL/portaliq#6182,ConductionNL/portaliq#6186

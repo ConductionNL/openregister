@@ -2042,3 +2042,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T08:35:18Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T08:43:45Z rc-2 end ConductionNL/decidiq#3795 conflict merged, FIXED posted
 2027-01-02T08:50:28Z rc-2 hold ConductionNL/shillinq#5542 and #5552: required check quality / Hydra Gates red on head (gate 53 effective-manifest-crossref, 7 pre-existing manifest violations at pages 122/388 headerActions; reproduced on main tree locally, CI on main dace2ce green), no posting, unclaimed
+2027-01-02T08:56:43Z rc-2 end ConductionNL/decidiq#3264 spec delta aligned, engine open points answered from source; parity test needs a running engine
+2027-01-02T08:56:43Z rc-2 run-end 40m reason:other: reviews emptied (decidiq#3795 conflict fixed and FIXED posted; shillinq#5542 and #5552 held, Hydra Gates red on head), then decidiq#3264 continued; the parity test needs a running engine stories:ConductionNL/decidiq#3264

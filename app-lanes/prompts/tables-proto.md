@@ -63,6 +63,12 @@ Write it in plain English, short sentences, no em-dashes.
 - **Review stories** follow `tables-proto/review/BRIEF.md`: analysis only with the `review-pr` skill, only by a session that reports `reviewskill:yes`, findings to `tables-proto/review/findings/<chunk>.md`, possible security problems only to the private repository ConductionNL/hydra. The coordinator cuts fix stories (priority 4, at most 3 points, one per finding or per small group in one file) from a findings file once its review story is closed, and never copies a security finding into a public story.
 - **New code** in this programme is reviewed with the `review-pr` skill before it merges into `proto/integration`, by another worker than the author. A pull request above about 1,000 hand-written lines is split first.
 
+## Names, snapshot and cut-offs, decided by Ruben on 2 January 2027 (overrides older lines in this file)
+- **Upstream's names at every level.** Classes are `Context*` (new ones too: `ContextSettingsService`), tables are `tables_contexts_*`, every API route is under `/api/2/contexts/...`. No `Db\Application`, no `/api/2/applications` routes, no deprecated twins. Only what the user sees says "application" (interface strings, `#/application/<id>`, `/app/<id>`, the manifest and ZIP formats). #3465 and #3466 are not part of the offer.
+- **Bucket C is no longer on hold**; build in priority order. Feature work must be merged into `proto/integration` by Sunday 3 January 12:00 CET, fixes by 18:00 CET; after 18:00 nobody pushes until "snapshot cut" is noted on .github#1171.
+- **Share rights per recipient** passed its second re-review and is part of the snapshot. An application share never carries manage; a recipient's rights cap everything on the application's nodes; a share created without any data flag gets the four data rights.
+- **Review fix stories** are under epic .github#1519; laptop agents and the pool claim them the same way.
+
 ## Finished
 When every issue in ISSUES has an insight note with `STATE: done`: say finished.
 
