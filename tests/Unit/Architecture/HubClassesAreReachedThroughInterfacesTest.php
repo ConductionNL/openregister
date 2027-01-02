@@ -50,7 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluator;
 use OCA\OpenRegister\Service\Calculation\CalculationEvaluatorInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
-use OCA\OpenRegister\Service\ConditionMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\ConfigurationService;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
