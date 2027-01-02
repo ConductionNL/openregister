@@ -185,6 +185,13 @@ final class RbacNestedPathSql {
 			return "COALESCE(jsonb_typeof({$json}) = 'array' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
 		}
 
+		if ($this->dialect->isSqlite() === true) {
+			$path   = "'$".$this->mysqlPath(path: $at->path)."'";
+			$quoted = array_map(fn (string $val): string => $this->dialect->quote(value: $val), $candidates);
+			return "COALESCE(JSON_TYPE({$at->column}, {$path}) = 'array' AND EXISTS (SELECT 1 FROM json_each({$at->column}, {$path})"
+				." WHERE json_each.type = 'text' AND json_each.value IN (".implode(', ', $quoted).')), FALSE)';
+		}
+
 		$parts = array_map(fn (string $val): string => "JSON_CONTAINS({$json}, JSON_QUOTE(".$this->dialect->quote(value: $val).'))', $candidates);
 		return "COALESCE(JSON_TYPE({$json}) = 'ARRAY' AND ".RbacMatchSql::joined(terms: $parts, glue: ' OR ').', FALSE)';
 	}//end contains()
@@ -281,6 +288,11 @@ final class RbacNestedPathSql {
 	private function string(NestedMatchPath $path, string $column): string {
 		$json = $this->json(path: $path, column: $column);
 		$text = "JSON_UNQUOTE({$json})";
+		if ($this->dialect->isSqlite() === true) {
+			// SQLite's JSON_EXTRACT already answers a JSON string as SQL text.
+			$text = $json;
+		}
+
 		if ($this->dialect->isPostgres() === true) {
 			$text = "(({$column})::jsonb #>> '{".implode(',', $path->segments)."}')";
 		}
@@ -300,6 +312,15 @@ final class RbacNestedPathSql {
 		$json = $this->json(path: $path, column: $column);
 		if ($this->dialect->isPostgres() === true) {
 			return "jsonb_typeof({$json})";
+		}
+
+		if ($this->dialect->isSqlite() === true) {
+			// SQLite types the value by column and path (its JSON_EXTRACT unquotes
+			// strings, which JSON_TYPE then cannot parse) and calls a string `text`.
+			$sqliteType = "JSON_TYPE({$column}, '$".$this->mysqlPath(path: $path)."')";
+			return "CASE {$sqliteType} WHEN 'text' THEN 'string' WHEN 'integer' THEN 'number'"
+				." WHEN 'real' THEN 'number' WHEN 'true' THEN 'boolean' WHEN 'false' THEN 'boolean'"
+				." ELSE {$sqliteType} END";
 		}
 
 		return "LOWER(JSON_TYPE({$json}))";
