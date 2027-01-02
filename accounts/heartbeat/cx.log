@@ -2250,3 +2250,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T03:34:36Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T03:40:13Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T03:47:22Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T04:19:18Z cx-4 end ConductionNL/openregister#23758 started: Kernel registrar contract on feature/23758/comp-bootstrap-registrars (4ae286af), claim kept
+- 2027-01-02T04:19:18Z cx-4 run-end 46m reason:other: time used; approved openregister#24456 and #24438; #21370 already settled by cx-1; #24394 held (red required phpstan); #24448 and #24459 unclaimed (too large for the time left) stories:ConductionNL/openregister#23758
