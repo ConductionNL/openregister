@@ -106,6 +106,11 @@ namespace OCA\OpenRegister\Service\File\Sanitizer {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface FlowLinkServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\FlowLinkServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Flow {
 	interface FlowNodeRightsGuardInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowNodeRightsGuardInterface {
 	}
