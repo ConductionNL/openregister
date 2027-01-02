@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\TaskInboxRequest;
 use OCA\OpenRegister\Controller\Support\TaskSessionCaller;
 use OCA\OpenRegister\Controller\Support\TaskRefusals;
+use OCA\OpenRegister\Controller\Support\TaskInboxCounts;
 use OCA\OpenRegister\Controller\Support\TaskInboxQueryReader;
 use OCA\OpenRegister\Exception\ActionParameterTypeException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
@@ -100,13 +101,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ChecklistTick;
 class TaskController extends Controller {
 
 	/**
-	 * The most inbox queries one counts() request may ask.
-	 *
-	 * @var integer
-	 */
-	private const MAX_COUNTS = 50;
-
-	/**
 	 * The authorized lifecycle.
 	 *
 	 * @var TaskManagerInterface
@@ -156,6 +150,13 @@ class TaskController extends Controller {
 	private readonly TaskSessionCaller $caller;
 
 	/**
+	 * The totals of several inbox queries.
+	 *
+	 * @var TaskInboxCounts
+	 */
+	private readonly TaskInboxCounts $counts;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request.
@@ -177,6 +178,7 @@ class TaskController extends Controller {
 			groupManager: $services->platform->groupManager,
 			temporal: $services->work->temporal
 		);
+		$this->counts = new TaskInboxCounts(inbox: $services->work->inbox, caller: $this->caller);
 
 	}//end __construct()
 
@@ -317,8 +319,8 @@ class TaskController extends Controller {
 			return new JSONResponse(['results' => []]);
 		}
 
-		if ($this->isCountsList(entries: $entries) === false) {
-			return self::malformedCounts();
+		if ($this->counts->isList(entries: $entries) === false) {
+			return $this->counts->malformed();
 		}
 
 		$uid = $this->caller->uid();
@@ -326,89 +328,8 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		return new JSONResponse(['results' => $this->countEach(uid: $uid, entries: $entries)]);
+		return new JSONResponse(['results' => $this->counts->countEach(uid: $uid, entries: $entries)]);
 	}//end counts()
-
-	/**
-	 * The 400 for a counts() body that is not a list of at most MAX_COUNTS entries.
-	 *
-	 * @return JSONResponse The refusal.
-	 */
-	private static function malformedCounts(): JSONResponse {
-		return new JSONResponse(
-			['error' => 'counts must be a list of at most ' . self::MAX_COUNTS . ' inbox queries'],
-			Http::STATUS_BAD_REQUEST
-		);
-	}//end malformedCounts()
-
-	/**
-	 * Whether a counts() body is a list of at most MAX_COUNTS entries.
-	 *
-	 * @param mixed $entries The `counts` parameter.
-	 *
-	 * @return bool True for a list within the limit.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function isCountsList(mixed $entries): bool {
-		return is_array($entries) === true
-			&& array_is_list($entries) === true
-			&& count($entries) <= self::MAX_COUNTS;
-	}//end isCountsList()
-
-	/**
-	 * The inbox total of every counts() entry, in order; identical entries
-	 * are counted once.
-	 *
-	 * @param string            $uid     The session user.
-	 * @param array<int, mixed> $entries The entries.
-	 *
-	 * @return array<int, array{count: int|null, error?: string}> One result per entry.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function countEach(string $uid, array $entries): array {
-		$known   = [];
-		$results = [];
-		foreach ($entries as $entry) {
-			$key = json_encode($entry);
-			$known[$key] ??= $this->inboxCount(uid: $uid, entry: $entry);
-			$results[]     = $known[$key];
-		}
-
-		return $results;
-	}//end countEach()
-
-	/**
-	 * The inbox total of one counts() entry.
-	 *
-	 * @param string $uid   The session user.
-	 * @param mixed  $entry The entry: the inbox query parameters.
-	 *
-	 * @return array{count: int|null, error?: string} The count, or null with the reason.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TaskInboxRequest::fromParams() is the value object's named constructor (ADR-011 Rule 6).
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function inboxCount(string $uid, mixed $entry): array {
-		if (is_array($entry) === false) {
-			return ['count' => null, 'error' => 'an entry is an object of inbox query parameters'];
-		}
-
-		try {
-			$request = TaskInboxRequest::fromParams(params: $entry);
-		} catch (ActionParameterTypeException $e) {
-			return ['count' => null, 'error' => $e->getMessage()];
-		}
-
-		$criteria = $this->caller->criteriaFor(audience: $this->caller->audienceOf(uid: $uid, scope: $request->scope), query: $request->query);
-		if (is_string($criteria) === true) {
-			return ['count' => null, 'error' => $criteria];
-		}
-
-		return ['count' => $this->inbox->count(criteria: $criteria)];
-	}//end inboxCount()
 
 	/**
 	 * One task, visibility-checked, with the form it presents.
