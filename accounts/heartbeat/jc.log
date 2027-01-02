@@ -2888,3 +2888,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T02:33:00Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T02:38:46Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T02:48:25Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T03:04:58Z jc-4 end ConductionNL/dossiq#11347 PR #11396 opened (routes English); pipelinq#6371 review in progress (2 progress comments, claim kept); thematiq#4733 conflict fixed, FIXED posted
+- 2027-01-02T03:04:58Z jc-4 run-end 36m reason:other: stories-pick kept returning the story I had just built and nothing else, so the rest went to a large review stories:ConductionNL/dossiq#11347
