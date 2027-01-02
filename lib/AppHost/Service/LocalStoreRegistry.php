@@ -88,12 +88,12 @@ class LocalStoreRegistry {
 
 		$rows = $this->found(store: $store, params: $params);
 		if ($rows === null) {
-			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
+			return ['outcome' => StoreOutcome::UNREACHABLE, 'results' => []];
 		}
 
 		$results = $this->withRequestedSlug(rows: $rows, params: $params);
 
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => array_slice($results, 0, $limit)];
+		return ['outcome' => StoreOutcome::OK, 'results' => array_slice($results, 0, $limit)];
 	}//end read()
 
 	/**
@@ -187,7 +187,7 @@ class LocalStoreRegistry {
 		$slug = (string) ($body['slug'] ?? '');
 
 		$existing = $this->read(store: $store, params: ['slug' => $slug, '_limit' => 1]);
-		if ($existing['outcome'] !== GenericStoreService::OUTCOME_OK) {
+		if ($existing['outcome'] !== StoreOutcome::OK) {
 			return ['outcome' => $existing['outcome'], 'slug' => ''];
 		}
 
@@ -196,10 +196,10 @@ class LocalStoreRegistry {
 			uuid: $this->idOf(object: ($existing['results'][0] ?? []))
 		);
 		if ($this->saved(body: $body, options: $options) === false) {
-			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'slug' => ''];
+			return ['outcome' => StoreOutcome::UNREACHABLE, 'slug' => ''];
 		}
 
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'slug' => $slug];
+		return ['outcome' => StoreOutcome::OK, 'slug' => $slug];
 	}//end write()
 
 	/**

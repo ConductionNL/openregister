@@ -31,6 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost;
 
+use OCA\OpenRegister\AppHost\Service\AppHostSettingsServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -231,6 +232,8 @@ final class LeafRegistration {
 		$settingsFactory = self::settingsServiceFactory(class: self::GENERIC_SETTINGS_SERVICE, appId: $this->appId);
 		$this->context->registerService(self::GENERIC_SETTINGS_SERVICE, $settingsFactory);
 		$this->context->registerService($serviceNs . '\\SettingsService', $settingsFactory);
+		// Appended, never reordered: the generic controllers type against the contract.
+		$this->context->registerService(AppHostSettingsServiceInterface::class, $settingsFactory);
 	}//end registerSettingsServices()
 
 	/**

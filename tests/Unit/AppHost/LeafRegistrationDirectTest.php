@@ -105,6 +105,7 @@ class LeafRegistrationDirectTest extends TestCase
             [
                 'OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsService',
                 self::NS.'\\Service\\SettingsService',
+                'OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsServiceInterface',
                 'OCA\\OpenRegister\\AppHost\\Service\\GenericActionAuthService',
                 self::NS.'\\Service\\ActionAuthService',
                 'OCA\\OpenRegister\\AppHost\\Service\\GenericSettingsService',

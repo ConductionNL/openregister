@@ -41,6 +41,7 @@ class LeafRegistrationOrderTest extends TestCase {
 				'OCA\\PetStoreFixture\\Controller\\MetricsController',
 				'OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsService',
 				'OCA\\PetStoreFixture\\Service\\SettingsService',
+				'OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsServiceInterface',
 				'OCA\\OpenRegister\\AppHost\\Service\\GenericActionAuthService',
 				'OCA\\PetStoreFixture\\Service\\ActionAuthService',
 				'OCA\\OpenRegister\\AppHost\\Service\\GenericSettingsService',
