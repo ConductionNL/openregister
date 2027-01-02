@@ -172,15 +172,31 @@ final class ReportSearchTrailCounts {
 		}
 
 		foreach ($filters as $column => $value) {
-			if (is_array($value) === true && array_key_exists(key: 'beforeNow', array: $value) === true) {
-				throw new InvalidArgumentException(sprintf('`beforeNow` is not a search trail filter; use `expired: true` instead of it on `%s`.', $column));
-			}
-
-			if ($column !== 'expires' && is_array($value) === true && array_key_exists(key: 'before', array: $value) === true) {
-				throw new InvalidArgumentException(sprintf('The `before` filter is accepted on `expires` only, not on `%s`.', $column));
+			if (is_array($value) === true) {
+				$this->assertBoundSpecified(column: (string)$column, value: $value);
 			}
 		}
 	}//end assertFiltersSpecified()
+
+	/**
+	 * Refuse a moment bound a section may not set: `beforeNow` anywhere, `before` outside `expires`.
+	 *
+	 * @param string       $column The filtered column.
+	 * @param array<mixed> $value  Its array filter value.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the bound is not one the search trail specifies for the column.
+	 */
+	private function assertBoundSpecified(string $column, array $value): void {
+		if (array_key_exists(key: 'beforeNow', array: $value) === true) {
+			throw new InvalidArgumentException(sprintf('`beforeNow` is not a search trail filter; use `expired: true` instead of it on `%s`.', $column));
+		}
+
+		if ($column !== 'expires' && array_key_exists(key: 'before', array: $value) === true) {
+			throw new InvalidArgumentException(sprintf('The `before` filter is accepted on `expires` only, not on `%s`.', $column));
+		}
+	}//end assertBoundSpecified()
 
 	/**
 	 * The filters with `expired: true` read as an expiry before the render moment, taken from the
