@@ -2986,3 +2986,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T08:01:37Z jc-3 run-end 47m reason:auto-mode refused one review post (dossiq#11454, unclaimed), otherwise time used stories:ConductionNL/portaliq#6183
 2027-01-02T08:00:41Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T08:04:53Z jc-6 run-end 12m reason:other: ended early, only resolved the merge conflict on shillinq#5082 (gate 53 red is a vendored-schema lag, PR touches no manifest); reviews and stories not started stories:ConductionNL/shillinq#5082
+2027-01-02T08:08:05Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:14:20Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
