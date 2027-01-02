@@ -2344,6 +2344,7 @@ Service/Archival/ArchivalAnnotationValidator.php,202,Service,Service,Service/Arc
 Service/Archival/ArchivalContainment.php,54,Service,Compliance,Compliance/Service/Archival/ArchivalContainment.php,0,,Compliance
 Service/Archival/ArchivalDecisionResolver.php,249,Service,Service,Service/Archival/ArchivalDecisionResolver.php,0,,Compliance
 Service/Archival/ArchivalDeclarationReader.php,91,Service,Compliance,Compliance/Service/Archival/ArchivalDeclarationReader.php,0,,Compliance
+Service/Archival/ArchivalDefaults.php,185,Service,Compliance,Compliance/Service/Archival/ArchivalDefaults.php,0,,Compliance
 Service/Archival/ArchivalFactsValidator.php,125,Service,Service,Service/Archival/ArchivalFactsValidator.php,0,,Compliance
 Service/Archival/ArchivalNominationService.php,218,Service,Compliance,Compliance/Service/Archival/ArchivalNominationService.php,0,,Compliance
 Service/Archival/ArchivalParties.php,80,Service,Compliance,Compliance/Service/Archival/ArchivalParties.php,0,,Compliance
@@ -5410,6 +5411,7 @@ Service/WholeTableRows.php,,Service,,,,,Compliance
 Service/WorkPackageDraft.php,,Service,,,,,Integrations
 Service/WritePhase.php,,Service,,,,,Core
 Service/XwikiLinkServiceInterface.php,,Service,,,,,Integrations
+Service/XwikiPageBrowser.php,284,Service,Integrations,Integrations/Service/XwikiPageBrowser.php,0,,Integrations
 Service/XwikiPageDraft.php,,Service,,,,,Integrations
 Service/XwikiPendingLink.php,,Service,,,,,Integrations
 Command/FederationSharesExpiringCommand.php,,Command,,,,,Integrations

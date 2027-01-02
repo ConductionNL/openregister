@@ -57,7 +57,6 @@ use OCA\OpenRegister\Service\Integration\ExternalIntegrationRouter;
 use OCA\OpenRegister\Service\Integration\IntegrationProviderInvoker;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCA\OpenRegister\Support\FleetAppId;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -75,7 +74,7 @@ use Throwable;
  *     picker, cache refresh, graceful degradation).
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Tier-2 service implements
  * linkPage/createAndLinkPage/unlinkPage/getLinkedPages/getAvailablePages plus
- * getProvider/resolveRouter/requireUid/resolveRemotePage/hydrateLink/normaliseRemoteRow/normaliseList/
+ * getProvider/resolveRouter/requireUid/resolveRemotePage/hydrateLink/normaliseList/
  * toServiceException/isStale/refreshLink; each is a required face of the xWiki integration surface.
  */
 class XwikiLinkService implements XwikiLinkServiceInterface {
@@ -89,9 +88,11 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	// 24 hours in seconds.
 
 	/**
-	 * Seconds a page search answer is reused, per user and query.
+	 * The remote page picker and search.
+	 *
+	 * @var XwikiPageBrowser
 	 */
-	private const SEARCH_CACHE_TTL = 60;
+	private readonly XwikiPageBrowser $pageBrowser;
 
 	/**
 	 * Constructor.
@@ -105,9 +106,48 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 		private readonly XwikiLinkMapperInterface $xwikiLinkMapper,
 		private readonly ContainerInterface $container,
 		private readonly LinkServiceRuntimeInterface $runtime,
-		private readonly ?ICacheFactory $cacheFactory=null,
+		?ICacheFactory $cacheFactory=null,
 	) {
+		$this->pageBrowser = new XwikiPageBrowser(
+			providerResolver: fn (): ?XwikiProvider => $this->availableProvider(),
+			runtime: $runtime,
+			cacheFactory: $cacheFactory,
+		);
 	}//end __construct()
+
+	/**
+	 * Browse the remote xWiki pages available to link (picker source).
+	 *
+	 * Returns the unconfigured-source descriptor when no `xwiki` source
+	 * exists (or the upstream is unreachable) so the picker can render its
+	 * Configure-XWiki CTA rather than crash (AD-23).
+	 *
+	 * @param string|null $search Optional title/reference substring filter.
+	 *
+	 * @return array<string,mixed> `{ results, total }` on success, or
+	 *                             `{ unavailable, cause, results, total }`
+	 *                             when the source is unconfigured/down.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
+	 */
+	#[\Override]
+	public function getAvailablePages(?string $search = null): array {
+		return $this->pageBrowser->availablePages(search: $search);
+	}//end getAvailablePages()
+
+	/**
+	 * Free-text search of the remote xWiki knowledge base.
+	 *
+	 * @param ListQuery $query The search text, limit (clamped 1..100) and offset (clamped >= 0; none is 0).
+	 *
+	 * @return array<string,mixed> `{ results, total, limit, offset }`, or the unconfigured-source descriptor.
+	 *
+	 * @spec openspec/specs/integration-xwiki/spec.md
+	 */
+	#[\Override]
+	public function searchPages(ListQuery $query): array {
+		return $this->pageBrowser->search(query: $query);
+	}//end searchPages()
 
 	/**
 	 * Whether OpenConnector (which carries the `xwiki` source + credentials)
@@ -142,23 +182,6 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 			return null;
 		}
 	}//end getProvider()
-
-	/**
-	 * Build the unconfigured-source descriptor that mirrors the
-	 * XwikiProvider 503-with-cause pattern.
-	 *
-	 * @param string $cause One of the ProviderUnavailableException CAUSE_* values.
-	 *
-	 * @return array{unavailable: bool, cause: string, results: array<int,mixed>, total: int}
-	 */
-	private function unavailableState(string $cause): array {
-		return [
-			'unavailable' => true,
-			'cause' => $cause,
-			'results' => [],
-			'total' => 0,
-		];
-	}//end unavailableState()
 
 	/**
 	 * Link an existing remote xWiki page to an OR object.
@@ -297,7 +320,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	 * @throws Exception When OpenConnector is unavailable (503) or the create fails (503/500).
 	 */
 	private function createRemotePage(LinkTarget $target, XwikiPageDraft $draft): array {
-		$info = $this->normaliseRemoteRow(row: $this->createdRow(target: $target, draft: $draft));
+		$info = $this->pageBrowser->normaliseRow(row: $this->createdRow(target: $target, draft: $draft));
 		$info['title'] = $this->orDefault(value: $info['title'], default: $draft->title);
 		$info['space'] = $this->orDefault(value: $info['space'], default: $draft->space);
 
@@ -447,188 +470,6 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 	}//end currentLink()
 
 	/**
-	 * Browse the remote xWiki pages available to link (picker source).
-	 *
-	 * Delegates to the XwikiProvider's list/browse path through
-	 * OpenConnector. Returns the unconfigured-source descriptor when no
-	 * `xwiki` source exists (or the upstream is unreachable) so the picker
-	 * can render its Configure-XWiki CTA rather than crash (AD-23).
-	 *
-	 * @param string|null $search Optional title/reference substring filter.
-	 *
-	 * @return array<string,mixed> `{ results, total }` on success, or
-	 *                             `{ unavailable, cause, results, total }`
-	 *                             when the source is unconfigured/down.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-25-bw2-svc-flat-2/tasks.md#task-2
-	 */
-	#[\Override]
-	public function getAvailablePages(?string $search = null): array {
-		$filters = [];
-		if ($search !== null && $search !== '') {
-			$filters['_search'] = $search;
-		}
-
-		$outcome = $this->browse(filters: $filters, caller: 'getAvailablePages');
-		if ($outcome['cause'] !== null) {
-			return $this->unavailableState(cause: $outcome['cause']);
-		}
-
-		return ['results' => $outcome['results'], 'total' => count($outcome['results'])];
-	}//end getAvailablePages()
-
-	/**
-	 * Run the provider's browse/list path with an empty OR context and normalise the rows.
-	 *
-	 * @param array<string,mixed> $filters Provider list filters.
-	 * @param string              $caller  Public method name, for the failure log line.
-	 *
-	 * @return array{cause: string|null, results: array<int,array<string,mixed>>} A null cause
-	 *         with the rows on success, else the degradation cause and no rows.
-	 */
-	private function browse(array $filters, string $caller): array {
-		$provider = $this->availableProvider();
-		if ($provider === null) {
-			return ['cause' => ProviderUnavailableException::CAUSE_OPENCONNECTOR_DOWN, 'results' => []];
-		}
-
-		try {
-			// Browse uses the same list() surface with empty OR context —
-			// the OpenConnector source returns the matching remote pages.
-			$rows = $provider->list(new ObjectRef(register: '', schema: '', id: ''), $filters);
-		} catch (ProviderUnavailableException $e) {
-			return ['cause' => $e->getCause(), 'results' => []];
-		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('XwikiLinkService::' . $caller . ' failed: ' . $e->getMessage());
-			return ['cause' => ProviderUnavailableException::CAUSE_UPSTREAM_SERVICE_DOWN, 'results' => []];
-		}
-
-		return ['cause' => null, 'results' => $this->normaliseRows(rows: $rows)];
-	}//end browse()
-
-	/**
-	 * Normalise the array rows of a provider list, skipping anything else.
-	 *
-	 * @param iterable<mixed> $rows Provider rows.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function normaliseRows(iterable $rows): array {
-		$out = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				$out[] = $this->normaliseRemoteRow(row: $row);
-			}
-		}
-
-		return $out;
-	}//end normaliseRows()
-
-	/**
-	 * Free-text search of the remote xWiki knowledge base.
-	 *
-	 * @param ListQuery $query The search text, limit (clamped 1..100) and offset (clamped >= 0; none is 0).
-	 *
-	 * @return array<string,mixed> `{ results, total, limit, offset }`, or the unconfigured-source descriptor.
-	 *
-	 * @spec openspec/specs/integration-xwiki/spec.md
-	 */
-	#[\Override]
-	public function searchPages(ListQuery $query): array {
-		$page = new ListQuery(limit: max(1, min(100, $query->limit)), offset: max(0, ($query->offset ?? 0)), search: $query->search);
-
-		$cache    = $this->searchCache();
-		$cacheKey = $this->searchCacheKey(page: $page);
-		$cached   = $cache?->get($cacheKey);
-		if (is_array($cached) === true) {
-			return $cached;
-		}
-
-		return $this->freshSearch(page: $page, cache: $cache);
-	}//end searchPages()
-
-	/**
-	 * Search the source; a full answer is cached, a degraded one is not.
-	 *
-	 * @param ListQuery   $page  The clamped search.
-	 * @param ICache|null $cache The search cache, when there is one; the answer goes under the search's own key.
-	 *
-	 * @return array<string,mixed> `{ results, total, limit, offset }`, or the unconfigured-source descriptor.
-	 */
-	private function freshSearch(ListQuery $page, ?ICache $cache): array {
-		// Object-independent browse/search: empty OR context.
-		$outcome = $this->browse(filters: $this->searchFilters(page: $page), caller: 'searchPages');
-		if ($outcome['cause'] !== null) {
-			return $this->degraded(cause: $outcome['cause'], page: $page);
-		}
-
-		$result = ['results' => $outcome['results'], 'total' => count($outcome['results']), 'limit' => $page->limit, 'offset' => $page->offset];
-		$cache?->set($this->searchCacheKey(page: $page), $result, self::SEARCH_CACHE_TTL);
-
-		return $result;
-	}//end freshSearch()
-
-	/**
-	 * The distributed cache for page search answers, or null when there is none.
-	 *
-	 * @return ICache|null
-	 */
-	private function searchCache(): ?ICache {
-		if ($this->cacheFactory === null || $this->cacheFactory->isAvailable() === false) {
-			return null;
-		}
-
-		return $this->cacheFactory->createDistributed('openregister-xwiki-search');
-	}//end searchCache()
-
-	/**
-	 * The cache key of a page search: the user, because a source may answer per user, and the query.
-	 *
-	 * @param ListQuery $page The clamped query.
-	 *
-	 * @return string
-	 */
-	private function searchCacheKey(ListQuery $page): string {
-		$userId = (string)($this->runtime->userSession()->getUser()?->getUID() ?? '');
-
-		return hash('sha256', json_encode([$userId, $page->search, $page->limit, $page->offset], JSON_THROW_ON_ERROR));
-	}//end searchCacheKey()
-
-	/**
-	 * Provider list filters for a free-text search page.
-	 *
-	 * @param ListQuery $page The clamped page; a blank search adds no search filter.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function searchFilters(ListQuery $page): array {
-		$filters = ['_limit' => $page->limit, '_page' => ((int) floor($page->offset / $page->limit) + 1)];
-		if ($page->search !== null && trim($page->search) !== '') {
-			$filters['_search'] = trim($page->search);
-		}
-
-		return $filters;
-	}//end searchFilters()
-
-	/**
-	 * Build the degraded search envelope — the unconfigured-source descriptor
-	 * folded with the resolved limit/offset, so the search shape stays stable
-	 * across the success + degraded paths (AD-23).
-	 *
-	 * @param string    $cause One of the ProviderUnavailableException CAUSE_* values.
-	 * @param ListQuery $page  The clamped limit and offset.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function degraded(string $cause, ListQuery $page): array {
-		$state = $this->unavailableState(cause: $cause);
-		$state['limit'] = $page->limit;
-		$state['offset'] = $page->offset;
-
-		return $state;
-	}//end degraded()
-
-	/**
 	 * Resolve a remote xWiki page's canonical reference + metadata via
 	 * OpenConnector. Best-effort: when the upstream is unreachable the
 	 * caller-supplied reference is returned with empty metadata so the
@@ -655,7 +496,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 			return ['reference' => $pageReference, 'title' => $pageReference, 'space' => '', 'url' => null];
 		}
 
-		return $this->normaliseRemoteRow(row: $row);
+		return $this->pageBrowser->normaliseRow(row: $row);
 	}//end resolveRemotePage()
 
 	/**
@@ -672,40 +513,6 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 
 		return $this->toServiceException(exception: $exception);
 	}//end notFoundOrUnavailable()
-
-	/**
-	 * Normalise a provider row into the info shape used by hydrateLink +
-	 * the picker output.
-	 *
-	 * @param array<string,mixed> $row One normalised XwikiProvider row.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function normaliseRemoteRow(array $row): array {
-		$reference = (string)($row['reference'] ?? $row['id'] ?? '');
-
-		return [
-			'reference' => $reference,
-			'title' => $this->orDefault(value: (string)($row['title'] ?? ''), default: $reference),
-			'space' => (string)($row['space'] ?? ''),
-			'url' => $this->optionalUrl(url: $row['url'] ?? null),
-		];
-	}//end normaliseRemoteRow()
-
-	/**
-	 * A provider url as a string, or null when it is null or empty.
-	 *
-	 * @param mixed $url Raw url value.
-	 *
-	 * @return string|null
-	 */
-	private function optionalUrl(mixed $url): ?string {
-		if ($url === null || $url === '') {
-			return null;
-		}
-
-		return (string)$url;
-	}//end optionalUrl()
 
 	/**
 	 * Whether a link row's cache is older than the stale window.
@@ -740,7 +547,7 @@ class XwikiLinkService implements XwikiLinkServiceInterface {
 			return $link;
 		}
 
-		$this->applyRemoteInfo(link: $link, info: $this->normaliseRemoteRow(row: $row));
+		$this->applyRemoteInfo(link: $link, info: $this->pageBrowser->normaliseRow(row: $row));
 		$link->setCachedAt(new DateTime());
 
 		try {

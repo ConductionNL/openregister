@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Integration\BuiltinIntegrationServices;
 use OCA\OpenRegister\Service\Integration\Providers\XwikiProvider;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCA\OpenRegister\Service\XwikiLinkService;
+use OCA\OpenRegister\Service\XwikiPageBrowser;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -153,6 +154,8 @@ class XwikiLinkServiceSearchCacheTest extends TestCase {
 
 		$service = BuiltinIntegrationServices::build(container: $container, class: XwikiLinkService::class);
 
-		$this->assertSame($cacheFactory, (new ReflectionProperty(XwikiLinkService::class, 'cacheFactory'))->getValue($service));
+		$browser = (new ReflectionProperty(XwikiLinkService::class, 'pageBrowser'))->getValue($service);
+
+		$this->assertSame($cacheFactory, (new ReflectionProperty(XwikiPageBrowser::class, 'cacheFactory'))->getValue($browser));
 	}//end testTheWiredServiceGetsTheCacheFactory()
 }//end class
