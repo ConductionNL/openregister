@@ -6366,7 +6366,7 @@ Kernel/Contracts/CapacityPolicy.php,,Kernel,,,,,Kernel
 Kernel/Contracts/AccessLinkNamesInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ObjectReadRightsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ReferringObjectsInterface.php,,Kernel,,,,,Kernel
-Service/Deferral/DeferredEntryObjectResolverInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/DeferredEntryObjectResolverInterface.php,,Kernel,,,,,Kernel
 Service/Object/ObjectReadRights.php,,Service,,,,,Core
 Service/Object/ReferringObjects.php,,Service,,,,,Core
 Service/Sharing/AccessLinkNames.php,,Service,,,,,Core

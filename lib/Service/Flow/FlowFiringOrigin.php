@@ -32,7 +32,7 @@ namespace OCA\OpenRegister\Service\Flow;
 use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntryObjectResolverInterface;
 use Throwable;
 
 /**

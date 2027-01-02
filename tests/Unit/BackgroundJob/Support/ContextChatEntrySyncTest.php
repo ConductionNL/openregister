@@ -14,7 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob\Support;
 use OCA\OpenRegister\BackgroundJob\Support\ContextChatEntrySync;
 use OCA\OpenRegister\ContextChat\Listener\ContextChatSubmissionListenerInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntryObjectResolverInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;

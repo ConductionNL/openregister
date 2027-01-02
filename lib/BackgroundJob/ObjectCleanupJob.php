@@ -42,7 +42,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface;
 use OCP\AppFramework\Utility\ITimeFactory;

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Search\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Search\Service\Aggregation\ThresholdEvaluationService;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessRevealAuditInterface;
 
 /**

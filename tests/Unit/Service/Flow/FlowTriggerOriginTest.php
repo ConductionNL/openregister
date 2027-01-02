@@ -22,7 +22,7 @@ use OCA\OpenRegister\Event\ObjectNoteChangedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
 use OCA\OpenRegister\Listener\FlowTriggerListener;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Flow\FlowTrigger;
 use OCA\OpenRegister\Service\Flow\FlowTriggerFilter;
 use OCA\OpenRegister\Service\Flow\FlowTriggerServiceInterface;

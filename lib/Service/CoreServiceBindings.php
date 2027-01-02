@@ -78,7 +78,7 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkNamesInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
-use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeferredEntryObjectResolverInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralInterface;
 use OCA\OpenRegister\Service\Deferral\ListenerDeferralService;
 use OCA\OpenRegister\Service\Deferral\ObjectExtractionDeferral;
