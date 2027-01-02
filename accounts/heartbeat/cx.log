@@ -2373,3 +2373,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T08:04:42Z cx-1 end ConductionNL/openregister#24469 branch feature/24469/core-bindings 43fd105db, 109 of 368 bindings in 14 sub-maps, claim kept
 - 2027-01-02T08:04:42Z cx-1 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#23694,ConductionNL/openregister#24518,ConductionNL/openregister#24469,ConductionNL/.github#1456
 2027-01-02T08:10:44Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:50:36Z cx-7 end ConductionNL/openregister#16979 ObjectIndexLocator split started on feature/16979/object-index-locator (2 commits, no PR yet); reviews: #24554 FIXED (conflict resolved), #24558 APPROVE, #24559 APPROVE, #24394 HOLD (phpstan red from old main), #16499 left (split request)
+- 2027-01-02T08:50:36Z cx-7 run-end 42m reason:other: 45-minute run used stories:ConductionNL/openregister#16979
