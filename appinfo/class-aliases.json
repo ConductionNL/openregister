@@ -2171,6 +2171,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\MigrationServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\MigrationServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\RegisterDescriptorServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\RegisterDescriptorServiceInterface",
 			"eager": false,
