@@ -95,10 +95,8 @@ class ReportKeyedSum {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	private function totalsByKey(ReportSectionSource $source, array $lookup): array {
-		[$register, $schema] = $this->reader->pair(
-			registerRef: (string) ($lookup['register'] ?? $source->register),
-			schemaRef: (string) $lookup['schema']
-		);
+		$registerRef = (string) ($lookup['register'] ?? $source->register);
+		[$register, $schema] = $this->reader->pair(registerRef: $registerRef, schemaRef: (string) $lookup['schema']);
 		$fields = [$lookup['foreignKey'], $lookup['field']];
 		$totals = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: ($lookup['filter'] ?? []), fields: $fields) as $row) {

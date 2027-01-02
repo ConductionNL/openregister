@@ -31,7 +31,10 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Search\Service\Reporting\ReportDateDifference;
+use OCA\OpenRegister\Search\Service\Reporting\ReportFieldProduct;
 use OCA\OpenRegister\Search\Service\Reporting\ReportKeyedSum;
+use OCA\OpenRegister\Search\Service\Reporting\ReportObjectMetrics;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,6 +42,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportKeyedSum::class)]
+#[CoversClass(ReportObjectMetrics::class)]
 final class ReportKeyedSumTest extends TestCase {
 
 	private ReportRowReader&MockObject $reader;
@@ -179,6 +183,34 @@ final class ReportKeyedSumTest extends TestCase {
 		$this->assertSame(1.0, ReportKeyedSum::weight(row: [], lookup: ['divisor' => 100]));
 		$this->assertSame(0.0, ReportKeyedSum::weight(row: [], lookup: self::LOOKUP));
 		$this->assertSame(0.25, ReportKeyedSum::weight(row: ['allocationPercentage' => '25'], lookup: self::LOOKUP));
+	}
+
+	public function testTheObjectMetricsAnswerALookupThroughTheKeyedSum(): void {
+		$this->rows['mapping']     = [['glAccountNumber' => '4000', 'allocationPercentage' => 100, 'programmeCode' => 'P1']];
+		$this->rows['ledger-line'] = [['accountNumber' => '4000', 'amount' => 12]];
+		$metrics = new ReportObjectMetrics(
+			dates: $this->createMock(ReportDateDifference::class),
+			products: $this->createMock(ReportFieldProduct::class),
+			keyedSums: new ReportKeyedSum(reader: $this->reader)
+		);
+
+		$sums = $metrics->keyedByGroup(
+			source: $this->source(),
+			call: ['filter' => [], 'groupBy' => 'programmeCode', 'lookup' => self::LOOKUP]
+		);
+
+		$this->assertSame(['P1' => 12.0], $sums);
+	}
+
+	public function testTheObjectMetricsRefuseALookupWithoutAKeyedSum(): void {
+		$metrics = new ReportObjectMetrics(
+			dates: $this->createMock(ReportDateDifference::class),
+			products: $this->createMock(ReportFieldProduct::class)
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('LOOKUP is not available here');
+		$metrics->keyedByGroup(source: $this->source(), call: ['lookup' => self::LOOKUP]);
 	}
 
 	public function testAnIncompleteLookupIsRefused(): void {
