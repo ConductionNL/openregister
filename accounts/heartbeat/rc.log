@@ -2772,6 +2772,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T03:42:07Z rc-7 end ConductionNL/openregister#20975 measured: old resolver decoded, old codec stored raw, so repair is needed; progress comment, claim kept
 - 2027-01-02T03:42:07Z rc-7 run-end 37m reason:other: next step (repair step in openregister) does not fit the minutes left, progress comment posted stories:ConductionNL/buildiq#2972,ConductionNL/openregister#20975
 2027-01-02T03:17:13Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T03:28:39Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T03:29:29Z rc-4 end ConductionNL/pipelinq#6762 PR pipelinq#7136 (desk appointments register schema)
 2027-01-02T03:29:29Z rc-4 end ConductionNL/.github#1501 Tables review chunk 3432 findings written and story closed
 2027-01-02T03:29:29Z rc-4 end ConductionNL/opencatalogi#4245 PR opencatalogi#4246 (harvest sources through findList)
@@ -2780,3 +2781,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T03:29:29Z rc-4 end ConductionNL/shillinq#5516 PR shillinq#5578 (compliance report reasons)
 - 2027-01-02T03:29:29Z rc-4 run-end 42m reason:story-done-next-taken stories:ConductionNL/pipelinq#6762,ConductionNL/.github#1501,ConductionNL/opencatalogi#4245,ConductionNL/shillinq#5446,ConductionNL/nextcloud-vue#3902,ConductionNL/shillinq#5516
 2027-01-02T03:36:05Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T03:53:47Z rc-1 end ConductionNL/opencatalogi#4240 PR #4247 open; ConductionNL/nextcloud-vue#4002 PR #4039 open; reviewed launchpad#5387 APPROVE; openregister#23621 claim given back
+2027-01-02T03:53:59Z rc-1 run-end 32m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#4002,ConductionNL/opencatalogi#4240
