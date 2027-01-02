@@ -122,13 +122,15 @@ class EmailLinkReconciler {
 		$links = $this->accountLinks->findByMailAccount(mailAccountId: $mailAccountId);
 		$gone  = $this->goneLinks(links: $links, expungedId: $expungedId);
 		$tally = ['kept' => (count($links) - count($gone)), 'repointed' => 0, 'removed' => 0];
-		$copies = ($gone === []) ? [] : $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
+		if ($gone === []) {
+			return $tally;
+		}
 
-		$taken = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
+		$copies = $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
+		$taken  = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
+		$scope  = compact('copies', 'taken', 'expungedId');
 		foreach ($gone as $link) {
-			$copy = ($copies[(string) $link->getRfcMessageId()] ?? null);
-			$stays = ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true);
-			$tally[($stays === true) ? 'kept' : $this->settle(link: $link, copy: $copy, taken: $taken)]++;
+			$tally[$this->settleOne(link: $link, scope: $scope)]++;
 		}
 
 		return $tally;
@@ -175,6 +177,23 @@ class EmailLinkReconciler {
 		$this->moveObjectRelation(link: $link, toMessageId: null);
 		return 'removed';
 	}//end settle()
+
+	/**
+	 * Settle one gone link: it stays, moves to its stored copy, or is removed.
+	 *
+	 * @param EmailLink $link  The gone link.
+	 * @param array     $scope The stored copies by Rfc message id, the keys already taken (updated here), and the expunged message id.
+	 *
+	 * @return string The tally key: kept, repointed or removed.
+	 */
+	private function settleOne(EmailLink $link, array &$scope): string {
+		$copy = ($scope['copies'][(string) $link->getRfcMessageId()] ?? null);
+		if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $scope['expungedId']) === true) {
+			return 'kept';
+		}
+
+		return $this->settle(link: $link, copy: $copy, taken: $scope['taken']);
+	}//end settleOne()
 
 	/**
 	 * Whether a link with no stored copy stays: nothing is leaving, or another message is.
