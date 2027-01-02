@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 83027,
+	'jsonSize' => 83243,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -455,6 +455,7 @@ return [
 		'OCA\\OpenRegister\\Service\\Quality\\UniqueHintAnnotationValidatorInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueHintAnnotationValidatorInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\LogServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\LogServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\MigrationServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\MigrationServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\RegisterDescriptorServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\RegisterDescriptorServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\OrganisationUsageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\OrganisationUsageServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Registers\\RegisterCacheHandlerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterCacheHandlerInterface', 'eager' => false, 'service' => true],
 	],

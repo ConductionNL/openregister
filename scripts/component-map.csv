@@ -5259,7 +5259,6 @@ Service/ProtectedCarryForward.php,,Service,,,,,Core
 Service/ProtectedPropertyRead.php,,Service,,,,,Core
 Service/ReadCaptureRun.php,,Service,,,,,Compliance
 Service/RecordUpdate.php,,Service,,,,,Kernel
-Service/RegisterDescriptorServiceInterface.php,,Service,,,,,Configuration
 Service/RegisterFolderKeeper.php,,Service,,,,,Core
 Service/RegisterImportCall.php,,Service,,,,,Configuration
 Service/RegisterImportDocument.php,,Service,,,,,Configuration
@@ -7672,6 +7671,7 @@ Kernel/Contracts/Core/TranslationProjectionServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Configuration/RegisterDescriptorServiceInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Core/OrganisationUsageServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Configuration/MigrationServiceInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Compliance/LogServiceInterface.php,,Kernel,,,,,Compliance

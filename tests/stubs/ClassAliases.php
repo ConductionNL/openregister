@@ -212,6 +212,11 @@ namespace OCA\OpenRegister\Service\Rbac {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface RegisterDescriptorServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\RegisterDescriptorServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface RegisterServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface {
 	}
 }

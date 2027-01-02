@@ -83,7 +83,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectImporterInterface": "OCA\\OpenRegister\\Service\\ImportService",
     "OCA\\OpenRegister\\Service\\OperationsConsoleServiceInterface": "OCA\\OpenRegister\\Service\\OperationsConsoleService",
     "OCA\\OpenRegister\\Service\\Operations\\OperationsJobsServiceInterface": "OCA\\OpenRegister\\Service\\Operations\\OperationsJobsService",
-    "OCA\\OpenRegister\\Service\\RegisterDescriptorServiceInterface": "OCA\\OpenRegister\\Service\\RegisterDescriptorService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\RegisterDescriptorServiceInterface": "OCA\\OpenRegister\\Service\\RegisterDescriptorService",
     "OCA\\OpenRegister\\Service\\Settings\\RetentionSettingsReaderInterface": "OCA\\OpenRegister\\Service\\Settings\\ObjectRetentionHandler",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RetentionSettingsInterface": "OCA\\OpenRegister\\Service\\Settings\\ObjectRetentionHandler",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ScheduledReportRunnerInterface": "OCA\\OpenRegister\\Service\\ScheduledReportService",
