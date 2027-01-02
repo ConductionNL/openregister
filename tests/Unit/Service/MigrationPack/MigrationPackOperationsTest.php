@@ -54,6 +54,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRequestException::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\MigrationPackRefusedException::class)]
 #[CoversClass(\OCA\OpenRegister\Service\MigrationPack\MigrationPackOperations::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MigrationPack::class)]
 final class MigrationPackOperationsTest extends TestCase {
 
 	/**
@@ -135,13 +136,13 @@ final class MigrationPackOperationsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testFind(): void {
+	public function testFindReturnsThePackOrNotFound(): void {
 		$pack = new MigrationPack();
 		$this->service->method('find')->willReturnCallback(fn (int $id): MigrationPack => $id === 1 ? $pack : throw new DoesNotExistException('none'));
 
 		$this->assertSame($pack, $this->operations->find(id: 1));
 		$this->assertSame($this->notFound, $this->operations->find(id: 2));
-	}//end testFind()
+	}//end testFindReturnsThePackOrNotFound()
 
 	/**
 	 * Import reads the uploaded definition and imports it for the user.
@@ -180,7 +181,7 @@ final class MigrationPackOperationsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testCreate(): void {
+	public function testCreateMakesThePackForTheUser(): void {
 		$pack = new MigrationPack();
 		$failure = new RuntimeException('db');
 		$this->reader->method('definition')->willReturn(['name' => 'p']);
@@ -195,7 +196,7 @@ final class MigrationPackOperationsTest extends TestCase {
 		$this->assertSame($pack, $this->operations->create(request: $this->request, userId: 'bob'));
 		$this->assertSame($this->refused, $this->operations->create(request: $this->request, userId: 'bob'));
 		$this->assertSame($this->unexpected, $this->operations->create(request: $this->request, userId: 'bob'));
-	}//end testCreate()
+	}//end testCreateMakesThePackForTheUser()
 
 	/**
 	 * Revise sends the definition with the expected update time as a timestamp, or none.
@@ -244,7 +245,7 @@ final class MigrationPackOperationsTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testDelete(): void {
+	public function testDeleteReturnsTheDeletedPack(): void {
 		$pack = new MigrationPack();
 		$failure = new RuntimeException('db');
 		$this->service->method('delete')->willReturnOnConsecutiveCalls(
@@ -257,7 +258,7 @@ final class MigrationPackOperationsTest extends TestCase {
 		$this->assertSame($pack, $this->operations->delete(id: 3));
 		$this->assertSame($this->notFound, $this->operations->delete(id: 3));
 		$this->assertSame($this->unexpected, $this->operations->delete(id: 3));
-	}//end testDelete()
+	}//end testDeleteReturnsTheDeletedPack()
 
 	/**
 	 * Preview runs the rows through the definition and returns them under `rows`.

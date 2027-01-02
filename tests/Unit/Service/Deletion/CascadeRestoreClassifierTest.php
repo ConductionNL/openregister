@@ -33,11 +33,30 @@ use OCA\OpenRegister\Service\Deletion\DeletionRetention;
 use OCA\OpenRegister\Service\Deletion\DeletionWindow;
 use OCA\OpenRegister\Service\Deletion\DeletionWindowService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreClassifier::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeDependantTiming::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionRetention::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindow::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeItemFactory::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRelink::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreItem::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeSurvivorVerdicts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeVerdict::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindowQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\CascadeRestoreContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionRetention::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Deletion\DeletionWindow::class)]
 final class CascadeRestoreClassifierTest extends TestCase {
 	private const ROOT_DELETED = '2026-11-20T10:00:00+00:00';
 

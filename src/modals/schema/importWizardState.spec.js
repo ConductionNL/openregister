@@ -14,6 +14,7 @@ import {
 	includedProperties,
 	initialInclude,
 	initialPlan,
+	isNotice,
 	planToSend,
 	propertyWarnings,
 	resultRows,
@@ -223,5 +224,13 @@ describe('result and warnings', () => {
 		)
 		expect(warningText('plain')).toBe('plain')
 		expect(warningText({ message: 'm' })).toBe('m')
+	})
+
+	it('tells a repository note from a warning', () => {
+		expect(isNotice({ code: 'served_from_repository', message: 'm' })).toBe(true)
+		expect(isNotice({ code: 'other', message: 'm' })).toBe(false)
+		expect(isNotice({ path: 'name', message: 'm' })).toBe(false)
+		expect(isNotice('served_from_repository')).toBe(false)
+		expect(isNotice(null)).toBe(false)
 	})
 })

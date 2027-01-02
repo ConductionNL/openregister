@@ -16,7 +16,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -386,6 +386,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
 		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(true);
 		$relations->expects($this->once())->method('groups')
 			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['groupBy'] === 'person.department' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
 			->willReturn([['key' => 'Sales', 'value' => 2], ['key' => 'unknown', 'value' => 1]]);
@@ -399,6 +400,19 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		);
 	}//end testAGroupedSectionOnARelationPathCountsThroughTheRelationReaderAndKeepsListedRows()
 
+	public function testANestedObjectPropertyGroupingStaysWithTheAggregationRunner(): void {
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(false);
+		$relations->expects($this->never())->method('groups');
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->once())->method('runAdhocByRef')->willReturn(['groups' => [['key' => 'Utrecht', 'value' => 3]]]);
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations)));
+
+		$data = $query->data(self::source(), ['type' => 'grouped', 'groupBy' => 'address.city'], self::period());
+
+		$this->assertSame(['groups' => [['key' => 'Utrecht', 'value' => 3]]], $data);
+	}//end testANestedObjectPropertyGroupingStaysWithTheAggregationRunner()
+
 	public function testARelationPathSectionWithColumnByPivotsThroughTheRelationReader(): void {
 		$runner = $this->createMock(AggregationRunnerInterface::class);
 		$runner->expects($this->never())->method('runAdhocByRef');
@@ -410,6 +424,7 @@ final class ReportSectionQueryDirectTest extends TestCase {
 			'columnTotals' => [['key' => 'credit', 'value' => 3], ['key' => 'debit', 'value' => 5]],
 		];
 		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('readsPath')->willReturn(true);
 		$relations->expects($this->never())->method('groups');
 		$relations->expects($this->once())->method('pivot')
 			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['section']['columnBy'] === 'side' && $call['filter'] === ['ingediend' => ['gte' => '2026-01-01', 'lt' => '2026-04-01']]))
@@ -424,11 +439,11 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([['10', 3, 5, 8], ['Total', 3, 5, null]], $data['table']['rows'] ?? null);
 	}//end testARelationPathSectionWithColumnByPivotsThroughTheRelationReader()
 
-	public function testARelationPathGroupingWithoutTheRelationReaderIsRefused(): void {
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('Grouping by a relation path is not available here');
-		$this->query([])->data(self::source(), ['type' => 'grouped', 'groupBy' => 'person.department'], self::period());
-	}//end testARelationPathGroupingWithoutTheRelationReaderIsRefused()
+	public function testADottedFieldWithoutTheRelationReaderStaysWithTheAggregationRunner(): void {
+		$data = $this->query(['groups' => [['key' => 'Utrecht', 'value' => 3]]])->data(self::source(), ['type' => 'grouped', 'groupBy' => 'address.city'], self::period());
+
+		$this->assertSame(['groups' => [['key' => 'Utrecht', 'value' => 3]]], $data);
+	}//end testADottedFieldWithoutTheRelationReaderStaysWithTheAggregationRunner()
 
 	public function testAMetadataGroupingIsNotARelationPath(): void {
 		$this->query(['groups' => []])->data(self::source(), ['type' => 'grouped', 'groupBy' => '@self.owner'], self::period());
@@ -475,6 +490,61 @@ final class ReportSectionQueryDirectTest extends TestCase {
 
 		$this->assertSame([['2026-01', 0], ['2026-02', 3], ['2026-03', 0]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $groups));
 	}
+	public function testASummedSeriesFilteredThroughARelationLeavesEmptyMonthsAtZeroAndSplitsByColumn(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$runner->expects($this->never())->method($this->anything());
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->expects($this->never())->method('seriesCounts');
+		$relations->expects($this->once())->method('seriesMetric')
+			->with($this->anything(), $this->callback(static fn (array $call): bool => $call['metric'] === 'sum' && $call['field'] === 'amount' && $call['columnBy'] === 'side'))
+			->willReturn(['totals' => ['2026-02' => 7], 'cells' => [['row' => '2026-02', 'column' => 'credit', 'value' => 3], ['row' => '2026-02', 'column' => 'debit', 'value' => 4]], 'columns' => ['credit' => 3, 'debit' => 4]]);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
+
+		$data = $query->data($source, ['type' => 'series', 'interval' => 'month', 'metric' => 'sum', 'field' => 'amount', 'columnBy' => 'side'], self::period());
+
+		$this->assertSame([['2026-01', 0], ['2026-02', 7], ['2026-03', 0]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $data['groups']));
+		$this->assertSame(['credit', 'debit'], $data['pivot']['columns']);
+		$this->assertSame(['credit' => 3, 'debit' => 4], ['credit' => $data['pivot']['columnTotals'][0]['value'], 'debit' => $data['pivot']['columnTotals'][1]['value']]);
+	}
+	public function testASplitSeriesColumnTotalIsTheAnswersColumnValueNotAnAverageOfItsCells(): void {
+		$runner = $this->createMock(AggregationRunnerInterface::class);
+		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+		$relations->method('seriesMetric')->willReturn(
+			[
+				'totals' => ['2026-02' => 15, '2026-03' => 20],
+				'cells' => [['row' => '2026-02', 'column' => 'Sales', 'value' => 10], ['row' => '2026-03', 'column' => 'Sales', 'value' => 20]],
+				'columns' => ['Sales' => 19.0],
+			]
+		);
+		$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+		$query = new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+		$source = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
+
+		$data = $query->data($source, ['type' => 'series', 'interval' => 'month', 'metric' => 'avg', 'field' => 'amount', 'columnBy' => 'side'], self::period());
+
+		$this->assertSame([['key' => 'Sales', 'value' => 19.0]], $data['pivot']['columnTotals']);
+	}
+	/**
+	 * An avg, min or max series leaves a month without rows empty (null), where count and sum show 0.
+	 *
+	 * @return void
+	 */
+	public function testAnAveragedSeriesLeavesEmptyMonthsEmptyNotZero(): void {
+		foreach (['avg', 'min', 'max'] as $metric) {
+			$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);
+			$relations->method('seriesMetric')->willReturn(['totals' => ['2026-02' => 5], 'cells' => [], 'columns' => []]);
+			$readers = new \OCA\OpenRegister\Search\Service\Reporting\ReportSectionReaders(related: new \OCA\OpenRegister\Search\Service\Reporting\ReportRelatedReaders(groups: $relations));
+			$query   = new ReportSectionQuery(new AggregationControllerServices($this->createMock(AggregationRunnerInterface::class), $this->createMock(TimeseriesRequestValidator::class)), readers: $readers);
+			$source  = new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'line'], 'dateField' => 'transaction.settledAt'], []);
+
+			$data = $query->data($source, ['type' => 'series', 'interval' => 'month', 'metric' => $metric, 'field' => 'amount'], self::period());
+
+			$this->assertSame([['2026-01', null], ['2026-02', 5], ['2026-03', null]], array_map(static fn (array $group): array => [$group['key'], $group['value']], $data['groups']), $metric);
+		}
+	}
+
 	public function testAPivotFilteredThroughARelationRoutesToTheRelationPivot(): void {
 		$pivot = ['rows' => ['Sales'], 'columns' => ['credit'], 'cells' => [['row' => 'Sales', 'column' => 'credit', 'value' => 4]], 'rowTotals' => [['key' => 'Sales', 'value' => 4]], 'columnTotals' => [['key' => 'credit', 'value' => 4]]];
 		$relations = $this->createMock(\OCA\OpenRegister\Search\Service\Reporting\ReportRelationGroups::class);

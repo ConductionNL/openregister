@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\InjectableSecretPath;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRead;
+use OCA\OpenRegister\Service\Credential\InjectableSecretStore;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 use OCA\OpenRegister\Service\Credential\InjectableSecretWrites;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
@@ -58,6 +59,18 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\ProviderCatalogue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialAdmissionRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialKind::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialNames::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableAdmission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 final class InjectableSecretPathTest extends TestCase {
 
 	private const UUID = '00000000-0000-0000-0000-000000000000';
@@ -195,8 +208,10 @@ final class InjectableSecretPathTest extends TestCase {
 			),
 			providers: new CredentialProviderGuard(sources: $sources, outbound: $outbound),
 			secrets: new CredentialSecretReader(sources: $sources, outbound: $outbound),
-			injectables: new InjectableSecretRead(sources: $sources, outbound: $outbound),
-			writes: new InjectableSecretWrites(writer: null, logger: $logger),
+			store: new InjectableSecretStore(
+				reads: new InjectableSecretRead(sources: $sources, outbound: $outbound),
+				writes: new InjectableSecretWrites(writer: null, logger: $logger),
+			),
 		);
 	}
 }

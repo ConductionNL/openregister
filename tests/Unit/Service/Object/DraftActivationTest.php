@@ -84,6 +84,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Object\UserDraftActivation::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ServerFilledProperty::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
 class DraftActivationTest extends TestCase {
 
 	/**

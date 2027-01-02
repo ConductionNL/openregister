@@ -30,15 +30,16 @@ use OCA\OpenRegister\Search\Controller\Support\ViewResponses;
 use OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks;
 use OCA\OpenRegister\Search\Db\View;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @uses   \OCA\OpenRegister\Search\Controller\Support\ViewPatch
- * @uses   \OCA\OpenRegister\Search\Controller\Support\ViewResponses
- */
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 class ViewWriteChecksTest extends TestCase {
 
 	/**

@@ -45,6 +45,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(AdministeredValidationChecks::class)]
 #[UsesClass(ValidatedWrite::class)]
 #[UsesClass(ValidationInput::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class AdministeredValidationEvaluationTest extends TestCase {
 
 	/**

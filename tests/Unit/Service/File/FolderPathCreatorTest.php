@@ -52,6 +52,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderPaths::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\FolderPathCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderPathCreatorTest extends TestCase {
 
 	private const ROOT = 'Open Registers';

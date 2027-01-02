@@ -45,6 +45,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\LinkSubjects::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\RelationLink::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectLinking::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HandoffException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 final class ObjectLinkingTest extends TestCase {
 
 	private ObjectOperationsInterface&MockObject $objects;

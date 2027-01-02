@@ -85,14 +85,7 @@ class FlowImportMatcher {
 	 * @throws InvalidArgumentException When the slug is held by a flow the caller cannot see.
 	 */
 	private function matchBySlug(string $slug, string $app): array {
-		$organisation = $this->flows->activeOrganisation();
-		if ($organisation === null || $slug === '') {
-			return [null, ''];
-		}
-
-		$holder = $this->identity->findBySlug(
-			selection: new FlowSelection(app: $app, organisation: $organisation, slug: $slug)
-		);
+		$holder = $this->slugHolder(slug: $slug, app: $app);
 		if ($holder === null) {
 			return [null, ''];
 		}
@@ -104,6 +97,25 @@ class FlowImportMatcher {
 
 		return [$flow, 'slug'];
 	}//end matchBySlug()
+
+	/**
+	 * The flow of the active organisation that holds a slug for an app, visible to the caller or not.
+	 *
+	 * @param string $slug The slug the entry carries, or ''.
+	 * @param string $app  The app the slug is scoped to.
+	 *
+	 * @return Flow|null The holder, or null without a slug, an active organisation or a holder.
+	 */
+	private function slugHolder(string $slug, string $app): ?Flow {
+		$organisation = $this->flows->activeOrganisation();
+		if ($organisation === null || $slug === '') {
+			return null;
+		}
+
+		return $this->identity->findBySlug(
+			selection: new FlowSelection(app: $app, organisation: $organisation, slug: $slug)
+		);
+	}//end slugHolder()
 
 	/**
 	 * The caller's flow with this uuid, or null when it does not exist or is not theirs.

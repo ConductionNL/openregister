@@ -95,7 +95,12 @@ describe('LockObject.lockObject (golden)', () => {
 		],
 	])('%s', async (name, state, answer) => {
 		const calls = []
-		objectStore.objectItem = { id: 'obj-1' }
+		objectStore.objectItem = {
+			id: 'obj-1',
+			'@self': { register: 'reg', schema: 'sch' },
+		}
+		objectStore.objectTypes = []
+		objectStore.registerObjectType = jest.fn()
 		objectStore.lockObject = (...args) => {
 			calls.push(args)
 			return answer()
@@ -115,6 +120,57 @@ describe('LockObject.lockObject (golden)', () => {
 			early,
 			after: outcome(ctx),
 		}).toMatchSnapshot()
+	})
+})
+
+describe('LockObject.requestLock', () => {
+	it('registers the register-schema type and locks with the store signature', async () => {
+		objectStore.objectItem = {
+			id: 'obj-1',
+			'@self': { register: 'reg', schema: 'sch' },
+		}
+		objectStore.objectTypes = []
+		objectStore.registerObjectType = jest.fn()
+		objectStore.lockObject = jest.fn(() => Promise.resolve({}))
+		const ctx = context(LockObject, { process: 'review', duration: 60 })
+
+		await ctx.requestLock()
+
+		expect(objectStore.registerObjectType).toHaveBeenCalledWith('reg-sch', 'sch', 'reg')
+		expect(objectStore.lockObject).toHaveBeenCalledWith('reg-sch', 'obj-1', {
+			process: 'review',
+			duration: 60,
+		})
+	})
+
+	it('does not register a type the store already knows', async () => {
+		objectStore.objectItem = {
+			id: 'obj-1',
+			'@self': { register: 'reg', schema: 'sch' },
+		}
+		objectStore.objectTypes = ['reg-sch']
+		objectStore.registerObjectType = jest.fn()
+		objectStore.lockObject = jest.fn(() => Promise.resolve({}))
+
+		await context(LockObject, { process: '', duration: 0 }).requestLock()
+
+		expect(objectStore.registerObjectType).not.toHaveBeenCalled()
+		expect(objectStore.lockObject).toHaveBeenCalledWith('reg-sch', 'obj-1', {
+			process: undefined,
+			duration: undefined,
+		})
+	})
+
+	it('shows the failure when the object has no register or schema', async () => {
+		objectStore.objectItem = { id: 'obj-1' }
+		objectStore.lockObject = jest.fn()
+		const ctx = context(LockObject, { process: '', duration: 0 })
+
+		await ctx.lockObject()
+
+		expect(objectStore.lockObject).not.toHaveBeenCalled()
+		expect(ctx.error).toBe('Failed to lock object')
+		expect(ctx.success).toBe(null)
 	})
 })
 

@@ -49,6 +49,20 @@ use RuntimeException;
  * The caller checks every redirect hop through the same method.
  */
 class OutboundUrlGuard {
+
+	/**
+	 * The IPv4 ranges an outbound request may not reach: the refusal label, the netmask and the network.
+	 *
+	 * @var array<int, array{0: string, 1: int, 2: int}>
+	 */
+	private const BLOCKED_IPV4_RANGES = [
+		['loopback', 0xFF000000, 0x7F000000],
+		['RFC-1918', 0xFF000000, 0x0A000000],
+		['RFC-1918', 0xFFF00000, 0xAC100000],
+		['RFC-1918', 0xFFFF0000, 0xC0A80000],
+		['link-local/metadata', 0xFFFF0000, 0xA9FE0000],
+	];
+
 	/**
 	 * The first twelve bytes of an IPv4-mapped IPv6 address (`::ffff:0:0/96`).
 	 */
@@ -402,14 +416,7 @@ class OutboundUrlGuard {
 			return null;
 		}
 
-		$ranges = [
-			['loopback', 0xFF000000, 0x7F000000],
-			['RFC-1918', 0xFF000000, 0x0A000000],
-			['RFC-1918', 0xFFF00000, 0xAC100000],
-			['RFC-1918', 0xFFFF0000, 0xC0A80000],
-			['link-local/metadata', 0xFFFF0000, 0xA9FE0000],
-		];
-		foreach ($ranges as [$label, $mask, $network]) {
+		foreach (self::BLOCKED_IPV4_RANGES as [$label, $mask, $network]) {
 			if (($longIp & $mask) === $network) {
 				return $label;
 			}

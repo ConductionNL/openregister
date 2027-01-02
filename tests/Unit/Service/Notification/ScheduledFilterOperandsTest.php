@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterOperands;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,10 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/notificatie-engine/spec.md
  */
 #[CoversClass(ScheduledFilterOperands::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledFilterPosition::class)]
 final class ScheduledFilterOperandsTest extends TestCase {
 
 	/**

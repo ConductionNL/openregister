@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\ExternalLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectRelation::class)]
 class ObjectRelationsRecorderTest extends TestCase {
 	private function recorder(ObjectRelationServiceInterface $relations, array $params=[]): ObjectRelationsRecorder {
 		$request = $this->createMock(IRequest::class);

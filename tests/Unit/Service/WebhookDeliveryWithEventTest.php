@@ -24,6 +24,9 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\OpenRegister\Service\WebhookDelivery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 class WebhookDeliveryWithEventTest extends TestCase {
 	public function testWithEventKeepsWebhookAttemptAndTimeoutCap(): void {
 		$webhook  = new Webhook();

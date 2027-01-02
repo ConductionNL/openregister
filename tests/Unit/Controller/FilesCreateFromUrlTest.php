@@ -106,6 +106,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\UrlFileIntake::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\UrlFileProvenance::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\DangerousFileExtensions::class)]
 class FilesCreateFromUrlTest extends TestCase {
 
 	/**

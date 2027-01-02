@@ -31,7 +31,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
 interface SchemaEvolutionInterface extends
-	SchemaChangeClassifierInterface, SchemaChangelogInterface,
+	SchemaVersioningInterface,
 	SchemaMigrationRunsInterface, SchemaApplicationMoveInterface
 {
 }//end interface

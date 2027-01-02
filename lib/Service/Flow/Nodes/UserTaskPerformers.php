@@ -105,16 +105,8 @@ class UserTaskPerformers {
 	 * @spec openspec/specs/flow-typed-principals/spec.md
 	 */
 	public function refuseIfNobodyHoldsThem(array $config): void {
-		if ($this->principals === null) {
-			return;
-		}
-
-		$named = $this->config->performers(config: $config);
+		$named = $this->namedWithoutHolders(config: $config);
 		if ($named === []) {
-			return;
-		}
-
-		if ($this->principals->resolveAll(references: $named) !== []) {
 			return;
 		}
 
@@ -128,6 +120,26 @@ class UserTaskPerformers {
 		);
 
 	}//end refuseIfNobodyHoldsThem()
+
+	/**
+	 * The performers the step names when nobody currently holds any of them, otherwise an empty list.
+	 *
+	 * @param array<string, mixed> $config The node configuration.
+	 *
+	 * @return array The named performers that nobody holds.
+	 */
+	private function namedWithoutHolders(array $config): array {
+		if ($this->principals === null) {
+			return [];
+		}
+
+		$named = $this->config->performers(config: $config);
+		if ($named === [] || $this->principals->resolveAll(references: $named) !== []) {
+			return [];
+		}
+
+		return $named;
+	}//end namedWithoutHolders()
 
 	/**
 	 * Which named performers do not exist and which exist with nobody in them.
@@ -301,18 +313,42 @@ class UserTaskPerformers {
 			return;
 		}
 
-		foreach ($this->config->performers(config: $config) as $reference) {
-			if ($this->principals->has(type: $reference->type) === true) {
-				continue;
-			}
-
-			throw new UnexpectedValueException(
-				$l10n->t(
-					'This step asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is the app that provides it installed?',
-					[$reference->type, $reference->id]
-				)
-			);
+		$unknown = $this->firstUnknownType(config: $config);
+		if ($unknown === null) {
+			return;
 		}
 
+		throw new UnexpectedValueException(
+			$l10n->t(
+				'The field "%3$s" asks a "%1$s" called "%2$s", and nothing on this server knows what a "%1$s" is. Is its app installed?',
+				[$unknown['reference']->type, $unknown['reference']->id, $unknown['field']]
+			)
+		);
+
 	}//end refuseUnknownTypes()
+
+	/**
+	 * The first performer whose type the registry does not know, with its field.
+	 *
+	 * @param array<string, mixed> $config The step configuration.
+	 *
+	 * @return array{field: string, reference: PrincipalReference}|null Null when every type is known.
+	 *
+	 * @spec openspec/specs/flow-typed-principals/spec.md
+	 */
+	private function firstUnknownType(array $config): ?array {
+		if ($this->principals === null) {
+			return null;
+		}
+
+		foreach ($this->config->performersByField(config: $config) as $field => $references) {
+			foreach ($references as $reference) {
+				if ($this->principals->has(type: $reference->type) === false) {
+					return ['field' => (string)$field, 'reference' => $reference];
+				}
+			}
+		}
+
+		return null;
+	}//end firstUnknownType()
 }//end class

@@ -524,7 +524,7 @@ class FileSidebarService {
 	 *
 	 * @spec openspec/specs/files-sidebar-tabs/spec.md
 	 * @spec openspec/specs/text-extraction/spec.md#requirement-what-could-not-be-opened-is-reported-req-ams-003
-	 * @spec openspec/changes/archive/2026-12-05-large-file-handling/tasks.md#task-1-3
+	 * @spec openspec/specs/file-actions/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) TextSearchedMarker reads a stored summary; it has no state to inject.
 	 */

@@ -143,7 +143,8 @@ class LifecycleScheduleReconciler {
 	public function cancelAll(ObjectEntity $object, DateTimeImmutable $now): array {
 		$done = [];
 		foreach ($this->timers()->open(uuid: (string)$object->getUuid()) as $name => $timer) {
-			$step = new LifecycleScheduleStep(object: $object, name: $name, moment: null, timer: $timer, now: $now, reason: 'The object was deleted.');
+			$timing = new LifecycleStepTiming(moment: null, timer: $timer, reason: 'The object was deleted.');
+			$step   = new LifecycleScheduleStep(object: $object, name: $name, timing: $timing, now: $now);
 			$done[$name] = $this->leave(step: $step);
 		}
 
@@ -167,7 +168,8 @@ class LifecycleScheduleReconciler {
 		$steps = [];
 		foreach ($scheduled as $name => $spec) {
 			$moment = $this->momentOf(write: $write, spec: $spec);
-			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, moment: $moment, timer: ($open[$name] ?? null), now: $write->now);
+			$timing = new LifecycleStepTiming(moment: $moment, timer: ($open[$name] ?? null));
+			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, timing: $timing, now: $write->now);
 			unset($open[$name]);
 		}
 
@@ -186,7 +188,8 @@ class LifecycleScheduleReconciler {
 		$steps = [];
 		foreach ($open as $name => $timer) {
 			$reason = 'The transition no longer declares firesAt.';
-			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, moment: null, timer: $timer, now: $write->now, reason: $reason);
+			$timing = new LifecycleStepTiming(moment: null, timer: $timer, reason: $reason);
+			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, timing: $timing, now: $write->now);
 		}
 
 		return $steps;

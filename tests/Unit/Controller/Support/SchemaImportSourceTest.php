@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\SchemaImport\SourceUpdate;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -45,6 +46,10 @@ use PHPUnit\Framework\TestCase;
  * Looks up an imported schema and computes its merge with the recorded source.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\SchemaImportSource::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\SchemaImportUpdateServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\SchemaImportException::class)]
 class SchemaImportSourceTest extends TestCase {
 	/**
 	 * @var SchemaImportServiceInterface&MockObject The importService double.

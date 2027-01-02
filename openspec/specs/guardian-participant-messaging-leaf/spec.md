@@ -58,3 +58,4 @@ Adding the external-participant invite path MUST NOT change how an ordinary Next
 - **GIVEN** a schema that has NOT opted into `x-openregister-talk-participants`
 - **WHEN** a new Talk room is created and linked to one of its objects via the existing create-and-link flow
 - **THEN** the acting Nextcloud user MUST still be added as a participant exactly as before this change
+- @e2e exclude a room-creation call to Talk with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\TalkLinkServiceTest::testCreateAndLinkRoomStillAddsTheActingUserAsOwner (the acting user is the room's creator and is added as the owner participant on a schema with no opt-in; seen red with the owner add removed)

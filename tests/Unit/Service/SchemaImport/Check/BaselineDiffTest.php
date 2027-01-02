@@ -43,9 +43,9 @@ final class BaselineDiffTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('cases')]
-	public function testDiffers(array $fresh, array $importSource, bool $expected): void {
+	public function testTheFreshSourceIsComparedWithTheBaseline(array $fresh, array $importSource, bool $expected): void {
 		$this->assertSame(expected: $expected, actual: (new BaselineDiff())->differs(fresh: $fresh, importSource: $importSource));
-	}//end testDiffers()
+	}//end testTheFreshSourceIsComparedWithTheBaseline()
 
 	/**
 	 * Fresh sources, import sources, and whether they differ.

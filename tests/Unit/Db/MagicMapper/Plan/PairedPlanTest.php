@@ -21,6 +21,7 @@ use OCA\OpenRegister\Db\MagicMapper\Plan\Minus;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PairedPlan;
 use OCA\OpenRegister\Db\MagicMapper\Plan\PlanNode;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -28,6 +29,11 @@ use PHPUnit\Framework\TestCase;
  * The shared pairing of a left and a right plan.
  */
 #[CoversClass(PairedPlan::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ColumnRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Join::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\JoinSides::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\LeftJoin::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Minus::class)]
 class PairedPlanTest extends TestCase {
 
 	/**

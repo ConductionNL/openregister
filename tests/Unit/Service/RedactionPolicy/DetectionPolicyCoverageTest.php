@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DetectionPatternRunner::class)]
 #[UsesClass(PolicyIndex::class)]
 #[UsesClass(TermDetection::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\RedactionPolicy\PolicyLookup::class)]
 final class DetectionPolicyCoverageTest extends TestCase {
 
 	/**

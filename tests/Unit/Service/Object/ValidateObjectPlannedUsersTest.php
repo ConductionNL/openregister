@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\FormatFactory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\PlannedAccountsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ValidationSchemaSource::class)]
@@ -54,6 +54,13 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Object\DeclaredErrorMessage::class)]
 #[UsesClass(\OCA\OpenRegister\Formats\IbanFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\FormattedProperty::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectPlannedUsersTest extends TestCase {
 	private ValidateObject $handler;
 
@@ -91,7 +98,7 @@ class ValidateObjectPlannedUsersTest extends TestCase {
 	public function testAPlannedAccountPassesOnlyForThatCall(): void {
 		[$schema, $object] = $this->ticket();
 
-		$planned = $this->handler->validateWithPlannedAccounts(['assignee' => 'daan.verbeek'], new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck($schema, $object, ['daan.verbeek']));
+		$planned = $this->handler->validateWithPlannedAccounts(['assignee' => 'daan.verbeek'], new \OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck($schema, $object, ['daan.verbeek']));
 		$this->assertTrue($planned->isValid(), 'a declared account passes');
 
 		$after = $this->handler->validateObject(['assignee' => 'daan.verbeek'], $schema, $object);
@@ -104,11 +111,11 @@ class ValidateObjectPlannedUsersTest extends TestCase {
 	public function testAnUndeclaredAccountIsStillRefusedAndAnExistingOneStillPasses(): void {
 		[$schema, $object] = $this->ticket();
 
-		$undeclared = $this->handler->validateWithPlannedAccounts(['assignee' => 'nobody.here'], new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck($schema, $object, ['daan.verbeek']));
+		$undeclared = $this->handler->validateWithPlannedAccounts(['assignee' => 'nobody.here'], new \OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck($schema, $object, ['daan.verbeek']));
 		$this->assertFalse($undeclared->isValid());
 		$this->assertStringContainsString("format 'user'", $this->handler->generateErrorMessage(result: $undeclared));
 
-		$existing = $this->handler->validateWithPlannedAccounts(['assignee' => 'admin'], new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck($schema, $object, ['daan.verbeek']));
+		$existing = $this->handler->validateWithPlannedAccounts(['assignee' => 'admin'], new \OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck($schema, $object, ['daan.verbeek']));
 		$this->assertTrue($existing->isValid());
 	}
 }

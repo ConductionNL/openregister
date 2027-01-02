@@ -7,3 +7,4 @@
 - [x] 5. The `photos.stripGps` admin setting (default off) in the settings handler
 - [x] 6. Link both scenarios to their tests
 - [ ] 7. Follow-up story in nextcloud-vue: the lightbox reads the endpoint
+- [x] 8. `GET …/photos/{albumId}/files` lists a linked album's photos, so the lightbox has a photo to open (#22074)

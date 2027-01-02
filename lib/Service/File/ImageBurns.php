@@ -68,8 +68,8 @@ final class ImageBurns {
 	public function redactImage(File $file, array $regions): File {
 		$mimeType = (string)$file->getMimeType();
 		if ($this->burnsEmbeddedImages(mimeType: $mimeType) === true) {
-			$burned = $this->burnEmbeddedImages(bytes: (string)$file->getContent(), mimeType: $mimeType, regions: $regions, fileName: $file->getName());
-			return $this->writeSibling(file: $file, bytes: $burned);
+			$document = new EmbeddedImageDocument(bytes: (string)$file->getContent(), mimeType: $mimeType, fileName: $file->getName());
+			return $this->writeSibling(file: $file, bytes: $this->burnEmbeddedImages(document: $document, regions: $regions));
 		}
 
 		if (in_array($mimeType, PipelineSteps::IMAGE_TYPES, true) === false) {
@@ -91,10 +91,8 @@ final class ImageBurns {
 	 * decided image regions into that output, so text and images come out of one
 	 * call. Nothing is returned unless every region was burned.
 	 *
-	 * @param string            $bytes    The office file, after its text was replaced.
-	 * @param string            $mimeType Its type (DOCX or ODT).
-	 * @param list<ImageRegion> $regions  The decided regions; `page` is the image's position among the media parts.
-	 * @param string            $fileName The source name, for the refusal.
+	 * @param EmbeddedImageDocument $document The office file (DOCX or ODT) after its text was replaced, and its name.
+	 * @param list<ImageRegion>     $regions  The decided regions; `page` is the image's position among the media parts.
 	 *
 	 * @throws ImageRegionNotBurnableException When a region cannot be burned.
 	 *
@@ -102,8 +100,8 @@ final class ImageBurns {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
-	public function burnOfficeMedia(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		return $this->mediaBurner()->burn(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+	public function burnOfficeMedia(EmbeddedImageDocument $document, array $regions): string {
+		return $this->mediaBurner()->burn(bytes: $document->bytes, mimeType: $document->mimeType, regions: $regions, fileName: $document->fileName);
 	}//end burnOfficeMedia()
 
 	/**
@@ -136,10 +134,8 @@ final class ImageBurns {
 	 * call. A DOCX or ODT goes through its media parts, a PDF through the image
 	 * XObject of each addressed page. Nothing is returned unless every region was burned.
 	 *
-	 * @param string            $bytes    The document, after its text was replaced.
-	 * @param string            $mimeType Its type (DOCX, ODT or PDF).
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The source name, for the refusal.
+	 * @param EmbeddedImageDocument $document The document (DOCX, ODT or PDF) after its text was replaced, and its name.
+	 * @param list<ImageRegion>     $regions  The decided regions.
 	 *
 	 * @throws ImageRegionNotBurnableException When the type has no images this seam burns, or a region cannot be burned.
 	 *
@@ -147,16 +143,19 @@ final class ImageBurns {
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-every-redaction-path-reaches-the-seam-req-ais-004
 	 */
-	public function burnEmbeddedImages(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		if ($mimeType === ImageBurnerInterface::PDF_TYPE) {
-			return $this->tools->burner->burnPdfPages(bytes: $bytes, regions: $regions, fileName: $fileName);
+	public function burnEmbeddedImages(EmbeddedImageDocument $document, array $regions): string {
+		if ($document->mimeType === ImageBurnerInterface::PDF_TYPE) {
+			return $this->tools->burner->burnPdfPages(bytes: $document->bytes, regions: $regions, fileName: $document->fileName);
 		}
 
-		if ($this->mediaBurner()->handles(mimeType: $mimeType) === false) {
-			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s files hold no images this seam burns.', $mimeType));
+		if ($this->mediaBurner()->handles(mimeType: $document->mimeType) === false) {
+			throw new ImageRegionNotBurnableException(
+				fileName: $document->fileName,
+				reason: sprintf('%s files hold no images this seam burns.', $document->mimeType)
+			);
 		}
 
-		return $this->burnOfficeMedia(bytes: $bytes, mimeType: $mimeType, regions: $regions, fileName: $fileName);
+		return $this->burnOfficeMedia(document: $document, regions: $regions);
 	}//end burnEmbeddedImages()
 
 	/**
