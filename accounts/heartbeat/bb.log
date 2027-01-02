@@ -3731,3 +3731,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T02:35:00Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T02:43:23Z bb-1 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T02:51:26Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T03:02:12Z bb-2 run-end 42m reason:other: resolved conflict on nextcloud-vue#4026 (pushed merge, CI pending so no verdict, unclaimed); shillinq#5076 red gate 53 is main's schema drift, not fixable in PR; no other queue items; no story built stories:ConductionNL/nextcloud-vue#4026
