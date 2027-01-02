@@ -42,6 +42,8 @@ class CascadeSurvivorVerdicts {
 	 * @param ObjectEntity         $object The survivor as it is now.
 	 *
 	 * @return CascadeVerdict
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function survivorVerdict(AuditRecordInterface $row, ObjectEntity $object): CascadeVerdict {
 		$changed  = ($row->getChanged() ?? []);
