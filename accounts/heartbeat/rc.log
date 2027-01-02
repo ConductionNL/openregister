@@ -2893,3 +2893,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T09:46:07Z rc-2 run-end 25m reason:other: auto mode refused the facts.json write for nextcloud-vue#4044 (Deception), review released; approved nextcloud-vue#4045 stories:none
 2027-01-02T09:43:16Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T10:10:55Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T10:47:49Z rc-7 end ConductionNL/dossiq#11298 opened #11552 (4 units), pushed brk-interfacing and requester-notice-interfacing branches, claim kept; approved 9 reviews, 2 held for red checks
+- 2027-01-02T10:47:49Z rc-7 run-end 38m reason:other: no reviewable PR left that fit the time, story slices pushed with progress comments stories:ConductionNL/dossiq#11298
