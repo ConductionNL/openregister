@@ -2946,3 +2946,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T05:56:55Z jc-5 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T06:00:54Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:07:36Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:51:59Z jc-7 end ConductionNL/shillinq#4348 PR shillinq#5592 (Factur-X CII generator behind einvoice_xml_profile); reviewed dossiq#11441 #11440 #11439 #11436 #11435 (approved); slice portaliq#6179 PR portaliq#6279
+- 2027-01-02T06:51:59Z jc-7 run-end 45m reason:other: 45-minute run used stories:ConductionNL/shillinq#4348,ConductionNL/portaliq#6179
