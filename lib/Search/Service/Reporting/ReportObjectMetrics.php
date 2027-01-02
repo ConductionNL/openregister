@@ -112,6 +112,7 @@ class ReportObjectMetrics {
 		return match ($call['metric']) {
 			ReportMetricExpression::SUMEXPR => $this->expressionSum(source: $source, call: $call),
 			ReportMetricExpression::SUMPRODUCT => $this->products->sum(source: $source, call: $call),
+			ReportMetricExpression::LOOKUP => throw new InvalidArgumentException('LOOKUP sums per group; use it in a section with groupBy'),
 			ReportMetricExpression::PERCENTILE => $this->dates->percentileFor(source: $source, read: $call),
 			default => $this->dates->average(source: $source, call: $call),
 		};

@@ -213,6 +213,18 @@ final class ReportKeyedSumTest extends TestCase {
 		$metrics->keyedByGroup(source: $this->source(), call: ['lookup' => self::LOOKUP]);
 	}
 
+	public function testAnUngroupedLookupIsRefusedWithTheReason(): void {
+		$metrics = new ReportObjectMetrics(
+			dates: $this->createMock(ReportDateDifference::class),
+			products: $this->createMock(ReportFieldProduct::class),
+			keyedSums: new ReportKeyedSum(reader: $this->reader)
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('LOOKUP sums per group; use it in a section with groupBy');
+		$metrics->answer(source: $this->source(), call: ['metric' => 'lookup', 'filter' => [], 'args' => ['lookup' => 'spend']]);
+	}
+
 	public function testAnIncompleteLookupIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A lookup metric needs foreignKey, field');

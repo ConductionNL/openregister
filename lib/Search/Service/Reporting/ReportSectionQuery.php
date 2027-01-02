@@ -48,6 +48,7 @@ class ReportSectionQuery {
 		ReportMetricExpression::DATEDIFF,
 		ReportMetricExpression::SUMPRODUCT,
 		ReportMetricExpression::SUMEXPR,
+		ReportMetricExpression::LOOKUP,
 		ReportMetricExpression::PERCENTILE,
 	];
 
