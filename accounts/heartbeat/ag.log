@@ -2108,3 +2108,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T06:10:09Z ag-5 progress dossiq#11396 FIXED, learniq#4697 FIXED, dossiq#11292 slice PR #11442
 2027-01-02T05:58:15Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T06:05:10Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:31:17Z ag-5 end ConductionNL/dossiq#11290 slice PR #11463; dossiq#11292 slice PR #11442; dossiq#10920 PRs #11450 #11454 and branch feature/10920/end-of-day-services-retired; reviews: dossiq#11396 FIXED, learniq#4697 FIXED, shillinq#5591 APPROVE; shillinq#5055 main merged; humaniq#2286 waits on .github#1506/#1512
+- 2027-01-02T06:31:17Z ag-5 run-end 41m reason:time-used stories:ConductionNL/dossiq#11290,ConductionNL/dossiq#11292,ConductionNL/dossiq#10920
