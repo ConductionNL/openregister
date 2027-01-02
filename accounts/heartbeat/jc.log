@@ -3036,3 +3036,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T10:46:13Z jc-3 run-end 14m reason:other: auto mode refused the shell call that wrote facts.json and rendered the review body for decidiq#3773 (priority PR, read in full, no blocking findings); claim released, nothing posted stories:none
 - 2027-01-02T11:01:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T11:06:54Z jc-6 end ConductionNL/dossiq#11002 review APPROVE
+2027-01-02T11:08:12Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
