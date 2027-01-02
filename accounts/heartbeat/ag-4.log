@@ -704,3 +704,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T03:51:18Z ag-4 review-hold shillinq#5552 (required check Hydra Gates red on gate 53 vendored-schema lag, not the PR's code); queue PRs red/no checks; unclaimed
 - 2027-01-02T03:51:18Z ag-4 end filinq#3572 PR #3608 opened into feature/test-coverage
 - 2027-01-02T03:51:18Z ag-4 run-end ~25m reason:context-full stories:ConductionNL/filinq#3572
+- 2027-01-02T04:19:29Z ag-4 end filinq#3572 PR #3608 (ready for review), integriq#6018 PR #6323, workspace-demo#456 follow-up PR #480 (proof on a real pin still open), openregister#23754 PR #24468; shillinq#5527 released with a QUESTION (engine template lacks opening/closing, reversal, imbalance)
+- 2027-01-02T04:19:29Z ag-4 run-end 37m reason:other: time budget used, the earlier 25m context-full line was written early and is wrong stories:ConductionNL/filinq#3572,ConductionNL/integriq#6018,ConductionNL/workspace-demo#456,ConductionNL/openregister#23754
+2027-01-02T04:43:28Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
