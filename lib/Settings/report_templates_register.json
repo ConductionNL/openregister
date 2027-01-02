@@ -26,12 +26,14 @@
               {
                 "key": "controls",
                 "title": "Controls",
-                "type": "rows"
+                "type": "rows",
+                "columns": ["id", "title", "category", "source", "unit", "value", "floor", "comparator", "state", "meetsFloor", "note"]
               },
               {
                 "key": "failing",
                 "title": "Controls below their floor",
                 "type": "rows",
+                "columns": ["id", "title", "category", "source", "unit", "value", "floor", "comparator", "state", "meetsFloor", "note"],
                 "filters": {
                   "meetsFloor": false
                 }
