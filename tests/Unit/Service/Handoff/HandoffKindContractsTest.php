@@ -37,13 +37,13 @@ class HandoffKindContractsTest extends TestCase {
 	private const NS = 'https://openregister.app/ns#';
 
 	/**
-	 * The four seed kinds are registered — and nothing else.
+	 * The four seed kinds and the aggregate Batch kind are registered — and nothing else.
 	 *
 	 * @return void
 	 */
 	public function testSeedKindsAreRegistered(): void {
 		$this->assertEqualsCanonicalizing(
-			[self::NS . 'Case', self::NS . 'Quote', self::NS . 'Contract', self::NS . 'Invoice'],
+			[self::NS . 'Case', self::NS . 'Quote', self::NS . 'Contract', self::NS . 'Invoice', self::NS . 'Batch'],
 			HandoffKindContracts::kinds()
 		);
 		$this->assertTrue(HandoffKindContracts::isContractKind(self::NS . 'Case'));

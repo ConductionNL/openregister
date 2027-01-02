@@ -52,13 +52,13 @@ class SecurityServiceEnforcedLockoutTest extends TestCase {
 			'hardening_auth_attempts_identity' => 1,
 		];
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			callback: static fn (string $app, string $key, int $default): int => ($administered[$key] ?? $default)
 		);
 
 		$store = [];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			callback: static function (string $key) use (&$store): mixed {
 				return ($store[$key] ?? null);
@@ -71,12 +71,12 @@ class SecurityServiceEnforcedLockoutTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		return new SecurityService(
 			cacheFactory: $cacheFactory,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			hardeningPolicy: new HardeningPolicy(appConfig: $appConfig)
 		);
 	}//end serviceWithAdministeredLockout()
@@ -98,7 +98,7 @@ class SecurityServiceEnforcedLockoutTest extends TestCase {
 		$result = $service->checkAuthRateLimit(identity: 'koppeling', ipAddress: '203.0.113.9');
 
 		$this->assertFalse(condition: $result['allowed']);
-		$this->assertGreaterThanOrEqual(expected: $before + 1800, actual: $result['lockout_until']);
-		$this->assertLessThanOrEqual(expected: $after + 1800, actual: $result['lockout_until']);
+		$this->assertGreaterThanOrEqual(minimum: $before + 1800, actual: $result['lockout_until']);
+		$this->assertLessThanOrEqual(maximum: $after + 1800, actual: $result['lockout_until']);
 	}//end testThePublishedLockoutIsTheEnforcedLockout()
 }//end class

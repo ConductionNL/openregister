@@ -1944,6 +1944,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // body (ADR-005/016/029); CSRF stays enabled on the POST.
         ['name' => 'handoff#availability', 'url' => '/api/objects/{register}/{schema}/{id}/handoffs', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
         ['name' => 'handoff#execute', 'url' => '/api/objects/{register}/{schema}/{id}/handoffs/{handoffId}', 'verb' => 'POST', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+', 'handoffId' => '[^/]+']],
+        // Aggregate handoff (handoff-aggregate-source): one payload per group of selected objects.
+        ['name' => 'handoffAggregate#execute', 'url' => '/api/handoffs/{register}/{schema}/{handoffId}/aggregate', 'verb' => 'POST', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'handoffId' => '[^/]+']],
 
         // Schemas.
         // Cross-app semantic reference discovery (ADR-048): resolve a canonical

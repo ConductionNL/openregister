@@ -151,7 +151,7 @@ class HandoffContractBindingValidatorGoldenTest extends TestCase {
 			'unknown kind' => [
 				[
 					'code' => 'handoff-contract-incomplete',
-					'message' => 'handoffContract binds unknown kind "urn:x" (known contract kinds: https://openregister.app/ns#Case, https://openregister.app/ns#Quote, https://openregister.app/ns#Contract, https://openregister.app/ns#Invoice).',
+					'message' => 'handoffContract binds unknown kind "urn:x" (known contract kinds: https://openregister.app/ns#Case, https://openregister.app/ns#Quote, https://openregister.app/ns#Contract, https://openregister.app/ns#Invoice, https://openregister.app/ns#Batch).',
 				],
 			],
 			'empty map' => [
@@ -225,14 +225,14 @@ class HandoffContractBindingValidatorGoldenTest extends TestCase {
 			'schema-org prefix' => [
 				[
 					'code' => 'handoff-contract-incomplete',
-					'message' => 'handoffContract binds unknown kind "https://schema.org/Invoice" (known contract kinds: https://openregister.app/ns#Case, https://openregister.app/ns#Quote, https://openregister.app/ns#Contract, https://openregister.app/ns#Invoice).',
+					'message' => 'handoffContract binds unknown kind "https://schema.org/Invoice" (known contract kinds: https://openregister.app/ns#Case, https://openregister.app/ns#Quote, https://openregister.app/ns#Contract, https://openregister.app/ns#Invoice, https://openregister.app/ns#Batch).',
 				],
 			],
 			'schema-org full uri' => [],
 			'numeric kind key' => [
 				[
 					'code' => 'handoff-contract-incomplete',
-					'message' => 'handoffContract binds unknown kind "5" (known contract kinds: https://openregister.app/ns#Case, https://openregister.app/ns#Quote, https://openregister.app/ns#Contract, https://openregister.app/ns#Invoice).',
+					'message' => 'handoffContract binds unknown kind "5" (known contract kinds: https://openregister.app/ns#Case, https://openregister.app/ns#Quote, https://openregister.app/ns#Contract, https://openregister.app/ns#Invoice, https://openregister.app/ns#Batch).',
 				],
 			],
 		];

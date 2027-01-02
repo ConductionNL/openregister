@@ -66,6 +66,13 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	private readonly HandoffSuccessUpdateChecks $onSuccessChecks;
 
 	/**
+	 * The rules for an entry's `aggregate` block.
+	 *
+	 * @var HandoffAggregateChecks
+	 */
+	private readonly HandoffAggregateChecks $aggregateChecks;
+
+	/**
 	 * Constructor.
 	 *
 	 * Takes no arguments: annotation validators are constructed with `new` in
@@ -73,6 +80,7 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 */
 	public function __construct() {
 		$this->onSuccessChecks = new HandoffSuccessUpdateChecks();
+		$this->aggregateChecks = new HandoffAggregateChecks();
 	}//end __construct()
 
 	/**
@@ -144,7 +152,8 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 			$this->mappingChecksFor(entry: $entry)->errors(entry: $entry),
 			$this->whenUnavailableErrors(entry: $entry),
 			$this->unattendedErrors(entry: $entry),
-			$this->onSuccessChecks->errors(entry: $entry)
+			$this->onSuccessChecks->errors(entry: $entry),
+			$this->aggregateChecks->errors(entry: $entry)
 		);
 	}//end entryErrors()
 
@@ -343,9 +352,11 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 */
 	private function mappingChecksFor(HandoffAnnotationEntry $entry): HandoffMappingChecks {
 		$kindUri = $entry->kindUri();
+		// An aggregate entry's mapping maps each member; the engine fills the kind's contract fields itself.
+		$isAggregate = $entry->field(key: 'aggregate') !== null;
 		$contract = new HandoffKindContract(
 			kindUri: $kindUri,
-			isContractKind: HandoffKindContracts::isContractKind($kindUri),
+			isContractKind: $isAggregate === false && HandoffKindContracts::isContractKind($kindUri),
 			allFields: HandoffKindContracts::allFields($kindUri),
 			mandatoryFields: HandoffKindContracts::mandatoryFields($kindUri)
 		);

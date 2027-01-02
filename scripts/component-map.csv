@@ -343,6 +343,7 @@ Controller/FormsController.php,223,Controller,Work,Work/Controller/FormsControll
 Controller/GdprEntitiesController.php,497,Controller,Flows,Flows/Controller/GdprEntitiesController.php,0,,Processes
 Controller/GitHubIssuesController.php,229,Controller,Configuration,Configuration/Controller/GitHubIssuesController.php,0,,Configuration
 Controller/Support/GitHubFailureResponses.php,10,Controller,Configuration,Configuration/Controller/Support/GitHubFailureResponses.php,0,,Configuration
+Controller/HandoffAggregateController.php,45,Controller,Integrations,Integrations/Controller/HandoffAggregateController.php,0,,Integrations
 Controller/HandoffController.php,80,Controller,Integrations,Integrations/Controller/HandoffController.php,0,,Integrations
 Controller/HardeningController.php,125,Controller,Compliance,Compliance/Controller/HardeningController.php,0,,Compliance
 Controller/HardeningStatementController.php,86,Controller,Compliance,Compliance/Controller/HardeningStatementController.php,0,,Compliance
@@ -6060,6 +6061,7 @@ Controller/Support/DeckLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/EmailLinksControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/EndpointsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/HandoffControllerServices.php,,Controller,,,,,Integrations
+Controller/Support/HandoffRefusals.php,20,Controller,Integrations,Integrations/Controller/Support/HandoffRefusals.php,0,,Integrations
 Controller/Support/IntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsControllerServices.php,,Controller,,,,,Integrations
 Controller/Support/IntegrationProviderCalls.php,,Controller,,,,,Integrations

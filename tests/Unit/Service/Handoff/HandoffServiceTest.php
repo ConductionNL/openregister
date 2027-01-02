@@ -331,6 +331,35 @@ class HandoffServiceTest extends TestCase {
 	}//end testExecuteNotDeclared()
 
 	/**
+	 * An aggregate entry is not a single-object handoff: it is not listed and not run against one object.
+	 *
+	 * @return void
+	 */
+	public function testAnAggregateEntryIsNotOfferedAsASingleObjectHandoff(): void {
+		$schema = $this->wireSourceSchema();
+		$configuration = $schema->getConfiguration();
+		$configuration['x-openregister-handoff'][] = [
+			'id' => 'requests-per-client',
+			'targetSemanticType' => 'https://openregister.app/ns#Batch',
+			'trigger' => 'manual',
+			'aggregate' => ['groupBy' => ['client']],
+			'mapping' => ['subject' => ['from' => 'subject']],
+		];
+		$schema->setConfiguration($configuration);
+		$this->objectService->method('find')->willReturn($this->sourceObject());
+		$this->objectService->expects($this->never())->method('saveObject');
+
+		$this->assertSame(['request-to-case'], array_column($this->service->declaredHandoffs(schema: $schema), 'id'));
+
+		try {
+			$this->service->execute(register: '7', schema: '12', id: 'src-uuid', handoffId: 'requests-per-client');
+			$this->fail('Expected HandoffException');
+		} catch (HandoffException $e) {
+			$this->assertSame(HandoffException::NOT_DECLARED, $e->getErrorCode());
+		}
+	}//end testAnAggregateEntryIsNotOfferedAsASingleObjectHandoff()
+
+	/**
 	 * A schema that declares no handoff at all refuses every id as not declared, and writes nothing.
 	 *
 	 * @spec openspec/specs/semantic-object-handoff/spec.md#scenario-execute-endpoint-on-an-object-whose-schema-declares-no-handoffs
