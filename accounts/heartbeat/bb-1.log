@@ -125,3 +125,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T06:45:37Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-02T06:57:49Z bb-1 run-end 25m reason:other: context and effort limits, not the 45 minutes; 3 reviews approved (portaliq#6272, #6271, #6270), stories openregister#23750 and nextcloud-vue#4005 relabelled in-review, one slice PR dossiq#11466 stories:ConductionNL/dossiq#11299
 2027-01-02T09:45:24Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:57:11Z bb-1 end ConductionNL/.github#1625 reviewed tables#191, APPROVE 0/2/1
+2027-01-02T09:59:42Z bb-1 end ConductionNL/.github#1628 reviewed tables#194, APPROVE 0/1/3
