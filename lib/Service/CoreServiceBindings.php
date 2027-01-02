@@ -32,7 +32,6 @@ use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaWriteRightsInterface;
-use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use OCA\OpenRegister\Kernel\Contracts\ShellBootReadsInterface;
@@ -215,8 +214,6 @@ use OCA\OpenRegister\Service\Object\ObjectWriteValidation;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriteValidationInterface;
 use OCA\OpenRegister\Service\Object\ValidationErrorResponseInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintValidatorInterface;
-use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
-use OCA\OpenRegister\Service\Organisation\OrganisationLifecycleAuditor;
 use OCA\OpenRegister\Service\Quality\QualityScorer;
 use OCA\OpenRegister\Kernel\Contracts\Core\QualityScorerInterface;
 use OCA\OpenRegister\Service\Quality\QualityStatisticsService;
@@ -380,6 +377,7 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		...CoreOrganisationBindings::BINDINGS,
 		...CoreSchemaBindings::BINDINGS,
 		...CoreVocabularyBindings::BINDINGS,
 		ConditionMatcherInterface::class => ConditionMatcher::class,
@@ -391,7 +389,6 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\Import\MatchLookupInterface::class => \OCA\OpenRegister\Service\Import\MatchResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSourceProvidersInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
 		\OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistryInterface::class => \OCA\OpenRegister\Service\ObjectSource\ObjectSourceRegistry::class,
-		\OCA\OpenRegister\Service\Organisation\PromotionServiceInterface::class => \OCA\OpenRegister\Service\Organisation\PromotionService::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface::class => \OCA\OpenRegister\Service\File\ObjectFileCarrier::class,
 		DocumentStoreRootInterface::class => File\DocumentStore::class,
 		DocumentStoreInterface::class => File\DocumentStore::class,
@@ -402,7 +399,6 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedObjectFoldersInterface::class => File\FolderManagementHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedRegisterFoldersInterface::class => File\FolderManagementHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ManagedFolderRootInterface::class => File\FolderManagementHandler::class,
-		Organisation\PromotionPackageReaderInterface::class => Organisation\PromotionPackageReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaReadRightInterface::class => \OCA\OpenRegister\Service\Object\SchemaReadRight::class,
 		\OCA\OpenRegister\Kernel\Contracts\ActiveOrganisationReaderInterface::class => ActiveOrganisationReader::class,
 		\OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface::class
@@ -575,14 +571,6 @@ final class CoreServiceBindings {
 		WriteConstraintValidatorInterface::class => ValidateObject::class,
 		ObjectHandlerAccessInterface::class => ObjectService::class,
 		ObjectStreamingSaveInterface::class => ObjectService::class,
-		OrganisationEditAuditorInterface::class => OrganisationLifecycleAuditor::class,
-		OrganisationAccessInterface::class => OrganisationService::class,
-		OrganisationActiveContextInterface::class => OrganisationService::class,
-		OrganisationDefaultsInterface::class => OrganisationService::class,
-		OrganisationJoinInterface::class => OrganisationService::class,
-		OrganisationSystemUserInterface::class => OrganisationService::class,
-		OrganisationServiceInterface::class => OrganisationService::class,
-		DefaultOrganisationInterface::class => OrganisationService::class,
 		ShellBootReadsInterface::class => ShellBootReads::class,
 		OrganisationUsageServiceInterface::class => OrganisationUsageService::class,
 		OrganisationObjectCountInterface::class => OrganisationUsageService::class,
@@ -731,11 +719,6 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\RetentionDeclarationCheckInterface::class =>
 			\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface::class => OrganisationService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyActiveOrganisationInterface::class => OrganisationService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyMembershipInterface::class => OrganisationService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyUserOrganisationsInterface::class => OrganisationService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\TenancyLookupInterface::class => OrganisationService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class => \OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class,

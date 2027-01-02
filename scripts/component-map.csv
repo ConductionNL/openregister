@@ -6143,6 +6143,7 @@ Service/PlatformServiceRegistrar.php,,Service,,,,,Platform
 Service/Config/ShareableConfigCatalogue.php,,Service,,,,,Configuration
 Service/ComplianceServiceBindings.php,,Service,,,,,Compliance
 Service/ComplianceServiceRegistrar.php,,Service,,,,,Compliance
+Service/CoreOrganisationBindings.php,,Service,,,,,Core
 Service/CoreSchemaBindings.php,,Service,,,,,Core
 Service/CoreServiceBindings.php,,Service,,,,,Core
 Service/CoreVocabularyBindings.php,,Service,,,,,Core
