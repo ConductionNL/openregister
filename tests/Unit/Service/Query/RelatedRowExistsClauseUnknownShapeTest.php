@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowBoundCondition;
+use OCA\OpenRegister\Service\Query\RelatedRowComparison;
 use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowField;
@@ -71,7 +72,7 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 	public function testANumericComparisonOnAnUnknownEngineIsRefused(): void {
 		$this->assertRefused(
 			'numericComparison',
-			['engine' => 'sqlite', 'bound' => new RelatedRowBoundCondition('r.age', 'p0', 'gt', 3)],
+			['engine' => 'sqlite', 'bound' => new RelatedRowBoundCondition('r.age', 'p0', new RelatedRowComparison('gt', 3))],
 			"No related-row SQL for engine 'sqlite'."
 		);
 	}//end testANumericComparisonOnAnUnknownEngineIsRefused()
