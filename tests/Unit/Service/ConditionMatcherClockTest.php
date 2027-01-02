@@ -42,7 +42,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
-#[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 final class ConditionMatcherClockTest extends TestCase {
 
 	/**
