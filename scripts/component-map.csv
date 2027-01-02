@@ -4511,6 +4511,9 @@ Repair/Support/WorkingCalendarStore.php,,Repair,,,,,Processes
 Repair/Support/,,Repair,,,,,Platform
 Repair/Support/ApprovalTaskStores.php,,Repair,,,,,Processes
 Repair/Support/ChainMigrationRun.php,,Repair,,,,,Processes
+Repair/Support/ApprovalChainTemplates.php,,Repair,,,,,Processes
+Repair/Support/ApprovalMigrationVerifier.php,,Repair,,,,,Processes
+Repair/Support/ApprovalTaskAuditTrail.php,,Repair,,,,,Processes
 Repair/Support/EveryFlow.php,,Repair,,,,,Processes
 Repair/Support/RepairPlatform.php,,Repair,,,,,Processes
 Search/,,Search,,,,,Search
