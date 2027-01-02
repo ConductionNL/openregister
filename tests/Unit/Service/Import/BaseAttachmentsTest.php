@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Import\AirtableBaseReader;
 use OCA\OpenRegister\Service\Import\BaseAttachments;
 use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
+use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
+use OCA\OpenRegister\Service\Import\BaseImportTarget;
 use OCA\OpenRegister\Service\Import\BaserowBaseReader;
 use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSet;
@@ -139,10 +141,8 @@ final class BaseAttachmentsTest extends TestCase {
 		$pass = new BaseImportPass(
 			set: $set,
 			proposal: $proposal,
-			registerId: 1,
-			schemaIds: ['Projecten' => 2, 'Taken' => 3],
-			policy: 'upsert',
-			user: null
+			target: new BaseImportTarget(registerId: 1, schemaIds: ['Projecten' => 2, 'Taken' => 3]),
+			mode: new BaseImportWriteMode(policy: 'upsert', user: null)
 		);
 		$rows = $pass->rowsOf(table: 'Projecten', withDeferred: false);
 		$this->assertSame(['a.pdf'], $rows[0]['bijlagen']);

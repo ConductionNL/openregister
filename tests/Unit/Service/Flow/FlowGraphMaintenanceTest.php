@@ -44,7 +44,7 @@ final class FlowGraphMaintenanceTest extends TestCase {
 	}//end flow()
 
 	public function testThePortIsBoundToItsProcessesImplementation(): void {
-		$this->assertSame(FlowGraphMaintenance::class, ProcessesServiceBindings::BINDINGS[FlowGraphMaintenanceInterface::class] ?? null);
+		$this->assertSame(FlowGraphMaintenance::class, ProcessesServiceBindings::bindings()[FlowGraphMaintenanceInterface::class] ?? null);
 		$this->assertTrue(is_subclass_of(FlowGraphMaintenance::class, FlowGraphMaintenanceInterface::class));
 	}//end testThePortIsBoundToItsProcessesImplementation()
 

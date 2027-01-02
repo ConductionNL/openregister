@@ -93,7 +93,7 @@ final class DetectorRegionStore {
 	 * @return string|null
 	 */
 	private function regionOrganisation(?string $sourceOrganisation): ?string {
-		return $this->records->entityOrganisation?->forSource(sourceOrganisation: $sourceOrganisation) ?? $sourceOrganisation;
+		return $this->records->bookkeeping?->entityOrganisation?->forSource(sourceOrganisation: $sourceOrganisation) ?? $sourceOrganisation;
 	}//end regionOrganisation()
 
 	/**

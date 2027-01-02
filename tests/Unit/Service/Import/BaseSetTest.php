@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseColumnLink;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ final class BaseSetTest extends TestCase {
 				new BaseTable('Wijken', [new BaseColumn('Naam', BaseColumn::TYPE_STRING)], ['w1' => ['Naam' => 'Noord'], 'w2' => ['Naam' => 'Zuid']]),
 				new BaseTable(
 					'Meldingen',
-					[new BaseColumn('Wijk', BaseColumn::TYPE_LINK, 'Wijken')],
+					[new BaseColumn('Wijk', BaseColumn::TYPE_LINK, new BaseColumnLink('Wijken'))],
 					['m1' => ['Wijk' => ['w2']], 'm2' => ['Wijk' => ['w1']], 'm3' => ['Wijk' => ['w1']]]
 				),
 			]

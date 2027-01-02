@@ -84,7 +84,7 @@ class ListenerRegistrarTest extends TestCase {
 		ListenerRegistrar::register(context: $context);
 		$bindings = ContractBindings::bindings() + PlatformServiceRegistrar::LISTENER_BINDINGS
 			+ IntegrationRegistrar::LISTENER_BINDINGS + McpRegistrar::LISTENER_BINDINGS
-			+ ProcessesServiceBindings::BINDINGS;
+			+ ProcessesServiceBindings::bindings();
 
 		$contracts = [];
 		foreach ($context->listeners as $registration) {

@@ -430,7 +430,7 @@ class DecisionTableEvaluatorTest extends TestCase {
 	public function testTheKernelPortResolvesToTheEvaluator(): void {
 		$this->assertSame(
 			DecisionTableEvaluator::class,
-			ProcessesServiceBindings::BINDINGS[DecisionTableEvaluatorInterface::class]
+			ProcessesServiceBindings::bindings()[DecisionTableEvaluatorInterface::class]
 		);
 
 		$port  = $this->evaluator();

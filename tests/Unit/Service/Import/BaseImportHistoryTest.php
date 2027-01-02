@@ -27,9 +27,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseColumnLink;
 use OCA\OpenRegister\Service\Import\BaseHistoryWrite;
 use OCA\OpenRegister\Service\Import\BaseImportHistory;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
+use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
+use OCA\OpenRegister\Service\Import\BaseImportTarget;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use OCP\IUser;
@@ -40,8 +43,11 @@ use RuntimeException;
 
 #[CoversClass(BaseImportHistory::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(BaseColumnLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(BaseImportTarget::class)]
+#[UsesClass(BaseImportWriteMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseImportHistoryTest extends TestCase {
@@ -122,7 +128,7 @@ final class BaseImportHistoryTest extends TestCase {
 			columns: [
 				new BaseColumn(name: 'Status', type: BaseColumn::TYPE_STRING),
 				new BaseColumn(name: 'Datum', type: BaseColumn::TYPE_DATE),
-				new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, linkTable: 'Meldingen'),
+				new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Meldingen')),
 			],
 			rows: [
 				'10' => ['Status' => 'Ontvangen', 'Datum' => '2026-11-02', 'Melding' => ['1']],
@@ -136,10 +142,8 @@ final class BaseImportHistoryTest extends TestCase {
 		$pass = new BaseImportPass(
 			set: new BaseSet(name: 'b', source: 'nocodb', tables: [new BaseTable(name: 'Meldingen', columns: [], rows: [])]),
 			proposal: [],
-			registerId: 1,
-			schemaIds: [],
-			policy: 'upsert',
-			user: null
+			target: new BaseImportTarget(registerId: 1, schemaIds: []),
+			mode: new BaseImportWriteMode(policy: 'upsert', user: null)
 		);
 		$pass->remember(table: 'Meldingen', rows: $uuids);
 
