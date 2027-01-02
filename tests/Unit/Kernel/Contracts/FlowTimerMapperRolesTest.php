@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\FlowTimerMapper;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerCalendarInterface;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerLookupInterface;
+use OCA\OpenRegister\Db\FlowTimer\FlowTimerMomentsInterface;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerSweepsInterface;
 use OCA\OpenRegister\Db\FlowTimer\FlowTimerWritesInterface;
 use PHPUnit\Framework\TestCase;
@@ -42,6 +43,7 @@ final class FlowTimerMapperRolesTest extends TestCase {
 		FlowTimerLookupInterface::class,
 		FlowTimerSweepsInterface::class,
 		FlowTimerCalendarInterface::class,
+		FlowTimerMomentsInterface::class,
 	];
 
 	public function testThePortExtendsEveryRoleAndTheImplementationStillImplementsIt(): void {
@@ -61,7 +63,7 @@ final class FlowTimerMapperRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(11, $declared);
+		$this->assertCount(13, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
 	}
 }

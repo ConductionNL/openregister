@@ -197,6 +197,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 			->from($this->getTableName())
 			->where($qb->expr()->eq('subject_type', $qb->createNamedParameter($subject->type)))
 			->andWhere($qb->expr()->eq('subject_uuid', $qb->createNamedParameter($subject->uuid)))
+			->andWhere(self::notMoment(qb: $qb))
 			->orderBy('id', 'ASC');
 
 		if ($states !== []) {
@@ -263,6 +264,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('state', $qb->createNamedParameter($state)))
+			->andWhere(self::notMoment(qb: $qb))
 			->andWhere($cursor->after(qb: $qb))
 			->orderBy('id', 'ASC')
 			->setMaxResults($cursor->limit);
@@ -350,6 +352,69 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 
 		return $count;
 	}//end countOpenByCalendarSlug()
+
+	/**
+	 * Armed moments whose instant has passed, oldest first, bounded.
+	 *
+	 * @param DateTimeInterface $now   The worker instant.
+	 * @param int               $limit The batch limit.
+	 *
+	 * @return array<int, FlowTimer> The due moments.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	#[\Override]
+	public function findDueMoments(DateTimeInterface $now, int $limit): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('state', $qb->createNamedParameter(FlowTimer::STATE_ARMED)))
+			->andWhere($qb->expr()->eq('purpose', $qb->createNamedParameter(FlowTimer::PURPOSE_MOMENT)))
+			->andWhere($qb->expr()->isNotNull('fire_at'))
+			->andWhere($qb->expr()->lte('fire_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
+			->orderBy('fire_at', 'ASC')
+			->setMaxResults($limit);
+
+		return $this->findEntities(query: $qb);
+	}//end findDueMoments()
+
+	/**
+	 * Every moment of one object, in any state, oldest first.
+	 *
+	 * @param string $objectUuid The object's uuid.
+	 *
+	 * @return array<int, FlowTimer> The object's moments.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	#[\Override]
+	public function findMomentsOf(string $objectUuid): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from($this->getTableName())
+			->where($qb->expr()->eq('purpose', $qb->createNamedParameter(FlowTimer::PURPOSE_MOMENT)))
+			->andWhere($qb->expr()->eq('subject_type', $qb->createNamedParameter('object')))
+			->andWhere($qb->expr()->eq('subject_uuid', $qb->createNamedParameter($objectUuid)))
+			->orderBy('id', 'ASC');
+
+		return $this->findEntities(query: $qb);
+	}//end findMomentsOf()
+
+	/**
+	 * The condition that a row is a legal timer, not a calculation moment.
+	 *
+	 * A row without a purpose counts as a legal timer, so the NULL case is spelled out.
+	 *
+	 * @param IQueryBuilder $qb The query the condition is for.
+	 *
+	 * @return ICompositeExpression The condition.
+	 */
+	private static function notMoment(IQueryBuilder $qb): ICompositeExpression {
+		return $qb->expr()->orX(
+			$qb->expr()->isNull('purpose'),
+			$qb->expr()->neq('purpose', $qb->createNamedParameter(FlowTimer::PURPOSE_MOMENT))
+		);
+	}//end notMoment()
 
 	/**
 	 * The condition that a timer is still open: armed or suspended.

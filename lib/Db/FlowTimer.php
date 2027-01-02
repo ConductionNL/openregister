@@ -195,6 +195,14 @@ class FlowTimer extends Entity implements JsonSerializable, FlowTimerInterface {
 	public const PURPOSES = [self::PURPOSE_DUE, self::PURPOSE_EXPIRY];
 
 	/**
+	 * A calculation moment: the instant a temporal calculation or rule crosses.
+	 *
+	 * Not one of {@see PURPOSES}: a flow cannot arm one. It carries no ledger,
+	 * no calendar and no legal effect, and the legal timer reads leave it out.
+	 */
+	public const PURPOSE_MOMENT = 'moment';
+
+	/**
 	 * Legal effect. Only `wettelijk` may carry an enforcing outcome.
 	 */
 	public const LEGAL_NONE = 'none';
