@@ -51,6 +51,7 @@ use Psr\Log\NullLogger;
 use OCA\OpenRegister\Service\Export\ExportCompletion;
 use OCA\OpenRegister\Service\Export\ExportRefusal;
 use OCA\OpenRegister\Service\Export\ExportScope;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 class ObjectExportControllerRecordingGoldenTest extends TestCase {
 
@@ -73,7 +74,7 @@ class ObjectExportControllerRecordingGoldenTest extends TestCase {
 	}//end testACompletedCsvExportIsRecordedWithItsTableFormatAndRowCount()
 
 	public function testARefusedExportIsRecordedWithItsRuleAndTable(): void {
-		$controller = $this->controller(refusal: new ExportRefusedException('export-right-missing', 'no export for you', 403));
+		$controller = $this->controller(refusal: new ExportRefusedException('export-right-missing', 'no export for you', new RefusalAnswer(statusCode: 403)));
 
 		$result = $controller->export('1', '2', $this->objectService());
 

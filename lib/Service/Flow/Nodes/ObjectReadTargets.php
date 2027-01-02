@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Flow\Nodes;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use Throwable;
 use UnexpectedValueException;
 
@@ -124,8 +125,10 @@ final class ObjectReadTargets {
 			schemaSlug: $identifier,
 			registerId: $register->getId(),
 			registerSlug: $register->getSlug(),
-			candidatesElsewhere: $this->sources->schemas->countBySlug(slug: $identifier),
-			registerSchemaCount: count($registerSchemaIds)
+			counts: new SchemaSlugCounts(
+				candidatesElsewhere: $this->sources->schemas->countBySlug(slug: $identifier),
+				registerSchemaCount: count($registerSchemaIds)
+			)
 		);
 	}//end schemaInRegister()
 

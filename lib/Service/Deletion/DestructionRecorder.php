@@ -43,6 +43,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Records a destruction so the act outlives its object.
@@ -177,7 +178,7 @@ class DestructionRecorder {
 		return new DestructionRefusedException(
 			rule: 'destruction-unrecordable',
 			reason: 'The destruction record could not be written, so nothing was destroyed.',
-			statusCode: 500,
+			answer: new RefusalAnswer(statusCode: 500),
 			previous: $error
 		);
 	}//end unrecordable()

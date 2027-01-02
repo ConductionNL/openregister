@@ -151,6 +151,7 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use RuntimeException;
 use Throwable;
 use UnexpectedValueException;
@@ -1615,8 +1616,10 @@ class ObjectWriteNode extends ObjectNodeBase implements IFlowNode, ObjectWriteNo
 			schemaSlug: $slug,
 			registerId: $register->getId(),
 			registerSlug: $register->getSlug(),
-			candidatesElsewhere: $this->schemas->countBySlug(slug: $slug),
-			registerSchemaCount: count($registerSchemaIds)
+			counts: new SchemaSlugCounts(
+				candidatesElsewhere: $this->schemas->countBySlug(slug: $slug),
+				registerSchemaCount: count($registerSchemaIds)
+			)
 		);
 	}//end schemaInRegister()
 
