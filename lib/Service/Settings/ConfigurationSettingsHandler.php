@@ -23,8 +23,8 @@
 namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
-use OCA\OpenRegister\BackgroundJob\PhotoGpsSweepJob;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PhotoGpsSweepJobHandle;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -399,7 +399,7 @@ class ConfigurationSettingsHandler {
 	private function storeSubmittedSections(array $data): void {
 		// Validated before anything is written, so a refused period leaves the whole save unstored.
 		$audit     = $this->auditSection();
-		$retention = $audit->submittedRetention(audit: $data['audit'] ?? null);
+		$checked   = $audit->checked(audit: $data['audit'] ?? null);
 
 		if (($data['rbac'] ?? null) !== null) {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
@@ -407,7 +407,7 @@ class ConfigurationSettingsHandler {
 
 		$this->storeEngineSections(data: $data);
 		$audit->storeReadEventGroups(audit: $data['audit'] ?? null);
-		$audit->storeRetention(period: $retention);
+		$audit->storeChecked(checked: $checked);
 
 		foreach (['multitenancy', 'retention'] as $key) {
 			if (($data[$key] ?? null) !== null) {
@@ -450,7 +450,7 @@ class ConfigurationSettingsHandler {
 		$wasOn = $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false);
 		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, $strip);
 		if ($strip === true && $wasOn === false) {
-			$this->support->jobList?->add(PhotoGpsSweepJob::class);
+			$this->support->jobList?->add(PhotoGpsSweepJobHandle::PHOTO_GPS_SWEEP);
 		}
 	}//end storePhotoSettings()
 

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Service\Object\DeletedObjectCaches;
 use OCA\OpenRegister\Service\Object\DeletionAttribution;
 use OCA\OpenRegister\Service\Object\DeletionRecording;
 use OCA\OpenRegister\Service\Object\DeletionStore;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;

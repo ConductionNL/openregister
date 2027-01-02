@@ -41,17 +41,21 @@ use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
- * @uses   \OCA\OpenRegister\Service\File\FolderManagementHandlerServices
- * @uses   \OCA\OpenRegister\Service\File\ManagedFolderPaths
- *
  * @spec openspec/specs/file-actions/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderPaths::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\FolderPathCreator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderPathCreatorTest extends TestCase {
 
 	private const ROOT = 'Open Registers';

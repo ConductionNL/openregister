@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -41,7 +42,7 @@ use RuntimeException;
  * @spec openspec/specs/bag-address-lookup/spec.md#requirement-an-address-is-found-by-postcode-and-house-number-req-bag-002
  */
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer::class)]
-#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\MagicMapper\MagicColumnNameTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicColumnSql::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun::class)]

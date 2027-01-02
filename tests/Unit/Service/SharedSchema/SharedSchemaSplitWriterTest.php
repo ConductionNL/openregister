@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\SharedSchema\SharedSchemaSplitWriter;
 use OCA\OpenRegister\Service\SharedSchema\SharedSchemaStore;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -48,6 +49,12 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
  */
 #[CoversClass(SharedSchemaSplitWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaSplitRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SchemaAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SharedSchema\SharedSchemaStore::class)]
 final class SharedSchemaSplitWriterTest extends TestCase {
 
 	/**

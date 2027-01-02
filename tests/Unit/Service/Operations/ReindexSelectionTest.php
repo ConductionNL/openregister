@@ -28,8 +28,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
-use OCA\OpenRegister\Contract\ObjectSelection;
-use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -58,11 +56,9 @@ use RuntimeException;
 #[UsesClass(ReindexScope::class)]
 #[CoversClass(ReindexProgress::class)]
 #[CoversClass(ReindexRefusedException::class)]
-#[UsesClass(SearchOptions::class)]
 #[UsesClass(ReindexRunStore::class)]
 #[UsesClass(ReindexRun::class)]
 #[UsesClass(ObjectReextraction::class)]
-#[UsesClass(ObjectSelection::class)]
 #[UsesClass(ObjectEntity::class)]
 final class ReindexSelectionTest extends TestCase {
 

@@ -50,7 +50,7 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Formats\UserFormat::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExtendedFieldCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\NotSuppliedHandler::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\PlannedAccountsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RefLoopGuardParser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ValidationErrorMessages::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ValidationLookups::class)]
@@ -63,6 +63,12 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\InlineComposition::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\DutchStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Formats\WebStringFormats::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft06::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft07::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft201909::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ExactDecimalDraft202012::class)]
 class ValidateObjectFlowGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/fixtures/validate-object-flow-golden.json';
@@ -236,7 +242,7 @@ class ValidateObjectFlowGoldenTest extends TestCase {
 			),
 			'planned user'     => (function () use ($handler): array {
 				$schema = $this->schema(['who' => ['type' => 'string', 'format' => 'user']], 10);
-				$result = $handler->validateWithPlannedAccounts(object: ['who' => 'ghost'], check: new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck(schema: $schema, plannedUsers: ['ghost', 5]));
+				$result = $handler->validateWithPlannedAccounts(object: ['who' => 'ghost'], check: new \OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck(schema: $schema, plannedUsers: ['ghost', 5]));
 
 				return [$result->isValid(), $this->outcome($handler, ['object' => ['who' => 'ghost'], 'schema' => $schema])];
 			})(),

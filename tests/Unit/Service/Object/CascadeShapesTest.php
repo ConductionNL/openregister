@@ -43,6 +43,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(DeletionEffects::class)]
 #[UsesClass(CascadeChild::class)]
 #[UsesClass(DeletionRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class CascadeShapesTest extends TestCase {
 
 	/**

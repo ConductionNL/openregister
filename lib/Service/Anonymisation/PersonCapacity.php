@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\PersonDetectionSourcesInterface;
 /**
  * Reads the policy and the officials once, then suggests per occurrence.
  *
- * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/specs
+ * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-detected-person-gets-a-capacity-suggestion-with-its-source-req-dkp-001
  */
 class PersonCapacity {
 	/**
@@ -53,7 +53,7 @@ class PersonCapacity {
 	 *
 	 * @return callable(string $name, string $context): array{capacity: string, capacitySource: string}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-suggestion-is-confirmed-by-a-person-and-the-applied-capacity-is-recorded-req-dkp-002
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) The shipped default policy, as detection reads it.
 	 */

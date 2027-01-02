@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\AppHost\Observability;
 /**
  * Validated observability configuration for a single host app.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+ * @spec openspec/specs/apphost-observability/spec.md
  *
  * @psalm-type ParsedHealth = array{statusCodePolicy: string, cors: bool, upFollowsHealth: bool, checks: HealthCheckDescriptor[], valid: bool}
  */
@@ -138,7 +138,7 @@ final class ObservabilityManifest {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function fromManifest(string $appId, array $manifest): self {
 		$block = $manifest['observability'] ?? null;
@@ -317,7 +317,8 @@ final class ObservabilityManifest {
 	}//end parseMetrics()
 
 	/**
-	 * Every metric of the metrics array that parses, with a diagnostic for each one that does not.
+	 * Every metric of the metrics array that parses, with a diagnostic for each one that does not
+	 * (a metric that is not an object is named by its position).
 	 *
 	 * @param array<int|string, mixed> $rawMetrics  The `observability.metrics` array.
 	 * @param string[]                 $diagnostics Diagnostics collected so far; appended to.
@@ -329,7 +330,12 @@ final class ObservabilityManifest {
 	private static function descriptorsOf(array $rawMetrics, array &$diagnostics): array {
 		$metrics = [];
 		foreach ($rawMetrics as $index => $rawMetric) {
-			$metric = self::parseMetric(index: (int)$index, rawMetric: $rawMetric, diagnostics: $diagnostics);
+			if (is_array($rawMetric) === false) {
+				$diagnostics[] = sprintf('Metric #%d is not an object.', (int)$index);
+				continue;
+			}
+
+			$metric = self::parseMetric(rawMetric: $rawMetric, diagnostics: $diagnostics);
 			if ($metric !== null) {
 				$metrics[] = $metric;
 			}
@@ -339,22 +345,16 @@ final class ObservabilityManifest {
 	}//end descriptorsOf()
 
 	/**
-	 * One declared metric, or null with a diagnostic when it is not valid.
+	 * One declared metric object, or null with a diagnostic when it is not valid.
 	 *
-	 * @param int           $index       The metric's position.
-	 * @param mixed         $rawMetric   The declared metric.
-	 * @param array<string> $diagnostics Collected diagnostics (by reference).
+	 * @param array<string, mixed> $rawMetric   The declared metric object.
+	 * @param array<string>        $diagnostics Collected diagnostics (by reference).
 	 *
 	 * @return MetricDescriptor|null
 	 *
 	 * @spec openspec/specs/production-observability/spec.md#requirement-prometheus-metrics-endpoint
 	 */
-	private static function parseMetric(int $index, mixed $rawMetric, array &$diagnostics): ?MetricDescriptor {
-		if (is_array($rawMetric) === false) {
-			$diagnostics[] = sprintf('Metric #%d is not an object.', $index);
-			return null;
-		}
-
+	private static function parseMetric(array $rawMetric, array &$diagnostics): ?MetricDescriptor {
 		try {
 			return MetricDescriptor::fromArray(raw: $rawMetric);
 		} catch (ObservabilityValidationException $e) {
@@ -373,7 +373,7 @@ final class ObservabilityManifest {
 	 *
 	 * @return self
 	 *
-	 * @spec openspec/changes/apphost-observability-engine/tasks.md#task-1.2
+	 * @spec openspec/specs/apphost-observability/spec.md
 	 */
 	public static function defaults(string $appId, array $manifest): self {
 		return new self(

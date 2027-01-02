@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Timer;
 
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
-use OCA\OpenRegister\Repair\FlowTimerRegisterPathInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCP\App\IAppManager;
 use Psr\Container\ContainerInterface;

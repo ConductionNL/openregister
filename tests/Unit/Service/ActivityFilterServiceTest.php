@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/integration-activity/tasks.md
+ * @spec openspec/specs/integration-activity/spec.md
  */
 
 declare(strict_types=1);

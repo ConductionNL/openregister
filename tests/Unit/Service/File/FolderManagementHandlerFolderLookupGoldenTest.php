@@ -30,13 +30,13 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderCaller;
 use OCA\OpenRegister\Service\File\FolderRecordMappers;
 use OCA\OpenRegister\Service\File\FolderTree;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 use OCP\Files\Config\IUserMountCache;
 use OCP\Files\File;
@@ -60,7 +60,7 @@ use Stringable;
 #[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFolderOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]

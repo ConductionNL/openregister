@@ -2591,7 +2591,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return string|null The key, or null when the object has no identifier.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-dbal-virtual-registers/tasks.md#task-7.2
+	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	private static function visitKey(ObjectEntity $object): ?string {
 		$uuid = $object->getUuid();
@@ -4326,7 +4326,7 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 	 *
 	 * @return bool True when the reader may manage the object.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-record-star-follow-and-unread-on-screen/tasks.md
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
 	private function mayManage(ObjectEntity $entity, ?string $owner): bool {
 		try {
@@ -4723,12 +4723,30 @@ class RenderObject implements RenderObjectInterface, ObjectRenderingInterface {
 		}
 
 		if (is_array($value) === true) {
-			$this->extendDotList(run: $run, value: $value);
+			$this->extendDotArray(run: $run, value: $value);
 			return;
 		}
 
 		$this->extendDotSingle(run: $run, value: $value);
 	}//end extendDotKey()
+
+	/**
+	 * Extend an array at the run's key: an already rendered object stays one object, anything else is a list of references.
+	 *
+	 * @param ExtendDotRun $run   The extend pass, on one key.
+	 * @param array        $value The array at the key.
+	 *
+	 * @return void
+	 */
+	private function extendDotArray(ExtendDotRun $run, array $value): void {
+		if (array_is_list($value) === false && (isset($value['id']) === true || isset($value['@self']) === true)) {
+			// A single reference the nested render already extended: keep the object, not a list of its fields.
+			self::storeExtended(run: $run, value: $this->applyLinkExposure(rendered: $value, descriptor: $run->descriptor));
+			return;
+		}
+
+		$this->extendDotList(run: $run, value: $value);
+	}//end extendDotArray()
 
 	/**
 	 * Put an extended value where the run's extend entry sends it: its non-numeric list key, else the dot path.

@@ -62,6 +62,10 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ArchivalNomination::class)]
 #[UsesClass(ControllerSession::class)]
 #[UsesClass(PendingReviewQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ArchivalReviewQueueTest extends TestCase {
 
 	/**

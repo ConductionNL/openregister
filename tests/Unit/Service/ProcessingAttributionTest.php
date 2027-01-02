@@ -25,13 +25,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
-use OCA\OpenRegister\Db\VerwerkingsactiviteitMapperInterface;
+use OCA\OpenRegister\Db\ProcessingActivity;
+use OCA\OpenRegister\Db\ProcessingActivityMapperInterface;
 use OCA\OpenRegister\Service\ProcessingAttribution;
 use OCA\OpenRegister\Service\ProcessingLogService;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead;
 use OCA\OpenRegister\Service\ReadCaptureRun;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -39,6 +40,10 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/avg-verwerkingsregister/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\ProcessingAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ProcessingActivity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ReadCaptureRun::class)]
 class ProcessingAttributionTest extends TestCase {
 
 	/**
@@ -67,10 +72,10 @@ class ProcessingAttributionTest extends TestCase {
 	 * @param string $uuid   The uuid.
 	 * @param string $status The status.
 	 *
-	 * @return Verwerkingsactiviteit The activity.
+	 * @return ProcessingActivity The activity.
 	 */
-	private static function activity(string $uuid, string $status='active'): Verwerkingsactiviteit {
-		$activity = new Verwerkingsactiviteit();
+	private static function activity(string $uuid, string $status='active'): ProcessingActivity {
+		$activity = new ProcessingActivity();
 		$activity->setUuid($uuid);
 		$activity->setStatus($status);
 
@@ -83,7 +88,7 @@ class ProcessingAttributionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheActionsReferenceWinsOverTheDefault(): void {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$mapper = $this->createMock(ProcessingActivityMapperInterface::class);
 		$mapper->expects($this->once())->method('resolveReference')->with('act-export')->willReturn(self::activity(uuid: 'uuid-export'));
 		$mapper->expects($this->never())->method('findByCode');
 
@@ -98,7 +103,7 @@ class ProcessingAttributionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDefaultAppliesWithoutAnActionReference(): void {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$mapper = $this->createMock(ProcessingActivityMapperInterface::class);
 		$mapper->expects($this->once())->method('resolveReference')->with('act-d')->willReturn(self::activity(uuid: 'uuid-d'));
 
 		$run = self::runFor(action: 'read', attribution: ['default' => 'act-d']);
@@ -112,7 +117,7 @@ class ProcessingAttributionTest extends TestCase {
 	 * @return void
 	 */
 	public function testARetiredActivityFallsBackToTheExistingFallback(): void {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$mapper = $this->createMock(ProcessingActivityMapperInterface::class);
 		$mapper->method('resolveReference')->willReturn(self::activity(uuid: 'uuid-old', status: 'retired'));
 		$mapper->method('findByCode')->with(ProcessingLogService::FALLBACK_CODE)->willReturn(self::activity(uuid: 'uuid-fallback'));
 		$mapper->expects($this->never())->method('insert');
@@ -128,12 +133,12 @@ class ProcessingAttributionTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheFallbackIsCreatedForTheOrganisationOnFirstUse(): void {
-		$mapper = $this->createMock(VerwerkingsactiviteitMapperInterface::class);
+		$mapper = $this->createMock(ProcessingActivityMapperInterface::class);
 		$mapper->expects($this->never())->method('resolveReference');
 		$mapper->method('findByCode')->willReturn(null);
 		$mapper->expects($this->once())->method('insert')->with(
 			$this->callback(
-				static fn (Verwerkingsactiviteit $activity): bool => $activity->getCode() === ProcessingLogService::FALLBACK_CODE
+				static fn (ProcessingActivity $activity): bool => $activity->getCode() === ProcessingLogService::FALLBACK_CODE
 					&& $activity->getOrganisationId() === 'org-1'
 					&& $activity->getLegalBasis() === 'public_task'
 			)

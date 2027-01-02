@@ -42,21 +42,25 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @uses   \OCA\OpenRegister\Service\File\FolderBindRun
- * @uses   \OCA\OpenRegister\Service\File\FolderAccessDenial
- * @uses   \OCA\OpenRegister\Service\File\FolderManagementHandlerServices
- * @uses   \OCA\OpenRegister\Event\FolderAccessDeniedEvent
- * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
- *
  * @spec openspec/specs/self-folder-access-control/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderBindRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderAccessDenial::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FolderAccessDeniedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\FolderBindGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderBindGuardTest extends TestCase {
 
 	/**

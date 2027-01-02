@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExtendReferenceReads;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -38,6 +39,7 @@ use RuntimeException;
  * @spec openspec/specs/flow-rule-parity/spec.md
  */
 #[CoversClass(ExtendReferenceReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ExtendReferenceReadsTest extends TestCase {
 
 	/**

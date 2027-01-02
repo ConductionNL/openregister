@@ -25,14 +25,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Error;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
-use PHPUnit\Framework\Attributes\CoversClass;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A mint keeps the name, provider, owner and metadata it is given, and refuses a later write.
  */
-#[CoversClass(CredentialMint::class)]
 final class CredentialMintTest extends TestCase {
 
 	/**

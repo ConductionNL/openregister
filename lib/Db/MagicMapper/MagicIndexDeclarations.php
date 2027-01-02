@@ -74,13 +74,30 @@ final class MagicIndexDeclarations {
 			return false;
 		}
 
-		if (in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === false) {
+		if (self::hasEqualityType(propertyConfig: $propertyConfig) === false) {
 			return false;
 		}
 
 		return array_key_exists('indexed', $propertyConfig) === false
 			&& ($propertyConfig['facetable'] ?? false) !== true;
 	}//end wantsEqualityIndex()
+
+	/**
+	 * Whether a property's type takes an equality index. An untyped property's JSON
+	 * column takes no btree index on PostgreSQL, so it never does.
+	 *
+	 * @param array $propertyConfig The property definition.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
+	 */
+	private static function hasEqualityType(array $propertyConfig): bool {
+		return UntypedProperty::applies(config: $propertyConfig) === false
+			&& in_array(($propertyConfig['type'] ?? 'string'), self::EQUALITY_TYPES, true) === true;
+	}//end hasEqualityType()
 
 	/**
 	 * The property lists of the composite indexes a schema declares, each naming at least two defined properties.
@@ -133,15 +150,22 @@ final class MagicIndexDeclarations {
 	}//end compositeEntryNames()
 
 	/**
-	 * Whether a composite index entry names a property the schema defines.
+	 * Whether a composite index entry names a property the schema defines and a btree index can hold.
+	 *
+	 * An untyped property is stored in a JSON column, which takes no btree index on PostgreSQL, so an
+	 * entry that names one declares no index.
 	 *
 	 * @param mixed                   $name       One name in the entry.
 	 * @param array<array-key, mixed> $properties The schema's properties.
 	 *
 	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function isDefinedProperty(mixed $name, array $properties): bool {
-		return is_string($name) === true && is_array($properties[$name] ?? null) === true;
+		return is_string($name) === true
+			&& is_array($properties[$name] ?? null) === true
+			&& UntypedProperty::applies(config: $properties[$name]) === false;
 	}//end isDefinedProperty()
 
 	/**
@@ -186,9 +210,13 @@ final class MagicIndexDeclarations {
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-modelling-property-index-switch/tasks.md#1-backend
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property: its JSON column takes no btree index.
 	 */
 	public function wantsSortIndex(array $propertyConfig): bool {
-		return ($propertyConfig['indexed'] ?? false) === true && ($propertyConfig['facetable'] ?? false) !== true;
+		return UntypedProperty::applies(config: $propertyConfig) === false
+			&& ($propertyConfig['indexed'] ?? false) === true
+			&& ($propertyConfig['facetable'] ?? false) !== true;
 	}//end wantsSortIndex()
 
 	/**

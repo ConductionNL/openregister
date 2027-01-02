@@ -25,12 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Calendar;
 use OCA\OpenRegister\Calendar\CalendarDefinition;
 use OCA\OpenRegister\Db\Schema;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @spec openspec/specs/calendar-integration/spec.md
  */
 #[CoversClass(CalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class CalendarDefinitionTest extends TestCase {
 
 	/**

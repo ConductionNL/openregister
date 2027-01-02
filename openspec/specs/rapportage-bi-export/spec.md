@@ -810,6 +810,20 @@ A report section of source `objects` MAY declare `scope: instance`, on the secti
 - **THEN** it is refused with the existing message
 - @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportSectionSourceTest::testASectionWithoutAScopeIsStillRefused
 
+#### Scenario: A pair that fails for another reason fails the render
+
+- **GIVEN** an instance-wide `objects` section and a pair whose aggregation fails for a reason other than not-authorized or not-found, such as a database error
+- **WHEN** the template renders
+- **THEN** the failure is logged with the register and schema and the render fails, so a low total never passes for a correct one
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testAFailureOtherThanNotFoundIsLoggedAndRethrownNotCountedAsZero
+
+#### Scenario: A schema the runner reports as not found adds nothing
+
+- **GIVEN** an instance-wide `objects` section and a schema the runner reports as not found
+- **WHEN** the template renders
+- **THEN** that pair adds nothing and the render does not fail
+- @e2e exclude behaviour with no screen of its own, asserted by the unit test; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Search\Service\Reporting\ReportInstanceObjectsTest::testASchemaNotFoundThroughTheResolverAddsNothingAndLogsNothing
+
 ### Requirement: A template keeps its run-time parameters through an import
 
 The `report-templates` schema MUST declare `parameters` so that a template shipped as a seed object keeps the parameters its filters name with `{"$param": "<name>"}`, and a render can bind them.
@@ -820,6 +834,22 @@ The `report-templates` schema MUST declare `parameters` so that a template shipp
 - **THEN** `parameters` is still on the object
 - **AND** `POST /api/reports/generate` with `parameters: {administrationId: ...}` binds it
 - @e2e exclude an HTTP contract with no screen of its own; asserted end to end by newman:tests/integration/openregister-report-template-parameters.postman_collection.json (import, read back, render bound and refused) and by phpunit:Search\Service\Reporting\ReportTemplatesRegisterTest::testTheSchemaDeclaresRunTimeParameters
+
+### Requirement: Reports MUST offer percentiles and histograms over per-object values
+
+A calculated metric MUST accept `MEDIAN(x)` and `P<n>(x)` for n from 1 to 99, where `x` is a numeric field or a `DATEDIFF`; the value is interpolated linearly between the two nearest ranks. A `histogram` section MUST count objects per bucket of a numeric `field` or of `dates`, with `buckets` as ascending upper bounds, each inclusive, and one more bucket above the last bound. `TODAY` as a date field MUST be the moment of the run. An object without a value MUST NOT be counted. Both MUST read the objects with the caller's rights.
+
+#### Scenario: Median and percentile
+- **GIVEN** a metric section over `DATEDIFF(closedAt, startedAt)`
+- **WHEN** the metrics `MEDIAN` and `P90` are requested
+- **THEN** the values equal a reference calculation on the same data
+- @e2e exclude {a report computation with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportDistributionTest::testMedianAndP90EqualAReferenceCalculation}
+
+#### Scenario: Age buckets
+- **GIVEN** open objects with a `startedAt` date
+- **WHEN** a histogram section buckets `DATEDIFF(TODAY, startedAt)` into 0-7, 8-30, 31-90 and more than 90 days
+- **THEN** every object is counted in exactly one bucket and the buckets add up to the total
+- @e2e exclude {a report computation with no screen of its own; asserted by phpunit:Search\Service\Reporting\ReportDistributionTest::testAgeBucketsCountEveryObjectOnceAndAddUpToTheTotal and phpunit:Search\Service\Reporting\ReportDateDifferenceTest::testTodayIsTheRunsMomentAndIsNotReadAsAField}
 
 ## Implementation
 - **Aggregation API**: `AggregationRunner::run` ([`lib/Service/Aggregation/AggregationRunner.php`](../../../lib/Service/Aggregation/AggregationRunner.php)) supports `count / sum / avg / min / max / count_distinct + groupBy`, declared via the `x-openregister-aggregations` schema annotation. HTTP entry point: `GET /api/objects/aggregations/{register}/{schema}/{name}`. Per-aggregation TTL caching via [`AggregationCache`](../../../lib/Service/Aggregation/AggregationCache.php); eviction on object writes via `AggregationCacheInvalidationListener`.

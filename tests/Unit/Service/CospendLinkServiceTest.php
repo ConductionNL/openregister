@@ -24,7 +24,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-cospend/tasks.md
+ * @spec openspec/specs/integration-cospend/spec.md
  */
 
 declare(strict_types=1);

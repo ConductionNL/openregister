@@ -37,6 +37,7 @@ The Organisation entity MUST include a `status` field representing the tenant li
 - **AND** a `suspendedAt` timestamp MUST be set
 - **AND** all API requests scoped to this Organisation MUST return HTTP 403 with message "Organisation is suspended"
 - **AND** an `OrganisationSuspendedEvent` MUST be dispatched
+- @e2e exclude a tenant event other apps listen to, no screen of its own; asserted by tests/Unit/Service/TenantLifecycleServiceTest.php::testSuspendingDispatchesTheSuspendedEventWithTheSavedOrganisation (phpunit; the event carries the suspended organisation) and ::testANonSuspendableOrganisationDispatchesNoEvent
 
 #### Scenario: Suspended organisation can be reactivated
 - **WHEN** an administrator reactivates a suspended Organisation via `PUT /api/organisations/{uuid}/activate`
@@ -123,6 +124,7 @@ An organisation whose tenancy ended can carry a legal duty to keep its records, 
 - **WHEN** an administrator deprovisions a `retained` Organisation after its retention period
 - **THEN** the Organisation status MUST transition to `deprovisioning` and `deprovisionedAt` MUST be set
 - **AND** it MUST then follow the ordinary path to `archived` and, after the retention window, to purge
+- @e2e exclude a state transition with no screen of its own; asserted by phpunit:Service\TenantLifecycleServiceTest::testDeprovisioningARetainedOrganisationStartsTheDeletionClock (status, `deprovisionedAt`, the retention start kept), ::testValidTransitions (deprovisioning to archived) and ::testOnlyTheArchivedStateIsPurgeable
 
 #### Scenario: The purge job never deletes a retained organisation
 @e2e exclude a background job rule (TenantPurgeJob never deletes a retained organisation or its usage records) with no screen of its own; asserted by PHPUnit

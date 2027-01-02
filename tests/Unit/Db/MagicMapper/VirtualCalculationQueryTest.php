@@ -29,15 +29,20 @@ use OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun;
 use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\MagicMapper\VirtualCalculationQuery;
-use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A list request's filters and sorts on calculations that are not stored reach the query as conditions on stored dates.
  */
 #[CoversClass(VirtualCalculationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ObjectFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableFilterRun::class)]
 final class VirtualCalculationQueryTest extends TestCase {
 
 	private const PROPERTIES = [

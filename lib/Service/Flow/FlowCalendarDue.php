@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
 /**
  * The moment a placement comes due, through its trigger's offset and working calendar.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 class FlowCalendarDue {
 
@@ -44,7 +44,7 @@ class FlowCalendarDue {
 	 * @param LoggerInterface        $logger    Logs a trigger that cannot be counted.
 	 * @param TriggerCalendarMoment  $clock     Counts a moment from a date value.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
 		private readonly WorkingCalendarServiceInterface $calendars,
@@ -60,7 +60,7 @@ class FlowCalendarDue {
 	 *
 	 * @return DateTime|null
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#1-calendar-trigger
+	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function dueAt(FlowCalendarPlacement $placement): ?DateTime {
 		$dateValue = $placement->dateValue();

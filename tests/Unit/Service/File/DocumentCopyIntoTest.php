@@ -30,9 +30,12 @@ use OCA\OpenRegister\Service\File\DocumentCopyRun;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCP\Files\Folder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\File\DocumentCopyInto::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentCopyRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\DocumentMoveOutcome::class)]
 class DocumentCopyIntoTest extends TestCase
 {
     private function copyRun(): DocumentCopyRun

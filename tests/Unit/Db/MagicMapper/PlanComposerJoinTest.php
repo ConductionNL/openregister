@@ -55,6 +55,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Scan::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\ScanTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ScanTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\Plan\Exists::class)]
 class PlanComposerJoinTest extends TestCase {
 
 	/**

@@ -121,7 +121,7 @@ class UserTaskPerformersBehaviourTest extends TestCase {
 			$this->fail('An unknown performer type was accepted.');
 		} catch (UnexpectedValueException $e) {
 			$this->assertSame(
-				'This step asks a "robot" called "r2", and nothing on this server knows what a "robot" is. Is the app that provides it installed?',
+				'The field "assignee" asks a "robot" called "r2", and nothing on this server knows what a "robot" is. Is its app installed?',
 				$e->getMessage()
 			);
 		}

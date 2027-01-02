@@ -104,6 +104,30 @@
         ]
     },
     {
+        "class": "OCA\\OpenRegister\\Event\\ObjectEnteredGeoFenceEvent",
+        "name": "Object Entered Geo-fence",
+        "description": "Triggered once per geo-fence of the schema that an updated object moves into",
+        "category": "Object",
+        "type": "after",
+        "properties": [
+            "object",
+            "geoFence",
+            "occurredAt"
+        ]
+    },
+    {
+        "class": "OCA\\OpenRegister\\Event\\ObjectExitedGeoFenceEvent",
+        "name": "Object Exited Geo-fence",
+        "description": "Triggered once per geo-fence of the schema that an updated object moves out of",
+        "category": "Object",
+        "type": "after",
+        "properties": [
+            "object",
+            "geoFence",
+            "occurredAt"
+        ]
+    },
+    {
         "class": "OCA\\OpenRegister\\Event\\RegisterCreatedEvent",
         "name": "Register Created",
         "description": "Triggered after a register is created",

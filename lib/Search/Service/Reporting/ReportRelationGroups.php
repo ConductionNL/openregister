@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
@@ -61,7 +62,12 @@ class ReportRelationGroups {
 	/**
 	 * Whether a section's `groupBy` is a relation path this class counts.
 	 *
+	 * A dotted field counts as a relation path only when its first segment is a relation
+	 * property of the source schema, one with a `$ref`; a nested object property such as
+	 * `address.city` is grouped by the aggregation runner.
+	 *
 	 * @param string $groupBy The field the section groups by.
+	 * @param Schema $schema  The section's source schema.
 	 *
 	 * @return bool
 	 *
@@ -69,9 +75,42 @@ class ReportRelationGroups {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
-	public static function groupsBy(string $groupBy): bool {
-		return ReportRelationPaths::split(field: $groupBy) !== null;
+	public static function groupsBy(string $groupBy, Schema $schema): bool {
+		$parts = ReportRelationPaths::split(field: $groupBy);
+		if ($parts === null) {
+			return false;
+		}
+
+		$definition = ($schema->getProperties()[$parts['relation']] ?? null);
+		$ref = null;
+		if (is_array($definition) === true) {
+			$ref = ($definition['$ref'] ?? null);
+		}
+
+		return is_string($ref) === true && trim($ref) !== '';
 	}//end groupsBy()
+
+	/**
+	 * Whether a section's `groupBy` is a relation path of the section's own source schema.
+	 *
+	 * @param ReportSectionSource $source  Where the section counts.
+	 * @param string              $groupBy The field the section groups by.
+	 *
+	 * @return bool
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ReportRelationPaths::split() is a pure parse of the name, without state.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function readsPath(ReportSectionSource $source, string $groupBy): bool {
+		if (ReportRelationPaths::split(field: $groupBy) === null) {
+			return false;
+		}
+
+		[, $schema] = $this->reader->pair(registerRef: $source->register, schemaRef: $source->schema);
+
+		return self::groupsBy(groupBy: $groupBy, schema: $schema);
+	}//end readsPath()
 
 	/**
 	 * The metric per value of the section's relation path, as `[{key, value}]`, keys sorted, `unknown` last.
@@ -161,6 +200,24 @@ class ReportRelationGroups {
 	public function seriesCounts(ReportSectionSource $source, array $call): array {
 		return (new ReportRelationRowMetrics(groups: $this))->seriesCounts(source: $source, call: $call);
 	}//end seriesCounts()
+
+	/**
+	 * A series' metric per bucket label, and per column value for a `columnBy` split (ReportRelationRowMetrics::seriesMetric()).
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, rows, period, dateField, gap, metric, field, columnBy}`.
+	 *
+	 * @return array{
+	 *     totals: array<string, int|float|null>,
+	 *     cells: list<array{row: string, column: string, value: int|float|null}>,
+	 *     columns: array<string, int|float|null>
+	 * }
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	public function seriesMetric(ReportSectionSource $source, array $call): array {
+		return (new ReportRelationRowMetrics(groups: $this))->seriesMetric(source: $source, call: $call);
+	}//end seriesMetric()
 
 	/**
 	 * A relation-path section split by `columnBy`: the pivot of ReportPivotSection, with row and column totals.

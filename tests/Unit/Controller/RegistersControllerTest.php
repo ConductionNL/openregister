@@ -1120,6 +1120,30 @@ class RegistersControllerTest extends TestCase {
 		$this->assertArrayHasKey('files', $data['results'][0]['stats']);
 	}
 
+	/**
+	 * A non-admin who lists the registers with stats reads no audit trail and sees zero audit totals.
+	 *
+	 * @spec openspec/specs/register-service-extensions/spec.md#scenario-a-non-admin-lists-the-registers-with-stats
+	 *
+	 * @return void
+	 */
+	public function testIndexWithSelfStatsReadsNoAuditTrailForANonAdmin(): void {
+		$register = $this->createRealRegister(1, 'Test');
+
+		$this->request->method('getParams')->willReturn([
+			'_extend' => ['@self.stats'],
+		]);
+		$this->registerService->method('findAll')->willReturn([$register]);
+		$this->objectMapper->method('getStatistics')->willReturn(['total' => 5]);
+		$this->currentUserIsAdmin = false;
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotals');
+		$this->auditTrailMapper->expects($this->never())->method('statisticsTotalsPerPair');
+
+		$data = $this->controller->index()->getData();
+
+		$this->assertSame(0, $data['results'][0]['stats']['logs']['total']);
+	}//end testIndexWithSelfStatsReadsNoAuditTrailForANonAdmin()
+
 	public function testIndexWithSchemasAndSelfStatsExtend(): void {
 		$register = $this->createRealRegister(1, 'Test');
 		$this->setRegisterSchemas($register, [10]);
@@ -2530,7 +2554,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */
@@ -2550,7 +2574,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */
@@ -2568,7 +2592,7 @@ class RegistersControllerTest extends TestCase {
 	}
 
 	/**
-	 * @spec openspec/changes/archive/2026-11-30-registers-list-reads-once/tasks.md#task-2
+	 * @spec openspec/specs/register-service-extensions/spec.md
 	 *
 	 * @return void
 	 */

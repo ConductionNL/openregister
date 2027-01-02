@@ -3444,6 +3444,8 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return RawObjectFieldFilter|null The field, or null for an undeclared property
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function rawObjectFieldFilter(ConditionSqlRun $run, int|string $key): ?RawObjectFieldFilter {
 		$properties = $run->schema()->getProperties();
@@ -3453,7 +3455,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 
 		return new RawObjectFieldFilter(
 			quotedCol: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
-			propertyType: $properties[$key]['type'] ?? 'string',
+			propertyType: UntypedProperty::readType(config: $properties[$key]),
 			connection: $run->connection,
 			isPostgres: $run->isPostgres,
 			translatable: (($properties[$key]['translatable'] ?? false) === true)
@@ -4969,7 +4971,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When a filter on a
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException When a filter on a
 	 *                                                                                       virtual calculation has no query form.
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
@@ -6037,20 +6039,24 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 			'exact' => (string)$qb->createNamedParameter($field),
 			'prefix' => (string)$qb->createNamedParameter($field . '.%'),
 		];
-		$qb->andWhere(self::relationMatchSql(operands: $operands, isPostgres: $this->isPostgresPlatform()));
+		$qb->andWhere(self::relationMatchSql(operands: $operands, platform: $this->relationPlatform()));
 	}//end applyRelationFieldFilter()
 
 	/**
-	 * The condition matching a relation field: Postgres, or the MariaDB / MySQL fallback.
+	 * The condition matching a relation field: Postgres, SQLite, or the MariaDB / MySQL fallback.
 	 *
 	 * @param array{column: string, value: string, exact: string, prefix: string} $operands   The column and rendered operands.
-	 * @param bool                                                                $isPostgres Whether the platform is Postgres.
+	 * @param string                                                              $platform   `postgres`, `sqlite` or `mysql`.
 	 *
 	 * @return string The condition.
 	 */
-	private static function relationMatchSql(array $operands, bool $isPostgres): string {
-		if ($isPostgres === true) {
+	private static function relationMatchSql(array $operands, string $platform): string {
+		if ($platform === 'postgres') {
 			return self::relationMatchPostgres(operands: $operands);
+		}
+
+		if ($platform === 'sqlite') {
+			return self::relationMatchSqlite(operands: $operands);
 		}
 
 		return self::relationMatchMysql(operands: $operands);
@@ -6074,6 +6080,32 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
                 (jsonb_typeof({$operands['column']}) = 'array' AND {$operands['column']} @> to_jsonb({$operands['value']}::text))
             )";
 	}//end relationMatchPostgres()
+
+	/**
+	 * The SQLite relation-field condition: the Postgres logic over SQLite's JSON functions.
+	 *
+	 * SQLite has none of MySQL's `JSON_UNQUOTE`, `JSON_SEARCH` or `JSON_CONTAINS`, so the object and the
+	 * legacy array shape are both read with `json_each`. The shape is read through `json_valid`, so a
+	 * column that holds no JSON matches nothing instead of failing the query.
+	 *
+	 * @param array{column: string, value: string, exact: string, prefix: string} $operands The operands.
+	 *
+	 * @return string The condition.
+	 */
+	private static function relationMatchSqlite(array $operands): string {
+		return "(
+                (CASE WHEN json_valid({$operands['column']}) THEN json_type({$operands['column']}) END) = 'object' AND EXISTS (
+                    SELECT 1 FROM json_each({$operands['column']}) AS kv
+                    WHERE kv.value = {$operands['value']}
+                      AND (kv.key = {$operands['exact']} OR kv.key LIKE {$operands['prefix']})
+                )
+                OR
+                (CASE WHEN json_valid({$operands['column']}) THEN json_type({$operands['column']}) END) = 'array' AND EXISTS (
+                    SELECT 1 FROM json_each({$operands['column']}) AS member
+                    WHERE member.value = {$operands['value']}
+                )
+            )";
+	}//end relationMatchSqlite()
 
 	/**
 	 * The MariaDB / MySQL relation-field condition (WOO-548).
@@ -6120,7 +6152,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return string[] Array of SQL conditions (without leading AND/WHERE).
 	 */
 	private function buildRelationFilterConditionsSql(array $query, object $connection): array {
-		$isPostgres = $this->isPostgresPlatform();
+		$platform   = $this->relationPlatform();
 		$conditions = [];
 		foreach ($this->extractRelationFieldFilters(query: $query) as $field => $value) {
 			$operands     = [
@@ -6129,7 +6161,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 				'exact' => (string)$connection->quote($field),
 				'prefix' => (string)$connection->quote($field . '.%'),
 			];
-			$conditions[] = self::relationMatchSql(operands: $operands, isPostgres: $isPostgres);
+			$conditions[] = self::relationMatchSql(operands: $operands, platform: $platform);
 		}
 
 		return $conditions;
@@ -6787,7 +6819,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @return void
 	 *
 	 * @throws EncryptedFieldSortException When the order names an encrypted property.
-	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the order names a
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException When the order names a
 	 *                                                                                       virtual calculation without a query form.
 	 *
 	 * @spec openspec/specs/register-i18n/spec.md#requirement-ordering-by-a-translatable-property-must-follow-the-value-a-person-sees
@@ -6851,7 +6883,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return bool Whether an order term was added
 	 *
-	 * @throws \OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException When the field is a
+	 * @throws \OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException When the field is a
 	 *                                                                                       calculation without a query form.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-read-time-evaluation
@@ -7952,6 +7984,23 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	}//end isPostgresPlatform()
 
 	/**
+	 * The platform a relation condition is written for.
+	 *
+	 * @return string `postgres`, `sqlite` or `mysql`.
+	 */
+	private function relationPlatform(): string {
+		if ($this->isPostgresPlatform() === true) {
+			return 'postgres';
+		}
+
+		if (stripos($this->core->db->getDatabasePlatform()::class, 'Sqlite') !== false) {
+			return 'sqlite';
+		}
+
+		return 'mysql';
+	}//end relationPlatform()
+
+	/**
 	 * Whether a JSON-Schema property type maps onto a numeric SQL column.
 	 *
 	 * MagicMapper::mapSchemaPropertyToColumn() materialises `integer` as
@@ -8001,9 +8050,15 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 * @param mixed          $value  The filter value (or list of values).
 	 *
 	 * @return string The (optionally text-cast) column reference.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UntypedProperty is the one rule for an untyped property.
 	 */
 	private function buildFilterColumnRef(TypedColumnRef $column, mixed $value): string {
 		$columnRef = $column->ref;
+		if ($column->propertyType === 'untyped') {
+			return UntypedProperty::textCast(ref: $columnRef, isPostgres: $column->isPostgres);
+		}
+
 		if ($this->isNumericColumnType(propertyType: $column->propertyType) === false || $this->needsTextCast(value: $value) === false) {
 			return $columnRef;
 		}

@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Tests\Unit\Db\AccessLink;
 use DateTime;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\AccessLink\AccessLinkFieldTypes;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -34,7 +33,6 @@ use ReflectionProperty;
  * The access link's column types name exactly the entity's columns, agree with each
  * property's declared PHP type, and are registered by the entity as given.
  */
-#[CoversClass(AccessLinkFieldTypes::class)]
 #[UsesClass(AccessLink::class)]
 class AccessLinkFieldTypesTest extends TestCase {
 

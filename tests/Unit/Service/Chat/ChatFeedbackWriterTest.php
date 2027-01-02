@@ -49,8 +49,7 @@ class ChatFeedbackWriterTest extends TestCase {
 		$writer = new ChatFeedbackWriter(feedbackMapper: $feedbackMapper, messageConversation: static fn (int $id): int => 0, logger: $this->createMock(type: LoggerInterface::class));
 		$saved  = $writer->save(
 			conversation: $this->conversation(),
-			userId: 'alice',
-			input: ['messageId' => 42, 'type' => 'positive', 'comment' => 'good', 'organisation' => 'org-1']
+			input: ['messageId' => 42, 'userId' => 'alice', 'type' => 'positive', 'comment' => 'good', 'organisation' => 'org-1']
 		);
 
 		$this->assertSame(expected: 42, actual: $saved->getMessageId());
@@ -77,8 +76,7 @@ class ChatFeedbackWriterTest extends TestCase {
 		$writer = new ChatFeedbackWriter(feedbackMapper: $feedbackMapper, messageConversation: static fn (int $id): int => 0, logger: $this->createMock(type: LoggerInterface::class));
 		$saved  = $writer->save(
 			conversation: $this->conversation(),
-			userId: 'alice',
-			input: ['messageId' => 42, 'type' => 'negative', 'comment' => 'bad', 'organisation' => null]
+			input: ['messageId' => 42, 'userId' => 'alice', 'type' => 'negative', 'comment' => 'bad', 'organisation' => null]
 		);
 
 		$this->assertSame(expected: 'negative', actual: $saved->getType());

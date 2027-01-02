@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Integration\ActivityFeedReader;
 use OCA\OpenRegister\Service\Integration\ActivityFeedService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -38,6 +39,9 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/integration-activity/spec.md#requirement-blended-feed
  */
 #[CoversClass(ActivityFeedReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedExport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Integration\ActivityFeedObject::class)]
 final class ActivityFeedReaderTest extends TestCase
 {
 
