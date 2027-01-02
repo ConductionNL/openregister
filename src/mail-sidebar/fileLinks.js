@@ -16,8 +16,8 @@
  * @spec openspec/specs/mail-sidebar/spec.md
  */
 
-import axios from '@nextcloud/axios'
 import { getCurrentUser } from '@nextcloud/auth'
+import axios from '@nextcloud/axios'
 import { generateRemoteUrl, generateUrl } from '@nextcloud/router'
 import { reactive } from 'vue'
 
@@ -50,7 +50,7 @@ export function rememberBlocks(blocks) {
  */
 export function valueAt(object, path) {
 	if (!path) return undefined
-	return String(path).split('.').reduce((value, key) => (value == null ? undefined : value[key]), object)
+	return String(path).split('.').reduce((value, key) => (value === null || value === undefined ? undefined : value[key]), object)
 }
 
 /**
@@ -58,13 +58,28 @@ export function valueAt(object, path) {
  *
  * @param {string} template The template.
  * @param {object} object The values.
+ * @param {boolean} encode Whether to URL-encode each value, for a url template.
  * @return {string}
  */
-export function fill(template, object) {
+export function fill(template, object, encode = false) {
 	return String(template || '').replace(/\{([\w.]+)\}/g, (match, path) => {
 		const value = valueAt(object, path)
-		return value == null ? '' : String(value)
+		if (value === null || value === undefined) return ''
+		return encode ? encodeURIComponent(String(value)) : String(value)
 	})
+}
+
+/**
+ * A card's link, only when it is an http(s) address or a path on this server.
+ *
+ * @param {string} url The filled url.
+ * @return {string} The url, or '' when it may not be opened.
+ */
+export function safeUrl(url) {
+	const value = String(url || '').trim()
+	if (/^https?:\/\//i.test(value)) return value
+	if (value.startsWith('/') && !value.startsWith('//')) return value
+	return ''
 }
 
 /**
@@ -93,7 +108,7 @@ export function itemOf(block, result) {
 		context: show.context ? String(valueAt(result, show.context) ?? '') : '',
 		status: show.status ? String(valueAt(result, show.status) ?? '') : '',
 		handler: show.handler ? String(valueAt(result, show.handler) ?? '') : '',
-		url: show.url ? fill(show.url, result) : '',
+		url: show.url ? safeUrl(fill(show.url, result)) : '',
 	}
 }
 
@@ -172,6 +187,18 @@ async function putFile(path, content) {
 }
 
 /**
+ * Delete saved files from the user's Files; a file already gone is fine.
+ *
+ * @param {Array<{path: string}>} files The files.
+ * @return {Promise<void>}
+ */
+async function deleteFiles(files) {
+	for (const file of files) {
+		await axios.delete(davUrl(file.path), { validateStatus: () => true })
+	}
+}
+
+/**
  * The mail's record of its file-link connections.
  *
  * @param {number} accountId The mail account.
@@ -192,13 +219,10 @@ function recordPath(accountId, messageId) {
 export async function loadConnections(accountId, messageId) {
 	const key = accountId + '-' + messageId
 	externalLinks.key = key
-	let items = []
-	try {
-		const response = await axios.get(davUrl(recordPath(accountId, messageId)), { validateStatus: (s) => s === 200 })
-		items = Array.isArray(response.data) ? response.data : []
-	} catch {
-		items = []
-	}
+	// Only a missing record means no connections: any other error must not
+	// become an empty list, or the next write would drop the earlier ones.
+	const response = await axios.get(davUrl(recordPath(accountId, messageId)), { validateStatus: (s) => s === 200 || s === 404 })
+	const items = response.status === 200 && Array.isArray(response.data) ? response.data : []
 	if (externalLinks.key === key) externalLinks.items = items
 	return items
 }
@@ -268,10 +292,16 @@ export async function connectMail(block, item, mail) {
 	const eml = await axios.get(generateUrl('/apps/mail/api/messages/{id}/export', { id: mail.messageId }), { responseType: 'blob' })
 	const emlName = safeName(mail.subject) + '.eml'
 	const files = [{ id: await putFile(folder + '/' + emlName, eml.data), name: emlName, path: folder + '/' + emlName }]
-	for (const attachment of mail.attachments || []) {
-		files.push(await saveAttachment(mail.messageId, attachment, folder))
+	try {
+		for (const attachment of mail.attachments || []) {
+			files.push(await saveAttachment(mail.messageId, attachment, folder))
+		}
+		await linkFiles(block, item, files)
+	} catch (error) {
+		// Without a link there is no record to undo from, so take the saved files back.
+		await deleteFiles(files)
+		throw error
 	}
-	await linkFiles(block, item, files)
 	const connection = { block: block.key, kind: block.name || block.title, ...item, folder, files }
 	const items = [...(await loadConnections(mail.accountId, mail.messageId)).filter((c) => !(c.block === connection.block && String(c.id) === String(item.id))), connection]
 	await saveConnections(mail.accountId, mail.messageId, items)
@@ -305,16 +335,18 @@ export async function addAttachment(block, connection, mail, attachment) {
 export async function disconnect(block, connection, mail) {
 	if (block?.unlink) {
 		const ids = new Set((connection.files || []).map((f) => f.id))
-		const links = resultsOf((await axios.get(fill(block.unlink.list, connection), { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })).data)
+		const links = resultsOf((await axios.get(fill(block.unlink.list, connection, true), { headers: { 'OCS-APIRequest': 'true', Accept: 'application/json' } })).data)
 		for (const link of links) {
 			const origin = valueAt(link, block.unlink.fileId || 'originData.id')
 			if (ids.has(Number(origin))) {
-				await axios.delete(fill(block.unlink.remove, link), { headers: { 'OCS-APIRequest': 'true' } })
+				await axios.delete(fill(block.unlink.remove, link, true), { headers: { 'OCS-APIRequest': 'true' } })
 			}
 		}
 	}
-	for (const file of connection.files || []) {
-		await axios.delete(davUrl(file.path), { validateStatus: () => true })
+	// A block that is no longer configured cannot remove its links, so its
+	// files stay: deleting them would leave the other app pointing at nothing.
+	if (block) {
+		await deleteFiles(connection.files || [])
 	}
 	const items = (await loadConnections(mail.accountId, mail.messageId)).filter((c) => !(c.block === connection.block && String(c.id) === String(connection.id)))
 	await saveConnections(mail.accountId, mail.messageId, items)

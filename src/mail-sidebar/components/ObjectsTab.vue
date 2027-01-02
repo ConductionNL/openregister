@@ -43,6 +43,7 @@
 					class="or-mail-object-card__title"
 					:href="objectUrl(obj)"
 					target="_blank"
+					rel="noopener noreferrer"
 					:title="t('openregister', 'Open connected item')">
 					{{ displayName(obj) }}
 				</a>
@@ -82,8 +83,9 @@
 				</div>
 				<a
 					class="or-mail-object-card__title"
-					:href="link.url || undefined"
+					:href="safeUrl(link.url) || undefined"
 					target="_blank"
+					rel="noopener noreferrer"
 					:title="t('openregister', 'Open connected item')">
 					{{ link.title }}
 				</a>
@@ -131,7 +133,7 @@ import ObjectStatus from './ObjectStatus.vue'
 import { mailMessageTab } from '../composables/mailMessageTab.js'
 import { ATTACHMENT_MIME } from '../composables/useAttachmentDrag.js'
 import { displayNameOf } from '../displayNames.js'
-import { addAttachment, disconnect, externalLinks, fileLinkBlocks, loadConnections } from '../fileLinks.js'
+import { addAttachment, disconnect, externalLinks, fileLinkBlocks, loadConnections, safeUrl } from '../fileLinks.js'
 import { objectHandler, objectIdentifier, objectStatus, objectSubline } from '../objectRow.js'
 
 /**
@@ -192,6 +194,7 @@ export default {
 	},
 
 	methods: {
+		safeUrl,
 		/**
 		 * The key of a file-link connection's card.
 		 *
@@ -338,7 +341,8 @@ export default {
 		 */
 		async loadObjects() {
 			if (this.accountId && this.messageId) {
-				loadConnections(this.accountId, this.messageId)
+				// Showing the connections is best effort; a connect or disconnect reads the record again and refuses on an error.
+				loadConnections(this.accountId, this.messageId).catch(() => {})
 			}
 			if (!this.accountId || !this.messageId) {
 				this.objects = []
