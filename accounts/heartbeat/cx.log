@@ -2262,3 +2262,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T03:53:17Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T03:54:04Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T04:10:42Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T04:47:42Z cx-7 end ConductionNL/openregister#24465 FIXED (gate-16 @spec on survivorVerdict, 258f277a); ConductionNL/openregister#24473 APPROVE
+- 2027-01-02T04:47:42Z cx-7 run-end 40m reason:other: two reviews posted, under 10 minutes left for the next review stories:ConductionNL/openregister#24465,ConductionNL/openregister#24473
