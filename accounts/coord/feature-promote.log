@@ -2154,3 +2154,8 @@
 2027-01-02T09:13:24Z pipelinq feature/refactoring #7206 held: new red: Hydra Gates;
 2027-01-02T09:13:27Z pipelinq story pipelinq#7223 not linked under epic #5601
 2027-01-02T09:13:28Z pipelinq feature/refactoring #7206 red told on pipelinq#5601 (story #7223)
+2027-01-02T10:21:20Z dossiq feature/refactoring #11462 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T10:21:23Z dossiq story dossiq#11545 not linked under epic #10348
+2027-01-02T10:21:24Z dossiq feature/refactoring #11462 red told on dossiq#10348 (story #11545)
+2027-01-02T10:21:51Z humaniq feature/refactoring #2321 held: new red: PHP Quality (phpcs);
+2027-01-02T10:21:54Z humaniq feature/refactoring #2321 red told on humaniq#1737 (story #2322)

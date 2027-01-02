@@ -1922,3 +1922,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T05:53:34Z ag-3 run-end 35m reason:other: one story built (humaniq#2292 PR #2313); no sibling-free time for a second stories:ConductionNL/humaniq#2292
 2027-01-02T06:09:56Z ag-3 end ConductionNL/dossiq#11290 five cleanup slices up: dossiq#11439, #11440, #11441, #11443, #11444; workspace-demo#456 checked and set to in-review (PR #480 waits for a review)
 - 2027-01-02T06:09:56Z ag-3 run-end 33m reason:other: GitHub search rate limit cost about 8 minutes; the queue was empty and stories were built, but the run stopped at the 33 minute mark on the clock in this session stories:ConductionNL/humaniq#2292,ConductionNL/dossiq#11290,ConductionNL/workspace-demo#456
+2027-01-02T10:38:26Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T10:38:27Z ag-3 budget-stop n/a/99
+- 2027-01-02T10:38:27Z ag-3 run-end 8m reason:budget-stop week 99% stories:none
