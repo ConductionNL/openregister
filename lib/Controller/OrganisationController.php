@@ -48,7 +48,7 @@ use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCA\OpenRegister\Kernel\Contracts\PromotionRefusedException;
 use OCA\OpenRegister\Service\Organisation\PromotionServiceInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\OrganisationUsageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditorInterface;

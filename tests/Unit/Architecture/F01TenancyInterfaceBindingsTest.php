@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\OrganisationUsageService;
-use OCA\OpenRegister\Service\OrganisationUsageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface;
 use OCA\OpenRegister\Service\TenantLifecycleService;
 use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
