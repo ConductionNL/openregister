@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use OCA\OpenRegister\Controller\AccessLinkController;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
 use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
+use OCA\OpenRegister\Controller\Support\AccessLinkPublishing;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
@@ -41,6 +42,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\OpenRegister\Controller\AccessLinkController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPublishing::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\TrimmedRequestParam::class)]
@@ -83,10 +85,12 @@ class AccessLinkEditMintControllerTest extends TestCase {
 				domain: new AccessLinkDomain(
 					links: $this->links,
 					reader: $this->createMock(AccessLinkReaderInterface::class),
-					mintGuard: $this->mintGuard,
 					acts: $this->createMock(AccessLinkActsInterface::class),
-					subjectLinks: $this->createMock(AccessLinkSubjectLinks::class),
-					journeys: $journeys
+					publishing: new AccessLinkPublishing(
+						mintGuard: $this->mintGuard,
+						subjectLinks: $this->createMock(AccessLinkSubjectLinks::class),
+						journeys: $journeys
+					)
 				),
 				platform: new AccessLinkPlatform(userSession: $session, throttler: $this->createMock(IThrottler::class), logger: new NullLogger())
 			)

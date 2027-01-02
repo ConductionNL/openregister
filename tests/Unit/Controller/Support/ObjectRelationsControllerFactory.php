@@ -145,10 +145,12 @@ final class ObjectRelationsControllerFactory {
 			new \OCA\OpenRegister\Controller\Support\ObjectRelationGraphServices(
 				graphs: $graphs,
 				exportGate: $exportGate,
-				access: $access,
 				trees: $trees,
-				purposeGuard: $purposeGuard,
-				registerMapper: $registerMapper,
+				purposeScope: new \OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope(
+					access: $access,
+					purposeGuard: $purposeGuard,
+					registerMapper: $registerMapper,
+				),
 			),
 		];
 	}

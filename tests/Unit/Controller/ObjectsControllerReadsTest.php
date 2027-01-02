@@ -51,6 +51,7 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Controller\ObjectsController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadBatch::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadRun::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadControllers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadList::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectReadRateLimit::class)]

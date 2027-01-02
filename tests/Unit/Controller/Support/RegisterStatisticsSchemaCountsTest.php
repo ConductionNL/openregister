@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\LazyObjectTransfer;
 use OCA\OpenRegister\Controller\Support\ObjectTransfer;
+use OCA\OpenRegister\Controller\Support\RegisterExchange;
 use OCA\OpenRegister\Controller\Support\RegisterIntegrations;
 use OCA\OpenRegister\Controller\Support\RegisterMappers;
 use OCA\OpenRegister\Controller\Support\RegisterServices;
@@ -98,16 +99,18 @@ class RegisterStatisticsSchemaCountsTest extends TestCase {
 					registerSerializer: new RegisterSerializer($this->createMock(SchemaMapper::class), $this->createMock(LoggerInterface::class)),
 					migrationPacks: $this->createMock(MigrationPackDefinitionsInterface::class),
 				),
-				integrations: new RegisterIntegrations(
-					bundles: $this->createMock(RegisterBundlesInterface::class),
-					githubService: $this->createMock(GitHubClientInterface::class),
-					oasService: $this->createMock(OasService::class),
-					container: $this->createMock(ContainerInterface::class),
+				exchange: new RegisterExchange(
+					integrations: new RegisterIntegrations(
+						bundles: $this->createMock(RegisterBundlesInterface::class),
+						githubService: $this->createMock(GitHubClientInterface::class),
+						oasService: $this->createMock(OasService::class),
+						container: $this->createMock(ContainerInterface::class),
+					),
+					transfer: LazyObjectTransfer::holding(transfer: new ObjectTransfer(
+						exportService: $this->createMock(ObjectExporterInterface::class),
+						importService: $this->createMock(ObjectImporterInterface::class),
+					)),
 				),
-				transfer: LazyObjectTransfer::holding(transfer: new ObjectTransfer(
-					exportService: $this->createMock(ObjectExporterInterface::class),
-					importService: $this->createMock(ObjectImporterInterface::class),
-				)),
 			)
 		);
 	}//end statistics()

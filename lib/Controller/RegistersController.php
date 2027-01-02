@@ -309,10 +309,10 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 		$this->registerService = $services->registers->registerService;
 		$this->userSession = $services->session->userSession;
 		$this->session = $services->session;
-		$this->container = $services->integrations->container;
+		$this->container = $services->exchange->integrations->container;
 		$this->groupManager = $services->session->groupManager;
 		$this->traceConstruction(step: 'Parent constructor called.');
-		$this->bundles = $services->integrations->bundles;
+		$this->bundles = $services->exchange->integrations->bundles;
 		$this->traceConstruction(step: 'ConfigurationService assigned.');
 	}//end assignSessionAndIntegrations()
 
@@ -338,7 +338,7 @@ class RegistersController extends Controller implements EnvelopedDefinitionContr
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
 	private function importer(): ObjectImporterInterface {
-		return $this->services->transfer->get()->importService;
+		return $this->services->exchange->transfer->get()->importService;
 	}//end importer()
 
 	/**

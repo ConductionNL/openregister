@@ -131,27 +131,11 @@ class ObjectRelationGraphController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->graphs = $services->graphs;
 		$this->exportGate = $services->exportGate;
-		$this->access = $services->access;
+		$this->access = $services->purposeScope->access;
 		$this->trees = $services->trees;
-		$this->purposeScope = self::purposeScopeFor(services: $services);
+		$this->purposeScope = $services->purposeScope;
 		$this->params = new ObjectRelationsRequest(request: $request);
 	}//end __construct()
-
-	/**
-	 * The purpose scope that refuses or narrows graph nodes outside the caller's purpose.
-	 *
-	 * @param ObjectRelationGraphServices $services The relation graph services.
-	 *
-	 * @return ObjectRelationsPurposeScope The purpose scope.
-	 */
-	private static function purposeScopeFor(ObjectRelationGraphServices $services): ObjectRelationsPurposeScope {
-		return new ObjectRelationsPurposeScope(
-			access: $services->access,
-			purposeGuard: $services->purposeGuard,
-			registerMapper: $services->registerMapper
-		);
-
-	}//end purposeScopeFor()
 
 	/**
 	 * What an object is linked to, within a bounded depth.

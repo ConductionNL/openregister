@@ -61,6 +61,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterExchange::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Serializer\RegisterSerializer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
