@@ -388,12 +388,7 @@ class SaveObjects {
 	 */
 	public function saveObjects(
 		array $objects,
-		BulkSaveOptions $options=new BulkSaveOptions(
-			defaults: new BulkBatchDefaults(register: null, schema: null),
-			validation: false,
-			events: false,
-			audit: true
-		),
+		BulkSaveOptions $options=new BulkSaveOptions(),
 		bool $_rbac=true,
 		bool $_multitenancy=true
 	): array {
@@ -402,16 +397,28 @@ class SaveObjects {
 			return $run->result;
 		}
 
-		$run->register     = $options->defaults->register;
-		$run->schema       = $options->defaults->schema;
+		self::applyBulkSaveOptions(run: $run, options: $options);
 		$run->rbac         = $_rbac;
 		$run->multitenancy = $_multitenancy;
-		$run->validation   = $options->validation;
-		$run->events       = $options->events;
-		$run->audit        = $options->audit;
 
 		return $this->runBulkSave(run: $run, objects: $objects);
 	}//end saveObjects()
+
+	/**
+	 * Put the caller's default register and schema and its validation, event and audit switches on the bulk save call.
+	 *
+	 * @param BulkSaveRun     $run     The bulk save call (mutated in place).
+	 * @param BulkSaveOptions $options The default register and schema, and the validation, event and audit switches.
+	 *
+	 * @return void
+	 */
+	private static function applyBulkSaveOptions(BulkSaveRun $run, BulkSaveOptions $options): void {
+		$run->register   = $options->defaults->register;
+		$run->schema     = $options->defaults->schema;
+		$run->validation = $options->validation;
+		$run->events     = $options->events;
+		$run->audit      = $options->audit;
+	}//end applyBulkSaveOptions()
 
 	/**
 	 * A bulk save call, started now, with its empty result.
@@ -944,14 +951,24 @@ class SaveObjects {
 				continue;
 			}
 
-			$this->recordSafeguardRejection(
-				rejection: new SafeguardRejection(object: $row, reason: $refusal, index: self::batchPosition(index: $index)),
-				result: $batch->result
-			);
+			$position = self::batchPosition(index: $index);
+			$this->refuseSafeguardRow(batch: $batch, rejection: new SafeguardRejection(object: $row, reason: $refusal, index: $position));
 		}
 
 		return $passed;
 	}//end screenSafeguardBatch()
+
+	/**
+	 * Record a row the gates refused in the batch's result.
+	 *
+	 * @param SafeguardBatchRun  $batch     The batch, whose result accumulator is mutated in place.
+	 * @param SafeguardRejection $rejection The refused row, the reason and its position in the batch.
+	 *
+	 * @return void
+	 */
+	private function refuseSafeguardRow(SafeguardBatchRun $batch, SafeguardRejection $rejection): void {
+		$this->recordSafeguardRejection(rejection: $rejection, result: $batch->result);
+	}//end refuseSafeguardRow()
 
 	/**
 	 * Note a passed row that updates a stored object, so the bulk quota never counts it.
@@ -1646,14 +1663,27 @@ class SaveObjects {
 			return [$object, self::unguardedPropertyRefusal(schema: $schema)];
 		}
 
-		$check   = new BulkRowPropertyAuthorization(propertyRbac: $propertyRbac, schema: $schema, existing: $run->rowExisting);
-		$refusal = $check->refusal(object: $object, isCreate: ($run->rowAction === 'create'));
+		$check = new BulkRowPropertyAuthorization(propertyRbac: $propertyRbac, schema: $schema, existing: $run->rowExisting);
+		return self::authorizedRow(check: $check, object: $object, isCreate: ($run->rowAction === 'create'));
+	}//end applyPropertyAuthorization()
+
+	/**
+	 * One row through its property check: refused as it came, or with the protected stored values carried forward.
+	 *
+	 * @param BulkRowPropertyAuthorization $check    The property check of the row's schema and stored row.
+	 * @param array<string, mixed>         $object   The row.
+	 * @param bool                         $isCreate Whether the row creates an object.
+	 *
+	 * @return array{0: array<string, mixed>, 1: string|null} The row to write, and a refusal or null.
+	 */
+	private static function authorizedRow(BulkRowPropertyAuthorization $check, array $object, bool $isCreate): array {
+		$refusal = $check->refusal(object: $object, isCreate: $isCreate);
 		if ($refusal !== null) {
 			return [$object, $refusal];
 		}
 
 		return [$check->carriedForward(object: $object), null];
-	}//end applyPropertyAuthorization()
+	}//end authorizedRow()
 
 	/**
 	 * The refusal of a row whose schema has property rules while no property handler is wired, or null.
@@ -3464,17 +3494,30 @@ class SaveObjects {
 			try {
 				$this->reporting->auditTrailMapper->insertAuditTrails(entries: $slice);
 			} catch (\Throwable $e) {
-				$this->reporting->logger->warning(
-					message: '[SaveObjects] Failed to write batched audit trail for bulk chunk',
-					context: ['error' => $e->getMessage(), 'entries' => count($slice)]
-				);
-				// Inside a system operation the rows roll back with their audit rows.
-				if ((new SystemOperationContext())->isActive() === true) {
-					throw $e;
-				}
+				$this->auditSliceFailed(error: $e, entries: count($slice));
 			}
 		}
 	}//end insertAuditEntries()
+
+	/**
+	 * Log a failed audit slice; inside a system operation rethrow it, so the rows roll back with their audit rows.
+	 *
+	 * @param \Throwable $error   The failure of the slice's insert.
+	 * @param int        $entries The number of entries in the slice.
+	 *
+	 * @return void
+	 *
+	 * @throws \Throwable The same failure, inside a system operation.
+	 */
+	private function auditSliceFailed(\Throwable $error, int $entries): void {
+		$this->reporting->logger->warning(
+			message: '[SaveObjects] Failed to write batched audit trail for bulk chunk',
+			context: ['error' => $error->getMessage(), 'entries' => $entries]
+		);
+		if ((new SystemOperationContext())->isActive() === true) {
+			throw $error;
+		}
+	}//end auditSliceFailed()
 
 	/**
 	 * Dispatch the creation event of every created object; a failing listener is logged.

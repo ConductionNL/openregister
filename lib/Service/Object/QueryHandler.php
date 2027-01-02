@@ -168,11 +168,7 @@ class QueryHandler implements QueryHandlerInterface {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	public function __construct(
-		QueryPlatform $platform,
-		QueryHandlers $handlers,
-		QueryRefinements $refinements = new QueryRefinements(),
-	) {
+	public function __construct(QueryPlatform $platform, QueryHandlers $handlers, QueryRefinements $refinements=new QueryRefinements()) {
 		$this->objectMapper = $platform->objectMapper;
 		$this->renderHandler = $platform->renderHandler;
 		$this->container = $platform->container;
@@ -245,24 +241,32 @@ class QueryHandler implements QueryHandlerInterface {
 		bool $_multitenancy = true,
 		ObjectSelection $selection = new ObjectSelection(),
 	): int {
-		// A count is where the empty page hurt most: dossiq persisted a usage
-		// right as false from a count that never ran, because the schema
-		// reference behind it int-cast to 0. Resolve or refuse, never zero.
-		$query = $this->normaliseReferences(query: $query);
-
 		// Code acting for an organisation counts inside it, whatever the flag says.
 		$_multitenancy = (new OrganisationContext())->multitenancy(requested: $_multitenancy);
 
-		// Count uses the unified mapper's countSearchObjects for proper magic mapper routing.
+		// References are resolved or refused first: an int-cast 0 once made dossiq persist a count that never ran.
+		return $this->countInMapper(query: $this->normaliseReferences(query: $query), multitenancy: $_multitenancy, rbac: $_rbac, selection: $selection);
+	}//end countSearchObjects()
+
+	/**
+	 * Count through the unified mapper's countSearchObjects, for proper magic mapper routing.
+	 *
+	 * @param array<string, mixed> $query        The search query, its references resolved.
+	 * @param bool                 $multitenancy Whether to apply multitenancy filtering.
+	 * @param bool                 $rbac         Whether to apply RBAC checks.
+	 * @param ObjectSelection      $selection    The ids and used objects the count is restricted to.
+	 * @return int
+	 */
+	private function countInMapper(array $query, bool $multitenancy, bool $rbac, ObjectSelection $selection): int {
 		return $this->objectMapper->countSearchObjects(
 			query: $query,
-			_activeOrgUuid: $this->activeOrganisation(multitenancy: $_multitenancy),
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy,
+			_activeOrgUuid: $this->activeOrganisation(multitenancy: $multitenancy),
+			_rbac: $rbac,
+			_multitenancy: $multitenancy,
 			ids: $selection->ids,
 			uses: $selection->uses
 		);
-	}//end countSearchObjects()
+	}//end countInMapper()
 
 	/**
 	 * Search objects using clean query structure.
@@ -424,22 +428,31 @@ class QueryHandler implements QueryHandlerInterface {
 		SearchOptions $options = new SearchOptions(),
 	): array {
 		$query = $this->scopedByViews(query: $query, options: $options);
+		return $this->searchDatabaseEchoed(query: $query, rbac: $_rbac, multitenancy: $_multitenancy, options: $options);
+	}//end searchObjectsPaginated()
 
-		// Strip deprecated _source parameter (silently ignore for backward compatibility).
+	/**
+	 * Search the database (the only backend; the Solr/index tier was removed), the request echoed into `@self`.
+	 * The deprecated `_source` parameter is silently dropped for backward compatibility.
+	 *
+	 * @param array<string, mixed> $query        The search query, scoped by its views.
+	 * @param bool                 $rbac         Whether to apply RBAC checks.
+	 * @param bool                 $multitenancy Whether to apply multitenancy filtering.
+	 * @param SearchOptions        $options      The object selection and the deleted switch of the search.
+	 *
+	 * @return array<string, mixed> Paginated search results.
+	 */
+	private function searchDatabaseEchoed(array $query, bool $rbac, bool $multitenancy, SearchOptions $options): array {
 		unset($query['_source']);
-
-		// Use database search (the only search backend; the external Solr/index tier was removed).
 		$result = $this->searchObjectsPaginatedDatabase(
 			query: $query,
-			_rbac: $_rbac,
-			_multitenancy: $_multitenancy,
+			_rbac: $rbac,
+			_multitenancy: $multitenancy,
 			selection: $options->selection
 		);
-		return self::withRequestEcho(
-			result: $result,
-			echo: ['query' => $query, 'rbac' => $_rbac, 'multi' => $_multitenancy, 'deleted' => $options->deleted]
-		);
-	}//end searchObjectsPaginated()
+		$echo = ['query' => $query, 'rbac' => $rbac, 'multi' => $multitenancy, 'deleted' => $options->deleted];
+		return self::withRequestEcho(result: $result, echo: $echo);
+	}//end searchDatabaseEchoed()
 
 	/**
 	 * Echo the request into the response's `@self`, after the source of the result.
