@@ -1991,3 +1991,13 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T00:02:42Z ag-3 run-end 50m reason:other: reviews posted (thematiq#4723 changes, thematiq#4725 approve, dossiq#11378 approve), then story slice pushed; queue was empty afterwards stories:ConductionNL/openregister#21763
 2027-01-02T00:03:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T00:11:24Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:46:36Z ag-8 end ConductionNL/stackiq#3730 removal of PortfolioReportView opened as #3756 (stacked on #3748), adds value/fit/risk to the dashboard rows and moves the e2e specs to the dashboard
+2027-01-02T00:46:36Z ag-8 end ConductionNL/design-system#1678 conflict in the contrast log resolved (7d5330f2), FIXED posted and handed back
+2027-01-02T00:46:36Z ag-8 end ConductionNL/openregister#20187 closed as superseded (base has EditedValue, no phpmd entry for the auditor)
+2027-01-02T00:46:36Z ag-8 end ConductionNL/openregister#18498 closed as superseded by SeedShipmentRecord on feature/refactoring
+2027-01-02T00:46:36Z ag-8 end ConductionNL/openregister#19614 closed as superseded (buildMap already takes ObjectWriteMappingLevel)
+2027-01-02T00:46:36Z ag-8 end ConductionNL/openregister#19604 left: base still flags EntityRelationMapper coupling, redo needs the author's design choice
+2027-01-02T00:46:36Z ag-8 end ConductionNL/dossiq#11377 approved (waiver reaches the objection proceeding)
+2027-01-02T00:46:36Z ag-8 end ConductionNL/portaliq#6249 HOLD: phpcs line length red; fix opened as #6251 into feature/refactoring
+2027-01-02T00:46:36Z ag-8 end ConductionNL/keepiq#3272 built and opened as #3297 (detail page, steps, timeline, decline with reason, 36 locales)
+- 2027-01-02T00:46:36Z ag-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/stackiq#3730,ConductionNL/keepiq#3272,ConductionNL/portaliq#6245
