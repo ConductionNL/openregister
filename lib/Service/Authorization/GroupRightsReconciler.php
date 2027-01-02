@@ -330,6 +330,21 @@ class GroupRightsReconciler {
 			return null;
 		}
 
+		return $this->declarationOf(appId: $appId, rights: $rights, managed: $managed);
+	}//end storedDeclaration()
+
+	/**
+	 * A stored declaration in the shape the reconciler compares: the managed groups and the rights with the runtime grants added.
+	 *
+	 * @param string       $appId   The app id.
+	 * @param array<mixed> $rights  The stored rights, decoded.
+	 * @param array<mixed> $managed The groups the app manages.
+	 *
+	 * @return array<string, mixed> The declaration.
+	 *
+	 * @spec exclude Refactoring: split out of storedDeclaration() for unit size, no behaviour change.
+	 */
+	private function declarationOf(string $appId, array $rights, array $managed): array {
 		return [
 			'groups' => $managed,
 			'rights' => $this->runtime->addTo(
@@ -338,7 +353,7 @@ class GroupRightsReconciler {
 				managed: $managed
 			),
 		];
-	}//end storedDeclaration()
+	}//end declarationOf()
 
 	/**
 	 * The string groups an app stored as its declared groups, or null when none are stored.
