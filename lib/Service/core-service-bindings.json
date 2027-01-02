@@ -1,7 +1,5 @@
 {
     "OCA\\OpenRegister\\Service\\ConditionMatcherInterface": "OCA\\OpenRegister\\Service\\ConditionMatcher",
-    "OCA\\OpenRegister\\Service\\File\\PublishedDigestInterface": "OCA\\OpenRegister\\Service\\File\\PublishedDigestService",
-    "OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsServiceInterface": "OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsService",
     "OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugSeedInterface": "OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugHandler",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RequiredWhenRefusalsInterface": "OCA\\OpenRegister\\Service\\Schemas\\RequiredWhenRefusals",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RetentionClockRefusalInterface": "OCA\\OpenRegister\\Service\\Deletion\\RetentionClockService",

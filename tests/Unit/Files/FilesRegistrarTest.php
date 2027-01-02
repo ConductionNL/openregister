@@ -98,8 +98,9 @@ class FilesRegistrarTest extends TestCase
             $expected[] = ['alias' => $contract, 'target' => $service];
         }
 
-        $this->assertCount(61, $expected);
+        $this->assertCount(62, $expected);
         $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtractionService::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Files\Service\TextExtractionRunsInterface::class]);
+        $this->assertSame(\OCA\OpenRegister\Service\File\PublishedDigestService::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Service\File\PublishedDigestInterface::class]);
         $this->assertSame(\OCA\OpenRegister\Files\Service\TextExtraction\ObjectTextReextractor::class, FilesRegistrar::bindings()[\OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface::class]);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileRightsInterface::class]);
         $this->assertSame(ObjectFileAccess::class, FilesRegistrar::bindings()[ObjectFileAccessInterface::class]);

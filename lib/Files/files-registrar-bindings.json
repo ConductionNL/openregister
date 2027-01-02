@@ -59,5 +59,6 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectTextReextractorInterface": "OCA\\OpenRegister\\Files\\Service\\TextExtraction\\ObjectTextReextractor",
     "OCA\\OpenRegister\\Kernel\\Contracts\\UploadServiceInterface": "OCA\\OpenRegister\\Files\\Service\\UploadService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\UrlFileFetchInterface": "OCA\\OpenRegister\\Service\\File\\UrlFileFetcher",
-    "OCA\\OpenRegister\\Service\\FileActionHandlersInterface": "OCA\\OpenRegister\\Service\\File\\FileLifecycleHandlers"
+    "OCA\\OpenRegister\\Service\\FileActionHandlersInterface": "OCA\\OpenRegister\\Service\\File\\FileLifecycleHandlers",
+    "OCA\\OpenRegister\\Service\\File\\PublishedDigestInterface": "OCA\\OpenRegister\\Service\\File\\PublishedDigestService"
 }
