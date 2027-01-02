@@ -9162,7 +9162,7 @@
   "lib/Service/Lifecycle/StateFieldRuleResolverInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "49140f83d347"},
   "lib/Service/Lifecycle/StateFieldRuleScope.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 9, "s": [0, 0, 0], "sha": "1a626e2a72db"},
   "lib/Service/Lifecycle/StateFieldRules.php": {"c": [0, 0, 0], "i": [9, 0, 0], "lang": "php", "loc": 41, "s": [0, 0, 0], "sha": "a19b0c6c31cd"},
-  "lib/Service/Lifecycle/StateFieldRulesInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "ede50d3c3e27"},
+  "lib/Kernel/Contracts/Core/StateFieldRulesInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "ede50d3c3e27"},
   "lib/Service/Lifecycle/StateFieldsValidator.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 145, "s": [0, 0, 0], "sha": "fe84648d467e"},
   "lib/Service/Lifecycle/StateMove.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "e465a05c6455"},
   "lib/Service/Lifecycle/StateRefusalOperand.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 68, "s": [0, 0, 0], "sha": "a7344a704718"},

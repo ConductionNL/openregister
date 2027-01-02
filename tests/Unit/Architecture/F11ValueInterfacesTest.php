@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Service\Anonymisation\BackendMethodsInterface;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -89,6 +89,12 @@ final class F11ValueInterfacesTest extends TestCase {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
+		if (str_starts_with($registrar, 'OCA\\OpenRegister\\Kernel\\Contracts\\') === true) {
+			// A contract moved into the Kernel contracts of its area is declared there on purpose.
+			$this->assertTrue(interface_exists($registrar), $registrar . ' is a Kernel contract');
+			return;
+		}
+
 		$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Declared in its own component');
 	}//end testTheClassImplementsItsInterface()
 

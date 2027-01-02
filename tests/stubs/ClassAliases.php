@@ -136,6 +136,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Lifecycle {
+	interface StateFieldRulesInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface LogServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface {
 	}

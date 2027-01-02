@@ -29,7 +29,7 @@ namespace OCA\OpenRegister\Listener\Support;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Listener\StateFieldRuleListener;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 
 /**
  * Reads a state's `required` rule against one save.

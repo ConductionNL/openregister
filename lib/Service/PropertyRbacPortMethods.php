@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyWrite;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 
 /**
  * Port-facing methods of PropertyRbacHandler; uses its `rules` and getUnauthorizedProperties().

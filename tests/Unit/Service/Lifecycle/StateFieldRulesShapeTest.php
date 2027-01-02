@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Service\Lifecycle\StateFieldLists;
 use OCA\OpenRegister\Service\Lifecycle\StateFieldRules;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Listener\StateFieldRuleListener;
 use OCA\OpenRegister\Listener\Support\StateFieldRequired;
 use OCA\OpenRegister\Listener\Support\StateFieldVersion;
 use OCA\OpenRegister\Listener\Support\StateFieldWrite;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 

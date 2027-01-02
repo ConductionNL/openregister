@@ -2041,6 +2041,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Lifecycle\\StateFieldRulesInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\StateFieldRulesInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Listener\\PresencePushInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\PresencePushInterface",
 			"eager": false,

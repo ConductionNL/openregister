@@ -2236,8 +2236,6 @@ deptrac:
         - type: directory
           value: 'lib/Service/JsonLd/[^/]*$'
         - type: directory
-          value: 'lib/Service/Lifecycle/StateFieldRulesInterface[.]php$'
-        - type: directory
           value: 'lib/Service/Merge/[^/]*$'
         - type: directory
           value: 'lib/Service/Oas/DynamicAnchorScan[.]php$'

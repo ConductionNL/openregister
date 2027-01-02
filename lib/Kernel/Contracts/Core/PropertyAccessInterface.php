@@ -23,7 +23,6 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 
 /**
  * What a caller outside Core asks of the property rules (core.md section 3.2).

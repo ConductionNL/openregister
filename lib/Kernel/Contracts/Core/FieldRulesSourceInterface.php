@@ -20,7 +20,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
 
 /**
  * The hidden, read-only and required fields of one object, already decided for the caller.

@@ -5525,7 +5525,7 @@ Service/Lifecycle/GraphMoveForms.php,131,Service,Flows,Flows/Service/Lifecycle/G
 Service/Lifecycle/LifecycleGraphMovesValidator.php,314,Service,Flows,Flows/Service/Lifecycle/LifecycleGraphMovesValidator.php,0,,Processes
 Service/Lifecycle/StateFieldLists.php,11,Service,,,0,,Processes
 Service/Lifecycle/StateFieldAudience.php,54,Service,,,0,,Processes
-Service/Lifecycle/StateFieldRulesInterface.php,9,Service,,,0,,Core
+Kernel/Contracts/Core/StateFieldRulesInterface.php,9,Kernel,,,0,,Core
 Service/Import/BaseColumn.php,27,Service,Configuration,Configuration/Service/Import/BaseColumn.php,0,,Configuration
 Service/Import/BaseTable.php,14,Service,Configuration,Configuration/Service/Import/BaseTable.php,0,,Configuration
 Service/Import/BaseSet.php,33,Service,Configuration,Configuration/Service/Import/BaseSet.php,0,,Configuration

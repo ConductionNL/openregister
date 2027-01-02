@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object\Permission;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Lifecycle\StateFieldRulesInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\StateFieldRulesInterface;
 
 /**
  * The property rules of a schema: its read-only properties, its property authorisations and its state-field rules.
