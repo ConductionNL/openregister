@@ -6655,7 +6655,9 @@ Controller/RedactionPolicyLayersController.php,,Controller,,,,,Configuration
 Db/AfterCommitQueue.php,,Db,,,,,Kernel
 Db/ObjectIndexBackfill.php,,Db,,,,,Core
 Db/ObjectIndexEntry.php,,Db,,,,,Core
+Db/ObjectIndexLocator.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
+Db/ObjectIndexNames.php,,Db,,,,,Core
 Db/ObjectIndexProbe.php,,Db,,,,,Core
 Db/ObjectIndexQueries.php,,Db,,,,,Core
 Db/ObjectIndexRowSet.php,,Db,,,,,Core
