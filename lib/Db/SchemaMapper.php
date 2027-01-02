@@ -24,31 +24,19 @@
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
-use Closure;
 use DateTime;
 use Exception;
-use InvalidArgumentException;
-use LogicException;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
-use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
 use OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields;
-use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
 use OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads;
 use OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration;
-use OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals;
-use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser;
-use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationSteps;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
 use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
@@ -61,13 +49,11 @@ use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
 use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
-use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Event\SchemaCreatedEvent;
 use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Schemas\ScopedField;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
@@ -2604,214 +2590,19 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	}//end prepareForSave()
 
 	/**
-	 * What objects of this schema do: lifecycle, actions, calculations, relations and rules.
+	 * The save-time declaration checks, built from this mapper's collaborators.
 	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
+	 * @return SchemaDeclarationSteps
 	 */
-	private function checkBehaviourDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->behaviourSteps(schema: $schema), schema: $schema);
-	}//end checkBehaviourDeclarations()
-
-	/**
-	 * What the data of this schema means: quality, dedup, merge, party and retention; Compliance adds the archival check, Search the widgets.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 */
-	private function checkDataDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->dataSteps(schema: $schema), schema: $schema);
-	}//end checkDataDeclarations()
-
-	/**
-	 * How objects leave or enter: registry, links and extending forms; Integrations adds the hand-off and MCP checks.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 */
-	private function checkExchangeDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->exchangeSteps(schema: $schema), schema: $schema);
-	}//end checkExchangeDeclarations()
-
-	/**
-	 * Who reaches what: authorization, hierarchy, matrix, reveal audit, reversibility and review.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 */
-	private function checkAccessDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->accessSteps(schema: $schema), schema: $schema);
-	}//end checkAccessDeclarations()
-
-	/**
-	 * Run one section's checks and the contributed checks in its slots, in slot order.
-	 *
-	 * The first check that throws refuses the save, so the order of
-	 * SchemaDeclarationOrder decides which fault a schema with several is refused for.
-	 *
-	 * @param array<int, Closure> $steps  This mapper's checks of one section, by slot.
-	 * @param Schema              $schema The schema being saved.
-	 *
-	 * @return void
-	 *
-	 * @throws LogicException When a contributed check claims a slot already taken.
-	 */
-	private function runSlots(array $steps, Schema $schema): void {
-		$steps = $this->withContributedSteps(steps: $steps, schema: $schema);
-		ksort($steps);
-		foreach ($steps as $step) {
-			$step();
-		}
-	}//end runSlots()
-
-	/**
-	 * The section's own steps plus the contributed checks whose slot falls in that section.
-	 *
-	 * @param array<int, callable> $steps  The section's own steps, keyed by slot.
-	 * @param Schema               $schema The schema being saved.
-	 *
-	 * @return array<int, callable> The steps, keyed by slot, not yet in slot order.
-	 *
-	 * @throws LogicException When a contributed check claims a slot that is already taken.
-	 */
-	private function withContributedSteps(array $steps, Schema $schema): array {
-		$section   = SchemaDeclarationOrder::sectionOf(position: (int) array_key_first($steps));
-		$discarded = $this->saveChecks()->discarded ?? new DiscardedAnnotations();
-		foreach ($this->contributedDeclarationChecks() as $check) {
-			$slot = $check->position();
-			if ($slot < $section[0] || $slot > $section[1]) {
-				continue;
-			}
-
-			if (isset($steps[$slot]) === true) {
-				throw new LogicException('Two schema declaration checks claim slot '.$slot);
-			}
-
-			$steps[$slot] = static fn () => $check->check(schema: $schema, discarded: $discarded);
-		}
-
-		return $steps;
-	}//end withContributedSteps()
-
-	/**
-	 * The checks other areas contribute, collected once per mapper.
-	 *
-	 * @return array<int, SchemaDeclarationCheckInterface>
-	 *
-	 * @throws LogicException When a contributed check names a slot outside every section.
-	 */
-	private function contributedDeclarationChecks(): array {
-		$state = $this->saveChecks();
-		if ($state->contributed !== null) {
-			return $state->contributed;
-		}
-
-		$event = new SchemaDeclarationChecksEvent(
-			warnsOnUnlinkable: static fn (): bool => $state->warnUnlinkable,
-			storedSchema: static fn (): ?Schema => $state->stored
+	private function declarationSteps(): SchemaDeclarationSteps {
+		return new SchemaDeclarationSteps(
+			logger: $this->logger,
+			eventDispatcher: $this->eventDispatcher,
+			authorizationCheck: fn (Schema $schema) => $this->validateAuthorizationDeny(schema: $schema),
+			state: $this->saveChecks(),
+			findSchema: fn (string $id): Schema => $this->find(id: $id, _rbac: false, _multitenancy: false)
 		);
-		$this->eventDispatcher->dispatch(SchemaDeclarationChecksInterface::class, $event);
-		self::assertKnownSlots(checks: $event->checks());
-		$state->contributed = $event->checks();
-
-		return $state->contributed;
-	}//end contributedDeclarationChecks()
-
-	/**
-	 * Refuse a contributed check whose slot lies outside every section.
-	 *
-	 * @param array<int, SchemaDeclarationCheckInterface> $checks The contributed checks.
-	 *
-	 * @return void
-	 *
-	 * @throws LogicException When a check names an unknown slot.
-	 */
-	private static function assertKnownSlots(array $checks): void {
-		foreach ($checks as $check) {
-			if (SchemaDeclarationOrder::isSlot(position: $check->position()) === false) {
-				throw new LogicException('Schema declaration check in unknown slot '.$check->position());
-			}
-		}
-	}//end assertKnownSlots()
-
-	/**
-	 * What objects of this schema do: actions, relations and their records.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function behaviourSteps(Schema $schema): array {
-		return [
-			SchemaDeclarationOrder::CONSENT => static fn () => (new SubjectDeclarationRefusals())->checkConsent(schema: $schema),
-			SchemaDeclarationOrder::RELATIONS => fn () => (new RelationDeclarationCheck(
-				findSchema: fn (string $id): Schema => $this->find(id: $id, _rbac: false, _multitenancy: false)
-			))->check(schema: $schema),
-		];
-	}//end behaviourSteps()
-
-	/**
-	 * What the data of this schema means: quality, dedup, merge, party and retention; Compliance adds the archival check, Search the widgets.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function dataSteps(Schema $schema): array {
-		$advisory = new AdvisoryAnnotationChecks(logger: $this->logger, discarded: $this->saveChecks()->discarded);
-		$records = new RecordAnnotationRefusals();
-		return [
-			SchemaDeclarationOrder::QUALITY => static fn () => $advisory->checkQuality(schema: $schema),
-			SchemaDeclarationOrder::DEDUP => static fn () => $advisory->checkDedup(schema: $schema),
-			SchemaDeclarationOrder::IDENTITY => static fn () => (new IdentityDeclarationCheck())->check(schema: $schema),
-			SchemaDeclarationOrder::HINGE => static fn () => $advisory->checkHinge(schema: $schema),
-			SchemaDeclarationOrder::SURVIVORSHIP => static fn () => $advisory->checkSurvivorship(schema: $schema),
-			SchemaDeclarationOrder::MERGE => static fn () => $advisory->checkMerge(schema: $schema),
-			SchemaDeclarationOrder::PROCESSING => static fn () => $records->checkProcessing(schema: $schema),
-			SchemaDeclarationOrder::SEARCH_RESULT => static fn () => $records->checkSearchResult(schema: $schema),
-		];
-	}//end dataSteps()
-
-	/**
-	 * How objects leave or enter: registry, links and extending forms; Integrations adds the hand-off and MCP checks.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function exchangeSteps(Schema $schema): array {
-		return [
-			SchemaDeclarationOrder::REGISTRY => static fn () => (new SubjectDeclarationRefusals())->checkRegistry(schema: $schema),
-			SchemaDeclarationOrder::EXTERNAL_LINKS => fn () => (new RecordAnnotationRefusals())->checkExternalLinks(schema: $schema),
-			SchemaDeclarationOrder::EXTENDING_FORM => static fn () => (new PropertyDeclarationRefusals())->checkExtendingForm(schema: $schema),
-		];
-	}//end exchangeSteps()
-
-	/**
-	 * Who reaches what: authorization, hierarchy, matrix, reveal audit and classification.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function accessSteps(Schema $schema): array {
-		$access = new AccessDeclarationChecks(logger: $this->logger);
-		return [
-			SchemaDeclarationOrder::AUTHORIZATION => fn () => $this->validateAuthorizationDeny(schema: $schema),
-			SchemaDeclarationOrder::HIERARCHY => static fn () => $access->checkHierarchy(schema: $schema),
-			SchemaDeclarationOrder::DEPARTMENT_MATRIX => static fn () => $access->checkDepartmentMatrix(schema: $schema),
-			SchemaDeclarationOrder::REVEAL_AUDIT => static fn () => $access->checkRevealAudit(schema: $schema),
-			SchemaDeclarationOrder::CLASSIFICATION => static fn () => $access->checkClassification(schema: $schema),
-			SchemaDeclarationOrder::BREAK_GLASS => static fn () => $access->checkBreakGlass(schema: $schema),
-			SchemaDeclarationOrder::RELATIONSHIP_GRANTS => static fn () => $access->checkRelationshipGrants(schema: $schema),
-			SchemaDeclarationOrder::CONFIDENTIALITY => static fn () => $access->checkConfidentiality(schema: $schema),
-			SchemaDeclarationOrder::ORGANISATION => static fn () => $access->checkOrganisation(schema: $schema),
-		];
-	}//end accessSteps()
+	}//end declarationSteps()
 
 	/**
 	 * Refuse an authorization block that cannot hold; RegisterMapper has its own of this name.
@@ -2825,6 +2616,55 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function validateAuthorizationDeny(Schema $schema): void {
 		(new AuthorizationBlockCheck(db: $this->db, eventDispatcher: $this->eventDispatcher))->check(schema: $schema);
 	}//end validateAuthorizationDeny()
+
+	/**
+	 * What objects of this schema do: lifecycle, actions, calculations, relations and rules.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkBehaviourDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->behaviourSteps(schema: $schema), schema: $schema);
+	}//end checkBehaviourDeclarations()
+
+	/**
+	 * What the data of this schema means: quality, dedup, merge, party and retention; Compliance adds the archival check, Search the widgets.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkDataDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->dataSteps(schema: $schema), schema: $schema);
+	}//end checkDataDeclarations()
+
+	/**
+	 * How objects leave or enter: registry, links and extending forms; Integrations adds the hand-off and MCP checks.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkExchangeDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->exchangeSteps(schema: $schema), schema: $schema);
+	}//end checkExchangeDeclarations()
+
+	/**
+	 * Who reaches what: authorization, hierarchy, matrix, reveal audit, reversibility and review.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkAccessDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->accessSteps(schema: $schema), schema: $schema);
+	}//end checkAccessDeclarations()
+
 
 	/**
 	 * Validate the configuration the schema carries unchecked, before anything else reads it.

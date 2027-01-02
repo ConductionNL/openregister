@@ -84,8 +84,9 @@ final class SchemaDeclarationOrderTest extends TestCase {
 		$mapper = $this->mapper();
 		$schema = new Schema();
 		$own    = [];
+		$steps  = (new ReflectionMethod(SchemaMapper::class, 'declarationSteps'))->invoke($mapper);
 		foreach (['behaviourSteps', 'dataSteps', 'exchangeSteps', 'accessSteps'] as $section) {
-			$own = array_merge($own, array_keys((new ReflectionMethod(SchemaMapper::class, $section))->invoke($mapper, $schema)));
+			$own = array_merge($own, array_keys($steps->$section(schema: $schema)));
 		}
 
 		$event = new SchemaDeclarationChecksEvent();
@@ -393,7 +394,7 @@ final class SchemaDeclarationOrderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAContributedCheckOnAnOwnSlotIsRefused(): void {
-		$own = array_key_first((new ReflectionMethod(SchemaMapper::class, 'behaviourSteps'))->invoke($this->mapper(), new Schema()));
+		$own = array_key_first((new ReflectionMethod(SchemaMapper::class, 'declarationSteps'))->invoke($this->mapper())->behaviourSteps(schema: new Schema()));
 		$schema = new Schema();
 		$schema->setSlug('clash');
 
