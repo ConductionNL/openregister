@@ -2714,3 +2714,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T00:18:37Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T00:32:00Z rc-7 note openregister#24385 split at ag-6's request into #24417 (model+index, 1217), #24418 (loader+lookup, 624, stacked), #24419 (preview wiring, 236, stacked); same code as d25f25c8c, #24385 closed
 2027-01-02T00:29:07Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T06:14:19Z rc-7 note openregister#24417 and #24418 merged; #24419 (now on main) carries the mtime cache key and stability test jc-5 asked for (58a7a2e41)
