@@ -29,10 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Service\Object\ObjectServiceScope;
 use OCA\OpenRegister\Service\Object\ObjectServiceState;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
@@ -43,14 +41,11 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Contract\BulkSaveOptions as PublishedBulkSaveOptions;
-use OCA\OpenRegister\Contract\LockRequest as PublishedLockRequest;
-use OCA\OpenRegister\Contract\ObjectDeletion as PublishedObjectDeletion;
 use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
 use OCA\OpenRegister\Contract\ObjectPatch as PublishedObjectPatch;
 use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 use OCA\OpenRegister\Contract\SaveActor as PublishedSaveActor;
 use OCA\OpenRegister\Contract\SavePolicy as PublishedSavePolicy;
-use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use Exception;
 use RuntimeException;
@@ -60,17 +55,13 @@ use OCA\OpenRegister\Service\Hinge\LensResolver;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
-use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Service\Object\DraftCaller;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
-use OCA\OpenRegister\Service\Object\DeletionOptions;
-use OCA\OpenRegister\Service\Object\DeletionRequest;
 use OCA\OpenRegister\Service\Object\GetObject;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
@@ -98,11 +89,9 @@ use OCA\OpenRegister\Contract\ObjectSelection;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
-use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Exception\AppendOnlyException;
-use OCA\OpenRegister\Exception\ReadOnlyTypeException;
 use OCA\OpenRegister\Exception\ArchivalImmutableException;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
@@ -206,6 +195,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 {
 
     use ObjectServiceOperations;
+    use ObjectServiceDeletes;
+    use ObjectServiceSearch;
+    use ObjectServiceLocks;
 
     /**
      * Why a transferred object refuses a write.
@@ -4604,85 +4596,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end hasFolderBinding()
 
     /**
-     * Delete an object, optionally scoped to a (register, schema) magic table.
-     *
-     * When BOTH `$register` and `$schema` are supplied, the deletion is scoped to
-     * exactly one magic table (`oc_openregister_table_{registerId}_{schemaId}`):
-     * the lookup uses `MagicMapper::find($identifier, $register, $schema, includeDeleted: true)`
-     * which targets a single table and throws `DoesNotExistException` if the
-     * UUID is not present in that scope. A UUID that lives in a DIFFERENT
-     * `(register, schema)` magic table MUST NOT be touched. See #1638.
-     *
-     * When EITHER `$register` or `$schema` is null, the legacy unscoped
-     * cross-table lookup (`findAcross`) is used — preserves backward
-     * compatibility for the dozens of callers passing only `$uuid`. The
-     * unscoped form is soft-deprecated: prefer the scoped signature for new
-     * call sites so the storage layer can refuse cross-scope deletes by
-     * construction.
-     *
-     * @param PublishedObjectDeletion $deletion        The UUID of the object to delete; the optional register and
-     *                                                 schema scope (object, ID, UUID, or slug; when both are set
-     *                                                 the lookup targets exactly that magic table); the explicit
-     *                                                 acting user for the RBAC `delete` check (null resolves the
-     *                                                 subject from `IUserSession`, today's behaviour for every
-     *                                                 HTTP caller; a sessionless caller such as a flow run, cron
-     *                                                 or import pipeline MUST set one, because anonymous is
-     *                                                 default-deny); and `permanent`, which destroys the row
-     *                                                 rather than tombstoning it. Soft delete stays the default;
-     *                                                 reserve `permanent` for rows that are a CLAIM rather than a
-     *                                                 record, see `DeleteObject::deleteObject()` and
-     *                                                 openregister#2459.
-     * @param bool                    $_rbac           Whether to apply RBAC checks (default: true).
-     * @param bool                    $_multitenancy   Whether to apply multitenancy filtering (default: true).
-     * @param bool                    $_retentionSweep Internal flag set by ArchivalRetentionTask
-     *                                                 to bypass the archival-immutability gate.
-     *                                                 Reachable only via PHP DI; no HTTP surface
-     *                                                 exposes it. Defaults to false.
-     *
-     * @return bool Whether the deletion was successful
-     *
-     * @throws \OCP\AppFramework\Db\DoesNotExistException If the register and schema are both supplied
-     *                                                    and the UUID is not present in that scope (even
-     *                                                    if it exists in another magic table).
-     * @throws \Exception If user does not have delete permission.
-     *
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter)
-     *
-     * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-     * @spec openspec/specs/flow-object-write-node/spec.md
-     */
-    #[\Override]
-    public function deleteObject(
-        PublishedObjectDeletion $deletion,
-        bool $_rbac=true,
-        bool $_multitenancy=true,
-        bool $_retentionSweep=false
-    ): bool {
-        $request = new ObjectDeleteRequest(
-            deletion: $deletion,
-            access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy),
-            retentionSweep: $_retentionSweep
-        );
-        return $this->preservingScope(
-            operation: fn (): bool => $this->deleteInItsScope(request: $request, deletion: $deletion)
-        );
-    }//end deleteObject()
-
-    /**
-     * Run one requested delete inside the caller's register and schema scope.
-     *
-     * @param ObjectDeleteRequest     $request  The delete request.
-     * @param PublishedObjectDeletion $deletion The deletion it was built from: its target and whether it is permanent.
-     *
-     * @return bool Whether the deletion was successful.
-     */
-    private function deleteInItsScope(ObjectDeleteRequest $request, PublishedObjectDeletion $deletion): bool
-    {
-        $this->enterDeleteScope(register: $deletion->target->register, schema: $deletion->target->schema);
-        return $this->deleteRequested(request: $request, permanent: $deletion->permanent);
-    }//end deleteInItsScope()
-
-    /**
      * Open the scope of one delete: drop a pending schema reference and apply the caller's register and schema.
      *
      * A DELETE SCOPES ITSELF; IT DOES NOT SCOPE THE NEXT CALLER. deleteObject() runs this inside
@@ -4792,31 +4705,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return null;
     }//end sourcedCurrentSchema()
-
-    /**
-     * The delete handler's request for a scoped delete in the current register and schema.
-     *
-     * @param ObjectDeleteRequest $request   The delete as the caller asked it.
-     * @param bool                $permanent Whether the object is removed for good.
-     * @param ObjectEntity|null $row The row this delete found, handed to the handler so it does not find it again.
-     *
-     * @return DeletionRequest
-     */
-    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent, ?ObjectEntity $row=null): DeletionRequest
-    {
-        return new DeletionRequest(
-            register: $this->currentRegister,
-            schema: $this->currentSchema,
-            uuid: $request->uuid,
-            options: new DeletionOptions(
-                scoped: $request->scoped,
-                preResolved: $row,
-                permanent: $permanent,
-                actingUserId: $request->actingUserId(),
-                reach: $request->reach
-            )
-        );
-    }//end deletionRequest()
 
     /**
      * Resolve a delete call's register and schema onto the current context.
@@ -5267,61 +5155,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end refuseDeletingSomebodyElsesDraft()
 
     /**
-     * Whether the draft rule keeps an object of the current schema from a user;
-     * never without a schema.
-     *
-     * @param ObjectEntity $object The object.
-     * @param IUser|null   $user   The user, or null for none.
-     *
-     * @return bool True when the object is kept from the user.
-     */
-    private function draftKeptFrom(ObjectEntity $object, ?IUser $user): bool
-    {
-        if ($this->currentSchema === null) {
-            return false;
-        }
-
-        return (new DraftCallerRule())->keptFromCaller(
-            subject: new DraftSubject(object: $object, schema: $this->currentSchema),
-            caller: $this->draftCaller(user: $user)
-        ) === true;
-    }//end draftKeptFrom()
-
-    /**
-     * Hand a delete on an object-source schema to the delete handler's provider dispatch.
-     *
-     * Delete rights on the schema are checked first, so the external source is
-     * never consulted for a caller who may not delete (no enumeration oracle).
-     * There is no stored owner to check against: the row lives outside
-     * OpenRegister. The handler then delegates to the writable provider, or
-     * refuses the delete as a read-only projection.
-     *
-     * @param Schema              $schema  The schema served by the object source.
-     * @param ObjectDeleteRequest $request The delete: id, acting user, policy flags and scope.
-     *
-     * @return bool Whether the deletion was successful.
-     *
-     * @throws \Exception If the caller may not delete on this schema, or the source refuses.
-     *
-     * @spec openspec/specs/dbal-virtual-registers/spec.md
-     */
-    private function deleteFromObjectSource(Schema $schema, ObjectDeleteRequest $request): bool
-    {
-        $this->checkSourceDeletePermission(schema: $schema, request: $request);
-
-        return $this->removal->deleteHandler->deleteObject(
-            request: new DeletionRequest(
-                register: $this->currentRegister,
-                schema: $schema,
-                uuid: $request->uuid,
-                options: new DeletionOptions(scoped: $request->scoped)
-            ),
-            _rbac: $request->rbac,
-            _multitenancy: $request->multitenancy
-        );
-    }//end deleteFromObjectSource()
-
-    /**
      * Refuse a delete on an object-source schema the caller may not delete on.
      *
      * @param Schema              $schema  The object-source schema.
@@ -5467,116 +5300,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
     }//end findInContext()
-
-    /**
-     * The register and schema in context, as the key a delete's row was found under.
-     *
-     * @return string The ids, or `-` for one that is not set.
-     *
-     * @spec exclude Performance: one lookup of the deleted object per delete (openregister#21028), no behaviour change.
-     */
-    private function deleteRowScope(): string
-    {
-        return ($this->currentRegister?->getId() ?? '-').'/'.($this->currentSchema?->getId() ?? '-');
-    }//end deleteRowScope()
-
-    /**
-     * The caller as the draft rule sees them (DraftCallerRule::keptFromCaller(), the one rule of every draft guard).
-     *
-     * One answer for the single delete and the bulk delete: another user's
-     * draft is not theirs to remove. An administrator reads every draft, so
-     * is not kept from one.
-     *
-     * @param IUser|null $user The caller.
-     *
-     * @return DraftCaller Their user id, and whether they are an administrator.
-     *
-     * @spec openspec/specs/form-destination/spec.md#requirement-a-draft-must-not-be-changed-by-somebody-who-cannot-read-it
-     * @spec openspec/specs/platform-provided-capabilities/spec.md#REQ-PPC-005
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
-     */
-    private function draftCaller(?IUser $user): DraftCaller
-    {
-        return new DraftCaller(
-            userId: $user?->getUID(),
-            isAdmin: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $user)
-        );
-    }//end draftCaller()
-
-    /**
-     * Refuse a delete on an archival-annotated schema.
-     *
-     * THE ONE PLACE THIS SERVICE DECIDES A DELETE IS NOT ALLOWED.
-     *
-     * `deleteObject()` and `deleteObjects()` destroy rows through different
-     * routes — the single-object path resolves its own scope and calls the
-     * delete handler once; the bulk loop resolves each row's scope itself and
-     * calls the handler per row. Only the first one used to ask this question,
-     * so `POST /api/bulk/{register}/{schema}/delete` was a third door onto the
-     * destruction that `DELETE /api/objects/...` answers with a 403 and
-     * `DELETE /api/deleted/{uuid}` has refused since openregister#3428. Both
-     * callers now go through here, so the rule has one definition per door and
-     * the doors read the same one.
-     *
-     * WHAT TO DO ABOUT AN UNRESOLVED SCHEMA IS THE CALLER'S DECISION, and the two
-     * callers genuinely differ, so this method takes a resolved Schema and each
-     * call site states its own policy. `deleteObject()` keeps skipping the gate
-     * when it has no schema in scope — a bare `deleteObject($uuid)` never had
-     * one and refusing those now would break every scopeless caller. The bulk
-     * loop refuses instead, because it resolves each ROW's own schema: failing
-     * to resolve one is not evidence the row is deletable, and falling back to
-     * the route's schema would gate a cross-table row on the wrong annotation.
-     *
-     * @param Schema $schema         Schema the row belongs to.
-     * @param bool   $retentionSweep True only for ArchivalRetentionTask, the sanctioned expiry path.
-     *
-     * @return void
-     *
-     * @throws ArchivalImmutableException When the delete is not permitted.
-     *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors deleteObject()'s $_retentionSweep parameter.
-     *
-     * @spec openspec/specs/archival-annotation-vocabulary/spec.md
-     */
-    private function rejectIfArchivalImmutable(Schema $schema, bool $retentionSweep): void
-    {
-        if ($retentionSweep === true) {
-            return;
-        }
-
-        if ($this->schemaHasArchivalAnnotation(schema: $schema) === false) {
-            return;
-        }
-
-        throw new ArchivalImmutableException(
-            schemaIdentifier: ($schema->getSlug() ?? (string) $schema->getId()),
-            operation: 'delete'
-        );
-    }//end rejectIfArchivalImmutable()
-
-    /**
-     * Refuse a write to a type whose objects are the rows of a saved view.
-     *
-     * @param string $operation The refused operation, for the message.
-     *
-     * @return void
-     *
-     * @throws ReadOnlyTypeException When the current schema is view-backed.
-     *
-     * @spec openspec/specs/saved-search-views/spec.md#requirement-req-qtype-001-a-saved-view-can-back-a-read-only-record-type
-     */
-    private function rejectIfViewBacked(string $operation): void
-    {
-        if ($this->currentSchema === null || ($this->currentSchema->getObjectSource()['provider'] ?? null) !== 'view') {
-            return;
-        }
-
-        throw new ReadOnlyTypeException(
-            schemaIdentifier: ($this->currentSchema->getSlug() ?? (string) $this->currentSchema->getId()),
-            operation: $operation
-        );
-    }//end rejectIfViewBacked()
 
     /**
      * Reject an operation if the object has been transferred to e-Depot.
@@ -5790,144 +5513,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end buildSearchQuery()
 
     /**
-     * Search objects using clean query structure
-     *
-     * This method provides a cleaner search interface that uses the searchObjects
-     * method from MagicMapper with proper query structure. It automatically
-     * handles metadata filters, object field searches, and search options.
-     *
-     * **Numeric-ID contract (runtime-schema-api):** `@self.register` and
-     * `@self.schema` MUST be numeric IDs (int). Passing a slug string here
-     * is the documented foot-gun the OpenBuild smoke test surfaced — it
-     * silently returns zero results instead of resolving the slug.
-     * Slug-aware callers MUST use {@see self::searchObjectsBySlug()},
-     * which resolves the slugs via the mappers and then delegates here on
-     * the fast path. Keeping this method strict means the next misuse
-     * fails loudly at the call site rather than silently returning empty.
-     *
-     * @param array       $query         The search query array containing filters and options
-     *                                   - @self: Metadata filters (register, schema, uuid,
-     *                                   etc.) - Direct keys: Object field filters for JSON
-     *                                   data - _limit: Maximum results to return - _offset:
-     *                                   Results to skip (pagination) - _order: Sorting
-     *                                   criteria - _search: Full-text search term -
-     *                                   _includeDeleted: Include soft-deleted objects -
-     *                                   _ids: Array of
-     *                                   IDs/UUIDs to filter by - _count: Return count instead
-     *                                   of objects (boolean)
-     * @param bool          $_rbac         Whether to apply RBAC checks (default: true)
-     * @param bool          $_multitenancy Whether to apply multitenancy filtering (default: true)
-     * @param SearchOptions $options       The id and uses selection, the view ids, and whether the
-     *                                     view filter is this caller's ONLY bound. A caller that
-     *                                     switches `$_rbac` and `$_multitenancy` off because it
-     *                                     carries its own authorization (a published access link
-     *                                     naming one view) MUST set `viewScopeRequired`: it makes an
-     *                                     unresolvable or non-narrowing view throw instead of
-     *                                     silently yielding an unbounded search.
-     *
-     * @psalm-param array<string, mixed> $query
-     *
-     * @phpstan-param array<string, mixed> $query
-     *
-     * @return \OCA\OpenRegister\Db\ObjectEntity[]|int
-     *
-     * @throws \OCP\DB\Exception If a database error occurs
-     * @throws \Exception If `viewScopeRequired` is set and the view cannot be applied
-     *
-     * @psalm-return int<0, max>|list<\OCA\OpenRegister\Db\ObjectEntity>
-     *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the `_rbac` / `_multitenancy` convention
-     *
-     * @spec exclude One-line delegation to QueryHandler::searchObjects(); search behavior owned by zoeken-filteren.
-     */
-    #[\Override]
-    public function searchObjects(
-        array $query=[],
-        bool $_rbac=true,
-        bool $_multitenancy=true,
-        SearchOptions $options=new SearchOptions()
-    ): array|int {
-        // ARCHITECTURAL DELEGATION: Delegate to QueryHandler for all search operations.
-        return $this->search->queryHandler->searchObjects(
-            query: $query,
-            _rbac: $_rbac,
-            _multitenancy: $_multitenancy,
-            options: $options
-        );
-    }//end searchObjects()
-
-    /**
-     * Search objects by register and schema slugs
-     *
-     * Slug-aware bridge to {@see self::searchObjects()}. Resolves both slugs
-     * to numeric IDs via the mappers (scoped to the active organisation by
-     * the mappers' standard multi-tenancy filter) and delegates to the
-     * numeric-ID search path.
-     *
-     * This helper exists to close the OpenBuild smoke-test foot-gun where
-     * callers passed slugs in `@self.register` / `@self.schema` and got
-     * zero results back. The strict numeric-ID contract on `searchObjects`
-     * means any future misuse fails loudly at the call site; slug-aware
-     * callers (the controller layer, OpenCatalogi, softwarecatalog) get a
-     * one-method-call upgrade path.
-     *
-     * Multi-tenancy: the objects are scoped by the same `_multitenancy`
-     * flag every other lookup uses. The register slug is looked up in the
-     * caller's organisation first, and only when that organisation has no
-     * register with the slug, across organisations: an app's register is
-     * configuration stamped with the organisation that imported it (the
-     * Default Organisation on a fresh install), and slugs are unique per
-     * organisation, so the caller's own register always wins over an older
-     * foreign one with the same slug.
-     *
-     * @param RegisterSchemaSlugs $target        The register and schema slugs. The schema may also
-     *                                           be the numeric id or UUID of a schema the register
-     *                                           carries (dossiq#1361).
-     * @param array               $filters       Additional filters merged into the @self block.
-     *                                           Direct keys like 'status' are merged at the top
-     *                                           level.
-     * @param bool                $_rbac         Whether to apply RBAC checks (default: true).
-     * @param bool                $_multitenancy Whether to apply multi-tenancy filter (default: true).
-     *
-     * @psalm-param array<string, mixed> $filters
-     *
-     * @phpstan-param array<string, mixed> $filters
-     *
-     * @return \OCA\OpenRegister\Db\ObjectEntity[]|int Same shape as searchObjects.
-     *
-     * @throws OcpDoesNotExistException If either slug fails to resolve. The exception
-     *                                  message identifies which slug (register vs
-     *                                  schema) failed.
-     * @throws \OCP\DB\Exception        If a database error occurs.
-     *
-     * @psalm-return int<0, max>|list<\OCA\OpenRegister\Db\ObjectEntity>
-     *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags mirror searchObjects() upstream.
-     *
-     * @spec exclude Slug-resolution bridge delegating to searchObjects(); search behavior owned by zoeken-filteren.
-     */
-    #[\Override]
-    public function searchObjectsBySlug(
-        RegisterSchemaSlugs $target,
-        array $filters=[],
-        bool $_rbac=true,
-        bool $_multitenancy=true
-    ): array|int {
-        $access   = new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy);
-        $register = $this->registerForSlugSearch(slug: (string) $target->register, access: $access);
-        $schema   = $this->schemaWithinRegister(slug: (string) $target->schema, register: $register);
-
-        // Merge resolved numeric IDs into the @self block of the filters.
-        // Direct keys (status, etc.) stay at the top level so they hit the
-        // object JSON filter path, not the metadata filter path.
-        $resolved         = ['register' => $register->getId(), 'schema' => $schema->getId()];
-        $filters['@self'] = array_merge(($filters['@self'] ?? []), $resolved);
-
-        // Delegate to the numeric-ID searchObjects on the documented fast path.
-        return $this->searchObjects(query: $filters, _rbac: $_rbac, _multitenancy: $_multitenancy);
-    }//end searchObjectsBySlug()
-
-    /**
      * Find the register of a slug search.
      *
      * @param string      $slug   The register slug.
@@ -6014,67 +5599,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end schemaAmongIds()
 
     /**
-     * Whether a schema identifier is a numeric id or a UUID rather than a slug.
-     *
-     * @param string $identifier The identifier.
-     *
-     * @return bool
-     *
-     * @spec openspec/specs/zoeken-filteren/spec.md
-     */
-    private function isSchemaIdOrUuid(string $identifier): bool
-    {
-        if (ctype_digit($identifier) === true) {
-            return true;
-        }
-
-        return preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i', $identifier) === 1;
-    }//end isSchemaIdOrUuid()
-
-    /**
-     * Count objects using clean query structure
-     *
-     * This method provides an optimized count interface that mirrors the searchObjects
-     * functionality but returns only the count of matching objects. It uses the new
-     * countSearchObjects method which is optimized for counting operations.
-     *
-     * @param array<string, mixed> $query         The search query array containing filters and options
-     *                                            - @self: Metadata filters (register, schema, uuid,
-     *                                            etc.) - Direct keys: Object field filters for JSON
-     *                                            data - _includeDeleted: Include soft-deleted objects
-     *                                            - _search: Full-text search term
-     * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
-     * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
-     * @param ObjectSelection      $selection     The object ids and the uses filter the count is restricted to
-     *
-     * @psalm-param   array<string, mixed> $query
-     * @phpstan-param array<string, mixed> $query
-     *
-     * @return int The number of objects matching the criteria
-     *
-     * @psalm-return   int
-     * @phpstan-return int
-     *
-     * @throws \OCP\DB\Exception If a database error occurs
-     *
-     * @spec exclude Resolves org context then delegates to ObjectMapper::countSearchObjects(); count behavior owned by zoeken-filteren.
-     */
-    #[\Override]
-    public function countSearchObjects(
-        array $query=[],
-        bool $_rbac=true,
-        bool $_multitenancy=true,
-        ObjectSelection $selection=new ObjectSelection()
-    ): int {
-        return $this->search->queryHandler->countSearchObjects(
-            query: $query,
-            _rbac: $_rbac,
-            _multitenancy: $_multitenancy,
-            selection: $selection
-        );
-    }//end countSearchObjects()
-
-    /**
      * Get facets for objects matching the given criteria
      *
      * This method provides comprehensive faceting capabilities for object data,
@@ -6107,43 +5631,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // This provides clean separation of concerns and centralized faceting logic.
         return $this->search->facetHandler->getFacetsForObjects($query);
     }//end getFacetsForObjects()
-
-    /**
-     * Get facetable fields for discovery (ULTRA-OPTIMIZED)
-     *
-     * CRITICAL PERFORMANCE OPTIMIZATION**: This method now uses pre-computed facet
-     * configurations stored directly in schema entities instead of runtime analysis.
-     * This eliminates the ~15ms overhead for _facetable=true requests.
-     *
-     * Benefits:
-     * - ~15ms eliminated per request (from ~15ms to <1ms)
-     * - Consistent facet configurations across requests
-     * - No runtime schema analysis overhead
-     * - Cached and reusable facet definitions
-     *
-     * @param array $baseQuery  Base query filters to apply for context
-     * @param int   $sampleSize Unused parameter, kept for backward compatibility
-     *
-     * @psalm-param array<string, mixed> $baseQuery
-     * @psalm-param int $sampleSize
-     *
-     * @phpstan-param array<string, mixed> $baseQuery
-     * @phpstan-param int $sampleSize
-     *
-     * @return array[] Comprehensive facetable field information from schemas
-     *
-     * @throws \Exception If facetable field discovery fails
-     *
-     * @psalm-return array{'@self': array, object_fields: array}
-     *
-     * @spec exclude One-line delegation to FacetHandler::getFacetableFields(); facetable-field discovery owned by faceting-configuration.
-     */
-    #[\Override]
-    public function getFacetableFields(array $baseQuery=[], int $sampleSize=100): array
-    {
-        // **ARCHITECTURAL IMPROVEMENT**: Delegate to FacetHandler.
-        return $this->search->facetHandler->getFacetableFields(baseQuery: $baseQuery, _sampleSize: $sampleSize);
-    }//end getFacetableFields()
 
     /**
      * Search objects with pagination and comprehensive faceting support
@@ -6335,117 +5822,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             flags: ['rbac' => $rbac, 'multi' => $multitenancy, 'deleted' => $options->deleted]
         );
     }//end databaseSearchResult()
-
-    /**
-     * Stamp a paginated search result's `@self` block with how the search ran.
-     *
-     * Keeps the source the backend reported (e.g. magic_mapper for a
-     * multi-schema search) and defaults it to database only when absent.
-     *
-     * @param array<string, mixed> $result The backend's paginated result.
-     * @param array<string, mixed> $query  The scoped query that ran.
-     * @param array{rbac: bool, multi: bool, deleted: bool} $flags The RBAC, multitenancy and deleted switches.
-     *
-     * @return array<string, mixed> The result with its `@self` block filled in.
-     */
-    private function describeSearchResult(array $result, array $query, array $flags): array
-    {
-        $result['@self']['source']  = $result['@self']['source'] ?? 'database';
-        $result['@self']['query']   = $query;
-        $result['@self']['rbac']    = $flags['rbac'];
-        $result['@self']['multi']   = $flags['multi'];
-        $result['@self']['deleted'] = $flags['deleted'];
-
-        return $result;
-    }//end describeSearchResult()
-
-    /**
-     * Add `@self.snippet` to each row when the query asks `_snippet=true`
-     * (search-dutch-language-quality REQ-SDL-002); otherwise the result is returned untouched.
-     *
-     * @param array<string, mixed> $result The paginated search result.
-     * @param array<string, mixed> $query  The scoped search query.
-     *
-     * @return array<string, mixed>
-     *
-     * @SuppressWarnings(PHPMD.StaticAccess) SearchSnippetAttacher::asked() reads the query only.
-     */
-    private function attachSearchSnippets(array $result, array $query): array
-    {
-        if (SearchSnippetAttacher::asked(query: $query) === false) {
-            return $result;
-        }
-
-        return (new SearchSnippetAttacher(
-            schemas: $this->schemaMapper,
-            snippets: $this->snippetBuilder(),
-            content: $this->contentSnippetFinder()
-        ))->attach(result: $result, query: $query);
-    }//end attachSearchSnippets()
-
-    /**
-     * The finder that quotes a content hit from a clean, published anonymised copy; null when it cannot be built.
-     *
-     * Null means content hits get no snippet (fail closed), property hits are unaffected.
-     *
-     * @return ContentSnippetFinder|null The finder, or null.
-     *
-     * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
-     */
-    private function contentSnippetFinder(): ?ContentSnippetFinder
-    {
-        try {
-            $finder = $this->container->get(ContentSnippetFinder::class);
-        } catch (\Throwable $e) {
-            $this->logSnippetsUnavailable(error: $e);
-            return null;
-        }
-
-        if ($finder instanceof ContentSnippetFinder) {
-            return $finder;
-        }
-
-        return null;
-    }//end contentSnippetFinder()
-
-    /**
-     * Log at debug level that content snippets are off because their finder could not be built.
-     *
-     * @param \Throwable $error Why the container could not build the finder.
-     *
-     * @return void
-     *
-     * @spec exclude Refactoring: split out of contentSnippetFinder() for unit size, no behaviour change.
-     */
-    private function logSnippetsUnavailable(\Throwable $error): void
-    {
-        $this->logger->debug(
-            message: '[ObjectService] Content snippets unavailable',
-            context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
-        );
-    }//end logSnippetsUnavailable()
-
-    /**
-     * The passage builder, with PostgreSQL's stemmed marking when the container provides it.
-     *
-     * @return SnippetBuilder The builder; a substring-only one when the container has none.
-     *
-     * @spec openspec/specs/zoeken-filteren/spec.md#requirement-a-result-shows-the-passage-that-matched-only-from-what-the-reader-may-see-req-sdl-002
-     */
-    private function snippetBuilder(): SnippetBuilder
-    {
-        try {
-            $builder = $this->container->get(SnippetBuilder::class);
-        } catch (\Throwable $e) {
-            $builder = null;
-        }
-
-        if ($builder instanceof SnippetBuilder) {
-            return $builder;
-        }
-
-        return new SnippetBuilder();
-    }//end snippetBuilder()
 
     /**
      * Scope a paginated search query to the service context, apply views and drop `_source`.
@@ -6962,93 +6338,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     ): \OCP\AppFramework\Http\JSONResponse {
         return $this->validateHandler->handleValidationException($exception);
     }//end handleValidationException()
-
-    /**
-     * Lock an object
-     *
-     * Locks an object to prevent concurrent modifications.
-     *
-     * @param PublishedLockRequest $request The object, process, duration, flow run step and advisory flag of
-     *                                      the lock. A run-scoped lock refuses every other caller including
-     *                                      the run's own runAs user.
-     *
-     * @return array Lock information
-     *
-     * @throws \Exception If lock operation fails
-     *
-     * @spec exclude One-line delegation to lock handler; lock behavior owned by object-lifecycle.
-     */
-    #[\Override]
-    public function lockObject(PublishedLockRequest $request): array
-    {
-        return $this->lockHandler->lock(request: $request);
-    }//end lockObject()
-
-    /**
-     * Claim a lock for an explicit owner, atomically, without a session.
-     *
-     * For background jobs and workers that have no signed-in user. Succeeds
-     * when the object is unlocked, its lock expired, or the same owner (and
-     * run) already holds it; of two racing claimers only one gets true. No
-     * RBAC check runs, as there is no user to check: locks taken for a person
-     * keep going through lockObject().
-     *
-     * @param LockRequest $request The object, process, duration and flow run step of the lock.
-     * @param string      $ownerId The owner the lock is taken for.
-     *
-     * @return bool True when the caller now holds the lock; false when another holder has it.
-     *
-     * @throws \InvalidArgumentException When the owner id is empty.
-     *
-     * @spec exclude One-line delegation to lock handler; lock behavior owned by object-lifecycle.
-     */
-    public function claimObject(LockRequest $request, string $ownerId): bool
-    {
-        return $this->lockHandler->claim(request: $request, ownerId: $ownerId);
-    }//end claimObject()
-
-    /**
-     * Unlock an object
-     *
-     * Removes the lock from an object, allowing other processes to modify it.
-     *
-     * @param PublishedUnlockRequest $request The object, the advisory flag and the flow run releasing a
-     *                                        run-scoped lock. A request with `break` set is refused;
-     *                                        breakObjectLock() breaks a lock.
-     *
-     * @return bool True if unlocked successfully
-     *
-     * @throws \InvalidArgumentException When the request asks to break the lock
-     * @throws \Exception If unlock operation fails
-     *
-     * @spec exclude One-line delegation to lock handler; unlock behavior owned by object-lifecycle.
-     */
-    #[\Override]
-    public function unlockObject(PublishedUnlockRequest $request): bool
-    {
-        if ($request->break === true) {
-            throw new InvalidArgumentException('unlockObject() does not break locks; use breakObjectLock().');
-        }
-
-        return $this->lockHandler->unlock(request: $request);
-    }//end unlockObject()
-
-    /**
-     * Break a lock as an administrator, recording the displacement.
-     *
-     * @param string $identifier The object whose lock is to be broken
-     *
-     * @return bool True when a lock was broken
-     *
-     * @throws \Exception If the caller is not an administrator
-     *
-     * @spec exclude One-line delegation to lock handler; break behavior owned by the lock handler.
-     */
-    #[\Override]
-    public function breakObjectLock(string $identifier): bool
-    {
-        return $this->lockHandler->breakLock(identifier: $identifier);
-    }//end breakObjectLock()
 
     /**
      * Bulk Save Operations Orchestrator (HIGH-PERFORMANCE BULK PROCESSING)
@@ -7993,30 +7282,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     }//end refusedBulkDelete()
 
     /**
-     * Hands one row to the delete handler.
-     *
-     * @param array $scope The row and its register and schema.
-     * @param array $run   The run the delete steps share.
-     *
-     * @return bool Whether the handler deleted the row.
-     *
-     * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
-     */
-    private function callDeleteHandler(array $scope, array $run): bool
-    {
-        return $this->removal->deleteHandler->deleteObject(
-            request: new DeletionRequest(
-                register: $scope['register'],
-                schema: $scope['schema'],
-                uuid: $scope['uuid'],
-                options: new DeletionOptions(preResolved: $scope['preResolved'], permanent: $scope['draft'])
-            ),
-            _rbac: $run['_rbac'],
-            _multitenancy: $run['_multitenancy']
-        ) === true;
-    }//end callDeleteHandler()
-
-    /**
      * Resolve a bulk-delete row's register, schema and entity before deleting it.
      *
      * The delete handler returns only a bool, so the scope is read first: from
@@ -8201,33 +7466,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             ?? $this->bulkDeleteStateRefusal(row: $scope['row'], schema: $scope['gateSchema'])
             ?? $this->archivalDeleteRefusal(scope: $scope));
     }//end bulkDeleteRefusal()
-
-    /**
-     * Refuses a draft the caller may not see.
-     *
-     * @param array $scope The row, its schema and whether it is a draft.
-     * @param array $run   The run the delete steps share.
-     *
-     * @return array|null The refusal, or null.
-     *
-     * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
-     */
-    private function draftDeleteRefusal(array $scope, array $run): ?array
-    {
-        if ($scope['draft'] === true && $run['_rbac'] === true
-            && (new DraftCallerRule())->keptFromCaller(
-                subject: new DraftSubject(object: $scope['row'], schema: $scope['gateSchema']),
-                caller: $this->draftCaller(user: $this->caller->userSession->getUser())
-            ) === true
-        ) {
-            return [
-                'error'   => 'OBJECT_NOT_PERMITTED',
-                'message' => 'Object is not visible to this user, or does not exist.',
-            ];
-        }
-
-        return null;
-    }//end draftDeleteRefusal()
 
     /**
      * Refuses a row of shared master data this caller's organisation does not own.
@@ -8638,67 +7876,6 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         return $this->deleteTableObjects(table: $table, hardDelete: true);
     }//end hardDeleteObjectsOfTable()
-
-    /**
-     * Delete all objects of one register and schema through the schema teardown.
-     *
-     * @param RegisterSchemaRef $table      The register and schema ids whose objects are deleted.
-     * @param bool              $hardDelete Remove the rows instead of marking them deleted.
-     *
-     * @return (int|string[])[]
-     *
-     * @throws \Exception If the deletion operation fails
-     *
-     * @phpstan-return array{deleted_count: int, deleted_uuids: array<int, string>, schema_id: int}
-     *
-     * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, schema_id: int}
-     */
-    private function deleteTableObjects(RegisterSchemaRef $table, bool $hardDelete): array
-    {
-        $schemaDeletionService = $this->container->get(SchemaTeardownInterface::class);
-
-        return $schemaDeletionService->deleteObjectsBySchema(
-            table: new RegisterSchemaRef(register: (int) $table->register, schema: (int) $table->schema),
-            options: new TableDeletionOptions(hardDelete: $hardDelete, triggeredBy: SchemaTeardownInterface::TRIGGER_BULK_DELETE)
-        );
-    }//end deleteTableObjects()
-
-    /**
-     * Delete all objects belonging to a specific register
-     *
-     * Empties every magic table of every schema the register lists, in one
-     * transaction, snapshotting each object to the audit trail first. Refuses the
-     * whole request with ArchivalImmutableException, before touching any row, when
-     * any of those schemas is archival. The work lives in SchemaDeletionService
-     * (Compliance), reached through SchemaTeardownInterface and resolved lazily.
-     *
-     * @param int  $registerId The ID of the register whose objects should be deleted
-     * @param bool $hardDelete Whether to force hard delete (default: false)
-     *
-     * @return (int|string[])[]
-     *
-     * @throws \OCA\OpenRegister\Exception\ArchivalImmutableException If any schema of the register is archival
-     * @throws \Exception If the deletion operation fails (nothing is deleted)
-     *
-     * @phpstan-return array{deleted_count: int, deleted_uuids: array<int, string>, register_id: int}
-     *
-     * @psalm-return array{deleted_count: int<min, max>, deleted_uuids: array<int, string>, register_id: int}
-     *
-     * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The hard/soft toggle mirrors the mapper primitive it wraps.
-     *
-     * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-schema-wide-object-deletion-is-refused-on-an-archival-schema
-     */
-    #[\Override]
-    public function deleteObjectsByRegister(int $registerId, bool $hardDelete=false): array
-    {
-        $register = $this->registerMapper->find(id: $registerId);
-        $schemaDeletionService = $this->container->get(SchemaTeardownInterface::class);
-
-        return $schemaDeletionService->deleteObjectsByRegister(
-            register: $register,
-            options: new TableDeletionOptions(hardDelete: $hardDelete)
-        );
-    }//end deleteObjectsByRegister()
 
     // =========================================================================
     // NEW HANDLER DELEGATION METHODS
