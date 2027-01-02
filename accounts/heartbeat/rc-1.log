@@ -398,3 +398,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T07:04:24Z rc-1 run-end 45m reason:other: time used, claims kept on thematiq#4652 and shillinq#5548 (review read to line 420 of the removed component) stories:ConductionNL/thematiq#4652
 - 2027-01-02T08:28:54Z rc-1 start pat-check as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 - 2027-01-02T08:50:41Z rc-1 reviews: approved openregister#24552 #24565 #24562, dossiq#11394 #11509, portaliq#6325, pipelinq#7214 #7213 #7215; lost claim on openregister#21758 #24566; left learniq#4679 (peer conflict, needs upstream release)
+- 2027-01-02T09:01:13Z rc-1 end ConductionNL/.github#1581 backend admin list + delete button pushed on tables fix/review-P64, claim kept
+- 2027-01-02T09:01:13Z rc-1 run-end 39m reason:other: story #1581 continues next run (admin settings UI, openapi regen, PR); also approved dossiq#11512 #11511 #11507 shillinq#5560; released portaliq#6326 (too large for the time left), learniq#4679 (needs upstream release) stories:ConductionNL/.github#1581
+- 2027-01-02T09:01:52Z rc-1 end ConductionNL/.github#1581 admin templates section pushed (33484b3); claim kept
