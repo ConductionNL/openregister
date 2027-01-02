@@ -3056,3 +3056,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T11:56:28Z jc-8 note: openregister#24615 merged by auto-merge at 11:54 before my close took effect; main's modularity check is red from 368884742b. Revert PR openregister#24631 (hotfix/revert-*, restores the baseline that passes the CI-style check).
 2027-01-02T12:11:30Z jc-8 note: revert openregister#24631 merged; main 064536e56a passes the CI-style modularity check again.
 2027-01-02T12:08:29Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T12:16:09Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
