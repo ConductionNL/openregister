@@ -76,11 +76,7 @@ class ManualEntityService {
 		ManualEntityRecording $recording,
 		ManualEntityContext $context,
 	) {
-		$this->chunkMatches = new ManualEntityChunkMatches(
-			chunkMapper: $catalogue->chunkMapper,
-			matcher: $catalogue->matcher,
-			entityOrganisation: $context->entityOrganisation
-		);
+		$this->chunkMatches = ManualEntityChunkMatches::of(catalogue: $catalogue, context: $context);
 		$this->write = new ManualEntityWrite(
 			db: $recording->db,
 			logger: $context->logger,

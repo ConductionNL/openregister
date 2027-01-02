@@ -42,10 +42,13 @@ final class ReportGroupedSection {
 	 * @param Closure      $run      Runs an AggregationQuery with the caller's rights and answers the runner's envelope.
 	 * @param Closure|null $products `fn(array $factors, array $filter, string $groupBy): array<string, float>`, the SUMPRODUCT per group
 	 *                               with the caller's rights; null leaves SUMPRODUCT out of calculated columns.
+	 * @param Closure|null $lookups  `fn(array $lookup, array $filter, string $groupBy): array<string, float>`, the keyed sum of one
+	 *                               declared lookup per group with the caller's rights; null leaves LOOKUP out of calculated columns.
 	 */
 	public function __construct(
 		private readonly Closure $run,
 		private readonly ?Closure $products = null,
+		private readonly ?Closure $lookups = null,
 	) {
 	}//end __construct()
 
@@ -292,7 +295,8 @@ final class ReportGroupedSection {
 		return new ReportMetricGroups(
 			run: $this->groupedRun(filter: $request['filter']),
 			groupBy: (string)($request['section']['groupBy'] ?? ''),
-			products: $this->groupedProducts(filter: $request['filter'])
+			products: $this->groupedProducts(filter: $request['filter']),
+			lookups: $this->groupedLookups(request: $request)
 		);
 	}//end evaluator()
 
@@ -341,6 +345,33 @@ final class ReportGroupedSection {
 
 		return static fn (array $factors, array $extra, string $groupBy): array => $products($factors, array_merge($filter, $extra), $groupBy);
 	}//end groupedProducts()
+
+	/**
+	 * The keyed sum of a lookup the section declares under `lookups`, per group; null when no reader is wired.
+	 *
+	 * The section's filter narrows the counted objects; the lookup's own `filters` narrows the objects it sums.
+	 *
+	 * @param array<string, mixed> $request `{section, filter}`: the section and the period-narrowed source filter.
+	 *
+	 * @return Closure|null `fn(string $name, array $extra, string $groupBy): array<string, float>`
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function groupedLookups(array $request): ?Closure {
+		if ($this->lookups === null) {
+			return null;
+		}
+
+		$lookups  = $this->lookups;
+		$declared = (array) ($request['section']['lookups'] ?? []);
+		$filter   = $request['filter'];
+
+		return static fn (string $name, array $extra, string $groupBy): array => $lookups(
+			(array) ($declared[$name] ?? throw new InvalidArgumentException(sprintf('LOOKUP(%s) names no lookup of this section', $name))),
+			array_merge($filter, $extra),
+			$groupBy
+		);
+	}//end groupedLookups()
 
 	/**
 	 * The query layout: grouped by the section's field, with every metric when there is more than one.

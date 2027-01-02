@@ -197,6 +197,35 @@ class DelegationNotifierTest extends TestCase {
 		$this->assertSame('mayor', $this->sent[0]['params']['actingAs']);
 	}
 
+	public function testTheScopeAndExpiryComeFromTheGrantRecord(): void {
+		$grant = $this->pendingRequest();
+		$grant->setScope(['schema' => 'permits', 'register' => 'zaken']);
+		$grant->setExpiresAt(new \DateTime('2031-02-03T04:05:06+00:00'));
+
+		$this->notifier()->requested($grant);
+
+		$this->assertSame('register: zaken; schema: permits', $this->sent[0]['params']['scope'], 'keys are sorted, so the same grant always reads the same');
+		$this->assertSame('2031-02-03T04:05:06+00:00', $this->sent[0]['params']['expiresAt']);
+		$this->assertStringNotContainsString('IGNORE PREVIOUS', (string)json_encode($this->sent[0]['params']));
+	}//end testTheScopeAndExpiryComeFromTheGrantRecord()
+
+	public function testAGrantWithoutScopeOrExpiryIsStillAskedAboutWithEmptyTerms(): void {
+		$this->notifier()->requested($this->pendingRequest());
+
+		$this->assertCount(1, $this->sent, 'a missing scope or expiry must not swallow the question');
+		$this->assertSame('', $this->sent[0]['params']['scope']);
+		$this->assertSame('', $this->sent[0]['params']['expiresAt']);
+	}//end testAGrantWithoutScopeOrExpiryIsStillAskedAboutWithEmptyTerms()
+
+	public function testANestedScopeValueIsWrittenAsJson(): void {
+		$grant = $this->pendingRequest();
+		$grant->setScope(['schemas' => ['a', 'b']]);
+
+		$this->notifier()->requested($grant);
+
+		$this->assertSame('schemas: ["a","b"]', $this->sent[0]['params']['scope']);
+	}//end testANestedScopeValueIsWrittenAsJson()
+
 	/**
 	 * The prompt is keyed on the grant, which is what makes it idempotent.
 	 *

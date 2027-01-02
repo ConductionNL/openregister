@@ -43,6 +43,7 @@ final class ReportMetricGroups {
 		ReportMetricExpression::DATEDIFF,
 		ReportMetricExpression::SUMPRODUCT,
 		ReportMetricExpression::SUMEXPR,
+		ReportMetricExpression::LOOKUP,
 		ReportMetricExpression::PERCENTILE,
 		ReportMetricExpression::WITHIN,
 		ReportMetricExpression::GROUPS,
@@ -62,11 +63,14 @@ final class ReportMetricGroups {
 	 * @param string        $groupBy  The field the groups are on.
 	 * @param \Closure|null $products `fn(array $factors, array $extraFilter, string $groupBy): array<string, float>`, the SUMPRODUCT per group;
 	 *                               null leaves SUMPRODUCT ungrouped.
+	 * @param \Closure|null $lookups  `fn(string $name, array $extraFilter, string $groupBy): array<string, float>`, the keyed sum of the
+	 *                               section's lookup of that name per group; null refuses LOOKUP.
 	 */
 	public function __construct(
 		private readonly \Closure $run,
 		private readonly string $groupBy,
 		private readonly ?\Closure $products = null,
+		private readonly ?\Closure $lookups = null,
 	) {
 	}//end __construct()
 
@@ -107,8 +111,8 @@ final class ReportMetricGroups {
 	 */
 	private function collect(array $call): int {
 		[$metric, $field, $extra] = $call;
-		if ($metric === ReportMetricExpression::SUMPRODUCT && $this->products !== null) {
-			$sums = ($this->products)(($call[3]['factors'] ?? []), $extra, $this->groupBy);
+		$sums = $this->perObject(call: $call);
+		if ($sums !== null) {
 			$this->answers[self::signature(call: $call)] ??= self::byKey(groups: self::asGroups(sums: $sums));
 
 			return 0;
@@ -122,6 +126,25 @@ final class ReportMetricGroups {
 
 		return 0;
 	}//end collect()
+
+	/**
+	 * The per-group sums of a call answered per object (SUMPRODUCT, LOOKUP), or null when no reader answers it.
+	 *
+	 * @param array<int, mixed> $call The aggregation: metric, field, its own condition, and its arguments.
+	 *
+	 * @return array<string, float>|null
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function perObject(array $call): ?array {
+		$readers = [ReportMetricExpression::SUMPRODUCT => $this->products, ReportMetricExpression::LOOKUP => $this->lookups];
+		$reader  = ($readers[$call[0]] ?? null);
+		if ($reader === null) {
+			return null;
+		}
+
+		return $reader(($call[3]['factors'] ?? $call[3]['lookup'] ?? null), $call[2], $this->groupBy);
+	}//end perObject()
 
 	/**
 	 * Every group key any aggregation answered, in first-seen order.
