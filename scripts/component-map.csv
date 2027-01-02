@@ -5103,6 +5103,7 @@ Repair/ReportUnpublishedSchedules.php,,Repair,,,,,Processes
 Repair/SchemaListing.php,,Repair,,,,,Core
 Repair/TaskSubjectLocationBackfill.php,,Repair,,,,,Processes
 Repair/V1ChainVerificationRun.php,,Repair,,,,,Compliance
+Repair/V1ChainVerifier.php,,Repair,,,,,Compliance
 Repair/VirtualRegisterSeed.php,,Repair,,,,,Platform
 Service/ActivityFilter.php,,Service,,,,,Integrations
 Service/ActivityFilterServiceInterface.php,,Service,,,,,Integrations
@@ -7103,7 +7104,9 @@ Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Kernel
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
 Service/File/PdfImageDecoder.php,,Service,,,,,Files
+Service/File/PdfImageDocumentCodec.php,,Service,,,,,Files
 Service/File/PdfImageRasterReader.php,,Service,,,,,Files
+Service/File/PdfImageReplacement.php,,Service,,,,,Files
 Service/File/PdfImageUnreadableException.php,,Service,,,,,Files
 Service/Rbac/PersonalTokenRef.php,,Service,,,,,Core
 Service/Rbac/TokenGrantWrite.php,,Service,,,,,Core

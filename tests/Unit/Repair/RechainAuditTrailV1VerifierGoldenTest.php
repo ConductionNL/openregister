@@ -40,6 +40,7 @@ use ReflectionMethod;
  * Pins verifyUnderV1(): the valid verdict, the broken verdict and the window paging.
  */
 #[CoversClass(\OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\V1ChainVerifier::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Application::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailSealedForm::class)]
