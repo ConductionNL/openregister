@@ -69,7 +69,9 @@ class ReportRowSections {
 			return true;
 		}
 
-		return is_string($section['condition'] ?? null) === true && ($type === 'metric' || $type === 'grouped');
+		$counted = array_intersect_key($section, ['difference' => true]) !== [] || is_string($section['condition'] ?? null) === true;
+
+		return $counted === true && in_array(needle: $type, haystack: ['metric', 'grouped'], strict: true) === true;
 	}//end handles()
 
 	/**
@@ -89,6 +91,7 @@ class ReportRowSections {
 		}
 
 		$this->assertConditionalShare(section: $section);
+		$this->assertDifference(section: $section);
 
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'classify') {
@@ -221,9 +224,46 @@ class ReportRowSections {
 		return match ((string)($section['type'] ?? 'grouped')) {
 			'rows' => $this->rowsData(section: $section, scope: $scope),
 			'classify' => $this->classifyData(section: $section, scope: $scope),
-			default => $this->conditionData(section: $section, scope: $scope),
+			default => $this->countedData(section: $section, scope: $scope),
 		};
 	}//end data()
+
+	/**
+	 * A metric or grouped section: a difference between two sources, or a condition count.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportReadScope      $scope   Where and when to read.
+	 *
+	 * @return array<string, mixed> The section data.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
+	 */
+	private function countedData(array $section, ReportReadScope $scope): array {
+		if (isset($section['difference']) === false) {
+			return $this->conditionData(section: $section, scope: $scope);
+		}
+
+		return (new ReportDifferenceSection(counts: $this->counts))->data(section: $section, scope: $scope);
+	}//end countedData()
+
+	/**
+	 * Refuse a malformed `difference`, or one on a section that does not count.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the option cannot be used.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
+	 */
+	private function assertDifference(array $section): void {
+		if (isset($section['difference']) === false) {
+			return;
+		}
+
+		(new ReportDifferenceSection(counts: $this->counts))->assertConfig(section: $section);
+	}//end assertDifference()
 
 	/**
 	 * A metric or grouped section that counts only the objects meeting its `condition`.
