@@ -77,6 +77,15 @@ class CreateAndExtendMigrationsTest extends TestCase {
 	private array $mistakes = [];
 
 	/**
+	 * The step class and the tables that exist before it, for the test that needs nothing else.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: list<string>}>
+	 */
+	public static function stepsBeforeRun(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 2), self::steps());
+	}//end stepsBeforeRun()
+
+	/**
 	 * Per step: the class, the tables that exist before it (with only an id column), the tables
 	 * it creates, and every table's columns (in order) and indexes afterwards.
 	 *
@@ -291,7 +300,7 @@ class CreateAndExtendMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/changes/unit-test-coverage/tasks.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepsBeforeRun')]
 	public function testASecondRunChangesNothing(string $class, array $existing): void {
 		$this->seed($existing);
 		$this->runStep($class);

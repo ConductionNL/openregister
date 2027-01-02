@@ -297,7 +297,8 @@ class ArchivalRetentionTask extends TimedJob {
 	 */
 	private function loadSchema(mixed $schemaId): ?Schema {
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (Exception $error) {
 			$this->warn(message: sprintf('Schema #%s not loadable: %s', (string)$schemaId, $error->getMessage()));
 			return null;

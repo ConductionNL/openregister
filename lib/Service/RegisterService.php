@@ -93,18 +93,36 @@ class RegisterService implements RegisterServiceInterface {
 		private readonly OrganisationServiceInterface $organisationService,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->payload = new RegisterPayload(
-			serializer: $helpers->registerSerializer,
-			schemaMapper: $storage->schemaMapper,
-			db: $storage->db,
-			logger: $logger
-		);
-		$this->folders = new RegisterFolderKeeper(
-			fileService: $helpers->fileService,
-			registerMapper: $storage->registerMapper,
-			logger: $logger
-		);
+		$this->payload = $this->newPayload();
+		$this->folders = $this->newFolders();
 	}//end __construct()
+
+	/**
+	 * The register serializer with `_extend` and per-schema stats, over this service's storage.
+	 *
+	 * @return RegisterPayload The payload builder.
+	 */
+	private function newPayload(): RegisterPayload {
+		return new RegisterPayload(
+			serializer: $this->helpers->registerSerializer,
+			schemaMapper: $this->storage->schemaMapper,
+			db: $this->storage->db,
+			logger: $this->logger
+		);
+	}//end newPayload()
+
+	/**
+	 * The register folder keeper, over this service's file service and register mapper.
+	 *
+	 * @return RegisterFolderKeeper The folder keeper.
+	 */
+	private function newFolders(): RegisterFolderKeeper {
+		return new RegisterFolderKeeper(
+			fileService: $this->helpers->fileService,
+			registerMapper: $this->storage->registerMapper,
+			logger: $this->logger
+		);
+	}//end newFolders()
 
 	/**
 	 * Find a register by ID with optional extensions

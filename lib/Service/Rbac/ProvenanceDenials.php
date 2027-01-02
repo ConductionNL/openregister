@@ -33,18 +33,29 @@ namespace OCA\OpenRegister\Service\Rbac;
 class ProvenanceDenials {
 
 	/**
+	 * Constructor.
+	 *
+	 * @param bool $enforced Whether denials are enforced, or only staged.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the enforcement switch the resolver reads from its options.
+	 */
+	public function __construct(
+		private readonly bool $enforced,
+	) {
+	}//end __construct()
+
+	/**
 	 * The provenance record of an action: its grant with the deny the resolver found attached.
 	 *
-	 * @param array<string, mixed> $grant    The grant half of the record.
-	 * @param array|null           $denial   The denial the resolver found, or null.
-	 * @param bool                 $enforced Whether denials are enforced, or only staged.
+	 * @param array<string, mixed> $grant  The grant half of the record.
+	 * @param array|null           $denial The denial the resolver found, or null.
 	 *
 	 * @return array<string, mixed> The provenance record.
 	 *
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
-	public function attach(array $grant, ?array $denial, bool $enforced): array {
-		if ($enforced === true) {
+	public function attach(array $grant, ?array $denial): array {
+		if ($this->enforced === true) {
 			return $this->withDenial(grant: $grant, denial: $denial);
 		}
 

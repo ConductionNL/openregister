@@ -69,6 +69,7 @@ class ManualEntityChunkMatches {
 	) {
 	}//end __construct()
 
+
 	/**
 	 * Run the chunk-aware matcher over the file's extracted chunks.
 	 *

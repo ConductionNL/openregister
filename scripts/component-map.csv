@@ -1237,6 +1237,7 @@ Event/ObjectUpdatingEvent.php,17,Event,Event,Event/ObjectUpdatingEvent.php,1321,
 Event/ObjectsMergedEvent.php,26,Event,Event,Event/ObjectsMergedEvent.php,12,,Kernel
 Event/OrganisationCreatedEvent.php,15,Event,Event,Event/OrganisationCreatedEvent.php,3,,Kernel
 Event/OrganisationDeletedEvent.php,14,Event,Event,Event/OrganisationDeletedEvent.php,0,,Kernel
+Event/OrganisationDeprovisioningEvent.php,,Event,,,,,Kernel
 Event/OrganisationUpdatedEvent.php,22,Event,Event,Event/OrganisationUpdatedEvent.php,8,,Kernel
 Event/PermissionsDeclaringEvent.php,46,Event,Event,Event/PermissionsDeclaringEvent.php,0,,Core
 Event/PersonLinkUpdatedEvent.php,15,Event,Event,Event/PersonLinkUpdatedEvent.php,8,,Kernel
@@ -1596,6 +1597,7 @@ Kernel/Contracts/FacetWeekRelabelInterface.php,10,Kernel,Kernel,Kernel/Contracts
 Kernel/Contracts/FlowTimerInterface.php,10,Kernel,Kernel,Kernel/Contracts/FlowTimerInterface.php,0,,Kernel
 Kernel/Contracts/GitHubClientInterface.php,41,Kernel,Kernel,Kernel/Contracts/GitHubClientInterface.php,0,,Kernel
 Kernel/Contracts/McpCatalogueInterface.php,8,Kernel,Kernel,Kernel/Contracts/McpCatalogueInterface.php,0,,Kernel
+Kernel/Contracts/MaintenanceModeHoldInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/MetricsRetentionInterface.php,7,Kernel,Kernel,Kernel/Contracts/MetricsRetentionInterface.php,0,,Kernel
 Kernel/Contracts/NotificationPreferencesInterface.php,32,Kernel,Kernel,Kernel/Contracts/NotificationPreferencesInterface.php,0,,Kernel
 Kernel/Contracts/NotificationTemplatesInterface.php,12,Kernel,Kernel,Kernel/Contracts/NotificationTemplatesInterface.php,0,,Kernel
@@ -3600,6 +3602,8 @@ Service/Object/DraftService.php,133,Service,Service,Service/Object/DraftService.
 Service/Object/DraftLiveData.php,,Service,,,,,Core
 Service/Object/DraftAccess.php,,Service,,,,,Core
 Kernel/Contracts/Value/NewDraft.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Value/ObjectFolderOptions.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Value/PlannedAccountsCheck.php,,Kernel,,,,,Kernel
 Service/Object/MovedObjectLookup.php,71,Service,Service,Service/Object/MovedObjectLookup.php,0,,Core
 Service/Object/MovedObjectLookupInterface.php,6,Service,Service,Service/Object/MovedObjectLookupInterface.php,0,,Core
 Service/Object/NameLookupRun.php,6,Service,Service,Service/Object/NameLookupRun.php,0,,Core
@@ -5132,7 +5136,7 @@ Service/DeckCardRun.php,,Service,,,,,Integrations
 Service/DeckCardServiceInterface.php,,Service,,,,,Integrations
 Service/DeckLinkServiceInterface.php,,Service,,,,,Integrations
 Service/DeckPlatform.php,,Service,,,,,Integrations
-Service/DeclaredPair.php,,Service,,,,,Core
+Kernel/Contracts/Value/DeclaredPair.php,,Kernel,,,,,Kernel
 Service/DeclaredRow.php,,Service,,,,,Core
 Kernel/Contracts/Core/DeepLinkRegistryServiceInterface.php,,Kernel,,,,,Kernel
 Service/CommentsCollectionCatalog.php,,Service,,,,,Processes
@@ -5211,7 +5215,6 @@ Service/MagicTableMigrationInterface.php,,Service,,,,,Configuration
 Service/StorageMigrationStatusInterface.php,,Service,,,,,Configuration
 Service/MockImportRun.php,,Service,,,,,Configuration
 Service/NewForm.php,,Service,,,,,Integrations
-Service/NotificationServiceInterface.php,,Service,,,,,Configuration
 Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
@@ -5282,7 +5285,6 @@ Service/ScheduledReportExporters.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
-Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Kernel
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaCascadeRun.php,,Service,,,,,Compliance
 Service/SchemaDefinitionMappers.php,,Service,,,,,Compliance
@@ -6415,7 +6417,6 @@ Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnDecisionChoice.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnTableWriter.php,,Service,,,,,Processes
-Service/Dmn/DecisionTableValidatorInterface.php,,Service,,,,,Kernel
 Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel
 Files/Db/FileChunkSearch.php,,Files,,,,,Files
@@ -7126,6 +7127,8 @@ Service/Object/GroupRuleRequest.php,,Service,,,,,Kernel
 Service/Rbac/TokenGrantIssue.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ViewObjectQueryInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/VectorizationStrategyInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/FileVectorizationStrategyInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectVectorizationStrategyInterface.php,,Kernel,,,,,Core
 Db/FlowRunActiveRunsInterface.php,0,Db,Flows,Flows/Db/FlowRunActiveRunsInterface.php,0,,Processes
 Db/FlowRunActivityInterface.php,41,Db,Flows,Flows/Db/FlowRunActivityInterface.php,0,,Processes
 Db/FlowRunLookupInterface.php,0,Db,Flows,Flows/Db/FlowRunLookupInterface.php,0,,Processes
@@ -7215,6 +7218,7 @@ Db/FlowRun/FlowRunConditions.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Event/OrganisationSuspendedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
 Files/Controller/Support/FileExtractionStatsReader.php,,Files,,,,,Files
@@ -7663,3 +7667,6 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Configuration/NotificationServiceInterface.php,,Kernel,,,,,Configuration

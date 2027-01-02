@@ -2868,11 +2868,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $renderedObject = $this->read->renderHandler->render(
             entity: $saved,
-            request: new RenderRequest(
-                selection: new RenderSelection(extend: ($run->options['extend'] ?? []), filter: [], fields: [], unset: []),
-                preloads: new RenderPreloads(registers: null, schemas: null, objects: []),
-                path: new RenderPath(depth: 0, visitedIds: [])
-            ),
+            request: $this->saveRenderRequest(run: $run),
             _rbac: $run->options['_rbac'],
             _multitenancy: $run->options['_multitenancy']
         );
@@ -2881,6 +2877,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $renderedObject;
     }//end renderSave()
+
+    /**
+     * The render request of a save: the run's extend list, nothing filtered, no preloads.
+     *
+     * @param ObjectSaveRun $run The save run.
+     *
+     * @return RenderRequest The request.
+     *
+     * @spec exclude Private step of renderSave(); render behaviour owned by RenderObject.
+     */
+    private function saveRenderRequest(ObjectSaveRun $run): RenderRequest
+    {
+        return new RenderRequest(
+            selection: new RenderSelection(extend: ($run->options['extend'] ?? []), filter: [], fields: [], unset: []),
+            preloads: new RenderPreloads(registers: null, schemas: null, objects: []),
+            path: new RenderPath(depth: 0, visitedIds: [])
+        );
+    }//end saveRenderRequest()
 
     /**
      * Refuse a write the target does not take, and say whether the write must insert only.

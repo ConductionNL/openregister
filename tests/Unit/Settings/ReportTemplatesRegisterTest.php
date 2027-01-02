@@ -198,7 +198,7 @@ final class ReportTemplatesRegisterTest extends TestCase {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testTheSchemaVersionIsBumped(): void {
-		$this->assertSame('1.4.0', $this->schema()['version']);
+		$this->assertSame('1.5.0', $this->schema()['version']);
 
 	}//end testTheSchemaVersionIsBumped()
 
