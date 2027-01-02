@@ -3841,3 +3841,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T09:27:07Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:32:15Z bb-5 end ConductionNL/dossiq#11270 PR #11525 opened (status moves onto package), claim kept; reviews: openregister#24570 APPROVE; HELD shillinq#5577, #5549, #5599 and openregister#24394 (red required checks)
 - 2027-01-02T09:32:15Z bb-5 run-end 27m reason:other: queue left only PRs held for red required checks and the next story piece needs a design choice on phpmd coupling; stories:ConductionNL/dossiq#11270
+2027-01-02T09:40:43Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
