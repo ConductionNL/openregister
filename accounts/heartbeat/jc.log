@@ -2929,3 +2929,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T05:00:25Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T05:08:34Z jc-2 end more reviews: pipelinq#7150 (approve), pipelinq#7149 (changes), dossiq#11410 (approve), dossiq#11411 (approve), dossiq#11412 (changes), dossiq#11413 (approve); held shillinq#5560 (Hydra Gates red), unclaimed learniq#4697 (large)
 - 2027-01-02T05:08:34Z jc-2 run-end 37m reason:other: review queue emptied of PRs that fit the time left; remaining ones were large or on a red gate stories:ConductionNL/opencatalogi#4218,ConductionNL/opencatalogi#4227,ConductionNL/launchpad#5381
+2027-01-02T05:07:50Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
