@@ -77,14 +77,8 @@ class TrustTierResolver implements TrustTierResolverInterface {
 
 		foreach ($trustRows as $row) {
 			$candidate = $this->eligibleCandidate(row: $row, run: $run);
-			if ($candidate === null) {
-				continue;
-			}
-
-			[$tier, $rank] = $candidate;
-			if ($this->supersedes(rank: $rank, bestFrom: $bestFrom) === true) {
-				$best = $tier;
-				$bestFrom = $rank;
+			if ($candidate !== null && $this->supersedes(rank: $candidate[1], bestFrom: $bestFrom) === true) {
+				[$best, $bestFrom] = $candidate;
 			}
 		}
 

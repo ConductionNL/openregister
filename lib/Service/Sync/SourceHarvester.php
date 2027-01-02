@@ -89,12 +89,7 @@ class SourceHarvester implements SourceHarvesterInterface {
 		$fetcher = $this->runnable(source: $source);
 
 		$key = self::lockKey(sourceUuid: (string)$source->getUuid());
-		try {
-			$this->locks->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
-		} catch (LockedException) {
-			throw new SourceHarvestRefused(reason: SourceHarvestRefused::ALREADY_RUNNING, isError: false);
-		}
-
+		$this->acquire(key: $key);
 		try {
 			return $this->run(
 				run: new HarvestRun(source: $source, fetcher: $fetcher, executionId: $executionId, since: $source->getLastSyncToken())
@@ -103,6 +98,23 @@ class SourceHarvester implements SourceHarvesterInterface {
 			$this->locks->releaseLock($key, ILockingProvider::LOCK_EXCLUSIVE);
 		}
 	}//end harvest()
+
+	/**
+	 * Take the source's exclusive lock, or refuse because a harvest of it is already running.
+	 *
+	 * @param string $key The source's lock key.
+	 *
+	 * @return void
+	 *
+	 * @throws SourceHarvestRefused When another harvest of the source holds the lock.
+	 */
+	private function acquire(string $key): void {
+		try {
+			$this->locks->acquireLock($key, ILockingProvider::LOCK_EXCLUSIVE);
+		} catch (LockedException) {
+			throw new SourceHarvestRefused(reason: SourceHarvestRefused::ALREADY_RUNNING, isError: false);
+		}
+	}//end acquire()
 
 	/**
 	 * The fetcher of a source that can run, or the refusal.

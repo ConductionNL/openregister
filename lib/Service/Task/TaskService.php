@@ -515,23 +515,39 @@ class TaskService implements TaskServiceInterface, TaskManagerInterface {
 		string|null $actor = null,
 		string|null $uuid = null,
 	): Task {
+		$ref  = self::offerRef(ref: $ref, actor: $actor, uuid: $uuid);
+		$task = $this->openUnassigned(act: new TaskAct(verb: 'offer', actor: $ref->actor), uuid: $ref->uuid);
+
+		return $this->transactional(mutation: fn (): Task => $this->reroute(task: $this->pooled(task: $task, pool: $pool), actor: $ref->actor));
+	}//end offer()
+
+	/**
+	 * The task and offering identity of an offer, from either a ref or the positional uuid.
+	 *
+	 * @param TaskActorRef|string|null $ref   The task and the offering identity; a string here is the release's positional `$uuid`.
+	 * @param string|null              $actor The offering identity.
+	 * @param string|null              $uuid  The task uuid.
+	 *
+	 * @return TaskActorRef The ref to offer.
+	 *
+	 * @throws TaskValidationException When neither a ref nor a uuid is given.
+	 */
+	private static function offerRef(TaskActorRef|string|null $ref, string|null $actor, string|null $uuid): TaskActorRef {
 		if (is_string($ref) === true) {
 			$uuid ??= $ref;
 			$ref    = null;
 		}
 
-		if ($ref === null) {
-			if ($uuid === null) {
-				throw new TaskValidationException(message: 'offer() needs a task uuid or a TaskActorRef.');
-			}
-
-			$ref = new TaskActorRef(uuid: $uuid, actor: $actor);
+		if ($ref !== null) {
+			return $ref;
 		}
 
-		$task = $this->openUnassigned(act: new TaskAct(verb: 'offer', actor: $ref->actor), uuid: $ref->uuid);
+		if ($uuid === null) {
+			throw new TaskValidationException(message: 'offer() needs a task uuid or a TaskActorRef.');
+		}
 
-		return $this->transactional(mutation: fn (): Task => $this->reroute(task: $this->pooled(task: $task, pool: $pool), actor: $ref->actor));
-	}//end offer()
+		return new TaskActorRef(uuid: $uuid, actor: $actor);
+	}//end offerRef()
 
 	/**
 	 * Open a task for an offer, refusing an assigned one.
