@@ -43,6 +43,8 @@ final class BulkTableRefusals {
 	 * @param bool  $hardDelete Whether the objects were hard-deleted.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function schemaDeleteResponse(array $result, bool $hardDelete): JSONResponse {
 		return new JSONResponse(
@@ -63,6 +65,8 @@ final class BulkTableRefusals {
 	 * @param string $what What the id names: `schema` or `register`.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function invalidId(string $what): JSONResponse {
 		return new JSONResponse(
@@ -78,6 +82,8 @@ final class BulkTableRefusals {
 	 * @param bool  $hardDelete Whether the objects were hard-deleted.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function schemaObjectsDeleteResponse(array $result, bool $hardDelete): JSONResponse {
 		return new JSONResponse(
@@ -100,6 +106,8 @@ final class BulkTableRefusals {
 	 * @param bool  $hardDelete Whether the objects were hard-deleted.
 	 *
 	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public static function registerDeleteResponse(array $result, bool $hardDelete): JSONResponse {
 		return new JSONResponse(
