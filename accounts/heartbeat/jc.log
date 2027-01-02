@@ -2863,5 +2863,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T01:06:27Z jc-5 end ConductionNL/openregister#22982 PR #24425 adds admin/FG tests (code already correct)
 2027-01-02T01:06:27Z jc-5 run-end 30m reason:other: stories-pick next kept returning my own just-built story (continuation) after it went in-review; no other story reachable stories:ConductionNL/openregister#22982
 2027-01-02T01:01:03Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-02T01:11:39Z jc-6 end ConductionNL/dossiq#11171 PR 11387 (visible failure; engine part left); ConductionNL/design-system#1660 slices 5-6 PR 1679/1680
+- 2027-01-02T01:11:39Z jc-6 run-end 30m reason:context-full stories:ConductionNL/dossiq#11171,ConductionNL/design-system#1660
 - 2027-01-02T01:10:00Z jc-2 run-end 39m reason:other: five PRs up and one story analysed, ended at the time limit stories:ConductionNL/shillinq#5524,ConductionNL/pipelinq#6641,ConductionNL/workspace-demo#456,ConductionNL/integriq#6045,ConductionNL/openregister#23735,ConductionNL/openregister#22873,ConductionNL/design-system#1660
 2027-01-02T01:08:24Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
