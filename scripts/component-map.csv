@@ -7736,3 +7736,4 @@ Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
 Service/Object/BulkWriteGuards.php,,Service,,,,,Core
+Service/Object/SaveObject/OptionalValueSteps.php,,Service,,,,,Core

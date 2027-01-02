@@ -35,13 +35,26 @@ use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
  */
 final class SaveObjectValueHandlers {
 	/**
+	 * Field-level encryption handler.
+	 *
+	 * @var FieldEncryptionHandler|null
+	 */
+	public readonly ?FieldEncryptionHandler $fieldEncryption;
+
+	/**
+	 * Stamps a requested expiry where the schema declares one.
+	 *
+	 * @var ExpiryRequestInterface|null
+	 */
+	public readonly ?ExpiryRequestInterface $expiry;
+
+	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param TranslationHandlerInterface           $translationHandler           Handler for translation operations.
-	 * @param SourceLanguagesInterface     $sourceLanguages              Resolves a translatable property's source language.
-	 * @param DerivedTranslationsInterface $translationStatus            Marks the translations derived from a changed source value.
-	 * @param ?FieldEncryptionHandler      $fieldEncryption              Field-level encryption handler.
-	 * @param ?ExpiryRequestInterface      $expiry                       Stamps a requested expiry where the schema declares one.
+	 * @param TranslationHandlerInterface  $translationHandler Handler for translation operations.
+	 * @param SourceLanguagesInterface     $sourceLanguages    Resolves a translatable property's source language.
+	 * @param DerivedTranslationsInterface $translationStatus  Marks the translations derived from a changed source value.
+	 * @param ?OptionalValueSteps          $optional           Field encryption and the requested-expiry stamp.
 	 *
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
@@ -49,8 +62,9 @@ final class SaveObjectValueHandlers {
 		public readonly TranslationHandlerInterface $translationHandler,
 		public readonly SourceLanguagesInterface $sourceLanguages,
 		public readonly DerivedTranslationsInterface $translationStatus,
-		public readonly ?FieldEncryptionHandler $fieldEncryption = null,
-		public readonly ?ExpiryRequestInterface $expiry = null,
+		?OptionalValueSteps $optional = null,
 	) {
+		$this->fieldEncryption = $optional?->fieldEncryption;
+		$this->expiry          = $optional?->expiry;
 	}//end __construct()
 }//end class

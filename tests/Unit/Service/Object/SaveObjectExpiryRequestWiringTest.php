@@ -111,7 +111,7 @@ class SaveObjectExpiryRequestWiringTest extends TestCase {
 						translationHandler: $this->createMock(TranslationHandler::class),
 						sourceLanguages: $this->createMock(TranslationProjectionService::class),
 						translationStatus: $this->createMock(TranslationStatusService::class),
-						expiry: $expiry
+						optional: new \OCA\OpenRegister\Service\Object\SaveObject\OptionalValueSteps(expiry: $expiry)
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(

@@ -430,7 +430,7 @@ class SaveObjectOrphanCleanupTest extends TestCase {
 						translationHandler: $translations,
 						sourceLanguages: $this->createMock(TranslationProjectionService::class),
 						translationStatus: $this->createMock(TranslationStatusService::class),
-						fieldEncryption: null
+						optional: null
 					)
 				),
 				platform: new \OCA\OpenRegister\Service\Object\SaveObject\SaveObjectPlatform(
