@@ -5228,7 +5228,6 @@ Service/OperationsConsoleJobs.php,,Service,,,,,Processes
 Service/OperationsConsoleNotifications.php,,Service,,,,,Configuration
 Service/OperationsConsoleRules.php,,Service,,,,,Processes
 Service/OperationsConsoleServiceInterface.php,,Service,,,,,Configuration
-Service/OrganisationUsageServiceInterface.php,,Service,,,,,Core
 Service/PersonLinkChange.php,,Service,,,,,Integrations
 Service/PersonLinkPlacement.php,,Service,,,,,Integrations
 Service/PersonLinkRef.php,,Service,,,,,Kernel
@@ -7672,6 +7671,7 @@ Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/OrganisationUsageServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Configuration/MigrationServiceInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Compliance/LogServiceInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Configuration/NotificationServiceInterface.php,,Kernel,,,,,Configuration

@@ -2180,6 +2180,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\MigrationServiceInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\OrganisationUsageServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\OrganisationUsageServiceInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
