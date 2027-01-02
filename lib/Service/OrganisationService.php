@@ -2071,7 +2071,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return;
 		}
 
-		$this->users->session->set(self::SESSION_ACTIVE_ORGANISATION . '_' . $userId, $this->sessionCopy(organisation: $organisation));
+		$this->users->session->set(self::SESSION_ACTIVE_ORGANISATION . '_' . $userId, (new CachedOrganisation())->snapshot(organisation: $organisation));
 		$this->users->session->set(self::SESSION_ACTIVE_ORGANISATION_TIMESTAMP . '_' . $userId, time());
 
 		$this->platform->logger->debug(
@@ -2094,26 +2094,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			return false;
 		}
 	}//end sessionIsLoginOf()
-
-	/**
-	 * The session copy of an organisation: plain values, timestamps as ISO strings.
-	 *
-	 * @param Organisation $organisation The organisation.
-	 *
-	 * @return array<string, mixed> The copy.
-	 */
-	private function sessionCopy(Organisation $organisation): array {
-		return [
-			'id' => $organisation->getId(),
-			'uuid' => $organisation->getUuid(),
-			'name' => $organisation->getName(),
-			'description' => $organisation->getDescription(),
-			'owner' => $organisation->getOwner(),
-			'users' => $organisation->getUsers(),
-			'created' => $this->formatCreatedDate(organisation: $organisation),
-			'updated' => $this->formatUpdatedDate(organisation: $organisation),
-		];
-	}//end sessionCopy()
 
 	/**
 	 * Reconstruct Organisation object from cached data
@@ -2275,38 +2255,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 			)
 		);
 	}//end getSystemReaderGroups()
-
-	/**
-	 * Format created date for JSON serialization
-	 *
-	 * @param Organisation $organisation Organisation object
-	 *
-	 * @return string|null Formatted date or null
-	 */
-	private function formatCreatedDate(Organisation $organisation): ?string {
-		$created = $organisation->getCreated();
-		if ($created !== null) {
-			return $created->format('Y-m-d H:i:s');
-		}
-
-		return null;
-	}//end formatCreatedDate()
-
-	/**
-	 * Format updated date for JSON serialization
-	 *
-	 * @param Organisation $organisation Organisation object
-	 *
-	 * @return string|null Formatted date or null
-	 */
-	private function formatUpdatedDate(Organisation $organisation): ?string {
-		$updated = $organisation->getUpdated();
-		if ($updated !== null) {
-			return $updated->format('Y-m-d H:i:s');
-		}
-
-		return null;
-	}//end formatUpdatedDate()
 
 	/**
 	 * Set the default organisation UUID in config

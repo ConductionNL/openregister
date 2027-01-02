@@ -78,6 +78,28 @@ class CachedOrganisation {
 	}//end restore()
 
 	/**
+	 * The session copy of an organisation: plain values, timestamps as `Y-m-d H:i:s` strings.
+	 *
+	 * @param Organisation $organisation The organisation.
+	 *
+	 * @return array<string, mixed> The copy, in the shape restore() reads.
+	 *
+	 * @spec openspec/specs/saas-multi-tenant/spec.md
+	 */
+	public function snapshot(Organisation $organisation): array {
+		return [
+			'id' => $organisation->getId(),
+			'uuid' => $organisation->getUuid(),
+			'name' => $organisation->getName(),
+			'description' => $organisation->getDescription(),
+			'owner' => $organisation->getOwner(),
+			'users' => $organisation->getUsers(),
+			'created' => $organisation->getCreated()?->format('Y-m-d H:i:s'),
+			'updated' => $organisation->getUpdated()?->format('Y-m-d H:i:s'),
+		];
+	}//end snapshot()
+
+	/**
 	 * A cached timestamp as a DateTime: a string is parsed, a DateTime kept, anything else dropped.
 	 *
 	 * @param mixed $value The cached value.

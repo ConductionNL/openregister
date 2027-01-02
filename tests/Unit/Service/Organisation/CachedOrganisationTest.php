@@ -64,4 +64,23 @@ class CachedOrganisationTest extends TestCase {
 		self::assertNull(actual: $organisation->getCreated());
 		self::assertNull(actual: $organisation->getUpdated());
 	}//end testAnythingElseAsATimestampIsDropped()
+
+	/**
+	 * A snapshot holds the plain fields and timestamps as strings, and restores to the same organisation.
+	 *
+	 * @return void
+	 */
+	public function testASnapshotRestoresToTheSameOrganisation(): void {
+		$cache        = new CachedOrganisation();
+		$organisation = $cache->restore(
+			cachedData: ['id' => 7, 'uuid' => 'u-2', 'name' => 'Beta', 'created' => '2026-03-04 05:06:07']
+		);
+
+		$snapshot = $cache->snapshot(organisation: $organisation);
+
+		self::assertSame(expected: 'u-2', actual: $snapshot['uuid']);
+		self::assertSame(expected: '2026-03-04 05:06:07', actual: $snapshot['created']);
+		self::assertNull(actual: $snapshot['updated']);
+		self::assertSame(expected: 'Beta', actual: $cache->restore(cachedData: $snapshot)->getName());
+	}//end testASnapshotRestoresToTheSameOrganisation()
 }//end class
