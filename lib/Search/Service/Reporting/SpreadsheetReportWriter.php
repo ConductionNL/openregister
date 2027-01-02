@@ -221,7 +221,7 @@ class SpreadsheetReportWriter {
 	private function dataTable(array $data): array {
 		// A table with named columns (the Woo annual report): its header, then its rows.
 		if (is_array(($data['table']['columns'] ?? null)) === true) {
-			return $this->namedColumnTable(table: $data['table']);
+			return $this->namedColumnTable(table: ReportGroupedTable::withLevelColumns(table: $data['table']));
 		}
 
 		$groups = ($data['groups'] ?? null);

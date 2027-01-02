@@ -271,11 +271,52 @@ final class ReportGroupedTable {
 			return $table;
 		}
 
-		$table['levels']     = array_map(static fn (array $row): array => self::levelsOf(levelled: $levelled, row: $row), $rows);
-		$table['thresholds'] = array_column($levelled, 'thresholds', 'as');
+		$table['levels']       = array_map(static fn (array $row): array => self::levelsOf(levelled: $levelled, row: $row), $rows);
+		$table['thresholds']   = array_column($levelled, 'thresholds', 'as');
+		$table['levelColumns'] = [];
+		foreach ($levelled as $position => $metric) {
+			$table['levelColumns'][$metric['as']] = ($position + 1);
+		}
 
 		return $table;
 	}//end metricsTable()
+
+	/**
+	 * The table as the tabular writers show it: a level column after each levelled column.
+	 *
+	 * The level column is headed `<column> level` and holds the row's level, empty when the value has none.
+	 * A table without levelled columns is returned as it is.
+	 *
+	 * @param array<string, mixed> $table A table from `metricsTable()`.
+	 *
+	 * @return array<string, mixed> The table with `columns` and `rows` widened.
+	 *
+	 * @spec openspec/changes/report-grouped-column-thresholds/specs/rapportage-bi-export/spec.md#requirement-a-calculated-column-of-a-grouped-section-may-carry-a-threshold-level-per-row
+	 */
+	public static function withLevelColumns(array $table): array {
+		$positions = ($table['levelColumns'] ?? []);
+		if (is_array($positions) === false || $positions === []) {
+			return $table;
+		}
+
+		arsort($positions);
+		$columns = array_values((array) ($table['columns'] ?? []));
+		$rows    = array_values((array) ($table['rows'] ?? []));
+		$levels  = array_values((array) ($table['levels'] ?? []));
+		foreach ($positions as $key => $position) {
+			array_splice($columns, ($position + 1), 0, [sprintf('%s level', (string) ($columns[$position] ?? $key))]);
+			foreach ($rows as $index => $row) {
+				$row = array_values((array) $row);
+				array_splice($row, ($position + 1), 0, [(string) ($levels[$index][$key] ?? '')]);
+				$rows[$index] = $row;
+			}
+		}
+
+		$table['columns'] = $columns;
+		$table['rows']    = $rows;
+
+		return $table;
+	}//end withLevelColumns()
 
 	/**
 	 * One row's level per levelled column, by column key; a null value has no level.

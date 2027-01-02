@@ -26,11 +26,13 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportGroupedTable::class)]
+#[CoversClass(HtmlReportWriter::class)]
 final class ReportGroupedColumnThresholdsTest extends TestCase {
 
 	private const THRESHOLDS = [
@@ -110,5 +112,29 @@ final class ReportGroupedColumnThresholdsTest extends TestCase {
 		$this->expectExceptionMessage('The calculated column `utilization`');
 
 		ReportGroupedTable::metrics(section: self::section(thresholds: [['min' => 0.5]]));
+	}
+
+	public function testTheWritersTableHasALevelColumnAfterEachLevelledColumn(): void {
+		$table = ReportGroupedTable::withLevelColumns(
+			table: ReportGroupedTable::metricsTable(section: self::section(thresholds: self::THRESHOLDS), groups: self::programmes())
+		);
+
+		$this->assertSame(['programmeCode', 'mappings', 'utilization', 'utilization level'], $table['columns']);
+		$this->assertSame(['P2', 1, 0.8, 'at-risk'], $table['rows'][1]);
+		$this->assertSame(['P4', 1, null, ''], $table['rows'][3]);
+	}
+
+	public function testAWritersTableWithoutLevelsIsUnchanged(): void {
+		$table = ReportGroupedTable::metricsTable(section: self::section(thresholds: []), groups: self::programmes());
+
+		$this->assertSame($table, ReportGroupedTable::withLevelColumns(table: $table));
+	}
+
+	public function testTheHtmlWriterShowsTheLevelNextToTheValue(): void {
+		$table = ReportGroupedTable::metricsTable(section: self::section(thresholds: self::THRESHOLDS), groups: self::programmes());
+		$html  = (new HtmlReportWriter())->write(['title' => 'BBV'], [['widget' => [], 'data' => ['table' => $table]]]);
+
+		$this->assertStringContainsString('<th>utilization</th><th>utilization level</th>', $html);
+		$this->assertStringContainsString('<td class="num">0.8</td><td>at-risk</td>', $html);
 	}
 }
