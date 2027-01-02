@@ -98,7 +98,7 @@ class SecurityServiceEnforcedLockoutTest extends TestCase {
 		$result = $service->checkAuthRateLimit(identity: 'koppeling', ipAddress: '203.0.113.9');
 
 		$this->assertFalse(condition: $result['allowed']);
-		$this->assertGreaterThanOrEqual(expected: $before + 1800, actual: $result['lockout_until']);
-		$this->assertLessThanOrEqual(expected: $after + 1800, actual: $result['lockout_until']);
+		$this->assertGreaterThanOrEqual(minimum: $before + 1800, actual: $result['lockout_until']);
+		$this->assertLessThanOrEqual(maximum: $after + 1800, actual: $result['lockout_until']);
 	}//end testThePublishedLockoutIsTheEnforcedLockout()
 }//end class
