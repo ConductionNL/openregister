@@ -216,6 +216,9 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	 * unreadable rule refuses. Swallowing the failure into an allow is the
 	 * fail-open this verb exists to prevent.
 	 *
+	 * It reads without the schema read check (`_rbac: false`), so the schema
+	 * it answers must never be returned to the reader.
+	 *
 	 * @param ObjectEntity $object The object.
 	 *
 	 * @return Schema|null The schema.
@@ -233,7 +236,10 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	}//end schemaOf()
 
 	/**
-	 * The schema with this id, under the caller's own RBAC, or null when it does not resolve.
+	 * The schema with this id, or null when it does not resolve.
+	 *
+	 * It reads without the schema read check (`_rbac: false`), so the schema
+	 * it answers must never be returned to the reader.
 	 *
 	 * @param string|int|null $schemaId The schema id.
 	 *

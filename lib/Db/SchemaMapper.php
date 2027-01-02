@@ -368,6 +368,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): Schema {
+		// The read check runs before the cache: the cache key leaves the RBAC flag
+		// out, so a schema an _rbac: false read cached must not reach a reader
+		// without the read role.
+		if ($_rbac === true) {
+			$this->verifyRbacPermission(action: 'read', entityType: 'schema');
+		}
+
 		$lookup = new SchemaLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy);
 		// The RBAC flag is not part of the key: it does not change the row loaded.
 		$cached = $this->findCache->get(identifier: $id, multitenancy: $_multitenancy);

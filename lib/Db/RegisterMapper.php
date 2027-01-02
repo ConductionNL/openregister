@@ -276,6 +276,13 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 		bool $_rbac = true,
 		bool $_multitenancy = true,
 	): Register {
+		// The read check runs before the cache: the cache key leaves the RBAC flag
+		// out, so a register an _rbac: false read cached must not reach a reader
+		// without the read role.
+		if ($_rbac === true) {
+			$this->verifyRbacPermission(action: 'read', entityType: 'register');
+		}
+
 		// Request-scoped cache, keyed by identifier and the multi-tenancy flag.
 		// The RBAC flag is not part of the key: it does not change the row loaded.
 		$cached = $this->findCache->get(identifier: $id, multitenancy: $_multitenancy);
