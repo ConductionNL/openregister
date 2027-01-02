@@ -7751,3 +7751,5 @@ Db/Schema/SchemaAccessFields.php,,Db,,,,,Kernel
 Db/Schema/SchemaAnnotationKeys.php,,Db,,,,,Kernel
 Db/Schema/SchemaDocumentFields.php,,Db,,,,,Kernel
 Db/Schema/SchemaIdentityFields.php,,Db,,,,,Kernel
+Db/ObjectEntity/ObjectRecordFields.php,,Db,,,,,Kernel
+Db/ObjectEntity/ObjectRenderFields.php,,Db,,,,,Kernel

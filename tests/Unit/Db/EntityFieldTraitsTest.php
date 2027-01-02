@@ -3,8 +3,8 @@
 /**
  * The entity columns moved into field traits stay columns of their entity.
  *
- * Task and Schema declare most of their columns in traits
- * (lib/Db/Task, lib/Db/Schema). Nextcloud's Entity only
+ * Task, Schema and ObjectEntity declare most of their columns in traits
+ * (lib/Db/Task, lib/Db/Schema, lib/Db/ObjectEntity). Nextcloud's Entity only
  * maps a property it can see on the object, so a column dropped from a trait,
  * or a trait dropped from its entity, loses its accessors and its type. These
  * tests read every moved column back through the entity.
@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\Task;
 use OCP\AppFramework\Db\Entity;
@@ -39,6 +40,7 @@ class EntityFieldTraitsTest extends TestCase
 		return [
 			'Task'   => [Task::class, ['TaskProvenanceFields', 'TaskRoutingFields', 'TaskWorkFields']],
 			'Schema' => [Schema::class, ['SchemaAccessFields', 'SchemaDocumentFields', 'SchemaIdentityFields']],
+			'ObjectEntity' => [ObjectEntity::class, ['ObjectRecordFields', 'ObjectRenderFields']],
 		];
 	}//end entities()
 
@@ -87,6 +89,43 @@ class EntityFieldTraitsTest extends TestCase
 
 		$this->assertGreaterThan(expected: 5, actual: $seen);
 	}//end testTraitPropertiesAreEntityFields()
+
+	/**
+	 * ObjectEntity keeps its property order after the move into traits.
+	 *
+	 * PHP lists a trait's properties after the class's own, so only the last
+	 * properties could move. Code that hydrates or serialises an object walks
+	 * them in this order (MagicSearchHandlerRowToEntityTest checks the keys of
+	 * a hydrated entity in order), so a column moved out of sequence shows here.
+	 *
+	 * @return void
+	 */
+	public function testObjectEntityKeepsItsPropertyOrder(): void
+	{
+		$expected = [
+			'id', '_fieldTypes',
+			'uuid', 'slug', 'uri', 'version', 'register', 'schema',
+			'object', 'files', 'relations', 'locked', 'owner', 'authorization',
+			'folder', 'application', 'organisation', 'validation', 'quality', 'deleted',
+			'archived', 'frozen', 'status', 'geo', 'retention', 'tmlo',
+			'mail', 'contacts', 'notes', 'todos', 'calendar', 'talk',
+			'deck', 'size', 'schemaVersion', 'updated', 'lastUserActivity', 'created',
+			'lastLog', 'source', 'name', 'description', 'summary', 'image',
+			'groups', 'expires', 'relevance', 'urn', 'translationCompleteness', 'archivalRetention',
+			'retentionClocks', 'registryState', 'fieldRules', 'readOnlyProperties', 'droppedProperties', 'identityKey',
+			'confidentiality', 'watching', 'watcherCount', 'unread', 'unreadCounts', 'watchNotify',
+			'viewedAt', 'childCount', 'parentHidden', 'matchedFile', 'matchedFileId', 'matchedMember',
+			'can', 'processingActivityId', 'importJobId',
+		];
+		$entity   = new ObjectEntity();
+		$read     = \Closure::bind(
+			closure: fn (): array => array_keys(get_object_vars($this)),
+			newThis: $entity,
+			newScope: ObjectEntity::class
+		);
+
+		$this->assertSame(expected: $expected, actual: $read());
+	}//end testObjectEntityKeepsItsPropertyOrder()
 
 	/**
 	 * The annotation constants moved into SchemaAnnotationKeys still resolve on Schema.
