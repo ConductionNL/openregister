@@ -47,6 +47,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
 use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
+use OCA\OpenRegister\Listener\Support\ChangeGateWrites;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
@@ -124,7 +125,7 @@ class ChangeGateListenerOutcomesTest extends TestCase {
 			),
 			new ChangeGateCaller($session, $groups),
 			$this->logger,
-			new ChangeGateDecision(objects: $objects)
+			new ChangeGateDecision(writes: new ChangeGateWrites(objects: $objects))
 		);
 	}
 
