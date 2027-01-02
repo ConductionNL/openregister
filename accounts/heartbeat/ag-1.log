@@ -179,7 +179,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T22:47:40Z ag-8 end ConductionNL/integriq#5167 PR #5394 archives the built preview and splits the blocked i-Navigator import into new blocked story #5393 (Ruben's DECIDED)
 2026-12-26T22:47:40Z ag-8 end ConductionNL/pipelinq#5617 PR #5836 into feature/refactoring: 48 units within McCabe 5, 83 to 40 flagged; claim released
 2026-12-26T22:47:40Z ag-8 end ConductionNL/portaliq#5267 put right: its own PRs merged, remaining gaps #5372/#5347/#5334 under Depends on, labelled blocked; ConductionNL/keepiq#2503 stale status:ready removed (waits on QUESTION)
-- 2026-12-26T22:47:40Z ag-8 run-end 37m reason:other: review queue empty or claimed, stories worked to the 45 minutes stories:ConductionNL/integriq#5167,ConductionNL/pipelinq#5617,ConductionNL/portaliq#5267,ConductionNL/keepiq#2503
 2026-12-26T22:28:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:43:44Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
@@ -217,7 +216,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5683 in review: #5694 red only on diff-scoped phpstan false positives (gate fix .github#1244), commented
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5682 last three traits in #5888 (Closes)
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5671 slice: 40 classes and traits in #5895; only TicketFollowerNamesListener left (waits for #5879)
-- 2026-12-27T00:40:23Z ag-7 run-end 37m reason:other: budget of the run nearly used, next item would not fit before 45m stories:ConductionNL/portaliq#5109,ConductionNL/pipelinq#5617,ConductionNL/pipelinq#5683,ConductionNL/pipelinq#5682,ConductionNL/pipelinq#5671
 - 2026-12-27T00:42:15Z ag-3 end ConductionNL/integriq#5160 two coverage-slice PRs (#5425, pdok links)
 - 2026-12-27T00:42:15Z ag-3 run-end 22m reason:other: stopped after two slices, context heavy stories:integriq#5160,launchpad#4669
 2026-12-27T00:45:02Z ag-8 end ConductionNL/keepiq#2458 PR #2543 into feature/test-coverage covers 16 scenarios (new tests and links, each seen failing); claim released with progress
@@ -331,7 +329,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-26T22:47:40Z ag-8 end ConductionNL/integriq#5167 PR #5394 archives the built preview and splits the blocked i-Navigator import into new blocked story #5393 (Ruben's DECIDED)
 2026-12-26T22:47:40Z ag-8 end ConductionNL/pipelinq#5617 PR #5836 into feature/refactoring: 48 units within McCabe 5, 83 to 40 flagged; claim released
 2026-12-26T22:47:40Z ag-8 end ConductionNL/portaliq#5267 put right: its own PRs merged, remaining gaps #5372/#5347/#5334 under Depends on, labelled blocked; ConductionNL/keepiq#2503 stale status:ready removed (waits on QUESTION)
-- 2026-12-26T22:47:40Z ag-8 run-end 37m reason:other: review queue empty or claimed, stories worked to the 45 minutes stories:ConductionNL/integriq#5167,ConductionNL/pipelinq#5617,ConductionNL/portaliq#5267,ConductionNL/keepiq#2503
 2026-12-26T22:28:06Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
 2026-12-26T22:43:44Z ag-4 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE expires=2026-12-27 verdict=NO-GRAPHQL
@@ -369,7 +366,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5683 in review: #5694 red only on diff-scoped phpstan false positives (gate fix .github#1244), commented
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5682 last three traits in #5888 (Closes)
 2026-12-27T00:40:23Z ag-7 end ConductionNL/pipelinq#5671 slice: 40 classes and traits in #5895; only TicketFollowerNamesListener left (waits for #5879)
-- 2026-12-27T00:40:23Z ag-7 run-end 37m reason:other: budget of the run nearly used, next item would not fit before 45m stories:ConductionNL/portaliq#5109,ConductionNL/pipelinq#5617,ConductionNL/pipelinq#5683,ConductionNL/pipelinq#5682,ConductionNL/pipelinq#5671
 - 2026-12-27T00:42:15Z ag-3 end ConductionNL/integriq#5160 two coverage-slice PRs (#5425, pdok links)
 - 2026-12-27T00:42:15Z ag-3 run-end 22m reason:other: stopped after two slices, context heavy stories:integriq#5160,launchpad#4669
 2026-12-27T00:45:02Z ag-8 end ConductionNL/keepiq#2458 PR #2543 into feature/test-coverage covers 16 scenarios (new tests and links, each seen failing); claim released with progress
@@ -814,9 +810,7 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T19:39:06Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-29T20:15:47Z ag-3 end ConductionNL/opencatalogi#3895 ten unit-test slices (PRs 4143-4152) into feature/test-coverage
-- 2026-12-29T20:15:47Z ag-3 run-end 37m reason:other: reviews and priority PRs all held by siblings, coverage slices taken; stopped on time stories:ConductionNL/opencatalogi#3895
 2026-12-29T19:41:16Z ag-7 end ConductionNL/.github#1341 tables#3456 done (quick filters, sort rules, repair step; 9 Playwright green), 3454 note corrected; reviews learniq#4199 portaliq#5900 approved
-- 2026-12-29T19:41:16Z ag-7 run-end 37m reason:other: run time used, story continues (claim kept, progress comment posted) stories:ConductionNL/.github#1341
 2026-12-29T19:43:55Z ag-4 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-29T20:04:01Z ag-4 end ConductionNL/pipelinq#6527 launchpad#5181 promotions: fix PRs pipelinq#6532 launchpad#5188 up (phpmd/PHPUnit reds, verified locally); openregister#21767 ratchet finding commented; 2 review posts refused by auto mode, claims released
 - 2026-12-29T20:04:01Z ag-4 run-end 28m reason:other: review posts refused by the auto mode check twice, remaining ladder items need a reference stack or more than the time left stories:ConductionNL/pipelinq#6527,ConductionNL/launchpad#5181
@@ -884,7 +878,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-29T23:01:10Z ag-4 end ConductionNL/launchpad#5059, ConductionNL/openregister#20592 conflicts fixed and handed back; openregister#20523 released after a refused push and post
 - 2026-12-29T23:01:10Z ag-4 run-end 25m reason:other: auto mode refused the push and FIXED post on openregister#20523 stories:ConductionNL/launchpad#5059,ConductionNL/openregister#20592
 2026-12-29T22:46:28Z ag-8 end ConductionNL/pipelinq#5957 reviews: FIXED pipelinq#6037 #6038 #6031 portaliq#5514 openregister#20179 #19793; CHANGES pipelinq#5691 openregister#20196 #20187; progress openregister#19768; slices pipelinq#6558 #6559 #6560 (duplicate test copies)
-- 2026-12-29T22:46:28Z ag-8 run-end 37m reason:other: auto mode refused the APPROVE post on openregister#20174 (unclaimed), too little time left for another full review stories:ConductionNL/pipelinq#5957
 2026-12-29T23:02:41Z ag-3 end ConductionNL/.github#1341 tables#118: scheme export now carries page actions (355ef78), live check of scheme and widget actions done; approved openregister#21867; pipelinq#6527 promotion red (phpmd MissingImport, PHPUnit)
 2026-12-29T23:02:41Z ag-3 run-end 32m reason:other: review and live-check items done; the rest held by sibling claims or too large for the time left stories:ConductionNL/.github#1341
 2026-12-29T22:49:16Z ag-5 start
@@ -924,7 +917,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 - 2026-12-30T00:10:56Z ag-3 run-end 35m reason:other: review claims mostly lost to siblings; built nextcloud-vue#3769 (PR #3824), reviewed buildiq#2871 and thematiq#4168 (approved), openregister#19570 (fixed, handed back), openregister#19649 (approved); the run-end line above at 23:52 was written early and is superseded stories:ConductionNL/nextcloud-vue#3769
 2026-12-30T00:48:47Z ag-8 end ConductionNL/planninq#2006 PR planninq#2007 fixes the red unstable release build on main (pinia 4 alias); reviews: openregister#21883 APPROVE, dossiq#10936 APPROVE, openregister#19593 APPROVE, buildiq#2828 CHANGES (already on stream), filinq#3400 CHANGES (duplicate), openregister#21038 CHANGES (duplicate), integriq#5909 APPROVE, integriq#5908 APPROVE, openregister#21895 APPROVE, integriq#5907 APPROVE
-- 2026-12-30T00:48:47Z ag-8 run-end 37m reason:other: reviews until the queue held only claimed items, plus a red-main build fix; stories:ConductionNL/planninq#2006,ConductionNL/planninq#1922
 2026-12-30T00:21:55Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T00:39:07Z ag-1 end review learniq#4253,#4254 keepiq#3027 integriq#5789 pipelinq#6433
 - 2026-12-30T00:39:07Z ag-1 run-end 40m reason:other: review queue worked (3 approvals, 2 conflict fixes); remaining items claimed by siblings, context budget stories:learniq#4253,learniq#4254,keepiq#3027,integriq#5789,pipelinq#6433
@@ -970,7 +962,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2026-12-30T02:35:51Z ag-7 run-end 40m reason:other: review done, too little time left for another full review stories:ConductionNL/openregister#21904,ConductionNL/openregister#21975
 2026-12-30T02:10:46Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:47:16Z ag-8 end ConductionNL/openregister#19699 pushed 47413b81 (drop UsesClass of covered classes, PHPUnit 13 failOnWarning) + review progress; approved openregister#21955, thematiq#4183, keepiq#3038, shillinq#5061; integriq#5783 event-reach branch superseded by main (progress comment); workspace-demo#405 OpHeader re-measured (run 52662143177, search pill now matches); openregister#19623 approve refused (not a full read), unclaimed with a correction comment
-- 2026-12-30T02:47:16Z ag-8 run-end 37m reason:other: tool-limit (review post refused on openregister#19623, unclaimed) then queue listing timed out stories:ConductionNL/integriq#5783,ConductionNL/workspace-demo#405,ConductionNL/openregister#19699
 2026-12-30T02:22:43Z ag-1 start
 pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T02:39:54Z ag-1 end ConductionNL/openregister#17037 coverage slice PR #21980; approved thematiq#4183, openregister#21969, #21901
@@ -1100,3 +1091,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T05:51:07Z ag-1 review shillinq#5581,thematiq#4762,dossiq#11397 APPROVE; decidiq#3791 unclaimed (required checks not finished)
 - 2027-01-02T05:56:26Z ag-1 run-end 35m reason:other: review queue left only rows I could not act on (a 12,000-line token sync and a 5,900-line phpmd split, both conflicting; large green PRs needed 35 minutes; PRs with required checks still queued were not approved), and the open cleanup stories left needed a class split or Kernel contract stories:ConductionNL/dossiq#11290,ConductionNL/openregister#23759(released not-buildable),ConductionNL/opencatalogi#4037(released)
 - 2027-01-02T08:25:20Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T08:57:12Z ag-1 end ConductionNL/shillinq#5505 PR shillinq#5599; ConductionNL/portaliq#6260 fixes pushed to PR 6326; ConductionNL/.github#1599, #1594, #1598 as tables PRs 183, 184, 185; reviews: humaniq#2318, #2319, pipelinq#7173, #7210, #7165, planninq#2068 approved, shillinq#5582 held (Hydra Gates red on gate 53, .github#1438)
+- 2027-01-02T08:57:12Z ag-1 run-end 45m reason:other: time used stories:ConductionNL/shillinq#5505,ConductionNL/portaliq#6260,ConductionNL/.github#1599,ConductionNL/.github#1594,ConductionNL/.github#1598
