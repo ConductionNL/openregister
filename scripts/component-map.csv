@@ -5286,7 +5286,6 @@ Service/ScheduledReportExporters.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
-Service/SchemaApplicationMigratorInterface.php,,Service,,,,,Kernel
 Service/SchemaCascade.php,,Service,,,,,Compliance
 Service/SchemaCascadeRun.php,,Service,,,,,Compliance
 Service/SchemaDefinitionMappers.php,,Service,,,,,Compliance
@@ -7669,4 +7668,5 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
