@@ -54,7 +54,10 @@ class Version1Date20261228120000Test extends TestCase {
 	private IDBConnection $db;
 
 	protected function setUp(): void {
-		$this->database = new MigratedSqliteDatabase($this, [self::OLD, self::NEW]);
+		// Version1Date20270102000000 drops the empty Dutch table from the migrated schema, so the
+		// pre-copy state this test needs is rebuilt: the old table has the new one's columns.
+		$this->database = new MigratedSqliteDatabase($this, [self::NEW]);
+		self::cloneTable($this->database, self::NEW, self::OLD);
 		$this->db       = $this->database->idbConnection();
 	}//end setUp()
 
@@ -65,6 +68,15 @@ class Version1Date20261228120000Test extends TestCase {
 	 *
 	 * @return ISchemaWrapper
 	 */
+	private static function cloneTable(MigratedSqliteDatabase $database, string $from, string $to): void {
+		$connection = $database->connection();
+		$source     = $connection->createSchemaManager()->introspectTable($from);
+		$copy       = new \Doctrine\DBAL\Schema\Table($to, $source->getColumns());
+		foreach ($connection->getDatabasePlatform()->getCreateTableSQL($copy) as $sql) {
+			$connection->executeStatement($sql);
+		}
+	}//end cloneTable()
+
 	private function schemaWith(array $tables): ISchemaWrapper {
 		// What Nextcloud's table wrapper returns: a list of Column objects, not a map keyed by name.
 		$columns = array_values($this->database->connection()->createSchemaManager()->listTableColumns(self::OLD));
