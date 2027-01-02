@@ -5338,7 +5338,6 @@ Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/MapperTenancyInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/TmloServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DelegationVerdictsInterface.php,,Kernel,,,,,Core
-Service/TranslationProjectionServiceInterface.php,,Service,,,,,Core
 Service/TranslationSearch.php,,Service,,,,,Core
 Kernel/Contracts/Core/TranslationStatusServiceInterface.php,,Kernel,,,,,Core
 Service/TranslationStores.php,,Service,,,,,Configuration
@@ -7669,6 +7668,7 @@ Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Integrations/FlowLinkServiceInterface.php,,Kernel,,,,,Integrations
+Kernel/Contracts/Core/TranslationProjectionServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel

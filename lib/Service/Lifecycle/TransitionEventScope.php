@@ -116,13 +116,7 @@ final class TransitionEventScope {
 		try {
 			$slug = $this->slugOf(kind: $kind, ref: $ref);
 		} catch (Throwable $e) {
-			$this->logger->debug(
-				message: sprintf('[TransitionEngine] %s slug not resolved, keeping the id', $kind),
-				context: [
-					strtolower($kind) => $ref,
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logUnresolved(kind: $kind, unresolved: ['ref' => $ref, 'reason' => $e->getMessage()]);
 			return $ref;
 		}
 
@@ -132,6 +126,21 @@ final class TransitionEventScope {
 
 		return $ref;
 	}//end slugOrId()
+
+	/**
+	 * Say, at debug level, that a slug did not resolve and the id is kept.
+	 *
+	 * @param string                              $kind       'Register' or 'Schema'.
+	 * @param array{ref: string, reason: string} $unresolved The id, and the lookup's failure message.
+	 *
+	 * @return void
+	 */
+	private function logUnresolved(string $kind, array $unresolved): void {
+		$this->logger->debug(
+			message: sprintf('[TransitionEngine] %s slug not resolved, keeping the id', $kind),
+			context: [strtolower($kind) => $unresolved['ref'], 'exception' => $unresolved['reason']]
+		);
+	}//end logUnresolved()
 
 	/**
 	 * The slug of the register or schema with this id, read without multitenancy for a schema.
