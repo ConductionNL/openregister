@@ -48,20 +48,8 @@ use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
 use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesService;
-use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiContractService;
-use OCA\OpenRegister\Service\ApiVersion\ApiContractServiceInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogue;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiator;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiatorInterface;
 use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator;
 use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionService;
-use OCA\OpenRegister\Service\Dbal\DatabaseIntrospectionServiceInterface;
-use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
-use OCA\OpenRegister\Service\Dbal\DbalConnectionFactoryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReferringObjectsInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolver;
@@ -79,8 +67,6 @@ use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidator;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolver;
 use OCA\OpenRegister\Service\ExternalLink\ExternalLinkResolverInterface;
-use OCA\OpenRegister\Service\Federation\ShareGrantor;
-use OCA\OpenRegister\Service\Federation\ShareGrantorInterface;
 use OCA\OpenRegister\Service\Geo\PdokGeocoder;
 use OCA\OpenRegister\Service\Geo\PdokGeocoderInterface;
 use OCA\OpenRegister\Service\Hinge\HingeAnnotationValidator;
@@ -284,18 +270,6 @@ use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionLifecycleInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionServiceInterface;
-use OCA\OpenRegister\Service\Relation\LinkExposure;
-use OCA\OpenRegister\Service\Relation\LinkExposureInterface;
-use OCA\OpenRegister\Service\Relation\ObjectRelationService;
-use OCA\OpenRegister\Service\Relation\ObjectRelationServiceInterface;
-use OCA\OpenRegister\Service\Relation\ObjectTreeService;
-use OCA\OpenRegister\Service\Relation\ObjectTreeServiceInterface;
-use OCA\OpenRegister\Service\Relation\RelationAnnotationValidator;
-use OCA\OpenRegister\Service\Relation\RelationAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\Relation\RelationGraphService;
-use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
-use OCA\OpenRegister\Service\Relation\RelationTypeResolver;
-use OCA\OpenRegister\Service\Relation\RelationTypeResolverInterface;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\NextcloudSchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
 use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
@@ -351,6 +325,10 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		...CoreDbalBindings::BINDINGS,
+		...CoreRelationBindings::BINDINGS,
+		...CoreFederationBindings::BINDINGS,
+		...CoreApiVersionBindings::BINDINGS,
 		...CoreRegisterBindings::BINDINGS,
 		...CoreSharingBindings::BINDINGS,
 		...CoreAuthorizationBindings::BINDINGS,
@@ -407,11 +385,6 @@ final class CoreServiceBindings {
 		MandateEvidenceInterface::class => MandateEvidence::class,
 		AggregationRunnerInterface::class => AggregationRunner::class,
 		WidgetAnnotationValidatorInterface::class => WidgetAnnotationValidator::class,
-		ApiCapabilitiesServiceInterface::class => ApiCapabilitiesService::class,
-		\OCA\OpenRegister\Kernel\Contracts\UploadCeilingInterface::class => ApiCapabilitiesService::class,
-		ApiContractServiceInterface::class => ApiContractService::class,
-		ApiVersionCatalogueInterface::class => ApiVersionCatalogue::class,
-		ApiVersionNegotiatorInterface::class => ApiVersionNegotiator::class,
 		LookupReadInterface::class => WriteCauseLookup::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class
 			=> \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class,
@@ -419,8 +392,6 @@ final class CoreServiceBindings {
 			=> \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights::class,
 		ConsentAnnotationValidatorInterface::class => ConsentAnnotationValidator::class,
 		DateTimeNormalizerInterface::class => DateTimeNormalizer::class,
-		DatabaseIntrospectionServiceInterface::class => DatabaseIntrospectionService::class,
-		DbalConnectionFactoryInterface::class => DbalConnectionFactory::class,
 		DeferredEntryObjectResolverInterface::class => DeferredEntryObjectResolver::class,
 		ObjectReadRightsInterface::class => ObjectReadRights::class,
 		ReferringObjectsInterface::class => ReferringObjects::class,
@@ -430,14 +401,11 @@ final class CoreServiceBindings {
 		DeletedObjectAuthorizerInterface::class => DeletedObjectAuthorizer::class,
 		ExternalLinkAnnotationValidatorInterface::class => ExternalLinkAnnotationValidator::class,
 		ExternalLinkResolverInterface::class => ExternalLinkResolver::class,
-		ShareGrantorInterface::class => ShareGrantor::class,
 		// What the sweep job and the user-removal listener ask of the sharer views.
 		\OCA\OpenRegister\Kernel\Contracts\Core\SharerViewsEndingInterface::class => \OCA\OpenRegister\Service\Rbac\SharerFolderAccess::class,
 		// What federation (FederationShareService) asks of the share checks (Y52).
-		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareGrantorInterface::class => ShareGrantor::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareCreatorCheckInterface::class
 			=> \OCA\OpenRegister\Service\Federation\ShareCreatorCheck::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\FederationShareLifetimeInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
 		FieldEncryptionHandlerInterface::class => FieldEncryptionHandler::class,
 		PdokGeocoderInterface::class => PdokGeocoder::class,
 		HingeAnnotationValidatorInterface::class => HingeAnnotationValidator::class,
@@ -550,7 +518,6 @@ final class CoreServiceBindings {
 		AnonymousEnvelopeInterface::class => AnonymousEnvelope::class,
 		DefinitionWriteRightsInterface::class => DefinitionWriteRights::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaAuthorizationRulesInterface::class => \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\SharedObjectPropertiesInterface::class => \OCA\OpenRegister\Service\Federation\CreatorPropertyFilter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DefinitionManageRightsInterface::class => DefinitionWriteRights::class,
 		DenyEnforcementModeInterface::class => DenyEnforcementMode::class,
 		DenyResolverInterface::class => DenyResolver::class,
@@ -591,12 +558,6 @@ final class CoreServiceBindings {
 		RegistryAnnotationValidatorInterface::class => RegistryAnnotationValidator::class,
 		RegistrySubscriptionLifecycleInterface::class => RegistrySubscriptionService::class,
 		RegistrySubscriptionServiceInterface::class => RegistrySubscriptionService::class,
-		LinkExposureInterface::class => LinkExposure::class,
-		ObjectRelationServiceInterface::class => ObjectRelationService::class,
-		ObjectTreeServiceInterface::class => ObjectTreeService::class,
-		RelationAnnotationValidatorInterface::class => RelationAnnotationValidator::class,
-		RelationGraphServiceInterface::class => RelationGraphService::class,
-		RelationTypeResolverInterface::class => RelationTypeResolver::class,
 		SchemaImportServiceInterface::class => SchemaImportService::class,
 		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class => \OCA\OpenRegister\Service\Shacl\ShapesBodyCheck::class,
@@ -609,7 +570,6 @@ final class CoreServiceBindings {
 		RegisterSerializerInterface::class => RegisterSerializer::class,
 		SharedMasterDataServiceInterface::class => SharedMasterDataService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class => \OCA\OpenRegister\Service\Delegation\DelegationService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\ShareExpiryInterface::class => \OCA\OpenRegister\Service\Federation\ShareLifetime::class,
 		SourceRecordResolverInterface::class => SourceRecordResolver::class,
 		SurvivorshipAnnotationValidatorInterface::class => SurvivorshipAnnotationValidator::class,
 		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,
@@ -671,12 +631,8 @@ final class CoreServiceBindings {
 			\OCA\OpenRegister\Service\Schemas\RetentionAnnotationValidator::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\RequestSecurityInterface::class => SecurityService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface::class => \OCA\OpenRegister\Service\ApiVersion\ApiVersions::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\DbalConnectionsInterface::class => DbalConnectionFactory::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\DatabaseIntrospectionInterface::class => DatabaseIntrospectionService::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\QueryPreviewInterface::class => \OCA\OpenRegister\Service\Dbal\QueryPreviewService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface::class => AggregationRunner::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\NamedAggregationInterface::class => AggregationRunner::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface::class
