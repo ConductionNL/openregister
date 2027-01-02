@@ -28,6 +28,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
@@ -86,10 +87,12 @@ class FilePublishingHandlerZipNameTest extends TestCase {
 		$container = $this->createMock(IServerContainer::class);
 		$container->method('get')->willReturn($restrictions);
 		$handler = new FilePublishingHandler(
-			objectEntityMapper: $this->createMock(MagicObjectFinderInterface::class),
-			fileMapper: $this->createMock(FileMapperInterface::class),
-			logger: new NullLogger(),
-			container: $container,
+			basics: new FilePublishingBasics(
+				objectEntityMapper: $this->createMock(MagicObjectFinderInterface::class),
+				fileMapper: $this->createMock(FileMapperInterface::class),
+				logger: new NullLogger(),
+				container: $container
+			),
 			publishedDigests: $this->passThroughDigests()
 		);
 		$handler->setFileService($files);

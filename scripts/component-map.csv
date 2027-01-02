@@ -2299,6 +2299,7 @@ Service/AnalyticsSeriesService.php,111,Service,Integrations,Integrations/Service
 Service/Anonymisation/AnonymisationBackendService.php,226,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
 Service/Anonymisation/OpenAnonymiserConnectionReport.php,0,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserConnectionReport.php,4,55,Compliance
 Service/Anonymisation/BackendInfo.php,23,Service,Compliance,Compliance/Service/Anonymisation/BackendInfo.php,2,,Compliance
+Service/Anonymisation/BackendDisclosure.php,,Service,,,,,Compliance
 Service/Anonymisation/BackendState.php,38,Service,Compliance,Compliance/Service/Anonymisation/BackendState.php,13,415,Compliance
 Kernel/Contracts/DetectorRecordInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/TextEntityDetectorInterface.php,,Kernel,,,,,Kernel
@@ -5802,6 +5803,7 @@ Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMo
 Service/File/DocumentStoreMoveOptions.php,60,Service,Service,Service/File/DocumentStoreMoveOptions.php,0,,Core
 Service/File/DocumentMoveTarget.php,51,Service,Service,Service/File/DocumentMoveTarget.php,0,,Core
 Service/File/DocumentRegisterMove.php,10,Service,Service,Service/File/DocumentRegisterMove.php,0,,Core
+Service/File/DocumentShareTagAccess.php,,Service,,,,,Core
 Service/File/DocumentStoreMovePlatform.php,57,Service,Service,Service/File/DocumentStoreMovePlatform.php,0,,Core
 Service/File/DocumentStoreMoveRecords.php,52,Service,Service,Service/File/DocumentStoreMoveRecords.php,0,,Core
 Service/File/DocumentStoreMoveContent.php,47,Service,Service,Service/File/DocumentStoreMoveContent.php,0,,Core
@@ -5854,6 +5856,7 @@ Files/Service/File/Pdf/PdfInfoText.php,,Files,,,,,Files
 Db/OriginalCustody.php,,Db,,,,,Files
 Db/OriginalCustodyMapper.php,,Db,,,,,Files
 Service/Anonymisation/OriginalCustodyService.php,,Service,,,,,Files
+Service/Anonymisation/OriginalCustodyFiles.php,,Service,,,,,Files
 Service/Anonymisation/AnonymisedCopyName.php,,Service,,,,,Files
 Service/Anonymisation/BackendMethodRule.php,27,Service,Compliance,Compliance/Service/Anonymisation/BackendMethodRule.php,0,,Compliance
 Controller/RedactionCustodyController.php,,Controller,,,,,Files
@@ -6005,6 +6008,7 @@ Service/Anonymisation/RegisterNameReader.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterMatcher.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterRun.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterSettings.php,,Service,,,,,Files
+Service/Anonymisation/PersonRegisterNames.php,,Service,,,,,Files
 Migration/Version1Date20261114230000.php,,Migration,,,,,Platform
 Service/Rules/NamedConditionScope.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeEvaluation.php,,Service,,,,,Processes
@@ -6336,6 +6340,7 @@ Service/File/FileMetadataChange.php,,Service,,,,,Files
 Service/File/FileNodeHandlers.php,,Service,,,,,Files
 Service/File/FileRename.php,,Service,,,,,Files
 Service/File/FileServicePlatform.php,,Service,,,,,Files
+Service/File/FileServiceSharing.php,,Service,,,,,Files
 Service/File/FileSession.php,,Service,,,,,Files
 Service/File/FileStorageHandlers.php,,Service,,,,,Files
 Service/File/FileTransfer.php,,Service,,,,,Files
@@ -7467,6 +7472,7 @@ Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
 Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
 Service/File/FilePublicShares.php,,Service,,,,,Files
 Service/File/FilePublicationGuard.php,,Service,,,,,Files
+Service/File/FilePublishingBasics.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
@@ -7712,6 +7718,7 @@ Service/Query/QueriedSchema.php,,Service,,,,,Core
 Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/ConfidentialityReading.php,,Service,,,,,Core
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
+Controller/Support/IntegrationEntityCall.php,,Controller,,,,,Integrations
 Service/Credential/CredentialProviderGuard.php,,Service,,,,,Integrations
 Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations

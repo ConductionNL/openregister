@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendServiceInterface;
+use OCA\OpenRegister\Service\Anonymisation\BackendDisclosure;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorRecord;
@@ -103,7 +104,7 @@ final class DetectorRecordTest extends TestCase {
 			$version = new DetectorVersion($detector);
 		}
 
-		return new BackendInfo($name, true, new ProbeResult(true, 5, null, '2026-12-06T08:00:00Z'), $version);
+		return new BackendInfo($name, true, new ProbeResult(true, 5, null, '2026-12-06T08:00:00Z'), new BackendDisclosure(detector: $version));
 	}
 
 	/**
