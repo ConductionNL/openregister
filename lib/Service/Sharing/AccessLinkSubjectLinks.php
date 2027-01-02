@@ -107,13 +107,25 @@ class AccessLinkSubjectLinks {
 			return false;
 		}
 
-		if ($link->getRevokedAt() === null) {
-			$link->setRevokedAt(new DateTime());
-			$this->mapper->update($link);
-		}
-
+		$this->revokeOnce(link: $link);
 		return true;
 	}//end revokeOn()
+
+	/**
+	 * Revoke a link now unless it is already revoked, so a second revoke keeps the first moment.
+	 *
+	 * @param AccessLink $link The link.
+	 *
+	 * @return void
+	 */
+	private function revokeOnce(AccessLink $link): void {
+		if ($link->getRevokedAt() !== null) {
+			return;
+		}
+
+		$link->setRevokedAt(new DateTime());
+		$this->mapper->update($link);
+	}//end revokeOnce()
 
 	/**
 	 * The link with this id when it sits on this subject; null when it is missing or on another subject.

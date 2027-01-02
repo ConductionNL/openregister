@@ -182,19 +182,33 @@ final class ShapeEvaluator {
 		$results = [];
 		foreach ($shape['constraints'] as [$iri, $parameters]) {
 			foreach ($this->registry->component(iri: $iri)->validate($this->data, $focus, $values, $parameters) as $value) {
-				$results[] = new ShaclResult(
-					focusNode: $focus->toRdfPhp(),
-					component: $iri,
-					shape: $shape['id'],
-					severity: $shape['targets']['severity'],
-					path: $shape['path'],
-					value: $value?->toRdfPhp(),
-				);
+				$results[] = self::resultFor(shape: $shape, focus: $focus, iri: $iri, value: $value);
 			}
 		}
 
 		return $results;
 	}//end constraintResults()
+
+	/**
+	 * The result one constraint component reports for one value of a shape.
+	 *
+	 * @param array<string, mixed>  $shape The shape.
+	 * @param Resource|Literal      $focus The focus node.
+	 * @param string                $iri   The constraint component's IRI.
+	 * @param Resource|Literal|null $value The offending value node, or null when the focus node itself fails.
+	 *
+	 * @return ShaclResult
+	 */
+	private static function resultFor(array $shape, Resource|Literal $focus, string $iri, Resource|Literal|null $value): ShaclResult {
+		return new ShaclResult(
+			focusNode: $focus->toRdfPhp(),
+			component: $iri,
+			shape: $shape['id'],
+			severity: $shape['targets']['severity'],
+			path: $shape['path'],
+			value: $value?->toRdfPhp(),
+		);
+	}//end resultFor()
 
 	/**
 	 * The results of one `sh:property` shape on each value node, one level deeper.
