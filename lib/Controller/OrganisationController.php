@@ -2052,11 +2052,7 @@ class OrganisationController extends Controller {
 			return null;
 		}
 
-		$organisation = $this->organisationMapper->findByUuid($uuid);
-		$keys = array_merge(
-			$this->changedSpecialRights(organisation: $organisation, data: $data),
-			$this->changedAdminFields(organisation: $organisation, data: $data)
-		);
+		$keys = $this->changedByMember(uuid: $uuid, data: $data);
 		if ($keys === []) {
 			return null;
 		}
@@ -2094,6 +2090,25 @@ class OrganisationController extends Controller {
 	}//end changedSpecialRights()
 
 	/**
+	 * What a member's request would change that only an administrator or the owner may.
+	 *
+	 * @param string               $uuid Organisation UUID.
+	 * @param array<string, mixed> $data The request data.
+	 *
+	 * @return string[] The names of the special rights and fields.
+	 *
+	 * @spec openspec/specs/organisation-special-rights/spec.md#requirement-only-an-administrator-or-the-owner-changes-special-rights-req-osr-005
+	 */
+	private function changedByMember(string $uuid, array $data): array {
+		$organisation = $this->organisationMapper->findByUuid($uuid);
+
+		return array_merge(
+			$this->changedSpecialRights(organisation: $organisation, data: $data),
+			$this->changedAdminFields(organisation: $organisation, data: $data)
+		);
+	}//end changedByMember()
+
+	/**
 	 * The fields a request would change that only an administrator or the owner may change.
 	 *
 	 * The request is applied to a copy and compared with the stored organisation, so a form that
@@ -2112,13 +2127,7 @@ class OrganisationController extends Controller {
 		$before = $organisation->jsonSerialize();
 		$after  = $probe->jsonSerialize();
 
-		$changed = array_keys(
-			array_filter(
-				$after,
-				static fn (mixed $value, string|int $key): bool => in_array($key, self::MEMBER_EDITABLE, true) === false && ($before[$key] ?? null) != $value,
-				ARRAY_FILTER_USE_BOTH
-			)
-		);
+		$changed = self::changedKeys(before: $before, after: $after);
 
 		if (self::otherRightsChanged(before: $before, after: $after) === true) {
 			$changed[] = 'authorization';
@@ -2130,6 +2139,24 @@ class OrganisationController extends Controller {
 
 		return array_values(array_unique($changed));
 	}//end changedAdminFields()
+
+	/**
+	 * The keys, outside what a member may edit, whose value differs between the stored and the changed organisation.
+	 *
+	 * @param array<string, mixed> $before The stored organisation, serialised.
+	 * @param array<string, mixed> $after  The organisation with the request applied.
+	 *
+	 * @return array<int, string|int>
+	 */
+	private static function changedKeys(array $before, array $after): array {
+		return array_keys(
+			array_filter(
+				$after,
+				static fn (mixed $value, string|int $key): bool => in_array($key, self::MEMBER_EDITABLE, true) === false && ($before[$key] ?? null) != $value,
+				ARRAY_FILTER_USE_BOTH
+			)
+		);
+	}//end changedKeys()
 
 	/**
 	 * Whether the authorization block changed outside the special rights and the retired ones.
