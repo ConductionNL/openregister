@@ -90,6 +90,8 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
@@ -104,6 +106,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
@@ -139,6 +142,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
@@ -408,6 +412,13 @@ class MagicMapper extends AbstractObjectMapper implements
 	 * @var ObjectIndexMapper|null|false
 	 */
 	private ObjectIndexMapper|null|false $objectIndex = false;
+
+	/**
+	 * The read side of the object index, resolved on first use; false until then, null when it cannot be had.
+	 *
+	 * @var ObjectIndexLocator|null|false
+	 */
+	private ObjectIndexLocator|null|false $objectIndexLocator = false;
 
 	/**
 	 * Rows the identifier lookup reads at most (key matches first, then id order).
@@ -1026,9 +1037,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			sql: $this->tableSql(),
 			appConfig: $this->appConfig,
 			magicMapper: $this,
-			metadataColumns: $this->slots()->metadataColumnHealer,
-			catalogue: $this->catalogue(),
-			buildLocks: fn (): ?IMemcache => $this->buildLocks()
+			options: new MagicTableHandlerOptions(
+				metadataColumns: $this->slots()->metadataColumnHealer,
+				catalogue: $this->catalogue(),
+				buildLocks: fn (): ?IMemcache => $this->buildLocks()
+			)
 		);
 	}//end initializeTableHandler()
 
@@ -1132,8 +1145,10 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			searchHandler: $this->slots()->searchHandler,
-			container: $this->container,
-			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+			lazy: new MagicFacetLazyParts(
+				container: $this->container,
+				tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+			)
 		);
 	}//end initializeFacetHandler()
 
@@ -4615,7 +4630,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			options: new MagicPostgresIndexOptions(textSearchConfig: $this->textSearch?->active())
 		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createTableIndexes()
@@ -4641,7 +4656,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			options: new MagicPostgresIndexOptions(textSearchConfig: $this->textSearch?->active())
 		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
@@ -5698,9 +5713,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			tableName: $tableName,
 			fullTableName: $this->getFullTableName(tableName: $tableName),
 			columns: $columns,
-			isPostgres: $this->onPostgres(),
-			jsonAsText: ($platform instanceof MariaDBPlatform),
-			orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform)
+			platform: new MagicTablePlatform(
+				isPostgres: $this->onPostgres(),
+				jsonAsText: ($platform instanceof MariaDBPlatform),
+				orderedJsonAsText: MagicColumnSql::reordersJsonKeys(platform: $platform)
+			)
 		);
 	}//end tableSync()
 
@@ -7569,6 +7586,29 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end objectIndex()
 
 	/**
+	 * The read side of the object index, or null when it cannot be resolved (a unit test without it).
+	 *
+	 * @return ObjectIndexLocator|null The locator.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
+	 */
+	private function objectIndexLocator(): ?ObjectIndexLocator {
+		if ($this->objectIndexLocator === false) {
+			$this->objectIndexLocator = null;
+			try {
+				$locator = $this->container->get(ObjectIndexLocator::class);
+				if ($locator instanceof ObjectIndexLocator === true) {
+					$this->objectIndexLocator = $locator;
+				}
+			} catch (\Throwable $e) {
+				$this->objectIndexLocator = null;
+			}
+		}
+
+		return $this->objectIndexLocator;
+	}//end objectIndexLocator()
+
+	/**
 	 * Find a bare identifier through the object index, when the index is complete.
 	 *
 	 * Returns ['answered' => false] when the index may not be trusted (not yet
@@ -7652,10 +7692,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @param string $identifier The identifier looked up.
 	 *
-	 * @return ObjectIndexMapper|null The index, or null to scan instead.
+	 * @return ObjectIndexLocator|null The index, or null to scan instead.
 	 */
-	private function readableObjectIndex(string $identifier): ?ObjectIndexMapper {
-		$index = $this->objectIndex();
+	private function readableObjectIndex(string $identifier): ?ObjectIndexLocator {
+		$index = $this->objectIndexLocator();
 		if ($index === null || is_numeric($identifier) === true || $index->isReadable() === false) {
 			return null;
 		}
@@ -9940,10 +9980,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 *
 	 * @param MagicCrossTableScan $scan The scan.
 	 *
-	 * @return ObjectIndexMapper|null The readable index, or null to scan.
+	 * @return ObjectIndexLocator|null The readable index, or null to scan.
 	 */
-	private function readableIndexFor(MagicCrossTableScan $scan): ?ObjectIndexMapper {
-		$index = $this->objectIndex();
+	private function readableIndexFor(MagicCrossTableScan $scan): ?ObjectIndexLocator {
+		$index = $this->objectIndexLocator();
 		if ($scan->uuids === null || $index === null || $index->isReadable() === false) {
 			return null;
 		}
@@ -9954,12 +9994,12 @@ class MagicMapper extends AbstractObjectMapper implements
 	/**
 	 * Ask the object index which tables hold a uuid batch; null when the probe failed.
 	 *
-	 * @param ObjectIndexMapper   $index The readable object index.
+	 * @param ObjectIndexLocator  $index The readable object index.
 	 * @param MagicCrossTableScan $scan  The scan, with its uuids.
 	 *
 	 * @return array|null The index's answer by unprefixed table name, or null.
 	 */
-	private function probeObjectIndex(ObjectIndexMapper $index, MagicCrossTableScan $scan): ?array {
+	private function probeObjectIndex(ObjectIndexLocator $index, MagicCrossTableScan $scan): ?array {
 		try {
 			return $index->locateUuids(
 				uuids: $scan->uuids,

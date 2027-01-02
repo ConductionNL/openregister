@@ -134,7 +134,7 @@ class ComponentRegistrarWiringTest extends TestCase
             'notifications services' => [NotificationsServiceRegistrar::BINDINGS],
             'platform mappers' => [PlatformMapperRegistrar::BINDINGS],
             'platform services' => [PlatformServiceRegistrar::BINDINGS],
-            'compliance services' => [ComplianceServiceRegistrar::BINDINGS],
+            'compliance services' => [ComplianceServiceRegistrar::bindings()],
             'configuration mappers' => [ConfigurationMapperRegistrar::BINDINGS],
             'compliance mappers' => [ComplianceMapperRegistrar::BINDINGS],
             'files mappers' => [FilesMapperRegistrar::BINDINGS],

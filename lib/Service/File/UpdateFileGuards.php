@@ -25,7 +25,8 @@ namespace OCA\OpenRegister\Service\File;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 
 /**
- * Checks a file before its content is replaced and repairs its ownership after: executable screening, the ownership check and the ownership transfer.
+ * Checks a file before its content is replaced and repairs it after: executable
+ * screening, the ownership check, the ownership transfer and the checksum record.
  *
  * @spec openspec/specs/file-actions/spec.md#requirement-file-update-guards-locks-preserves-object-tags-and-persists-or-side-metadata-separately
  */
@@ -36,10 +37,12 @@ final readonly class UpdateFileGuards {
 	 *
 	 * @param FileValidationHandler $fileValidHandler     File validation handler.
 	 * @param FileAccountInterface  $fileOwnershipHandler Hands a written file to openregister's file account.
+	 * @param FileChecksum|null     $checksum             Records the SHA-256 of the written content.
 	 */
 	public function __construct(
 		public FileValidationHandler $fileValidHandler,
 		public FileAccountInterface $fileOwnershipHandler,
+		public ?FileChecksum $checksum = null,
 	) {
 	}//end __construct()
 }//end class

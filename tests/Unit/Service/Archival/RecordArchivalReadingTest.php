@@ -112,6 +112,6 @@ final class RecordArchivalReadingTest extends TestCase {
 	 * @return void
 	 */
 	public function testComplianceBindsThePort(): void {
-		self::assertSame(RecordArchivalReading::class, ComplianceServiceBindings::BINDINGS[RecordArchivalReadingInterface::class] ?? null);
+		self::assertSame(RecordArchivalReading::class, ComplianceServiceBindings::bindings()[RecordArchivalReadingInterface::class] ?? null);
 	}//end testComplianceBindsThePort()
 }//end class

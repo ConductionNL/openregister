@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\GrantRequest;
+use OCA\OpenRegister\Service\Rbac\GrantMoments;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use OCA\OpenRegister\Service\Rbac\ObjectSharingServiceInterface;
 use OCA\OpenRegister\Service\Sharing\PlatformShareGate;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Sharing\PlatformSharePermissions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantMoments::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
@@ -124,7 +126,7 @@ final class PlatformShareGateTest extends TestCase {
 		$request = new GrantRequest(
 			type: 'user',
 			shareWith: 'tvisser',
-			terms: new GrantTerms(permissions: Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE, expiresAt: $expires, note: 'Graag voor vrijdag')
+			terms: new GrantTerms(permissions: Constants::PERMISSION_READ | Constants::PERMISSION_UPDATE, moments: new GrantMoments(expiresAt: $expires), note: 'Graag voor vrijdag')
 		);
 		$sharing = $this->createMock(ObjectSharingServiceInterface::class);
 		$sharing->expects($this->once())->method('grantWithTerms')->with($object, $request)->willReturn(['id' => 'ocinternal:41', 'permissions' => 3]);

@@ -25,10 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\OpenRegister\Service\Rules\NamedConditionScope;
 
@@ -44,18 +42,11 @@ use OCA\OpenRegister\Service\Rules\NamedConditionScope;
 final class AutoTransitionDecider {
 
 	/**
-	 * Reads the schema's lifecycle annotation.
+	 * Reads the schema's lifecycle annotation and logs an object that could not be re-read.
 	 *
-	 * @var SchemaMapperInterface
+	 * @var SchemaReading
 	 */
-	private readonly SchemaMapperInterface $schemaMapper;
-
-	/**
-	 * Logs an object that could not be re-read.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
+	private readonly SchemaReading $schemas;
 
 	/**
 	 * Constructor.
@@ -71,8 +62,7 @@ final class AutoTransitionDecider {
 		SchemaReading $schemas,
 		private readonly AutoTransitionSelector $selector,
 	) {
-		$this->schemaMapper = $schemas->schemaMapper;
-		$this->logger = $schemas->logger;
+		$this->schemas = $schemas;
 	}//end __construct()
 
 	/**
@@ -163,7 +153,7 @@ final class AutoTransitionDecider {
 			$resolver = $this->container->get(DeferredEntryObjectResolverInterface::class);
 			return $resolver->resolve(entry: $entry);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->schemas->logger->warning(
 				'[AutoTransitionRunner] Could not re-read the object to decide an automatic transition.',
 				['uuid' => $entry['uuid'], 'schema' => $entry['schema'], 'error' => $e->getMessage()]
 			);
@@ -179,9 +169,8 @@ final class AutoTransitionDecider {
 	 * @return array{0: array<string, mixed>, 1: string}|null The annotation and slug, or null when there is none.
 	 */
 	private function annotationFor(string $schema): ?array {
-		try {
-			$entity = $this->schemaMapper->find($schema, _multitenancy: false);
-		} catch (Throwable $e) {
+		$entity = $this->schemas->findQuietly(schemaRef: $schema, logAs: '');
+		if ($entity === null) {
 			return null;
 		}
 

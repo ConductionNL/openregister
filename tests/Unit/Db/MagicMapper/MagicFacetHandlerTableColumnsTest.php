@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -67,10 +68,12 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 		$handler = new MagicFacetHandler(
 			db: $db,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			tableColumns: static function (string $table) use (&$asked): array {
-				$asked[] = $table;
-				return ['portal' => true, '_uuid' => true];
-			}
+			lazy: new MagicFacetLazyParts(
+				tableColumns: static function (string $table) use (&$asked): array {
+					$asked[] = $table;
+					return ['portal' => true, '_uuid' => true];
+				}
+			)
 		);
 
 		$this->assertTrue(condition: $this->columnExists(handler: $handler, table: 'openregister_table_28_43', column: 'Portal'));
@@ -90,7 +93,7 @@ class MagicFacetHandlerTableColumnsTest extends TestCase {
 		$handler = new MagicFacetHandler(
 			db: $db,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			tableColumns: static fn (string $table): array => []
+			lazy: new MagicFacetLazyParts(tableColumns: static fn (string $table): array => [])
 		);
 
 		$this->assertFalse(condition: $this->columnExists(handler: $handler, table: 'openregister_table_1_2', column: 'portal'));

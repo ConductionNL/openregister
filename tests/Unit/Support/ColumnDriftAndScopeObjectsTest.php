@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicNullabilityChange;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCA\OpenRegister\Kernel\Contracts\Search\FileScopeInterface;
 use OCA\OpenRegister\Search\Service\Quality\NearDuplicateScope;
@@ -89,7 +90,7 @@ final class ColumnDriftAndScopeObjectsTest extends TestCase {
 			tableName: 'or_1_2',
 			fullTableName: 'oc_or_1_2',
 			columns: new MagicColumnDrift(current: ['req' => ['nullable' => true], 'opt' => ['nullable' => false]], required: []),
-			isPostgres: $postgres
+			platform: new MagicTablePlatform(isPostgres: $postgres)
 		);
 	}//end sync()
 

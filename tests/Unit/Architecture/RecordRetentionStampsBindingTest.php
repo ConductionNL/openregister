@@ -41,10 +41,10 @@ final class RecordRetentionStampsBindingTest extends TestCase {
 	 * @return void
 	 */
 	public function testComplianceBindsThePortToTheRetentionService(): void {
-		$this->assertSame(RetentionService::class, ComplianceServiceBindings::BINDINGS[RecordRetentionStampsInterface::class] ?? null);
+		$this->assertSame(RetentionService::class, ComplianceServiceBindings::bindings()[RecordRetentionStampsInterface::class] ?? null);
 		$this->assertSame(
-			ComplianceServiceBindings::BINDINGS[RetentionServiceInterface::class] ?? null,
-			ComplianceServiceBindings::BINDINGS[RecordRetentionStampsInterface::class] ?? null
+			ComplianceServiceBindings::bindings()[RetentionServiceInterface::class] ?? null,
+			ComplianceServiceBindings::bindings()[RecordRetentionStampsInterface::class] ?? null
 		);
 	}//end testComplianceBindsThePortToTheRetentionService()
 

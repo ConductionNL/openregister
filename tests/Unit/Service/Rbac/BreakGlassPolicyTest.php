@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRecipients;
 use OCA\OpenRegister\Service\Rbac\BreakGlassHistory;
 use OCA\OpenRegister\Service\Rbac\BreakGlassMoments;
 use OCA\OpenRegister\Service\Rbac\BreakGlassPolicy;
@@ -38,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassPolicy::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassTake::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassHistory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassRecipients::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassMoments::class)]
@@ -63,7 +65,7 @@ class BreakGlassPolicyTest extends TestCase {
 	 * @return BreakGlassDeclaration The declaration.
 	 */
 	private static function fourHoursRead(): BreakGlassDeclaration {
-		return new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 4 * self::HOUR, notifyUsers: ['teamlead']);
+		return new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 4 * self::HOUR, recipients: new BreakGlassRecipients(users: ['teamlead']));
 	}//end fourHoursRead()
 
 	/**
@@ -162,7 +164,7 @@ class BreakGlassPolicyTest extends TestCase {
 	public function testADeclaredPeriodLongerThanTheLimitBoundsTheRun(): void {
 		$policy = new BreakGlassPolicy(limitSeconds: self::HOUR);
 		$first  = $policy->take(
-			declaration: new BreakGlassDeclaration(verbs: ['read'], durationSeconds: self::HOUR, notifyUsers: ['teamlead']),
+			declaration: new BreakGlassDeclaration(verbs: ['read'], durationSeconds: self::HOUR, recipients: new BreakGlassRecipients(users: ['teamlead'])),
 			history: new BreakGlassHistory(grantee: 'ana', priorTakes: [], now: self::NOW)
 		);
 

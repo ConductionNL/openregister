@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\MagicMapper\LifecycleColumns;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary;
@@ -63,9 +64,9 @@ final class WalkColumnsAndSelectionObjectsTest extends TestCase {
 	public function testFlowSelectionColumnValuesDropsNullAndEmpty(): void {
 		$this->assertSame(
 			['app' => 'dossiq', 'organisation' => 'org-1'],
-			(new FlowSelection(app: 'dossiq', applicationSlug: '', organisation: 'org-1', enabled: true))->columnValues()
+			(new FlowSelection(columns: new FlowColumns(app: 'dossiq', applicationSlug: '', organisation: 'org-1'), enabled: true))->columnValues()
 		);
-		$this->assertSame(['application_slug' => '0'], (new FlowSelection(applicationSlug: '0'))->columnValues());
+		$this->assertSame(['application_slug' => '0'], (new FlowSelection(columns: new FlowColumns(applicationSlug: '0')))->columnValues());
 		$this->assertSame([], (new FlowSelection())->columnValues());
 	}//end testFlowSelectionColumnValuesDropsNullAndEmpty()
 
