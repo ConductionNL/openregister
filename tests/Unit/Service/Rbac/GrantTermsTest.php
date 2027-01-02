@@ -24,11 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use DateTime;
+use OCA\OpenRegister\Service\Rbac\GrantMoments;
 use OCA\OpenRegister\Service\Rbac\GrantTerms;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\GrantMoments::class)]
 class GrantTermsTest extends TestCase {
 
 	public function testTheDefaultsGrantReadOnlyAndAreUndated(): void {
@@ -55,7 +57,7 @@ class GrantTermsTest extends TestCase {
 
 	public function testBlankAndNonStringMomentsAreNull(): void {
 		$stamp = new DateTime('2030-01-01');
-		$dated = (new GrantTerms(expiresAt: $stamp, sharedAt: $stamp))->dated('   ', $stamp);
+		$dated = (new GrantTerms(moments: new GrantMoments(expiresAt: $stamp, sharedAt: $stamp)))->dated('   ', $stamp);
 
 		$this->assertNull($dated->expiresAt);
 		$this->assertNull($dated->sharedAt);
@@ -63,5 +65,24 @@ class GrantTermsTest extends TestCase {
 		$none = (new GrantTerms())->dated(null, 1700000000);
 		$this->assertNull($none->expiresAt);
 		$this->assertNull($none->sharedAt);
+	}
+
+	public function testTheTermsExposeTheirMomentsAndNoteAsTheirOwnFields(): void {
+		$ends  = new DateTime('2030-06-01');
+		$since = new DateTime('2030-01-01');
+		$terms = new GrantTerms(permissions: 3, verbs: ['use'], moments: new GrantMoments(expiresAt: $ends, sharedAt: $since), note: 'Zie bijlage');
+
+		$this->assertSame($ends, $terms->expiresAt);
+		$this->assertSame($since, $terms->sharedAt);
+		$this->assertSame('Zie bijlage', $terms->note);
+		$this->assertSame(3, $terms->permissions);
+		$this->assertSame(['use'], $terms->verbs);
+	}
+
+	public function testMomentsDefaultToNoEndAndNoShareTime(): void {
+		$moments = new GrantMoments();
+
+		$this->assertNull($moments->expiresAt);
+		$this->assertNull($moments->sharedAt);
 	}
 }
