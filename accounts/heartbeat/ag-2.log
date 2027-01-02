@@ -380,3 +380,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T09:39:46Z ag-2 run-end 1m reason:other: budget-stop, week 98% stories:
 2027-01-02T10:30:16Z ag-2 budget-stop n/a/99
 - 2027-01-02T10:30:16Z ag-2 run-end 1m reason:other: budget-stop, week at 99% stories:
+2027-01-02T12:30:51Z ag-2 budget-stop n/a/99
+- 2027-01-02T12:30:51Z ag-2 run-end 1m reason:other: budget-stop, week at 99% stories:

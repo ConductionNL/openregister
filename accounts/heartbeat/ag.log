@@ -2212,3 +2212,16 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T11:43:53Z ag-4 budget-stop n/a/99
 - 2027-01-02T11:43:53Z ag-4 run-end 0m reason:other: budget-stop, account ag week 99% (USAGE 11:07Z) stories:none
 2027-01-02T11:51:36Z ag-5 budget-stop n/a/99
+2027-01-02T12:06:34Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T12:06:34Z ag-7 budget-stop n/a/99
+- 2027-01-02T12:06:34Z ag-7 run-end 0m reason:other: budget-stop, account ag week 99% (USAGE 11:07Z; a week figure cannot fall before its Jan 5 reset) stories:none
+2027-01-02T12:12:49Z ag-8 budget-stop n/a/99
+- 2027-01-02T12:12:49Z ag-8 run-end 1m reason:other: budget-stop, week at 99% per USAGE.md 12:07Z stories:
+2027-01-02T12:22:48Z ag-1 budget-stop n/a/99
+- 2027-01-02T12:22:48Z ag-1 run-end 1m reason:budget-stop week 99% stories:none
+2027-01-02T12:41:02Z ag-3 start config skill:yes reviewskill:no
+2027-01-02T12:41:02Z ag-3 budget-stop n/a/99
+- 2027-01-02T12:41:02Z ag-3 run-end 1m reason:other: budget stop, week 99% (USAGE 12:07Z) stories:none
+2027-01-02T12:52:03Z ag-5 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T12:52:03Z ag-5 budget-stop n/a/99
+- 2027-01-02T12:52:03Z ag-5 run-end 1m reason:budget week 99% stories:none
