@@ -2308,3 +2308,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 - 2027-01-02T14:21:06Z rn-4 end ConductionNL/dossiq#11332 two slices as PRs dossiq#11643 (PreSaveBlock trait) and dossiq#11650 (PipelinqGateway interface), both Refs, claim kept, next: CaseTypeHandling and ServiceAccount
 - 2027-01-02T14:21:06Z rn-4 reviews launchpad#5427 APPROVE (2 un-PR'd commits read in full), pipelinq#7283 CHANGES (duplicates base c5f22b099), dossiq#11629 and portaliq#6463 held (required checks red or running)
 - 2027-01-02T14:21:06Z rn-4 run-end 34m reason:other: time used on two slices and three reviews; openregister#24634 and integriq#6348 conflicts (about 1,200 and 1,000 lines) did not fit the time left stories:ConductionNL/dossiq#11332
+2027-01-02T14:24:36Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
