@@ -2212,3 +2212,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2026-12-30T19:50:49Z rn-3 start
 2026-12-30T19:50:49Z rn-3 budget-stop n/a/99
 - 2026-12-30T19:50:49Z rn-3 run-end 1m reason:other: budget-stop, week at 99% (USAGE 19:07Z) stories:none
+2027-01-02T09:03:09Z rn-5 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
