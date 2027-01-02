@@ -2981,3 +2981,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T15:42:41Z rc-1 run-end 30m reason:other: session wind-down after two reviews and two own-PR fixes stories:none
 2027-01-02T15:45:01Z rc-1 end ConductionNL/humaniq#2337 APPROVE (promotion, by its parts)
 - 2027-01-02T15:45:01Z rc-1 run-end 24m reason:other: stopped before the 45 minutes, context and tool budget of this session stories:none
+2027-01-02T15:44:34Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
