@@ -75,7 +75,7 @@ class HandoffCaseTypeOptionalFieldTest extends TestCase {
 	private function bindings(): HandoffBindings {
 		return new HandoffBindings(
 			providers: new HandoffProviders(
-				semanticTypeResolver: $this->createMock(originalClassName: SemanticTypeResolverInterface::class),
+				semanticTypeResolver: $this->createMock(type: SemanticTypeResolverInterface::class),
 				mappingEvaluator: new HandoffMappingEvaluator()
 			)
 		);

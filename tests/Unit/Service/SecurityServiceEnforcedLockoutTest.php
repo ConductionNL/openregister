@@ -52,13 +52,13 @@ class SecurityServiceEnforcedLockoutTest extends TestCase {
 			'hardening_auth_attempts_identity' => 1,
 		];
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(type: IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			callback: static fn (string $app, string $key, int $default): int => ($administered[$key] ?? $default)
 		);
 
 		$store = [];
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(type: ICache::class);
 		$cache->method('get')->willReturnCallback(
 			callback: static function (string $key) use (&$store): mixed {
 				return ($store[$key] ?? null);
@@ -71,12 +71,12 @@ class SecurityServiceEnforcedLockoutTest extends TestCase {
 			}
 		);
 
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(type: ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($cache);
 
 		return new SecurityService(
 			cacheFactory: $cacheFactory,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 			hardeningPolicy: new HardeningPolicy(appConfig: $appConfig)
 		);
 	}//end serviceWithAdministeredLockout()
