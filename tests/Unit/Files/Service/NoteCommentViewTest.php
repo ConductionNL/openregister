@@ -94,7 +94,23 @@ class NoteCommentViewTest extends TestCase {
 		$this->assertSame('ext-9', $note['externalId']);
 	}//end testANoteWithoutASessionIsNobodysOwn()
 
-	private function comment(string $actorType, ?array $metaData): IComment&MockObject {
+	public function testALockedNoteNamesWhoLockedItAndWhen(): void {
+		$this->users->method('get')->with('alice')->willReturn($this->user(uid: 'alice', name: 'Alice A.'));
+		$this->session->method('getUser')->willReturn(null);
+
+		$note = $this->view->commentToArray(comment: $this->comment(
+			actorType: 'users',
+			metaData: ['lock' => ['by' => 'alice', 'at' => '2027-01-02T03:04:05+00:00']],
+			verb: NoteLockService::LOCKED_VERB
+		));
+
+		$this->assertTrue($note['locked']);
+		$this->assertSame('alice', $note['lockedBy']);
+		$this->assertSame('Alice A.', $note['lockedByDisplayName']);
+		$this->assertSame('2027-01-02T03:04:05+00:00', $note['lockedAt']);
+	}//end testALockedNoteNamesWhoLockedItAndWhen()
+
+	private function comment(string $actorType, ?array $metaData, string $verb = 'comment'): IComment&MockObject {
 		$comment = $this->createMock(IComment::class);
 		$comment->method('getId')->willReturn('5');
 		$comment->method('getMessage')->willReturn('hello');
@@ -104,7 +120,7 @@ class NoteCommentViewTest extends TestCase {
 		$comment->method('getMetaData')->willReturn($metaData);
 		$comment->method('getParentId')->willReturn('0');
 		$comment->method('getChildrenCount')->willReturn(0);
-		$comment->method('getVerb')->willReturn('comment');
+		$comment->method('getVerb')->willReturn($verb);
 
 		return $comment;
 	}//end comment()
