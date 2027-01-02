@@ -2220,11 +2220,26 @@ class OrganisationController extends Controller {
 			$list = $value;
 		}
 
-		$holders = array_values(array_unique(array_map(callback: 'strval', array: $list)));
+		$holders = array_values(array_unique(array_map(callback: self::holderName(...), array: $list)));
 		sort($holders);
 
 		return $holders;
 	}//end sortedHolders()
+
+	/**
+	 * One holder of a right as a string; a value that is not a scalar is compared by its JSON.
+	 *
+	 * @param mixed $holder The holder entry.
+	 *
+	 * @return string
+	 */
+	private static function holderName(mixed $holder): string {
+		if (is_scalar($holder) === true) {
+			return (string) $holder;
+		}
+
+		return (string) json_encode($holder);
+	}//end holderName()
 
 	/**
 	 * Apply every field of an update request to the organisation.
