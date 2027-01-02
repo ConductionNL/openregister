@@ -91,12 +91,9 @@ final class SourceSchemaIds {
 			return $ref;
 		}
 
-		$key = self::cacheKey(ref: $ref, register: $register);
-		if (array_key_exists($key, self::$schemaIdCache) === true) {
-			return self::$schemaIdCache[$key];
-		}
+		$cached = self::$schemaIdCache[self::cacheKey(ref: $ref, register: $register)] ?? null;
 
-		return $this->lookupSchemaId(ref: $ref, register: $register);
+		return $cached ?? $this->lookupSchemaId(ref: $ref, register: $register);
 	}//end resolve()
 
 	/**

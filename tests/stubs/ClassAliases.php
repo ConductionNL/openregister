@@ -187,6 +187,11 @@ namespace OCA\OpenRegister\Service\ObjectSource {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface OrganisationUsageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
 	}
 }
