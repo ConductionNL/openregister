@@ -2975,6 +2975,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T07:46Z jc-7 end ConductionNL/decidiq#3795 reviews: APPROVE learniq#4703, dossiq#11482, dossiq#11481, pipelinq#7178, dossiq#11477, dossiq#11476, dossiq#11471, portaliq#6295; FIXED decidiq#3795 (gate 16 spec tags, recount activity l10n); accepted planninq#2076 for jc-4; HOLD shillinq#5583 (gate 53 vendored schema, waits on .github#1515)
 - 2027-01-02T07:46Z jc-7 run-end 40m reason:other: 45-minute window used by reviews stories:none
 2027-01-02T07:15:15Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:54:25Z jc-8 end ConductionNL/portaliq#6177 last three slices as PRs #6303 #6305 #6306; openregister#19436 main merged in (702efa72), PR next; reviews: approved portaliq#6258 keepiq#3316 versioniq#1635 pipelinq#7177 pipelinq#7176, held shillinq#5560 and openregister#24394 (required check red, base unread)
+- 2027-01-02T07:54:25Z jc-8 run-end 41m reason:other: 45 minutes used stories:ConductionNL/portaliq#6177,ConductionNL/openregister#19436
 2027-01-02T07:32:48Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T07:41:17Z jc-2 end ConductionNL/.github#1517 PR opened on ConductionNL/tables fix/review-P01
 - 2027-01-02T07:41:17Z jc-2 run-end 25m reason:other: one story built, review claim lost, no further budget used stories:ConductionNL/.github#1517
@@ -2982,3 +2984,9 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T07:46:57Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T08:19:30Z jc-4 end ConductionNL/portaliq#6179 PR portaliq#6313 (four methods split); ConductionNL/humaniq#1913 PRs humaniq#2318, #2319, #2320 (phpmd static access slices); reviews: shillinq#5594 CHANGES, humaniq#2315, openregister#24419, dossiq#11497, #11496, #11495, pipelinq#7184, openregister#24547 APPROVE; .github#1515 HOLD (required check red)
 - 2027-01-02T08:19:30Z jc-4 run-end 34m reason:other: review queue empty and the listed stories' work done or claimed by siblings stories:ConductionNL/portaliq#6179,ConductionNL/humaniq#1913
+- 2027-01-02T08:01:37Z jc-3 end ConductionNL/portaliq#6183 slices NextcloudSecondStep (PR 6317), LocationAnswer (PR 6318); reviews approved: thematiq#4783, openregister#24529, dossiq#11494
+- 2027-01-02T08:01:37Z jc-3 run-end 47m reason:auto-mode refused one review post (dossiq#11454, unclaimed), otherwise time used stories:ConductionNL/portaliq#6183
+2027-01-02T08:00:41Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:04:53Z jc-6 run-end 12m reason:other: ended early, only resolved the merge conflict on shillinq#5082 (gate 53 red is a vendored-schema lag, PR touches no manifest); reviews and stories not started stories:ConductionNL/shillinq#5082
+2027-01-02T08:08:05Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:14:20Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
