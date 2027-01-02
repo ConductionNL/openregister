@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Confidentiality;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Service\ConditionMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConditionMatcherInterface;
 use Psr\Log\LoggerInterface;
 
 /**
