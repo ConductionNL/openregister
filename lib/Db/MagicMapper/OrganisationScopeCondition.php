@@ -44,7 +44,7 @@ final class OrganisationScopeCondition {
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-multi-tenancy-integration-with-scopes
 	 */
 	public function apply(IQueryBuilder $qb, array $scope, mixed $orAlso = null): void {
-		if ($scope['mode'] === MagicOrganizationHandler::SCOPE_ALL) {
+		if ($scope['mode'] === OrganisationScopeResolverInterface::SCOPE_ALL) {
 			return;
 		}
 
@@ -65,11 +65,11 @@ final class OrganisationScopeCondition {
 	 * @return mixed The condition.
 	 */
 	private function condition(IQueryBuilder $qb, array $scope): mixed {
-		if ($scope['mode'] === MagicOrganizationHandler::SCOPE_NONE) {
+		if ($scope['mode'] === OrganisationScopeResolverInterface::SCOPE_NONE) {
 			return '1 = 0';
 		}
 
-		if ($scope['mode'] === MagicOrganizationHandler::SCOPE_NULL_ONLY) {
+		if ($scope['mode'] === OrganisationScopeResolverInterface::SCOPE_NULL_ONLY) {
 			return $qb->expr()->isNull('t._organisation');
 		}
 
@@ -78,7 +78,7 @@ final class OrganisationScopeCondition {
 
 		// Condition 2: objects with no organisation, for admins and for a
 		// register-cascade grant (admitOrganisationless()).
-		if ($scope['mode'] === MagicOrganizationHandler::SCOPE_IN_OR_NULL) {
+		if ($scope['mode'] === OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL) {
 			$conditions[] = $qb->expr()->isNull('t._organisation');
 		}
 
