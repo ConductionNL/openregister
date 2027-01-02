@@ -7744,3 +7744,12 @@ Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
+Db/ObjectEntity/ObjectRecordFields.php,,Db,,,,,Kernel
+Db/ObjectEntity/ObjectRenderFields.php,,Db,,,,,Kernel
+Db/Schema/SchemaAccessFields.php,,Db,,,,,Kernel
+Db/Schema/SchemaAnnotationKeys.php,,Db,,,,,Kernel
+Db/Schema/SchemaDocumentFields.php,,Db,,,,,Kernel
+Db/Schema/SchemaIdentityFields.php,,Db,,,,,Kernel
+Db/Task/TaskProvenanceFields.php,,Db,,,,,Processes
+Db/Task/TaskRoutingFields.php,,Db,,,,,Processes
+Db/Task/TaskWorkFields.php,,Db,,,,,Processes
