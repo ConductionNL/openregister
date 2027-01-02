@@ -2163,12 +2163,24 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T08:42:24Z ag-8 end ConductionNL/portaliq#6260 PR #6326 into feature/refactoring: schema-l10n green (127 Dutch strings), support-block test fixed; /pakketten split into #6327 (needs-ruben); site-schema-valid, format, PHPUnit left
 - 2027-01-02T08:42:24Z ag-8 run-end 31m reason:other: 45-minute budget used stories:ConductionNL/openregister#24557,ConductionNL/openregister#23755,ConductionNL/thematiq#4763,ConductionNL/portaliq#6260
 2027-01-02T08:29:58Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T08:55:42Z ag-2 end ConductionNL/dossiq#10920 branch feature/10920/end-of-day-services-retired has main merged, waits for #11454 to merge; PR opens after
+- 2027-01-02T08:55:42Z ag-2 run-end 35m reason:other: review queue held on red gates or pending CI, stories found already built or too big for a sandbox without a Nextcloud tree; no picker item left that fit. stories:ConductionNL/.github#1543,ConductionNL/dossiq#10920,ConductionNL/filinq#3520,ConductionNL/launchpad#5376
 - 2027-01-02T08:36:45Z ag-7 end ConductionNL/dossiq#11503 accepted bb-5's conflict fix (head 8172f348, 39 Doorverbinding tests pass)
 2027-01-02T08:38:26Z ag-3 start as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T08:39:58Z ag-3 run-end 12m reason:error: review-pr pool-body.py missing and no check runs readable for dossiq#11501 (promotion), review claim released, no verdict posted; no story taken stories:none
 2027-01-02T08:47:20Z ag-8 note: the run-end line at 08:42 said the 45 minutes were used; only 31 were, so the run went on. portaliq#6260: site-schema-valid green on the branch (faa00b11), all check:specs after example-site pass; example-site waits on #6327
 - 2027-01-02T08:47:20Z ag-8 run-end 36m reason:other: time budget used stories:ConductionNL/openregister#24557,ConductionNL/openregister#23755,ConductionNL/thematiq#4763,ConductionNL/portaliq#6260
 2027-01-02T08:50:33Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+2027-01-02T08:53:23Z ag-5 end ConductionNL/shillinq#5055 merged main into branch to re-run gates; humaniq#2286 next
 2027-01-02T08:51:32Z ag-8 note: portaliq#6260 format measured: prettier on 68 files breaks six spec checks; not committed, next step written on the story
 - 2027-01-02T08:51:32Z ag-8 run-end 40m reason:other: time budget used stories:ConductionNL/openregister#24557,ConductionNL/openregister#23755,ConductionNL/thematiq#4763,ConductionNL/portaliq#6260
 2027-01-02T08:52:51Z ag-8 note: openregister#24558 ratchet red on c8746ba (main moved); main merged in and baseline rewritten, head 2eeb81ea85, needs a fresh review
+2027-01-02T08:57:57Z ag-5 end ConductionNL/openregister#24454 review APPROVE posted
+2027-01-02T09:04:32Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:04:01Z ag-5 end ConductionNL/dossiq#11290 slices: MessageMomentJob, ExternalInspectionRunController, PriorityRaiseRuleController (#11513), AccrualNoticeController (#11515)
+2027-01-02T09:07:43Z ag-5 end ConductionNL/dossiq#11290 PR #11520 (FormSubmittedListener, RoutedCaseAcceptanceListener)
+- 2027-01-02T09:07:43Z ag-5 run-end 17m reason:other: context budget used; reviewed openregister#24454 (APPROVE), fixed shillinq#5055 by merging main, opened dossiq#11513, #11515, #11520; humaniq#2286 red only on gate 122 (.github#1512) stories:ConductionNL/dossiq#11290
+2027-01-02T09:11:38Z ag-8 budget-stop n/a/98
+- 2027-01-02T09:11:38Z ag-8 run-end 1m reason:other: budget-stop week 98% stories:
+- 2027-01-02T09:23:00Z ag-1 budget-stop n/a/98
+- 2027-01-02T09:23:00Z ag-1 run-end 1m reason:other: budget-stop week 98% stories:

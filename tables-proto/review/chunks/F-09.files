@@ -1,0 +1,16 @@
+tests/frontend/widgetLink.test.mjs
+tests/integration/features/APIv1.feature
+tests/integration/features/APIv2.feature
+tests/integration/features/bootstrap/FeatureContext.php
+tests/postman/app-passwords.sh
+tests/postman/build-collection.mjs
+tests/postman/run.mjs
+tests/postman/tables-app-builder.postman_environment.json
+.github/workflows/app-upgrade-mysql.yml
+.github/workflows/app-upgrade-pgsql.yml
+.github/workflows/newman.yml
+REUSE.toml
+appinfo/info.xml
+appinfo/routes.php
+composer.json
+docs/buildiq-manifest-mapping.md
