@@ -2004,6 +2004,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function renderFoundObject(ObjectEntity $object, ObjectFindRequest $request): ObjectEntity
     {
+        $renderRequest = $this->foundObjectRenderRequest(request: $request);
+
+        // AVG / GDPR per-access read logging (verwerkingenlogging). Fail-soft and
+        // gated on the schema's `x-openregister-processing` opt-in.
+        $this->logProcessingRead(object: $object);
+
+        return $this->read->renderHandler->render(
+            entity: $object,
+            request: $renderRequest,
+            _rbac: $request->rbac,
+            _multitenancy: $request->multitenancy
+        );
+    }//end renderFoundObject()
+
+    /**
+     * The render request for a found object, preloading the current register and schema.
+     *
+     * @param ObjectFindRequest $request The find request; its `extend` selects what to render.
+     *
+     * @return RenderRequest
+     *
+     * @throws RuntimeException When no schema is current.
+     */
+    private function foundObjectRenderRequest(ObjectFindRequest $request): RenderRequest
+    {
         $registers = null;
         if ($this->currentRegister !== null) {
             $registers = [$this->currentRegister->getId() => $this->currentRegister];
@@ -2013,23 +2038,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new RuntimeException('Schema must be set before rendering entity.');
         }
 
-        $schemas = [$this->currentSchema->getId() => $this->currentSchema];
-
-        // AVG / GDPR per-access read logging (verwerkingenlogging). Fail-soft and
-        // gated on the schema's `x-openregister-processing` opt-in.
-        $this->logProcessingRead(object: $object);
-
-        return $this->read->renderHandler->render(
-            entity: $object,
-            request: new RenderRequest(
-                selection: new RenderSelection(extend: $request->extend, filter: [], fields: [], unset: []),
-                preloads: new RenderPreloads(registers: $registers, schemas: $schemas, objects: []),
-                path: new RenderPath(depth: 0, visitedIds: [])
-            ),
-            _rbac: $request->rbac,
-            _multitenancy: $request->multitenancy
+        return new RenderRequest(
+            selection: new RenderSelection(extend: $request->extend, filter: [], fields: [], unset: []),
+            preloads: new RenderPreloads(registers: $registers, schemas: [$this->currentSchema->getId() => $this->currentSchema], objects: []),
+            path: new RenderPath(depth: 0, visitedIds: [])
         );
-    }//end renderFoundObject()
+    }//end foundObjectRenderRequest()
 
     /**
      * Record an AVG processing-log entry for a single object read.
