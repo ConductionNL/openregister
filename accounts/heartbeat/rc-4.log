@@ -1207,3 +1207,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T08:51:17Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:00:43Z rc-4 end ConductionNL/.github#1593 rename done, tables#186 opened
 - 2027-01-02T09:00:43Z rc-4 run-end 25m reason:other: dossiq#11462 and openregister#24394 held (CI not green on head); one story built, session ended early by tool limit stories:ConductionNL/.github#1593
+2027-01-02T11:52:00Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
