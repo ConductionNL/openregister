@@ -3853,11 +3853,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         $notSupplied = $this->excusedFromValidation(object: $object, schema: $schema, draftPolicy: $draftPolicy, isDraft: $isDraft);
 
-        $result = $this->validateHandler->validateObject(
-            object: $this->notSupplied()->stripForValidation(object: $object),
-            schema: $schema,
-            notSupplied: $notSupplied
-        );
+        $stripped = $this->notSupplied()->stripForValidation(object: $object);
+        $result   = $this->validateHandler->validateObject(object: $stripped, schema: $schema, notSupplied: $notSupplied);
 
         $this->refuseAnInvalidResult(result: $result);
     }//end validateObjectIfRequired()
@@ -4875,11 +4872,24 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             access: new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy),
             retentionSweep: $_retentionSweep
         );
-        return $this->preservingScope(operation: function () use ($request, $deletion): bool {
-            $this->enterDeleteScope(register: $deletion->target->register, schema: $deletion->target->schema);
-            return $this->deleteRequested(request: $request, permanent: $deletion->permanent);
-        });
+        return $this->preservingScope(
+            operation: fn (): bool => $this->deleteInItsScope(request: $request, deletion: $deletion)
+        );
     }//end deleteObject()
+
+    /**
+     * Run one requested delete inside the caller's register and schema scope.
+     *
+     * @param ObjectDeleteRequest     $request  The delete request.
+     * @param PublishedObjectDeletion $deletion The deletion it was built from: its target and whether it is permanent.
+     *
+     * @return bool Whether the deletion was successful.
+     */
+    private function deleteInItsScope(ObjectDeleteRequest $request, PublishedObjectDeletion $deletion): bool
+    {
+        $this->enterDeleteScope(register: $deletion->target->register, schema: $deletion->target->schema);
+        return $this->deleteRequested(request: $request, permanent: $deletion->permanent);
+    }//end deleteInItsScope()
 
     /**
      * Open the scope of one delete: drop a pending schema reference and apply the caller's register and schema.
