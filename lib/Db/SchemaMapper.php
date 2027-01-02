@@ -31,18 +31,19 @@ use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
 use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
 use OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads;
 use OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationSteps;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperCaches;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
+use OCA\OpenRegister\Db\SchemaMapper\ScopedPropertyGate;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSavePreparation;
 use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
@@ -53,10 +54,7 @@ use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Schemas\ScopedField;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration;
-use OCA\OpenRegister\Service\Schemas\ScopedPropertyException;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -66,7 +64,6 @@ use OCP\DB\Exception as DBException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -126,16 +123,6 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private const MAX_IN_LIST_SIZE = 1000;
 
 	/**
-	 * The warning recorded per dropped configuration key, by why it was dropped; unknown keys first.
-	 *
-	 * @var array<string, string>
-	 */
-	private const DROPPED_KEY_MESSAGES = [
-		'unknown' => 'The configuration key "%s" is not a declared x-openregister-* key and was dropped.',
-		'refused' => 'The value of configuration key "%s" was invalid, so it was dropped or only partly kept.',
-	];
-
-	/**
 	 * App configuration for multi-tenancy settings
 	 *
 	 * Used by MultiTenancyTrait to check multi-tenancy status.
@@ -173,32 +160,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private ?SchemaSaveCheckState $saveChecks = null;
 
 	/**
-	 * Cross-request cache of stored rows, keyed on id and `updated` stamp.
+	 * The stored-row, list-answer and probe-answer caches, across requests.
 	 *
-	 * @var SchemaRowCache
+	 * @var SchemaMapperCaches
 	 */
-	private SchemaRowCache $rowCache;
-
-	/**
-	 * Probe answers kept across requests, under the shared catalogue generation.
-	 *
-	 * @var MagicCatalogueCache|null
-	 */
-	private ?MagicCatalogueCache $lookups = null;
-
-	/**
-	 * The cache factory the cross-request caches are built from.
-	 *
-	 * @var ICacheFactory|null
-	 */
-	private ?ICacheFactory $cacheFactory;
-
-	/**
-	 * The encoded parameterless list a signed-in reader gets, across requests.
-	 *
-	 * @var SchemaListAnswerCache
-	 */
-	private SchemaListAnswerCache $listAnswers;
+	private SchemaMapperCaches $caches;
 
 	/**
 	 * Event dispatcher for schema events.
@@ -297,9 +263,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			calendarDates: $services->options->checks?->calendarDates(),
 			shapesBodies: $services->options->checks?->shapesBodies()
 		);
-		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->options->cacheFactory);
-		$this->cacheFactory       = $services->options->cacheFactory;
-		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->options->cacheFactory);
+		$this->caches             = new SchemaMapperCaches(cacheFactory: $services->options->cacheFactory);
 	}//end assignServices()
 
 	/**
@@ -645,7 +609,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function storedRowOf(array $probe): ?array {
-		$cached = $this->rowCache->get(probe: $probe);
+		$cached = $this->caches->rows->get(probe: $probe);
 		if ($cached !== null) {
 			return $cached;
 		}
@@ -655,7 +619,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return null;
 		}
 
-		$this->rowCache->put(row: $row);
+		$this->caches->rows->put(row: $row);
 		return $row;
 	}//end storedRowOf()
 
@@ -1097,7 +1061,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function scopedReadColumns(): array {
-		if ($this->rowCache->isAvailable() === true) {
+		if ($this->caches->rows->isAvailable() === true) {
 			return SchemaRowCache::PROBE_COLUMNS;
 		}
 
@@ -1118,7 +1082,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function firstStoredResolved(IQueryBuilder $qb): ?Schema {
-		if ($this->rowCache->isAvailable() === false) {
+		if ($this->caches->rows->isAvailable() === false) {
 			return $this->firstResolved(qb: $qb);
 		}
 
@@ -1191,22 +1155,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return MagicCatalogueCache The cache; a disabled one without a cache factory.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) fromFactory() is the named constructor of the cache.
-	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	private function lookups(): MagicCatalogueCache {
-		if ($this->lookups !== null) {
-			return $this->lookups;
-		}
-
-		$this->lookups = new MagicCatalogueCache(local: null, shared: null);
-		if ($this->cacheFactory !== null) {
-			$version       = $this->appConfig->getValueString('openregister', 'installed_version', '');
-			$this->lookups = MagicCatalogueCache::fromFactory(factory: $this->cacheFactory, version: $version);
-		}
-
-		return $this->lookups;
+		return $this->caches->lookups(version: fn (): string => $this->appConfig->getValueString('openregister', 'installed_version', ''));
 	}//end lookups()
 
 	/**
@@ -1543,7 +1495,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// load: a changed parent changes each child composed from it.
 		$this->findCache->forget(entityId: $schemaId);
 		$this->forgetRequestLoads();
-		$this->rowCache->forget(schemaId: $schemaId);
+		$this->caches->rows->forget(schemaId: $schemaId);
 		$this->lookups()->bump();
 	}//end clearFindCache()
 
@@ -1562,7 +1514,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function listAnswerKey(string $caller): ?string {
-		if ($this->listAnswers->isAvailable() === false) {
+		if ($this->caches->listAnswers->isAvailable() === false) {
 			return null;
 		}
 
@@ -1573,7 +1525,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$rows    = self::idAndUpdatedRows(qb: $qb);
 		$version = $this->appConfig->getValueString('openregister', 'installed_version');
 
-		return $this->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
+		return $this->caches->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
 	}//end listAnswerKey()
 
 	/**
@@ -1606,7 +1558,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function cachedListAnswer(string $key): ?string {
-		return $this->listAnswers->get(key: $key);
+		return $this->caches->listAnswers->get(key: $key);
 	}//end cachedListAnswer()
 
 	/**
@@ -1621,7 +1573,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function keepListAnswer(string $key, string $encoded): void {
-		$this->listAnswers->put(key: $key, encoded: $encoded);
+		$this->caches->listAnswers->put(key: $key, encoded: $encoded);
 	}//end keepListAnswer()
 
 	/**
@@ -1634,7 +1586,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function forgetRequestLoads(): void {
 		$this->memo->forgetLoads();
 		$this->findCache->forgetAll();
-		$this->listAnswers->forget();
+		$this->caches->listAnswers->forget();
 	}//end forgetRequestLoads()
 
 	/**
@@ -1844,7 +1796,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return array<int|string, Schema>
 	 */
 	private function schemasWithIds(array $ids): array {
-		if ($this->rowCache->isAvailable() === true) {
+		if ($this->caches->rows->isAvailable() === true) {
 			return $this->cachedSchemasWithIds(ids: $ids);
 		}
 
@@ -1922,13 +1874,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$entities = [];
 		$rows     = [];
 		foreach ($probes as $probe) {
-			$entity = $this->rowCache->entity(probe: $probe);
+			$entity = $this->caches->rows->entity(probe: $probe);
 			if ($entity !== null) {
 				$entities[$probe['id']] = $entity;
 				continue;
 			}
 
-			$rows[$probe['id']] = $this->rowCache->get(probe: $probe);
+			$rows[$probe['id']] = $this->caches->rows->get(probe: $probe);
 		}
 
 		return [$entities, $rows];
@@ -1979,7 +1931,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$schema = Schema::fromRow($rows[$id]);
-		$this->rowCache->keepEntity(row: $rows[$id], entity: $schema);
+		$this->caches->rows->keepEntity(row: $rows[$id], entity: $schema);
 		return $schema;
 	}//end probedSchema()
 
@@ -2016,7 +1968,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$result = $qb->executeQuery();
 		$rows   = [];
 		while (($row = $result->fetch()) !== false) {
-			$this->rowCache->put(row: $row);
+			$this->caches->rows->put(row: $row);
 			$rows[$row['id']] = $row;
 		}
 
@@ -2476,7 +2428,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->setOwnerOnCreate(entity: $entity);
 
 		$entity = parent::insert(entity: $entity);
-		$this->listAnswers->forget();
+		$this->caches->listAnswers->forget();
 		$this->lookups()->bump();
 
 		// Dispatch creation event.
@@ -2508,7 +2460,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws ScopedPropertyException When a scope is not the caller's, or is full.
+	 * @throws \OCA\OpenRegister\Service\Schemas\ScopedPropertyException When a scope is not the caller's, or is full.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
@@ -2517,40 +2469,14 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return;
 		}
 
-		$governance = new ScopedPropertyGovernance(
-			userSession: $this->userSession,
-			groupManager: $this->groupManager,
-			appConfig: $this->appConfig
-		);
-
-		foreach ($this->scopedProperties(schema: $entity) as $name => $scope) {
-			$governance->assertMayAddAtScope(scope: $scope, path: (string)$name);
-			$governance->assertBelowCeiling(schema: $entity, field: new ScopedField(property: (string)$name, scope: $scope));
-		}
+		(new ScopedPropertyGate(
+			governance: new ScopedPropertyGovernance(
+				userSession: $this->userSession,
+				groupManager: $this->groupManager,
+				appConfig: $this->appConfig
+			)
+		))->assertGoverned(schema: $entity);
 	}//end assertScopedPropertiesAreGoverned()
-
-	/**
-	 * The scope each scoped property declares, trimmed, by property name.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int|string, string>
-	 */
-	private function scopedProperties(Schema $schema): array {
-		$scopes = [];
-		foreach ($schema->getProperties() as $name => $property) {
-			$scope = null;
-			if (is_array($property) === true) {
-				$scope = ($property[ScopedPropertyDeclaration::ANNOTATION] ?? null);
-			}
-
-			if (is_string($scope) === true && trim($scope) !== '') {
-				$scopes[$name] = trim($scope);
-			}
-		}
-
-		return $scopes;
-	}//end scopedProperties()
 
 	/**
 	 * Ensures that a schema object has a UUID and a slug.
@@ -2772,7 +2698,12 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
 	 */
 	private function recordDroppedConfigurationKeys(Schema $schema, array $dropped): void {
-		foreach (self::DROPPED_KEY_MESSAGES as $kind => $template) {
+		// The warning per dropped key, by why it was dropped; unknown keys first.
+		$messages = [
+			'unknown' => 'The configuration key "%s" is not a declared x-openregister-* key and was dropped.',
+			'refused' => 'The value of configuration key "%s" was invalid, so it was dropped or only partly kept.',
+		];
+		foreach ($messages as $kind => $template) {
 			foreach ($dropped[$kind] as $key) {
 				$this->saveChecks()->discarded?->record(
 					family: 'configuration',
@@ -3170,8 +3101,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return void
 	 */
 	private function forgetStored(int $schemaId): void {
-		$this->rowCache->forget(schemaId: $schemaId);
-		$this->listAnswers->forget();
+		$this->caches->rows->forget(schemaId: $schemaId);
+		$this->caches->listAnswers->forget();
 		$this->lookups()->bump();
 	}//end forgetStored()
 
