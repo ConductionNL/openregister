@@ -90,6 +90,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCreator;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexCatalogue;
@@ -4615,7 +4616,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			options: new MagicPostgresIndexOptions(textSearchConfig: $this->textSearch?->active())
 		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createTableIndexes()
@@ -4641,7 +4642,7 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			trgm: $this->trgmProbe(),
-			textSearchConfig: $this->textSearch?->active()
+			options: new MagicPostgresIndexOptions(textSearchConfig: $this->textSearch?->active())
 		));
 		$indexer->create(run: $run, schema: $schema);
 	}//end createNewTableIndexes()
