@@ -35,6 +35,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
+use OCA\OpenRegister\Service\Object\ObjectServiceState;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Service\Object\ClientWrite;
@@ -43,7 +44,6 @@ use OCA\OpenRegister\Service\Rbac\MaskedWrite;
 use OCA\OpenRegister\Service\Rbac\ExplicitReveal;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
 use OCA\OpenRegister\Kernel\Contracts\Core\ProcessingReadsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SaveBoundaryInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
@@ -62,18 +62,14 @@ use Exception;
 use RuntimeException;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Service\Hinge\LensResolver;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
 use OCA\OpenRegister\Service\Search\SnippetBuilder;
 use OCA\OpenRegister\Dto\DeletionAnalysis;
-use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\DraftCaller;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
@@ -104,7 +100,6 @@ use OCA\OpenRegister\Service\Object\RenderPreloads;
 use OCA\OpenRegister\Service\Object\RenderRequest;
 use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
 use OCA\OpenRegister\Service\Object\BatchOperationStatus;
-use OCA\OpenRegister\Service\Object\SaveObjectInterface;
 use OCA\OpenRegister\Service\ObjectServiceMapperAdapter;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
@@ -114,7 +109,6 @@ use OCA\OpenRegister\Service\Object\ValidateObjectInterface;
 use OCA\OpenRegister\Service\Object\WriteConstraintCheck;
 use OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator;
 use OCA\OpenRegister\Service\Object\ResultNameCollector;
-use OCA\OpenRegister\Service\Object\LockHandler;
 use OCA\OpenRegister\Service\Object\RetentionDestruction;
 use OCA\OpenRegister\Service\Object\ObjectDateValues;
 use OCA\OpenRegister\Service\Object\PatchDataMerge;
@@ -128,7 +122,6 @@ use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Object\ObjectListRequest;
 use OCA\OpenRegister\Service\Object\SaveObject\StreamingSave;
 use OCA\OpenRegister\Kernel\Contracts\Value\LockRequest;
-use OCA\OpenRegister\Service\Object\UtilityHandler;
 use OCA\OpenRegister\Service\Object\ValidationHandler;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
@@ -149,10 +142,8 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
 use OCA\OpenRegister\Service\SharedMasterDataService;
-use OCP\AppFramework\IAppContainer;
 use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
 use Opis\JsonSchema\ValidationResult;
-use Psr\Log\LoggerInterface;
 use Symfony\Component\Uid\Uuid;
 use OCA\OpenRegister\Service\Object\BulkCacheInvalidator;
 use OCA\OpenRegister\Service\Object\FacetCacheVersionInterface;
@@ -167,13 +158,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy;
 use Closure;
 use Error;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectAccessServices;
-use OCA\OpenRegister\Service\Object\Collaborators\ObjectCallerServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectPlatformServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectQueryServices;
-use OCA\OpenRegister\Service\Object\Collaborators\ObjectReadServices;
-use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
-use OCA\OpenRegister\Service\Object\Collaborators\ObjectSearchServices;
-use OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices;
 use OCA\OpenRegister\Service\Object\Collaborators\ObjectWriteServices;
 use TypeError;
 
@@ -256,241 +242,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private const TRANSFERRED_MESSAGE = DeleteRowRules::TRANSFERRED_MESSAGE;
 
-    /**
-     * The current register context.
-     *
-     * @var Register|null
-     */
-    private ?Register $currentRegister = null;
+    use ObjectServiceState;
 
-    /**
-     * The current schema context.
-     *
-     * @var Schema|null
-     */
-    private ?Schema $currentSchema = null;
-
-    /**
-     * The raw schema identifier the last {@see setSchema()} call was given.
-     *
-     * Kept so a LATER {@see setRegister()} can re-resolve it inside the register
-     * the caller named. Null whenever the current schema came from an entity or a
-     * context restore, both of which are already resolved and must not be
-     * re-matched.
-     *
-     * @var int|string|null
-     */
-    private int | string | null $currentSchemaRef = null;
-
-    /**
-     * The shared register-scoped schema resolver.
-     *
-     * Built here rather than injected: it is a stateless collaborator over the
-     * `RegisterMapper` + `SchemaMapper` this class already holds, so constructing
-     * it directly keeps every existing unit test — all of which mock those two
-     * mappers — exercising the REAL resolution path instead of a mock of the very
-     * thing under test.
-     *
-     * @var RegisterScopedSchemaResolver
-     */
-    private readonly RegisterScopedSchemaResolver $scopedSchemaResolver;
-
-    /**
-     * Clears the caches that outlive a save, constructed on first use.
-     *
-     * @var ObjectCacheInvalidator|null
-     */
-    private ?ObjectCacheInvalidator $cacheInvalidator = null;
-
-    /**
-     * Clears the collection caches after a bulk write, constructed on first use.
-     *
-     * @var BulkCacheInvalidator|null
-     */
-    private ?BulkCacheInvalidator $bulkCacheInvalidator = null;
-
-    /**
-     * The current object context.
-     *
-     * @var ObjectEntity|null
-     */
-    private ?ObjectEntity $currentObject = null;
-
-    /**
-     * Request-scoped cache of resolved uuid → (register, schema) contexts.
-     *
-     * When a uuid is read under a stale URL scope, the scoped lookup misses and
-     * find() falls back to an expensive cross-table search (openregister#1520 —
-     * that fallback is deliberate and must keep working). Within one request the
-     * same uuid is often resolved repeatedly (relation resolution, inverse
-     * rendering), and each resolution used to re-miss the scoped path and re-run
-     * the cross-table scan. This cache remembers the object's true register and
-     * schema after the first successful resolution so subsequent lookups go
-     * straight to the right magic table. It is a plain array property, so it
-     * lives exactly as long as this service instance (one request).
-     *
-     * @var array<string, array{register: Register|null, schema: Schema}>
-     */
-    private array $uuidScopeCache = [];
-
-    /**
-     * The row-by-row repeating-group validator, constructed on first use.
-     *
-     * Not injected. Both validators below are pure and have no
-     * dependencies of their own, which is what makes constructing them here
-     * safe: there is no wiring that can be missing, so there is no
-     * configuration under which the enforcement quietly stops running.
-     *
-     * @var RepeatingGroupValidator|null
-     */
-    private ?RepeatingGroupValidator $repeatingGroupValidator = null;
-
-    /**
-     * The recorded-incompleteness handler, constructed on first use.
-     *
-     * @var NotSuppliedHandler|null
-     */
-    private ?NotSuppliedHandler $notSuppliedHandler = null;
-
-    /**
-     * Removal collaborators (delete, cascade, merge, migrate), the write bundle's own group.
-     *
-     * @var ObjectRemovalServices
-     */
-    private ObjectRemovalServices $removal;
-
-    /**
-     * Storage collaborators (object folders, cache handler, object sources), the platform bundle's own group.
-     *
-     * @var ObjectStorageServices
-     */
-    private readonly ObjectStorageServices $storage;
-
-    /**
-     * Read collaborators (get, render, relations), the query bundle's own group.
-     *
-     * @var ObjectReadServices
-     */
-    private readonly ObjectReadServices $read;
-
-    /**
-     * Collaborator taken from the authorisation bundle.
-     *
-     * @var PermissionHandlerInterface
-     */
-    private readonly PermissionHandlerInterface $permissionHandler;
-
-    /**
-     * Collaborator taken from the save bundle.
-     *
-     * @var SaveObjectInterface
-     */
-    private SaveObjectInterface $saveHandler;
-
-    /**
-     * Collaborator taken from the save bundle.
-     *
-     * @var SaveObjects
-     */
-    private SaveObjects $saveObjectsHandler;
-
-    /**
-     * Search collaborators (search query, query, facets), the query bundle's own group.
-     *
-     * @var ObjectSearchServices
-     */
-    private readonly ObjectSearchServices $search;
-
-    /**
-     * Collaborator taken from the save bundle.
-     *
-     * @var ValidateObjectInterface
-     */
-    private ValidateObjectInterface $validateHandler;
-
-    /**
-     * Collaborator taken from the history bundle.
-     *
-     * @var LockHandler
-     */
-    private LockHandler $lockHandler;
-
-    /**
-     * Collaborator taken from the shaping bundle.
-     *
-     * @var UtilityHandler
-     */
-    private readonly UtilityHandler $utilityHandler;
-
-    /**
-     * Collaborator taken from the save bundle.
-     *
-     * @var ValidationHandler
-     */
-    private ValidationHandler $validationHandler;
-
-    /**
-     * Collaborator taken from the mappers bundle.
-     *
-     * @var RegisterMapperInterface
-     */
-    private readonly RegisterMapperInterface $registerMapper;
-
-    /**
-     * Collaborator taken from the mappers bundle.
-     *
-     * @var SchemaMapperInterface
-     */
-    private readonly SchemaMapperInterface $schemaMapper;
-
-    /**
-     * Collaborator taken from the mappers bundle.
-     *
-     * @var MagicMapperInterface
-     */
-    private readonly MagicMapperInterface $objectMapper;
-
-    /**
-     * The caller bundle, kept whole: user session, user and group managers, token grant source.
-     *
-     * @var ObjectCallerServices
-     */
-    private readonly ObjectCallerServices $caller;
-
-    /**
-     * Collaborator taken from the authorisation bundle.
-     *
-     * @var OrganisationServiceInterface
-     */
-    private readonly OrganisationServiceInterface $organisationService;
-
-    /**
-     * Collaborator taken from the runtime bundle.
-     *
-     * @var LoggerInterface
-     */
-    private readonly LoggerInterface $logger;
-
-    /**
-     * Collaborator taken from the shaping bundle.
-     *
-     * @var DateTimeNormalizer
-     */
-    private readonly DateTimeNormalizer $dateTimeNormalizer;
-
-    /**
-     * Collaborator taken from the runtime bundle.
-     *
-     * @var IAppContainer
-     */
-    private readonly IAppContainer $container;
-
-    /**
-     * Collaborator taken from the history bundle.
-     *
-     * @var SaveBoundaryInterface|null
-     */
-    private ?SaveBoundaryInterface $autoTransitions;
 
     /**
      * The properties the write bundle fills. Not readonly: they are filled once, either by the constructor or
