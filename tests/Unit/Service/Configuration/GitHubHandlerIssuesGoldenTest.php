@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSelection::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 class GitHubHandlerIssuesGoldenTest extends TestCase {
 

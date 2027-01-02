@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory;
 use OCA\OpenRegister\Service\Configuration\GitHubIssueCreator;
 use OCA\OpenRegister\Service\Configuration\GitHubIssueReader;
+use OCA\OpenRegister\Service\Configuration\GitHubIssues;
 use OCA\OpenRegister\Service\Configuration\GitHubPublisher;
 use OCA\OpenRegister\Service\Configuration\GitHubRepositoryReader;
 use OCA\OpenRegister\Service\Configuration\GitHubTokens;
@@ -233,8 +234,7 @@ class GitHubHandlerPartsTest extends TestCase {
 			reader: new GitHubRepositoryReader(client: $client, tokens: $appTokens, cacheFactory: $this->createMock(ICacheFactory::class), logger: $logger),
 			publisher: new GitHubPublisher(client: $client, tokens: $appTokens, logger: $logger),
 			tokens: $userTokens,
-			issueReader: $this->createMock(GitHubIssueReader::class),
-			issueCreator: $this->createMock(GitHubIssueCreator::class)
+			issues: $this->createMock(GitHubIssues::class)
 		);
 
 		$this->assertInstanceOf(GitHubTokensInterface::class, $appTokens);
