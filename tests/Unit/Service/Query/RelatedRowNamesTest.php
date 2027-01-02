@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowNames;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -218,7 +219,7 @@ class RelatedRowNamesTest extends TestCase {
 	 * @return RelatedRowFilter The filter.
 	 */
 	private function filter(?string $register): RelatedRowFilter {
-		return new RelatedRowFilter(schema: 'persoon', foreignKey: 'aanvrager', conditions: [], register: $register);
+		return new RelatedRowFilter(schema: 'persoon', foreignKey: 'aanvrager', conditions: [], link: new RelatedRowLink(register: $register));
 	}//end filter()
 
 	/**

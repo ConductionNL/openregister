@@ -26,6 +26,7 @@ use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowFieldCheck;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -124,7 +125,7 @@ final class RelatedRowFieldCheckTest extends TestCase {
 			schema: 'person',
 			foreignKey: 'case',
 			conditions: [['field' => 'kind', 'operator' => 'eq', 'value' => 'a']],
-			direction: RelatedRowFilter::DIRECTION_FORWARD
+			link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD)
 		);
 
 		$this->expectException(InvalidArgumentException::class);
@@ -144,7 +145,7 @@ final class RelatedRowFieldCheckTest extends TestCase {
 			schema: 'aanvraag',
 			foreignKey: 'notOnThisSchema',
 			conditions: [['field' => 'status', 'operator' => 'eq', 'value' => 'open'], ['field' => 'case', 'operator' => 'eq', 'value' => 'c-1']],
-			direction: RelatedRowFilter::DIRECTION_FORWARD
+			link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD)
 		);
 
 		$this->check()->assertReadable(filter: $filter, schema: $schema);

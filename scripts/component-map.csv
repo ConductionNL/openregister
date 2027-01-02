@@ -7763,6 +7763,9 @@ Service/Import/ImportSavedMappings.php,,Service,,,,,Configuration
 Service/Import/BaseImportTarget.php,,Service,,,,,Configuration
 Service/Import/BaseImportWriteMode.php,,Service,,,,,Configuration
 Service/Import/BaseColumnLink.php,,Service,,,,,Configuration
+Service/Query/RelatedRowComparison.php,,Service,,,,,Core
+Service/Query/RelatedRowStorage.php,,Service,,,,,Core
+Service/Query/RelatedRowLink.php,,Service,,,,,Core
 Db/SchemaMapperWiring.php,,Db,,,,,Core
 AppHost/ObservabilityControllerWiring.php,,AppHost,,,,,Integrations
 AppHost/ObservabilityEngineWiring.php,,AppHost,,,,,Integrations
