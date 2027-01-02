@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Controller\AccessLinkController;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
 use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
+use OCA\OpenRegister\Controller\Support\AccessLinkPublishing;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -56,6 +57,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Controller\AccessLinkController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPublishing::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AccessLink::class)]
@@ -119,9 +121,11 @@ class AccessLinkControllerDownloadTest extends TestCase {
 				domain: new AccessLinkDomain(
 					links: $this->links,
 					reader: $this->reader,
-					mintGuard: $this->createMock(AccessLinkMintGuard::class),
 					acts: $this->createMock(AccessLinkActs::class),
-					subjectLinks: $this->createMock(AccessLinkSubjectLinks::class),
+					publishing: new AccessLinkPublishing(
+						mintGuard: $this->createMock(AccessLinkMintGuard::class),
+						subjectLinks: $this->createMock(AccessLinkSubjectLinks::class),
+					),
 				),
 				platform: new AccessLinkPlatform(
 					userSession: $this->createMock(IUserSession::class),

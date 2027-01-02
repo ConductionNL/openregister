@@ -26,10 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db\SchemaMapper;
 
-use OCA\OpenRegister\Db\Schema\DeclarationChecks;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
 use OCP\EventDispatcher\IEventDispatcher;
-use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -45,9 +43,9 @@ final readonly class SchemaMapperServices {
 	 *                                                                    contributed declaration checks.
 	 * @param PropertyValidatorHandlerInterface          $validator       Schema property validator for validation.
 	 * @param LoggerInterface                            $logger          Structured logger (surfaces unknown annotation keys).
-	 * @param ICacheFactory|null                         $cacheFactory    Builds the cross-request row cache; null reads full rows every time.
-	 * @param DeclarationChecks|null                     $checks          The configuration check's calendar date check (Processes)
-	 *                                                                    and shacl slice body check; null checks only the blocks' shape.
+	 * @param SchemaMapperOptions                        $options         The optional cache factory and declaration checks;
+	 *                                                                    without them full rows are read every time and only
+	 *                                                                    the blocks' shape is checked.
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/tasks.md
 	 */
@@ -55,8 +53,7 @@ final readonly class SchemaMapperServices {
 		public IEventDispatcher $eventDispatcher,
 		public PropertyValidatorHandlerInterface $validator,
 		public LoggerInterface $logger,
-		public ?ICacheFactory $cacheFactory = null,
-		public ?DeclarationChecks $checks = null,
+		public SchemaMapperOptions $options = new SchemaMapperOptions(),
 	) {
 	}//end __construct()
 }//end class

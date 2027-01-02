@@ -52,6 +52,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Restore preview, destruction preview and destruction record edges.
@@ -265,7 +266,11 @@ class DeletedControllerPreviewEdgesTest extends TestCase {
 		$this->signInAdmin();
 		$this->objectMapper->method('find')->willReturn($this->deletedObject());
 		$this->destroyRight->method('refusalFor')->willReturn(
-			new DestructionRefusedException(rule: 'legal-hold', reason: 'Held.', statusCode: 423)
+			new DestructionRefusedException(
+				rule: 'legal-hold',
+				reason: 'Held.',
+				answer: new RefusalAnswer(statusCode: 423)
+			)
 		);
 		$this->scope->expects($this->never())->method('preview');
 

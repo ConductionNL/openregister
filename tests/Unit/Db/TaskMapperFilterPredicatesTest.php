@@ -26,9 +26,11 @@ use DateTime;
 use OCA\OpenRegister\Db\TaskInboxAnchor;
 use OCA\OpenRegister\Db\TaskInboxAudience;
 use OCA\OpenRegister\Db\TaskInboxCriteria;
-use OCA\OpenRegister\Db\TaskInboxFilter;
-use OCA\OpenRegister\Db\TaskInboxSelection;
 use OCA\OpenRegister\Db\TaskInboxDueWindow;
+use OCA\OpenRegister\Db\TaskInboxFilter;
+use OCA\OpenRegister\Db\TaskInboxFlowNode;
+use OCA\OpenRegister\Db\TaskInboxSelection;
+use OCA\OpenRegister\Db\TaskInboxStates;
 use OCA\OpenRegister\Db\TaskMapper;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -156,8 +158,8 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 */
 	public function testEachFilterAloneAddsItsPredicate(): void {
 		$cases = [
-			'states' => [new TaskInboxSelection(filter: new TaskInboxFilter(states: ['active'])), ['param ["active"] 102', 'expr.in state', 'andWhere']],
-			'isTerminal' => [new TaskInboxSelection(filter: new TaskInboxFilter(isTerminal: true)), ['param true "boolean"', 'expr.eq is_terminal', 'andWhere']],
+			'states' => [new TaskInboxSelection(filter: new TaskInboxFilter(state: new TaskInboxStates(states: ['active']))), ['param ["active"] 102', 'expr.in state', 'andWhere']],
+			'isTerminal' => [new TaskInboxSelection(filter: new TaskInboxFilter(state: new TaskInboxStates(isTerminal: true))), ['param true "boolean"', 'expr.eq is_terminal', 'andWhere']],
 			'priority' => [new TaskInboxSelection(filter: new TaskInboxFilter(priority: 'high')), ['param "high" 2', 'expr.eq priority', 'andWhere']],
 			'kind' => [new TaskInboxSelection(filter: new TaskInboxFilter(kind: 'review')), ['param "review" 2', 'expr.eq kind', 'andWhere']],
 			'objectUuid' => [new TaskInboxSelection(anchor: new TaskInboxAnchor(objectUuid: 'o-1')), ['param "o-1" 2', 'expr.eq object_uuid', 'andWhere']],
@@ -180,11 +182,11 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function testFlowAndNodeFiltersNarrowToOneStepOfOneFlow(): void {
-		$node = new TaskInboxSelection(anchor: new TaskInboxAnchor(nodeId: 'legal-review'));
+		$node = new TaskInboxSelection(anchor: new TaskInboxAnchor(flow: new TaskInboxFlowNode(nodeId: 'legal-review')));
 		$this->assertSame(['param "legal-review" 2', 'expr.eq node_id', 'andWhere'], $this->logOf('applyFilters', [self::criteria($node)]));
 
 		$this->calls = [];
-		$flow = new TaskInboxSelection(anchor: new TaskInboxAnchor(flowId: 'flow-1'));
+		$flow = new TaskInboxSelection(anchor: new TaskInboxAnchor(flow: new TaskInboxFlowNode(flowId: 'flow-1')));
 		$this->assertSame(
 			['param "flow-1" 2', 'function SELECT subquery', 'expr.in run_uuid', 'andWhere'],
 			$this->logOf('applyFilters', [self::criteria($flow)])
@@ -199,7 +201,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 	 * @spec openspec/specs/flow-progress-report/spec.md#requirement-a-person-sees-the-report-on-the-flow
 	 */
 	public function testAFlowFilterKeepsTheInboxRules(): void {
-		$criteria = self::criteria(new TaskInboxSelection(anchor: new TaskInboxAnchor(flowId: 'flow-1', nodeId: 'n-1')));
+		$criteria = self::criteria(new TaskInboxSelection(anchor: new TaskInboxAnchor(flow: new TaskInboxFlowNode(flowId: 'flow-1', nodeId: 'n-1'))));
 
 		$this->assertSame(['flow-1', 'n-1'], [$criteria->flowId, $criteria->nodeId]);
 		$this->assertContains('expr.isNull blocked_by', $this->logOf('applyBlockedExclusion', [$criteria]));
@@ -207,7 +209,7 @@ class TaskMapperFilterPredicatesTest extends TestCase {
 
 	public function testAllFiltersLandInAFixedOrder(): void {
 		$selection = new TaskInboxSelection(
-			filter: new TaskInboxFilter(states: ['active', 'enabled'], isTerminal: false, priority: 'low', kind: 'form'),
+			filter: new TaskInboxFilter(state: new TaskInboxStates(states: ['active', 'enabled'], isTerminal: false), priority: 'low', kind: 'form'),
 			window: new TaskInboxDueWindow(overdueAt: new DateTime('2026-09-01T00:00:00+00:00'), dueAfter: new DateTime('2026-08-01T00:00:00+00:00')),
 			anchor: new TaskInboxAnchor(objectUuid: 'o-2', runUuid: 'r-2'),
 		);

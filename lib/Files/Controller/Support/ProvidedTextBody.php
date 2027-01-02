@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Controller\Support;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Files\Service\ProvidedText;
 use OCA\OpenRegister\Files\Service\ProvidedTextRequest;
 
 /**
@@ -72,9 +73,8 @@ final class ProvidedTextBody {
 
 		return new ProvidedTextRequest(
 			fileId: $fileId,
-			text: $text,
+			provided: new ProvidedText(text: $text, words: $words),
 			entityTypes: $this->entityTypes(value: ($params['entityTypes'] ?? null)),
-			words: $words,
 			policyContext: $this->policyContext
 		);
 	}//end toRequest()

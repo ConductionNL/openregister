@@ -69,14 +69,14 @@ class TaskInboxQueryReaderTest extends TestCase {
 			self::query(['state' => ' open, claimed ,,', 'isTerminal' => 'false', 'priority' => 'high', 'kind' => ' review ', '_search' => '  ']),
 			new TaskInboxDueWindow()
 		);
-		$this->assertSame(['open', 'claimed'], $selection->filter->states);
-		$this->assertFalse($selection->filter->isTerminal);
+		$this->assertSame(['open', 'claimed'], $selection->filter->state->states);
+		$this->assertFalse($selection->filter->state->isTerminal);
 		$this->assertSame('high', $selection->filter->priority);
 		$this->assertSame('review', $selection->filter->kind);
 		$this->assertNull($selection->filter->term);
 		$empty = TaskInboxQueryReader::selection(self::query(['state' => ' ']), new TaskInboxDueWindow());
-		$this->assertSame([], $empty->filter->states);
-		$this->assertNull($empty->filter->isTerminal);
+		$this->assertSame([], $empty->filter->state->states);
+		$this->assertNull($empty->filter->state->isTerminal);
 	}
 
 	/**
@@ -95,8 +95,8 @@ class TaskInboxQueryReaderTest extends TestCase {
 			$selection->anchor->objectUuid,
 			$selection->anchor->runUuid,
 			$selection->anchor->includeBlocked,
-			$selection->anchor->flowId,
-			$selection->anchor->nodeId,
+			$selection->anchor->flow->flowId,
+			$selection->anchor->flow->nodeId,
 		]);
 		$this->assertSame(['dueAt', true, true], [$selection->order->sort, $selection->order->sortDescending, $selection->order->openFirst]);
 		$plain = TaskInboxQueryReader::selection(self::query(['includeBlocked' => 'no'], ['title' => 'asc']), $window);

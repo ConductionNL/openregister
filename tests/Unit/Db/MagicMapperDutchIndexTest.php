@@ -24,6 +24,7 @@ use Doctrine\DBAL\Platforms\AbstractPlatform;
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexer;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
@@ -72,7 +73,7 @@ final class MagicMapperDutchIndexTest extends TestCase {
 		$schema = new Schema();
 		$schema->setProperties(['titel' => ['type' => 'string']]);
 
-		(new MagicTableIndexer(new MagicPostgresIndexes(db: $db, logger: new NullLogger(), trgm: new MagicPgTrgmProbe(db: $db, logger: new NullLogger()), textSearchConfig: $config)))
+		(new MagicTableIndexer(new MagicPostgresIndexes(db: $db, logger: new NullLogger(), trgm: new MagicPgTrgmProbe(db: $db, logger: new NullLogger()), options: new MagicPostgresIndexOptions(textSearchConfig: $config))))
 			->create(run: new MagicTableIndexRun(tableName: 'openregister_table_1_2', fullTableName: 'oc_openregister_table_1_2'), schema: $schema);
 	}
 

@@ -49,9 +49,11 @@ final class AccessLinkControllerFactory {
 				domain: new \OCA\OpenRegister\Controller\Support\AccessLinkDomain(
 					links: $links,
 					reader: $reader,
-					mintGuard: $mintGuard,
 					acts: $acts,
-					subjectLinks: $subjectLinks,
+					publishing: new \OCA\OpenRegister\Controller\Support\AccessLinkPublishing(
+						mintGuard: $mintGuard,
+						subjectLinks: $subjectLinks,
+					),
 				),
 				platform: new \OCA\OpenRegister\Controller\Support\AccessLinkPlatform(
 					userSession: $userSession,

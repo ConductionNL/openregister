@@ -64,7 +64,7 @@ class ReferrerRecipientsResolveTest extends TestCase
 
         $result = $service->resolve(
             ['register' => 'zaken', 'schema' => 'zaak', 'property' => 'melding', 'recipients' => [['kind' => 'field']]],
-            new RecipientSource(data: [], object: $this->object('u-1', [], '7'), context: ['event' => 'x'], roleGroups: ['g']),
+            new RecipientSource(data: [], object: $this->object('u-1', [], '7'), context: ['event' => 'x'], scope: new \OCA\OpenRegister\Notifications\Service\Notification\RecipientScope(roleGroups: ['g'])),
             $nested
         );
 
@@ -94,7 +94,7 @@ class ReferrerRecipientsResolveTest extends TestCase
 
         $result = $service->resolve(
             ['register' => 'zaken', 'schema' => 'zaak', 'property' => 'melding', 'of' => 'meldingen', 'recipients' => []],
-            new RecipientSource(data: ['meldingen' => $uuids], object: $this->object('u-1', []), context: [], roleGroups: []),
+            new RecipientSource(data: ['meldingen' => $uuids], object: $this->object('u-1', []), context: []),
             static fn (array $r, RecipientSource $s): array => ['uids' => ['jan'], 'unresolved' => []]
         );
 
@@ -114,12 +114,12 @@ class ReferrerRecipientsResolveTest extends TestCase
 
         self::assertSame(
             ['uids' => [], 'unresolved' => []],
-            $this->service([])->resolve(['register' => 'zaken'], new RecipientSource(data: [], object: null, context: [], roleGroups: []), $never)
+            $this->service([])->resolve(['register' => 'zaken'], new RecipientSource(data: [], object: null, context: []), $never)
         );
 
         $result = $this->service([])->resolve(
             ['register' => 'zaken', 'schema' => 'zaak'],
-            new RecipientSource(data: [], object: $this->object('u-1', []), context: [], roleGroups: []),
+            new RecipientSource(data: [], object: $this->object('u-1', []), context: []),
             $never
         );
         self::assertSame(
@@ -138,7 +138,7 @@ class ReferrerRecipientsResolveTest extends TestCase
     {
         $result = $this->service([], registerFails: true)->resolve(
             ['register' => 'nope', 'schema' => 'zaak', 'property' => 'melding', 'recipients' => []],
-            new RecipientSource(data: [], object: $this->object('u-1', []), context: [], roleGroups: []),
+            new RecipientSource(data: [], object: $this->object('u-1', []), context: []),
             static fn (): array => ['uids' => [], 'unresolved' => []]
         );
 
@@ -161,7 +161,7 @@ class ReferrerRecipientsResolveTest extends TestCase
         $calls  = 0;
         $result = $this->service(['u-1' => $rows])->resolve(
             ['register' => 'zaken', 'schema' => 'zaak', 'property' => 'melding', 'recipients' => []],
-            new RecipientSource(data: [], object: $this->object('u-1', []), context: [], roleGroups: []),
+            new RecipientSource(data: [], object: $this->object('u-1', []), context: []),
             static function () use (&$calls): array {
                 $calls++;
                 return ['uids' => [], 'unresolved' => []];
@@ -185,7 +185,7 @@ class ReferrerRecipientsResolveTest extends TestCase
     {
         $result = $this->service(['u-1' => [$this->object('r-a', ['melding' => 'u-1'])]], objectSchemaFails: true)->resolve(
             ['register' => 'zaken', 'schema' => 'zaak', 'property' => 'melding', 'recipients' => []],
-            new RecipientSource(data: [], object: $this->object('u-1', [], '99'), context: [], roleGroups: []),
+            new RecipientSource(data: [], object: $this->object('u-1', [], '99'), context: []),
             static fn (): array => ['uids' => ['jan'], 'unresolved' => []]
         );
 

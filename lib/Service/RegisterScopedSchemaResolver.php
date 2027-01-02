@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\RegisterNotFoundException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCA\OpenRegister\Formats\UuidFormat;
 use Throwable;
 
@@ -279,8 +280,10 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 			schemaSlug: (string)$schemaRef,
 			registerId: $register->getId(),
 			registerSlug: $register->getSlug(),
-			candidatesElsewhere: $this->schemaMapper->countBySlug(slug: (string)$schemaRef),
-			registerSchemaCount: count($register->getSchemas())
+			counts: new SchemaSlugCounts(
+				candidatesElsewhere: $this->schemaMapper->countBySlug(slug: (string)$schemaRef),
+				registerSchemaCount: count($register->getSchemas())
+			)
 		);
 	}//end notInRegister()
 

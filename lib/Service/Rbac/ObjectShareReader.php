@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Rbac;
 
+use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderLookupInterface;
 use OCP\Files\Folder;
@@ -199,12 +200,8 @@ class ObjectShareReader {
 	private function sharesBy(FolderShareScan $scan, string $sharer, bool $reshares): array {
 		$found = [];
 		foreach (self::LISTABLE_TYPES as $label => $shareType) {
-			try {
-				$shares = $this->shareManager->getSharesBy($sharer, $shareType, $scan->folder, $reshares, -1);
-			} catch (Throwable $e) {
-				$shares = $this->unreadable(scan: $scan, error: $e);
-			}
-
+			$read   = fn (): array => $this->shareManager->getSharesBy($sharer, $shareType, $scan->folder, $reshares, -1);
+			$shares = $this->guardedRead(scan: $scan, read: $read);
 			foreach ($shares as $share) {
 				// A sharer's view of the folder grants nothing, so it is no grant to list.
 				if ((new ShareGrantAttributes())->isSharerAccess(share: $share) === true) {
@@ -217,6 +214,24 @@ class ObjectShareReader {
 
 		return $found;
 	}//end sharesBy()
+
+	/**
+	 * Run one read of core's shares on the scanned folder; an unreadable source is handled as the scan says.
+	 *
+	 * @param FolderShareScan          $scan The folder and how an unreadable source is handled.
+	 * @param Closure(): array<IShare> $read The read of one sharer's shares of one type.
+	 *
+	 * @return IShare[] The shares.
+	 *
+	 * @throws RuntimeException When the reading is complete and core cannot read them.
+	 */
+	private function guardedRead(FolderShareScan $scan, Closure $read): array {
+		try {
+			return $read();
+		} catch (Throwable $e) {
+			return $this->unreadable(scan: $scan, error: $e);
+		}
+	}//end guardedRead()
 
 	/**
 	 * What a failed read yields: nothing for a lenient reading, an exception for a complete one.

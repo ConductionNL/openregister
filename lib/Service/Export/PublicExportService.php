@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Serves an export to the public principal (design D-2 to D-5).
@@ -94,6 +95,20 @@ class PublicExportService {
 			return PublicExportResult::refused(refusal: $refusal);
 		}
 
+		return $this->completedExport(request: $request, format: $format);
+	}//end export()
+
+	/**
+	 * Run an export the public may make, and record its completion in the audit trail.
+	 *
+	 * @param ExportRequest $request The request, already narrowed to the public.
+	 * @param string        $format  The export format.
+	 *
+	 * @return PublicExportResult The exported content with its page and total.
+	 *
+	 * @spec exclude Private step of export(); the export and its audit record.
+	 */
+	private function completedExport(ExportRequest $request, string $format): PublicExportResult {
 		$result = new PublicExportResult(
 			refusal: null,
 			content: $this->content(request: $request, format: $format),
@@ -107,7 +122,7 @@ class PublicExportService {
 		);
 
 		return $result;
-	}//end export()
+	}//end completedExport()
 
 	/**
 	 * The request as the public makes it: the rows are read as nobody, whoever it was built for.
@@ -142,8 +157,7 @@ class PublicExportService {
 		return new ExportRefusedException(
 			rule: 'format-not-open',
 			reason: 'Without an account an export is available as ' . implode(', ', self::FORMATS) . '.',
-			statusCode: 406,
-			context: ['formats' => self::FORMATS]
+			answer: new RefusalAnswer(statusCode: 406, context: ['formats' => self::FORMATS])
 		);
 	}//end formatRefusal()
 
@@ -161,7 +175,7 @@ class PublicExportService {
 			return new ExportRefusedException(
 				rule: 'not-public',
 				reason: 'Exporting this schema requires an account.',
-				statusCode: 401
+				answer: new RefusalAnswer(statusCode: 401)
 			);
 		}
 

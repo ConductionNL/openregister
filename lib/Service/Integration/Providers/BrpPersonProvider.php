@@ -60,7 +60,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Integration\Providers;
 
 use OCA\OpenRegister\Exception\ProviderUnavailableException;
-use OCA\OpenRegister\Service\Integration\UpstreamRequest;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\AbstractIntegrationProvider;
 use OCP\IConfig;
@@ -152,29 +151,6 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	];
 
 	/**
-	 * Default field set requested from HaalCentraal. The BRP API requires an
-	 * explicit `fields` list on every query. Mirrors the field set pipelinq's
-	 * `HaalCentraalClient` requests so the consuming app's normaliser receives
-	 * the subtrees it expects.
-	 *
-	 * @var array<int,string>
-	 */
-	private const DEFAULT_FIELDS = [
-		'burgerservicenummer',
-		'naam.voornamen',
-		'naam.voorletters',
-		'naam.voorvoegsel',
-		'naam.geslachtsnaam',
-		'naam.adellijkeTitelPredicaat',
-		'geboorte.datum',
-		'geboorte.plaats',
-		'geboorte.land',
-		'geslacht',
-		'verblijfplaats',
-		'indicatieGeheim',
-	];
-
-	/**
 	 * Reads the persons and the audit metadata out of a call's answer.
 	 *
 	 * @var BrpPersonsEnvelope
@@ -187,6 +163,13 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @var BrpFamilySelection
 	 */
 	private readonly BrpFamilySelection $family;
+
+	/**
+	 * Builds the `personen` requests this provider sends.
+	 *
+	 * @var BrpPersonenRequests
+	 */
+	private readonly BrpPersonenRequests $requests;
 
 	/**
 	 * Constructor.
@@ -208,6 +191,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		$this->useRouting(routing: $routing);
 		$this->envelope = new BrpPersonsEnvelope();
 		$this->family   = new BrpFamilySelection();
+		$this->requests = new BrpPersonenRequests();
 	}//end __construct()
 
 	/**
@@ -302,7 +286,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 
 		$response = $this->router->call(
 			provider: $this,
-			request: $this->personenRequest(body: $this->buildQueryBody(bsn: $bsn))
+			request: $this->requests->personen(body: $this->requests->byBsnBody(bsn: $bsn))
 		);
 
 		return $this->envelope->persons(response: $response);
@@ -341,7 +325,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}
 
 		try {
-			$envelope = $this->router->callWithMeta(provider: $this, request: $this->personenRequest(body: $this->buildQueryBody(bsn: $bsn)));
+			$envelope = $this->router->callWithMeta(provider: $this, request: $this->requests->personen(body: $this->requests->byBsnBody(bsn: $bsn)));
 		} catch (Throwable $e) {
 			return $this->envelope->degraded(cause: $this->failureCause(e: $e, method: 'lookupByBsn'));
 		}
@@ -520,7 +504,6 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		return $this->familyCall(bsns: array_map('strval', array_keys($relationOf)), fields: self::FAMILY_RELATIVE_FIELDS);
 	}//end relativesCall()
 
-
 	/**
 	 * Turn a family reference back into the relative's BSN.
 	 *
@@ -592,7 +575,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 		}
 
 		$body = ['type' => 'RaadpleegMetBurgerservicenummer', 'burgerservicenummer' => array_values($bsns), 'fields' => $fields];
-		return $this->router->callWithMeta(provider: $this, request: $this->personenRequest(body: $body));
+		return $this->router->callWithMeta(provider: $this, request: $this->requests->personen(body: $body));
 	}//end familyCall()
 
 	/**
@@ -717,57 +700,7 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 	 * @spec openspec/specs/integration-person-lookup/spec.md#requirement-brp-count-of-residents-at-an-address-object
 	 */
 	private function residentCountCall(string $addressObjectId): array {
-		return $this->router->callWithMeta(
-			provider: $this,
-			request: $this->personenRequest(
-				body: [
-					'type' => 'ZoekMetAdresseerbaarObjectIdentificatie',
-					'adresseerbaarObjectIdentificatie' => $addressObjectId,
-					'fields' => ['burgerservicenummer'],
-				],
-				extraOptions: ['withholdBodies' => true]
-			)
-		);
+		return $this->router->callWithMeta(provider: $this, request: $this->requests->residentCount(addressObjectId: $addressObjectId));
 	}//end residentCountCall()
-
-	/**
-	 * A HAL+JSON query to the BRP `personen` endpoint.
-	 *
-	 * @param array<string,mixed> $body         The query body.
-	 * @param array<string,mixed> $extraOptions Further connector options, after the body and headers.
-	 *
-	 * @return UpstreamRequest
-	 */
-	private function personenRequest(array $body, array $extraOptions=[]): UpstreamRequest {
-		return new UpstreamRequest(
-			method: 'POST',
-			path: 'personen',
-			options: array_merge(
-				[
-					'body' => $body,
-					'headers' => ['Accept' => 'application/hal+json', 'Content-Type' => 'application/json'],
-				],
-				$extraOptions
-			)
-		);
-	}//end personenRequest()
-
-	/**
-	 * Build the `RaadpleegMetBurgerservicenummer` query body for the
-	 * HaalCentraal `/personen` POST. The BSN list + the explicit `fields`
-	 * set are exactly what the API requires.
-	 *
-	 * @param string $bsn The 9-digit BSN to query.
-	 *
-	 * @return array<string,mixed> The decoded body (router/CallService
-	 *                             JSON-encodes it for the request).
-	 */
-	private function buildQueryBody(string $bsn): array {
-		return [
-			'type' => 'RaadpleegMetBurgerservicenummer',
-			'burgerservicenummer' => [$bsn],
-			'fields' => self::DEFAULT_FIELDS,
-		];
-	}//end buildQueryBody()
 
 }//end class

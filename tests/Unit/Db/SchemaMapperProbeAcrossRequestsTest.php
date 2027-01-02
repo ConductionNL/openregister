@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperOptions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandler;
@@ -128,7 +129,7 @@ class SchemaMapperProbeAcrossRequestsTest extends TestCase {
 				eventDispatcher: $this->createMock(IEventDispatcher::class),
 				validator: $this->createMock(PropertyValidatorHandler::class),
 				logger: $this->createMock(LoggerInterface::class),
-				cacheFactory: $factory
+				options: new SchemaMapperOptions(cacheFactory: $factory)
 			)
 		);
 	}//end request()

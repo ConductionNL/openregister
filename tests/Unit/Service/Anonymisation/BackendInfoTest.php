@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
+use OCA\OpenRegister\Service\Anonymisation\BackendDisclosure;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * The payload of one anonymisation backend: the probe fields always, the disclosures only when known.
  */
 #[CoversClass(BackendInfo::class)]
+#[UsesClass(BackendDisclosure::class)]
 #[UsesClass(ProbeResult::class)]
 final class BackendInfoTest extends TestCase {
 
@@ -41,7 +43,7 @@ final class BackendInfoTest extends TestCase {
 
 	public function testAKnownEvaluationFollowsTheProbeFields(): void {
 		$report = ['precision' => 0.9, 'recall' => 0.8];
-		$info = (new BackendInfo(name: 'regex', configured: true, probe: $this->probe(), evaluation: $report))->jsonSerialize();
+		$info = (new BackendInfo(name: 'regex', configured: true, probe: $this->probe(), disclosure: new BackendDisclosure(evaluation: $report)))->jsonSerialize();
 
 		$this->assertSame(['name', 'available', 'configured', 'lastProbedAt', 'latencyMs', 'evaluation'], array_keys($info));
 		$this->assertSame($report, $info['evaluation']);

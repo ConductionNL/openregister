@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicMapperLookups;
 use OCA\OpenRegister\Db\MagicMapper\MagicMapperRuntime;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexLocator;
 use OCA\OpenRegister\Db\ObjectIndexProbe;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -1048,14 +1048,14 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 	 * @param bool        $readable Whether the index is complete.
 	 * @param string[]    $tables   What locate() answers.
 	 *
-	 * @return ObjectIndexMapper&MockObject
+	 * @return ObjectIndexLocator&MockObject
 	 */
-	private function withIndex(MagicMapper $mapper, bool $readable, array $tables): ObjectIndexMapper {
-		$index = $this->createMock(ObjectIndexMapper::class);
+	private function withIndex(MagicMapper $mapper, bool $readable, array $tables): ObjectIndexLocator {
+		$index = $this->createMock(ObjectIndexLocator::class);
 		$index->method('isReadable')->willReturn($readable);
 		$index->method('locate')->willReturn($tables);
 
-		$property = new \ReflectionProperty(MagicMapper::class, 'objectIndex');
+		$property = new \ReflectionProperty(MagicMapper::class, 'objectIndexLocator');
 		$property->setAccessible(true);
 		$property->setValue($mapper, $index);
 
@@ -1261,10 +1261,10 @@ class MagicMapperFindAcrossAllMagicTablesTest extends TestCase {
 			->with('[MagicMapper] Object index probe failed, scanning instead: index table locked');
 
 		$mapper = $this->makeMapper(logger: $logger);
-		$index  = $this->createMock(ObjectIndexMapper::class);
+		$index  = $this->createMock(ObjectIndexLocator::class);
 		$index->method('isReadable')->willReturn(true);
 		$index->expects($this->once())->method('locate')->willThrowException(new \RuntimeException('index table locked'));
-		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndexLocator'))->setValue($mapper, $index);
 
 		$found = $mapper->findAcross(find: new MagicIdentifierFind(identifier: 'found-by-the-scan'));
 

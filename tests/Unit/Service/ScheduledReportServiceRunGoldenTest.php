@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
+use OCA\OpenRegister\Service\ScheduledReportMail;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
 use OCA\OpenRegister\Service\ScheduledReportOwnerServices;
 use OCA\OpenRegister\Service\ScheduledReportStores;
@@ -193,8 +194,7 @@ class ScheduledReportServiceRunGoldenTest extends TestCase {
 			new ScheduledReportExporters($export, null, $recorder),
 			new ScheduledReportDelivery(
 				new ScheduledReportOwnerServices($users, $this->createMock(IUserSession::class), $this->rootFolderFor($opt), $notifications),
-				$mailer,
-				$config
+				new ScheduledReportMail($mailer, $config)
 			),
 			$this->createMock(LoggerInterface::class)
 		);

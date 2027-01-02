@@ -28,6 +28,7 @@ use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
+use OCA\OpenRegister\Search\Service\Reporting\ReportWidgetSources;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
@@ -100,8 +101,7 @@ class ReportRenderServiceCharacterisationTest extends TestCase {
 		);
 
 		return new ReportRenderService(
-			$runner,
-			$graphql,
+			new ReportWidgetSources($runner, $graphql),
 			new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf),
 			$logger ?? $this->createMock(LoggerInterface::class)
 		);
@@ -190,7 +190,7 @@ class ReportRenderServiceCharacterisationTest extends TestCase {
 		$graphql->expects($this->never())->method('execute');
 		$pdf = $this->createMock(PdfReportWriter::class);
 		$pdf->expects($this->once())->method('write')->with(['titel' => 'Woo 2025', 'widgets' => []], [['widget' => ['title' => 'T'], 'data' => ['value' => 3]]])->willReturn('%PDF woo');
-		$service = new ReportRenderService($runner, $graphql, new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf), $this->createMock(LoggerInterface::class));
+		$service = new ReportRenderService(new ReportWidgetSources($runner, $graphql), new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf), $this->createMock(LoggerInterface::class));
 		$content = new \OCA\OpenRegister\Search\Service\Reporting\ReportContent(['titel' => 'Woo 2025', 'widgets' => []], [['widget' => ['title' => 'T'], 'data' => ['value' => 3]]]);
 
 		$rendered = $service->renderContent($content, 'pdf');

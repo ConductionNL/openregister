@@ -35,6 +35,7 @@ use OCA\OpenRegister\Search\Controller\Support\ReportGenerationFailures;
 use OCA\OpenRegister\Search\Controller\Support\TransparencyReportAnswers;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportTarget;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
@@ -121,7 +122,8 @@ class TransparencyReportController extends Controller {
 		$schema = trim((string)$this->request->getParam('schema', ''));
 		$fields = TransparencyReportFields::fromParams(params: $this->request->getParams());
 
-		return new TransparencyReportRequest(registerRef: $register, schemaRef: $schema, year: $year, fields: $fields);
+		$target = new TransparencyReportTarget(registerRef: $register, schemaRef: $schema);
+		return new TransparencyReportRequest(target: $target, year: $year, fields: $fields);
 	}//end reportRequest()
 
 	/**

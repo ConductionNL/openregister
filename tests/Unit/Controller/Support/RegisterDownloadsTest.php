@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\LazyObjectTransfer;
 use OCA\OpenRegister\Controller\Support\ObjectTransfer;
+use OCA\OpenRegister\Controller\Support\RegisterExchange;
 use OCA\OpenRegister\Controller\Support\RegisterIntegrations;
 use OCA\OpenRegister\Controller\Support\RegisterMappers;
 use OCA\OpenRegister\Controller\Support\RegisterServices;
@@ -67,6 +68,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\LazyObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectTransfer::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterExchange::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegistersControllerServices::class)]
@@ -147,16 +149,18 @@ class RegisterDownloadsTest extends TestCase {
 					registerSerializer: new RegisterSerializer($schemas, $this->createMock(LoggerInterface::class)),
 					migrationPacks: $this->createMock(MigrationPackDefinitionsInterface::class),
 				),
-				integrations: new RegisterIntegrations(
-					bundles: $this->createMock(RegisterBundlesInterface::class),
-					githubService: $this->github,
-					oasService: $this->oas,
-					container: $this->createMock(ContainerInterface::class),
+				exchange: new RegisterExchange(
+					integrations: new RegisterIntegrations(
+						bundles: $this->createMock(RegisterBundlesInterface::class),
+						githubService: $this->github,
+						oasService: $this->oas,
+						container: $this->createMock(ContainerInterface::class),
+					),
+					transfer: LazyObjectTransfer::holding(transfer: new ObjectTransfer(
+						exportService: $this->exporter,
+						importService: $this->createMock(ObjectImporterInterface::class),
+					)),
 				),
-				transfer: LazyObjectTransfer::holding(transfer: new ObjectTransfer(
-					exportService: $this->exporter,
-					importService: $this->createMock(ObjectImporterInterface::class),
-				)),
 			)
 		);
 	}

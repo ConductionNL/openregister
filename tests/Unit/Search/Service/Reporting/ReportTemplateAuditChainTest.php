@@ -38,6 +38,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateServices;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
@@ -116,8 +117,7 @@ final class ReportTemplateAuditChainTest extends TestCase {
 			new ReportRowSections(new ReportSectionQuery(new AggregationControllerServices($runner, $this->createMock(TimeseriesRequestValidator::class)))),
 			$render,
 			new ReportTemplateServices(),
-			new ReportGroupedExtras(),
-			$auditChain
+			new ReportSectionExtras(new ReportGroupedExtras(), $auditChain)
 		);
 		$generator->generate(self::template(), new ReportPeriod('2026-12-01', '2026-12-31'), 'html');
 

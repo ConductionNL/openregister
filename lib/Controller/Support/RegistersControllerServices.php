@@ -34,8 +34,7 @@ final class RegistersControllerServices {
 	 * @param ControllerSession    $session      The current user, group manager and logger.
 	 * @param RegisterMappers      $mappers      Register, schema, audit and object mappers.
 	 * @param RegisterServices     $registers    Register service, cache, serializer and packs.
-	 * @param RegisterIntegrations $integrations Configuration, GitHub, OpenAPI and container.
-	 * @param LazyObjectTransfer   $transfer     Export and import, built on first use.
+	 * @param RegisterExchange     $exchange     Configuration, GitHub, OpenAPI and container; export and import, built on first use.
 	 *
 	 * @spec openspec/specs/register-service-extensions/spec.md
 	 */
@@ -43,8 +42,7 @@ final class RegistersControllerServices {
 		public readonly ControllerSession $session,
 		public readonly RegisterMappers $mappers,
 		public readonly RegisterServices $registers,
-		public readonly RegisterIntegrations $integrations,
-		public readonly LazyObjectTransfer $transfer,
+		public readonly RegisterExchange $exchange,
 	) {
 	}//end __construct()
 }//end class

@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperOptions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCP\ICacheFactory;
@@ -202,7 +203,7 @@ class SchemaMapperRowCacheTest extends TestCase {
 				eventDispatcher: $this->createMock(IEventDispatcher::class),
 				validator: $this->createMock(PropertyValidatorHandler::class),
 				logger: $this->createMock(LoggerInterface::class),
-				cacheFactory: $factory
+				options: new SchemaMapperOptions(cacheFactory: $factory)
 			)
 		);
 	}//end makeMapper()

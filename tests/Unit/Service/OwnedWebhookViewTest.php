@@ -38,6 +38,7 @@ use OCA\OpenRegister\Event\RegisterCreatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Service\OwnedWebhookOwners;
 use OCA\OpenRegister\Service\OwnedWebhookView;
 use OCA\OpenRegister\Service\WebhookDelivery;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
@@ -155,7 +156,7 @@ final class OwnedWebhookViewTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
 
-		return new OwnedWebhookView(users: $users, actionAuth: $auth, webhooks: $this->webhooks, container: $container, logger: new NullLogger());
+		return new OwnedWebhookView(owners: new OwnedWebhookOwners(users: $users, actionAuth: $auth, webhooks: $this->webhooks), container: $container, logger: new NullLogger());
 	}//end view()
 
 	/**
@@ -404,9 +405,7 @@ final class OwnedWebhookViewTest extends TestCase {
 		$container->expects(self::never())->method('get');
 
 		$view = new OwnedWebhookView(
-			users: $users,
-			actionAuth: $this->createMock(ActionCheckInterface::class),
-			webhooks: $webhooks,
+			owners: new OwnedWebhookOwners(users: $users, actionAuth: $this->createMock(ActionCheckInterface::class), webhooks: $webhooks),
 			container: $container,
 			logger: $logger
 		);

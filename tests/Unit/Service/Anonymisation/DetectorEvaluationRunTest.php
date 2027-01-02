@@ -23,6 +23,7 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\OpenRegister\Kernel\Contracts\TextEntityDetectorInterface;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
+use OCA\OpenRegister\Service\Anonymisation\BackendDisclosure;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
@@ -96,7 +97,7 @@ final class DetectorEvaluationRunTest extends TestCase {
 			activeMethod: 'llm',
 			effectiveMethod: 'regex',
 			backends: [
-				'regex' => new BackendInfo(name: 'regex', configured: true, probe: $probe, detector: new DetectorVersion(fields: ['engine' => 'regex', 'patternSetVersion' => '7'])),
+				'regex' => new BackendInfo(name: 'regex', configured: true, probe: $probe, disclosure: new BackendDisclosure(detector: new DetectorVersion(fields: ['engine' => 'regex', 'patternSetVersion' => '7']))),
 				'llm'   => new BackendInfo(name: 'llm', configured: true, probe: $probe),
 			]
 		);

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditHistoryInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Previews and carries out a declared destruction scope.
@@ -175,11 +176,10 @@ class DestructionScopeService {
 				rule: 'destruction-scope-unclear',
 				reason: 'The declared destruction scope names members this instance cannot honour: '
 					. implode(', ', array_merge($preview['unknown'], $preview['unavailable'])) . '.',
-				statusCode: 409,
-				context: [
+				answer: new RefusalAnswer(statusCode: 409, context: [
 					'unknown' => $preview['unknown'],
 					'unavailable' => $preview['unavailable'],
-				]
+				])
 			);
 		}
 	}//end refuseUnclearScope()

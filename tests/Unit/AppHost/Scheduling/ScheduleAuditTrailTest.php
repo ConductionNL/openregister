@@ -52,7 +52,7 @@ class ScheduleAuditTrailTest extends TestCase {
 		$application->setRegister('4');
 		$application->setSchema('9');
 		$release = new ScheduleRelease($application, [], 'anna');
-		$compiled = new CompiledScheduleFlow($release, 'nightly', true, '0 2 * * *', []);
+		$compiled = new CompiledScheduleFlow($release, 'nightly', true, new \OCA\OpenRegister\AppHost\Scheduling\ScheduleStep('0 2 * * *', []));
 
 		$audit = $this->createMock(ObjectAuditLineInterface::class);
 		$audit->expects($this->once())->method('recordObjectLine')->with(

@@ -24,6 +24,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportTarget;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IURLGenerator;
@@ -85,7 +86,7 @@ final class TransparencyReportAnswersTest extends TestCase {
 			}
 		);
 		$this->answers = new TransparencyReportAnswers(report: $this->report, render: $this->render, urls: $urls);
-		$this->request = new TransparencyReportRequest(registerRef: 'woo', schemaRef: 'besluit', year: 2026, fields: new TransparencyReportFields());
+		$this->request = new TransparencyReportRequest(target: new TransparencyReportTarget(registerRef: 'woo', schemaRef: 'besluit'), year: 2026, fields: new TransparencyReportFields());
 	}//end setUp()
 
 	/**

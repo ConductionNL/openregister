@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowIdentity;
@@ -206,7 +207,7 @@ class FlowIdentityTest extends TestCase {
 		$holder = self::flow(uuid: 'a', slug: 'sync-issues');
 		$identity = new FlowIdentity(mapper: $this->mapperWithSlugs(['sync-issues' => [$holder]]));
 
-		$this->assertSame($holder, $identity->findBySlug(selection: new FlowSelection(app: 'integriq', organisation: 'org-1', slug: 'Sync issues')));
-		$this->assertNull($identity->findBySlug(selection: new FlowSelection(app: 'integriq', organisation: 'org-1', slug: 'other')));
+		$this->assertSame($holder, $identity->findBySlug(selection: new FlowSelection(columns: new FlowColumns(app: 'integriq', organisation: 'org-1', slug: 'Sync issues'))));
+		$this->assertNull($identity->findBySlug(selection: new FlowSelection(columns: new FlowColumns(app: 'integriq', organisation: 'org-1', slug: 'other'))));
 	}//end testFindBySlug()
 }//end class

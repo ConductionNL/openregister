@@ -181,9 +181,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		private readonly MessageRendering $rendering,
 	) {
 		$this->logger           = $ledger->logger;
-		$this->urlGenerator     = $rendering->urlGenerator;
-		$this->objectService    = $rendering->objectService;
-		$this->deepLinkRegistry = $rendering->deepLinkRegistry;
+		$this->urlGenerator     = $rendering->links->urlGenerator;
+		$this->objectService    = $rendering->links->objectService;
+		$this->deepLinkRegistry = $rendering->links->deepLinkRegistry;
 		$this->reachRecorder    = ($ledger->reachRecorder ?? new RuleReachRecorder(logger: $ledger->logger));
 	}//end __construct()
 
@@ -801,8 +801,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			data: $firing->data,
 			object: $firing->object,
 			context: $firing->context,
-			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
-			actorUid: $this->actorUid()
+			scope: new RecipientScope(
+				roleGroups: $this->roleGroupsFor(schema: $firing->schema),
+				actorUid: $this->actorUid()
+			)
 		);
 	}//end recipientSourceOf()
 
@@ -863,8 +865,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 */
 	private function messages(): RuleMessageRenderer {
 		return new RuleMessageRenderer(
-			templating: $this->templating(),
-			languages: $this->registerLanguages,
+			templating: new LocalisedTemplating(templating: $this->templating(), languages: $this->registerLanguages),
 			appManager: $this->integrations->appManager,
 			logger: $this->logger,
 			l10n: $this->rendering->l10n

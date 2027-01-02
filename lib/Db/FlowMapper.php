@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\Flow\TriggerLookup;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -302,7 +303,10 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			return $selection;
 		}
 
-		return new FlowSelection(...$filters);
+		return new FlowSelection(
+			columns: new FlowColumns(app: $filters['app'], applicationSlug: $filters['applicationSlug'], organisation: $filters['organisation']),
+			enabled: $filters['enabled']
+		);
 	}//end releasedSelection()
 
 	/**
@@ -398,7 +402,7 @@ class FlowMapper extends QBMapper implements FlowMapperInterface {
 			);
 		}
 
-		(new FlowSelection(organisation: $lookup->organisation))->restrict(qb: $qb, db: $this->db);
+		(new FlowSelection(columns: new FlowColumns(organisation: $lookup->organisation)))->restrict(qb: $qb, db: $this->db);
 
 		return $this->sharedFlows(qb: $qb);
 	}//end findByTrigger()

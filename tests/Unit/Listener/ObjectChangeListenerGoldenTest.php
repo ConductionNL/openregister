@@ -195,7 +195,7 @@ class ObjectChangeListenerGoldenTest extends TestCase {
 		// the chunked path is ObjectTextExtractionInChunksTest.
 		$deferral = $this->createStub(ObjectExtractionDeferralInterface::class);
 		$deferral->method('isDeferralEnabled')->willReturn(false);
-		(new ObjectChangeListener($extract, $settingsService, $jobList, $logger, $deferral))->handle($event);
+		(new ObjectChangeListener($extract, $settingsService, $logger, new \OCA\OpenRegister\Listener\Support\ObjectExtractionQueue($jobList, $deferral)))->handle($event);
 		$trace[] = ['reads', $reads];
 
 		$this->assertSame(self::golden()[$this->dataName()], $trace);

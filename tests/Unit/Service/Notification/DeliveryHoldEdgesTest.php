@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\QueuedNotification::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\HoldDecision::class)]
 final class DeliveryHoldEdgesTest extends TestCase {
 
@@ -44,7 +45,7 @@ final class DeliveryHoldEdgesTest extends TestCase {
 	 * @return RuleFiring
 	 */
 	private function firing(array $spec): RuleFiring {
-		return new RuleFiring('rule-1', $spec, new ObjectEntity(), new Schema(), [], 'object_created');
+		return new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', $spec, new Schema(), 'object_created'), new ObjectEntity(), []);
 	}//end firing()
 
 	/**

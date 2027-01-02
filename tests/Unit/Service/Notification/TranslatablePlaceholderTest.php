@@ -54,6 +54,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientRes
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
+use OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\Activity\IManager as IActivityManager;
 use OCP\Http\Client\IClientService;
@@ -166,14 +167,11 @@ class TranslatablePlaceholderTest extends TestCase {
 		$object->setObject(['subject' => ['en' => 'Call client', 'nl' => 'Bel klant']]);
 		$languages = (new ReflectionMethod(AnnotationNotificationDispatcher::class, 'resolveRegisterLanguages'))->invoke($dispatcher, $object);
 		$firing = new RuleFiring(
-			'task',
-			['subject' => ['en' => 'Task changed: {{subject}}', 'nl' => 'Taak gewijzigd: {{subject}}']],
+			new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('task', ['subject' => ['en' => 'Task changed: {{subject}}', 'nl' => 'Taak gewijzigd: {{subject}}']], new Schema(), 'object_updated'),
 			$object,
-			new Schema(),
-			[],
-			'object_updated'
+			[]
 		);
-		$renderer = new RuleMessageRenderer($this->templating(), $languages, null, $this->createMock(LoggerInterface::class));
+		$renderer = new RuleMessageRenderer(new LocalisedTemplating($this->templating(), $languages), null, $this->createMock(LoggerInterface::class));
 		$subject = $renderer->subject(new MessageTarget($firing, 'fr'));
 
 		$this->assertSame('Taak gewijzigd: Bel klant', $subject);

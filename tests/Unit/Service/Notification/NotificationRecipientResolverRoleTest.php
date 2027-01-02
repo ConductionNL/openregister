@@ -70,7 +70,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$uids = $this->resolver->resolve(
 			recipientsSpec: [['kind' => 'role', 'role' => 'behandelaar']],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: ['behandelaar' => ['behandelaars']])
+			source: new RecipientSource(data: [], object: null, context: [], scope: new \OCA\OpenRegister\Notifications\Service\Notification\RecipientScope(roleGroups: ['behandelaar' => ['behandelaars']]))
 		);
 
 		$this->assertSame(['anna', 'bram'], $uids);
@@ -90,12 +90,12 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$before = $this->resolver->resolve(
 			recipientsSpec: [['kind' => 'role', 'role' => 'behandelaar']],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: ['behandelaar' => ['behandelaars']])
+			source: new RecipientSource(data: [], object: null, context: [], scope: new \OCA\OpenRegister\Notifications\Service\Notification\RecipientScope(roleGroups: ['behandelaar' => ['behandelaars']]))
 		);
 		$members[] = 'chris';
 		$after = $this->resolver->resolve(
 			recipientsSpec: [['kind' => 'role', 'role' => 'behandelaar']],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: ['behandelaar' => ['behandelaars']])
+			source: new RecipientSource(data: [], object: null, context: [], scope: new \OCA\OpenRegister\Notifications\Service\Notification\RecipientScope(roleGroups: ['behandelaar' => ['behandelaars']]))
 		);
 
 		$this->assertSame(['anna'], $before);
@@ -112,7 +112,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 				data: [],
 				object: null,
 				context: [],
-				roleGroups: ['behandelaar' => ['behandelaars']]
+				scope: new \OCA\OpenRegister\Notifications\Service\Notification\RecipientScope(roleGroups: ['behandelaar' => ['behandelaars']])
 			)
 		);
 
@@ -131,7 +131,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$resolved = $this->resolver->resolveFromSource(
 			recipientsSpec: [['kind' => 'groups', 'groups' => ['opgeheven-team']]],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: null, context: [])
 		);
 
 		$this->assertSame([], $resolved['uids']);
@@ -149,7 +149,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$resolved = $this->resolver->resolveFromSource(
 			recipientsSpec: [['kind' => 'groups', 'groups' => ['stil-team']]],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: null, context: [])
 		);
 
 		$this->assertSame([], $resolved['uids']);
@@ -165,7 +165,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$resolved = $this->resolver->resolveFromSource(
 			recipientsSpec: [['kind' => 'groups', 'groups' => ['behandelaars']]],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: null, context: [])
 		);
 
 		$this->assertSame('group-lookup-failed', $resolved['unresolved'][0]['reason']);
@@ -183,7 +183,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$resolved = $this->resolver->resolveFromSource(
 			recipientsSpec: [['kind' => 'groups', 'groups' => ['behandelaars']]],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: null, context: [])
 		);
 
 		$this->assertSame([], $resolved['uids']);
@@ -200,7 +200,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$uids = $this->resolver->resolve(
 			recipientsSpec: [['kind' => 'object-acl']],
-			source: new RecipientSource(data: [], object: $this->objectOwnedBy(owner: 'anna', groups: ['opgeheven-team', 'behandelaars']), context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: $this->objectOwnedBy(owner: 'anna', groups: ['opgeheven-team', 'behandelaars']), context: [])
 		);
 
 		$this->assertSame(['anna', 'bram'], $uids);
@@ -216,7 +216,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$uids = $this->resolver->resolve(
 			recipientsSpec: [['kind' => 'object-acl']],
-			source: new RecipientSource(data: [], object: $this->objectOwnedBy(owner: 'anna', groups: ['behandelaars']), context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: $this->objectOwnedBy(owner: 'anna', groups: ['behandelaars']), context: [])
 		);
 
 		$this->assertSame(['anna'], $uids);
@@ -248,7 +248,7 @@ class NotificationRecipientResolverRoleTest extends TestCase {
 
 		$uids = $this->resolver->resolve(
 			recipientsSpec: [['kind' => 'groups', 'groups' => ['behandelaars']]],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: null, context: [])
 		);
 
 		$this->assertSame(['anna'], $uids);

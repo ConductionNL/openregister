@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowScalarText::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\RecipientLookup::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 final class FlowRecipientAddressesDirectTest extends TestCase {
 
 	/**

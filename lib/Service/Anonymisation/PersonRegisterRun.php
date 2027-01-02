@@ -58,18 +58,16 @@ final class PersonRegisterRun {
 	/**
 	 * Constructor.
 	 *
-	 * @param string|null         $register    The persons register's label, null when none is configured.
-	 * @param string|null         $purpose     The purpose the lookup is made for.
-	 * @param float               $boost       The confidence a match adds.
-	 * @param array<string, true> $personNames The persons register's normalised names.
-	 * @param array<string, true> $placeNames  The place register's normalised names.
+	 * @param string|null         $register The persons register's label, null when none is configured.
+	 * @param string|null         $purpose  The purpose the lookup is made for.
+	 * @param float               $boost    The confidence a match adds.
+	 * @param PersonRegisterNames $names    The persons and place registers' normalised names.
 	 */
 	public function __construct(
 		public readonly ?string $register,
 		public readonly ?string $purpose,
 		private readonly float $boost,
-		private readonly array $personNames,
-		private readonly array $placeNames,
+		private readonly PersonRegisterNames $names,
 	) {
 	}//end __construct()
 
@@ -83,7 +81,7 @@ final class PersonRegisterRun {
 	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-person-detection-is-checked-against-the-organisations-own-registers-before-it-is-proposed-req-dkp-003
 	 */
 	public static function notConfigured(array $placeNames=[]): self {
-		return new self(register: null, purpose: null, boost: 0.0, personNames: [], placeNames: $placeNames);
+		return new self(register: null, purpose: null, boost: 0.0, names: new PersonRegisterNames(places: $placeNames));
 	}//end notConfigured()
 
 	/**
@@ -133,7 +131,7 @@ final class PersonRegisterRun {
 			return $detected;
 		}
 
-		if ($this->inPlaceName(name: $name) === true) {
+		if ($this->names->inPlaceName(name: $name) === true) {
 			$detected['uncertain'] = true;
 		}
 
@@ -153,7 +151,7 @@ final class PersonRegisterRun {
 		}
 
 		$this->lookups++;
-		return isset($this->personNames[$name]) === true;
+		return $this->names->isPerson(name: $name);
 	}//end registerHolds()
 
 	/**
@@ -170,21 +168,4 @@ final class PersonRegisterRun {
 			'lookups' => $this->lookups,
 		];
 	}//end summary()
-
-	/**
-	 * Whether a normalised name is a place name or starts a word of one ("willem de zwijger" in "willem de zwijgerlaan").
-	 *
-	 * @param string $name The normalised name.
-	 *
-	 * @return boolean
-	 */
-	private function inPlaceName(string $name): bool {
-		foreach (array_keys($this->placeNames) as $place) {
-			if (str_contains(' '.$place, ' '.$name) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end inPlaceName()
 }//end class

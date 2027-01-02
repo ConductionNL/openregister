@@ -31,6 +31,7 @@ use Exception;
 use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapperInterface;
 use OCA\OpenRegister\Service\CapturedTime;
+use OCA\OpenRegister\Service\CapturedTimeSpan;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\TimeEntryCaptureService;
 use OCA\OpenRegister\Service\TimeManagerNewRow;
@@ -115,7 +116,7 @@ class TimeEntryCaptureServiceTest extends TestCase {
 	}
 
 	private function time(string $note = 'Intake call'): CapturedTime {
-		return new CapturedTime(new DateTimeImmutable('2026-11-29 09:15:00', new DateTimeZone('UTC')), 45, $note, 'Zaak 12');
+		return new CapturedTime(new CapturedTimeSpan(new DateTimeImmutable('2026-11-29 09:15:00', new DateTimeZone('UTC')), 45), $note, 'Zaak 12');
 	}
 
 	private function linked(string $type, string $id): TimeTrackerLink {

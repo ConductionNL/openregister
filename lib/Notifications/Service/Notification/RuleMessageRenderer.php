@@ -50,15 +50,13 @@ final class RuleMessageRenderer {
 	/**
 	 * Constructor.
 	 *
-	 * @param NotificationTemplating $templating The dialect's placeholder evaluator.
-	 * @param array<int, string>     $languages  The register's languages, default first.
+	 * @param LocalisedTemplating    $templating The dialect's placeholder evaluator, with the register's languages.
 	 * @param IAppManager|null       $appManager App manager for the auto-derived body.
 	 * @param LoggerInterface        $logger     The logger.
 	 * @param IFactory|null          $l10n       The l10n factory for the catalogue fallback; null skips it.
 	 */
 	public function __construct(
-		private readonly NotificationTemplating $templating,
-		private readonly array $languages,
+		private readonly LocalisedTemplating $templating,
 		private readonly ?IAppManager $appManager,
 		private readonly LoggerInterface $logger,
 		private readonly ?IFactory $l10n = null,
@@ -167,14 +165,7 @@ final class RuleMessageRenderer {
 			return null;
 		}
 
-		return $this->templating->render(
-			template: $text,
-			values: new PlaceholderValues(
-				data: $target->firing->data,
-				context: $target->firing->context,
-				languages: array_merge([$target->locale], $this->languages)
-			)
-		);
+		return $this->templating->render(text: $text, data: $target->firing->data, context: $target->firing->context, locale: $target->locale);
 	}//end rendered()
 
 	/**

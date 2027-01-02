@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\ScheduledReportInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
+use OCA\OpenRegister\Service\ScheduledReportMail;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
 use OCA\OpenRegister\Service\ScheduledReportOwnerServices;
 use OCA\OpenRegister\Service\ScheduledReportStores;
@@ -101,8 +102,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 			new ScheduledReportExporters($this->exportService, null, null),
 			new ScheduledReportDelivery(
 				new ScheduledReportOwnerServices($this->userManager, $this->userSession, $this->rootFolder, $this->notificationManager),
-				$this->mailer,
-				$this->config
+				new ScheduledReportMail($this->mailer, $this->config)
 			),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -272,8 +272,7 @@ class ScheduledReportServiceRunOneTest extends TestCase {
 			new ScheduledReportExporters($this->exportService, null, null),
 			new ScheduledReportDelivery(
 				new ScheduledReportOwnerServices($this->userManager, $this->userSession, $this->rootFolder, $this->notificationManager),
-				$this->mailer,
-				$this->config
+				new ScheduledReportMail($this->mailer, $this->config)
 			),
 			$logger
 		);

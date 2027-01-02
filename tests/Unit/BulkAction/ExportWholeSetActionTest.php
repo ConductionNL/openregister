@@ -50,6 +50,7 @@ use OCP\Files\IRootFolder;
 use OCP\IUser;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ExportWholeSetActionTest extends TestCase {
 	private ExportProfileService&MockObject $profiles;
@@ -166,7 +167,7 @@ final class ExportWholeSetActionTest extends TestCase {
 	public function testARowTheActorMayNotExportIsRefusedAndRecorded(): void {
 		$this->profiles->method('find')->willReturn($this->profile(true));
 		$this->rights->method('refusalForUid')->willReturn(
-			new ExportRefusedException('export-right-missing', 'no export for you', 403)
+			new ExportRefusedException('export-right-missing', 'no export for you', new RefusalAnswer(statusCode: 403))
 		);
 		$this->recorder->expects(self::once())->method('recordRefusal');
 		$this->rootFolder->expects(self::never())->method('getUserFolder');

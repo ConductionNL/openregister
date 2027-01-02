@@ -84,6 +84,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\OptOutQuestion;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PreferenceTopic::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PushRideAlong::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TalkMessage::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ExternalRecipientPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowMessagingChannels::class)]

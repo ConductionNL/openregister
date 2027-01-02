@@ -137,8 +137,8 @@ final class SanitizationReport implements JsonSerializable {
 	 * @param SanitizationRevisionCounts  $revisions       Comment and tracked-change counts.
 	 * @param SanitizationStructureCounts $structure       Hyperlink, metadata, custom XML and field-code counts.
 	 * @param string                      $sentinelApplied The sentinel string used for scrubbing.
-	 * @param SanitizationHiddenCounts|null $hidden       Hidden sheets, rows, columns, slides and notes removed (spreadsheets and presentations only).
-	 * @param list<array{field: string, reason: string}>|null $unmaskableFields Fields removed because they could not be masked (masked runs only).
+	 * @param SanitizationRemovedContent  $removed         Hidden content removed (spreadsheets and presentations only) and
+	 *                                                     fields removed because they could not be masked (masked runs only).
 	 *
 	 * @spec openspec/specs/office-document-sanitization/spec.md
 	 */
@@ -146,14 +146,13 @@ final class SanitizationReport implements JsonSerializable {
 		SanitizationRevisionCounts $revisions = new SanitizationRevisionCounts(),
 		SanitizationStructureCounts $structure = new SanitizationStructureCounts(),
 		string $sentinelApplied = '',
-		?SanitizationHiddenCounts $hidden = null,
-		?array $unmaskableFields = null,
+		SanitizationRemovedContent $removed = new SanitizationRemovedContent(),
 	) {
 		$this->copyRevisionCounts(revisions: $revisions);
 		$this->copyStructureCounts(structure: $structure);
 		$this->sentinelApplied = $sentinelApplied;
-		$this->hidden = $hidden;
-		$this->unmaskableFields = $unmaskableFields;
+		$this->hidden = $removed->hidden;
+		$this->unmaskableFields = $removed->unmaskableFields;
 	}//end __construct()
 
 	/**

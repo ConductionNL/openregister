@@ -151,72 +151,93 @@ final class IntegrationProviderCalls {
 	}//end withTimelineVisibility()
 
 	/**
+	 * A call on one linked thing of an object.
+	 *
+	 * @param ObjectRef $ref      The object.
+	 * @param string    $entityId The linked thing's id.
+	 *
+	 * @return IntegrationEntityCall The call; add an update payload with withPayload().
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	public function entity(ObjectRef $ref, string $entityId): IntegrationEntityCall {
+		return new IntegrationEntityCall(ref: $ref, entityId: $entityId);
+	}//end entity()
+
+	/**
+	 * A create call on an object.
+	 *
+	 * @param ObjectRef                                                               $ref  The object the linked thing is created on.
+	 * @param array{integrationId: string, payload: array<string, mixed>, key: string} $call The integration, the payload and
+	 *                                                                                       the Idempotency-Key (empty when
+	 *                                                                                       none was sent).
+	 *
+	 * @return IntegrationCreateRequest The create call.
+	 *
+	 * @spec openspec/specs/integration-registry/spec.md
+	 */
+	public function createRequest(ObjectRef $ref, array $call): IntegrationCreateRequest {
+		return new IntegrationCreateRequest(
+			key: $call['key'],
+			integrationId: $call['integrationId'],
+			object: $ref,
+			payload: $call['payload']
+		);
+	}//end createRequest()
+
+	/**
 	 * Fetch one linked thing.
 	 *
-	 * @param IntegrationProvider $provider The resolved provider.
-	 * @param ObjectRef $ref      The object.
-	 * @param string    $entityId Linked-thing id.
+	 * @param IntegrationProvider   $provider The resolved provider.
+	 * @param IntegrationEntityCall $call     The object and the linked thing's id.
 	 *
 	 * @return array<mixed> The provider's answer.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function get(IntegrationProvider $provider, ObjectRef $ref, string $entityId): array {
-		return $this->invoker->get($provider, $ref, $entityId);
+	public function get(IntegrationProvider $provider, IntegrationEntityCall $call): array {
+		return $this->invoker->get($provider, $call->ref, $call->entityId);
 	}//end get()
 
 	/**
 	 * Update one linked thing.
 	 *
-	 * @param IntegrationProvider $provider The resolved provider.
-	 * @param ObjectRef            $ref      The object.
-	 * @param string               $entityId Linked-thing id.
-	 * @param array<string, mixed> $payload  The update payload.
+	 * @param IntegrationProvider   $provider The resolved provider.
+	 * @param IntegrationEntityCall $call     The object, the linked thing's id and the update payload.
 	 *
 	 * @return array<mixed> The provider's answer.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function update(IntegrationProvider $provider, ObjectRef $ref, string $entityId, array $payload): array {
-		return $this->invoker->update($provider, $ref, $entityId, $payload);
+	public function update(IntegrationProvider $provider, IntegrationEntityCall $call): array {
+		return $this->invoker->update($provider, $call->ref, $call->entityId, $call->payload());
 	}//end update()
 
 	/**
 	 * Delete one linked thing.
 	 *
-	 * @param IntegrationProvider $provider The resolved provider.
-	 * @param ObjectRef $ref      The object.
-	 * @param string    $entityId Linked-thing id.
+	 * @param IntegrationProvider   $provider The resolved provider.
+	 * @param IntegrationEntityCall $call     The object and the linked thing's id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function delete(IntegrationProvider $provider, ObjectRef $ref, string $entityId): void {
-		$this->invoker->delete($provider, $ref, $entityId);
+	public function delete(IntegrationProvider $provider, IntegrationEntityCall $call): void {
+		$this->invoker->delete($provider, $call->ref, $call->entityId);
 	}//end delete()
 
 	/**
 	 * Run the provider's create once per Idempotency-Key: a repeated key gets the remembered answer.
 	 *
-	 * @param IntegrationProvider                                                     $provider The resolved provider.
-	 * @param array{integrationId: string, ref: ObjectRef, payload: array, key: string} $call     The integration, the object,
-	 *                                                                                           the create payload and the
-	 *                                                                                           Idempotency-Key (empty when
-	 *                                                                                           none was sent).
+	 * @param IntegrationProvider      $provider The resolved provider.
+	 * @param IntegrationCreateRequest $request  The integration, the object, the payload and the Idempotency-Key (empty when none was sent).
 	 *
 	 * @return array{answer: array<mixed>, replayed: bool} The answer, and whether it was a remembered one.
 	 *
 	 * @spec openspec/specs/integration-registry/spec.md
 	 */
-	public function create(IntegrationProvider $provider, array $call): array {
-		$request = new IntegrationCreateRequest(
-			key: $call['key'],
-			integrationId: $call['integrationId'],
-			object: $call['ref'],
-			payload: $call['payload']
-		);
-
+	public function create(IntegrationProvider $provider, IntegrationCreateRequest $request): array {
 		return $this->idempotency->run(
 			request: $request,
 			create: fn (): array => $this->invoker->create($provider, $request->object, $request->payload)

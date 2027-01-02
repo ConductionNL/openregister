@@ -185,9 +185,11 @@ abstract class ManifestScheduleHarness extends TestCase {
 		$membership = new FlowTenantMembership($this->organisations());
 		$container = $this->container(flowMapper: $flowMapper, membership: $membership);
 		$sync = new ScheduleFlowSync(
-			new ScheduleFlowStore($flowMapper, $versions, $flowService, new FlowTriggerValidator($container, $this->logger)),
+			new \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowWrites(
+				new ScheduleFlowStore($flowMapper, $versions, $flowService, new FlowTriggerValidator($container, $this->logger)),
+				new ScheduleAuditTrail(new AuditEntryWriter(mapper: $this->auditMapper()))
+			),
 			$membership,
-			new ScheduleAuditTrail(new AuditEntryWriter(mapper: $this->auditMapper())),
 			$this->refusals,
 			new ScheduleManifestReader()
 		);

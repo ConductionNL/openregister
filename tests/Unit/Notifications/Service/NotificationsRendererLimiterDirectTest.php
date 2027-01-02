@@ -24,6 +24,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimitSubject;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
+use OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\IAppConfig;
 use OCP\ICache;
@@ -141,7 +142,7 @@ class NotificationsRendererLimiterDirectTest extends TestCase
     {
         $logger = $this->createMock(LoggerInterface::class);
 
-        return new RuleMessageRenderer(new NotificationTemplating(logger: $logger), ['nl'], null, $logger);
+        return new RuleMessageRenderer(new LocalisedTemplating(new NotificationTemplating(logger: $logger), ['nl']), null, $logger);
     }//end renderer()
 
     /**
@@ -157,7 +158,7 @@ class NotificationsRendererLimiterDirectTest extends TestCase
         $object = new ObjectEntity();
         $object->setObject(['number' => 'Z-1']);
 
-        return new MessageTarget(new RuleFiring('rule-1', $spec, $object, new Schema(), [], 'object_created'), $locale);
+        return new MessageTarget(new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', $spec, new Schema(), 'object_created'), $object, []), $locale);
     }//end target()
 
     /**

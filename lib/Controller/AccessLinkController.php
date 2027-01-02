@@ -558,7 +558,7 @@ class AccessLinkController extends Controller {
 	private function mintRequestFor(IUser $user): ?LinkMintRequest {
 		$subjectType = (string)$this->request->getParam('subjectType', '');
 		$subjectId = (string)$this->request->getParam('subjectId', '');
-		if ($this->domain->mintGuard->mayMint(subjectType: $subjectType, subjectId: $subjectId) === false) {
+		if ($this->domain->publishing->mintGuard->mayMint(subjectType: $subjectType, subjectId: $subjectId) === false) {
 			return null;
 		}
 
@@ -590,11 +590,11 @@ class AccessLinkController extends Controller {
 			return null;
 		}
 
-		if ($this->domain->journeys === null) {
+		if ($this->domain->publishing->journeys === null) {
 			return 'Links that change a record are not available.';
 		}
 
-		return $this->domain->journeys->mintRefusal(objectUuid: trim($mintRequest->subjectId), journeyId: $journey);
+		return $this->domain->publishing->journeys->mintRefusal(objectUuid: trim($mintRequest->subjectId), journeyId: $journey);
 	}//end journeyRefusal()
 
 	/**
@@ -672,7 +672,7 @@ class AccessLinkController extends Controller {
 			return $this->domain->links->listForUser(userId: $userId);
 		}
 
-		return $this->domain->subjectLinks->listOn(subjectType: $subjectType, subjectId: $subjectId, userId: $userId);
+		return $this->domain->publishing->subjectLinks->listOn(subjectType: $subjectType, subjectId: $subjectId, userId: $userId);
 	}//end listedFor()
 
 	/**
@@ -756,7 +756,7 @@ class AccessLinkController extends Controller {
 	 * @return bool Whether the link was revoked.
 	 */
 	private function revokedOnSubject(int $id): bool {
-		return $this->domain->subjectLinks->revokeOn(
+		return $this->domain->publishing->subjectLinks->revokeOn(
 			id: $id,
 			subjectType: (string)$this->stringParam(name: 'subjectType'),
 			subjectId: (string)$this->stringParam(name: 'subjectId')

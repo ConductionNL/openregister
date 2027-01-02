@@ -228,7 +228,6 @@ class FlowMessagingServiceTest extends TestCase {
 		$this->talkSender = new RecordingTalkSender(
 			httpClient: $this->createMock(IClientService::class),
 			logger: $this->createMock(LoggerInterface::class),
-			config: null,
 			channelPolicy: $this->channelPolicy()
 		);
 	}//end setUp()

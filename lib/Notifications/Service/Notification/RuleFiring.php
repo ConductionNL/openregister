@@ -38,6 +38,34 @@ use OCA\OpenRegister\Db\Schema;
 final class RuleFiring {
 
 	/**
+	 * The rule's annotation key.
+	 *
+	 * @var string
+	 */
+	public readonly string $ruleId;
+
+	/**
+	 * The rule declaration.
+	 *
+	 * @var array<string, mixed>
+	 */
+	public readonly array $spec;
+
+	/**
+	 * The object's schema.
+	 *
+	 * @var Schema
+	 */
+	public readonly Schema $schema;
+
+	/**
+	 * Canonical notification subject for the trigger.
+	 *
+	 * @var string
+	 */
+	public readonly string $subjectKey;
+
+	/**
 	 * The object's stored data.
 	 *
 	 * @var array<string, mixed>
@@ -145,23 +173,21 @@ final class RuleFiring {
 	/**
 	 * Constructor.
 	 *
-	 * @param string               $ruleId     The rule's annotation key.
-	 * @param array<string, mixed> $spec       The rule declaration.
-	 * @param ObjectEntity         $object     The object the event happened on.
-	 * @param Schema               $schema     The object's schema.
-	 * @param array<string, mixed> $context    Trigger-specific extras.
-	 * @param string               $subjectKey Canonical notification subject for the trigger.
+	 * @param DeclaredRule         $rule    The rule, its declaration, the object's schema and the trigger's subject.
+	 * @param ObjectEntity         $object  The object the event happened on.
+	 * @param array<string, mixed> $context Trigger-specific extras.
 	 */
 	public function __construct(
-		public readonly string $ruleId,
-		public readonly array $spec,
+		DeclaredRule $rule,
 		public readonly ObjectEntity $object,
-		public readonly Schema $schema,
 		public readonly array $context,
-		public readonly string $subjectKey,
 	) {
+		$this->ruleId     = $rule->ruleId;
+		$this->spec       = $rule->spec;
+		$this->schema     = $rule->schema;
+		$this->subjectKey = $rule->subjectKey;
 		$this->data       = $object->getObject();
-		$this->schemaSlug = (string)($schema->getSlug() ?? $schema->getId());
+		$this->schemaSlug = (string)($rule->schema->getSlug() ?? $rule->schema->getId());
 		$this->tally      = new NotificationRunTally();
 	}//end __construct()
 
@@ -178,12 +204,14 @@ final class RuleFiring {
 	 */
 	public static function forEvent(NotificationEvent $event, array $declared): self {
 		return new self(
-			ruleId: $declared['ruleId'],
-			spec: $declared['spec'],
+			rule: new DeclaredRule(
+				ruleId: $declared['ruleId'],
+				spec: $declared['spec'],
+				schema: $declared['schema'],
+				subjectKey: $declared['subjectKey']
+			),
 			object: $event->object,
-			schema: $declared['schema'],
-			context: $event->context,
-			subjectKey: $declared['subjectKey']
+			context: $event->context
 		);
 	}//end forEvent()
 

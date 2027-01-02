@@ -44,16 +44,14 @@ class ScheduleFlowSync {
 	/**
 	 * Constructor.
 	 *
-	 * @param ScheduleFlowStore $store The compiled flows.
+	 * @param ScheduleFlowWrites $writes The compiled flows and the audit trail of identity changes.
 	 * @param FlowTenantMembershipInterface $membership Answers whether the publisher is in the organisation.
-	 * @param ScheduleAuditTrail $audit Records identity changes.
 	 * @param ScheduleRefusals $refusals Logs a refusal and keeps it for the response.
 	 * @param ScheduleManifestReaderInterface $manifests Reads the manifest's schedules and their flow nodes.
 	 */
 	public function __construct(
-		private readonly ScheduleFlowStore $store,
+		private readonly ScheduleFlowWrites $writes,
 		private readonly FlowTenantMembershipInterface $membership,
-		private readonly ScheduleAuditTrail $audit,
 		private readonly ScheduleRefusals $refusals,
 		private readonly ScheduleManifestReaderInterface $manifests,
 	) {
@@ -91,14 +89,14 @@ class ScheduleFlowSync {
 	 * @return void
 	 */
 	private function replaceFlows(ScheduleRelease $release, array $schedules): void {
-		$stored = $this->store->ofApplication(application: $release->applicationUuid());
+		$stored = $this->writes->store->ofApplication(application: $release->applicationUuid());
 		foreach ($schedules as $schedule) {
 			$this->applySchedule(compiled: $this->compile(schedule: $schedule, release: $release), stored: $stored);
 			unset($stored[$release->flowUuid(scheduleId: $schedule->id)]);
 		}
 
 		foreach ($stored as $flow) {
-			$this->store->remove(flow: $flow);
+			$this->writes->store->remove(flow: $flow);
 		}
 	}//end replaceFlows()
 
@@ -181,7 +179,12 @@ class ScheduleFlowSync {
 			return null;
 		}
 
-		return new CompiledScheduleFlow(release: $release, scheduleId: $schedule->id, enabled: $schedule->enabled, cron: $cron, node: $node);
+		return new CompiledScheduleFlow(
+			release: $release,
+			scheduleId: $schedule->id,
+			enabled: $schedule->enabled,
+			step: new ScheduleStep(cron: $cron, node: $node)
+		);
 	}//end compile()
 
 	/**
@@ -206,7 +209,7 @@ class ScheduleFlowSync {
 
 		try {
 			$this->recordIdentity(compiled: $compiled, previous: $flow?->scheduledRunAs());
-			$this->store->write(compiled: $compiled, stored: $flow);
+			$this->writes->store->write(compiled: $compiled, stored: $flow);
 		} catch (Throwable $e) {
 			$this->refusals->refuseFailure(release: $compiled->release, failure: $e);
 		}
@@ -222,7 +225,7 @@ class ScheduleFlowSync {
 	 */
 	private function recordIdentity(CompiledScheduleFlow $compiled, ?string $previous): void {
 		if ($previous !== $compiled->release->publisher) {
-			$this->audit->recordRunAs(compiled: $compiled, previous: $previous);
+			$this->writes->audit->recordRunAs(compiled: $compiled, previous: $previous);
 		}
 	}//end recordIdentity()
 }//end class

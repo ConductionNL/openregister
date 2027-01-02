@@ -94,8 +94,8 @@ class FileSidebarController extends Controller {
 		$this->mailThreads = $services->mailThreads;
 		$this->fileAccess = new CallerFileAccess(
 			fileReadScope: $fileReadScope,
-			userSession: $services->userSession,
-			rootFolder: $services->rootFolder
+			userSession: $services->caller->userSession,
+			rootFolder: $services->caller->rootFolder
 		);
 	}//end __construct()
 

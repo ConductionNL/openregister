@@ -187,7 +187,7 @@ final class DocumentShareCarrier {
 	private function sharesOf(Node $node): array {
 		$found = [];
 		foreach (self::SHARE_TYPES as $type) {
-			foreach ($this->platform->shares->getSharesBy(DocumentStore::ACCOUNT, $type, $node, true, -1) as $share) {
+			foreach ($this->platform->sharing->shares->getSharesBy(DocumentStore::ACCOUNT, $type, $node, true, -1) as $share) {
 				$found[] = $share;
 			}
 		}
@@ -206,8 +206,8 @@ final class DocumentShareCarrier {
 	 * @throws RuntimeException When a link share cannot keep its token.
 	 */
 	private function recreateShare(IShare $share, Node $node): void {
-		$created = $this->platform->shares->createShare($this->shareLike(share: $share, node: $node));
-		$this->platform->shares->deleteShare($share);
+		$created = $this->platform->sharing->shares->createShare($this->shareLike(share: $share, node: $node));
+		$this->platform->sharing->shares->deleteShare($share);
 		if ((int)$share->getShareType() === IShare::TYPE_LINK) {
 			$this->keepToken(share: $share, created: $created);
 		}
@@ -222,7 +222,7 @@ final class DocumentShareCarrier {
 	 * @return IShare
 	 */
 	private function shareLike(IShare $share, Node $node): IShare {
-		$new = $this->platform->shares->newShare();
+		$new = $this->platform->sharing->shares->newShare();
 		$new->setNode($node);
 		$new->setShareType($share->getShareType());
 		$new->setSharedBy($share->getSharedBy());
@@ -265,7 +265,7 @@ final class DocumentShareCarrier {
 		$token = (string)$share->getToken();
 		if ((string)$created->getToken() !== $token) {
 			$created->setToken($token);
-			$created = $this->platform->shares->updateShare($created);
+			$created = $this->platform->sharing->shares->updateShare($created);
 		}
 
 		if ((string)$created->getToken() !== $token) {
@@ -282,10 +282,10 @@ final class DocumentShareCarrier {
 	 * @return void
 	 */
 	private function copyTags(int $oldId, int $newId): void {
-		$tags = $this->platform->tags->getTagIdsForObjects([(string)$oldId], self::TAG_TYPE);
+		$tags = $this->platform->sharing->tags->getTagIdsForObjects([(string)$oldId], self::TAG_TYPE);
 		$tagIds = ($tags[(string)$oldId] ?? ($tags[$oldId] ?? []));
 		if ($tagIds !== []) {
-			$this->platform->tags->assignTags((string)$newId, self::TAG_TYPE, $tagIds);
+			$this->platform->sharing->tags->assignTags((string)$newId, self::TAG_TYPE, $tagIds);
 		}
 	}//end copyTags()
 }//end class

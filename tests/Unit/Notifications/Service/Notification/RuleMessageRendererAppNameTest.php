@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
+use OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -32,9 +33,11 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -52,8 +55,8 @@ final class RuleMessageRendererAppNameTest extends TestCase {
 		$logger->method('debug')->willReturnCallback(function (string $message): void {
 			$this->debugged[] = $message;
 		});
-		$renderer = new RuleMessageRenderer(new NotificationTemplating(logger: $logger), ['nl'], $appManager, $logger);
-		$firing = new RuleFiring('rule-1', [], new ObjectEntity(), new Schema(), [], 'object_created');
+		$renderer = new RuleMessageRenderer(new LocalisedTemplating(new NotificationTemplating(logger: $logger), ['nl']), $appManager, $logger);
+		$firing = new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', [], new Schema(), 'object_created'), new ObjectEntity(), []);
 		$firing->originApp = $originApp;
 		$firing->actions = [['url' => '/apps/decidiq/x']];
 

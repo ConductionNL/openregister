@@ -149,9 +149,8 @@ class UpdateFileHandlerTest extends TestCase {
 	private function handlerRecording(FileChecksum $checksum): UpdateFileHandler {
 		return new UpdateFileHandler(
 			new UpdateFileLocator($this->folderMgmtHandler, $this->readFileHandler),
-			new UpdateFileGuards($this->fileValidHandler, $this->fileOwnershipHandler),
-			$this->logger,
-			checksum: $checksum
+			new UpdateFileGuards($this->fileValidHandler, $this->fileOwnershipHandler, $checksum),
+			$this->logger
 		);
 	}//end handlerRecording()
 

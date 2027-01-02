@@ -59,8 +59,8 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		ComplianceServiceRegistrar::register(context: $context);
 
-		$this->assertNotSame([], ComplianceServiceRegistrar::BINDINGS);
-		$this->assertSame(ComplianceServiceRegistrar::BINDINGS, array_column($context->aliases, 'target', 'alias'));
+		$this->assertNotSame([], ComplianceServiceRegistrar::bindings());
+		$this->assertSame(ComplianceServiceRegistrar::bindings(), array_column($context->aliases, 'target', 'alias'));
 	}//end testTheRegistrarAliasesEveryBindingOfItsMap()
 
 	/**
@@ -69,7 +69,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryBindingIsImplementedByItsClass(): void {
-		foreach (ComplianceServiceRegistrar::BINDINGS as $interface => $class) {
+		foreach (ComplianceServiceRegistrar::bindings() as $interface => $class) {
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryBindingIsImplementedByItsClass()
@@ -80,7 +80,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testContractBindingsDoesNotBindThemAgain(): void {
-		$twice = array_intersect_key(ComplianceServiceRegistrar::BINDINGS, ContractBindings::bindings());
+		$twice = array_intersect_key(ComplianceServiceRegistrar::bindings(), ContractBindings::bindings());
 		$this->assertSame([], $twice);
 	}//end testContractBindingsDoesNotBindThemAgain()
 
@@ -98,7 +98,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 		$this->assertNotSame([], $direct->services);
 		$this->assertSame(TenantKeyService::class, $entry->services[0]);
 		$this->assertSame($direct->services, array_slice($entry->services, 1));
-		$this->assertSame(ComplianceServiceBindings::BINDINGS, array_column($entry->aliases, 'target', 'alias'));
+		$this->assertSame(ComplianceServiceBindings::bindings(), array_column($entry->aliases, 'target', 'alias'));
 	}//end testRegisterEndsWithTheGdprServices()
 
 	/**
@@ -131,7 +131,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectSearchRecordsThroughThePort(): void {
-		$this->assertSame(SearchTrailService::class, ComplianceServiceRegistrar::BINDINGS[SearchTrailRecorderInterface::class] ?? null);
+		$this->assertSame(SearchTrailService::class, ComplianceServiceRegistrar::bindings()[SearchTrailRecorderInterface::class] ?? null);
 
 		$parameter = null;
 		foreach ((new ReflectionMethod(SearchTrailServices::class, '__construct'))->getParameters() as $candidate) {
@@ -154,7 +154,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @spec openspec/specs/verwerkingsregister-api/spec.md
 	 */
 	public function testTheReadPurposeGuardPortIsAnsweredByThePurposeGuard(): void {
-		$this->assertSame(PurposeGuard::class, (ComplianceServiceRegistrar::BINDINGS[ReadPurposeGuardInterface::class] ?? null));
+		$this->assertSame(PurposeGuard::class, (ComplianceServiceRegistrar::bindings()[ReadPurposeGuardInterface::class] ?? null));
 	}//end testTheReadPurposeGuardPortIsAnsweredByThePurposeGuard()
 
 	/**
@@ -165,12 +165,12 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-the-history-of-one-object-is-readable-by-whoever-may-read-that-object
 	 */
 	public function testTheReadableHistoryPortIsAnsweredByTheReaderHistory(): void {
-		$this->assertSame(ObjectHistoryForReaders::class, (ComplianceServiceRegistrar::BINDINGS[ReadableObjectHistoryInterface::class] ?? null));
+		$this->assertSame(ObjectHistoryForReaders::class, (ComplianceServiceRegistrar::bindings()[ReadableObjectHistoryInterface::class] ?? null));
 		$this->assertTrue(is_subclass_of(ObjectHistoryForReadersInterface::class, ReadableObjectHistoryInterface::class));
 	}//end testTheReadableHistoryPortIsAnsweredByTheReaderHistory()
 
 	public function testTheCascadeAsksTheArchivalRetentionGuard(): void {
-		$this->assertSame(ArchivalRetentionGuard::class, ComplianceServiceRegistrar::BINDINGS[CascadeRetentionCheckInterface::class]);
+		$this->assertSame(ArchivalRetentionGuard::class, ComplianceServiceRegistrar::bindings()[CascadeRetentionCheckInterface::class]);
 	}//end testTheCascadeAsksTheArchivalRetentionGuard()
 
 	/**
@@ -181,7 +181,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @spec openspec/specs/tmlo-auto-populate/spec.md
 	 */
 	public function testTheArchivalMetadataPortIsAnsweredByTheTmloService(): void {
-		$this->assertSame(TmloService::class, (ComplianceServiceRegistrar::BINDINGS[ObjectArchivalMetadataInterface::class] ?? null));
+		$this->assertSame(TmloService::class, (ComplianceServiceRegistrar::bindings()[ObjectArchivalMetadataInterface::class] ?? null));
 	}//end testTheArchivalMetadataPortIsAnsweredByTheTmloService()
 
 	/**
@@ -192,7 +192,7 @@ final class ComplianceServiceRegistrarTest extends TestCase {
 	 * @spec openspec/specs/retention-management/spec.md#requirement-anonymising-reaches-every-derived-copy-or-does-nothing-req-aao-003
 	 */
 	public function testTheAuditResealPortIsAnsweredByTheAuditHashService(): void {
-		$this->assertSame(AuditHashService::class, (ComplianceServiceRegistrar::BINDINGS[AuditResealInterface::class] ?? null));
+		$this->assertSame(AuditHashService::class, (ComplianceServiceRegistrar::bindings()[AuditResealInterface::class] ?? null));
 		$this->assertArrayNotHasKey(AuditResealInterface::class, ContractBindings::bindings());
 		$this->assertTrue(is_subclass_of(object_or_class: AuditHashService::class, class: AuditResealInterface::class));
 	}//end testTheAuditResealPortIsAnsweredByTheAuditHashService()

@@ -50,6 +50,7 @@ use OCA\OpenRegister\Service\Export\ExportProfileSteps;
 use OCA\OpenRegister\Service\Export\ExportCompletion;
 use OCA\OpenRegister\Service\Export\ExportRefusal;
 use OCA\OpenRegister\Service\Export\ExportScope;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ExportProfileServiceTest extends TestCase {
 	private ExportRightService&MockObject $rights;
@@ -123,7 +124,7 @@ final class ExportProfileServiceTest extends TestCase {
 
 	public function testARefusedRunThrowsAndIsRecorded(): void {
 		$this->rights->method('refusalForUid')->willReturn(
-			new ExportRefusedException('export-right-missing', 'no export for you', 403)
+			new ExportRefusedException('export-right-missing', 'no export for you', new RefusalAnswer(statusCode: 403))
 		);
 		$this->exportService->expects(self::never())->method('fetchExportObjects');
 		$this->recorder->expects(self::once())

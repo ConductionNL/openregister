@@ -52,7 +52,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use Exception;
 use OCA\OpenRegister\Exception\FileActionRefusedException;
 use InvalidArgumentException;
@@ -68,7 +67,6 @@ use OCA\OpenRegister\Service\File\DocumentAnonymization;
 use OCA\OpenRegister\Service\File\FileTarget;
 use OCA\OpenRegister\Service\File\ShareLinkRequest;
 use OCA\OpenRegister\Service\File\DeleteFileHandler;
-use OCA\OpenRegister\Kernel\Contracts\DocumentProcessingHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\DocumentAnonymisationRequest;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandlerInterface;
@@ -83,18 +81,13 @@ use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileLifecycleHandlers;
 use OCA\OpenRegister\Service\File\FileLockHandler;
-use OCA\OpenRegister\Files\Service\File\FileOwnershipHandlerInterface;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\File\FileServicePlatform;
-use OCA\OpenRegister\Files\Service\File\FileSharingHandlerInterface;
+use OCA\OpenRegister\Service\File\FileServiceState;
 use OCA\OpenRegister\Service\File\FileStorageHandlers;
-use OCA\OpenRegister\Service\File\FileValidationHandler;
 use OCA\OpenRegister\Kernel\Contracts\StructurePreservation;
 use OCA\OpenRegister\Service\File\ReadFileHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
-use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
-use OCA\OpenRegister\Kernel\Contracts\TaggingHandlerInterface;
 use OCA\OpenRegister\Service\File\UpdateFileHandler;
 use OCA\OpenRegister\Files\Service\File\ContentDisposition;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -102,14 +95,12 @@ use OCP\AppFramework\Http\StreamResponse;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\InvalidPathException;
-use OCP\Files\IRootFolder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Share\IShare;
-use Psr\Log\LoggerInterface;
 
 /**
  * Service for handling file operations in OpenRegister.
@@ -132,190 +123,7 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 
 
 
-	/**
-	 * Logger
-	 *
-	 * @var LoggerInterface
-	 */
-	private LoggerInterface $logger;
-
-	/**
-	 * REMOVED: Register mapper (unused, caused circular dependency)
-	 *
-	 * @var RegisterMapperInterface|null
-	 */
-	// Private ?RegisterMapper $registerMapper;.
-
-	/**
-	 * Root folder
-	 *
-	 * @var IRootFolder
-	 */
-	private IRootFolder $rootFolder;
-
-
-
-
-	/**
-	 * Builds share links for the host the visitor used
-	 *
-	 * @var ShareLinkUrlInterface
-	 */
-	private ShareLinkUrlInterface $shareUrls;
-
-
-	/**
-	 * User session
-	 *
-	 * @var IUserSession
-	 */
-	private IUserSession $userSession;
-
-	/**
-	 * File validation handler
-	 *
-	 * @var FileValidationHandler
-	 */
-	private FileValidationHandler $fileValidationHandler;
-
-	/**
-	 * Folder management handler
-	 *
-	 * @var ManagedFoldersInterface
-	 */
-	private ManagedFoldersInterface $folderManagementHandler;
-
-	/**
-	 * File ownership handler
-	 *
-	 * @var FileOwnershipHandlerInterface
-	 */
-	private FileOwnershipHandlerInterface $fileOwnershipHandler;
-
-	/**
-	 * File sharing handler
-	 *
-	 * @var FileSharingHandlerInterface
-	 */
-	private FileSharingHandlerInterface $fileSharingHandler;
-
-	/**
-	 * Create file handler (Single Responsibility: File creation)
-	 *
-	 * @var CreateFileHandler
-	 */
-	private CreateFileHandler $createFileHandler;
-
-	/**
-	 * Read file handler (Single Responsibility: File retrieval)
-	 *
-	 * @var ReadFileHandler
-	 */
-	private ReadFileHandler $readFileHandler;
-
-	/**
-	 * Update file handler (Single Responsibility: File modification)
-	 *
-	 * @var UpdateFileHandler
-	 */
-	private UpdateFileHandler $updateFileHandler;
-
-	/**
-	 * Delete file handler (Single Responsibility: File deletion)
-	 *
-	 * @var DeleteFileHandler
-	 */
-	private DeleteFileHandler $deleteFileHandler;
-
-	/**
-	 * Tagging handler (Single Responsibility: Tag management)
-	 *
-	 * @var TaggingHandlerInterface
-	 */
-	private TaggingHandlerInterface $taggingHandler;
-
-	/**
-	 * File formatting handler (Single Responsibility: File formatting and filtering)
-	 *
-	 * @var FileFormattingHandler
-	 */
-	private FileFormattingHandler $fileFormattingHandler;
-
-	/**
-	 * Document processing handler (Single Responsibility: Document manipulation and anonymization)
-	 *
-	 * @var DocumentProcessingHandlerInterface
-	 */
-	private DocumentProcessingHandlerInterface $documentProcessingHandler;
-
-	/**
-	 * Refuses anonymised output a person has not checked (REQ-RRS-002).
-	 *
-	 * @var RedactionReviewGate|null
-	 */
-	private ?RedactionReviewGate $reviewGate = null;
-
-	/**
-	 * File publishing handler (Single Responsibility: File publishing and ZIP archiving)
-	 *
-	 * @var FilePublishingHandler
-	 */
-	private FilePublishingHandler $filePublishingHandler;
-
-	/**
-	 * File lock handler (Single Responsibility: File locking and unlocking)
-	 *
-	 * @var FileLockHandler
-	 */
-	private FileLockHandler $fileLockHandler;
-
-	/**
-	 * File batch handler (Single Responsibility: Batch file operations)
-	 *
-	 * @var FileBatchHandler
-	 */
-	private FileBatchHandler $fileBatchHandler;
-
-	/**
-	 * File audit handler (Single Responsibility: Download audit logging)
-	 *
-	 * @var FileAuditHandlerInterface
-	 */
-	private FileAuditHandlerInterface $fileAuditHandler;
-
-	/**
-	 * Per-request memoization for the defense-in-depth folder-access
-	 * re-validation done by `assertObjectFolderAccessible`.
-	 *
-	 * Keyed `"{uid}:{folderId}"` (or `"__no_user__:{folderId}"` when no
-	 * acting user resolves). Only successful re-validations are cached;
-	 * denials re-throw and re-check on retry. The cache lives for the
-	 * lifetime of the FileService instance — i.e. one HTTP request — so
-	 * bulk imports / cascade saves stop re-running
-	 * `getUserFolder() + getById()` filesystem I/O on every iteration.
-	 * PR #1431 concern.
-	 *
-	 * Access changes are not propagated mid-request anyway, so a cache
-	 * hit here returns the same verdict the live check would.
-	 *
-	 * @var array<string, true>
-	 */
-	private array $folderAccessRevalidationCache = [];
-
-	/**
-	 * The handlers, by property name, that get this service through setFileService() as
-	 * it is constructed, in order.
-	 *
-	 * @var array<int, string>
-	 */
-	private const HANDLERS_NEEDING_SERVICE = [
-		'folderManagementHandler',
-		'updateFileHandler',
-		'createFileHandler',
-		'readFileHandler',
-		'fileFormattingHandler',
-		'filePublishingHandler',
-	];
+	use FileServiceState;
 
 	/**
 	 * Constructor
@@ -348,9 +156,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	private function adoptPlatform(FileServicePlatform $platform): void {
 		$this->logger = $platform->logger;
 		$this->rootFolder = $platform->rootFolder;
-		$this->shareUrls = $platform->shareUrls;
+		$this->shareUrls = $platform->sharing->shareUrls;
 		$this->userSession = $platform->userSession;
-		$this->reviewGate = $platform->reviewGate;
+		$this->reviewGate = $platform->sharing->reviewGate;
 	}//end adoptPlatform()
 
 	/**
@@ -1504,6 +1312,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_schema and $_register are kept for the published contract.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
+	 *
+	 * @deprecated Since this release; removed in the next major. Call addFile() with a FileTarget and a FileUpload instead; the separate object, file name, content, share and tags arguments go.
 	 */
 	#[\Override]
 	public function addFile(
@@ -1659,6 +1469,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#file-creation-and-upsert-run-a-fixed-validate-write-own-tag-pipeline
 	 *   (creates/writes a file into an object's folder with optional tags and share toggle)
+	 *
+	 * @deprecated Since this release; removed in the next major. Call saveFile() with a FileUpload instead; the separate file name, content, share and tags arguments go.
 	 */
 	#[\Override]
 	public function saveFile(
@@ -2065,6 +1877,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @return Node The anonymized file node.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 *
+	 * @deprecated Since this release; removed in the next major. Pass a DocumentAnonymization as the second argument instead of the separate scope, file key, structure and entities arguments.
 	 */
 	#[\Override]
 	public function anonymizeDocument(

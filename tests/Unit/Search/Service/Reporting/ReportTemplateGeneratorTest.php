@@ -41,7 +41,9 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use OCA\OpenRegister\Search\Service\Reporting\ReportSectionExtras;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTemplateGenerator;
+use OCA\OpenRegister\Search\Service\Reporting\ReportWidgetSources;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
@@ -137,8 +139,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			)
 		);
 		$render = new ReportRenderService(
-			$runner,
-			$this->createMock(GraphQLService::class),
+			new ReportWidgetSources($runner, $this->createMock(GraphQLService::class)),
 			new ReportWriters(new SpreadsheetReportWriter(), new HtmlReportWriter(), $pdf),
 			$this->createMock(LoggerInterface::class)
 		);
@@ -599,7 +600,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, auditTrail: $trail))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
+		(new ReportTemplateGenerator(new ReportRowSections($objects), $render, extras: new ReportSectionExtras(auditTrail: $trail)))->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 
 	/**
@@ -629,7 +630,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 			}
 		);
 
-		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, auditTrail: $trail))
+		(new ReportTemplateGenerator(new ReportRowSections($this->createMock(ReportSectionQuery::class)), $render, extras: new ReportSectionExtras(auditTrail: $trail)))
 			->generate($template, new ReportPeriod('2026-01-01', '2026-03-31'), 'csv');
 	}
 

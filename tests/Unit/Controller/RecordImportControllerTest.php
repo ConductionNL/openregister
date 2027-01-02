@@ -58,6 +58,8 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\ImportProgress::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFileReader::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordFile::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\RecordImportTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]

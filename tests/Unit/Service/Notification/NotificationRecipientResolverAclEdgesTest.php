@@ -91,6 +91,6 @@ final class NotificationRecipientResolverAclEdgesTest extends TestCase {
 	}
 
 	private function source(ObjectEntity $object): RecipientSource {
-		return new RecipientSource(data: [], object: $object, context: [], roleGroups: []);
+		return new RecipientSource(data: [], object: $object, context: []);
 	}
 }

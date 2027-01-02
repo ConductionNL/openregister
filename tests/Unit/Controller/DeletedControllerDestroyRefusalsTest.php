@@ -54,6 +54,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Destroy refusals on DeletedController::destroy().
@@ -171,7 +172,11 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 	 */
 	public function testTheDestroyRightRefusesAnAdministrator(): void {
 		$this->destroyRight->method('refusalFor')->willReturn(
-			new DestructionRefusedException(rule: 'destroy-right-missing', reason: 'No destroy right on this schema.', statusCode: 403)
+			new DestructionRefusedException(
+				rule: 'destroy-right-missing',
+				reason: 'No destroy right on this schema.',
+				answer: new RefusalAnswer(statusCode: 403)
+			)
 		);
 		$this->clock->expects($this->never())->method('refusalFor');
 		$this->recorder->expects($this->never())->method('recordDestruction');
@@ -190,7 +195,11 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 	 */
 	public function testAClockThatForbidsTheDestructionRefusesIt(): void {
 		$this->clock->method('refusalFor')->willReturn(
-			new DestructionRefusedException(rule: 'legal-hold', reason: 'Held.', statusCode: 423)
+			new DestructionRefusedException(
+				rule: 'legal-hold',
+				reason: 'Held.',
+				answer: new RefusalAnswer(statusCode: 423)
+			)
 		);
 		$this->recorder->expects($this->never())->method('recordDestruction');
 		$this->objectMapper->expects($this->never())->method('delete');
@@ -209,7 +218,11 @@ class DeletedControllerDestroyRefusalsTest extends TestCase {
 	 */
 	public function testADestructionThatCannotBeRecordedDoesNotHappen(): void {
 		$this->recorder->method('recordDestruction')->willThrowException(
-			new DestructionRefusedException(rule: 'destruction-unrecordable', reason: 'The record could not be written.', statusCode: 503)
+			new DestructionRefusedException(
+				rule: 'destruction-unrecordable',
+				reason: 'The record could not be written.',
+				answer: new RefusalAnswer(statusCode: 503)
+			)
 		);
 		$this->objectMapper->expects($this->never())->method('delete');
 

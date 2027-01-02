@@ -400,6 +400,6 @@ class FlowRecipientAddresses {
 	 * @return RecipientSource The source.
 	 */
 	private static function sourceOf(array $data): RecipientSource {
-		return new RecipientSource(data: $data, object: null, context: [], roleGroups: []);
+		return new RecipientSource(data: $data, object: null, context: []);
 	}//end sourceOf()
 }//end class

@@ -94,10 +94,10 @@ class FileTextController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->fileAccess = new CallerFileAccess(
-			fileReadScope: $services->domain->scopes->read,
+			fileReadScope: $services->domain->options->scopes->read,
 			userSession: $services->session->userSession,
 			rootFolder: $services->platform->rootFolder,
-			fileChangeScope: $services->domain->scopes->change
+			fileChangeScope: $services->domain->options->scopes->change
 		);
 		$this->endpoints = new FileTextEndpoints(request: $request, services: $services);
 	}//end __construct()

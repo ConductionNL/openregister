@@ -41,23 +41,41 @@ use JsonSerializable;
 final class AnonymisedEmlAttachment implements JsonSerializable
 {
 	/**
+	 * Decoded redacted bytes, or null when unsupported or a nested EML.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $redactedContent;
+
+	/**
+	 * True when no redactor handled the MIME; content omitted.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $unsupported;
+
+	/**
+	 * Recursively-redacted nested message (for `message/rfc822` attachments within the depth cap), or null otherwise.
+	 *
+	 * @var AnonymisedEmlStructure|null
+	 */
+	public readonly ?AnonymisedEmlStructure $nestedEml;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string					  $filename		Attachment filename (always non-empty).
-	 * @param string					  $mimeType		MIME type from the source attachment.
-	 * @param string|null				 $redactedContent Decoded redacted bytes, or null when unsupported or a nested EML.
-	 * @param bool						$unsupported	 True when no redactor handled the MIME; content omitted.
-	 * @param AnonymisedEmlStructure|null $nestedEml	   Recursively-redacted nested message (for `message/rfc822`
-	 *													 attachments within the depth cap), or null otherwise.
+	 * @param string               $filename Attachment filename (always non-empty).
+	 * @param string               $mimeType MIME type from the source attachment.
+	 * @param AnonymisedEmlContent $content  The redacted bytes, the unsupported flag, or the nested message.
 	 */
 	public function __construct(
 		public readonly string $filename,
 		public readonly string $mimeType,
-		public readonly ?string $redactedContent,
-		public readonly bool $unsupported,
-		public readonly ?AnonymisedEmlStructure $nestedEml=null,
+		AnonymisedEmlContent $content,
 	) {
-
+		$this->redactedContent = $content->redactedContent;
+		$this->unsupported     = $content->unsupported;
+		$this->nestedEml       = $content->nestedEml;
 	}//end __construct()
 
 	/**
