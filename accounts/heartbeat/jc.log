@@ -2966,3 +2966,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T07:01:21Z jc-2 end ConductionNL/portaliq#6179 slices ChoiceCardKeys, DateRangeKeys, PortalHiddenFields, CollectionSumsKey, CreateFollowUpKeys, DocumentsProviderMethod, PageChoice (PRs 6283, 6284, 6286, 6287, 6288, 6289, 6290)
 - 2027-01-02T07:01:21Z jc-2 run-end 29m reason:other: stopped after 10 PRs with a long context; no review was possible (every open review belongs to another worker of my own account) stories:ConductionNL/pipelinq#6988,ConductionNL/portaliq#6185,ConductionNL/portaliq#6179
 2027-01-02T06:39:57Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:01:58Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
