@@ -32,7 +32,7 @@ use OCA\OpenRegister\Service\SchemaProperty;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\PropertyRbacHandler;
+use OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use Throwable;
 use Psr\Log\LoggerInterface;
@@ -48,13 +48,13 @@ class MergeUnreadableProperties {
 	 * Wire collaborators.
 	 *
 	 * @param MergeObjectWrites $store Object access and logger.
-	 * @param PropertyRbacHandler $propertyRbac Field-level security.
+	 * @param PropertyRbacHandlerInterface $propertyRbac Field-level security.
 	 *
 	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		private readonly MergeObjectWrites $store,
-		private readonly PropertyRbacHandler $propertyRbac,
+		private readonly PropertyRbacHandlerInterface $propertyRbac,
 	) {
 	}//end __construct()
 

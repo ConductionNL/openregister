@@ -10,6 +10,10 @@ import type { APIRequestContext } from '@playwright/test'
  * @e2e rapportage-bi-export::a-shared-template-is-read-by-its-readers
  * @e2e rapportage-bi-export::templates-without-an-owner-keep-working
  * @e2e rapportage-bi-export::unnamed-properties-survive-a-save
+ * @e2e rapportage-bi-export::a-user-cannot-claim-an-ownerless-template
+ * @e2e rapportage-bi-export::a-user-cannot-delete-an-ownerless-template
+ * @e2e rapportage-bi-export::an-administrator-still-maintains-bundled-templates
+ * @e2e rapportage-bi-export::owners-keep-editing-their-own-templates
  *
  * The schema under test carries the `authorization` block and the properties
  * of the bundled `report-templates` schema, read from
@@ -178,5 +182,36 @@ test.describe('report templates are read by their owner and readers', () => {
 		expect(body.readerGroups).toEqual([OTHER_GROUP])
 		expect(body.sections[0]['x-planninq-display']).toEqual({ chart: 'bar' })
 		expect(body.dataSource.filters.project).toEqual(['p-1', 'p-2'])
+	})
+
+	test('a user who is not an administrator cannot claim or delete a template without an owner', async () => {
+		const claim = await other.put(`${API}/objects/${registerId}/${schemaId}/${ids.bundled}`, {
+			data: template('bundled', { owner: OTHER, shared: 'private' }),
+		})
+		expect([403, 404]).toContain(claim.status())
+		const removal = await other.delete(`${API}/objects/${registerId}/${schemaId}/${ids.bundled}`)
+		expect([403, 404]).toContain(removal.status())
+
+		expect(await listed(other)).toContain('bundled')
+		expect(await listed(owner)).toContain('bundled')
+	})
+
+	test('an administrator maintains a template without an owner', async () => {
+		const update = await admin.put(`${API}/objects/${registerId}/${schemaId}/${ids.bundled}`, {
+			data: template('bundled', {}),
+		})
+		expect(update.status(), `admin update failed: ${await update.text()}`).toBe(200)
+	})
+
+	test('an owner edits their own template and nobody else does', async () => {
+		const foreign = await other.put(`${API}/objects/${registerId}/${schemaId}/${ids['owner to reader']}`, {
+			data: template('owner to reader', { owner: OTHER, shared: 'readers', readers: [OTHER], readerGroups: [] }),
+		})
+		expect([403, 404]).toContain(foreign.status())
+
+		const own = await owner.put(`${API}/objects/${registerId}/${schemaId}/${ids['owner to reader']}`, {
+			data: template('owner to reader', { owner: OWNER, shared: 'readers', readers: [OTHER], readerGroups: [] }),
+		})
+		expect(own.status(), `owner update failed: ${await own.text()}`).toBe(200)
 	})
 })
