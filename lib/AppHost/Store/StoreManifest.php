@@ -293,6 +293,8 @@ class StoreManifest {
 	 * @param StoreManifestContent $content Target, catalogue and discovery.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function copyContent(StoreManifestContent $content): void {
 		$this->schema        = $content->target->schema;

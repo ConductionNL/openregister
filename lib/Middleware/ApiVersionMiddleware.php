@@ -312,7 +312,6 @@ class ApiVersionMiddleware extends Middleware {
 		if ($successor !== null) {
 			$response->addHeader('Link', '<' . self::CONTRACT_PATH . $successor . '/oas>; rel="successor-version"');
 		}
-
 	}//end addSuccessorLink()
 
 	/**

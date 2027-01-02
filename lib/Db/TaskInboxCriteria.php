@@ -245,6 +245,8 @@ final class TaskInboxCriteria {
 	 * @param TaskInboxSelection $selection The filters, due window, anchor and sort.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function copyFilterAndWindow(TaskInboxSelection $selection): void {
 		$this->states = $selection->filter->states;
@@ -264,6 +266,8 @@ final class TaskInboxCriteria {
 	 * @param TaskInboxSelection $selection The filters, due window, anchor and sort.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function copyAnchorAndOrder(TaskInboxSelection $selection): void {
 		$this->objectUuid = $selection->anchor->objectUuid;

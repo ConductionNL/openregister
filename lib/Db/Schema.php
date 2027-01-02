@@ -1182,6 +1182,8 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * Prepares the schema for JSON serialisation; see SchemaJson.
 	 *
 	 * @return array<string, mixed> The serialised schema data
+	 *
+	 * @psalm-suppress LessSpecificImplementedReturnType SchemaJson builds the keyed shape the interface names; this entry point does not repeat it.
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {

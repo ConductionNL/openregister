@@ -76,6 +76,8 @@ final class PdfInfoField {
 	 * @return void
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-a-value-inside-a-metadata-field-is-masked-and-unmaskable-fields-are-named-req-rrs-004
+	 *
+	 * @psalm-suppress InaccessibleProperty unset() goes through the PDFValue object's ArrayAccess; the readonly reference does not change.
 	 */
 	public function remove(): void {
 		$this->info->offsetUnset($this->name);

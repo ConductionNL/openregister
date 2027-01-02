@@ -176,6 +176,8 @@ class DsarCaseController extends Controller {
 	 * @param DsarCaseControllerServices $services The dsar case controller services.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function assignCaseServices(DsarCaseControllerServices $services): void {
 		$this->objectService = $services->cases->objectService;
@@ -192,6 +194,8 @@ class DsarCaseController extends Controller {
 	 * @param DsarCaseControllerServices $services The dsar case controller services.
 	 *
 	 * @return void
+	 *
+	 * @psalm-suppress InaccessibleProperty Called only from the constructor, where PHP lets the class initialise its readonly properties.
 	 */
 	private function assignDisclosureServices(DsarCaseControllerServices $services): void {
 		$this->harvestService = $services->disclosure->harvestService;
