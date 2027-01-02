@@ -56,14 +56,14 @@ class CredentialNamesCoverageTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * The resolver under test, searching with or without multitenancy.
+	 * The resolver over the mocked object service, with multi-tenancy on or off.
 	 *
-	 * @param bool $multitenancy Whether the search applies the caller's multitenancy.
+	 * @param bool $multitenancy Whether the lookup filters by organisation.
 	 *
 	 * @return CredentialNames
 	 */
 	private function names(bool $multitenancy): CredentialNames {
-		return new CredentialNames($this->objects, $multitenancy);
+		return new CredentialNames(objectService: $this->objects, multitenancy: $multitenancy);
 	}//end names()
 
 	/**
