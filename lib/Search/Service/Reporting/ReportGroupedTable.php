@@ -66,7 +66,7 @@ final class ReportGroupedTable {
 	 *
 	 * @param array<string, mixed> $section The section.
 	 *
-	 * @return array<int, array{metric: string, field: string|null, as: string, label: string}>
+	 * @return array<int, array{metric: string, field: string|null, as: string, label: string, thresholds?: array<int, array<string, mixed>>}>
 	 *
 	 * @throws InvalidArgumentException When the list is empty, a metric is unknown or lacks its field, or two share a key.
 	 *
@@ -113,7 +113,10 @@ final class ReportGroupedTable {
 	 * @param mixed $entry    The listed entry.
 	 * @param int   $position The entry's place in the list.
 	 *
-	 * @return array{metric: string, field: string|null, as: string, label: string, expression?: string, decimals?: int}
+	 * @return array{
+	 *     metric: string, field: string|null, as: string, label: string,
+	 *     expression?: string, decimals?: int, thresholds?: array<int, array<string, mixed>>
+	 * }
 	 *
 	 * @throws InvalidArgumentException When the entry is malformed.
 	 */
@@ -136,7 +139,10 @@ final class ReportGroupedTable {
 	 * @param array<string, mixed> $entry    The listed entry, with its `expression`.
 	 * @param int                  $position The entry's place in the list.
 	 *
-	 * @return array<string, mixed> The metric, field, key, label, expression, decimals and the validated thresholds.
+	 * @return array{
+	 *     metric: string, field: null, as: string, label: string,
+	 *     expression: string, decimals: int, thresholds: array<int, array{level: string, min: float|null}>
+	 * }
 	 *
 	 * @throws InvalidArgumentException When the expression is empty or cannot be parsed, or the thresholds are malformed.
 	 */
