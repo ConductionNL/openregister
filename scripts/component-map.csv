@@ -5017,6 +5017,7 @@ Exception/DatabaseConstraintMessages.php,,Exception,,,,,Kernel
 Exception/ObjectLookupFailedException.php,,Exception,,,,,Core
 Exception/ObjectStateMarker.php,,Exception,,,,,Kernel
 Exception/ReferenceCycle.php,,Exception,,,,,Core
+Exception/RefusalAnswer.php,12,Exception,Exception,Exception/RefusalAnswer.php,0,,Kernel
 Exception/RuleRefusedException.php,,Exception,,,,,Kernel
 Calendar/CalendarDateValues.php,,Calendar,,,,,Integrations
 Listener/ChainGateRun.php,,Listener,,,,,Processes

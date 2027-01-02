@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Export\ExportRightService;
 use OCA\OpenRegister\Service\Export\ExportScope;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ExportGateTest extends TestCase {
 
@@ -126,7 +127,7 @@ final class ExportGateTest extends TestCase {
 			new ExportRefusedException(
 				rule: 'export-right-missing',
 				reason: 'This principal holds read but not the export right.',
-				statusCode: 403
+				answer: new RefusalAnswer(statusCode: 403)
 			)
 		)->refusalFor($this->schema(7), 'relation-graph', 3);
 
@@ -150,7 +151,7 @@ final class ExportGateTest extends TestCase {
 			new ExportRefusedException(
 				rule: 'export-right-missing',
 				reason: 'This principal holds read but not the export right.',
-				statusCode: 403
+				answer: new RefusalAnswer(statusCode: 403)
 			)
 		)->refusalFor($this->schema(7), 'tmlo-batch', 3);
 
@@ -180,7 +181,7 @@ final class ExportGateTest extends TestCase {
 			new ExportRefusedException(
 				rule: 'export-right-missing',
 				reason: 'This principal holds read but not the export right.',
-				statusCode: 403
+				answer: new RefusalAnswer(statusCode: 403)
 			)
 		)->refusalFor($this->schema(7), 'tmlo-single', 3);
 
@@ -207,7 +208,7 @@ final class ExportGateTest extends TestCase {
 				return new ExportRefusedException(
 					rule: 'schema-unresolvable',
 					reason: 'An unreadable rule refuses.',
-					statusCode: 403
+					answer: new RefusalAnswer(statusCode: 403)
 				);
 			}
 		);
@@ -257,7 +258,11 @@ final class ExportGateTest extends TestCase {
 	 */
 	public function testARefusalForANamedObjectRecordsTheObject(): void {
 		$rights = $this->createMock(ExportRightService::class);
-		$rights->method('refusalFor')->willReturn(new ExportRefusedException(rule: 'export-right-missing', reason: 'Read but not export.', statusCode: 403));
+		$rights->method('refusalFor')->willReturn(new ExportRefusedException(
+			rule: 'export-right-missing',
+			reason: 'Read but not export.',
+			answer: new RefusalAnswer(statusCode: 403)
+		));
 		$scopes   = [];
 		$recorder = $this->createMock(ExportAuditRecorder::class);
 		$recorder->method('recordRefusal')->willReturnCallback(

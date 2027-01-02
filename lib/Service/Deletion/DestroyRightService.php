@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Rbac\CallerContext;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Decides whether a caller holds the right to destroy, and names the rule when
@@ -104,7 +105,7 @@ class DestroyRightService {
 		return new DestructionRefusedException(
 			rule: 'not-authenticated',
 			reason: 'Destroying an object requires an authenticated caller.',
-			statusCode: 401
+			answer: new RefusalAnswer(statusCode: 401)
 		);
 	}//end unauthenticatedRefusal()
 
@@ -122,7 +123,7 @@ class DestroyRightService {
 				rule: 'schema-unresolvable',
 				reason: 'The object\'s schema cannot be resolved, so the right to destroy cannot be read. '
 					. 'An unreadable rule refuses.',
-				statusCode: 403
+				answer: new RefusalAnswer(statusCode: 403)
 			);
 		}
 
@@ -178,8 +179,7 @@ class DestroyRightService {
 			reason: 'No group holds the destroy right on schema '
 				. self::schemaLabel(schema: $schema)
 				. '. Declare it in the schema authorization block before anything can be destroyed.',
-			statusCode: 403,
-			context: ['right' => self::ACTION]
+			answer: new RefusalAnswer(statusCode: 403, context: ['right' => self::ACTION])
 		);
 	}//end undeclaredRightRefusal()
 
@@ -195,11 +195,10 @@ class DestroyRightService {
 		return new DestructionRefusedException(
 			rule: 'destroy-right-missing',
 			reason: $reason,
-			statusCode: 403,
-			context: [
+			answer: new RefusalAnswer(statusCode: 403, context: [
 				'right' => self::ACTION,
 				'grantedTo' => $declared,
-			]
+			])
 		);
 	}//end missingRightRefusal()
 

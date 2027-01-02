@@ -52,6 +52,7 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
 use OCA\OpenRegister\Service\Deletion\RecordDestructionCommand;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ErasureRunnerTest extends TestCase {
 	private const SUBJECT = 'jan@example.org';
@@ -277,7 +278,7 @@ final class ErasureRunnerTest extends TestCase {
 			rightRefusal: new DestructionRefusedException(
 				rule: 'destroy-right-missing',
 				reason: 'User anja does not hold the destroy right on schema zaak.',
-				statusCode: 403
+				answer: new RefusalAnswer(statusCode: 403)
 			)
 		);
 

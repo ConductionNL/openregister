@@ -42,6 +42,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Decides whether a caller holds the right to export, and names the verb when
@@ -103,7 +104,7 @@ class ExportRightService implements ExportRightServiceInterface {
 			return new ExportRefusedException(
 				rule: 'not-authenticated',
 				reason: 'Exporting requires an authenticated caller.',
-				statusCode: 401
+				answer: new RefusalAnswer(statusCode: 401)
 			);
 		}
 
@@ -194,8 +195,7 @@ class ExportRightService implements ExportRightServiceInterface {
 		return new ExportRefusedException(
 			rule: 'not-public',
 			reason: 'Exporting this schema requires an account.',
-			statusCode: 401,
-			context: ['evaluated' => $action]
+			answer: new RefusalAnswer(statusCode: 401, context: ['evaluated' => $action])
 		);
 	}//end refusalForAnonymous()
 
@@ -343,7 +343,7 @@ class ExportRightService implements ExportRightServiceInterface {
 				rule: 'schema-unresolvable',
 				reason: 'The schema cannot be resolved, so the right to export cannot be read. '
 					. 'An unreadable rule refuses.',
-				statusCode: 403
+				answer: new RefusalAnswer(statusCode: 403)
 			);
 		}
 
@@ -430,11 +430,10 @@ class ExportRightService implements ExportRightServiceInterface {
 			rule: 'export-right-missing',
 			reason: 'User ' . $ask->userId . ' does not hold the export right on schema ' . $schema
 				. '. Reading this schema and taking its data off the instance are separate grants.',
-			statusCode: 403,
-			context: [
+			answer: new RefusalAnswer(statusCode: 403, context: [
 				'schema' => $schema,
 				'evaluated' => $ask->action,
-			]
+			])
 		);
 	}//end exportRightMissing()
 }//end class

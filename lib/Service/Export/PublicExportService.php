@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Export;
 
 use OCA\OpenRegister\Service\ExportService;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Serves an export to the public principal (design D-2 to D-5).
@@ -156,8 +157,7 @@ class PublicExportService {
 		return new ExportRefusedException(
 			rule: 'format-not-open',
 			reason: 'Without an account an export is available as ' . implode(', ', self::FORMATS) . '.',
-			statusCode: 406,
-			context: ['formats' => self::FORMATS]
+			answer: new RefusalAnswer(statusCode: 406, context: ['formats' => self::FORMATS])
 		);
 	}//end formatRefusal()
 
@@ -175,7 +175,7 @@ class PublicExportService {
 			return new ExportRefusedException(
 				rule: 'not-public',
 				reason: 'Exporting this schema requires an account.',
-				statusCode: 401
+				answer: new RefusalAnswer(statusCode: 401)
 			);
 		}
 
