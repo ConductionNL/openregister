@@ -47,13 +47,14 @@ final class HeldChangeAuditTest extends TestCase {
 		$written = $this->capture();
 
 		$audit = new HeldChangeAudit(auditTrails: $written['mapper'], logger: $this->createStub(LoggerInterface::class));
-		$audit->held(record: $record, facts: new HeldChangeFacts(chainKey: 'permit-chain', draftKey: 'draft-7', actor: 'anna'));
+		$audit->held(record: $record, facts: (new HeldChangeFacts(chainKey: 'permit-chain', draftKey: 'draft-7'))->by(actor: 'anna'));
 
 		$change = $written['changes'][0];
 		self::assertCount(1, $written['changes']);
 		self::assertSame('held', $change->action);
 		self::assertNull($change->old);
-		self::assertSame($record, $change->new);
+		self::assertSame($record->getUuid(), $change->new->getUuid());
+		self::assertArrayNotHasKey('iban', $change->new->getObject(), 'a held update never lists the stored record as changed');
 		self::assertSame(
 			['chain' => 'permit-chain', 'pendingChange' => 'draft-7', 'submittedBy' => 'anna'],
 			$change->details->marks
@@ -72,7 +73,7 @@ final class HeldChangeAuditTest extends TestCase {
 		$audit = new HeldChangeAudit(auditTrails: $written['mapper'], logger: $this->createStub(LoggerInterface::class));
 		$audit->rejected(
 			record: $record,
-			facts: new HeldChangeFacts(chainKey: 'permit-chain', draftKey: 'draft-7', actor: 'bram', reason: 'Incomplete')
+			facts: (new HeldChangeFacts(chainKey: 'permit-chain', draftKey: 'draft-7'))->by(actor: 'bram')->because(reason: 'Incomplete')
 		);
 
 		$change = $written['changes'][0];
@@ -130,6 +131,7 @@ final class HeldChangeAuditTest extends TestCase {
 	private function record(): ObjectEntity {
 		$record = new ObjectEntity();
 		$record->setUuid('record-1');
+		$record->setObject(['iban' => 'NL02STORED']);
 
 		return $record;
 	}//end record()

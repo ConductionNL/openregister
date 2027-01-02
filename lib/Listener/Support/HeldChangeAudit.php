@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Listener\Support;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
 use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
+use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -52,45 +53,85 @@ final class HeldChangeAudit {
 	}//end __construct()
 
 	/**
+	 * A stub of a record that carries only its identity, so an entry never lists the record's fields as changed.
+	 *
+	 * @param ObjectEntity $record The record.
+	 *
+	 * @return ObjectEntity The stub.
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	public static function ofRecord(ObjectEntity $record): ObjectEntity {
+		$stub = new ObjectEntity();
+		$stub->setUuid((string)$record->getUuid());
+		$stub->setRegister($record->getRegister());
+		$stub->setSchema($record->getSchema());
+		$stub->setObject([]);
+
+		return $stub;
+	}//end ofRecord()
+
+	/**
+	 * A stub of the record a pending change waits beside, named by its uuid and the pending change's register and schema.
+	 *
+	 * @param string       $uuid  The record uuid.
+	 * @param DraftVersion $draft The pending change.
+	 *
+	 * @return ObjectEntity The stub.
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	public static function ofDraft(string $uuid, DraftVersion $draft): ObjectEntity {
+		$stub = new ObjectEntity();
+		$stub->setUuid($uuid);
+		$stub->setRegister((string)$draft->getObjectRegister());
+		$stub->setSchema((string)$draft->getObjectSchema());
+		$stub->setObject([]);
+
+		return $stub;
+	}//end ofDraft()
+
+	/**
 	 * Record that a change was submitted and is held for approval.
 	 *
-	 * @param ObjectEntity $record The record the change waits beside.
-	 * @param HeldChangeFacts $facts The submitter, the chain and the pending change.
+	 * @param ObjectEntity    $record The record the change waits beside.
+	 * @param HeldChangeFacts $facts  The chain, the pending change and the submitter.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
 	public function held(ObjectEntity $record, HeldChangeFacts $facts): void {
-		$this->write(change: $this->change(record: $record, action: 'held', facts: $facts));
+		$this->write(
+			change: new AuditedChange(
+				old: null,
+				new: self::ofRecord(record: $record),
+				action: 'held',
+				details: new AuditedChangeDetails(marks: $facts->marks(action: 'held'))
+			)
+		);
 	}//end held()
 
 	/**
 	 * Record that a held change was rejected, with the reviewer's reason.
 	 *
-	 * @param ObjectEntity $record The record the change waited beside.
-	 * @param HeldChangeFacts $facts The reviewer, the reason, the chain and the pending change.
+	 * @param ObjectEntity    $record The record the change waited beside.
+	 * @param HeldChangeFacts $facts  The chain, the pending change, the reviewer and the reason.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
 	public function rejected(ObjectEntity $record, HeldChangeFacts $facts): void {
-		$this->write(change: $this->change(record: $record, action: 'rejected', facts: $facts));
+		$this->write(
+			change: new AuditedChange(
+				old: null,
+				new: self::ofRecord(record: $record),
+				action: 'rejected',
+				details: new AuditedChangeDetails(marks: $facts->marks(action: 'rejected'))
+			)
+		);
 	}//end rejected()
-
-	/**
-	 * The audited change of one action on a record.
-	 *
-	 * @param ObjectEntity    $record The record.
-	 * @param string          $action The audit action.
-	 * @param HeldChangeFacts $facts  The facts the entry carries.
-	 *
-	 * @return AuditedChange
-	 */
-	private function change(ObjectEntity $record, string $action, HeldChangeFacts $facts): AuditedChange {
-		return new AuditedChange(old: null, new: $record, action: $action, details: new AuditedChangeDetails(marks: $facts->marks(action: $action)));
-	}//end change()
 
 	/**
 	 * Write one entry; an entry that cannot be written never fails the gate it describes.

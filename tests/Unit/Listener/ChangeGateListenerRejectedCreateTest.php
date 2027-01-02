@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
 use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
+use OCA\OpenRegister\Listener\Support\ChangeGateWrites;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Listener\Support\HeldChangeAudit;
 use OCA\OpenRegister\Service\Object\DraftFinder;
@@ -129,7 +130,7 @@ class ChangeGateListenerRejectedCreateTest extends TestCase {
 			),
 			new ChangeGateCaller($session, $groups),
 			$this->createMock(LoggerInterface::class),
-			new ChangeGateDecision(objects: $objects, audit: new HeldChangeAudit($trail, $this->createMock(LoggerInterface::class)))
+			new ChangeGateDecision(writes: new ChangeGateWrites(objects: $objects, audit: new HeldChangeAudit($trail, $this->createMock(LoggerInterface::class))))
 		);
 	}
 

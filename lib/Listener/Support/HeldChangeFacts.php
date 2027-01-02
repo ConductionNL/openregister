@@ -27,23 +27,65 @@ namespace OCA\OpenRegister\Listener\Support;
  *
  * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
  */
-final readonly class HeldChangeFacts {
+final class HeldChangeFacts {
+
+	/**
+	 * The submitter, or the rejecting reviewer.
+	 *
+	 * @var string|null
+	 */
+	private ?string $actor = null;
+
+	/**
+	 * The rejection comment, when given.
+	 *
+	 * @var string|null
+	 */
+	private ?string $reason = null;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param string      $chainKey The approval chain that holds the change.
-	 * @param string      $draftKey The key of the pending change.
-	 * @param string|null $actor    The submitter, or the rejecting reviewer.
-	 * @param string|null $reason   The rejection comment, when given.
+	 * @param string $chainKey The approval chain that holds the change.
+	 * @param string $draftKey The key of the pending change.
 	 */
 	public function __construct(
-		public string $chainKey,
-		public string $draftKey,
-		public ?string $actor = null,
-		public ?string $reason = null,
+		public readonly string $chainKey,
+		public readonly string $draftKey,
 	) {
 	}//end __construct()
+
+	/**
+	 * The facts with the person who acted.
+	 *
+	 * @param string|null $actor The submitter, or the rejecting reviewer.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	public function by(?string $actor): self {
+		$copy        = clone $this;
+		$copy->actor = $actor;
+
+		return $copy;
+	}//end by()
+
+	/**
+	 * The facts with the reason for a rejection.
+	 *
+	 * @param string|null $reason The rejection comment.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	public function because(?string $reason): self {
+		$copy         = clone $this;
+		$copy->reason = $reason;
+
+		return $copy;
+	}//end because()
 
 	/**
 	 * The facts as audit marks for an action.

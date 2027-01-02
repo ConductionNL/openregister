@@ -58,6 +58,7 @@ use OCA\OpenRegister\Listener\Support\ApprovalChainSequences;
 use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
 use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
+use OCA\OpenRegister\Listener\Support\ChangeGateWrites;
 use OCA\OpenRegister\Listener\Support\GatedWrite;
 use OCA\OpenRegister\Listener\Support\HeldChange;
 use OCA\OpenRegister\Listener\Support\HeldChangeAudit;
@@ -188,8 +189,8 @@ class ChangeGateListener implements IEventListener {
 		$this->userSession = $caller->userSession;
 		$this->groups      = $caller->groups;
 		$this->sequences   = $decision?->sequences;
-		$this->objects     = $decision?->objects;
-		$this->audit       = $decision?->audit;
+		$this->objects     = $decision?->writes?->objects;
+		$this->audit       = $decision?->writes?->audit;
 	}//end __construct()
 
 	/**
@@ -416,7 +417,7 @@ class ChangeGateListener implements IEventListener {
 
 		$pending = ['base' => $base, 'key' => $this->nextKey(objectUuid: (string)$base->getUuid()), 'template' => $template];
 		$this->queuePending(change: $change, pending: $pending);
-		$this->auditHeld(base: $base, chainKey: $change->chainKey, draftKey: (string)$pending['key']);
+		$this->auditHeld(base: $base, facts: new HeldChangeFacts(chainKey: $change->chainKey, draftKey: (string)$pending['key']));
 
 		$event = $change->write->event;
 		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
@@ -707,38 +708,16 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Put a held change on the record's own audit trail.
 	 *
-	 * @param ObjectEntity $base     The record the change waits beside.
-	 * @param string       $chainKey The chain that holds it.
-	 * @param string       $draftKey The key of the pending change.
+	 * @param ObjectEntity    $base  The record the change waits beside.
+	 * @param HeldChangeFacts $facts The chain and the pending change.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
-	private function auditHeld(ObjectEntity $base, string $chainKey, string $draftKey): void {
-		$actor = (string)$this->userSession->getUser()?->getUID();
-		$facts = new HeldChangeFacts(chainKey: $chainKey, draftKey: $draftKey, actor: $actor);
-		$this->audit?->held(record: self::auditStub(record: $base), facts: $facts);
+	private function auditHeld(ObjectEntity $base, HeldChangeFacts $facts): void {
+		$this->audit?->held(record: $base, facts: $facts->by(actor: (string)$this->userSession->getUser()?->getUID()));
 	}//end auditHeld()
-
-	/**
-	 * A stub of a record carrying only its identity, so an audit entry never lists the record's fields as changed.
-	 *
-	 * @param ObjectEntity $record The record.
-	 *
-	 * @return ObjectEntity The stub.
-	 *
-	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
-	 */
-	private static function auditStub(ObjectEntity $record): ObjectEntity {
-		$stub = new ObjectEntity();
-		$stub->setUuid((string)$record->getUuid());
-		$stub->setRegister($record->getRegister());
-		$stub->setSchema($record->getSchema());
-		$stub->setObject([]);
-
-		return $stub;
-	}//end auditStub()
 
 	/**
 	 * Put the rejection and its reason on the record's own audit trail.
@@ -751,26 +730,13 @@ class ChangeGateListener implements IEventListener {
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
 	 */
 	private function auditRejection(array $held, TaskSequenceRejectedEvent $event): void {
-		if ($this->audit === null) {
-			return;
-		}
+		$draft = $held['draft'];
+		$task  = $event->getTask();
+		$facts = (new HeldChangeFacts(chainKey: (string)$draft->getName(), draftKey: (string)$draft->getDraftKey()))
+			->by(actor: $task->getCompletedBy())
+			->because(reason: $task->getComment());
 
-		$draft  = $held['draft'];
-		$record = new ObjectEntity();
-		$record->setUuid($held['anchor']);
-		$record->setRegister((string)$draft->getObjectRegister());
-		$record->setSchema((string)$draft->getObjectSchema());
-
-		$task = $event->getTask();
-		$this->audit->rejected(
-			record: $record,
-			facts: new HeldChangeFacts(
-				chainKey: (string)$draft->getName(),
-				draftKey: (string)$draft->getDraftKey(),
-				actor: $task->getCompletedBy(),
-				reason: $task->getComment()
-			)
-		);
+		$this->audit?->rejected(record: HeldChangeAudit::ofDraft(uuid: $held['anchor'], draft: $draft), facts: $facts);
 	}//end auditRejection()
 
 	/**
