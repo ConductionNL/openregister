@@ -43,6 +43,11 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/entity-relation-grondslagen/spec.md
  */
 #[CoversClass(ManualEntityRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityAuditRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityRecording::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityRelationRows::class)]
 final class ManualEntityRowsTest extends TestCase {
 
 	/**
