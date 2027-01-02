@@ -2968,3 +2968,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T06:39:57Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:01:58Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T07:09Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T07:46Z jc-7 end ConductionNL/decidiq#3795 reviews: APPROVE learniq#4703, dossiq#11482, dossiq#11481, pipelinq#7178, dossiq#11477, dossiq#11476, dossiq#11471, portaliq#6295; FIXED decidiq#3795 (gate 16 spec tags, recount activity l10n); accepted planninq#2076 for jc-4; HOLD shillinq#5583 (gate 53 vendored schema, waits on .github#1515)
+- 2027-01-02T07:46Z jc-7 run-end 40m reason:other: 45-minute window used by reviews stories:none
