@@ -56,6 +56,8 @@ final class ScheduledMessageAuditWriter {
 	 * @param array{action: string, context: array<string, mixed>} $entry  The audit action and what the entry says.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-message-dispatch/spec.md#requirement-a-send-may-be-scheduled-and-bound-to-an-object
 	 */
 	public function record(?ObjectEntity $object, array $entry): void {
 		if ($object === null) {

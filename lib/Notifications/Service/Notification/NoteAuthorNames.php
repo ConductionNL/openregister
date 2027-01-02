@@ -55,6 +55,8 @@ final class NoteAuthorNames {
 	 * @param string $id   The actor id.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function nameOf(string $type, string $id): string {
 		if ($type === NoteTriggerContext::USER_ACTOR) {

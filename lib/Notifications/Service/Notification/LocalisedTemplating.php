@@ -50,6 +50,8 @@ final class LocalisedTemplating {
 	 * @param string|null          $locale  The message's language, asked before the register's languages.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function render(string $text, array $data, array $context, ?string $locale): string {
 		return $this->templating->render(
