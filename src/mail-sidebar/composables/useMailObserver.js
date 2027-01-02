@@ -61,18 +61,7 @@ export function parseMailUrl(url) {
 	return { accountId: null, messageId: null, sender: null }
 }
 
-/**
- * Composable for observing Mail app URL changes.
- *
- * Uses a combination of hashchange, popstate, and polling to detect SPA
- * navigation in the Mail app (which uses Vue Router with history mode and
- * pushState — neither hashchange nor popstate fires for pushState).
- *
- * @param {object} options Options.
- * @param {number} [options.debounceMs] Debounce delay in milliseconds.
- * @param {Function} [options.onChange] Callback when accountId/messageId change.
- * @return {object} Reactive state with accountId, messageId, and isMessageView.
- */
+/** The event a pushState or replaceState announces itself with. */
 const URL_CHANGE_EVENT = 'or-mail-urlchange'
 
 /**
@@ -97,6 +86,18 @@ export function announceHistoryChanges() {
 	window.history.__orMailAnnounced = true
 }
 
+/**
+ * Composable for observing Mail app URL changes.
+ *
+ * Uses a combination of hashchange, popstate, and polling to detect SPA
+ * navigation in the Mail app (which uses Vue Router with history mode and
+ * pushState — neither hashchange nor popstate fires for pushState).
+ *
+ * @param {object} options Options.
+ * @param {number} [options.debounceMs] Debounce delay in milliseconds.
+ * @param {Function} [options.onChange] Callback when accountId/messageId change.
+ * @return {object} Reactive state with accountId, messageId, and isMessageView.
+ */
 export function useMailObserver(options = {}) {
 	const debounceMs = options.debounceMs || 300
 	const onChange = options.onChange || null
