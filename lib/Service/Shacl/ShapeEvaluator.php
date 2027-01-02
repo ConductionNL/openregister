@@ -94,13 +94,6 @@ final class ShapeEvaluator {
 	private array $compiled = ['shapes' => []];
 
 	/**
-	 * The data graph of the current `validate()`.
-	 *
-	 * @var Graph
-	 */
-	private Graph $data;
-
-	/**
 	 * The constraint input of the current `validate()`, before a focus node is set.
 	 *
 	 * @var ConstraintInput
@@ -144,7 +137,6 @@ final class ShapeEvaluator {
 		$this->evaluations = 0;
 		$this->depth       = 0;
 		$this->compiled    = $compiled;
-		$this->data        = $data;
 		$this->input       = new ConstraintInput(data: $data, shapes: $this->conformance());
 		$this->walker      = new PathWalker(data: $data);
 		$results           = [];
