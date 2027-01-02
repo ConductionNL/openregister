@@ -76,6 +76,11 @@ namespace OCA\OpenRegister\Service\ApiVersion {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface AuditRetentionResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}
@@ -83,6 +88,11 @@ namespace OCA\OpenRegister\Service\Configuration {
 
 namespace OCA\OpenRegister\Service {
 	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Dmn {
+	interface DecisionTableValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\DecisionTableValidatorInterface {
 	}
 }
 
@@ -127,7 +137,22 @@ namespace OCA\OpenRegister\Service {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface LogServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface MigrationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface NotificationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface {
 	}
 }
 
@@ -161,6 +186,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Quality {
+	interface UniqueHintAnnotationValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Rbac {
 	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
 	}
@@ -191,6 +221,11 @@ namespace OCA\OpenRegister\Service\Retention {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface SchemaApplicationMigratorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Schemas {
 	interface ExtendingFormDeclarationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface {
 	}
@@ -211,6 +246,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface TenantStatusInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\TextExtraction\PatternSet {
 	interface JurisdictionPatternSet extends \OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSet {
 	}
@@ -228,6 +268,16 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service {
 	interface UrnServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Vectorization\Strategies {
+	interface FileVectorizationStrategyInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\FileVectorizationStrategyInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Vectorization\Strategies {
+	interface ObjectVectorizationStrategyInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectVectorizationStrategyInterface {
 	}
 }
 

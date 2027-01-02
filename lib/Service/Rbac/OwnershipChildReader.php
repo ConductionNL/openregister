@@ -130,8 +130,10 @@ final class OwnershipChildReader {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function recordOf(ObjectEntity $child, int $depth): OwnedRecord {
-		$childRegister = $this->sources->lookup->registerMapper->find((int)$child->getRegister());
-		$childSchema = $this->sources->lookup->schemaMapper->find((int)$child->getSchema());
+		// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+		$childRegister = $this->sources->lookup->registerMapper->find((int)$child->getRegister(), _rbac: false);
+		// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+		$childSchema = $this->sources->lookup->schemaMapper->find((int)$child->getSchema(), _rbac: false);
 
 		return new OwnedRecord(register: $childRegister, schema: $childSchema, object: $child, depth: $depth);
 	}//end recordOf()
@@ -227,7 +229,8 @@ final class OwnershipChildReader {
 	 */
 	public function schemaOf(ObjectEntity $child): ?Schema {
 		try {
-			return $this->sources->lookup->schemaMapper->find((int)$child->getSchema());
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			return $this->sources->lookup->schemaMapper->find((int)$child->getSchema(), _rbac: false);
 		} catch (Throwable $e) {
 			return null;
 		}

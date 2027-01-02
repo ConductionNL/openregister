@@ -276,6 +276,60 @@ class EntityRecognitionHandlerBehaviourTest extends TestCase {
 		$this->assertSame([['type' => 'PERSON', 'value' => 'Jan']], array_map(static fn (array $e): array => ['type' => $e['type'], 'value' => $e['value']], $entities));
 	}//end testInternalOpenAnonymiserAnswerIsUsedWithoutTheEndpoint()
 
+	public function testHybridCombinesThePatternsWithOpenAnonymiserAndNamesTheMethodOfEachEntity(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => 'http://127.0.0.1:1']);
+		$this->anonymiser->expects($this->once())
+			->method('requestOpenAnonymiser')
+			->willReturn([['entity_type' => 'PERSON', 'start' => 0, 'end' => 3, 'score' => 0.7]]);
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'Jan a@example.com', ['PERSON', 'EMAIL']);
+
+		$byType = array_column($entities, 'detectionMethod', 'type');
+		$this->assertSame(EntityRecognitionHandler::METHOD_OPENANONYMISER, $byType['PERSON'] ?? null);
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $byType['EMAIL'] ?? null);
+	}//end testHybridCombinesThePatternsWithOpenAnonymiserAndNamesTheMethodOfEachEntity()
+
+	public function testHybridKeepsOneEntityWhereBothMethodsFindTheSameSpot(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => 'http://127.0.0.1:1']);
+		$this->anonymiser->method('requestOpenAnonymiser')
+			->willReturn([['entity_type' => 'EMAIL_ADDRESS', 'start' => 0, 'end' => 13, 'score' => 0.5]]);
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'a@example.com', ['EMAIL']);
+
+		$this->assertSame(['EMAIL'], $this->types($entities), 'the same email found twice is one entity');
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $entities[0]['detectionMethod'], 'the more confident finding stays');
+	}//end testHybridKeepsOneEntityWhereBothMethodsFindTheSameSpot()
+
+	public function testHybridStoresThePatternResultsAndLogsWhenOpenAnonymiserDoesNotAnswer(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => 'http://127.0.0.1:1']);
+		$this->anonymiser->method('requestOpenAnonymiser')->willThrowException(new RuntimeException('down'));
+		$this->expectErrorLogged('OpenAnonymiser failed');
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'Jan a@example.com', ['PERSON', 'EMAIL']);
+
+		$this->assertSame(['EMAIL'], $this->types($entities));
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $entities[0]['detectionMethod']);
+	}//end testHybridStoresThePatternResultsAndLogsWhenOpenAnonymiserDoesNotAnswer()
+
+	public function testHybridKeepsThePatternResultsAndWarnsWhenOpenAnonymiserIsNotConfigured(): void {
+		$this->settings->method('getFileSettingsOnly')->willReturn([]);
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+
+		$entities = $this->detect(EntityRecognitionHandler::METHOD_HYBRID, 'a@example.com', ['EMAIL']);
+
+		$this->assertContains(
+			'[EntityRecognitionHandler] Hybrid detection: OpenAnonymiser is not configured or not reachable, using the pattern results only',
+			$warnings
+		);
+		$this->assertSame(['EMAIL'], $this->types($entities));
+		$this->assertSame(EntityRecognitionHandler::METHOD_REGEX, $entities[0]['detectionMethod']);
+	}//end testHybridKeepsThePatternResultsAndWarnsWhenOpenAnonymiserIsNotConfigured()
+
 	public function testOpenAnonymiserFilterOfUnknownNamesAsksForNothing(): void {
 		$this->settings->method('getFileSettingsOnly')->willReturn(['openAnonymiserApiEndpoint' => self::$base . '/ok']);
 		$this->anonymiser->expects($this->never())->method('requestOpenAnonymiser');

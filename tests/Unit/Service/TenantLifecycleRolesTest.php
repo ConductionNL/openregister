@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\TenantEnvironmentInterface;
 use OCA\OpenRegister\Service\TenantLifecycleService;
 use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
-use OCA\OpenRegister\Service\TenantStatusInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface;
 use OCA\OpenRegister\Service\TenantTransitionsInterface;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -48,6 +48,7 @@ final class TenantLifecycleRolesTest extends TestCase {
 		$interface = new ReflectionClass(TenantLifecycleServiceInterface::class);
 		$roles     = self::ROLES;
 		$parents   = $interface->getInterfaceNames();
+		sort($roles);
 		sort($parents);
 		self::assertSame($roles, $parents);
 		foreach ($interface->getReflectionConstants() as $constant) {

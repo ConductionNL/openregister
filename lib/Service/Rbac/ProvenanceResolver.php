@@ -185,7 +185,7 @@ class ProvenanceResolver {
 			$grant  = $this->grantOrRelationship(action: $action, options: $options);
 			$denial = ($options->denials[$action] ?? null);
 
-			$provenance[$action] = (new ProvenanceDenials())->attach(grant: $grant, denial: $denial, enforced: $options->enforced);
+			$provenance[$action] = (new ProvenanceDenials(enforced: $options->enforced))->attach(grant: $grant, denial: $denial);
 		}
 
 		return $provenance;

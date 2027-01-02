@@ -364,7 +364,8 @@ class DedupeRegistersCommand extends Command {
 	 */
 	private function readableSchema(mixed $schemaRef): ?Schema {
 		try {
-			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

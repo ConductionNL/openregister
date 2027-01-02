@@ -110,6 +110,10 @@ final class ReportSectionSource {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $template, array $section) {
+		if (isset($section['difference']) === true) {
+			$section = (new ReportDifference(declaration: $section['difference']))->readFrom(section: $section);
+		}
+
 		$dataSource     = self::map(value: ($template['dataSource'] ?? []));
 		$this->type     = self::typeOf(dataSource: $dataSource);
 		$this->register = self::firstText(key: 'register', sources: [$section, $dataSource]);
@@ -124,7 +128,8 @@ final class ReportSectionSource {
 	}//end __construct()
 
 	/**
-	 * The first non-null value of a key across the sources, as text.
+	 * The first non-empty value of a key across the sources, as text. An empty string falls
+	 * through to the next source, as ReportDateWindow::hasNoWindow reads it.
 	 *
 	 * @param string                            $key     The key.
 	 * @param array<int, array<string, mixed>> $sources The sources, most specific first.
@@ -133,7 +138,7 @@ final class ReportSectionSource {
 	 */
 	private static function firstText(string $key, array $sources): string {
 		foreach ($sources as $source) {
-			if (isset($source[$key]) === true) {
+			if (isset($source[$key]) === true && (string)$source[$key] !== '') {
 				return (string)$source[$key];
 			}
 		}

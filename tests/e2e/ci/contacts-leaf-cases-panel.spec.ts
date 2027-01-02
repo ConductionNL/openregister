@@ -6,7 +6,7 @@
  *
  * WHAT THIS PROVES THAT THE UNIT TESTS CANNOT
  * -------------------------------------------
- * The PHP tests cover the grouping, the bound and the unreadable count; the
+ * The PHP tests cover the grouping, the bound and the absence of any unreadable count; the
  * library's jest spec covers the widget against a stub. This spec drives the
  * two leaf surfaces in a browser, on the reference app petstore (coordinator
  * decision 6 Dec 2026: petstore places the `contact-search` leaf on its

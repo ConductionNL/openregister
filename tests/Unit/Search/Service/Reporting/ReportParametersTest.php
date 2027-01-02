@@ -108,6 +108,19 @@ final class ReportParametersTest extends TestCase {
 		(new ReportParameters())->bind(template: $this->template(), values: $values);
 	}
 
+	public function testAParameterIsBoundIntoALookupsOwnFilters(): void {
+		$template               = $this->template();
+		$template['sections'][] = [
+			'type'    => 'grouped',
+			'lookups' => ['spend' => ['schema' => 'ledger-line', 'filters' => ['administration' => ['$param' => 'caseType'], 'booked' => true]]],
+		];
+
+		$bound = (new ReportParameters())->bind(template: $template, values: ['caseType' => 'A']);
+
+		$this->assertSame(['administration' => 'A', 'booked' => true], $bound['sections'][2]['lookups']['spend']['filters']);
+		$this->assertSame('ledger-line', $bound['sections'][2]['lookups']['spend']['schema']);
+	}
+
 	public function testAParameterIsBoundIntoARollUpsFilters(): void {
 		$template               = $this->template();
 		$template['sections'][] = [

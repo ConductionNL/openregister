@@ -77,19 +77,6 @@ class QueryHandler implements QueryHandlerInterface {
 	];
 
 	/**
-	 * Page size a list/search request gets when it asks for none.
-	 *
-	 * Named rather than repeated so the number the capabilities answer
-	 * publishes and the number this method applies are the same constant. A
-	 * published limit that drifts from the enforced one is worse than no
-	 * published limit: an integrator sizes their paging against it once and
-	 * never checks again.
-	 *
-	 * @var integer
-	 */
-	public const DEFAULT_PAGE_SIZE = 20;
-
-	/**
 	 * Unified mapper for objects.
 	 *
 	 * @var MagicMapperInterface

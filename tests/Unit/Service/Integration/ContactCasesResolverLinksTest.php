@@ -32,7 +32,7 @@ use Psr\Log\LoggerInterface;
 class ContactCasesResolverLinksTest extends TestCase {
 
 	/**
-	 * Non-array links are skipped before counting.
+	 * Non-array links are skipped, and a link with no object is not counted.
 	 *
 	 * @return void
 	 */
@@ -46,7 +46,7 @@ class ContactCasesResolverLinksTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(1, $panel['total']);
+		$this->assertSame(0, $panel['total']);
 		$this->assertFalse($panel['truncated']);
 		$this->assertSame([], $resolved, 'a link without a uuid is not resolved');
 

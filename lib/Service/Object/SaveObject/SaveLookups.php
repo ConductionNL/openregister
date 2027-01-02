@@ -135,7 +135,8 @@ final class SaveLookups {
 	public function schema(int|string $schemaId): Schema {
 		$cacheKey = (string)$schemaId;
 		if (isset($this->schemaCache[$cacheKey]) === false) {
-			$this->schemaCache[$cacheKey] = $this->schemaMapper->find(id: $schemaId);
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			$this->schemaCache[$cacheKey] = $this->schemaMapper->find(id: $schemaId, _rbac: false);
 		}
 
 		return $this->schemaCache[$cacheKey];
@@ -155,7 +156,8 @@ final class SaveLookups {
 	public function register(int|string $registerId): Register {
 		$cacheKey = (string)$registerId;
 		if (isset($this->registerCache[$cacheKey]) === false) {
-			$this->registerCache[$cacheKey] = $this->registerMapper->find(id: $registerId);
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			$this->registerCache[$cacheKey] = $this->registerMapper->find(id: $registerId, _rbac: false);
 		}
 
 		return $this->registerCache[$cacheKey];

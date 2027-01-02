@@ -41,6 +41,7 @@ use RuntimeException;
  */
 #[CoversClass(OrganisationPublication::class)]
 #[UsesClass(OrganisationPublicationRequestedEvent::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 final class OrganisationPublicationTest extends TestCase {
 	private OrganisationMapperInterface&MockObject $mapper;
 	private IEventDispatcher&MockObject $dispatcher;
