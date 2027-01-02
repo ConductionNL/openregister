@@ -53,7 +53,7 @@ use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\EntityRelationsControllerFactory;
 use OCP\AppFramework\Http;
@@ -111,7 +111,7 @@ class EntityRelationsCapacityTest extends TestCase {
 		);
 		$logger = $this->createMock(LoggerInterface::class);
 		$mapper = $this->getMockBuilder(EntityRelationMapper::class)
-			->setConstructorArgs([$this->createMock(IDBConnection::class), new EntityRelationDecisionNotices($auditTrailMapper, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))), $userSession, $logger])
+			->setConstructorArgs([$this->createMock(IDBConnection::class), new EntityRelationDecisionNotices($auditTrailMapper, new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class))), $userSession, $logger])
 			->onlyMethods(['find', 'update', 'linkDecision'])
 			->getMock();
 		$mapper->method('find')->willReturn($relation);

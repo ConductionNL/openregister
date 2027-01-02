@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Support\ConfigServices;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -46,7 +46,11 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 class OrganisationMapperMemoTest extends TestCase {
 
 	/**
@@ -111,7 +115,7 @@ class OrganisationMapperMemoTest extends TestCase {
 		return new OrganisationMapper(
 			$this->db,
 			$this->createMock(LoggerInterface::class),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)),
 			new ConfigServices($this->createMock(IAppConfig::class), $this->config)
 		);
 	}//end makeMapper()
@@ -212,7 +216,7 @@ class OrganisationMapperMemoTest extends TestCase {
 		$mapper = new OrganisationMapper(
 			db: $this->db,
 			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			entityEvents: new AllEntityEvents(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
 			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
 		);
 

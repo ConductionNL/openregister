@@ -28,7 +28,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaWriteRightsInterface;
@@ -291,7 +290,10 @@ use OCA\OpenRegister\Service\Rbac\ViewerReachResolver;
 use OCA\OpenRegister\Service\Rbac\ViewerReachResolverInterface;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStore;
 use OCA\OpenRegister\Service\Retention\ExpiredObjectStoreInterface;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents;
+use OCA\OpenRegister\Service\Registers\OrganisationSourceEvents;
+use OCA\OpenRegister\Service\Registers\RegisterSchemaEvents;
+use OCA\OpenRegister\Service\Registers\RelationFlowEvents;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandler;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidator;
@@ -459,14 +461,12 @@ final class CoreServiceBindings {
 		TranslationCompletenessInterface::class => TranslationStatusService::class,
 		TranslationCompletenessBatchInterface::class => TranslationStatusService::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface::class => \OCA\OpenRegister\Db\Schema\ConfigurationCheck::class,
-		EntityEventsInterface::class => EntityEventPublisher::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\AppEntityEventsInterface::class => EntityEventPublisher::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\ApplicationEventsInterface::class => EntityEventPublisher::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface::class => EntityEventPublisher::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\OrganisationEventsInterface::class => EntityEventPublisher::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface::class => EntityEventPublisher::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\RegisterSchemaEventsInterface::class => EntityEventPublisher::class,
-		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface::class => EntityEventPublisher::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\ApplicationEventsInterface::class => ApplicationConfigurationEvents::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface::class => ApplicationConfigurationEvents::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\OrganisationEventsInterface::class => OrganisationSourceEvents::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface::class => RelationFlowEvents::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\RegisterSchemaEventsInterface::class => RegisterSchemaEvents::class,
+		\OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface::class => OrganisationSourceEvents::class,
 		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface::class => \OCA\OpenRegister\Service\Object\ObjectNamesByUuid::class,

@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
@@ -40,7 +40,11 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
 final class EntityRelationWithBasesReadTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -110,7 +114,7 @@ final class EntityRelationWithBasesReadTest extends TestCase {
 
 		return new EntityRelationMapper(
 			$db,
-			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class))),
 			$this->createMock(IUserSession::class),
 			new NullLogger()
 		);

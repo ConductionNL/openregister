@@ -35,7 +35,7 @@ use OCA\OpenRegister\Event\OrganisationCreatedEvent;
 use OCA\OpenRegister\Event\OrganisationDeletedEvent;
 use OCA\OpenRegister\Event\OrganisationUpdatedEvent;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\DB\IPreparedStatement;
 use OCP\DB\IResult;
@@ -127,7 +127,7 @@ class OrganisationMapperBehaviourTest extends TestCase {
 		);
 		$this->logger ??= $this->createMock(LoggerInterface::class);
 
-		return new OrganisationMapper($db, $this->logger, new EntityEventPublisher(dispatcher: $dispatcher), new ConfigServices($appConfig, $config));
+		return new OrganisationMapper($db, $this->logger, new AllEntityEvents(dispatcher: $dispatcher), new ConfigServices($appConfig, $config));
 	}
 
 	private function prepared(string $sql): IPreparedStatement {

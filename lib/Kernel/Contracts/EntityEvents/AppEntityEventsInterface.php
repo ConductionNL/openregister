@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts\EntityEvents;
  * A facade over the three per-entity roles. One role of EntityEventsInterface, which extends every role.
  * Callers type against the thinnest role they use: ApplicationEventsInterface,
  * ConfigurationEventsInterface or OrganisationEventsInterface.
+ * Not bound in the container: each of the three roles is bound to its own publisher.
  */
 interface AppEntityEventsInterface extends ApplicationEventsInterface, ConfigurationEventsInterface, OrganisationEventsInterface {
 }//end interface

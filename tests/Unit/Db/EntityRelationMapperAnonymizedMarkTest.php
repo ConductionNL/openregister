@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -33,7 +33,11 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelationDecisionNotices::class)]
 class EntityRelationMapperAnonymizedMarkTest extends TestCase {
 	use RecordingQueryBuilderTrait;
@@ -43,7 +47,7 @@ class EntityRelationMapperAnonymizedMarkTest extends TestCase {
 		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
 		return new EntityRelationMapper(
 			$db,
-			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapperInterface::class), new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class))),
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class)
 		);

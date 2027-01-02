@@ -48,7 +48,7 @@ use OCA\OpenRegister\Db\TaskMapper;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -323,7 +323,7 @@ final class MapperEntityEventsTest extends TestCase {
 	 * @return EntityEventsInterface
 	 */
 	private function entityEvents(): EntityEventsInterface {
-		return new EntityEventPublisher(dispatcher: $this->dispatcher());
+		return new AllEntityEvents(dispatcher: $this->dispatcher());
 	}//end entityEvents()
 
 	/**

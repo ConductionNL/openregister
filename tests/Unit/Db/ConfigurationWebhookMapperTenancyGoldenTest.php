@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Db\TenantedTable;
 use OCA\OpenRegister\Db\WebhookMapper;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -129,7 +129,7 @@ final class ConfigurationWebhookMapperTenancyGoldenTest extends TestCase {
 		if ($mapper === 'webhook') {
 			$instance = new WebhookMapper(new TenantedTable($db, new MapperTenancy($db, $organisations, $userSession, $groupManager)), $appConfig);
 		} else {
-			$instance = new ConfigurationMapper($db, new MapperTenancy($db, $organisations, $userSession, $groupManager), $userSession, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)));
+			$instance = new ConfigurationMapper($db, new MapperTenancy($db, $organisations, $userSession, $groupManager), $userSession, new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)));
 		}
 
 		$outcome = [];

@@ -23,7 +23,7 @@ use OCA\OpenRegister\Event\EntityRelationDecisionUpdatedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Event\SourceUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
@@ -32,13 +32,13 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * EntityEventPublisher's update events no test dispatched: schema, application, configuration,
+ * AllEntityEvents's update events no test dispatched: schema, application, configuration,
  * source and relation-decision updates carry both versions (or the change) to the dispatcher,
  * and a wrong entity type is refused.
  *
  * @spec openspec/changes/unit-test-coverage/specs/unit-test-coverage/spec.md
  */
-#[CoversClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+
 #[UsesClass(\OCA\OpenRegister\Db\Application::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
@@ -50,22 +50,22 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\SourceUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
-class EntityEventPublisherUpdatesDirectTest extends TestCase {
+#[CoversClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+class RolePublishersUpdatesDirectTest extends TestCase {
 
 	/** @var list<Event> */
 	private array $dispatched = [];
 
-	private function publisher(): EntityEventPublisher {
+	private function publisher(): AllEntityEvents {
 		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (Event $event): void {
 			$this->dispatched[] = $event;
 		});
-		return new EntityEventPublisher($dispatcher);
+		return new AllEntityEvents($dispatcher);
 	}//end publisher()
 
 	public function testSchemaUpdatedCarriesBothVersions(): void {

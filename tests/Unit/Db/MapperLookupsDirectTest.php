@@ -39,7 +39,7 @@ use OCA\OpenRegister\Db\SchemaFollowerMapper;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Db\Tenancy\MapperTenancy;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -194,7 +194,7 @@ class MapperLookupsDirectTest extends TestCase {
 		return new OrganisationMapper(
 			$this->database(),
 			new NullLogger(),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)),
 			new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class))
 		);
 	}//end organisationMapper()

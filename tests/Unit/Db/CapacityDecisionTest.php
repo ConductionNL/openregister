@@ -28,7 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -106,7 +106,7 @@ class CapacityDecisionTest extends TestCase {
 
 		return new EntityRelationMapper(
 			$db,
-			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapper::class), new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
+			new EntityRelationDecisionNotices($this->createMock(AuditTrailMapper::class), new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class))),
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class)
 		);

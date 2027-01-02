@@ -28,6 +28,8 @@ use OCA\OpenRegister\Event\ConfigurationDeletedEvent;
 use OCA\OpenRegister\Event\ConfigurationUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\ApplicationInterface;
 use OCA\OpenRegister\Kernel\Contracts\ConfigurationInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ApplicationEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -36,7 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
-final class ApplicationConfigurationEvents {
+final class ApplicationConfigurationEvents implements ApplicationEventsInterface, ConfigurationEventsInterface {
 	/**
 	 * Narrows an announced entity to the class its event carries.
 	 *
@@ -66,6 +68,7 @@ final class ApplicationConfigurationEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function applicationCreated(Entity $application): void {
 		$this->dispatcher->dispatchTyped(
 			new ApplicationCreatedEvent(application: $this->narrowing->narrow(entity: $application, class: ApplicationInterface::class))
@@ -82,6 +85,7 @@ final class ApplicationConfigurationEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function applicationUpdated(Entity $newApplication, Entity $oldApplication): void {
 		$this->dispatcher->dispatchTyped(
 			new ApplicationUpdatedEvent(
@@ -100,6 +104,7 @@ final class ApplicationConfigurationEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function applicationDeleted(Entity $application): void {
 		$this->dispatcher->dispatchTyped(
 			new ApplicationDeletedEvent(application: $this->narrowing->narrow(entity: $application, class: ApplicationInterface::class))
@@ -115,6 +120,7 @@ final class ApplicationConfigurationEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function configurationCreated(Entity $configuration): void {
 		$this->dispatcher->dispatchTyped(
 			new ConfigurationCreatedEvent(configuration: $this->narrowing->narrow(entity: $configuration, class: ConfigurationInterface::class))
@@ -131,6 +137,7 @@ final class ApplicationConfigurationEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function configurationUpdated(Entity $newConfiguration, Entity $oldConfiguration): void {
 		$this->dispatcher->dispatchTyped(
 			new ConfigurationUpdatedEvent(
@@ -149,6 +156,7 @@ final class ApplicationConfigurationEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function configurationDeleted(Entity $configuration): void {
 		$this->dispatcher->dispatchTyped(
 			new ConfigurationDeletedEvent(configuration: $this->narrowing->narrow(entity: $configuration, class: ConfigurationInterface::class))

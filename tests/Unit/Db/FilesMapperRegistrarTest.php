@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\FilesMapperRegistrar;
 use OCA\OpenRegister\Db\MapperWiring;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\IDBConnection;
 use OCP\IUserSession;
@@ -65,7 +65,7 @@ final class FilesMapperRegistrarTest extends TestCase {
 		$services = [
 			'OCP\IDBConnection'               => $this->createMock(IDBConnection::class),
 			RetainedAuditRowInterface::class  => $this->createMock(AuditTrailMapperInterface::class),
-			EntityEventsInterface::class      => $this->createMock(EntityEventsInterface::class),
+			RecordEventsInterface::class      => $this->createMock(RecordEventsInterface::class),
 			'OCP\IUserSession'                => $this->createMock(IUserSession::class),
 			'Psr\Log\LoggerInterface'         => $this->createMock(LoggerInterface::class),
 		];

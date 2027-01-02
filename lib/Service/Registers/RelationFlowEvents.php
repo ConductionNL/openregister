@@ -25,6 +25,7 @@ use OCA\OpenRegister\Event\FlowRunTerminalEvent;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -32,7 +33,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
-final class RelationFlowEvents {
+final class RelationFlowEvents implements RecordEventsInterface {
 	/**
 	 * Narrows an announced entity to the class its event carries.
 	 *
@@ -63,6 +64,7 @@ final class RelationFlowEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function entityRelationDecisionUpdated(RelationDecisionUpdate $update): void {
 		$this->dispatcher->dispatchTyped(
 			new EntityRelationDecisionUpdatedEvent(
@@ -82,6 +84,7 @@ final class RelationFlowEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function flowRunTerminal(FlowRunEnding $ending): void {
 		$event = new FlowRunTerminalEvent(runUuid: $ending->runUuid, status: $ending->status);
 		$this->dispatcher->dispatchTyped($event->withFailedWrites(count: $ending->failedWrites()));

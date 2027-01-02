@@ -27,7 +27,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelationRows::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 #[CoversClass(\OCA\OpenRegister\Db\EntityRelationMapper::class)]
 class EntityRelationBuildGoldenTest extends TestCase {
 	private const FIXTURE = __DIR__ . '/fixtures/entity-relation-build-golden.json';

@@ -52,7 +52,7 @@ use OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners;
 use OCA\OpenRegister\Service\Decision\ReviewPolicyResolver;
 use OCA\OpenRegister\Service\File\ManagedFileOwnerLookup;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCA\OpenRegister\Service\RedactionPolicy\AlwaysMatchOverride;
 use OCA\OpenRegister\Service\RedactionPolicy\PolicyIndexCache;
 use OCA\OpenRegister\Service\RedactionPolicy\TermRuleSourceInterface;
@@ -118,7 +118,7 @@ class PolicyOverrideTest extends TestCase {
 			->setConstructorArgs(
 				[
 					$this->createMock(IDBConnection::class),
-					new EntityRelationDecisionNotices($auditTrailMapper, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class))),
+					new EntityRelationDecisionNotices($auditTrailMapper, new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class))),
 					$userSession,
 					$logger,
 				]

@@ -28,7 +28,8 @@ use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEvents\OrganisationEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents;
+use OCA\OpenRegister\Service\Registers\OrganisationSourceEvents;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -36,6 +37,17 @@ use ReflectionNamedType;
 
 class AppEntityEventsRolesTest extends TestCase
 {
+    /**
+     * The publisher each role is bound to.
+     *
+     * @var array<class-string, class-string>
+     */
+    private const PUBLISHERS = [
+        ApplicationEventsInterface::class   => ApplicationConfigurationEvents::class,
+        ConfigurationEventsInterface::class => ApplicationConfigurationEvents::class,
+        OrganisationEventsInterface::class  => OrganisationSourceEvents::class,
+    ];
+
     /**
      * @return array<string, array{class-string, class-string, list<string>}>
      */
@@ -99,9 +111,10 @@ class AppEntityEventsRolesTest extends TestCase
     #[DataProvider('roles')]
     public function testThePublisherImplementsTheRoleAndTheRoleIsBoundToIt(string $role, string $mapper, array $events): void
     {
-        self::assertTrue(is_subclass_of(EntityEventPublisher::class, $role));
+        $publisher = self::PUBLISHERS[$role];
+        self::assertTrue(is_subclass_of($publisher, $role));
         self::assertTrue(is_subclass_of(EntityEventsInterface::class, $role));
-        self::assertSame(EntityEventPublisher::class, CoreServiceBindings::BINDINGS[$role] ?? null);
+        self::assertSame($publisher, CoreServiceBindings::BINDINGS[$role] ?? null);
     }
 
     #[DataProvider('roles')]

@@ -27,6 +27,9 @@ use OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface;
 
 /**
  * Every role together. Callers depend on the thinnest role that covers their use.
+ *
+ * Not bound in the container: each role is bound to its own publisher in lib/Service/Registers,
+ * so a caller that asked for every event at once would get none. Type against a role.
  */
 interface EntityEventsInterface extends AppEntityEventsInterface, RegisterSchemaEventsInterface, SourceEventsInterface, RecordEventsInterface {
 }//end interface

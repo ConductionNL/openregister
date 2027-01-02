@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
 use OCA\OpenRegister\Db\FlowRunSubjectScope;
 use OCA\OpenRegister\Db\FlowRunViewer;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
@@ -49,7 +49,11 @@ use OCA\OpenRegister\Db\FlowActivityWindow;
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunSubjectScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunViewer::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -146,7 +150,7 @@ final class FlowRunMapperVisibleReadGoldenTest extends TestCase {
 
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->recordingBuilder());
-		$mapper = new FlowRunMapper($db, new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)));
+		$mapper = new FlowRunMapper($db, new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)));
 
 		$outcome = [];
 		try {

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Compat\DirectServiceAliases;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetainedAuditRowInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Container\ContainerInterface;
 
@@ -78,7 +78,7 @@ final class FilesMapperRegistrar {
 			db: $container->get('OCP\IDBConnection'),
 			notices: new EntityRelationDecisionNotices(
 				auditTrailMapper: $container->get(RetainedAuditRowInterface::class),
-				entityEvents: $container->get(EntityEventsInterface::class)
+				entityEvents: $container->get(RecordEventsInterface::class)
 			),
 			userSession: $container->get('OCP\IUserSession'),
 			logger: $container->get('Psr\Log\LoggerInterface')

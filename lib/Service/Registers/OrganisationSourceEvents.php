@@ -28,6 +28,8 @@ use OCA\OpenRegister\Event\SourceCreatedEvent;
 use OCA\OpenRegister\Event\SourceDeletedEvent;
 use OCA\OpenRegister\Event\SourceUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\OrganisationEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\IEventDispatcher;
 
@@ -36,7 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
-final class OrganisationSourceEvents {
+final class OrganisationSourceEvents implements OrganisationEventsInterface, SourceEventsInterface {
 	/**
 	 * Narrows an announced entity to the class its event carries.
 	 *
@@ -66,6 +68,7 @@ final class OrganisationSourceEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function organisationCreated(Entity $organisation): void {
 		$this->dispatcher->dispatchTyped(
 			new OrganisationCreatedEvent(organisation: $this->narrowing->narrow(entity: $organisation, class: Organisation::class))
@@ -82,6 +85,7 @@ final class OrganisationSourceEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function organisationUpdated(Entity $newOrganisation, Entity $oldOrganisation): void {
 		$this->dispatcher->dispatchTyped(
 			new OrganisationUpdatedEvent(
@@ -100,6 +104,7 @@ final class OrganisationSourceEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function organisationDeleted(Entity $organisation): void {
 		$this->dispatcher->dispatchTyped(
 			new OrganisationDeletedEvent(organisation: $this->narrowing->narrow(entity: $organisation, class: Organisation::class))
@@ -115,6 +120,7 @@ final class OrganisationSourceEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function sourceCreated(Entity $source): void {
 		$this->dispatcher->dispatchTyped(
 			new SourceCreatedEvent(source: $this->narrowing->narrow(entity: $source, class: SourceInterface::class))
@@ -131,6 +137,7 @@ final class OrganisationSourceEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function sourceUpdated(Entity $newSource, Entity $oldSource): void {
 		$this->dispatcher->dispatchTyped(
 			new SourceUpdatedEvent(
@@ -149,6 +156,7 @@ final class OrganisationSourceEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function sourceDeleted(Entity $source): void {
 		$this->dispatcher->dispatchTyped(
 			new SourceDeletedEvent(source: $this->narrowing->narrow(entity: $source, class: SourceInterface::class))

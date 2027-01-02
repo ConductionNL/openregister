@@ -24,7 +24,7 @@ use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\OrganisationReadCache;
 use OCA\OpenRegister\Db\Support\ConfigServices;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -44,7 +44,11 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Db\OrganisationReadCache::class)]
 #[CoversClass(\OCA\OpenRegister\Db\OrganisationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 #[UsesClass(\OCA\OpenRegister\Event\OrganisationUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractOrganisationEvent::class)]
@@ -397,7 +401,7 @@ final class OrganisationReadCacheTest extends TestCase {
 		return new OrganisationMapper(
 			$db,
 			$this->createMock(LoggerInterface::class),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)),
 			new ConfigServices($this->createMock(IAppConfig::class), $config, $reads)
 		);
 	}//end prefixedMapper()
@@ -414,7 +418,7 @@ final class OrganisationReadCacheTest extends TestCase {
 		return new OrganisationMapper(
 			$db,
 			$this->createMock(LoggerInterface::class),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)),
 			new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class), $reads)
 		);
 	}//end mapper()

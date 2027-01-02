@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\EntityRelation;
 use OCA\OpenRegister\Db\EntityRelationDecisionNotices;
 use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Files\Db\EntityMention;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\AppFramework\Db\Entity;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\ICompositeExpression;
@@ -163,7 +163,7 @@ class EntityRelationMapperTest extends TestCase {
 	private function makeMapper(): TestableEntityRelationMapper {
 		return new TestableEntityRelationMapper(
 			db: $this->db,
-			notices: new EntityRelationDecisionNotices(auditTrailMapper: $this->auditTrailMapper, entityEvents: new EntityEventPublisher(dispatcher: $this->eventDispatcher)),
+			notices: new EntityRelationDecisionNotices(auditTrailMapper: $this->auditTrailMapper, entityEvents: new AllEntityEvents(dispatcher: $this->eventDispatcher)),
 			userSession: $this->userSession,
 			logger: $this->logger
 		);

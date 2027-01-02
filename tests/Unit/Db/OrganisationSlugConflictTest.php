@@ -26,7 +26,7 @@ use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory;
 use OC\DB\Exceptions\DbalException;
 use OCA\OpenRegister\Controller\OrganisationController;
@@ -80,7 +80,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractOrganisationEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Organisation\NewOrganisation::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+
 #[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
@@ -504,7 +504,7 @@ class OrganisationSlugConflictTest extends TestCase {
 		return new OrganisationMapper(
 			db: $database->idbConnection(),
 			logger: new NullLogger(),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			entityEvents: new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)),
 			configs: new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class))
 		);
 	}//end mapperOn()
@@ -522,7 +522,7 @@ class OrganisationSlugConflictTest extends TestCase {
 				parent::__construct(
 					db: $db,
 					logger: new NullLogger(),
-					entityEvents: new EntityEventPublisher(dispatcher: $dispatcher),
+					entityEvents: new AllEntityEvents(dispatcher: $dispatcher),
 					configs: new ConfigServices($appConfig, $config)
 				);
 			}

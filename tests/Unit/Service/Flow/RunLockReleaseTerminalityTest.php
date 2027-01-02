@@ -60,7 +60,7 @@ use OCA\OpenRegister\Service\Flow\FlowStreamWalk;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkLimits;
 use OCA\OpenRegister\Service\Flow\FlowStreamWalkParts;
 use OCA\OpenRegister\Service\Flow\FlowSuspension;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRunLocksInterface;
 use OCA\OpenRegister\Tests\Unit\Db\FluentQueryBuilderTrait;
 use OCP\EventDispatcher\Event;
@@ -92,7 +92,7 @@ class InMemoryFlowRunMapper extends FlowRunMapper {
 		IEventDispatcher $dispatcher,
 		private readonly FlowRun $row,
 	) {
-		parent::__construct(db: $db, entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+		parent::__construct(db: $db, entityEvents: new AllEntityEvents(dispatcher: $dispatcher));
 	}
 
 	/**
@@ -217,7 +217,11 @@ class LockLifecycleDispatcher implements FlowStepDispatcher {
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStreamWalkParts::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ItemFiring::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ItemSeed::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStateDelta::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowStepRetry::class)]

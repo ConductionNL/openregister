@@ -31,7 +31,7 @@ use OCA\OpenRegister\Db\OrganisationHierarchy;
 use OCA\OpenRegister\Db\OrganisationMapper;
 use OCA\OpenRegister\Db\Support\ConfigServices;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\MultipleObjectsReturnedException;
@@ -52,7 +52,11 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\ConfigServices::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\OrganisationSlugConflictException::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 final class OrganisationMapperTenancyGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -443,7 +447,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$mapper = new OrganisationMapper(
 			db: $db,
 			logger: $this->recordingLogger(),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			entityEvents: new AllEntityEvents(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
 			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
 		);
 		$this->assertSame(self::A, $mapper->getActiveOrganisationUuidForUser('alice'));
@@ -482,7 +486,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		$mapper = new OrganisationMapper(
 			db: $this->createMock(originalClassName: IDBConnection::class),
 			logger: $this->recordingLogger(),
-			entityEvents: new EntityEventPublisher(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
+			entityEvents: new AllEntityEvents(dispatcher: $this->createMock(originalClassName: IEventDispatcher::class)),
 			configs: new ConfigServices(appConfig: $this->createMock(originalClassName: IAppConfig::class), config: $config)
 		);
 		$this->assertNull($mapper->getActiveOrganisationUuidForUser('alice'));
@@ -590,7 +594,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 		return new OrganisationMapper(
 			$db,
 			$this->recordingLogger(),
-			new EntityEventPublisher(dispatcher: $this->createMock(IEventDispatcher::class)),
+			new AllEntityEvents(dispatcher: $this->createMock(IEventDispatcher::class)),
 			new ConfigServices($this->createMock(IAppConfig::class), $this->createMock(IConfig::class))
 		);
 	}//end recordingMapper()
@@ -646,7 +650,7 @@ final class OrganisationMapperTenancyGoldenTest extends TestCase {
 			 * @param IConfig $config Config.
 			 */
 			public function __construct(IDBConnection $db, AbstractLogger $logger, IEventDispatcher $dispatcher, IAppConfig $appConfig, IConfig $config) {
-				parent::__construct($db, $logger, new EntityEventPublisher(dispatcher: $dispatcher), new ConfigServices($appConfig, $config));
+				parent::__construct($db, $logger, new AllEntityEvents(dispatcher: $dispatcher), new ConfigServices($appConfig, $config));
 				$this->recordingLogger = $logger;
 			}
 

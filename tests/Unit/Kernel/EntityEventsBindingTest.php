@@ -1,7 +1,7 @@
 <?php
 
 /**
- * EntityEventsInterface is bound to the Core publisher, and the mappers name no event class.
+ * Each entity-event role is bound to its own Core publisher, and the mappers name no event class.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -41,9 +41,19 @@ use OCA\OpenRegister\Event\SourceCreatedEvent;
 use OCA\OpenRegister\Event\SourceDeletedEvent;
 use OCA\OpenRegister\Event\SourceUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ApplicationEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\ConfigurationEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\OrganisationEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RecordEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RegisterSchemaEventsInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\SourceEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
+use OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents;
+use OCA\OpenRegister\Service\Registers\OrganisationSourceEvents;
+use OCA\OpenRegister\Service\Registers\RegisterSchemaEvents;
+use OCA\OpenRegister\Service\Registers\RelationFlowEvents;
 use OCA\OpenRegister\Service\ServiceRegistrar;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -65,6 +75,15 @@ final class EntityEventsBindingTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
+	private const ROLE_PUBLISHERS = [
+		ApplicationEventsInterface::class    => ApplicationConfigurationEvents::class,
+		ConfigurationEventsInterface::class  => ApplicationConfigurationEvents::class,
+		OrganisationEventsInterface::class   => OrganisationSourceEvents::class,
+		RecordEventsInterface::class         => RelationFlowEvents::class,
+		RegisterSchemaEventsInterface::class => RegisterSchemaEvents::class,
+		SourceEventsInterface::class         => OrganisationSourceEvents::class,
+	];
+
 	private const DB_NAMING_EVENTS = [
 		'MagicMapper.php',
 		'RegisterMapper.php',
@@ -72,12 +91,15 @@ final class EntityEventsBindingTest extends TestCase {
 		'TaskMapper.php',
 	];
 
-	public function testTheContractResolvesToTheCorePublisher(): void {
+	public function testEachRoleResolvesToItsOwnCorePublisher(): void {
 		$context = new RecordingRegistrationContext();
 		ServiceRegistrar::register(context: $context);
 
-		$this->assertContains(['alias' => EntityEventsInterface::class, 'target' => EntityEventPublisher::class], $context->aliases);
-		$this->assertTrue(is_subclass_of(EntityEventPublisher::class, EntityEventsInterface::class));
+		foreach (self::ROLE_PUBLISHERS as $role => $publisher) {
+			$this->assertContains(['alias' => $role, 'target' => $publisher], $context->aliases);
+			$this->assertTrue(is_subclass_of($publisher, $role));
+			$this->assertTrue(is_subclass_of(EntityEventsInterface::class, $role));
+		}
 	}
 
 	public function testSchemaEventsCarryTheSchemasTheyWereGiven(): void {
@@ -86,7 +108,7 @@ final class EntityEventsBindingTest extends TestCase {
 		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (Event $event) use (&$events): void {
 			$events[] = $event;
 		});
-		$publisher = new EntityEventPublisher(dispatcher: $dispatcher);
+		$publisher = new AllEntityEvents(dispatcher: $dispatcher);
 		$new = new Schema();
 		$old = new Schema();
 
@@ -109,7 +131,7 @@ final class EntityEventsBindingTest extends TestCase {
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 
 		$this->expectException(InvalidArgumentException::class);
-		(new EntityEventPublisher(dispatcher: $dispatcher))->sourceCreated(new Application());
+		(new AllEntityEvents(dispatcher: $dispatcher))->sourceCreated(new Application());
 	}
 
 	public function testApplicationConfigurationAndSourceEventsCarryTheEntitiesTheyWereGiven(): void {
@@ -118,7 +140,7 @@ final class EntityEventsBindingTest extends TestCase {
 		$dispatcher->method('dispatchTyped')->willReturnCallback(static function (Event $event) use (&$events): void {
 			$events[] = $event;
 		});
-		$publisher = new EntityEventPublisher(dispatcher: $dispatcher);
+		$publisher = new AllEntityEvents(dispatcher: $dispatcher);
 		[$newApplication, $oldApplication] = [new Application(), new Application()];
 		[$newConfiguration, $oldConfiguration] = [new Configuration(), new Configuration()];
 		[$newSource, $oldSource] = [new Source(), new Source()];
@@ -189,7 +211,7 @@ final class EntityEventsBindingTest extends TestCase {
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 
 		$this->expectException(InvalidArgumentException::class);
-		(new EntityEventPublisher(dispatcher: $dispatcher))->{$method}(...$entities);
+		(new AllEntityEvents(dispatcher: $dispatcher))->{$method}(...$entities);
 	}
 
 	public function testTheRefusalNamesTheContractAndTheClassItGot(): void {
@@ -197,7 +219,7 @@ final class EntityEventsBindingTest extends TestCase {
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('Expected ' . SourceInterface::class . ', got ' . Application::class . '.');
-		(new EntityEventPublisher(dispatcher: $dispatcher))->sourceCreated(new Application());
+		(new AllEntityEvents(dispatcher: $dispatcher))->sourceCreated(new Application());
 	}
 
 	public function testOnlyTheListedMappersNameAnEventClass(): void {

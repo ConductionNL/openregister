@@ -6,7 +6,7 @@
  * An organisation renamed through OrganisationController::update() reaches
  * the audit trail through the real door: the controller saves through the
  * real OrganisationMapper, whose update announces OrganisationUpdatedEvent
- * through EntityEventPublisher to a dispatcher wired to
+ * through AllEntityEvents to a dispatcher wired to
  * EntityEditAuditListener, which writes one administrative row.
  *
  * @category Test
@@ -38,7 +38,7 @@ use OCA\OpenRegister\Listener\EntityEditAuditListener;
 use OCA\OpenRegister\Service\Audit\EntityEditAuditor;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\OrganisationUsageService;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCA\OpenRegister\Service\TenantLifecycleService;
 use OCA\OpenRegister\Tests\Unit\Controller\Support\OrganisationControllerFactory;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
@@ -75,7 +75,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Audit\EntityEditAuditor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditRowWriter::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\SpecialRightChange::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
@@ -151,7 +151,7 @@ final class OrganisationAuditDoorTest extends TestCase {
 		$mapper = new OrganisationMapper(
 			$db,
 			new NullLogger(),
-			new EntityEventPublisher(dispatcher: $dispatcher),
+			new AllEntityEvents(dispatcher: $dispatcher),
 			new ConfigServices($this->createMock(IAppConfig::class), $config)
 		);
 

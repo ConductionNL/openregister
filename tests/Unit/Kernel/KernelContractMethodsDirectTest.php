@@ -6,7 +6,7 @@
  * The four lib/Kernel contract methods no test called, on their
  * implementations: ObjectAuditSeal::sealObjectLine and ::chainHashesOf,
  * StoredFlowWriter::startManual and
- * EntityEventPublisher::entityRelationDecisionUpdated.
+ * AllEntityEvents::entityRelationDecisionUpdated.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -49,7 +49,7 @@ use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
 use OCA\OpenRegister\Service\Flow\FlowTriggerValidatorInterface;
 use OCA\OpenRegister\Service\Flow\FlowVersionServiceInterface;
 use OCA\OpenRegister\Service\Flow\StoredFlowWriter;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUser;
@@ -63,7 +63,11 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Db\AuditTrail\ObjectAuditSeal::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\StoredFlowWriter::class)]
-#[CoversClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
@@ -223,7 +227,7 @@ class KernelContractMethodsDirectTest extends TestCase {
 			}
 		);
 
-		(new EntityEventPublisher(dispatcher: $dispatcher))->entityRelationDecisionUpdated(
+		(new AllEntityEvents(dispatcher: $dispatcher))->entityRelationDecisionUpdated(
 			update: new RelationDecisionUpdate(
 				relation: $relation,
 				changedFields: ['decision' => ['previous' => null, 'new' => 'approved']],
@@ -247,7 +251,7 @@ class KernelContractMethodsDirectTest extends TestCase {
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 
 		$this->expectException(InvalidArgumentException::class);
-		(new EntityEventPublisher(dispatcher: $dispatcher))->entityRelationDecisionUpdated(
+		(new AllEntityEvents(dispatcher: $dispatcher))->entityRelationDecisionUpdated(
 			update: new RelationDecisionUpdate(relation: new class extends Entity {
 			}, changedFields: [], actingUser: null)
 		);

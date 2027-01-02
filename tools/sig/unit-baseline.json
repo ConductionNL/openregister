@@ -10790,7 +10790,6 @@
   "lib/Service/RegisterSlugProbe.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 14, "s": [0, 0, 0], "sha": "d194d8822984"},
   "lib/Service/RegisterSlugResolver.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 98, "s": [0, 0, 0], "sha": "ff1ae7002f9d"},
   "lib/Service/Registers/ApplicationConfigurationEvents.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 41, "s": [0, 0, 0], "sha": "7019a155d5e1"},
-  "lib/Service/Registers/EntityEventPublisher.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 68, "s": [0, 0, 0], "sha": "5b172f8b0ac5"},
   "lib/Service/Registers/EntityNarrowing.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "71df33f3c6fe"},
   "lib/Service/Registers/OrganisationSourceEvents.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 41, "s": [0, 0, 0], "sha": "6018d5385b4d"},
   "lib/Service/Registers/RegisterCacheHandler.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 18, "s": [0, 0, 0], "sha": "b2898712f3a6"},

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Event\SchemaDeletedEvent;
 use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
+use OCA\OpenRegister\Kernel\Contracts\EntityEvents\RegisterSchemaEventsInterface;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -37,7 +38,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  *
  * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
  */
-final class RegisterSchemaEvents {
+final class RegisterSchemaEvents implements RegisterSchemaEventsInterface {
 	/**
 	 * Narrows an announced entity to the class its event carries.
 	 *
@@ -67,6 +68,7 @@ final class RegisterSchemaEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function registerCreated(RegisterInterface $register): void {
 		$this->dispatcher->dispatchTyped(new RegisterCreatedEvent(register: $this->narrowing->narrow(entity: $register, class: Register::class)));
 	}//end registerCreated()
@@ -81,6 +83,7 @@ final class RegisterSchemaEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function registerUpdated(RegisterInterface $newRegister, RegisterInterface $oldRegister): void {
 		$this->dispatcher->dispatchTyped(
 			new RegisterUpdatedEvent(
@@ -99,6 +102,7 @@ final class RegisterSchemaEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function registerDeleted(RegisterInterface $register): void {
 		$this->dispatcher->dispatchTyped(new RegisterDeletedEvent(register: $this->narrowing->narrow(entity: $register, class: Register::class)));
 	}//end registerDeleted()
@@ -112,6 +116,7 @@ final class RegisterSchemaEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function schemaCreated(SchemaInterface $schema): void {
 		$this->dispatcher->dispatchTyped(new SchemaCreatedEvent(schema: $this->narrowing->narrow(entity: $schema, class: Schema::class)));
 	}//end schemaCreated()
@@ -126,6 +131,7 @@ final class RegisterSchemaEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function schemaUpdated(SchemaInterface $newSchema, SchemaInterface $oldSchema): void {
 		$this->dispatcher->dispatchTyped(
 			new SchemaUpdatedEvent(
@@ -144,6 +150,7 @@ final class RegisterSchemaEvents {
 	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
+	#[\Override]
 	public function schemaDeleted(SchemaInterface $schema): void {
 		$this->dispatcher->dispatchTyped(new SchemaDeletedEvent(schema: $this->narrowing->narrow(entity: $schema, class: Schema::class)));
 	}//end schemaDeleted()

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Db\TaskCandidateMapper;
 use OCA\OpenRegister\Db\TaskRelation;
 use OCA\OpenRegister\Db\TaskRelationMapper;
 use OCA\OpenRegister\Event\FlowRunTerminalEvent;
-use OCA\OpenRegister\Service\Registers\EntityEventPublisher;
+use OCA\OpenRegister\Tests\Unit\Support\AllEntityEvents;
 use OCP\EventDispatcher\IEventDispatcher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -50,7 +50,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
 class TaskSideMappersTest extends TestCase {
 	use FluentQueryBuilderTrait;
 
@@ -155,7 +159,7 @@ class TaskSideMappersTest extends TestCase {
 				$announced[] = $event->getRunUuid() . ':' . $event->getStatus();
 			}
 		);
-		$mapper = new FlowRunMapper(db: $this->connectionWith(), entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+		$mapper = new FlowRunMapper(db: $this->connectionWith(), entityEvents: new AllEntityEvents(dispatcher: $dispatcher));
 
 		$done = new FlowRun();
 		$done->setId(1);
@@ -193,7 +197,7 @@ class TaskSideMappersTest extends TestCase {
 				$announced[] = $event->getStatus() . ':' . $event->getFailedWrites();
 			}
 		);
-		$mapper = new FlowRunMapper(db: $this->connectionWith(), entityEvents: new EntityEventPublisher(dispatcher: $dispatcher));
+		$mapper = new FlowRunMapper(db: $this->connectionWith(), entityEvents: new AllEntityEvents(dispatcher: $dispatcher));
 
 		$run = new FlowRun();
 		$run->setId(3);

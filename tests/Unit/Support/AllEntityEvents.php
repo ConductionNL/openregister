@@ -1,13 +1,13 @@
 <?php
 
 /**
- * EntityEventPublisher: dispatches the entity events the mappers announce.
+ * AllEntityEvents: every entity event in one object, for tests that wire several mappers at once.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @category Service
- * @package  OCA\OpenRegister\Service\Registers
+ * @category Tests
+ * @package  OCA\OpenRegister\Tests\Unit\Support
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -18,25 +18,27 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service\Registers;
+namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\EntityEventsInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterInterface;
 use OCA\OpenRegister\Kernel\Contracts\FlowRunEnding;
 use OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
+use OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents;
+use OCA\OpenRegister\Service\Registers\OrganisationSourceEvents;
+use OCA\OpenRegister\Service\Registers\RegisterSchemaEvents;
+use OCA\OpenRegister\Service\Registers\RelationFlowEvents;
 use OCP\AppFramework\Db\Entity;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
- * Turns each announcement of a mapper into the lib/Event class it dispatched itself before.
- *
- * One event per call, built with the same arguments the mapper passed, so listeners see the
- * same class, order and payload (ADR-013 Rule 4).
- *
- * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
+ * Test support: one object that implements every entity-event role, delegating each call to the
+ * production publisher bound to that role (ApplicationConfigurationEvents, OrganisationSourceEvents,
+ * RegisterSchemaEvents, RelationFlowEvents), so a test that wires several mappers with one recording
+ * dispatcher sees the same events, classes and payloads as the container's per-role bindings.
  */
-final class EntityEventPublisher implements EntityEventsInterface {
+final class AllEntityEvents implements EntityEventsInterface {
 
 	/**
 	 * The application and configuration events the mappers announce.
@@ -70,8 +72,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * Constructor.
 	 *
 	 * @param IEventDispatcher $dispatcher The dispatcher the events go to.
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	public function __construct(
 		IEventDispatcher $dispatcher,
@@ -88,8 +88,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $application The stored application.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function applicationCreated(Entity $application): void {
@@ -103,8 +101,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $oldApplication The application as it was before the write.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function applicationUpdated(Entity $newApplication, Entity $oldApplication): void {
@@ -117,8 +113,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $application The deleted application.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function applicationDeleted(Entity $application): void {
@@ -131,8 +125,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $configuration The stored configuration.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function configurationCreated(Entity $configuration): void {
@@ -146,8 +138,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $oldConfiguration The configuration as it was before the write.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function configurationUpdated(Entity $newConfiguration, Entity $oldConfiguration): void {
@@ -160,8 +150,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $configuration The deleted configuration.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function configurationDeleted(Entity $configuration): void {
@@ -174,8 +162,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $organisation The stored organisation.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function organisationCreated(Entity $organisation): void {
@@ -189,8 +175,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $oldOrganisation The organisation as it was before the write.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function organisationUpdated(Entity $newOrganisation, Entity $oldOrganisation): void {
@@ -203,8 +187,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $organisation The deleted organisation.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function organisationDeleted(Entity $organisation): void {
@@ -217,8 +199,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param RegisterInterface $register The stored register.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function registerCreated(RegisterInterface $register): void {
@@ -232,8 +212,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param RegisterInterface $oldRegister The register as it was before the write.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function registerUpdated(RegisterInterface $newRegister, RegisterInterface $oldRegister): void {
@@ -246,8 +224,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param RegisterInterface $register The deleted register.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function registerDeleted(RegisterInterface $register): void {
@@ -260,8 +236,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param SchemaInterface $schema The stored schema.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function schemaCreated(SchemaInterface $schema): void {
@@ -275,8 +249,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param SchemaInterface $oldSchema The schema as it was before the write.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function schemaUpdated(SchemaInterface $newSchema, SchemaInterface $oldSchema): void {
@@ -289,8 +261,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param SchemaInterface $schema The deleted schema.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function schemaDeleted(SchemaInterface $schema): void {
@@ -303,8 +273,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $source The stored source.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function sourceCreated(Entity $source): void {
@@ -318,8 +286,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $oldSource The source as it was before the write.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function sourceUpdated(Entity $newSource, Entity $oldSource): void {
@@ -332,8 +298,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param Entity $source The deleted source.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function sourceDeleted(Entity $source): void {
@@ -347,8 +311,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 *                                       and the user who decided (null for a system write).
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function entityRelationDecisionUpdated(RelationDecisionUpdate $update): void {
@@ -361,8 +323,6 @@ final class EntityEventPublisher implements EntityEventsInterface {
 	 * @param FlowRunEnding $ending The run's uuid, terminal status and failed-write count.
 	 *
 	 * @return void
-	 *
-	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-all-entity-mutations-must-dispatch-typed-php-events-via-ieventdispatcher
 	 */
 	#[\Override]
 	public function flowRunTerminal(FlowRunEnding $ending): void {
