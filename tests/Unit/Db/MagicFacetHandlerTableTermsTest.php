@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
@@ -178,7 +179,7 @@ class MagicFacetHandlerTableTermsTest extends TestCase {
 			db: $db,
 			logger: $logger,
 			searchHandler: $searchHandler,
-			container: $container
+			lazy: new MagicFacetLazyParts(container: $container)
 		);
 	}//end handler()
 

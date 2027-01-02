@@ -105,6 +105,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableHit;
 use OCA\OpenRegister\Db\MagicMapper\MagicCrossTableScan;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
 use OCA\OpenRegister\Db\MagicMapper\MagicRowWrite;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
@@ -1133,8 +1134,10 @@ class MagicMapper extends AbstractObjectMapper implements
 			db: $this->db,
 			logger: $this->logger,
 			searchHandler: $this->slots()->searchHandler,
-			container: $this->container,
-			tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+			lazy: new MagicFacetLazyParts(
+				container: $this->container,
+				tableColumns: fn (string $tableName): array => $this->tableColumnSet(tableName: $tableName)
+			)
 		);
 	}//end initializeFacetHandler()
 
