@@ -107,16 +107,28 @@ final class CrossOrganisationMarkerChange implements CrossOrganisationMarkerChan
 
 		$context = $this->scalarContext(block: $block, path: $path);
 		foreach ($block as $key => $value) {
-			$below = $path;
-			if (is_string($key) === true) {
-				$below = $path.$context.json_encode($key).'/';
-			}
-
-			array_push($found, ...$this->markedRules(block: $value, path: $below));
+			array_push($found, ...$this->markedRules(block: $value, path: self::pathBelow(path: $path, context: $context, key: $key)));
 		}
 
 		return $found;
 	}//end markedRules()
+
+	/**
+	 * The path one level down: an associative key adds itself and the scalar context, a list position adds nothing.
+	 *
+	 * @param string     $path    The associative keys above the block.
+	 * @param string     $context The scalar values beside the keys at this level.
+	 * @param int|string $key     The key of the value one level down.
+	 *
+	 * @return string The path below.
+	 */
+	private static function pathBelow(string $path, string $context, int|string $key): string {
+		if (is_string($key) === false) {
+			return $path;
+		}
+
+		return $path.$context.json_encode($key).'/';
+	}//end pathBelow()
 
 	/**
 	 * The scalar values beside a nested associative block's keys, as text; '' at the top level or for a list.
