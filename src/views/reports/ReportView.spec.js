@@ -142,8 +142,8 @@ beforeEach(() => {
 	reportsStore.isLoading = false
 	reportsStore.fetchDashboard.mockImplementation(async () => {
 		reportsStore.getActiveDashboard = {
-			titel: 'Overview',
-			beschrijving: 'All of it',
+			title: 'Overview',
+			description: 'All of it',
 			layout: { cols: 3 },
 			widgets: WIDGETS,
 		}

@@ -89,7 +89,7 @@ let events
 async function downloadAs(state) {
 	const page = {
 		$route: { params: { id: 'r 1' } },
-		dashboard: { titel: 'Sales' },
+		dashboard: { title: 'Sales' },
 		...state,
 	}
 	for (const [name, method] of Object.entries(ReportView.methods)) {

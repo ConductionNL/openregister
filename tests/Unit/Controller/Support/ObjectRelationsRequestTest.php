@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Depth, language, string, CSV and list parameters of the relations routes.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\AffectedSetQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeQuery::class)]
@@ -110,6 +112,17 @@ class ObjectRelationsRequestTest extends TestCase {
 		$this->assertSame(12, $request->idOf('12'));
 		$this->assertNull($request->idOf('abc-uuid'));
 		$this->assertNull($request->idOf(null));
+	}
+
+	public function testEndpointOfCarriesTheUuidAndNumericRegisterAndSchema(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('o-1');
+		$object->setRegister('3');
+		$object->setSchema('zaak');
+
+		$end = $this->requestOf([])->endpointOf($object);
+
+		$this->assertSame(['o-1', 3, null], [$end->uuid, $end->register, $end->schema]);
 	}
 
 	public function testTheAffectedQueryReadsTypesPruneAndPartySchemas(): void {
