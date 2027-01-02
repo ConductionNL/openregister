@@ -37,6 +37,8 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
+use OCA\OpenRegister\Db\Register;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\MdiIconRenderer;
 use OCA\OpenRegister\Service\Reference\AppRoute\NoAccessReference;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -67,6 +69,20 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 * @var string
 	 */
 	private const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+
+	/**
+	 * Schemas read so far in this request, by id.
+	 *
+	 * @var array<int, Schema>
+	 */
+	private array $schemas = [];
+
+	/**
+	 * Registers read so far in this request, by id.
+	 *
+	 * @var array<int, Register>
+	 */
+	private array $registers = [];
 
 	/**
 	 * The canonical object-reference URL shapes, read once from object-url-shapes.json
@@ -476,7 +492,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	private function declaredCard(int $schemaId): ?ReferenceCardDeclaration {
 		try {
 			return ReferenceCardDeclaration::of(
-				schema: $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false)
+				schema: $this->schema(schemaId: $schemaId)
 			);
 		} catch (\Exception $e) {
 			$this->logger->debug(
@@ -561,6 +577,28 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	}//end flatData()
 
 	/**
+	 * A schema, read once per request however many links name it.
+	 *
+	 * @param int $schemaId The schema ID.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function schema(int $schemaId): Schema {
+		return ($this->schemas[$schemaId] ??= $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false));
+	}//end schema()
+
+	/**
+	 * A register, read once per request however many links name it.
+	 *
+	 * @param int $registerId The register ID.
+	 *
+	 * @return Register The register.
+	 */
+	private function register(int $registerId): Register {
+		return ($this->registers[$registerId] ??= $this->sources->registerMapper->find($registerId, _multitenancy: false, _rbac: false));
+	}//end register()
+
+	/**
 	 * Resolve a schema ID to its display title.
 	 *
 	 * @param int $schemaId The schema ID
@@ -572,7 +610,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	#[\Override]
 	public function resolveSchemaName(int $schemaId): string {
 		return $this->filledOrLogged(
-			read: fn () => $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false)->getTitle(),
+			read: fn () => $this->schema(schemaId: $schemaId)->getTitle(),
 			message: '[ObjectPreviewFormatter] Schema name not resolved',
 			context: ['schemaId' => $schemaId]
 		) ?? $this->l10n->t('Unknown schema');
@@ -590,7 +628,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	#[\Override]
 	public function resolveRegisterName(int $registerId): string {
 		return $this->filledOrLogged(
-			read: fn () => $this->sources->registerMapper->find($registerId, _multitenancy: false, _rbac: false)->getTitle(),
+			read: fn () => $this->register(registerId: $registerId)->getTitle(),
 			message: '[ObjectPreviewFormatter] Register name not resolved',
 			context: ['registerId' => $registerId]
 		) ?? $this->l10n->t('Unknown register');
@@ -611,7 +649,7 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 */
 	public function resolveSchemaIconName(int $schemaId): ?string {
 		return $this->filledOrLogged(
-			read: fn () => $this->sources->schemaMapper->find($schemaId, _multitenancy: false, _rbac: false)->getIcon(),
+			read: fn () => $this->schema(schemaId: $schemaId)->getIcon(),
 			message: '[ObjectPreviewFormatter] Schema icon not resolved',
 			context: ['schemaId' => $schemaId]
 		);

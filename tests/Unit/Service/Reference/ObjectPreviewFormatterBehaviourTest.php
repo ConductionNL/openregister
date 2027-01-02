@@ -258,17 +258,18 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 			$this->throwException(new DoesNotExistException('gone'))
 		);
 
+		// One schema id per lookup: the formatter reads a schema once per request.
 		$this->assertSame('/route/openregister.icon.mdi?name=mdi-dog', $this->formatter->resolveMdiIconUrl(4));
-		$this->assertNull($this->formatter->resolveMdiIconUrl(4));
-		$this->assertNull($this->formatter->resolveSchemaIconName(4));
-		$this->assertNull($this->formatter->resolveSchemaIconName(4));
+		$this->assertNull($this->formatter->resolveMdiIconUrl(5));
+		$this->assertNull($this->formatter->resolveSchemaIconName(6));
+		$this->assertNull($this->formatter->resolveSchemaIconName(7));
 	}
 
 	public function testSchemaAndRegisterNamesFallBackOnAnEmptyTitleOrALookupFailure(): void {
 		$this->schemas->method('find')->willReturnOnConsecutiveCalls($this->titled(Schema::class, 'Meldingen'), $this->titled(Schema::class, null), $this->throwException(new RuntimeException('x')));
 		$this->registers->method('find')->willReturnOnConsecutiveCalls($this->titled(Register::class, 'Zaken'), $this->throwException(new RuntimeException('x')));
 
-		$this->assertSame(['Meldingen', 'T:Unknown schema', 'T:Unknown schema'], [$this->formatter->resolveSchemaName(1), $this->formatter->resolveSchemaName(1), $this->formatter->resolveSchemaName(1)]);
-		$this->assertSame(['Zaken', 'T:Unknown register'], [$this->formatter->resolveRegisterName(1), $this->formatter->resolveRegisterName(1)]);
+		$this->assertSame(['Meldingen', 'T:Unknown schema', 'T:Unknown schema'], [$this->formatter->resolveSchemaName(1), $this->formatter->resolveSchemaName(2), $this->formatter->resolveSchemaName(3)]);
+		$this->assertSame(['Zaken', 'T:Unknown register'], [$this->formatter->resolveRegisterName(1), $this->formatter->resolveRegisterName(2)]);
 	}
 }
