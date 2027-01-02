@@ -29,15 +29,15 @@ use OCA\OpenRegister\Mcp\Service\Mcp\ToolRegistryFacade;
 use OCA\OpenRegister\Mcp\Service\ToolRegistry;
 use OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope;
 use OCA\OpenRegister\Mcp\Tool\ToolInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Mcp\Service\Mcp\ToolRegistryFacade
- * @uses \OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope
- */
+#[CoversClass(\OCA\OpenRegister\Mcp\Service\Mcp\ToolRegistryFacade::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Tool\McpToolErrorEnvelope::class)]
 class ToolRegistryFacadeBehaviourTest extends TestCase {
 
 	private ToolRegistry&MockObject $registry;

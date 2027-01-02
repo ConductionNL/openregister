@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use JsonSerializable;
 /**
  * The account a search gives of its own expansion.
  *
- * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+ * @spec openspec/specs/zoeken-filteren/spec.md
  */
 final class DictionaryExpansion implements JsonSerializable {
 
@@ -48,12 +48,14 @@ final class DictionaryExpansion implements JsonSerializable {
 	 * @param string              $original  The term as typed.
 	 * @param string[]            $added     Synonyms the dictionary added.
 	 * @param DictionaryStopwords $stopwords Stopwords dropped, and whether the original stood regardless.
+	 * @param string[]            $capped    Words that lost synonyms to the per-group or per-query cap.
 	 */
 	private function __construct(
 		private readonly string $term,
 		private readonly string $original,
 		private readonly array $added,
 		private readonly DictionaryStopwords $stopwords,
+		private readonly array $capped=[],
 	) {
 	}//end __construct()
 
@@ -64,7 +66,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return self The expansion.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function unchanged(string $term): self {
 		return new self(term: $term, original: $term, added: [], stopwords: new DictionaryStopwords());
@@ -80,11 +82,30 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return self The expansion.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function expanded(string $term, string $original, array $added, array $removed): self {
 		return new self(term: $term, original: $original, added: $added, stopwords: new DictionaryStopwords(removed: $removed));
 	}//end expanded()
+
+	/**
+	 * This expansion, with the words a cap cut short.
+	 *
+	 * @param string[] $capped Words that lost synonyms to the per-group or per-query cap.
+	 *
+	 * @return self The expansion with its capped words.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function withCapped(array $capped): self {
+		return new self(
+			term: $this->term,
+			original: $this->original,
+			added: $this->added,
+			stopwords: $this->stopwords,
+			capped: $capped
+		);
+	}//end withCapped()
 
 	/**
 	 * Every word was a stopword, so the term as typed stands.
@@ -94,7 +115,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return self The expansion.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public static function stopwordsWouldEmptyIt(string $term, array $removed): self {
 		return new self(term: $term, original: $term, added: [], stopwords: new DictionaryStopwords(removed: $removed, kept: true));
@@ -105,7 +126,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return string The term.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function term(): string {
 		return $this->term;
@@ -144,7 +165,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return bool True when it does.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function changed(): bool {
 		return ($this->term !== $this->original);
@@ -156,10 +177,15 @@ final class DictionaryExpansion implements JsonSerializable {
 	 * A term nothing happened to says nothing: an `@self.dictionary` block on
 	 * every search would be noise on the many to serve the few.
 	 *
-	 * @return bool True when the dictionary did something.
+	 * @return bool True when the dictionary did something, or a cap cut it short.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function isReportable(): bool {
-		return ($this->changed() === true || $this->stopwords->removed !== [] || $this->stopwords->kept === true);
+		return ($this->changed() === true
+			|| $this->stopwords->removed !== []
+			|| $this->stopwords->kept === true
+			|| $this->capped !== []);
 	}//end isReportable()
 
 	/**
@@ -167,7 +193,7 @@ final class DictionaryExpansion implements JsonSerializable {
 	 *
 	 * @return array<string, mixed> The account.
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/specs/zoeken-filteren/spec.md
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	#[\Override]
 	public function jsonSerialize(): array {
@@ -179,6 +205,9 @@ final class DictionaryExpansion implements JsonSerializable {
 			// Says WHY nothing was removed from a term made only of stopwords,
 			// which otherwise looks like a dictionary that did not load.
 			'keptBecauseRemovalWouldEmptyIt' => $this->stopwords->kept,
+			// Words whose synonyms a cap cut short, so the reader knows the
+			// results may miss matches the dictionary would otherwise find.
+			'capped' => $this->capped,
 		];
 	}//end jsonSerialize()
 }//end class

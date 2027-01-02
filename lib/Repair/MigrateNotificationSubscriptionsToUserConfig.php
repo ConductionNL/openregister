@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/notification-schema-rules-and-userconfig-prefs/tasks.md#task-5
+ * @spec openspec/specs/notificatie-engine/spec.md#requirement-user-notification-preferences-must-be-override-only-values-stored-in-nextcloud-per-user-app-config
  */
 
 declare(strict_types=1);
@@ -270,7 +270,8 @@ class MigrateNotificationSubscriptionsToUserConfig implements IRepairStep {
 	 */
 	private function findSchema(mixed $schemaMapper, mixed $schemaId): ?Schema {
 		try {
-			$schema = $schemaMapper->find((int)$schemaId);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			$schema = $schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

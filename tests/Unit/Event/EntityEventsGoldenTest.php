@@ -81,7 +81,7 @@ class EntityEventsGoldenTest extends TestCase {
 	}//end testTheSignatureStaysTheSame()
 
 	#[DataProvider('events')]
-	public function testTheEventIsConcreteAndStoppable(string $class, string $argument, string $entity): void {
+	public function testTheEventIsConcreteAndStoppable(string $class, string $argument, string $entity, string $getter): void {
 		$event = new $class(new $entity());
 
 		$this->assertInstanceOf(Event::class, $event);
@@ -92,7 +92,7 @@ class EntityEventsGoldenTest extends TestCase {
 	}//end testTheEventIsConcreteAndStoppable()
 
 	#[DataProvider('events')]
-	public function testNoEventIsAnotherOfItsFamily(string $class): void {
+	public function testNoEventIsAnotherOfItsFamily(string $class, string $argument, string $entity, string $getter): void {
 		foreach (array_column(self::events(), 0) as $other) {
 			$this->assertFalse(is_subclass_of($class, $other), $class . ' is a ' . $other);
 		}

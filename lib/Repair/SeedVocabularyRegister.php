@@ -36,7 +36,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Repair;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
-use OCA\OpenRegister\Service\Configuration\DescriptorConfigIdsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCA\OpenRegister\Kernel\Contracts\VocabularyImporterInterface;
 use OCP\Migration\IOutput;
@@ -170,7 +170,7 @@ class SeedVocabularyRegister implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/search-over-history-and-an-administered-dictionary/tasks.md#3-the-dictionary
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-maintains-synonyms-and-stopwords-per-language-req-shd-003
 	 */
 	private function seedDictionarySchemes(IOutput $output): void {
 		foreach (self::DICTIONARY_SCHEMES as $scheme) {

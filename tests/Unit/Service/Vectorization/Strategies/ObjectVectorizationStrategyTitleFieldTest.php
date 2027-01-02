@@ -25,16 +25,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Vectorization\Strategies;
 // phpcs:disable Squiz.Commenting.VariableComment.Missing -- typed mock fixtures; the declaration IS the description.
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy::class)]
 class ObjectVectorizationStrategyTitleFieldTest extends TestCase {
 
 	/**

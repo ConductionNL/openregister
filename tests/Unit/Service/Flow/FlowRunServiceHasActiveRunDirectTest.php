@@ -27,6 +27,8 @@ use OCA\OpenRegister\Service\Flow\FlowNodeRegistry;
 use OCA\OpenRegister\Service\Flow\FlowRunService;
 use OCA\OpenRegister\Service\Flow\FlowRunStores;
 use OCA\OpenRegister\Service\Flow\FlowRunWalkServices;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -34,12 +36,11 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Tests for {@see FlowRunService::hasActiveRun()}.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunService
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunStores
- * @uses   \OCA\OpenRegister\Service\Flow\FlowRunWalkServices
- * @uses \OCA\OpenRegister\Service\Flow\FlowRunStreamStores
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunWalkServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunStreamStores::class)]
 final class FlowRunServiceHasActiveRunDirectTest extends TestCase {
 
 	/**
@@ -55,16 +56,16 @@ final class FlowRunServiceHasActiveRunDirectTest extends TestCase {
 	 * @return FlowRunService The service.
 	 */
 	private function service(): FlowRunService {
-		$this->runs = $this->createMock(originalClassName: FlowRunMapper::class);
+		$this->runs = $this->createMock(type: FlowRunMapper::class);
 
 		return new FlowRunService(
-			stores: new FlowRunStores(mapper: $this->runs, stateMapper: $this->createMock(originalClassName: FlowStateMapper::class)),
+			stores: new FlowRunStores(mapper: $this->runs, stateMapper: $this->createMock(type: FlowStateMapper::class)),
 			walk: new FlowRunWalkServices(
-				engine: $this->createMock(originalClassName: FlowEngine::class),
-				registry: $this->createMock(originalClassName: FlowNodeRegistry::class)
+				engine: $this->createMock(type: FlowEngine::class),
+				registry: $this->createMock(type: FlowNodeRegistry::class)
 			),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			container: $this->createMock(originalClassName: ContainerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class),
+			container: $this->createMock(type: ContainerInterface::class)
 		);
 	}//end service()
 

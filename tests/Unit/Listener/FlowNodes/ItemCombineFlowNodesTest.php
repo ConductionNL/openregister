@@ -20,17 +20,18 @@ use OCA\OpenRegister\Service\Flow\Nodes\CollectNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\ExplodeNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\FilterNodeInterface;
 use OCA\OpenRegister\Service\Flow\Nodes\JoinNodeInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The item-list steps register explode, filter, aggregate, anti-join, join, collect, whatever bundle holds them.
  *
- * @covers \OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes
- * @covers \OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes
- * @covers \OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes
  *
  * @spec openspec/specs/flow-nodes/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\ItemCombineFlowNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\JoinFlowNodes::class)]
+#[CoversClass(\OCA\OpenRegister\Listener\FlowNodes\ItemListFlowNodes::class)]
 class ItemCombineFlowNodesTest extends TestCase {
 
 	/**

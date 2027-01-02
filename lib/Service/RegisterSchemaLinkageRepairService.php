@@ -209,7 +209,8 @@ class RegisterSchemaLinkageRepairService implements RegisterSchemaLinkageRepairS
 	 */
 	#[\Override]
 	public function apply(int $registerId, array $schemaIds): array {
-		$register = $this->registerMapper->find($registerId);
+		// System read: the definition serves this step's own work (register-schema-read-rbac).
+		$register = $this->registerMapper->find($registerId, _rbac: false);
 		$current  = $this->normaliseIds(candidates: $register->getSchemas());
 
 		$merged = $this->mergeIds(current: $current, additions: $this->normaliseIds(candidates: $schemaIds));

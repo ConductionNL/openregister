@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
 use Exception;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
@@ -27,6 +28,7 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileAccountInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderBindingCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ManagedFoldersInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions;
 use OCP\Files\Folder;
 use OCP\Files\Node;
 use OCP\Files\NotFoundException;

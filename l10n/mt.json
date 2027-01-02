@@ -3419,6 +3419,7 @@
         "Id, uuid, slug or uri": "Id, uuid, slug jew uri",
         "Job {id} is waiting for you to commit it, on the bulk jobs page.": "Ix-xogħol {id} qed jistenniek biex tikkonfermah, fil-paġna tax-xogħlijiet tal-massa.",
         "Last run": "L-aħħar eżekuzzjoni",
+        "Runs this week": "Tħaddim din il-ġimgħa",
         "Leave empty to search every register": "Ħalli vojt biex tfittex f'kull reġistru",
         "Never": "Qatt",
         "No engine holds the operator \"{op}\". The schema save would refuse this.": "L-ebda magna ma żżomm l-operatur \"{op}\". L-iffrankar tal-iskema jirrifjuta dan.",

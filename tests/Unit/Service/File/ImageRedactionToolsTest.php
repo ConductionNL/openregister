@@ -22,15 +22,18 @@ use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
 use OCA\OpenRegister\Service\File\PdfTextLayerWords;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The bundle keeps the tools it is given, and locates values and reads text layers with tools of its own.
  *
- * @covers \OCA\OpenRegister\Service\File\ImageRedactionTools
- *
  * @spec openspec/specs/image-anonymisation/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfTextLayerWords::class)]
 class ImageRedactionToolsTest extends TestCase {
 
 	/**
@@ -39,8 +42,8 @@ class ImageRedactionToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheBundleKeepsItsTools(): void {
-		$detectors = $this->createMock(originalClassName: ImageRegionDetectorRegistry::class);
-		$burner    = $this->createMock(originalClassName: ImageBurnerInterface::class);
+		$detectors = $this->createMock(type: ImageRegionDetectorRegistry::class);
+		$burner    = $this->createMock(type: ImageBurnerInterface::class);
 
 		$tools = new ImageRedactionTools(detectors: $detectors, burner: $burner);
 
@@ -57,8 +60,8 @@ class ImageRedactionToolsTest extends TestCase {
 	 */
 	public function testTheBundleReadsTextLayersWithItsOwnReader(): void {
 		$tools = new ImageRedactionTools(
-			detectors: $this->createMock(originalClassName: ImageRegionDetectorRegistry::class),
-			burner: $this->createMock(originalClassName: ImageBurnerInterface::class)
+			detectors: $this->createMock(type: ImageRegionDetectorRegistry::class),
+			burner: $this->createMock(type: ImageBurnerInterface::class)
 		);
 
 		$this->assertInstanceOf(expected: PdfTextLayerWords::class, actual: $tools->textLayer);
@@ -72,8 +75,8 @@ class ImageRedactionToolsTest extends TestCase {
 	 */
 	public function testTheBundleLocatesWithItsOwnLocator(): void {
 		$tools = new ImageRedactionTools(
-			detectors: $this->createMock(originalClassName: ImageRegionDetectorRegistry::class),
-			burner: $this->createMock(originalClassName: ImageBurnerInterface::class)
+			detectors: $this->createMock(type: ImageRegionDetectorRegistry::class),
+			burner: $this->createMock(type: ImageBurnerInterface::class)
 		);
 
 		$this->assertInstanceOf(expected: OcrWordLocator::class, actual: $tools->locator);

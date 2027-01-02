@@ -33,7 +33,7 @@ RUN set -eu; \
     rm -rf node_modules
 
 # ── Backend: runtime composer dependencies only ──
-FROM composer:2@sha256:5b2137f112f939a92788ceb5e55f54859d9dbf467a44037cf7760bdda949f365 AS vendor
+FROM composer:2@sha256:e9b7acaf51666397cca0df2e570b7e1bf01a3bb8154737244025b6e215baaa0e AS vendor
 WORKDIR /app
 COPY --from=frontend /app /app
 # The lock was resolved for the app's own platform; the composer image does not
@@ -42,7 +42,7 @@ RUN composer install --no-dev --no-interaction --no-progress \
         --optimize-autoloader --classmap-authoritative --ignore-platform-reqs
 
 # ── Package: the same file set as the release tarball ──
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS package
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS package
 ARG APP_ID
 # hadolint ignore=DL3018
 RUN apk add --no-cache rsync
@@ -65,7 +65,7 @@ RUN mkdir -p "/out/${APP_ID}" && rsync -a \
         /app/ "/out/${APP_ID}/"
 
 # ── OpenRegister: the newest stable release, checked against its SHA-256 ──
-FROM alpine:3.25@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc AS openregister
+FROM alpine:3.25@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e AS openregister
 ARG APP_ID
 # Empty means the newest stable release at build time. Prereleases are refused.
 # Pin it for a reproducible build: --build-arg OPENREGISTER_VERSION=2.1.0

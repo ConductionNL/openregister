@@ -18,15 +18,15 @@ use OCA\OpenRegister\Service\Archival\DestructionDryRun;
 use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalHeldBackCaller
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalHeldBackRecords
- * @covers \OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackCaller::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackRecords::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ArchivalHeldBackServices::class)]
 class ArchivalHeldBackServicesTest extends TestCase {
 
 	/**

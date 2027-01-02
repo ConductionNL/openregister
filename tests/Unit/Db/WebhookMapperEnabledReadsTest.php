@@ -31,18 +31,21 @@ use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * find(), findAll(), findEnabled(), findEnabledForInterceptionScan(), findForEvent() and the array writes.
- *
- * @covers \OCA\OpenRegister\Db\WebhookMapper
- * @uses   \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses   \OCA\OpenRegister\Db\Webhook
- * @uses   \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses   \OCA\OpenRegister\Db\QueryPage
  */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\QueryPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 final class WebhookMapperEnabledReadsTest extends TestCase {
 	use RecordsQueries;
 

@@ -29,19 +29,21 @@ use OCA\OpenRegister\Db\PortalTaskDeliveryMapper;
 use OCA\OpenRegister\Db\Task;
 use OCA\OpenRegister\Db\TaskBlockerMapper;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Golden queries of three mapper methods.
- *
- * @covers \OCA\OpenRegister\Db\TaskBlockerMapper
- * @covers \OCA\OpenRegister\Db\ConfigurationValueMapper
- * @covers \OCA\OpenRegister\Db\PortalTaskDeliveryMapper
- * @uses \OCA\OpenRegister\Db\ConfigurationValue
- * @uses \OCA\OpenRegister\Db\PortalTaskDelivery
- * @uses \OCA\OpenRegister\Db\Task
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\TaskBlockerMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\ConfigurationValueMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\PortalTaskDeliveryMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
 final class MapperStepsTwoGoldenTest extends TestCase {
 	use RecordsQueries;
 

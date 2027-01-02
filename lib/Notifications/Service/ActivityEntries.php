@@ -206,12 +206,16 @@ class ActivityEntries {
 	}//end ownedLink()
 
 	/**
-	 * The absolute URL of the OpenRegister dashboard.
+	 * The absolute URL of the OpenRegister dashboard, kept in the shared cache when there is one.
 	 *
 	 * @return string
 	 */
 	private function dashboardUrl(): string {
-		return $this->links->urls->linkToRouteAbsolute('openregister.dashboard.page');
+		if ($this->links->routes === null) {
+			return $this->links->urls->linkToRouteAbsolute('openregister.dashboard.page');
+		}
+
+		return $this->links->routes->absolute(route: 'openregister.dashboard.page');
 	}//end dashboardUrl()
 
 	/**

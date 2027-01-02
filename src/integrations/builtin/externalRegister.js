@@ -12,7 +12,7 @@
  * page too. Idempotent like the bookmarks registration.
  *
  * @see ADR-019 — Pluggable Integration Registry
- * @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
+ * @spec openspec/specs/object-source-providers/spec.md
  */
 import { lazyLoader } from '@conduction/nextcloud-vue/dist/esm/utils/lazyLoader.js'
 import { t } from '@nextcloud/l10n'
@@ -21,6 +21,9 @@ import { t } from '@nextcloud/l10n'
 // cards: this module is part of the script Nextcloud loads on every page, and
 // a static import put the card's whole tree (NcButton, vue-router and Vue's
 // devtools layer among it) in front of every page.
+/**
+ *
+ */
 function loadCard() {
 	return import(
 		/* webpackChunkName: "external-register-card" */ './ExternalRegisterCard.vue'
@@ -29,6 +32,17 @@ function loadCard() {
 // A Vue-free marker (nextcloud-vue registry-lazy-loader-descriptors): the
 // rendering bundle turns it into its own lazy component.
 const ExternalRegisterCard = lazyLoader(loadCard, 'ExternalRegisterCard')
+
+/**
+ * The card and Vue's `createApp` in the card's own chunk, for the mount mode.
+ *
+ * @return {Promise<object>} The module: the card as `default`, and `createApp`.
+ */
+function loadMountableCard() {
+	return import(
+		/* webpackChunkName: "external-register-card" */ './externalRegisterMount.js'
+	)
+}
 
 /**
  * The card's own app per host element: the app once mounted, or a pending
@@ -87,7 +101,7 @@ function registerProp(register) {
  * blank cell. The element is the hand-off (ADR-066), so the card renders in
  * any app's page.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {Element} el The host's element.
  * @param {object} props The host's mount props.
  * @return {Promise<void>} Settles once the card is mounted (or dropped).
@@ -95,12 +109,12 @@ function registerProp(register) {
 export async function mountExternalRegisterCard(el, props) {
 	const token = {}
 	mounted.set(el, token)
-	// Vue loads with the card, not with the every-page script.
-	const [module, { createApp }] = await Promise.all([loadCard(), import('vue')])
+	// Vue loads with the card, in the card's chunk, not with the every-page script.
+	const { default: card, createApp } = await loadMountableCard()
 	if (mounted.get(el) !== token) {
 		return
 	}
-	const app = createApp(module.default ?? module, externalRegisterCardProps(props))
+	const app = createApp(card, externalRegisterCardProps(props))
 	app.mount(el)
 	mounted.set(el, app)
 }
@@ -108,7 +122,7 @@ export async function mountExternalRegisterCard(el, props) {
 /**
  * Unmount the card's app from the host's element.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {Element} el The host's element.
  * @return {void}
  */
@@ -136,7 +150,7 @@ const MOUNT_MODE = {
 /**
  * The descriptor.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#3-tests
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {object} library The @conduction/nextcloud-vue exports.
  * @param {object} [library.CnExternalRegisterCard] The library card, when it ships one.
  * @return {object} The descriptor.
@@ -180,7 +194,7 @@ function baseDescriptor(card) {
  * `CnExternalRegisterCard`; when one does, pass it to
  * {@link externalRegisterDescriptor} from a bundle that already holds the library.
  *
- * @spec openspec/changes/external-register-view-leaf/tasks.md#2-leaf
+ * @spec openspec/specs/object-source-providers/spec.md
  * @param {object} registry The shared integration registry.
  * @return {void}
  */

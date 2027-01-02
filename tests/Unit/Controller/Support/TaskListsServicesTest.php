@@ -18,15 +18,15 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface;
 use OCA\OpenRegister\Service\Task\VtodoCalendarLocator;
 use OCP\IL10N;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\TaskListsServices
- * @covers \OCA\OpenRegister\Controller\Support\TaskListsSession
- * @covers \OCA\OpenRegister\Controller\Support\TaskListsStore
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskListsServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskListsSession::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\TaskListsStore::class)]
 class TaskListsServicesTest extends TestCase {
 
 	/**

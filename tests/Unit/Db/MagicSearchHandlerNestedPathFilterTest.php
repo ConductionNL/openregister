@@ -260,6 +260,23 @@ class MagicSearchHandlerNestedPathFilterTest extends TestCase {
 	}//end testAnObjectPropertysOwnFilterIsUnchanged()
 
 	/**
+	 * A uuid filter on an object property matches a stored `{"value": "<uuid>", "label": ...}`
+	 * by its `value` key, as well as a plain uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#scenario-filter-on-object-property-with-uuid-value
+	 */
+	public function testAUuidFilterMatchesTheValueKeyOfAStoredObject(): void {
+		$uuid = 'a1b2c3d4-0000-4000-8000-000000000001';
+		$captured = $this->applyObject(['customer' => $uuid]);
+
+		$this->assertCount(1, $captured);
+		$this->assertStringContainsString('t.customer::text = :'.$uuid, $captured[0], 'a plain uuid still matches');
+		$this->assertStringContainsString('t.customer::text LIKE :%"value": "'.$uuid.'"%', $captured[0], 'the value key of a stored object matches');
+	}//end testAUuidFilterMatchesTheValueKeyOfAStoredObject()
+
+	/**
 	 * A dot on a property that is not an object, or a segment that is not a plain name, matches nothing.
 	 *
 	 * @return void

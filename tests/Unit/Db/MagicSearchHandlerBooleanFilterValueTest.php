@@ -136,7 +136,7 @@ class MagicSearchHandlerBooleanFilterValueTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('booleanFilterProvider')]
-	public function testQueryBuilderPath(array $filters, string $expected): void {
+	public function testQueryBuilderPath(array $filters, string $expected, string $_raw): void {
 		$method = new ReflectionMethod(MagicSearchHandler::class, 'applyObjectFilters');
 		$method->setAccessible(true);
 		$method->invoke($this->handler, new TableFilterRun(qb: $this->makeQueryBuilder(), query: [], table: new MagicReadTable(schema: $this->makeSchema())), $filters);
@@ -171,7 +171,7 @@ class MagicSearchHandlerBooleanFilterValueTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('booleanFilterProvider')]
-	public function testFacetPath(array $filters, string $expected): void {
+	public function testFacetPath(array $filters, string $expected, string $_raw): void {
 		// The facet path has no operator bags: an `ne`/`in` bag is a plain IN there.
 		if (is_array(reset($filters)) === true && array_is_list(reset($filters)) === false) {
 			$this->markTestSkipped('the facet path reads an operator bag as a value list');
@@ -249,6 +249,7 @@ class MagicSearchHandlerBooleanFilterValueTest extends TestCase {
 		$expr->method('isNotNull')->willReturnCallback(static fn (string $c): string => "isNotNull({$c})");
 
 		$qb = $this->createMock(IQueryBuilder::class);
+		$qb->method('getColumnName')->willReturnArgument(0);
 		$qb->method('expr')->willReturn($expr);
 		// A bound parameter reaches the database as PHP's string cast of the value.
 		$qb->method('createNamedParameter')->willReturnCallback(

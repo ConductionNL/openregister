@@ -367,8 +367,8 @@ final class ChunkKeywordSearch {
 	 * @return array{entity_type: string, entity_id: string, score: float,
 	 *               chunk_text: string|null, chunk_index: int, metadata: array, entity_uuid?: string}
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private static function keywordHit(array $row, float $score): array {
 		$metadata = [];
@@ -394,7 +394,7 @@ final class ChunkKeywordSearch {
 	 *
 	 * @return array{entity_uuid?: string} The key, or nothing when the chunk names no uuid.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	private static function entityUuid(mixed $uuid): array {
 		if (is_string($uuid) === true && $uuid !== '') {
@@ -411,7 +411,7 @@ final class ChunkKeywordSearch {
 	 *
 	 * @return string|null The member path, or null for a chunk that is not an archive member's.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
 	 */
 	private static function memberOf(mixed $positionReference): string|null {
 		if (is_string($positionReference) === true) {

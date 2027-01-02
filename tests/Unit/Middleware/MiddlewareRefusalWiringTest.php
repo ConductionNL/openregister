@@ -12,6 +12,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 use OCA\OpenRegister\Middleware\MiddlewareRefusalWiring;
 use OCA\OpenRegister\Middleware\Support\MiddlewareReplay;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -19,10 +20,9 @@ use PHPUnit\Framework\TestCase;
  * positions 10 to 19 of MiddlewareReplay::order(), in that order,
  * and which of them are registered globally.
  *
- * @covers \OCA\OpenRegister\Middleware\MiddlewareRefusalWiring
- *
  * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\MiddlewareRefusalWiring::class)]
 final class MiddlewareRefusalWiringTest extends TestCase {
 
 	/** @var list<array{0: string, 1: bool}> */

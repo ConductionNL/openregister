@@ -20,18 +20,18 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPivotSection;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportPivotSection
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery
- * @uses \OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportPivotTable
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows
- * @uses \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPivotSection::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregateReportEnvelope::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationLayout::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPivotTable::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionRows::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportPivotSectionMetadataFieldsTest extends TestCase {
 
 	/**

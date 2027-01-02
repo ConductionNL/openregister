@@ -20,8 +20,6 @@ use RuntimeException;
 /**
  * The report after the `searchable` column landed on schemas.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250929120000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250929120000Test extends TestCase {

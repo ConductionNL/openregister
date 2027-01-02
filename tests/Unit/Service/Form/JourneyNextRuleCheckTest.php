@@ -30,12 +30,16 @@ use OCA\OpenRegister\Service\Form\JourneyStepContext;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A rule to a declared step with known operators passes; an unknown target or operator is named.
  */
 #[CoversClass(JourneyNextRuleCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
 class JourneyNextRuleCheckTest extends TestCase {
 
 	/**

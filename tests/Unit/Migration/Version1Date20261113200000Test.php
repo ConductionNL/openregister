@@ -36,8 +36,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261113200000: the text signature table, one row per file.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113200000
  */
 class Version1Date20261113200000Test extends TestCase {
 	use SchemaTableMockTrait;

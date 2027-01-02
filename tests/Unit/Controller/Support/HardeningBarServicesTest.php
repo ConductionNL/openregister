@@ -18,15 +18,15 @@ use OCA\OpenRegister\Service\Hardening\ElevationServiceInterface;
 use OCA\OpenRegister\Service\Hardening\PrincipalBars;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every service is reachable on the bundle under its own name through the pair bundles.
- *
- * @covers \OCA\OpenRegister\Controller\Support\HardeningAdministrator
- * @covers \OCA\OpenRegister\Controller\Support\HardeningBarServices
- * @covers \OCA\OpenRegister\Controller\Support\HardeningBarStore
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HardeningAdministrator::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HardeningBarServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\HardeningBarStore::class)]
 class HardeningBarServicesTest extends TestCase {
 
 	/**

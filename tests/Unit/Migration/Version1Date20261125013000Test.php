@@ -25,9 +25,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Version1Date20261125013000: a nullable member path on entity relations.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261125013000
- *
- * @spec openspec/changes/archive/2026-12-05-archive-members-are-searchable/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
+ * @spec openspec/specs/text-extraction/spec.md#requirement-each-member-is-extracted-and-searchable-on-its-own-req-ams-002
  */
 class Version1Date20261125013000Test extends TestCase {
 	use SchemaTableMockTrait;

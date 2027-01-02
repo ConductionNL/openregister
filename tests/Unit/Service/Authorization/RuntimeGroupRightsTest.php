@@ -31,16 +31,16 @@ use OCA\OpenRegister\Service\Authorization\DeclaredGroupRights;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use OCA\OpenRegister\Service\Authorization\RuntimeGroupRights;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Authorization\RuntimeGroupRights
- * @uses   \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights
- * @uses   \OCA\OpenRegister\Service\Authorization\RbacGroupCollector
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Service\Authorization\RuntimeGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RuntimeGroupRightsTest extends TestCase {
 
 	/**

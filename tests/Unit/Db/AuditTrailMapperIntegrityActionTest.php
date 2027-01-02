@@ -33,20 +33,19 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper::recordIntegrityAction
- * @covers \OCA\OpenRegister\Db\AuditTrailMapper::integrityRow
- * @uses   \OCA\OpenRegister\Db\AuditTrail
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry
- * @uses   \OCA\OpenRegister\Db\AuditTrailMapper
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\AuditTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\IntegrityAuditEntry::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
 final class AuditTrailMapperIntegrityActionTest extends TestCase {
 
 	/**
@@ -153,6 +152,7 @@ final class AuditTrailMapperIntegrityActionTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md#requirement-audittrail-entries-for-all-referential-integrity-actions-must-include-the-initiating-user-context
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-api-consumer-context-via-jwt
 	 */
 	public function testEveryRowOfTheChainCarriesTheDeletersNameAndRequest(): void {
 		$admin = $this->createMock(IUser::class);

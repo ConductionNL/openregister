@@ -43,35 +43,35 @@ use OCA\OpenRegister\Service\Task\TaskInboxService;
 use OCA\OpenRegister\Service\Task\TaskInboxRowFlags;
 use OCA\OpenRegister\Service\Task\TaskVerbList;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Service\Task\TaskVerbList
- * @covers \OCA\OpenRegister\Service\Task\TaskInboxService
- * @uses   \OCA\OpenRegister\Service\Task\TaskAuthorizationService
- * @uses   \OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups
- * @uses   \OCA\OpenRegister\Service\Task\TaskAct
- * @uses   \OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt
- * @uses   \OCA\OpenRegister\Service\Task\InboxListing
- * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
- * @uses   \OCA\OpenRegister\Service\Task\TaskTemporalProjection
- * @uses   \OCA\OpenRegister\Db\Task
- * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses   \OCA\OpenRegister\Exception\TaskAccessDeniedException
- * @uses \OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch
- * @uses \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxRowFlags
- * @uses \OCA\OpenRegister\Service\Task\TaskInboxSubjectSources
- */
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskVerbList::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Task\TaskInboxService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAuthorizationService::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\FailClosedGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskVerbAttempt::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\InboxListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskTemporalProjection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\Authorization\TaskAssigneeMatch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxRowFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxSubjectSources::class)]
 final class TaskInboxServiceCanTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;

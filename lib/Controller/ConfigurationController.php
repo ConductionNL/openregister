@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\Configuration\GitLabHandlerInterface;
 use OCA\OpenRegister\Service\Configuration\GitLabProjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
 use OCA\OpenRegister\Service\ConfigurationServiceInterface;
-use OCA\OpenRegister\Service\NotificationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface;
 use OCA\OpenRegister\Service\Security\SafeFetchUrl;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Controller;

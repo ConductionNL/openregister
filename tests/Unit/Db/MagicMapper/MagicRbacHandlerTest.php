@@ -147,6 +147,12 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->assertTrue($this->handler->hasPermission(new RbacPermissionAsk($schema, 'read')));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-a-non-empty-authorization-block-shall-fail-closed-per-action
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-the-fail-closed-default-shall-be-enforced-consistently-across-all-rbac-paths
+	 */
 	public function testActionNotConfiguredOnNonEmptyBlockDeniesAccess(): void {
 		// Fail-closed (rbac-default-deny): once a schema opts into authorization
 		// (non-empty block), an action that is not listed is denied for a
@@ -164,6 +170,11 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->assertFalse($this->handler->hasPermission(new RbacPermissionAsk($schema, 'update')));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-a-non-empty-authorization-block-shall-fail-closed-per-action
+	 */
 	public function testActionNotConfiguredOnNonEmptyBlockDeniesAnonymous(): void {
 		// The fail-closed default applies to the `public`/anonymous pseudo-group
 		// too: a non-empty block that omits the action denies anonymous callers.
@@ -180,6 +191,11 @@ class MagicRbacHandlerTest extends TestCase {
 		$this->assertFalse($this->handler->hasPermission(new RbacPermissionAsk($schema, 'delete')));
 	}
 
+	/**
+	 * @return void
+	 *
+	 * @spec openspec/specs/rbac-default-deny/spec.md#requirement-the-fail-closed-default-shall-be-enforced-consistently-across-all-rbac-paths
+	 */
 	public function testSimplePublicRuleGrantsAnonymousAccessWithoutDelegation(): void {
 		$this->mockUser(null, []);
 		$schema = $this->createSchema(['read' => ['public']]);

@@ -30,31 +30,25 @@ use OCA\OpenRegister\Service\Flow\Timer\CalendarSpan;
 use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\UnitConversion;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaCalculator
- * @covers \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHours
- * @uses \OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- * @covers \OCA\OpenRegister\Service\Flow\Timer\CalendarSpan
- * @covers \OCA\OpenRegister\Service\Flow\Timer\SlaAddition
- * @uses \OCA\OpenRegister\Service\Flow\Timer\CalendarRoll
- * @uses \OCA\OpenRegister\Service\Flow\Timer\MomentShift
- * @uses \OCA\OpenRegister\Service\Flow\Timer\RollRule
- * @uses \OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration
- * @uses \OCA\OpenRegister\Service\Flow\Timer\UnitConversion
- * @uses \OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaCalculator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendar::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHours::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\SlaDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingDayRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarDefinition::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarRoll::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\MomentShift::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\RollRule::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\ServiceHoursDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\UnitConversion::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarHolidays::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\CalendarSpan::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Timer\SlaAddition::class)]
 class SlaCalculatorTest extends TestCase {
 
 	private SlaCalculator $calculator;
@@ -73,6 +67,32 @@ class SlaCalculatorTest extends TestCase {
 	private function at(string $when): DateTimeImmutable {
 		return new DateTimeImmutable($when, $this->tz);
 	}//end at()
+
+	/**
+	 * Three exception dates added to a municipal calendar are skipped by the next timer armed on it.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-script-pushes-a-municipal-holiday-list
+	 *
+	 * @return void
+	 */
+	public function testThreeAddedExceptionDatesAreSkippedByTheNextTimer(): void {
+		$definition = WorkingCalendarTest::nlNational();
+		$definition['slug'] = 'gemeente-x';
+		$definition['organisation'] = 'org-1';
+		$definition['exceptions'] = [
+			['date' => '2026-09-08', 'name' => 'Sluitingsdag 1'],
+			['date' => '2026-09-09', 'name' => 'Sluitingsdag 2'],
+			['date' => '2026-09-10', 'name' => 'Sluitingsdag 3'],
+		];
+		$municipal = WorkingCalendar::fromArray(definition: $definition);
+		$start = DateTimeImmutable::createFromInterface($this->at('2026-09-03 10:00'));
+
+		$national = $this->calculator->add(new SlaAddition(start: $start, value: 3, unit: 'businessDays', calendar: $this->calendar));
+		$landing = $this->calculator->add(new SlaAddition(start: $start, value: 3, unit: 'businessDays', calendar: $municipal));
+
+		self::assertSame('2026-09-08', $national->format('Y-m-d'), 'without the exceptions the third business day is Tuesday');
+		self::assertSame('2026-09-11 10:00 Friday', $landing->format('Y-m-d H:i l'));
+	}//end testThreeAddedExceptionDatesAreSkippedByTheNextTimer()
 
 	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#a-business-day-deadline-skips-non-working-days

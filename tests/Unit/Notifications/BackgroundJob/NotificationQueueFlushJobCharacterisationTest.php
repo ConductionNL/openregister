@@ -24,7 +24,9 @@ use OCA\OpenRegister\Notifications\Service\Notification\DigestScheduleEvaluator;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationDeliveryWindowService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -32,18 +34,18 @@ use RuntimeException;
 
 /**
  * Pins the flush job's failure handling, grouping and digest-lookup fallbacks.
- *
- * @covers \OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\QueueFlushDelivery
- * @uses \OCA\OpenRegister\Notifications\BackgroundJob\QueueFlushTiming
- * @uses \OCA\OpenRegister\Notifications\Db\QueuedNotification
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\DigestScheduleEvaluator
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\NotificationDeliveryWindowService
- * @uses \OCA\OpenRegister\Notifications\Service\Notification\QueueWait
  */
+#[CoversClass(\OCA\OpenRegister\Notifications\BackgroundJob\NotificationQueueFlushJob::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\QueueFlushDelivery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\BackgroundJob\QueueFlushTiming::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\QueuedNotification::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DigestScheduleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationDeliveryWindowService::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\QueueWait::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class NotificationQueueFlushJobCharacterisationTest extends TestCase
 {
 
@@ -200,7 +202,7 @@ class NotificationQueueFlushJobCharacterisationTest extends TestCase
         $schema = new Schema();
         $schema->setConfiguration($configuration);
         $this->queued->method('findAll')->willReturn([$this->row(1, 9, 'a', 'u1')]);
-        $this->schemas->expects($this->once())->method('find')->with(9, [], true, false)->willReturn($schema);
+        $this->schemas->expects($this->once())->method('find')->with(9, [], false, false)->willReturn($schema);
         $this->recordBatches();
 
         $this->flush();

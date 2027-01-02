@@ -16,7 +16,7 @@
  * names the collaborator it actually needs to control.
  *
  * The pattern is the repo's own: `tests/Service/RbacScopeDiscoveryIntegrationTest`
- * and `VerwerkingsactiviteitenControllerIntegrationTest::makeController()`
+ * and `ProcessingActivitiesControllerIntegrationTest::makeController()`
  * already resolve controllers from the container, and `tests/manual` takes
  * the app container from
  * `\OCA\OpenRegister\AppInfo\Application`. What is added here is the part

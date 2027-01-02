@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
 
 /**
@@ -59,6 +59,9 @@ class HeldGrantApplier {
 	 * @param array<string, mixed> $held The held grant.
 	 *
 	 * @return array|null The stored block.
+	 *
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException when the register or schema the held grant targets no longer exists
+	 * @throws \OCP\AppFramework\Db\MultipleObjectsReturnedException When its id matches more than one row.
 	 */
 	public function storedAuthorization(array $held): ?array {
 		if ($held['kind'] === 'register') {

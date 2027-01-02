@@ -31,19 +31,19 @@ use OCA\OpenRegister\Db\SearchTrailMapper;
 use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\OpenRegister\Db\SearchTrailMapper
- * @uses   \OCA\OpenRegister\Db\SearchTrail
- * @uses \OCA\OpenRegister\Db\SearchTrailCriteria
- * @uses \OCA\OpenRegister\Db\SearchTrail\CreatedRange
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailPage
- * @uses \OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- */
+#[CoversClass(\OCA\OpenRegister\Db\SearchTrailMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrailCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\CreatedRange::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailFilterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailPage::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail\SearchTrailStatistics::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 class SearchTrailQueriesGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

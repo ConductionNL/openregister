@@ -16,15 +16,15 @@ use OCA\OpenRegister\Middleware\AnonymousEnvelopeMiddleware;
 use OCA\OpenRegister\Middleware\ProblemDetailsMiddleware;
 use OCA\OpenRegister\Middleware\Support\MiddlewareReplay;
 use OCP\AppFramework\Middleware;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The registration order MiddlewareReplay reads from middleware-order.json: every
  * entry is a middleware class that exists, each is named once, and the order
  * starts and ends where the wiring does.
- *
- * @covers \OCA\OpenRegister\Middleware\Support\MiddlewareReplay
  */
+#[CoversClass(\OCA\OpenRegister\Middleware\Support\MiddlewareReplay::class)]
 class MiddlewareOrderFileTest extends TestCase {
 
 	public function testEveryEntryIsAMiddlewareNamedOnce(): void {

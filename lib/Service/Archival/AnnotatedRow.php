@@ -25,7 +25,7 @@ use DateTimeInterface;
 /**
  * The schema's `x-openregister-archival` block, the row's data and its creation moment.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-4
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md#requirement-retentionevaluator-computes-effectiveretention-matchedrule-expiresat
  */
 final class AnnotatedRow {
 	/**

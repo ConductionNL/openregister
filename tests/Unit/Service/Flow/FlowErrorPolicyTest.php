@@ -25,12 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowEngine;
 use OCA\OpenRegister\Service\Flow\FlowErrorPolicy;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
 class FlowErrorPolicyTest extends TestCase {
 
 	/**

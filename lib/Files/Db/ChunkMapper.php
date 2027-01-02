@@ -63,7 +63,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 * @param TextSearchConfiguration|null $textSearch The configuration ranked keyword search also stems with
 	 *                                                 on PostgreSQL; none keeps the `simple` match alone.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function __construct(
 		IDBConnection $db,
@@ -91,7 +91,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return ObjectChunks The uuid-keyed reader and writer over this table.
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	public function objectChunks(): ObjectChunks {
 		return new ObjectChunks(chunks: $this, db: $this->db);
@@ -106,7 +106,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @psalm-return list<\OCA\OpenRegister\Files\Db\Chunk>
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function findByObjectUuid(string $objectUuid): array {
@@ -120,7 +120,7 @@ class ChunkMapper extends QBMapper implements ChunkMapperInterface, ChunkIndexOv
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/text-extraction-object-chunk-key/specs/text-extraction/spec.md
+	 * @spec openspec/specs/text-extraction/spec.md#requirement-an-objects-chunks-are-keyed-by-the-objects-uuid-req-006
 	 */
 	#[\Override]
 	public function deleteByObjectUuid(string $objectUuid): void {

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
 /**
  * One steward's instruction to merge an object into a survivor.
  *
- * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+ * @spec openspec/specs/mdm-merge/spec.md
  */
 final class MergeInstruction {
 
@@ -37,7 +37,7 @@ final class MergeInstruction {
 	 * @param string $reason   Steward-supplied merge reason.
 	 * @param string $mergedBy Acting user uid.
 	 *
-	 * @spec openspec/changes/mdm-merge-engine/tasks.md#4.3
+	 * @spec openspec/specs/mdm-merge/spec.md
 	 */
 	public function __construct(
 		public readonly string $from,

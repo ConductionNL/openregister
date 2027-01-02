@@ -26,25 +26,28 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Nextcloud search finds the flow tasks a user may see.
  *
- * @covers \OCA\OpenRegister\Search\FlowTasksProvider
- * @uses   \OCA\OpenRegister\Db\TaskInboxAudience
- * @uses   \OCA\OpenRegister\Db\TaskInboxCriteria
- * @uses   \OCA\OpenRegister\Db\TaskInboxFilter
- * @uses   \OCA\OpenRegister\Db\TaskInboxOrder
- * @uses   \OCA\OpenRegister\Db\TaskInboxSelection
- * @uses   \OCA\OpenRegister\Db\TaskInboxAnchor
- * @uses   \OCA\OpenRegister\Db\TaskInboxDueWindow
- * @uses   \OCA\OpenRegister\Service\Task\TaskInboxPage
- * @uses   \OCA\OpenRegister\Search\FlowTaskEntries
- * @uses   \OCA\OpenRegister\Search\FlowTaskLinks
  *
- * @spec openspec/changes/archive/2026-11-30-flow-task-search-provider/tasks.md#task-2.1
+ * @spec openspec/specs/unified-search-provider/spec.md
  */
+#[CoversClass(\OCA\OpenRegister\Search\FlowTasksProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAudience::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxCriteria::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxAnchor::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TaskInboxDueWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskInboxPage::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskEntries::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskLinks::class)]
+#[UsesClass(\OCA\OpenRegister\Search\FlowTaskInboxQuery::class)]
 class FlowTasksProviderTest extends TestCase {
 
 	/**

@@ -21,12 +21,12 @@ use OCA\OpenRegister\Notifications\Db\PushSubscription;
 use OCA\OpenRegister\Notifications\Db\PushSubscriptionMapper;
 use OCA\OpenRegister\Tests\Unit\Db\RecordingQueryBuilderTrait;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Db\PushSubscriptionMapper
- * @uses \OCA\OpenRegister\Notifications\Db\PushSubscription
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\PushSubscriptionMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Db\PushSubscription::class)]
 final class PushSubscriptionMapperQueriesTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 

@@ -26,6 +26,8 @@ use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\LinkedEntityEnricher;
 use OCA\OpenRegister\Service\Object\RenderObject;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Service\Relation\LinkExposure;
@@ -34,6 +36,8 @@ use OCA\OpenRegister\Service\TranslationStatusService;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -45,62 +49,66 @@ use OCP\AppFramework\Db\DoesNotExistException;
  * an extend that reaches further, and a single read, render as before.
  *
  * @spec openspec/specs/object-interactions/spec.md#requirement-a-list-renders-each-extended-object-once
- *
- * @covers \OCA\OpenRegister\Service\Object\RenderObject
- * @covers \OCA\OpenRegister\Service\Object\ExtendTargetReads
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Formats\UuidFormat
- * @uses \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver
- * @uses \OCA\OpenRegister\Service\Archival\UnestablishedValues
- * @uses \OCA\OpenRegister\Service\Object\InverseObjectHooks
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationCache
- * @uses \OCA\OpenRegister\Service\Object\InverseRelationPreload
- * @uses \OCA\OpenRegister\Service\Object\InverseRenderSupport
- * @uses \OCA\OpenRegister\Service\Object\InverseSchemaLookups
- * @uses \OCA\OpenRegister\Service\Object\RenderContext
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitReveal
- * @uses \OCA\OpenRegister\Service\Relation\LinkExposure
- * @uses \OCA\OpenRegister\Service\Relation\RelationAnnotationValidator
- * @uses \OCA\OpenRegister\Service\Relation\RelationTypeResolver
- * @uses \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\SchemaCatalog
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization
- * @uses \OCA\OpenRegister\Kernel\Contracts\RenderSelection
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalDecisionSources
- * @uses \OCA\OpenRegister\Service\Archival\ArchivalText
- * @uses \OCA\OpenRegister\Service\Object\EntityRead
- * @uses \OCA\OpenRegister\Service\Object\ExtendDotRequest
- * @uses \OCA\OpenRegister\Service\Object\RecordAnnotations
- * @uses \OCA\OpenRegister\Service\Object\RecurrenceOccurrences
- * @uses \OCA\OpenRegister\Service\Object\RenderDerivations
- * @uses \OCA\OpenRegister\Service\Object\RenderEnrichers
- * @uses \OCA\OpenRegister\Service\Object\RenderFileSources
- * @uses \OCA\OpenRegister\Service\Object\RenderMappers
- * @uses \OCA\OpenRegister\Service\Object\RenderPath
- * @uses \OCA\OpenRegister\Service\Object\RenderPreloads
- * @uses \OCA\OpenRegister\Service\Object\RenderReadExtensions
- * @uses \OCA\OpenRegister\Service\Object\RenderRequest
- * @uses \OCA\OpenRegister\Service\Object\RenderRun
- * @uses \OCA\OpenRegister\Service\Object\RenderRuntime
- * @uses \OCA\OpenRegister\Service\Object\RenderStores
- * @uses \OCA\OpenRegister\Service\Object\RenderTranslations
- * @uses \OCA\OpenRegister\Service\Object\TranslationScope
- * @uses \OCA\OpenRegister\Service\Relation\DescribeRun
- * @uses \OCA\OpenRegister\Service\Relation\RelationValueReader
- * @uses \OCA\OpenRegister\Db\MagicMapper\StatisticsScope
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions
- * @uses \OCA\OpenRegister\Service\Object\PermissionCheckOptions
- * @uses \OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator
- * @uses \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
- * @uses \OCA\OpenRegister\Service\Relation\RelationPropertyShape
- * @uses \OCA\OpenRegister\Service\Object\LanguageMetaSubject
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\RenderObject::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\ExtendTargetReads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Formats\UuidFormat::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\UnestablishedValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseObjectHooks::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationCache::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRelationPreload::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseRenderSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\InverseSchemaLookups::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\LinkExposure::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationAnnotationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationTypeResolver::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RenderSelection::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalDecisionSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalText::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\EntityRead::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ExtendDotRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecordAnnotations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RecurrenceOccurrences::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderDerivations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderEnrichers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderFileSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPath::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderPreloads::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderReadExtensions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderStores::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderTranslations::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationScope::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\DescribeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationValueReader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\MagicMappingOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\SchemaDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Schemas\UniqueConstraintEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Relation\RelationPropertyShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
 class RenderObjectExtendRenderedOnceTest extends TestCase {
 	private const STATUS = '22222222-2222-4222-8222-222222222222';
 
@@ -128,7 +136,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 		$object->setUuid(self::STATUS);
 		$object->setRegister('1');
 		$object->setSchema('7');
-		$object->setObject(['name' => 'Open', 'next' => self::STATUS]);
+		$object->setObject(['name' => 'Open', 'next' => self::STATUS, 'others' => [self::STATUS]]);
 
 		return $object;
 	}
@@ -181,7 +189,7 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 			static function ($id): Schema {
 				return match ((string)$id) {
 					'1' => self::schema(1, ['status' => ['type' => 'string', '$ref' => 'statusType']]),
-					'7', 'statusType' => self::schema(7, ['name' => ['type' => 'string'], 'next' => ['type' => 'string', '$ref' => 'statusType']]),
+					'7', 'statusType' => self::schema(7, ['name' => ['type' => 'string'], 'next' => ['type' => 'string', '$ref' => 'statusType'], 'others' => ['type' => 'array', 'items' => ['type' => 'string', '$ref' => 'statusType']]]),
 					default => throw new DoesNotExistException('no schema ' . $id),
 				};
 			}
@@ -290,16 +298,26 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 
 	public function testTheRowsCarryWhatAPerRowRenderGives(): void {
 		$page = self::statuses(rendered: $this->renderer()->renderRows(entities: $this->rows(count: 2), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status'])));
-		$single = $this->renderer()->renderEntity(entity: $this->rows(count: 1)[0], _extend: ['status'])->jsonSerialize()['status'];
+		$single = $this->renderer()->render(entity: $this->rows(count: 1)[0], request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])))->jsonSerialize()['status'];
 
 		$this->assertSame($single, $page[0]);
 		$this->assertSame($single, $page[1]);
 	}
 
-	public function testAnExtendThatReachesFurtherRendersPerRow(): void {
-		$this->renderer()->renderRows(entities: $this->rows(count: 3), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status', 'status.next']));
+	public function testAnExtendThatReachesFurtherKeepsTheNestedObjectOnTheRows(): void {
+		$rendered = $this->renderer()->renderRows(entities: $this->rows(count: 3), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status', 'status.next']));
 
-		$this->assertGreaterThanOrEqual(3, $this->statusRenders);
+		$statuses = self::statuses(rendered: $rendered);
+		$this->assertCount(3, $statuses);
+		foreach ($statuses as $status) {
+			$this->assertIsArray($status);
+			$this->assertFalse(array_is_list($status), 'A row keeps its status as one object, not a list of its fields.');
+			$this->assertSame(self::STATUS, $status['id'] ?? null);
+		}
+
+		$this->assertSame('Open', $statuses[0]['name'] ?? null);
+		$this->assertFalse(array_is_list($statuses[0]['next']), 'The nested single reference stays one object.');
+		$this->assertSame(self::STATUS, $statuses[0]['next']['id'] ?? null);
 	}
 
 	public function testTheNextPageRendersAgain(): void {
@@ -312,9 +330,45 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 
 	public function testSingleReadsRenderEachTime(): void {
 		$renderer = $this->renderer();
-		$renderer->renderEntity(entity: $this->rows(count: 1)[0], _extend: ['status']);
-		$renderer->renderEntity(entity: $this->rows(count: 1)[0], _extend: ['status']);
+		$renderer->render(entity: $this->rows(count: 1)[0], request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])));
+		$renderer->render(entity: $this->rows(count: 1)[0], request: RenderRequest::nested(extend: ['status'], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame(2, $this->statusRenders);
+	}
+
+	/**
+	 * A two-level extend of a single reference answers the referenced object, as a one-level extend does.
+	 *
+	 * @return void
+	 */
+	public function testATwoLevelExtendOfASingleReferenceKeepsTheReferencedObject(): void {
+		$row = $this->renderer()->render(
+			entity: $this->rows(count: 1)[0],
+			request: RenderRequest::nested(extend: ['status', 'status.next'], path: new RenderPath(depth: 0, visitedIds: []))
+		)->jsonSerialize();
+
+		$next = $row['status']['next'];
+		$this->assertIsArray($next);
+		$this->assertFalse(array_is_list($next), 'A single reference stays one object, not a list of its fields.');
+		$this->assertSame(self::STATUS, $next['id'] ?? ($next['@self']['id'] ?? null));
+		$this->assertNotContains('Open', $next, 'The fields of the object are not turned into list entries.');
+	}
+
+	/**
+	 * A two-level extend of a list of references still answers a list of rendered objects.
+	 *
+	 * @return void
+	 */
+	public function testATwoLevelExtendOfAListOfReferencesStaysAList(): void {
+		$row = $this->renderer()->render(
+			entity: $this->rows(count: 1)[0],
+			request: RenderRequest::nested(extend: ['status', 'status.others'], path: new RenderPath(depth: 0, visitedIds: []))
+		)->jsonSerialize();
+
+		$others = $row['status']['others'];
+		$this->assertTrue(array_is_list($others));
+		$this->assertCount(1, $others);
+		$this->assertIsArray($others[0]);
+		$this->assertSame(self::STATUS, $others[0]['id'] ?? ($others[0]['@self']['id'] ?? null));
 	}
 }

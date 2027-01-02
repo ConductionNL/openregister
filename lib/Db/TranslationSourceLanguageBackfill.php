@@ -25,13 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Db;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationSourceLanguageBackfillInterface;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
 /**
  * Back-fills `source_language` on translation rows that still carry the empty default.
  *
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 class TranslationSourceLanguageBackfill implements TranslationSourceLanguageBackfillInterface {
 
@@ -60,7 +61,7 @@ class TranslationSourceLanguageBackfill implements TranslationSourceLanguageBack
 	 *
 	 * @return int Number of rows updated across all batches.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	#[\Override]
 	public function backfillSourceLanguage(array $registerDefaults, int $batchSize = 1000): int {
@@ -157,7 +158,7 @@ class TranslationSourceLanguageBackfill implements TranslationSourceLanguageBack
 	 *
 	 * @return int Count of rows still pending back-fill.
 	 *
-	 * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-1
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md
 	 */
 	#[\Override]
 	public function countMissingSourceLanguage(): int {

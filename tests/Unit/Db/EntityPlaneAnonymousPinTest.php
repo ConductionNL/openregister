@@ -44,24 +44,25 @@ use OCA\OpenRegister\Mcp\Db\AgentMapper;
 use OCA\OpenRegister\Search\Db\ViewMapper;
 use OCA\OpenRegister\Service\AnonymousEvaluationContext;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 use ReflectionNamedType;
 
-/**
- * @covers \OCA\OpenRegister\Db\Tenancy\EntityRbacTrait
- * @uses   \OCA\OpenRegister\Service\AnonymousEvaluationContext
- * @uses   \OCA\OpenRegister\Service\SystemOperationContext
- * @uses \OCA\OpenRegister\Db\ApplicationMapper
- * @uses \OCA\OpenRegister\Db\EndpointMapper
- * @uses \OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator
- * @uses \OCA\OpenRegister\Db\SchemaMapper
- * @uses \OCA\OpenRegister\Db\Tenancy\MapperTenancy
- * @uses \OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversTrait(\OCA\OpenRegister\Db\Tenancy\EntityRbacTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\EndpointMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AuthorizationRuleEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EntityPlaneAnonymousPinTest extends TestCase {
 
 	private const VERBS = ['create', 'read', 'update', 'delete'];
@@ -219,6 +220,8 @@ class EntityPlaneAnonymousPinTest extends TestCase {
 	 * The only callers trusted without a session user are the CLI (unless it
 	 * asked to be judged as anonymous) and a SystemOperationContext. A third
 	 * trusted path changes the identifiers or the returns of the method below.
+	 *
+	 * @spec openspec/specs/consolidate-permission-handling/spec.md#scenario-the-blanket-bypasses-stay-narrow
 	 */
 	public function testTheTrustedCallerHasExactlyTheTwoBypasses(): void {
 		$tokens = self::bodyTokens(method: 'isTrustedSystemCaller');

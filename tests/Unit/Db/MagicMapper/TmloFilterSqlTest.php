@@ -13,11 +13,10 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\TmloFilterSql;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\TmloFilterSql
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\TmloFilterSql::class)]
 class TmloFilterSqlTest extends TestCase {
 
 	/**

@@ -30,18 +30,19 @@ use OCA\OpenRegister\Service\Oas\ProblemDetailsBuilderInterface;
 use OCA\OpenRegister\Service\Resilience\DependencyUnavailableException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\LoadSheddingMiddleware
- * @covers \OCA\OpenRegister\Service\Resilience\DependencyUnavailableException
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription
- * @uses   \OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder
- * @uses   \OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement
- * @uses \OCA\OpenRegister\Service\Resilience\BreakerKeys
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\LoadSheddingMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Resilience\DependencyUnavailableException::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDescription::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\ProblemDetailsBuilder::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ProblemStatement::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Resilience\BreakerKeys::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class LoadSheddingMiddlewareTest extends TestCase {
 
 	/**

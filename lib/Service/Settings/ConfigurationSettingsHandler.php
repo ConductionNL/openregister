@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Settings;
 
 use Exception;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\PhotoGpsSweepJobHandle;
 use OCA\OpenRegister\Kernel\Contracts\Processes\ProcessSettingKeysInterface;
 use OCP\IAppConfig;
 use RuntimeException;
@@ -49,6 +50,13 @@ use RuntimeException;
  */
 class ConfigurationSettingsHandler {
 	use SettingsSectionDefaults;
+
+	/**
+	 * The app config key of the photo GPS switch; PhotoExifCache reads the same key.
+	 *
+	 * @var string
+	 */
+	private const PHOTOS_STRIP_GPS_KEY = 'photos.stripGps';
 
 	/**
 	 * Constructor for ConfigurationSettingsHandler
@@ -126,7 +134,7 @@ class ConfigurationSettingsHandler {
 	 */
 	public function getSettings(): array {
 		try {
-			return $this->accessSettings() + $this->operationalSettings();
+			return $this->accessSettings() + $this->operationalSettings() + $this->photoSettings();
 		} catch (Exception $e) {
 			throw new RuntimeException('Failed to retrieve settings: ' . $e->getMessage());
 		}
@@ -174,6 +182,17 @@ class ConfigurationSettingsHandler {
 			'audit' => $this->auditSection()->read(),
 		];
 	}//end operationalSettings()
+
+	/**
+	 * The photos section: whether GPS is dropped from a photo's cached EXIF, off by default.
+	 *
+	 * @return array{photos: array{stripGps: bool}}
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function photoSettings(): array {
+		return ['photos' => ['stripGps' => $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false)]];
+	}//end photoSettings()
 
 	/**
 	 * The blob migration progress as stored by the migration job.
@@ -380,16 +399,15 @@ class ConfigurationSettingsHandler {
 	private function storeSubmittedSections(array $data): void {
 		// Validated before anything is written, so a refused period leaves the whole save unstored.
 		$audit     = $this->auditSection();
-		$retention = $audit->submittedRetention(audit: $data['audit'] ?? null);
+		$checked   = $audit->checked(audit: $data['audit'] ?? null);
 
 		if (($data['rbac'] ?? null) !== null) {
 			$this->storeSection(key: 'rbac', values: $data['rbac']);
 		}
 
-		$this->storePartyCap(party: $data['party'] ?? null);
-		$this->storeFlowSettings(flow: $data['flow'] ?? null);
+		$this->storeEngineSections(data: $data);
 		$audit->storeReadEventGroups(audit: $data['audit'] ?? null);
-		$audit->storeRetention(period: $retention);
+		$audit->storeChecked(checked: $checked);
 
 		foreach (['multitenancy', 'retention'] as $key) {
 			if (($data[$key] ?? null) !== null) {
@@ -397,6 +415,68 @@ class ConfigurationSettingsHandler {
 			}
 		}
 	}//end storeSubmittedSections()
+
+	/**
+	 * Store the party cap, the flow engine settings and the photo settings a save carries.
+	 *
+	 * @param array<string, mixed> $data The submitted settings.
+	 *
+	 * @return void
+	 */
+	private function storeEngineSections(array $data): void {
+		$this->storePartyCap(party: $data['party'] ?? null);
+		$this->storeFlowSettings(flow: $data['flow'] ?? null);
+		$this->storePhotoSettings(photos: $data['photos'] ?? null);
+	}//end storeEngineSections()
+
+	/**
+	 * Store the photo settings: only a submitted `stripGps` that reads as a boolean changes the GPS switch.
+	 *
+	 * An empty or unreadable value leaves the switch as it is (ADR-102: a privacy switch fails closed).
+	 * Turning it on queues the sweep that strips GPS from every cached row.
+	 *
+	 * @param mixed $photos The submitted photos section.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function storePhotoSettings($photos): void {
+		$strip = $this->submittedSwitch(photos: $photos);
+		if ($strip === null) {
+			return;
+		}
+
+		$wasOn = $this->appConfig->getValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, false);
+		$this->appConfig->setValueBool(AppIdentity::APP_ID, self::PHOTOS_STRIP_GPS_KEY, $strip);
+		if ($strip === true && $wasOn === false) {
+			$this->support->jobList?->add(PhotoGpsSweepJobHandle::PHOTO_GPS_SWEEP);
+		}
+	}//end storePhotoSettings()
+
+	/**
+	 * The submitted GPS switch as a boolean, or null when none was submitted, or it is empty or not a boolean.
+	 *
+	 * `filter_var` reads both an empty string and null as false, so they are refused first.
+	 *
+	 * @param mixed $photos The submitted photos section.
+	 *
+	 * @return bool|null The switch, or null to leave it as it is.
+	 *
+	 * @spec openspec/specs/integration-photos/spec.md#requirement-optional-gps-stripping
+	 */
+	private function submittedSwitch(mixed $photos): ?bool {
+		$value = null;
+		if (is_array($photos) === true) {
+			$value = ($photos['stripGps'] ?? null);
+		}
+
+		if ($value === '' || $value === null) {
+			return null;
+		}
+
+		return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+	}//end submittedSwitch()
 
 	/**
 	 * Store the party query cap. A cap of zero or below is refused rather than

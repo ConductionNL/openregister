@@ -32,21 +32,22 @@ use OCA\OpenRegister\Command\SchemaDedupRun;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
  * RematerialiseRun and SchemaDedupRun.
- *
- * @covers \OCA\OpenRegister\Command\RematerialiseRun
- * @covers \OCA\OpenRegister\Command\SchemaDedupRun
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
  */
+#[CoversClass(\OCA\OpenRegister\Command\RematerialiseRun::class)]
+#[CoversClass(\OCA\OpenRegister\Command\SchemaDedupRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
 class RematerialiseAndDedupRunTest extends TestCase {
 
 	private function remat(?array $configuration, ?BufferedOutput $output=null): RematerialiseRun {

@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Five small mappers against their migrated tables.
+ * Six small mappers against their migrated tables.
  *
  * ForeignIdentifierMapper, IdentifierSchemeRunMapper, DecisionMapper,
  * TextSignatureMapper and DocumentMoveMapper were only reached
@@ -30,31 +30,31 @@ use OCA\OpenRegister\Db\Decision;
 use OCA\OpenRegister\Db\DecisionMapper;
 use OCA\OpenRegister\Db\DocumentMove;
 use OCA\OpenRegister\Db\DocumentMoveMapper;
+use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\ForeignIdentifier;
 use OCA\OpenRegister\Db\ForeignIdentifierMapper;
 use OCA\OpenRegister\Db\IdentifierSchemeRun;
 use OCA\OpenRegister\Db\IdentifierSchemeRunMapper;
-use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\TextSignature;
 use OCA\OpenRegister\Db\TextSignatureMapper;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\ForeignIdentifierMapper
- * @covers \OCA\OpenRegister\Db\IdentifierSchemeRunMapper
- * @covers \OCA\OpenRegister\Db\DecisionMapper
- * @covers \OCA\OpenRegister\Db\TextSignatureMapper
- * @covers \OCA\OpenRegister\Db\DocumentMoveMapper
- * @uses \OCA\OpenRegister\Db\ForeignIdentifier
- * @uses \OCA\OpenRegister\Db\IdentifierSchemeRun
- * @uses \OCA\OpenRegister\Db\Decision
- * @uses \OCA\OpenRegister\Db\TextSignature
- * @uses \OCA\OpenRegister\Db\DocumentMove
- * @uses \OCA\OpenRegister\Db\SchemaChangelog
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
- */
+#[CoversClass(\OCA\OpenRegister\Db\ForeignIdentifierMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\IdentifierSchemeRunMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\DecisionMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\TextSignatureMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\DocumentMoveMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ForeignIdentifier::class)]
+#[UsesClass(\OCA\OpenRegister\Db\IdentifierSchemeRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Decision::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TextSignature::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DocumentMove::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IdentifierDecisionSignatureMoveMappersMigratedTest extends TestCase {
 
 	private MigratedSqliteDatabase $database;
@@ -229,6 +229,12 @@ class IdentifierDecisionSignatureMoveMappersMigratedTest extends TestCase {
 		self::assertSame('one again', $mapper->findByFileIds(fileIds: [1])[1]->getSignature());
 		self::assertSame(1, (int) $this->database->connection()->fetchOne('SELECT COUNT(*) FROM openregister_text_signatures WHERE file_id = 1'));
 
+		$mapper->storeRecord(fileId: 4, record: ['signature' => [1, 2, 3], 'shingleCount' => 3, 'textSha256' => str_repeat('a', 64)]);
+		$mapper->storeRecord(fileId: 4, record: ['signature' => [4, 5, 6], 'shingleCount' => 3, 'textSha256' => str_repeat('b', 64)]);
+		self::assertSame(1, (int) $this->database->connection()->fetchOne('SELECT COUNT(*) FROM openregister_text_signatures WHERE file_id = 4'));
+		self::assertSame(str_repeat('b', 64), $mapper->findByFileIds(fileIds: [4])[4]->getTextSha256());
+		$mapper->deleteByFileId(fileId: 4);
+
 		self::assertSame(1, $mapper->deleteByFileId(fileId: 2));
 		self::assertSame(0, $mapper->deleteByFileId(fileId: 2));
 		self::assertSame([1, 3], array_keys($mapper->findByFileIds(fileIds: [1, 2, 3])));
@@ -279,4 +285,5 @@ class IdentifierDecisionSignatureMoveMappersMigratedTest extends TestCase {
 		self::assertSame('verified', $mapper->forRegister(registerId: 2)[0]->getState());
 		self::assertSame([10 => true, 11 => true], $mapper->switchedOldIds());
 	}//end testDocumentMovesListedSwitchedAndOldIds()
+
 }//end class

@@ -24,8 +24,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Created once, with its key columns and indexes; left alone when present.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114100018
  */
 class Version1Date20261114100018Test extends TestCase {
 	use SchemaTableMockTrait;

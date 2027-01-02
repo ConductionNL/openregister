@@ -237,10 +237,8 @@ final class RelatedRowExistsClause {
 		$where      = [];
 		$parameters = [];
 		foreach ($filter->conditions as $index => $condition) {
-			$rendered = $this->condition(
-				target: $subquery->target,
-				bound: $this->boundCondition(subquery: $subquery, index: $index, condition: $condition)
-			);
+			$placed   = ['placeholder' => $subquery->placeholderFor(index: $index)] + $condition;
+			$rendered = $this->condition(target: $subquery->target, bound: $this->boundCondition(subquery: $subquery, condition: $placed));
 
 			$where[]    = $rendered['where'];
 			$parameters = array_merge($parameters, $rendered['parameters']);
@@ -253,15 +251,14 @@ final class RelatedRowExistsClause {
 	 * One filter condition bound to the related row's field and its placeholder.
 	 *
 	 * @param RelatedRowSubquery   $subquery  The subquery.
-	 * @param int|string           $index     The condition's index, which names its placeholder.
-	 * @param array<string, mixed> $condition The condition: field, operator and value.
+	 * @param array<string, mixed> $condition The condition: field, operator, value and the placeholder its value binds to.
 	 *
 	 * @return RelatedRowBoundCondition
 	 */
-	private function boundCondition(RelatedRowSubquery $subquery, int|string $index, array $condition): RelatedRowBoundCondition {
+	private function boundCondition(RelatedRowSubquery $subquery, array $condition): RelatedRowBoundCondition {
 		return new RelatedRowBoundCondition(
 			left: $this->columnSql()->field(target: $subquery->target, field: $subquery->innerField(name: $condition['field'])),
-			placeholder: $subquery->placeholderFor(index: $index),
+			placeholder: (string) $condition['placeholder'],
 			operator: $condition['operator'],
 			value: $condition['value'],
 			field: (string) $condition['field']
@@ -566,15 +563,26 @@ final class RelatedRowExistsClause {
 	 * @return string
 	 */
 	private function forwardJoin(RelatedRowFilter $filter, RelatedRowSubquery $subquery): string {
-		$target    = $subquery->target;
-		$innerUuid = $subquery->inner->alias . '.' . $this->columnSql()->metadataColumn(storage: $target->storage, name: 'uuid');
-		$outer     = $subquery->outerField(name: $filter->foreignKey);
+		$outer = $subquery->outerField(name: $filter->foreignKey);
 		if ($filter->throughList === true) {
-			return $this->listContains(target: $target, outerField: $outer, innerUuid: $innerUuid);
+			return $this->listContains(subquery: $subquery, outerField: $outer);
 		}
 
-		return sprintf('%s = %s', $innerUuid, $this->columnSql()->field(target: $target, field: $outer));
+		return sprintf('%s = %s', $this->innerUuid(subquery: $subquery), $this->columnSql()->field(target: $subquery->target, field: $outer));
 	}//end forwardJoin()
+
+	/**
+	 * The related row's uuid column, with the related row's alias.
+	 *
+	 * @param RelatedRowSubquery $subquery The storage shape and the related row's alias.
+	 *
+	 * @return string The qualified uuid column.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	private function innerUuid(RelatedRowSubquery $subquery): string {
+		return $subquery->inner->alias . '.' . $this->columnSql()->metadataColumn(storage: $subquery->target->storage, name: 'uuid');
+	}//end innerUuid()
 
 	/**
 	 * Whether the object's JSON list holds the related row's uuid, in the engine's own spelling.
@@ -585,9 +593,8 @@ final class RelatedRowExistsClause {
 	 * that JSON column; a list in the objects table from the `object` document.
 	 * A NULL or non-list value contains nothing, so its object does not match.
 	 *
-	 * @param RelatedRowSqlTarget $target     The engine and storage shape.
-	 * @param RelatedRowField     $outerField The object's list property.
-	 * @param string              $innerUuid  The related row's uuid column, with its alias.
+	 * @param RelatedRowSubquery $subquery   The engine, the storage shape and the related row's alias.
+	 * @param RelatedRowField    $outerField The object's list property.
 	 *
 	 * @return string The join condition.
 	 *
@@ -595,19 +602,19 @@ final class RelatedRowExistsClause {
 	 *
 	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
-	private function listContains(RelatedRowSqlTarget $target, RelatedRowField $outerField, string $innerUuid): string {
-		$list = $this->columnSql()->list(target: $target, field: $outerField);
-		if ($target->engine === self::ENGINE_POSTGRES) {
+	private function listContains(RelatedRowSubquery $subquery, RelatedRowField $outerField): string {
+		$engine    = $subquery->target->engine;
+		$innerUuid = $this->innerUuid(subquery: $subquery);
+		$list      = $this->columnSql()->list(target: $subquery->target, field: $outerField);
+		if ($engine === self::ENGINE_POSTGRES) {
 			return sprintf('CAST(%s AS jsonb) @> jsonb_build_array(%s)', $list, $innerUuid);
 		}
 
-		if ($target->engine === self::ENGINE_MARIADB) {
+		if ($engine === self::ENGINE_MARIADB) {
 			return sprintf('JSON_CONTAINS(%s, JSON_QUOTE(%s))', $list, $innerUuid);
 		}
 
-		throw new InvalidArgumentException(
-			sprintf('No related-row SQL for engine \'%s\'.', $target->engine)
-		);
+		throw new InvalidArgumentException(sprintf('No related-row SQL for engine \'%s\'.', $engine));
 	}//end listContains()
 
 	/**

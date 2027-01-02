@@ -35,9 +35,11 @@ use OCA\OpenRegister\Controller\Support\ObjectsTableRead;
 use OCA\OpenRegister\Controller\Support\ProcessingLogPolicy;
 use OCA\OpenRegister\Controller\Support\RelationUrlStamper;
 use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface;
 use OCP\IAppConfig;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -45,17 +47,16 @@ use RuntimeException;
 /**
  * Batch read refusals, table paging, conversation failures, the processing log policy, import counts,
  * encoded JSON responses and relation URL stamping.
- *
- * @covers \OCA\OpenRegister\Controller\Support\ObjectReadList
- * @covers \OCA\OpenRegister\Controller\Support\ObjectsTableRead
- * @covers \OCA\OpenRegister\Controller\Support\ProcessingLogPolicy
- * @covers \OCA\OpenRegister\Controller\Support\ConfigurationImport
- * @covers \OCA\OpenRegister\Controller\Support\EncodedJsonResponse
- * @covers \OCA\OpenRegister\Controller\Support\RelationUrlStamper
- * @uses \OCA\OpenRegister\Controller\Support\LinkedDataServices
- * @uses \OCA\OpenRegister\Controller\Support\ObjectsRouteScope
- * @uses \OCA\OpenRegister\Db\Configuration
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadList::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsTableRead::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigurationImport::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\EncodedJsonResponse::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\Support\RelationUrlStamper::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\LinkedDataServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectsRouteScope::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Configuration::class)]
 class ControllerSupportReadsDirectTest extends TestCase {
 	public function testAWellFormedBatchIsNotRefused(): void {
 		$reads = [
@@ -128,6 +129,7 @@ class ControllerSupportReadsDirectTest extends TestCase {
 		$this->assertSame(['_limit' => 50], $copy->query);
 		$this->assertSame(['_limit' => 5], $read->query);
 	}
+
 
 	public function testTheProcessingLogGroupFallsBackOnABlankValue(): void {
 		$this->assertSame('dpo', (new ProcessingLogPolicy($this->appConfig('dpo')))->fgGroup());

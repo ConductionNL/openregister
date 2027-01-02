@@ -22,11 +22,10 @@ use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar;
 use OCA\OpenRegister\Service\ContractBindingsRegistrar;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar
- */
+#[CoversClass(\OCA\OpenRegister\Service\Configuration\ConfigurationServiceRegistrar::class)]
 final class ConfigurationServiceRegistrarAreaEntryTest extends TestCase {
 
 	/**
@@ -85,7 +84,7 @@ final class ConfigurationServiceRegistrarAreaEntryTest extends TestCase {
 			'ConfigurationServiceRegistrar::mappers(',
 			'ComplianceMapperRegistrar::register(',
 			'MapperRegistrar::register(context: $context);' . "\n\t\tConfigurationServiceRegistrar::register(",
-			'IntegrationRegistrar::register(',
+			'IntegrationsBootstrap::register(',
 		];
 		$positions = array_map(
 			function (string $call) use ($code): int {

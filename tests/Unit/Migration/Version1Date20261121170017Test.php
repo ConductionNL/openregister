@@ -22,8 +22,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261121170017: the audit trail's trigger_object column and its index.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261121170017
  */
 class Version1Date20261121170017Test extends TestCase {
 	use SchemaTableMockTrait;

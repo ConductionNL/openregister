@@ -1051,6 +1051,10 @@ export const useSettingsStore = defineStore('settings', {
 					)
 						? data.audit.readEventsVisibleTo
 						: [],
+					domainRetentionFloor:
+						data.audit?.domainRetentionFloor || 'P10Y',
+					domainRetentionFloorReason:
+						data.audit?.domainRetentionFloorReason || '',
 					groups: idLabelOptions(data.availableGroups, []),
 				}),
 				log: 'Failed to load the read entry setting:',
@@ -1060,15 +1064,18 @@ export const useSettingsStore = defineStore('settings', {
 		/**
 		 * Store which groups see who read a record.
 		 *
-		 * @param {{readEventsVisibleTo: Array<string>}} auditData The group ids.
+		 * @param {object} auditData The audit keys to store, such as the group ids or the domain retention floor and its reason.
+		 * @param {{done?: string}} [options] The message shown once stored; the read entry one by default.
 		 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-read-entries-are-shown-only-to-the-groups-named-for-them
 		 * @return {Promise<object>} The stored settings.
 		 */
-		async updateAuditSettings(auditData) {
+		async updateAuditSettings(auditData, options = {}) {
 			return writeSettings(this, {
 				flag: 'saving',
 				send: () => axios.put(api('settings'), { audit: auditData }),
-				done: t('openregister', 'Read entry visibility updated'),
+				done:
+					options.done
+					|| t('openregister', 'Read entry visibility updated'),
 				log: 'Failed to update the read entry setting:',
 				failed: (error) =>
 					t(

@@ -36,21 +36,22 @@ use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards;
 
-/**
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience
- * @covers \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService
- * @covers \OCA\OpenRegister\Notifications\Db\TimelineEntry
- * @uses \OCA\OpenRegister\Db\ObjectEntity
- * @uses \OCA\OpenRegister\Kernel\Contracts\ListQuery
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords
- * @uses \OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException
- */
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Db\TimelineEntry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryGuards::class)]
 class TimelineAudienceTest extends TestCase {
 
 	/**

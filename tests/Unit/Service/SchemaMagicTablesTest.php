@@ -47,6 +47,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Schema::class)]
 #[UsesClass(Register::class)]
 #[UsesClass(RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaDefinitionMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SchemaObjectPorts::class)]
 class SchemaMagicTablesTest extends TestCase {
 
 	private ObjectTablesInterface&MockObject $tables;

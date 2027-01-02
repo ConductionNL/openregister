@@ -32,17 +32,18 @@ use OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorStorageHandlerI
 use OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * generateEmbeddingWithCustomConfig.
- *
- * @covers \OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings
- * @uses \OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Vectorization\VectorEmbeddings::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Vectorization\Handlers\VectorEmbeddingHandlers::class)]
 class VectorEmbeddingsCustomConfigTest extends TestCase {
 
 	private EmbeddingGeneratorHandler&MockObject $generator;

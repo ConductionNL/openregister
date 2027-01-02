@@ -21,17 +21,17 @@ namespace OCA\OpenRegister\Tests\Unit\Command;
 use OCA\OpenRegister\Command\CredentialSharesToGrantsCommand;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Sharing\CredentialShareGrantMigration;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\OpenRegister\Command\CredentialSharesToGrantsCommand
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Command\CredentialSharesRun
- */
+#[CoversClass(\OCA\OpenRegister\Command\CredentialSharesToGrantsCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Command\CredentialSharesRun::class)]
 class CredentialSharesToGrantsCommandFailuresTest extends TestCase {
 
 	/**

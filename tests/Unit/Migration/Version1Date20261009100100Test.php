@@ -24,9 +24,6 @@ use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversDefaultClass \OCA\OpenRegister\Migration\Version1Date20261009100100
- */
 class Version1Date20261009100100Test extends TestCase {
 
 	/**

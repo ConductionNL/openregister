@@ -30,16 +30,16 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Repair\MarkImplicitCrossOrganisationReadRules;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Repair\MarkImplicitCrossOrganisationReadRules
- * @uses   \OCA\OpenRegister\Service\Rbac\ReadRuleTenancy
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Repair\SchemaListing
- */
+#[CoversClass(\OCA\OpenRegister\Repair\MarkImplicitCrossOrganisationReadRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ReadRuleTenancy::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\SchemaListing::class)]
 final class MarkImplicitCrossOrganisationReadRulesTest extends TestCase {
 	/**
 	 * The schemas the mapper was asked to write.

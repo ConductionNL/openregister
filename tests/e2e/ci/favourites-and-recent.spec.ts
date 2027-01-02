@@ -14,6 +14,8 @@ import type { APIRequestContext } from '@playwright/test'
  * @e2e object-interactions::starring-leaves-the-object-untouched
  * @e2e object-interactions::a-favourites-chip-on-an-index-page
  * @e2e object-interactions::a-dashboard-tile-shows-when-each-object-was-opened
+ * @e2e object-interactions::a-recent-chip-composes-with-a-filter
+ * @e2e object-interactions::a-guard-before-an-action-is-not-an-open
  *
  * WHAT THIS FILE CAN PROVE, AND WHY IT HAS TO BE THIS FILE.
  *
@@ -380,6 +382,82 @@ test.describe('favourites and recently opened over HTTP', () => {
 			returned.length,
 			'the recent lens must not widen to every object in the register',
 		).toBe(3)
+	})
+
+	// @e2e object-interactions::a-recent-chip-composes-with-a-filter
+	test('a recent chip composes with a filter', async () => {
+		// The administrator has opened none of these objects: setup and the
+		// audit-trail reads above never read an object as a person. So this
+		// history is built here from scratch, three opens and exactly one of
+		// them an open case.
+		const opened = [uuids[3], uuids[1], uuids[4]]
+		for (const uuid of opened) {
+			const res = await admin.get(
+				`${API}/objects/${registerId}/${schemaId}/${uuid}`,
+			)
+			expect(res.ok(), `object read failed: ${await res.text()}`).toBeTruthy()
+		}
+
+		const list = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}?_recent=true&status=open`,
+		)
+		expect(list.ok(), `recent list failed: ${await list.text()}`).toBeTruthy()
+		const body = await list.json()
+
+		// The lens alone would answer three objects and the filter alone three
+		// open ones; only their composition answers this single case.
+		expect(
+			uuidsOf(body),
+			'the recent chip with status=open should answer only the open case this user opened',
+		).toEqual([uuids[1]])
+		expect(
+			body.total ?? 1,
+			'the total must see the same restriction the page did',
+		).toBe(1)
+	})
+
+	// @e2e object-interactions::a-guard-before-an-action-is-not-an-open
+	test('a guard before an action is not an open', async () => {
+		// `other` opened uuids[2], [3] and [0] above and never uuids[4].
+		const target = uuids[4]
+
+		const upload = await other.post(
+			`${API}/objects/${registerId}/${schemaId}/${target}/files`,
+			{ data: { name: `guard-${RUN}.txt`, content: 'a file, not a visit' } },
+		)
+		const uploadStatus = upload.status()
+		const uploadText = await upload.text()
+
+		// The file controller's access check reads the object before the
+		// upload, so these hold whatever the upload itself answered.
+		const list = await other.get(
+			`${API}/objects/${registerId}/${schemaId}?_recent=true`,
+		)
+		expect(list.ok(), `recent list failed: ${await list.text()}`).toBeTruthy()
+		expect(
+			uuidsOf(await list.json()),
+			'checking that a user may read an object is not that user opening it',
+		).not.toContain(target)
+
+		const trail = await admin.get(
+			`${API}/objects/${registerId}/${schemaId}/${target}/audit-trails`,
+		)
+		expect(trail.ok(), `audit trail read failed: ${await trail.text()}`).toBeTruthy()
+		const trailBody = await trail.json()
+		const rows = (trailBody.results ?? trailBody.data ?? trailBody) as Array<Record<string, unknown>>
+		const reads = rows.filter((row) => row.action === 'read' && row.user === OTHER)
+		expect(
+			reads.map((row) => row.cause),
+			"the guard's read is on the trail, stamped as a lookup",
+		).toContain('lookup')
+		expect(
+			reads.map((row) => row.cause),
+			'and no read of this user is stamped as a person opening it',
+		).not.toContain('person')
+
+		// Last, so the guard's assertions above report on their own: the CI
+		// seed starts a malware scanner, without which every upload is refused.
+		expect(uploadStatus, `file upload failed: ${uploadText}`).toBeLessThan(300)
 	})
 
 	test('the recent lens is per user too', async () => {

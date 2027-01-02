@@ -6,7 +6,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
  */
 
 declare(strict_types=1);
@@ -23,35 +23,36 @@ use OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck;
 use OCA\OpenRegister\Service\Form\LocalConditionEvaluator;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The checks over the real authoring and destination validators, with in-memory schemas.
  *
  * `parkeerzaak` has `kenteken`, `afvalzaak` does not; both hold `product` and `bundel`.
- *
- * @covers \OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck
- * @covers \OCA\OpenRegister\Service\Form\JourneyAuthoringValidator
- * @covers \OCA\OpenRegister\Service\Form\JourneyDefinition
- * @covers \OCA\OpenRegister\Service\Form\JourneyListField
- * @uses \OCA\OpenRegister\Service\Form\LocalConditionEvaluator
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationValidator
- * @uses \OCA\OpenRegister\Service\Form\FormDestination
- * @uses \OCA\OpenRegister\Service\Form\FormFieldRules
- * @uses \OCA\OpenRegister\Service\Form\FormFinding
- * @uses \OCA\OpenRegister\Service\Form\MappedField
- * @uses \OCA\OpenRegister\Service\Form\FixedValue
- * @uses \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationEntryRules
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValidator
- * @uses \OCA\OpenRegister\Db\Schema\ConfigurationValueRules
- * @uses \OCA\OpenRegister\Service\Form\ExtendingFormValues
- * @uses \OCA\OpenRegister\Service\Form\FormDestinationAccessFindings
- * @uses \OCA\OpenRegister\Service\Form\FormFieldValueFindings
- * @uses \OCA\OpenRegister\Service\Form\FormRequiredFindings
- * @uses \OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck
- * @uses \OCA\OpenRegister\Service\Form\JourneyStepContext
  */
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyRepeatingWriteCheck::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyAuthoringValidator::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyDefinition::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Form\JourneyListField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\LocalConditionEvaluator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestination::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\MappedField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FixedValue::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\ExtendingFormValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormDestinationAccessFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormFieldValueFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\FormRequiredFindings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyPaymentStepCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepContext::class)]
 class JourneyRepeatingWriteCheckTest extends TestCase {
 
 	/**

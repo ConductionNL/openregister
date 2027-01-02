@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Db;
 
 use OCA\OpenRegister\Mcp\Db\Agent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the column types, hydration and serialisation of the Agent
  * entity, so moving its maps into collaborators keeps them.
- *
- * @covers \OCA\OpenRegister\Mcp\Db\Agent
- * @uses \OCA\OpenRegister\Mcp\Db\AgentColumns
  */
+#[CoversClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
+#[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
 class AgentEntityGoldenTest extends TestCase
 {
     private const AGENT_TYPES = [

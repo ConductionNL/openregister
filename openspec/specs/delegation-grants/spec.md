@@ -113,6 +113,7 @@ written by the thing being granted.
 - **WHEN** a user is shown a pending consent request
 - **THEN** the scope, requester and expiry shown are read from the grant record
 - **AND** no part of the description is taken from requester-supplied free text
+- @e2e exclude a notification rendered from the grant record, no screen of its own (screens.md); asserted by DelegationNotifierTest::testTheScopeAndExpiryComeFromTheGrantRecord, DelegationNotifierTest::testTheStatedReasonNeverReachesThePrompt and DelegationConsentRendererTest::testTheMessageNamesTheScopeAndTheExpiryFromTheParameters
 
 #### Scenario: A denial is recorded distinctly from no answer
 

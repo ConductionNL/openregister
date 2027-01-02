@@ -40,7 +40,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 
 declare(strict_types=1);
@@ -53,7 +53,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AbsoluteIriCheckInterface;
 /**
  * Validate the optional `referenceSemanticType` marker on schema properties.
  *
- * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+ * @spec openspec/specs/semantic-schema-references/spec.md
  */
 class PropertySemanticReferenceValidator {
 	use PropertyReferenceValidationTrait;
@@ -86,7 +86,7 @@ class PropertySemanticReferenceValidator {
 	 *                                  well-formed absolute IRI, or the app
 	 *                                  hint is non-string.
 	 *
-	 * @spec openspec/changes/cross-app-semantic-references/specs/semantic-schema-references/spec.md
+	 * @spec openspec/specs/semantic-schema-references/spec.md
 	 *   (Requirement: A property can reference a semantic type)
 	 */
 	#[\Override]

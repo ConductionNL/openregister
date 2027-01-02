@@ -1,0 +1,54 @@
+{
+    "columns": {
+        "id": [
+            "bigint",
+            {
+                "autoincrement": true,
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "file_id": [
+            "bigint",
+            {
+                "notnull": true,
+                "unsigned": true
+            }
+        ],
+        "signature": [
+            "text",
+            {
+                "notnull": false
+            }
+        ],
+        "shingle_count": [
+            "integer",
+            {
+                "notnull": true,
+                "unsigned": true,
+                "default": 0
+            }
+        ],
+        "text_sha256": [
+            "string",
+            {
+                "notnull": true,
+                "length": 64
+            }
+        ],
+        "created": [
+            "datetime",
+            {
+                "notnull": true
+            }
+        ]
+    },
+    "indexes": {
+        "idx_or_tsig_file": [
+            [
+                "file_id"
+            ],
+            true
+        ]
+    }
+}

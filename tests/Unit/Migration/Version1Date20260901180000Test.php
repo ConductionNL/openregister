@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The sequence columns and unique sequence index on tasks.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260901180000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260901180000Test extends TestCase {

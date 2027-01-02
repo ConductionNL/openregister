@@ -29,11 +29,10 @@ use OCA\OpenRegister\Collaboration\ObjectResourceCard;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\ObjectPreviewInterface;
 use OCP\Collaboration\Reference\IReference;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Collaboration\ObjectResourceCard
- */
+#[CoversClass(\OCA\OpenRegister\Collaboration\ObjectResourceCard::class)]
 final class ObjectResourceCardTest extends TestCase {
 
 	private const REF = ['register' => 3, 'schema' => 7, 'uuid' => 'abc-123'];

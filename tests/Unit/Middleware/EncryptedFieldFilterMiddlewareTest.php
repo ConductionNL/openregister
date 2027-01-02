@@ -20,15 +20,14 @@ use OCA\OpenRegister\Exception\EncryptedFieldSortException;
 use OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldFilterException
- * @covers \OCA\OpenRegister\Exception\EncryptedFieldSortException
- */
+#[CoversClass(\OCA\OpenRegister\Middleware\EncryptedFieldFilterMiddleware::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldFilterException::class)]
+#[CoversClass(\OCA\OpenRegister\Exception\EncryptedFieldSortException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class EncryptedFieldFilterMiddlewareTest extends TestCase {
 	private function after(Exception $exception): JSONResponse {

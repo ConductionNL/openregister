@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Rules;
 /**
  * One object judged by a relative-time condition, at one moment.
  *
- * @spec openspec/changes/rules-compose-read-transitions-and-time/specs/flow-engine/spec.md
+ * @spec openspec/specs/flow-engine/spec.md
  */
 final class RelativeTimeCheck {
 	/**

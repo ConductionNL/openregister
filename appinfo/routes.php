@@ -587,17 +587,15 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // framework refuses everybody else before the method runs.
         ['name' => 'derivedGrants#reapply', 'url' => '/api/permissions/derived-grants/reapply', 'verb' => 'POST'],
         // AVG / GDPR Art 30 verwerkingsregister CRUD + accountability document.
-        ['name' => 'verwerkingsactiviteiten#index',          'url' => '/api/avg/processing-activities',        'verb' => 'GET'],
-        ['name' => 'verwerkingsactiviteiten#show',           'url' => '/api/avg/processing-activities/{id}',   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
-        ['name' => 'verwerkingsactiviteiten#create',         'url' => '/api/avg/processing-activities',        'verb' => 'POST'],
-        ['name' => 'verwerkingsactiviteiten#update',         'url' => '/api/avg/processing-activities/{id}',   'verb' => 'PUT',    'requirements' => ['id' => '[^/]+']],
-        ['name' => 'verwerkingsactiviteiten#destroy',        'url' => '/api/avg/processing-activities/{id}',   'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'verwerkingsactiviteiten#accountability', 'url' => '/api/avg/accountability',               'verb' => 'GET'],
-        // Doelbinding: the administered purposes a read may be made under, and
-        // the count of entries per purpose. `report` is registered ABOVE
-        // `show` so the literal segment wins over the {id} placeholder.
+        ['name' => 'processingActivities#index',          'url' => '/api/avg/processing-activities',        'verb' => 'GET'],
+        ['name' => 'processingActivities#show',           'url' => '/api/avg/processing-activities/{id}',   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'processingActivities#create',         'url' => '/api/avg/processing-activities',        'verb' => 'POST'],
+        ['name' => 'processingActivities#update',         'url' => '/api/avg/processing-activities/{id}',   'verb' => 'PUT',    'requirements' => ['id' => '[^/]+']],
+        ['name' => 'processingActivities#destroy',        'url' => '/api/avg/processing-activities/{id}',   'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'processingActivities#accountability', 'url' => '/api/avg/accountability',               'verb' => 'GET'],
+        // Doelbinding: the administered purposes a read may be made under. The
+        // count of entries per purpose is the `processing-purpose-report` report template.
         ['name' => 'processingPurpose#index',   'url' => '/api/avg/purposes',        'verb' => 'GET'],
-        ['name' => 'processingPurpose#report',  'url' => '/api/avg/purposes/report', 'verb' => 'GET'],
         ['name' => 'processingPurpose#show',    'url' => '/api/avg/purposes/{id}',   'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'processingPurpose#create',  'url' => '/api/avg/purposes',        'verb' => 'POST'],
         ['name' => 'processingPurpose#update',  'url' => '/api/avg/purposes/{id}',   'verb' => 'PUT',    'requirements' => ['id' => '[^/]+']],
@@ -1078,6 +1076,8 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'photoLinks#index',        'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'GET',    'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#createAndLink','url' => '/api/objects/{register}/{schema}/{id}/photos/new',     'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
         ['name' => 'photoLinks#link',         'url' => '/api/objects/{register}/{schema}/{id}/photos',         'verb' => 'POST',   'requirements' => ['id' => '[^/]+']],
+        ['name' => 'photoExif#files',         'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
+        ['name' => 'photoExif#exif',          'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}/files/{fileId}/exif', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+', 'fileId' => '[0-9]+']],
         ['name' => 'photoLinks#destroy',      'url' => '/api/objects/{register}/{schema}/{id}/photos/{albumId}', 'verb' => 'DELETE', 'requirements' => ['id' => '[^/]+', 'albumId' => '[0-9]+']],
 
         // Collectives (NC Knowledge) — Tier-2 link-table API. User-scoped
@@ -2254,14 +2254,9 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		//
 		// Distinct action name (`ui#objectDetail`) so OC's `OC\Route\Router`
 		// duplicate-route-name guard does not drop one of the two `/objects*`
-		// declarations — same pattern as `ui#integrationsView` below. See
+		// declarations — same pattern as the other UI routes. See
 		// ConductionNL/openregister#1962.
 		['name' => 'ui#objectDetail', 'url' => '/objects/{register}/{schema}/{id}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'id' => '[^/]+']],
-		// Standalone integrations view (per-leaf screenshot harness target).
-		// Bypasses ObjectDetails; Vue Router resolves to IntegrationsView.vue.
-		// Has its own action `ui#integrationsView` so the duplicate-route-name
-		// guard in OC's Router doesn't reject it.
-		['name' => 'ui#integrationsView', 'url' => '/integrations/{register}/{schema}/{objectId}', 'verb' => 'GET', 'requirements' => ['register' => '[^/]+', 'schema' => '[^/]+', 'objectId' => '[^/]+']],
 		['name' => 'ui#tables', 'url' => '/tables', 'verb' => 'GET'],
 		['name' => 'ui#configurations', 'url' => '/configurations', 'verb' => 'GET'],
 		['name' => 'ui#deleted', 'url' => '/deleted', 'verb' => 'GET'],
@@ -2507,6 +2502,11 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// NoCSRFRequired attribute is declared in the controller for the create method.
 		['name' => 'gitHubIssues#index', 'url' => '/api/github/issues', 'verb' => 'GET'],
 		['name' => 'gitHubIssues#create', 'url' => '/api/github/issues', 'verb' => 'POST'],
+
+		// Report-a-bug dialog (support-diagnostics): environment summary for any user,
+		// redacted log lines for admins (SupportLogController checks isAdmin itself).
+		['name' => 'supportDiagnostics#diagnostics', 'url' => '/api/support/diagnostics', 'verb' => 'GET'],
+		['name' => 'supportLog#log', 'url' => '/api/support/log', 'verb' => 'GET'],
 
 		// Flow-run tooling (or-flow-tooling): history, inspection, retry.
 		['name' => 'flowRun#index', 'url' => '/api/flow-runs', 'verb' => 'GET'],

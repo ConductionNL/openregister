@@ -23,11 +23,10 @@ namespace OCA\OpenRegister\Tests\Unit\Exception;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 use OCA\OpenRegister\Exception\BreakingSchemaChangeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Exception\BreakingSchemaChangeException
- */
+#[CoversClass(\OCA\OpenRegister\Exception\BreakingSchemaChangeException::class)]
 final class BreakingSchemaChangeExceptionReachTest extends TestCase {
 
 	public function testTheReachFollowsTheExistingKeys(): void {

@@ -73,8 +73,6 @@ class RematerialiseCalculationsCommand extends Command {
 	 * @return void
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly RematerialiseStorage $storage,
@@ -142,7 +140,8 @@ class RematerialiseCalculationsCommand extends Command {
 	 */
 	private function resolveTable(InputInterface $input, OutputInterface $output): ?RegisterSchema {
 		try {
-			$register = $this->storage->registerMapper->find((string)$input->getArgument('register'), _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			$register = $this->storage->registerMapper->find((string)$input->getArgument('register'), _rbac: false, _multitenancy: false);
 			// The slug is read inside the register just named: two apps may
 			// both carry a schema with this slug.
 			$schema = (new SchemaRefInRegister(schemas: $this->storage->schemaMapper))

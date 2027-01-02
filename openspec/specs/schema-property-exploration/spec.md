@@ -82,6 +82,7 @@ vocabulary SHALL publish the modifier. Export and import SHALL keep it.
 - **GIVEN** an administrator editing schema `klant` in the schema edit modal
 - **WHEN** the administrator gives property `contractEnd` the names "Einddatum contract" for `nl` and "Contract end date" for `en` and saves
 - **THEN** the stored property holds `titles: { "nl": "Einddatum contract", "en": "Contract end date" }` beside its `title`
+- @e2e exclude the schema edit modal only submits the property JSON; asserted by phpunit:Service\Schemas\PropertyTitlesTest::testANameInEachLanguageIsAccepted (the schema save accepts `titles` in each language) and ::testAReadInALanguageAnswersTheTitlesAndKeepsTheMap (the map stays beside `title`); the modal itself is not proven here
 
 #### Scenario: a bad language key is refused
 @e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
@@ -98,7 +99,6 @@ base language, and SHALL keep the stored `title` when neither exists. A read
 without a language SHALL return the schema as stored.
 
 #### Scenario: a colleague who works in English
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the schema from the first scenario
 - **WHEN** a colleague's app reads `GET /api/schemas/{id}?_lang=en`

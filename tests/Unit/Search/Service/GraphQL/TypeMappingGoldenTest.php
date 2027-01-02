@@ -21,15 +21,16 @@ use GraphQL\Type\Definition\Type;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\GraphQLNames;
 use OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the output and input type of every type/format pair.
- *
- * @covers \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler
- * @uses \OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\AggregationTypes
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\TypeMapperHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator\AggregationTypes::class)]
 final class TypeMappingGoldenTest extends TestCase {
 
 	/**
@@ -51,7 +52,7 @@ final class TypeMappingGoldenTest extends TestCase {
 			$scalars,
 			static fn () => null,
 			$names,
-			$this->createMock(PropertyRbacHandler::class)
+			\OCA\OpenRegister\Tests\Support\PropertyRbacMocks::answeringVisibility($this->createMock(\OCA\OpenRegister\Service\PropertyRbacHandler::class))
 		);
 	}//end handler()
 

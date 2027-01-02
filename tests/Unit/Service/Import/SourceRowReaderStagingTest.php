@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\SourceRowReader;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -27,9 +28,8 @@ use PHPUnit\Framework\TestCase;
  * The failure cases name a path that does not exist. PHP raises a warning
  * there before returning false; the test silences that warning for the one
  * call so the refusal the reader turns it into is what is asserted.
- *
- * @covers \OCA\OpenRegister\Service\Import\SourceRowReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\Import\SourceRowReader::class)]
 class SourceRowReaderStagingTest extends TestCase {
 
 	/**

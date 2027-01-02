@@ -22,6 +22,7 @@ use OCA\OpenRegister\Mcp\Service\Mcp\McpToolsService;
 use OCA\OpenRegister\Mcp\Service\ToolRegistry;
 use OCA\OpenRegister\Mcp\Service\ToolRegistryInterface;
 use OCA\OpenRegister\Tests\Unit\AppHost\RecordingRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionFunction;
@@ -31,9 +32,8 @@ use ReflectionFunction;
  *
  * The bootstrap still registers it exactly once, built by McpProviderDiscovery,
  * and every Mcp interface still resolves to the class it resolved to before.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class C11InterfaceBindingsTest extends TestCase {
 
 	/**

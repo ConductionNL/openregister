@@ -17,8 +17,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Version1Date20261113150000: nullable page and box on entity relations.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261113150000
  */
 class Version1Date20261113150000Test extends TestCase {
 	use SchemaTableMockTrait;

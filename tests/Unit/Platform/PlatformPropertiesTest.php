@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Platform;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
@@ -21,9 +22,8 @@ use RecursiveIteratorIterator;
  * No own identity client, session table or storage client, and nothing to install beside Nextcloud.
  *
  * Reads files only; executes no app code.
- *
- * @coversNothing
  */
+#[CoversNothing]
 final class PlatformPropertiesTest extends TestCase {
 
 	/**

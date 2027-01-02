@@ -37,34 +37,41 @@ use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler
- * @uses   \OCA\OpenRegister\Db\MagicMapper\TableSearch
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicReadTable
- * @uses   \OCA\OpenRegister\Db\MagicMapper\SortRequest
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\NestedPathFilter
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Service\DateTimeNormalizer
- * @uses   \OCA\OpenRegister\Service\Object\SchemaTypeConverter
- * @uses   \OCA\OpenRegister\Service\Query\RelatedRowFilterTarget
- * @uses   \OCA\OpenRegister\Service\Search\SearchGrammar
- * @uses   \OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal
- * @uses   \OCA\OpenRegister\Db\Register\RegisterLanguages
- * @uses   \OCA\OpenRegister\Db\MagicMapper\OrderParameter
- * @uses   \OCA\OpenRegister\Db\MagicMapper\QueryLimit
- * @uses \OCA\OpenRegister\Db\MagicMapper\FieldOrder
- * @uses \OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators
- * @uses \OCA\OpenRegister\Service\Query\ReferencedField
- */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableSearch::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicReadTable::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\SortRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\NestedPathFilter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\SearchGrammar::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\EncryptedOrderRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register\RegisterLanguages::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrderParameter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\QueryLimit::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\FieldOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\AccessDeclarationValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\ReferencedField::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\TableQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchCore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchTables::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
 class MagicSearchHandlerSearchTableTest extends TestCase {
 
 	/**
@@ -232,4 +239,41 @@ class MagicSearchHandlerSearchTableTest extends TestCase {
 		$this->assertSame([[10]], $this->callsOf('setMaxResults'));
 		$this->assertSame([[20]], $this->callsOf('setFirstResult'));
 	}//end testFuzzySearchPageWithReferenceOrderAndRecentViews()
+
+	/**
+	 * A fuzzy search selects `_relevance` as the rounded similarity percentage, and `_order={"_relevance":"DESC"}` orders by the similarity score.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFuzzySearchSelectsAndSortsByTheRelevanceScore(): void {
+		$handler = $this->handler($this->queryBuilder([['_uuid' => 'u-1']]));
+		$handler->method('hasPgTrgmExtension')->willReturn(true);
+
+		$handler->searchTable(
+			['_search' => 'foo', '_fuzzy' => 'true', '_order' => ['_relevance' => 'DESC']],
+			self::tableSearch()
+		);
+
+		$this->assertSame([['ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance']], $this->callsOf('addSelect'));
+		$this->assertSame('similarity(t._name::text, :p_foo)', $this->callsOf('addOrderBy')[0][0]);
+		$this->assertSame('DESC', $this->callsOf('addOrderBy')[0][1]);
+	}//end testFuzzySearchSelectsAndSortsByTheRelevanceScore()
+
+	/**
+	 * Without `_fuzzy=true` no relevance column is selected.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 *
+	 * @return void
+	 */
+	public function testASearchWithoutFuzzySelectsNoRelevanceColumn(): void {
+		$handler = $this->handler($this->queryBuilder([['_uuid' => 'u-1']]));
+		$handler->method('hasPgTrgmExtension')->willReturn(true);
+
+		$handler->searchTable(['_search' => 'foo'], self::tableSearch());
+
+		$this->assertSame([], $this->callsOf('addSelect'));
+	}//end testASearchWithoutFuzzySelectsNoRelevanceColumn()
 }//end class

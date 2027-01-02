@@ -50,14 +50,14 @@ final class AuditTrailIdRangeTest extends TestCase {
 	 * @return AuditTrailIdRange
 	 */
 	private function range(array $answers): AuditTrailIdRange {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(function () use (&$answers): IQueryBuilder {
-			$qb = $this->createMock(IQueryBuilder::class);
-			$functions = $this->createMock(IFunctionBuilder::class);
-			$functions->method('min')->willReturn($this->createMock(IQueryFunction::class));
-			$functions->method('max')->willReturn($this->createMock(IQueryFunction::class));
+			$qb = $this->createMock(type: IQueryBuilder::class);
+			$functions = $this->createMock(type: IFunctionBuilder::class);
+			$functions->method('min')->willReturn($this->createMock(type: IQueryFunction::class));
+			$functions->method('max')->willReturn($this->createMock(type: IQueryFunction::class));
 			$qb->method('func')->willReturn($functions);
-			$expr = $this->createMock(IExpressionBuilder::class);
+			$expr = $this->createMock(type: IExpressionBuilder::class);
 			$expr->method('in')->willReturn('object_uuid IN (:uuids)');
 			$qb->method('expr')->willReturn($expr);
 			$qb->method('createNamedParameter')->willReturnCallback(function (mixed $value): string {
@@ -67,45 +67,45 @@ final class AuditTrailIdRangeTest extends TestCase {
 			$qb->method('selectAlias')->willReturnSelf();
 			$qb->method('from')->willReturnSelf();
 			$qb->method('where')->willReturnSelf();
-			$result = $this->createMock(IResult::class);
+			$result = $this->createMock(type: IResult::class);
 			$result->method('fetch')->willReturn(array_shift($answers));
 			$qb->method('executeQuery')->willReturn($result);
 			return $qb;
 		});
 
-		return new AuditTrailIdRange($db);
+		return new AuditTrailIdRange(db: $db);
 	}//end range()
 
 	public function testTheRangeRunsFromTheFirstToTheLastRowOfTheObjects(): void {
-		$range = $this->range([['first_id' => '10', 'last_id' => '40']])->of(['a', 'b', 'a']);
+		$range = $this->range(answers: [['first_id' => '10', 'last_id' => '40']])->of(['a', 'b', 'a']);
 
-		$this->assertSame(['from' => 10, 'to' => 40], $range);
-		$this->assertSame([['a', 'b']], $this->asked, 'each object is named once');
+		$this->assertSame(expected: ['from' => 10, 'to' => 40], actual: $range);
+		$this->assertSame(expected: [['a', 'b']], actual: $this->asked, message: 'each object is named once');
 	}//end testTheRangeRunsFromTheFirstToTheLastRowOfTheObjects()
 
 	public function testObjectsWithoutRowsHaveNoRange(): void {
-		$this->assertNull($this->range([['first_id' => null, 'last_id' => null]])->of(['a']));
+		$this->assertNull(actual: $this->range(answers: [['first_id' => null, 'last_id' => null]])->of(['a']));
 	}//end testObjectsWithoutRowsHaveNoRange()
 
 	public function testNoObjectsAskNothing(): void {
-		$this->assertNull($this->range([])->of([]));
-		$this->assertSame([], $this->asked);
+		$this->assertNull(actual: $this->range(answers: [])->of([]));
+		$this->assertSame(expected: [], actual: $this->asked);
 	}//end testNoObjectsAskNothing()
 
 	public function testManyObjectsAreAskedInChunksAndTheRangesJoined(): void {
 		$uuids = array_map(static fn (int $i): string => 'u' . $i, range(1, AuditTrailIdRange::CHUNK + 5));
-		$range = $this->range([['first_id' => 50, 'last_id' => 90], ['first_id' => 20, 'last_id' => 60]])->of($uuids);
+		$range = $this->range(answers: [['first_id' => 50, 'last_id' => 90], ['first_id' => 20, 'last_id' => 60]])->of($uuids);
 
-		$this->assertSame(['from' => 20, 'to' => 90], $range);
-		$this->assertCount(2, $this->asked);
-		$this->assertCount(AuditTrailIdRange::CHUNK, $this->asked[0]);
-		$this->assertCount(5, $this->asked[1]);
+		$this->assertSame(expected: ['from' => 20, 'to' => 90], actual: $range);
+		$this->assertCount(expectedCount: 2, haystack: $this->asked);
+		$this->assertCount(expectedCount: AuditTrailIdRange::CHUNK, haystack: $this->asked[0]);
+		$this->assertCount(expectedCount: 5, haystack: $this->asked[1]);
 	}//end testManyObjectsAreAskedInChunksAndTheRangesJoined()
 
 	public function testAChunkWithoutRowsLeavesTheOtherChunksRange(): void {
 		$uuids = array_map(static fn (int $i): string => 'u' . $i, range(1, AuditTrailIdRange::CHUNK + 1));
-		$range = $this->range([['first_id' => null, 'last_id' => null], ['first_id' => 7, 'last_id' => 7]])->of($uuids);
+		$range = $this->range(answers: [['first_id' => null, 'last_id' => null], ['first_id' => 7, 'last_id' => 7]])->of($uuids);
 
-		$this->assertSame(['from' => 7, 'to' => 7], $range);
+		$this->assertSame(expected: ['from' => 7, 'to' => 7], actual: $range);
 	}//end testAChunkWithoutRowsLeavesTheOtherChunksRange()
 }//end class

@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Migration;
 use OCA\OpenRegister\Migration\Version1Date20261229050000;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The feedback table is dropped once, and a schema without it is left alone.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261229050000
  *
  * @spec openspec/changes/chat-engine-remains/specs/chat-ai/spec.md#requirement-the-retired-chat-engine-leaves-nothing-behind
  */
+#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261229050000::class)]
 class Version1Date20261229050000Test extends TestCase {
 
 	/**
@@ -40,12 +41,12 @@ class Version1Date20261229050000Test extends TestCase {
 	 * @return void
 	 */
 	public function testTheFeedbackTableIsDropped(): void {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
-		$schema->method('hasTable')->with('openregister_feedback')->willReturn(true);
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->expects($this->once())->method('hasTable')->with('openregister_feedback')->willReturn(true);
 		$schema->expects($this->once())->method('dropTable')->with('openregister_feedback');
 
 		$step = new Version1Date20261229050000();
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$this->assertSame(expected: $schema, actual: $step->changeSchema($output, static fn () => $schema, []));
 	}//end testTheFeedbackTableIsDropped()
 
@@ -55,12 +56,12 @@ class Version1Date20261229050000Test extends TestCase {
 	 * @return void
 	 */
 	public function testASchemaWithoutTheTableIsLeftAlone(): void {
-		$gone = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$gone = $this->createMock(ISchemaWrapper::class);
 		$gone->method('hasTable')->willReturn(false);
 		$gone->expects($this->never())->method('dropTable');
 
 		$step = new Version1Date20261229050000();
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createStub(IOutput::class);
 		$this->assertSame(expected: $gone, actual: $step->changeSchema($output, static fn () => $gone, []));
 	}//end testASchemaWithoutTheTableIsLeftAlone()
 }//end class

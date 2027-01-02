@@ -12,11 +12,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowToken;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\FlowToken
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowToken::class)]
 class FlowTokenTest extends TestCase {
 	/**
 	 * A value written is a value read back.

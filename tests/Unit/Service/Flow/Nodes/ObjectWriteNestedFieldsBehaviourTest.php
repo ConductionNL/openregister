@@ -27,18 +27,18 @@ use OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes;
 use OCP\IL10N;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload
- * @covers \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate
- * @uses \OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions
- * @uses \OCA\OpenRegister\Db\Register
- * @uses \OCA\OpenRegister\Db\Schema
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePayload::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTypes::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWritePlan::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteTemplate::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectWriteOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ObjectWriteNestedFieldsBehaviourTest extends TestCase {
 
 	/**
@@ -118,6 +118,35 @@ class ObjectWriteNestedFieldsBehaviourTest extends TestCase {
 
 		$this->build(['address' => ['houseNumber' => '{{answers.absent}}']], ['onMissing' => 'fail']);
 	}//end testAMissingNestedValueFailsUnderOnMissingFailWithItsDottedPath()
+
+	/**
+	 * The failure names the first unresolved field in mapping order, a nested one before a later top-level one.
+	 *
+	 * @spec openspec/specs/flow-object-write-node/spec.md#scenario-a-missing-nested-value-fails-with-its-path
+	 */
+	public function testOnMissingFailNamesTheFirstUnresolvedFieldInMappingOrder(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The value for field "address.postcode" could not be resolved from the item.');
+
+		$this->build(
+			[
+				'kvkNumber' => '{{answers.kvkNummer}}',
+				'address'   => ['streetName' => '{{answers.nieuweStraatnaam}}', 'postcode' => '{{answers.absent}}'],
+				'place'     => '{{answers.alsoAbsent}}',
+			],
+			['onMissing' => 'fail']
+		);
+	}//end testOnMissingFailNamesTheFirstUnresolvedFieldInMappingOrder()
+
+	/**
+	 * Under onMissing fail, a mapping whose every value resolves is written whole.
+	 */
+	public function testOnMissingFailWritesAFullyResolvedNestedMap(): void {
+		self::assertSame(
+			['kvkNumber' => '90412736', 'address' => ['place' => 'Amersfoort']],
+			$this->build(['kvkNumber' => '{{answers.kvkNummer}}', 'address' => ['place' => '{{answers.nieuwePlaats}}']], ['onMissing' => 'fail'])
+		);
+	}//end testOnMissingFailWritesAFullyResolvedNestedMap()
 
 	public function testAListIsALiteral(): void {
 		self::assertSame(['tags' => ['{{answers.kvkNummer}}', 'b']], $this->build(['tags' => ['{{answers.kvkNummer}}', 'b']]));

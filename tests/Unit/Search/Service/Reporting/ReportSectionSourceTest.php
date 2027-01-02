@@ -24,11 +24,10 @@ namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 class ReportSectionSourceTest extends TestCase {
 
 	public function testASectionInheritsTheTemplatesSourceAndFiltersAndAddsItsOwn(): void {
@@ -39,6 +38,16 @@ class ReportSectionSourceTest extends TestCase {
 
 		$this->assertSame(['zaken', 'meldingen', 'ontvangen'], [$source->register, $source->schema, $source->dateField]);
 		$this->assertSame(['status' => 'open', 'type' => 'klacht'], $source->filter);
+	}
+
+	public function testAnEmptySectionDateFieldFallsBackToTheTemplateLikeTheValidator(): void {
+		$template = ['dataSource' => ['register' => 'zaken', 'schema' => 'meldingen'], 'dateField' => 'none'];
+		$section  = ['dateField' => ''];
+
+		$source = new ReportSectionSource(template: $template, section: $section);
+
+		$this->assertSame('none', $source->dateField);
+		$this->assertTrue(\OCA\OpenRegister\Search\Service\Reporting\ReportDateWindow::hasNoWindow(template: $template, section: $section));
 	}
 
 	public function testASectionNamingItsOwnSchemaDropsTheTemplatesFilters(): void {
@@ -82,5 +91,32 @@ class ReportSectionSourceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('dataSource.type');
 		new ReportSectionSource(template: ['dataSource' => ['type' => 'logins', 'register' => 'zaken', 'schema' => 'meldingen']], section: []);
+	}
+	public function testAnInstanceWideSectionNamesNoRegisterOrSchema(): void {
+		$fromTemplate = new ReportSectionSource(template: ['dataSource' => ['scope' => 'instance']], section: []);
+		$fromSection = new ReportSectionSource(template: [], section: ['scope' => 'instance']);
+
+		$this->assertTrue($fromTemplate->instance);
+		$this->assertTrue($fromSection->instance);
+		$this->assertSame(['', ''], [$fromTemplate->register, $fromTemplate->schema]);
+		$this->assertFalse((new ReportSectionSource(template: ['dataSource' => ['register' => 'r', 'schema' => 's']], section: []))->instance);
+	}
+
+	public function testASectionWithoutAScopeIsStillRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('A report section MUST have a register and a schema, its own or the template\'s `dataSource`.');
+		new ReportSectionSource(template: ['dataSource' => []], section: []);
+	}
+
+	public function testAnInstanceWideSectionThatAlsoNamesASchemaIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope: instance` MUST count `objects` and name no register or schema');
+		new ReportSectionSource(template: ['dataSource' => ['scope' => 'instance']], section: ['schema' => 'case']);
+	}
+
+	public function testAnUnknownScopeIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`scope` MUST be `instance`');
+		new ReportSectionSource(template: ['dataSource' => ['register' => 'r', 'schema' => 's', 'scope' => 'register']], section: []);
 	}
 }
