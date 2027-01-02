@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\JsonLd;
 
 use OCA\OpenRegister\Db\RegisterSchema;
+use OCA\OpenRegister\Service\Rdf\RdfFormatNegotiator;
 use OCP\IRequest;
 use OCP\IURLGenerator;
 
@@ -104,19 +105,20 @@ class JsonLdSerializer implements JsonLdSerializerInterface {
 	/**
 	 * Decide whether the client wants JSON-LD, based on the `Accept` header.
 	 *
-	 * True only when `application/ld+json` is the highest-weighted matching
-	 * media type. Absent headers, `application/json`, and wildcard-only matches
-	 * (`*` / `application/*`) resolve to plain JSON (default unchanged).
+	 * Delegates to RdfFormatNegotiator::fromAccept(): true only when the best media range is
+	 * `application/ld+json`, or ties with it among RDF types (table order puts JSON-LD first). Absent
+	 * headers, `application/json` and wildcard-only matches resolve to plain JSON (default unchanged).
+	 * `_format` is not read here; the RDF read path (rdf-serialisation lane L2) asks the negotiator itself.
 	 *
 	 * @param IRequest $request The current request.
 	 *
 	 * @return bool True when JSON-LD output is requested.
 	 *
-	 * @spec openspec/specs/json-ld-output/spec.md
+	 * @spec openspec/changes/rdf-serialisation/specs/rdf-serialisation/spec.md#requirement-object-reads-must-serve-six-rdf-syntaxes-by-content-negotiation-and-by-format
 	 */
 	#[\Override]
 	public function wantsJsonLd(IRequest $request): bool {
-		return (new JsonLdAcceptNegotiator())->prefers(accept: $request->getHeader('Accept'), mediaType: self::MEDIA_TYPE);
+		return (new RdfFormatNegotiator())->prefersJsonLd(accept: $request->getHeader('Accept'));
 	}//end wantsJsonLd()
 
 	/**

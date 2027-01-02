@@ -914,122 +914,6 @@
       ]
     },
     {
-      "bom-ref": "ml/iri-1.1.4.0",
-      "type": "library",
-      "name": "iri",
-      "version": "1.1.4",
-      "group": "ml",
-      "description": "IRI handling for PHP",
-      "author": "Markus Lanthaler",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/ml/iri@1.1.4",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/lanthaler/IRI/zipball/cbd44fa913e00ea624241b38cefaa99da8d71341",
-          "comment": "dist reference: cbd44fa913e00ea624241b38cefaa99da8d71341"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/lanthaler/IRI.git",
-          "comment": "source reference: cbd44fa913e00ea624241b38cefaa99da8d71341"
-        },
-        {
-          "type": "website",
-          "url": "http://www.markus-lanthaler.com",
-          "comment": "as detected from Composer manifest 'homepage'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lanthaler/IRI/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/lanthaler/IRI/tree/master",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "cbd44fa913e00ea624241b38cefaa99da8d71341"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "cbd44fa913e00ea624241b38cefaa99da8d71341"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
-      "bom-ref": "ml/json-ld-1.2.1.0",
-      "type": "library",
-      "name": "json-ld",
-      "version": "1.2.1",
-      "group": "ml",
-      "description": "JSON-LD Processor for PHP",
-      "author": "Markus Lanthaler",
-      "licenses": [
-        {
-          "license": {
-            "id": "MIT"
-          }
-        }
-      ],
-      "purl": "pkg:composer/ml/json-ld@1.2.1",
-      "externalReferences": [
-        {
-          "type": "distribution",
-          "url": "https://api.github.com/repos/lanthaler/JsonLD/zipball/537e68e87a6bce23e57c575cd5dcac1f67ce25d8",
-          "comment": "dist reference: 537e68e87a6bce23e57c575cd5dcac1f67ce25d8"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/lanthaler/JsonLD.git",
-          "comment": "source reference: 537e68e87a6bce23e57c575cd5dcac1f67ce25d8"
-        },
-        {
-          "type": "website",
-          "url": "http://www.markus-lanthaler.com",
-          "comment": "as detected from Composer manifest 'homepage'"
-        },
-        {
-          "type": "issue-tracker",
-          "url": "https://github.com/lanthaler/JsonLD/issues",
-          "comment": "as detected from Composer manifest 'support.issues'"
-        },
-        {
-          "type": "vcs",
-          "url": "https://github.com/lanthaler/JsonLD/tree/1.2.1",
-          "comment": "as detected from Composer manifest 'support.source'"
-        }
-      ],
-      "properties": [
-        {
-          "name": "cdx:composer:package:distReference",
-          "value": "537e68e87a6bce23e57c575cd5dcac1f67ce25d8"
-        },
-        {
-          "name": "cdx:composer:package:sourceReference",
-          "value": "537e68e87a6bce23e57c575cd5dcac1f67ce25d8"
-        },
-        {
-          "name": "cdx:composer:package:type",
-          "value": "library"
-        }
-      ]
-    },
-    {
       "bom-ref": "openai-php/client-0.19.2.0",
       "type": "library",
       "name": "client",
@@ -1769,6 +1653,64 @@
         {
           "name": "cdx:composer:package:sourceReference",
           "value": "1b897b63639864ddc5506a806cb81162b16f7bef"
+        },
+        {
+          "name": "cdx:composer:package:type",
+          "value": "library"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pietercolpaert/hardf-0.6.3.0",
+      "type": "library",
+      "name": "hardf",
+      "version": "0.6.3",
+      "group": "pietercolpaert",
+      "description": "A fast parser for RDF serializations such as turtle, n-triples, n-quads, trig and N3",
+      "author": "Pieter Colpaert",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:composer/pietercolpaert/hardf@0.6.3",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.github.com/repos/pietercolpaert/hardf/zipball/aa1ea8bfd7548542e6859f95cbed4381b1e31402",
+          "comment": "dist reference: aa1ea8bfd7548542e6859f95cbed4381b1e31402"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/pietercolpaert/hardf.git",
+          "comment": "source reference: aa1ea8bfd7548542e6859f95cbed4381b1e31402"
+        },
+        {
+          "type": "website",
+          "url": "https://github.com/pietercolpaert/hardf",
+          "comment": "as detected from Composer manifest 'homepage'"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/pietercolpaert/hardf/issues",
+          "comment": "as detected from Composer manifest 'support.issues'"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/pietercolpaert/hardf",
+          "comment": "as detected from Composer manifest 'support.source'"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:composer:package:distReference",
+          "value": "aa1ea8bfd7548542e6859f95cbed4381b1e31402"
+        },
+        {
+          "name": "cdx:composer:package:sourceReference",
+          "value": "aa1ea8bfd7548542e6859f95cbed4381b1e31402"
         },
         {
           "name": "cdx:composer:package:type",
@@ -2579,6 +2521,117 @@
         {
           "name": "cdx:composer:package:sourceReference",
           "value": "46d05f2a682b12007e69a7c8e04590c3be02a8a5"
+        },
+        {
+          "name": "cdx:composer:package:type",
+          "value": "library"
+        }
+      ]
+    },
+    {
+      "bom-ref": "sweetrdf/iri-1.2.1.0",
+      "type": "library",
+      "name": "iri",
+      "version": "1.2.1",
+      "group": "sweetrdf",
+      "description": "IRI handling for PHP",
+      "author": "Markus Lanthaler, Konrad Abicht",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:composer/sweetrdf/iri@1.2.1",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.github.com/repos/sweetrdf/IRI/zipball/31246f99f7cf0f9b38f0f83ada28e1d019054bb8",
+          "comment": "dist reference: 31246f99f7cf0f9b38f0f83ada28e1d019054bb8"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/sweetrdf/IRI.git",
+          "comment": "source reference: 31246f99f7cf0f9b38f0f83ada28e1d019054bb8"
+        },
+        {
+          "type": "website",
+          "url": "http://www.markus-lanthaler.com",
+          "comment": "as detected from Composer manifest 'homepage'"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/sweetrdf/IRI/tree/1.2.1",
+          "comment": "as detected from Composer manifest 'support.source'"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:composer:package:distReference",
+          "value": "31246f99f7cf0f9b38f0f83ada28e1d019054bb8"
+        },
+        {
+          "name": "cdx:composer:package:sourceReference",
+          "value": "31246f99f7cf0f9b38f0f83ada28e1d019054bb8"
+        },
+        {
+          "name": "cdx:composer:package:type",
+          "value": "library"
+        }
+      ]
+    },
+    {
+      "bom-ref": "sweetrdf/json-ld-1.5.0.0",
+      "type": "library",
+      "name": "json-ld",
+      "version": "1.5.0",
+      "group": "sweetrdf",
+      "description": "JSON-LD Processor for PHP",
+      "author": "Markus Lanthaler, Konrad Abicht",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "purl": "pkg:composer/sweetrdf/json-ld@1.5.0",
+      "externalReferences": [
+        {
+          "type": "distribution",
+          "url": "https://api.github.com/repos/sweetrdf/json-ld/zipball/5b502ddf3d7d557531ed3876484c2eed592ef8a9",
+          "comment": "dist reference: 5b502ddf3d7d557531ed3876484c2eed592ef8a9"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/sweetrdf/json-ld.git",
+          "comment": "source reference: 5b502ddf3d7d557531ed3876484c2eed592ef8a9"
+        },
+        {
+          "type": "website",
+          "url": "http://www.markus-lanthaler.com",
+          "comment": "as detected from Composer manifest 'homepage'"
+        },
+        {
+          "type": "issue-tracker",
+          "url": "https://github.com/sweetrdf/json-ld/issues",
+          "comment": "as detected from Composer manifest 'support.issues'"
+        },
+        {
+          "type": "vcs",
+          "url": "https://github.com/sweetrdf/json-ld/tree/1.5.0",
+          "comment": "as detected from Composer manifest 'support.source'"
+        }
+      ],
+      "properties": [
+        {
+          "name": "cdx:composer:package:distReference",
+          "value": "5b502ddf3d7d557531ed3876484c2eed592ef8a9"
+        },
+        {
+          "name": "cdx:composer:package:sourceReference",
+          "value": "5b502ddf3d7d557531ed3876484c2eed592ef8a9"
         },
         {
           "name": "cdx:composer:package:type",
@@ -29461,15 +29514,6 @@
       ]
     },
     {
-      "ref": "ml/iri-1.1.4.0"
-    },
-    {
-      "ref": "ml/json-ld-1.2.1.0",
-      "dependsOn": [
-        "ml/iri-1.1.4.0"
-      ]
-    },
-    {
       "ref": "openai-php/client-0.19.2.0",
       "dependsOn": [
         "php-http/multipart-stream-builder-1.4.2.0",
@@ -29546,6 +29590,9 @@
       ]
     },
     {
+      "ref": "pietercolpaert/hardf-0.6.3.0"
+    },
+    {
       "ref": "psr/clock-1.0.0.0"
     },
     {
@@ -29608,6 +29655,15 @@
       "ref": "sweetrdf/easyrdf-1.20.0.0",
       "dependsOn": [
         "sweetrdf/rdf-helpers-2.1.2.0"
+      ]
+    },
+    {
+      "ref": "sweetrdf/iri-1.2.1.0"
+    },
+    {
+      "ref": "sweetrdf/json-ld-1.5.0.0",
+      "dependsOn": [
+        "sweetrdf/iri-1.2.1.0"
       ]
     },
     {
@@ -29770,15 +29826,16 @@
         "guzzlehttp/guzzle-7.19.1.0",
         "jwadhams/json-logic-php-1.5.1.0",
         "minishlink/web-push-11.0.1.0",
-        "ml/json-ld-1.2.1.0",
         "opis/json-schema-2.6.3.0",
         "phpoffice/phpspreadsheet-5.13.0.0",
         "phpseclib/phpseclib-4.0.5.0",
+        "pietercolpaert/hardf-0.6.3.0",
         "react/async-4.3.0.0",
         "react/event-loop-1.6.0.0",
         "react/promise-3.3.0.0",
         "smalot/pdfparser-2.15.0.0",
         "sweetrdf/easyrdf-1.20.0.0",
+        "sweetrdf/json-ld-1.5.0.0",
         "symfony/process-6.4.49.0",
         "symfony/uid-6.4.32.0",
         "symfony/workflow-6.4.37.0",
