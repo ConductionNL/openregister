@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Controller\Support;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
-use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface;
 
 /**
  * Reads the authorization a held grant's register or schema holds now, and writes a confirmed grant to it.

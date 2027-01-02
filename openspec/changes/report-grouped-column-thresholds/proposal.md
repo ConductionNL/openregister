@@ -11,6 +11,4 @@ Thresholds work today only on a `metric` section, which has one value. A report 
 - The section's table carries `levels`, with one entry per row giving the level each levelled column reaches (null for a null value), and `thresholds` by column key, for the frontend.
 - A section without levelled columns renders exactly as before.
 
-## Out of scope in this part
-
-Showing the level in the csv, xlsx, ods, html and pdf writers is the next part of the same story.
+- The tabular writers show a `<column> level` column after each levelled column. The spreadsheet writer covers csv, xlsx and ods, and the html writer covers html and pdf. The json output carries `levels` and `thresholds` as they are.
