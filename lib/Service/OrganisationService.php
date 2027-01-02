@@ -31,10 +31,10 @@ use OCA\OpenRegister\Db\OrganisationMapperInterface;
 use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
+use OCA\OpenRegister\Service\Organisation\AdminGroupAuthorization;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
-use OCA\OpenRegister\Service\Rbac\OrganisationSpecialRightsInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroup;
 use OCP\IUser;
@@ -97,16 +97,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * The group that holds every RBAC permission of a new organisation.
 	 */
 	private const ADMIN_GROUP_ID = 'admin';
-
-	/**
-	 * The entity types whose CRUD lists an organisation's authorization holds.
-	 */
-	private const RBAC_ENTITY_TYPES = ['register', 'schema', 'object', 'view', 'agent', 'configuration', 'application'];
-
-	/**
-	 * The CRUD actions of one entity type's authorization.
-	 */
-	private const RBAC_ACTIONS = ['create', 'read', 'update', 'delete'];
 
 	/**
 	 * The names the default organisation is created under, in order; their slugs are reserved.
@@ -1751,7 +1741,7 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return Organisation The updated organisation
 	 */
 	private function addAdminGroupToAuthorization(Organisation $organisation): Organisation {
-		$organisation->setAuthorization($this->withAdminGroupEverywhere(authorization: $organisation->getAuthorization()));
+		$organisation->setAuthorization((new AdminGroupAuthorization())->everywhere(authorization: $organisation->getAuthorization()));
 
 		$this->platform->logger->info(
 			message: '[OrganisationService] Added admin group to organisation RBAC authorization',
@@ -1764,26 +1754,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	}//end addAdminGroupToAuthorization()
 
 	/**
-	 * The authorization with the admin group in every CRUD list of every entity type and in every special permission.
-	 *
-	 * @param array<string, mixed> $authorization The organisation's authorization.
-	 *
-	 * @return array<string, mixed> The authorization including the admin group.
-	 */
-	private function withAdminGroupEverywhere(array $authorization): array {
-		foreach ($this->permissionListPaths(authorization: $authorization) as [$key, $action]) {
-			if ($action === null) {
-				$authorization[$key] = $this->withAdminGroup(groups: $authorization[$key]);
-				continue;
-			}
-
-			$authorization[$key][$action] = $this->withAdminGroup(groups: $authorization[$key][$action]);
-		}
-
-		return $authorization;
-	}//end withAdminGroupEverywhere()
-
-	/**
 	 * Check if admin group is already in authorization configuration
 	 *
 	 * @param array $authorization The authorization configuration to check
@@ -1791,83 +1761,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @return bool True if admin group is found in any permission
 	 */
 	private function hasAdminGroupInAuthorization(array $authorization): bool {
-		foreach ($this->permissionListPaths(authorization: $authorization) as [$key, $action]) {
-			$groups = $authorization[$key];
-			if ($action !== null) {
-				$groups = $authorization[$key][$action];
-			}
-
-			if (in_array(self::ADMIN_GROUP_ID, $groups, true) === true) {
-				return true;
-			}
-		}
-
-		return false;
+		return (new AdminGroupAuthorization())->holdsAdminGroup(authorization: $authorization);
 	}//end hasAdminGroupInAuthorization()
-
-	/**
-	 * The group lists of an authorization configuration that hold group ids
-	 *
-	 * Every CRUD action list of every RBAC entity type that is an array, then
-	 * every special permission that is an array, in that order. A path is
-	 * [entityType, action] for a CRUD list and [permission, null] for a
-	 * special permission.
-	 *
-	 * @param array $authorization The authorization configuration
-	 *
-	 * @return array<int, array{0: string, 1: string|null}> The paths of the group lists
-	 */
-	private function permissionListPaths(array $authorization): array {
-		$paths = [];
-		foreach (self::RBAC_ENTITY_TYPES as $entityType) {
-			foreach ($this->actionListsOf(entityAuthorization: $authorization[$entityType] ?? null) as $action) {
-				$paths[] = [$entityType, $action];
-			}
-		}
-
-		foreach (OrganisationSpecialRightsInterface::OPEN_BY_DEFAULT as $permission) {
-			if (is_array($authorization[$permission] ?? null) === true) {
-				$paths[] = [$permission, null];
-			}
-		}
-
-		return $paths;
-	}//end permissionListPaths()
-
-	/**
-	 * The CRUD actions of one entity type's authorization that hold a group list
-	 *
-	 * @param mixed $entityAuthorization The entity type's authorization, or null when absent
-	 *
-	 * @return array<int, string> The actions, in CRUD order
-	 */
-	private function actionListsOf(mixed $entityAuthorization): array {
-		if (is_array($entityAuthorization) === false) {
-			return [];
-		}
-
-		return array_values(
-			array_filter(
-				self::RBAC_ACTIONS,
-				static fn (string $action): bool => is_array($entityAuthorization[$action] ?? null)
-			)
-		);
-	}//end actionListsOf()
-
-	/**
-	 * A group list with the admin group appended when it is not in it yet
-	 *
-	 * @param array $groups The group ids
-	 *
-	 * @return array The group ids, holding the admin group once
-	 */
-	private function withAdminGroup(array $groups): array {
-		if (in_array(self::ADMIN_GROUP_ID, $groups, true) === false) {
-			$groups[] = self::ADMIN_GROUP_ID;
-		}
-
-		return $groups;
-	}//end withAdminGroup()
 
 	/**
 	 * Resolve an organisation through its merge chain
