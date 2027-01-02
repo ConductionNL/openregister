@@ -21,7 +21,7 @@
 namespace OCA\OpenRegister\Search\Controller;
 
 use OCA\OpenRegister\Search\Controller\Support\ViewPaging;
-use OCA\OpenRegister\Search\Controller\Support\ViewResponses;
+use OCA\OpenRegister\Search\Controller\Support\ViewResponsesInterface;
 use OCA\OpenRegister\Search\Controller\Support\ViewWrites;
 use OCA\OpenRegister\Search\Db\View;
 use InvalidArgumentException;
@@ -56,9 +56,9 @@ class ViewsController extends Controller {
 	/**
 	 * The error answers of the saved-views API.
 	 *
-	 * @var ViewResponses
+	 * @var ViewResponsesInterface
 	 */
-	private ViewResponses $responses;
+	private ViewResponsesInterface $responses;
 
 	/**
 	 * Slices the views list by the paging parameters.
@@ -90,7 +90,7 @@ class ViewsController extends Controller {
 	public function __construct(IRequest $request, ViewsControllerServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
-		$this->responses        = new ViewResponses(logger: $services->logger);
+		$this->responses        = $services->responses();
 		$this->paging           = new ViewPaging();
 		$this->services         = $services;
 		$this->writes           = new ViewWrites(services: $services, responses: $this->responses, request: $request);

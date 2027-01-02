@@ -40,7 +40,6 @@ use Closure;
 use Exception;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
 use OCA\OpenRegister\Controller\Support\CospendLinksControllerServices;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -303,7 +302,7 @@ class CospendLinksController extends Controller {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: $route,
-				action: (new LinkedSourceActions(request: $this->request))->unlink(
+				action: $this->linkActions()->unlink(
 					unlink: fn (string $uuid) => $this->cospendLinkService->unlink($uuid, (int)$entryId)
 				)
 			)
@@ -326,7 +325,7 @@ class CospendLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenCospendInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->cospendLinkService->getAvailableProjects((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->cospendLinkService->getAvailableProjects($this->linkActions()->search())
 			)
 		);
 	}//end available()

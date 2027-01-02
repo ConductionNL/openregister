@@ -39,7 +39,6 @@ namespace OCA\OpenRegister\Controller;
 use Exception;
 use OCA\OpenRegister\Controller\Support\OpenProjectLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -157,7 +156,7 @@ class OpenProjectLinksController extends Controller {
 	private function linkForObject(ObjectLinkRoute $route): JSONResponse {
 		return $this->openConnectorMissing() ?? $this->onLinkedObject(
 			route: $route,
-			action: (new LinkedSourceActions(request: $this->request))->linkById(
+			action: $this->linkActions()->linkById(
 				param: 'workPackageId',
 				link: fn (ObjectEntity $object, int $workPackageId) => $this->services->linkService->linkWorkPackage(
 					$this->linkTargetOf(object: $object),
@@ -199,7 +198,7 @@ class OpenProjectLinksController extends Controller {
 	private function createAndLinkForObject(ObjectLinkRoute $route): JSONResponse {
 		return $this->openConnectorMissing() ?? $this->onLinkedObject(
 			route: $route,
-			action: (new LinkedSourceActions(request: $this->request))->linkByTexts(
+			action: $this->linkActions()->linkByTexts(
 				params: ['projectId', 'subject'],
 				link: $this->createWorkPackage(...)
 			)
@@ -238,7 +237,7 @@ class OpenProjectLinksController extends Controller {
 	private function destroyForObject(ObjectLinkRoute $route, string $wpId): JSONResponse {
 		return $this->openConnectorMissing() ?? $this->onLinkedObject(
 			route: $route,
-			action: (new LinkedSourceActions(request: $this->request))->unlink(
+			action: $this->linkActions()->unlink(
 				unlink: fn (string $uuid) => $this->services->linkService->unlink($uuid, (int)$wpId)
 			)
 		);
@@ -289,7 +288,7 @@ class OpenProjectLinksController extends Controller {
 	 * @spec openspec/changes/retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-1
 	 */
 	private function listAvailableWorkPackages(): JSONResponse {
-		$search = (new LinkedSourceActions(request: $this->request))->search();
+		$search = $this->linkActions()->search();
 
 		try {
 			return LinkedSourceResponses::listed(items: $this->services->linkService->getAvailableWorkPackages($search));

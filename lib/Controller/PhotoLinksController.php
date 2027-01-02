@@ -37,7 +37,6 @@ use Closure;
 use Exception;
 use OCA\OpenRegister\Controller\Support\PhotoLinksControllerServices;
 use OCA\OpenRegister\Controller\Trait\ObjectLinkActionsTrait;
-use OCA\OpenRegister\Controller\Support\LinkedSourceActions;
 use OCA\OpenRegister\Controller\Support\LinkedSourceResponses;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -148,7 +147,7 @@ class PhotoLinksController extends Controller {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: (new LinkedSourceActions(request: $this->request))->linkById(
+				action: $this->linkActions()->linkById(
 					param: 'albumId',
 					link: fn (ObjectEntity $object, int $albumId) => $this->services->photoLinkService->linkAlbum($this->linkTargetOf(object: $object), $albumId)
 				)
@@ -227,7 +226,7 @@ class PhotoLinksController extends Controller {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => $this->onLinkedObject(
 				route: new ObjectLinkRoute(register: (string)$ref->register, schema: (string)$ref->schema, id: $ref->id),
-				action: (new LinkedSourceActions(request: $this->request))->unlink(
+				action: $this->linkActions()->unlink(
 					unlink: fn (string $uuid) => $this->services->photoLinkService->unlinkAlbum($uuid, (int)$albumId)
 				)
 			)
@@ -250,7 +249,7 @@ class PhotoLinksController extends Controller {
 	public function available(): JSONResponse {
 		return $this->whenPhotosInstalled(
 			answer: fn (): JSONResponse => LinkedSourceResponses::listed(
-				items: $this->services->photoLinkService->getAvailableAlbums((new LinkedSourceActions(request: $this->request))->search())
+				items: $this->services->photoLinkService->getAvailableAlbums($this->linkActions()->search())
 			)
 		);
 	}//end available()

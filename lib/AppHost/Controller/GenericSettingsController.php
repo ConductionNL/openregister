@@ -34,7 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Controller;
 
-use OCA\OpenRegister\AppHost\Service\AppHostSettingsService;
+use OCA\OpenRegister\AppHost\Service\AppHostSettingsServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCA\OpenRegister\AppHost\Exception\FeatureToggleRefusedException;
@@ -54,12 +54,12 @@ class GenericSettingsController extends Controller {
 	 *
 	 * @param string $appName The calling (leaf) app id.
 	 * @param IRequest $request HTTP request.
-	 * @param AppHostSettingsService $settingsService Generic settings service bound to this app.
+	 * @param AppHostSettingsServiceInterface $settingsService Generic settings service bound to this app.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
-		private readonly AppHostSettingsService $settingsService,
+		private readonly AppHostSettingsServiceInterface $settingsService,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()

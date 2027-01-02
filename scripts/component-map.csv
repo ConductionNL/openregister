@@ -52,6 +52,7 @@ AppHost/Scheduling/ScheduleValidationException.php,6,AppHost,Platform,Platform/A
 AppHost/Search/AbstractSchemaSearchProvider.php,149,AppHost,Platform,Platform/AppHost/Search/AbstractSchemaSearchProvider.php,0,,Integrations
 AppHost/Service/AppHostSettingsAudit.php,,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsAudit.php,0,,Integrations
 AppHost/Service/AppHostSettingsService.php,203,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsService.php,0,,Integrations
+AppHost/Service/AppHostSettingsServiceInterface.php,13,AppHost,Platform,Platform/AppHost/Service/AppHostSettingsServiceInterface.php,0,,Integrations
 AppHost/Service/FeatureToggleService.php,157,AppHost,Platform,Platform/AppHost/Service/FeatureToggleService.php,0,,Integrations
 AppHost/Service/GenericActionAuthService.php,88,AppHost,Platform,Platform/AppHost/Service/GenericActionAuthService.php,22,,Platform
 AppHost/Service/GenericSettingsService.php,50,AppHost,Platform,Platform/AppHost/Service/GenericSettingsService.php,0,,Integrations
@@ -61,6 +62,7 @@ AppHost/Service/PublicPageResolver.php,123,AppHost,Platform,Platform/AppHost/Ser
 AppHost/Service/RegisterConfigResolver.php,74,AppHost,Platform,Platform/AppHost/Service/RegisterConfigResolver.php,0,,Integrations
 AppHost/Service/RegisterDocumentLoader.php,82,AppHost,Platform,Platform/AppHost/Service/RegisterDocumentLoader.php,0,307,Integrations
 AppHost/Service/StoreDescriptor.php,37,AppHost,Platform,Platform/AppHost/Service/StoreDescriptor.php,38,,Integrations
+AppHost/Service/StoreOutcome.php,13,AppHost,Platform,Platform/AppHost/Service/StoreOutcome.php,0,,Integrations
 AppHost/Service/StoreRegistryTransport.php,101,AppHost,Platform,Platform/AppHost/Service/StoreRegistryTransport.php,0,,Integrations
 AppHost/Settings/GenericAdminSettings.php,41,AppHost,Platform,Platform/AppHost/Settings/GenericAdminSettings.php,18,,Integrations
 AppHost/Settings/GenericSettingsSection.php,28,AppHost,Platform,Platform/AppHost/Settings/GenericSettingsSection.php,17,,Integrations
@@ -491,6 +493,7 @@ Controller/Support/AuditTrailReaders.php,12,Controller,Compliance,Compliance/Con
 Controller/Support/BulkControllerServices.php,10,Controller,Access,Access/Controller/Support/BulkControllerServices.php,0,,Core
 Controller/Support/BulkBatchWriter.php,,Controller,,,,,Core
 Controller/Support/BulkRefusals.php,,Controller,,,,,Core
+Controller/Support/BulkTableRefusals.php,,Controller,,,,,Core
 Controller/Support/BulkSchemaGate.php,,Controller,,,,,Core
 Controller/Support/BulkSaveResponses.php,,Controller,,,,,Core
 Controller/Support/BulkSaveSummaries.php,,Controller,,,,,Core
@@ -7698,3 +7701,5 @@ Service/JsonLd/JsonLdPaginationTerms.php,,Service,,,,,Core
 Service/BulkJob/BulkJobSchemaVersions.php,,Service,,,,,Processes
 Service/BulkJob/BulkJobReversalWindow.php,,Service,,,,,Processes
 Files/Service/File/AnonymisationRunRecords.php,,Files,Files,Files/Service/File/AnonymisationRunRecords.php,0,,Files
+Search/Controller/Support/ViewResponsesInterface.php,,Search,,,,,Search
+Controller/Support/LinkedSourceActionsInterface.php,,Controller,,,,,Integrations

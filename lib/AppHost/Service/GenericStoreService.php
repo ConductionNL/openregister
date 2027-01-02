@@ -68,55 +68,23 @@ use Psr\Log\LoggerInterface;
  */
 class GenericStoreService {
 	/**
-	 * Outcome: the request succeeded.
+	 * The outcomes, kept here for callers outside OpenRegister; new code reads {@see StoreOutcome}.
 	 */
-	public const OUTCOME_OK = 'ok';
+	public const OUTCOME_OK = StoreOutcome::OK;
 
-	/**
-	 * Outcome: no registry configured — no network call was made.
-	 */
-	public const OUTCOME_NOT_CONFIGURED = 'not_configured';
+	public const OUTCOME_NOT_CONFIGURED = StoreOutcome::NOT_CONFIGURED;
 
-	/**
-	 * Outcome: registry unreachable / timed out / non-2xx / redirected.
-	 */
-	public const OUTCOME_UNREACHABLE = 'store_unreachable';
+	public const OUTCOME_UNREACHABLE = StoreOutcome::UNREACHABLE;
 
-	/**
-	 * Outcome: registry returned an unparseable / unexpected body.
-	 */
-	public const OUTCOME_INVALID = 'store_invalid_response';
+	public const OUTCOME_INVALID = StoreOutcome::INVALID;
 
-	/**
-	 * Outcome: the source refused because a rate limit is in force.
-	 *
-	 * 🔴 NOT INTERCHANGEABLE WITH `store_unreachable`. The remedy differs and
-	 * the reader acts on it: rate limited means wait, or add a credential to
-	 * raise the limit; unreachable means the network or the registry is
-	 * broken. Reporting the first as the second sends somebody to debug a
-	 * network that is fine.
-	 */
-	public const OUTCOME_RATE_LIMITED = 'rate_limited';
+	public const OUTCOME_RATE_LIMITED = StoreOutcome::RATE_LIMITED;
 
-	/**
-	 * Outcome: the registry answered a publish and refused the object (4xx).
-	 *
-	 * Split from `store_unreachable` for the same reason `rate_limited` is:
-	 * a refused object means fix the payload or the token's rights, an
-	 * unreachable registry means fix the network or the server.
-	 */
-	public const OUTCOME_REJECTED = 'store_rejected';
+	public const OUTCOME_REJECTED = StoreOutcome::REJECTED;
 
-	/**
-	 * Outcome: the publish body is larger than the plane sends.
-	 */
-	public const OUTCOME_TOO_LARGE = 'too_large';
+	public const OUTCOME_TOO_LARGE = StoreOutcome::TOO_LARGE;
 
-	/**
-	 * Outcome: the descriptor did not opt in to publishing, or the payload
-	 * carries no valid slug. No request was made.
-	 */
-	public const OUTCOME_NOT_PUBLISHABLE = 'not_publishable';
+	public const OUTCOME_NOT_PUBLISHABLE = StoreOutcome::NOT_PUBLISHABLE;
 
 	/**
 	 * Largest publish body, as JSON, the plane sends (20 MiB).

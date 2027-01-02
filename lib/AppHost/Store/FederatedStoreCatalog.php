@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Store;
 
-use OCA\OpenRegister\AppHost\Service\GenericStoreService;
+use OCA\OpenRegister\AppHost\Service\StoreOutcome;
 use OCA\OpenRegister\AppHost\Service\StoreSearch;
 use OCA\OpenRegister\AppHost\Service\StoreSearchCache;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
@@ -196,7 +196,7 @@ class FederatedStoreCatalog {
 			}
 		}
 
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'cards' => $cards];
+		return ['outcome' => StoreOutcome::OK, 'cards' => $cards];
 	}//end searchLive()
 
 	/**

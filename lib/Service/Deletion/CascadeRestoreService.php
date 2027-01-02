@@ -50,49 +50,37 @@ use OCA\OpenRegister\Db\ObjectEntity;
  * @spec openspec/specs/deletion-audit-trail/spec.md
  */
 class CascadeRestoreService {
-	public const CLASS_RESTORE   = 'restore';
-	public const CLASS_RELINK    = 'relink';
-	public const CLASS_CHANGED   = 'changed';
-	public const CLASS_GONE      = 'gone';
-	public const CLASS_ALREADY   = 'already';
-	public const CLASS_FORBIDDEN = 'forbidden';
+	/**
+	 * The constants below moved to {@see CascadeRestoreTerms}; they stay here as aliases for callers outside this folder.
+	 */
+	public const CLASS_RESTORE   = CascadeRestoreTerms::CLASS_RESTORE;
+	public const CLASS_RELINK    = CascadeRestoreTerms::CLASS_RELINK;
+	public const CLASS_CHANGED   = CascadeRestoreTerms::CLASS_CHANGED;
+	public const CLASS_GONE      = CascadeRestoreTerms::CLASS_GONE;
+	public const CLASS_ALREADY   = CascadeRestoreTerms::CLASS_ALREADY;
+	public const CLASS_FORBIDDEN = CascadeRestoreTerms::CLASS_FORBIDDEN;
 
 	/**
 	 * Every class an item can be in.
 	 *
 	 * @var list<string>
 	 */
-	public const CLASSES = [
-		self::CLASS_RESTORE,
-		self::CLASS_RELINK,
-		self::CLASS_CHANGED,
-		self::CLASS_GONE,
-		self::CLASS_ALREADY,
-		self::CLASS_FORBIDDEN,
-	];
+	public const CLASSES = CascadeRestoreTerms::CLASSES;
 
 	/**
 	 * The classes a restore leaves alone and names in its response.
 	 *
 	 * @var list<string>
 	 */
-	public const SKIPPED_CLASSES = [self::CLASS_CHANGED, self::CLASS_GONE, self::CLASS_ALREADY];
+	public const SKIPPED_CLASSES = CascadeRestoreTerms::SKIPPED_CLASSES;
 
-	/**
-	 * The most audit rows one restore takes; a larger cascade is refused, never halved.
-	 */
-	public const MAX_ROWS = 5000;
+	public const MAX_ROWS = CascadeRestoreTerms::MAX_ROWS;
 
-	public const ACTION_CASCADE_DELETE = 'referential_integrity.cascade_delete';
-	public const ACTION_SET_NULL       = 'referential_integrity.set_null';
-	public const ACTION_SET_DEFAULT    = 'referential_integrity.set_default';
+	public const ACTION_CASCADE_DELETE = CascadeRestoreTerms::ACTION_CASCADE_DELETE;
+	public const ACTION_SET_NULL       = CascadeRestoreTerms::ACTION_SET_NULL;
+	public const ACTION_SET_DEFAULT    = CascadeRestoreTerms::ACTION_SET_DEFAULT;
 
-	/**
-	 * How long before the root's own deletion a dependant's deletion may lie and
-	 * still count as the same act: the cascade runs before the root is stamped,
-	 * and a large cascade takes longer than a second.
-	 */
-	public const CASCADE_SPAN_SECONDS = 300;
+	public const CASCADE_SPAN_SECONDS = CascadeRestoreTerms::CASCADE_SPAN_SECONDS;
 
 	/**
 	 * Reads the audit rows and the objects they name.

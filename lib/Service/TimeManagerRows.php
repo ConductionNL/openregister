@@ -43,13 +43,13 @@ use Throwable;
  */
 class TimeManagerRows {
 
-	public const CLIENTS = 'timemanager_client';
+	public const CLIENTS = TimeManagerTables::CLIENTS;
 
-	public const PROJECTS = 'timemanager_project';
+	public const PROJECTS = TimeManagerTables::PROJECTS;
 
-	public const TASKS = 'timemanager_task';
+	public const TASKS = TimeManagerTables::TASKS;
 
-	public const TIMES = 'timemanager_time';
+	public const TIMES = TimeManagerTables::TIMES;
 
 	private const COMMITS = 'timemanager_commit';
 

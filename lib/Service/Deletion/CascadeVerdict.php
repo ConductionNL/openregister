@@ -33,7 +33,7 @@ final class CascadeVerdict {
 	/**
 	 * Constructor.
 	 *
-	 * @param string      $class    One of {@see CascadeRestoreService::CLASSES}.
+	 * @param string      $class    One of {@see CascadeRestoreTerms::CLASSES}.
 	 * @param string      $reason   Why.
 	 * @param string|null $property The reference property, for a survivor.
 	 * @param mixed       $relinkTo The value a relink writes.

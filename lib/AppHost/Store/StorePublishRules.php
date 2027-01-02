@@ -29,7 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Store;
 
-use OCA\OpenRegister\AppHost\Service\GenericStoreService;
+use OCA\OpenRegister\AppHost\Service\StoreOutcome;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 
 /**
@@ -152,14 +152,14 @@ final class StorePublishRules {
 	 */
 	public function failureOutcome(int $status): string {
 		if ($status === 429) {
-			return GenericStoreService::OUTCOME_RATE_LIMITED;
+			return StoreOutcome::RATE_LIMITED;
 		}
 
 		if ($status >= 400 && $status < 500) {
-			return GenericStoreService::OUTCOME_REJECTED;
+			return StoreOutcome::REJECTED;
 		}
 
-		return GenericStoreService::OUTCOME_UNREACHABLE;
+		return StoreOutcome::UNREACHABLE;
 	}//end failureOutcome()
 
 	/**

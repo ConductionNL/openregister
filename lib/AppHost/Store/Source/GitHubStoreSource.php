@@ -28,7 +28,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\AppHost\Store\Source;
 
 use Generator;
-use OCA\OpenRegister\AppHost\Service\GenericStoreService;
+use OCA\OpenRegister\AppHost\Service\StoreOutcome;
 use OCA\OpenRegister\AppHost\Store\StoreManifest;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -163,7 +163,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 		if ($topics === []) {
 			// A kind that maps to no topic found nothing. That is an empty
 			// answer, not a broken one.
-			return ['outcome' => GenericStoreService::OUTCOME_OK, 'cards' => []];
+			return ['outcome' => StoreOutcome::OK, 'cards' => []];
 		}
 
 		// Scoped by app id: two apps searching the same topic still get their
@@ -270,9 +270,9 @@ class GitHubStoreSource implements StoreSourceInterface {
 	 */
 	private static function combine(iterable $answers): array {
 		$cards   = [];
-		$outcome = GenericStoreService::OUTCOME_OK;
+		$outcome = StoreOutcome::OK;
 		foreach ($answers as $one) {
-			if ($one['outcome'] !== GenericStoreService::OUTCOME_OK) {
+			if ($one['outcome'] !== StoreOutcome::OK) {
 				// Worst outcome wins across topics: one reachable topic does
 				// not make a half-answer look complete.
 				$outcome = $one['outcome'];
@@ -322,7 +322,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 		}
 
 		$outcome = $this->outcomeFor(status: $response->getStatusCode());
-		if ($outcome !== GenericStoreService::OUTCOME_OK) {
+		if ($outcome !== StoreOutcome::OK) {
 			return ['outcome' => $outcome, 'cards' => []];
 		}
 
@@ -342,7 +342,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 			'[store/github] search failed: ' . $error->getMessage(),
 			['topic' => $topic]
 		);
-		return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'cards' => []];
+		return ['outcome' => StoreOutcome::UNREACHABLE, 'cards' => []];
 	}//end unreachable()
 
 	/**
@@ -380,7 +380,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 	private function cardsOf(IResponse $response, string $topic): array {
 		$body = json_decode((string)$response->getBody(), true);
 		if (is_array($body) === false || is_array(($body['items'] ?? null)) === false) {
-			return ['outcome' => GenericStoreService::OUTCOME_INVALID, 'cards' => []];
+			return ['outcome' => StoreOutcome::INVALID, 'cards' => []];
 		}
 
 		$cards = [];
@@ -390,7 +390,7 @@ class GitHubStoreSource implements StoreSourceInterface {
 			}
 		}
 
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'cards' => $cards];
+		return ['outcome' => StoreOutcome::OK, 'cards' => $cards];
 	}//end cardsOf()
 
 	/**
@@ -406,14 +406,14 @@ class GitHubStoreSource implements StoreSourceInterface {
 	 */
 	private function outcomeFor(int $status): string {
 		if ($status === 403 || $status === 429) {
-			return GenericStoreService::OUTCOME_RATE_LIMITED;
+			return StoreOutcome::RATE_LIMITED;
 		}
 
 		if ($status < 200 || $status >= 300) {
-			return GenericStoreService::OUTCOME_UNREACHABLE;
+			return StoreOutcome::UNREACHABLE;
 		}
 
-		return GenericStoreService::OUTCOME_OK;
+		return StoreOutcome::OK;
 	}//end outcomeFor()
 
 	/**

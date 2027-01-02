@@ -40,7 +40,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ObjectOwnershipControllerServices;
-use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoint;
+use OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Rbac\ObjectScopeResolverInterface;
@@ -76,9 +77,9 @@ class ObjectOwnershipController extends Controller {
 	 * Resolves the target record through the RBAC boundary, runs the checked
 	 * writes and maps their refusals.
 	 *
-	 * @var ObjectSharingEndpoint
+	 * @var ObjectSharingEndpointInterface
 	 */
-	private readonly ObjectSharingEndpoint $endpoint;
+	private readonly ObjectSharingEndpointInterface $endpoint;
 
 	/**
 	 * Constructor.
@@ -94,7 +95,8 @@ class ObjectOwnershipController extends Controller {
 		$this->services = $services;
 		// The message is never echoed to the client: it can carry storage details.
 		$failure = 'Could not complete the ownership request';
-		$this->endpoint = new ObjectSharingEndpoint(objectService: $services->objectService, logger: $services->logger, file: __FILE__, failure: $failure);
+		$this->endpoint = (new ObjectSharingEndpoints(objectService: $services->objectService, logger: $services->logger))
+			->endpoint(file: __FILE__, failure: $failure);
 	}//end __construct()
 
 	/**
