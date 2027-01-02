@@ -180,8 +180,7 @@ class DispatcherObjectDetailFallbackTest extends TestCase {
 				templating: new NotificationTemplating(
 					logger: $this->createMock(LoggerInterface::class)
 				),
-				urlGenerator: $urlGenerator,
-				deepLinkRegistry: $registry
+				links: new \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources(urlGenerator: $urlGenerator, deepLinkRegistry: $registry)
 			)
 		);
 	}//end makeDispatcher()

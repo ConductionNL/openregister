@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Object\UniqueFieldScope::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\SetFieldsPlan::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rules\RuleAttachment::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
@@ -138,7 +139,7 @@ final class ScopeFiringAndPlanObjectsTest extends TestCase {
 		$schema = new Schema();
 		$schema->setSlug('aanvraag');
 
-		$bare = new RuleFiring('rule-1', [], $object, $schema, [], 'object_created');
+		$bare = new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', [], $schema, 'object_created'), $object, []);
 		$this->assertSame('rule-1', $bare->subjectTemplate());
 		$this->assertNull($bare->messageTemplate());
 		$this->assertSame([], $bare->recipientsSpec());
@@ -147,7 +148,7 @@ final class ScopeFiringAndPlanObjectsTest extends TestCase {
 		$this->assertSame('aanvraag', $bare->schemaSlug);
 
 		$spec = ['subject' => 'Nieuw', 'message' => 'Er is iets', 'recipients' => 'owner'];
-		$firing = new RuleFiring('rule-2', $spec, $object, $schema, [], 'object_created');
+		$firing = new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-2', $spec, $schema, 'object_created'), $object, []);
 		$firing->channels = ['notification', 'email'];
 		$this->assertSame('Nieuw', $firing->subjectTemplate());
 		$this->assertSame('Er is iets', $firing->messageTemplate());

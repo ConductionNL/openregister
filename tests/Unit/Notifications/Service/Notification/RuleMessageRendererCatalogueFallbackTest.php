@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
+use OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -39,10 +40,12 @@ use RuntimeException;
  * body goes through the catalogue as well.
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -86,7 +89,7 @@ final class RuleMessageRendererCatalogueFallbackTest extends TestCase {
 	private function firing(array $spec, array $data = []): RuleFiring {
 		$object = new ObjectEntity();
 		$object->setObject($data);
-		$firing = new RuleFiring('rule-1', $spec, $object, new Schema(), [], 'object_created');
+		$firing = new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', $spec, new Schema(), 'object_created'), $object, []);
 		$firing->originApp = 'decidiq';
 
 		return $firing;
@@ -95,7 +98,7 @@ final class RuleMessageRendererCatalogueFallbackTest extends TestCase {
 	private function renderer(?IFactory $factory): RuleMessageRenderer {
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new RuleMessageRenderer(new NotificationTemplating(logger: $logger), ['nl', 'en'], null, $logger, $factory);
+		return new RuleMessageRenderer(new LocalisedTemplating(new NotificationTemplating(logger: $logger), ['nl', 'en']), null, $logger, $factory);
 	}
 
 	public function testAMissingLanguageReadsTheEnglishTextThroughTheCatalogue(): void {

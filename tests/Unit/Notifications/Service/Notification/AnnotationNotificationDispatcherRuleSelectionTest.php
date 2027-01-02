@@ -171,12 +171,9 @@ final class AnnotationNotificationDispatcherRuleSelectionTest extends TestCase {
 	 */
 	private function firing(): RuleFiring {
 		return new RuleFiring(
-			ruleId: 'push',
-			spec: ['channels' => ['web-push']],
+			rule: new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule(ruleId: 'push', spec: ['channels' => ['web-push']], schema: new Schema(), subjectKey: 'object_updated'),
 			object: new ObjectEntity(),
-			schema: new Schema(),
-			context: [],
-			subjectKey: 'object_updated'
+			context: []
 		);
 	}//end firing()
 }//end class

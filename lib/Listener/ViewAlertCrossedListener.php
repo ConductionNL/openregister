@@ -239,7 +239,7 @@ class ViewAlertCrossedListener implements IEventListener {
 				['kind' => 'users', 'users' => $users],
 				['kind' => 'groups', 'groups' => $groups],
 			],
-			source: new RecipientSource(data: [], object: null, context: [], roleGroups: [])
+			source: new RecipientSource(data: [], object: null, context: [])
 		);
 
 		$this->nameUnresolved(viewId: $viewId, unresolved: $this->unresolvedOf(resolved: $resolved, users: $users));

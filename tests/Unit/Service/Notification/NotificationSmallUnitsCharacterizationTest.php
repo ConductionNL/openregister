@@ -120,7 +120,7 @@ class NotificationSmallUnitsCharacterizationTest extends TestCase {
 
 		$spec     = ($digest === true) ? ['digest' => ['at' => '08:00']] : [];
 		$decision = (new DeliveryHold($window, $evaluator, null, $clock))->decide(
-			new RuleFiring('rule-1', $spec, new ObjectEntity(), new Schema(), [], 'object_created'),
+			new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', $spec, new Schema(), 'object_created'), new ObjectEntity(), []),
 			'alice'
 		);
 
