@@ -2790,20 +2790,10 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/specs/row-field-level-security/spec.md
 	 */
 	private function refuseUnauthorizedProperties(ObjectSaveCall $call): void {
-		$isCreate = ($call->uuid === null);
-		$existingObjectData = [];
-
-		// For updates, get existing object data for matching.
-		if ($isCreate === false) {
-			$envelope = $this->storedMatchEnvelope(call: $call);
-			$isCreate = ($envelope === null);
-			$existingObjectData = ($envelope ?? []);
-		}
-
 		$unauthorizedProps = $this->propertyRbacHandler->getUnauthorizedProperties(
 			write: new PropertyWriteCheck(
 				schema: $call->schema,
-				request: new PropertyAccessRequest(object: $existingObjectData, isCreate: $isCreate),
+				request: $this->propertyAccessRequestFor(call: $call),
 				incoming: $call->data
 			)
 		);
@@ -2812,6 +2802,28 @@ class SaveObject implements SaveObjectInterface {
 			throw new PropertyWriteNotAuthorizedException(properties: array_values($unauthorizedProps));
 		}
 	}//end refuseUnauthorizedProperties()
+
+	/**
+	 * The stored record and the create-or-update state the property rules are asked about.
+	 *
+	 * A save without a uuid, or with a uuid that matches no stored object, is a create.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return PropertyAccessRequest The stored data (empty on a create) and whether it is a create.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private function propertyAccessRequestFor(ObjectSaveCall $call): PropertyAccessRequest {
+		if ($call->uuid === null) {
+			return new PropertyAccessRequest(object: [], isCreate: true);
+		}
+
+		// For updates, get existing object data for matching.
+		$envelope = $this->storedMatchEnvelope(call: $call);
+
+		return new PropertyAccessRequest(object: ($envelope ?? []), isCreate: ($envelope === null));
+	}//end propertyAccessRequestFor()
 
 	/**
 	 * The match envelope of the stored object a save names, or null when there is none.
@@ -3002,18 +3014,8 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function createNewForSave(ObjectSaveCall $call): ObjectEntity {
-		$dedupOverriddenMatches = [];
 		$dedupPolicy = $this->resolveDedupCreatePolicy();
-		if ($dedupPolicy !== null) {
-			$dedupOverriddenMatches = $dedupPolicy->guardCreate(
-				candidate: new CreateCandidate(
-					register: $call->registerId,
-					schema: $call->schemaId,
-					data: $call->data,
-					overrideRequested: $call->flags->dedupOverride
-				)
-			);
-		}
+		$dedupOverriddenMatches = $this->guardDuplicateCreate(policy: $dedupPolicy, call: $call);
 
 		$this->recordUniqueHints(call: $call);
 
@@ -3023,9 +3025,7 @@ class SaveObject implements SaveObjectInterface {
 
 			// An override is only on record once the object it overrode for
 			// exists, so this runs after the write and never before it.
-			if ($dedupPolicy !== null && count($dedupOverriddenMatches) > 0 && $call->flags->persist === true) {
-				$dedupPolicy->recordOverride(object: $created, matches: $dedupOverriddenMatches);
-			}
+			$this->recordDuplicateOverride(policy: $dedupPolicy, call: $call, created: $created, matches: $dedupOverriddenMatches);
 
 			return $created;
 		} finally {
@@ -3033,6 +3033,51 @@ class SaveObject implements SaveObjectInterface {
 			$this->saveCalls()->pop(key: $frameKey);
 		}
 	}//end createNewForSave()
+
+	/**
+	 * Ask the duplicate policy whether the create may go ahead; a blocking match throws.
+	 *
+	 * @param CreateGuardInterface|null $policy The duplicate policy, null when none is installed.
+	 * @param ObjectSaveCall            $call   The save call.
+	 *
+	 * @return array The matches an override was requested for, empty without a policy.
+	 *
+	 * @throws DuplicateBlockedException When a blocking duplicate match stands.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function guardDuplicateCreate(?CreateGuardInterface $policy, ObjectSaveCall $call): array {
+		if ($policy === null) {
+			return [];
+		}
+
+		return $policy->guardCreate(
+			candidate: new CreateCandidate(
+				register: $call->registerId,
+				schema: $call->schemaId,
+				data: $call->data,
+				overrideRequested: $call->flags->dedupOverride
+			)
+		);
+	}//end guardDuplicateCreate()
+
+	/**
+	 * Put a duplicate override on record for a created object, when one was requested and the save persists.
+	 *
+	 * @param CreateGuardInterface|null $policy  The duplicate policy, null when none is installed.
+	 * @param ObjectSaveCall            $call    The save call.
+	 * @param ObjectEntity              $created The created object.
+	 * @param array                     $matches The matches the override was requested for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function recordDuplicateOverride(?CreateGuardInterface $policy, ObjectSaveCall $call, ObjectEntity $created, array $matches): void {
+		if ($policy !== null && count($matches) > 0 && $call->flags->persist === true) {
+			$policy->recordOverride(object: $created, matches: $matches);
+		}
+	}//end recordDuplicateOverride()
 
 	/**
 	 * Record the soft-uniqueness warnings of a create.
@@ -3152,22 +3197,8 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	#[\Override]
 	public function assertMayUpdateRelated(ObjectEntity $target): void {
-		$register = $target->getRegister();
-		if ($register !== null) {
-			$register = (string)$register;
-		}
-
 		$rbac = in_array(needle: false, haystack: $this->cascade()->cascadeScopes, strict: true) === false;
-		$this->permissionHandler->checkPermission(
-			schema: $this->getCachedSchema(schemaId: (string)$target->getSchema()),
-			action: 'update',
-			options: new PermissionCheckOptions(
-				objectOwner: $target->getOwner(),
-				object: $target,
-				register: $register
-			),
-			_rbac: $rbac
-		);
+		$this->checkRelatedUpdatePermission(target: $target, rbac: $rbac);
 
 		// The read filter admits the Default Organisation's shipped configuration
 		// from any organisation; writing back into it stays with that organisation.
@@ -3175,6 +3206,32 @@ class SaveObject implements SaveObjectInterface {
 			throw new NotAuthorizedException(message: 'You may not change this object.');
 		}
 	}//end assertMayUpdateRelated()
+
+	/**
+	 * Check the caller's schema-level update permission on a related object.
+	 *
+	 * @param ObjectEntity $target The related object the cascade would write.
+	 * @param bool         $rbac   Whether role-based access control applies.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When the caller may not update the object.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function checkRelatedUpdatePermission(ObjectEntity $target, bool $rbac): void {
+		$register = $target->getRegister();
+		if ($register !== null) {
+			$register = (string)$register;
+		}
+
+		$this->permissionHandler->checkPermission(
+			schema: $this->getCachedSchema(schemaId: (string)$target->getSchema()),
+			action: 'update',
+			options: new PermissionCheckOptions(objectOwner: $target->getOwner(), object: $target, register: $register),
+			_rbac: $rbac
+		);
+	}//end checkRelatedUpdatePermission()
 
 	/**
 	 * Resolve the soft-uniqueness checker from the app container, or null when
@@ -4042,6 +4099,25 @@ class SaveObject implements SaveObjectInterface {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	private function prepareNewObject(ObjectSaveCall $call): ObjectEntity {
+		// Prepare the object for creation (WITHOUT file processing yet).
+		$preparedObject = $this->prepareObjectForCreation(
+			objectEntity: $this->newObjectEntity(call: $call),
+			creation: new ObjectCreation(schema: $call->schema, payload: new ObjectPayload(data: $call->data, selfData: $call->selfData), flags: $call->flags)
+		);
+
+		return $this->applyArchivalOnCreate(schema: $call->schema, preparedObject: $preparedObject);
+	}//end prepareNewObject()
+
+	/**
+	 * A new, empty object entity in the call's register and schema, stamped now.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return ObjectEntity The entity, with the call's uuid when it names one.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function newObjectEntity(ObjectSaveCall $call): ObjectEntity {
 		$objectEntity = new ObjectEntity();
 		$objectEntity->setRegister((string)$call->registerId);
 		$objectEntity->setSchema((string)$call->schemaId);
@@ -4053,14 +4129,8 @@ class SaveObject implements SaveObjectInterface {
 			$objectEntity->setUuid($call->uuid);
 		}
 
-		// Prepare the object for creation (WITHOUT file processing yet).
-		$preparedObject = $this->prepareObjectForCreation(
-			objectEntity: $objectEntity,
-			creation: new ObjectCreation(schema: $call->schema, payload: new ObjectPayload(data: $call->data, selfData: $call->selfData), flags: $call->flags)
-		);
-
-		return $this->applyArchivalOnCreate(schema: $call->schema, preparedObject: $preparedObject);
-	}//end prepareNewObject()
+		return $objectEntity;
+	}//end newObjectEntity()
 
 	/**
 	 * Apply the schema's archival metadata to a new object, when retention is available.
@@ -4081,18 +4151,34 @@ class SaveObject implements SaveObjectInterface {
 			return $preparedObject;
 		}
 
-		$retentionService->guardClassificationOverride(
-			schema: $schema,
-			data: $preparedObject->getObject()
-		);
+		$retentionService->guardClassificationOverride(schema: $schema, data: $preparedObject->getObject());
 
+		return $this->archivalMetadataOrUnchanged(retentionService: $retentionService, schema: $schema, preparedObject: $preparedObject);
+	}//end applyArchivalOnCreate()
+
+	/**
+	 * The object with its archival metadata, or unchanged (and logged) when applying it fails.
+	 *
+	 * @param RecordRetentionStampsInterface $retentionService The retention service.
+	 * @param Schema                         $schema           The object's schema.
+	 * @param ObjectEntity                   $preparedObject   The prepared object.
+	 *
+	 * @return ObjectEntity The object with its archival metadata, or the prepared object.
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function archivalMetadataOrUnchanged(
+		RecordRetentionStampsInterface $retentionService,
+		Schema $schema,
+		ObjectEntity $preparedObject
+	): ObjectEntity {
 		try {
 			return $retentionService->applyArchivalMetadata($preparedObject, $schema);
 		} catch (\Throwable $e) {
 			$this->logger->debug('[SaveObject] Skipping archival metadata: ' . $e->getMessage());
 			return $preparedObject;
 		}
-	}//end applyArchivalOnCreate()
+	}//end archivalMetadataOrUnchanged()
 
 	/**
 	 * Put a saved object's name in the name cache, scoped to its organisation (SEC-CTRL-2).
@@ -4653,24 +4739,36 @@ class SaveObject implements SaveObjectInterface {
 			incoming: $preparation->payload->data
 		);
 
-		// A property the writer may not read was stripped from what they were
-		// shown, so omitting it is not a request to clear it (openregister#4170);
-		// one they may not update cannot be cleared by omission either, since that
-		// is the write the property rule refuses. Both are carried forward. The
-		// rules are asked of the stored record; the values come from $oldData.
-		return array_values(
-			array_unique(
-				array_merge(
-					$omittedWriteOnly,
-					$this->propertyRbacHandler->collectOmittedProtectedProperties(update: new ProtectedCarryForward(
-						schema: $preparation->schema,
-						incoming: $preparation->payload->data,
-						stored: $storedRecord
-					))
-				)
+		$omittedProtected = $this->omittedProtectedPaths(preparation: $preparation, storedRecord: $storedRecord);
+
+		return array_values(array_unique(array_merge($omittedWriteOnly, $omittedProtected)));
+	}//end omittedCarryForwardPaths()
+
+	/**
+	 * The properties an update omits that the writer may not read or may not update.
+	 *
+	 * A property the writer may not read was stripped from what they were
+	 * shown, so omitting it is not a request to clear it (openregister#4170);
+	 * one they may not update cannot be cleared by omission either, since that
+	 * is the write the property rule refuses. Both are carried forward. The
+	 * rules are asked of the stored record; the values come from $oldData.
+	 *
+	 * @param UpdatePreparation    $preparation  The schema and the incoming data.
+	 * @param array<string, mixed> $storedRecord The stored record as property rules see it.
+	 *
+	 * @return array The omitted protected paths.
+	 *
+	 * @spec openspec/specs/row-field-level-security/spec.md
+	 */
+	private function omittedProtectedPaths(UpdatePreparation $preparation, array $storedRecord): array {
+		return $this->propertyRbacHandler->collectOmittedProtectedProperties(
+			update: new ProtectedCarryForward(
+				schema: $preparation->schema,
+				incoming: $preparation->payload->data,
+				stored: $storedRecord
 			)
 		);
-	}//end omittedCarryForwardPaths()
+	}//end omittedProtectedPaths()
 
 	/**
 	 * The relations of an object's prepared data, a failure raised as a relation-processing error.
@@ -4944,16 +5042,7 @@ class SaveObject implements SaveObjectInterface {
 	 */
 	private function refuseOwnerClaim(ObjectEntity $objectEntity, array $selfData): void {
 		$requested = self::requestedOwner(selfData: $selfData);
-		if ($requested === null) {
-			return;
-		}
-
-		$actor = $this->userSession->getUser()?->getUID();
-		if ($actor === null || $requested === $actor) {
-			return;
-		}
-
-		if (self::isStoredOwner(objectEntity: $objectEntity, requested: $requested) === true) {
+		if ($requested === null || $this->mayNameOwner(objectEntity: $objectEntity, requested: $requested) === true) {
 			return;
 		}
 
@@ -4961,6 +5050,25 @@ class SaveObject implements SaveObjectInterface {
 			message: 'An owner cannot be set through a save. Use the ownership endpoint to hand a record over.'
 		);
 	}//end refuseOwnerClaim()
+
+	/**
+	 * Whether a save may name this owner: no signed-in actor, the actor itself, or the stored owner unchanged.
+	 *
+	 * @param ObjectEntity $objectEntity The entity being written.
+	 * @param string       $requested    The owner the caller's `@self` block names.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/object-ownership/spec.md
+	 */
+	private function mayNameOwner(ObjectEntity $objectEntity, string $requested): bool {
+		$actor = $this->userSession->getUser()?->getUID();
+		if ($actor === null || $requested === $actor) {
+			return true;
+		}
+
+		return self::isStoredOwner(objectEntity: $objectEntity, requested: $requested);
+	}//end mayNameOwner()
 
 	/**
 	 * The owner a `@self` block asks for: a non-empty string, else null (absent, or an echoed non-string value).
@@ -5289,11 +5397,7 @@ class SaveObject implements SaveObjectInterface {
 		$status = ($save->status ?? new BatchOperationStatus());
 		$status->start();
 
-		$run = new StreamRun();
-		$run->register = $save->register;
-		$run->schema = $save->schema;
-		$run->status = $status;
-		$run->dryRun = $save->dryRun;
+		$run = self::newStreamRun(save: $save, status: $status);
 
 		// Position in the submitted batch. A failed create has no UUID yet, so
 		// this is the only thing that lets a caller identify the row it lost
@@ -5302,14 +5406,48 @@ class SaveObject implements SaveObjectInterface {
 		foreach ($save->rows as $row) {
 			$run->rowIndex++;
 			$run->row = $row;
-			$cacheBefore = $this->referenceExistence()->verdictCount();
-			$this->saveStreamRow(run: $run);
-			$this->recordReferenceCacheUse(status: $status, cacheBefore: $cacheBefore);
+			$this->saveCountedStreamRow(run: $run, status: $status);
 		}
 
 		$status->complete();
 		return $status;
 	}//end saveObjectsStreaming()
+
+	/**
+	 * The run state of a streamed batch, before its first row.
+	 *
+	 * @param StreamingSave        $save   The register and schema context of the batch.
+	 * @param BatchOperationStatus $status The status the batch reports into.
+	 *
+	 * @return StreamRun
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 */
+	private static function newStreamRun(StreamingSave $save, BatchOperationStatus $status): StreamRun {
+		$run = new StreamRun();
+		$run->register = $save->register;
+		$run->schema = $save->schema;
+		$run->status = $status;
+		$run->dryRun = $save->dryRun;
+
+		return $run;
+	}//end newStreamRun()
+
+	/**
+	 * Save the run's current row and add its reference-cache use to the batch status.
+	 *
+	 * @param StreamRun            $run    The run state, holding the current row.
+	 * @param BatchOperationStatus $status The status the batch reports into.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 */
+	private function saveCountedStreamRow(StreamRun $run, BatchOperationStatus $status): void {
+		$cacheBefore = $this->referenceExistence()->verdictCount();
+		$this->saveStreamRow(run: $run);
+		$this->recordReferenceCacheUse(status: $status, cacheBefore: $cacheBefore);
+	}//end saveCountedStreamRow()
 
 	/**
 	 * Save one streamed row and record its outcome, or its failure without stopping the batch.
