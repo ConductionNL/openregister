@@ -7713,6 +7713,7 @@ Service/Query/QueriedSchema.php,,Service,,,,,Core
 Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/ConfidentialityReading.php,,Service,,,,,Core
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
+Controller/Support/IntegrationEntityCall.php,,Controller,,,,,Integrations
 Service/Credential/CredentialProviderGuard.php,,Service,,,,,Integrations
 Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
