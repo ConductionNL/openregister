@@ -18,7 +18,6 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Quality\QualityAuditPassRunner;
 use OCA\OpenRegister\Service\Quality\QualityAuditService;
 use OCA\OpenRegister\Service\Quality\QualityAuditStores;
-use OCA\OpenRegister\Service\Quality\QualityScopeMappers;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -27,7 +26,6 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\Quality\QualityAuditService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Quality\QualityAuditStores::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Quality\QualityScopeMappers::class)]
 final class QualityAuditServiceTargetFaultsTest extends TestCase {
 
 	/**
@@ -44,7 +42,8 @@ final class QualityAuditServiceTargetFaultsTest extends TestCase {
 		$service = new QualityAuditService(
 			new QualityAuditStores($this->createMock(QualityAuditMapperInterface::class), $this->createMock(QualityAuditRunMapperInterface::class)),
 			$this->getMockBuilder(QualityAuditPassRunner::class)->disableOriginalConstructor()->getMock(),
-			new QualityScopeMappers($schemas, $registers),
+			$schemas,
+			$registers,
 			$this->createMock(LoggerInterface::class)
 		);
 

@@ -31,7 +31,6 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
-use OCA\OpenRegister\Service\RegisterSchemaMappers;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -95,12 +94,13 @@ class BundleManageGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param RegisterSchemaMappers $mappers Find every existing register and schema an identifier could name.
-	 * @param BundleManageCaller    $caller  The person installing: their session, groups and administrator status.
+	 * @param RegisterMapperInterface $registerMapper Finds every existing register an identifier could name.
+	 * @param SchemaMapperInterface   $schemaMapper   Finds every existing schema an identifier could name.
+	 * @param BundleManageCaller      $caller         The person installing: their session, groups and administrator status.
 	 */
-	public function __construct(RegisterSchemaMappers $mappers, BundleManageCaller $caller) {
-		$this->registerMapper = $mappers->registerMapper;
-		$this->schemaMapper   = $mappers->schemaMapper;
+	public function __construct(RegisterMapperInterface $registerMapper, SchemaMapperInterface $schemaMapper, BundleManageCaller $caller) {
+		$this->registerMapper = $registerMapper;
+		$this->schemaMapper   = $schemaMapper;
 		$this->userSession    = $caller->userSession;
 		$this->groupManager   = $caller->groupManager;
 	}//end __construct()

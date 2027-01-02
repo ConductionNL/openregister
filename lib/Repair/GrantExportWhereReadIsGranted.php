@@ -86,7 +86,13 @@ class GrantExportWhereReadIsGranted implements IRepairStep {
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {
-		$schemas = (new SchemaListing(schemaMapper: $this->schemaMapper, logger: $this->logger))->allOrSkip(step: 'GrantExportWhereReadIsGranted');
+		try {
+			$schemas = $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			$this->logger->info('[GrantExportWhereReadIsGranted] Could not list schemas, skipping: ' . $e->getMessage());
+			$schemas = null;
+		}
+
 		if ($schemas === null) {
 			return;
 		}
