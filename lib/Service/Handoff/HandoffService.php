@@ -743,13 +743,28 @@ class HandoffService implements HandoffServiceInterface {
 
 		$entries = [];
 		foreach ($annotation as $entry) {
-			if (is_array($entry) === true && is_string($entry['id'] ?? null) === true) {
+			if ($this->isSingleObjectEntry(entry: $entry) === true) {
 				$entries[] = $entry;
 			}
 		}
 
 		return $entries;
 	}//end declaredHandoffs()
+
+	/**
+	 * Whether an annotation entry is a single-object handoff: an object with an id and no `aggregate` block.
+	 *
+	 * Aggregate entries run only through HandoffAggregateService; offering one here would run it against one member.
+	 *
+	 * @param mixed $entry The raw entry.
+	 *
+	 * @return bool True when this service may list and run it.
+	 *
+	 * @spec openspec/specs/semantic-object-handoff/spec.md
+	 */
+	private function isSingleObjectEntry(mixed $entry): bool {
+		return is_array($entry) === true && is_string($entry['id'] ?? null) === true && isset($entry['aggregate']) === false;
+	}//end isSingleObjectEntry()
 
 	/**
 	 * One declared handoff entry by id, or null.
