@@ -97,14 +97,9 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	/**
 	 * Entry buffers keyed by job class.
 	 *
-	 * @var array<array-key, array{
-	 *     entries: array<int, array<string, mixed>>,
-	 *     causes: array<int, CauseFrame|null>,
-	 *     dedupe: array<string, bool>,
-	 *     chunkSize: int
-	 * }>
+	 * @var DeferralBuffers
 	 */
-	private array $buffers = [];
+	private readonly DeferralBuffers $buffers;
 
 	/**
 	 * Whether the shutdown flush has been registered for this request.
@@ -150,6 +145,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		private readonly DeferralQueueServices $queue,
 		private readonly ?int $argumentLimit = null,
 	) {
+		$this->buffers = new DeferralBuffers();
 	}//end __construct()
 
 	/**
@@ -245,9 +241,9 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		$jobClass = $deferred->jobClass;
 		try {
 			$this->captureActor();
-			$this->ensureBuffer(jobClass: $jobClass, chunkSize: $options->chunkSize);
+			$this->buffers->open(jobClass: $jobClass, chunkSize: $options->chunkSize);
 
-			if ($this->isDuplicate(jobClass: $jobClass, dedupeKey: $options->dedupeKey) === true) {
+			if ($this->buffers->isDuplicate(jobClass: $jobClass, dedupeKey: $options->dedupeKey) === true) {
 				return;
 			}
 
@@ -272,8 +268,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * @return void
 	 */
 	private function buffer(string $jobClass, array $entry): void {
-		$this->buffers[$jobClass]['entries'][] = $entry;
-		$this->buffers[$jobClass]['causes'][]  = DeferredCauseSegments::now();
+		$this->buffers->add(jobClass: $jobClass, entry: $entry, cause: DeferredCauseSegments::now());
 	}//end buffer()
 
 	/**
@@ -297,46 +292,6 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	}//end logBufferFailure()
 
 	/**
-	 * Open the buffer of a job class on its first entry; its chunk size is fixed then.
-	 *
-	 * @param string $jobClass  The job class.
-	 * @param int    $chunkSize The requested chunk size (at least 1 is used).
-	 *
-	 * @return void
-	 */
-	private function ensureBuffer(string $jobClass, int $chunkSize): void {
-		if (isset($this->buffers[$jobClass]) === false) {
-			$this->buffers[$jobClass] = [
-				'entries' => [],
-				'causes' => [],
-				'dedupe' => [],
-				'chunkSize' => max(1, $chunkSize),
-			];
-		}
-	}//end ensureBuffer()
-
-	/**
-	 * Whether the dedupe key was already buffered for this job class; marks it seen otherwise.
-	 *
-	 * @param string      $jobClass  The job class.
-	 * @param string|null $dedupeKey The dedupe key, or null for none.
-	 *
-	 * @return bool
-	 */
-	private function isDuplicate(string $jobClass, ?string $dedupeKey): bool {
-		if ($dedupeKey === null) {
-			return false;
-		}
-
-		if (isset($this->buffers[$jobClass]['dedupe'][$dedupeKey]) === true) {
-			return true;
-		}
-
-		$this->buffers[$jobClass]['dedupe'][$dedupeKey] = true;
-		return false;
-	}//end isDuplicate()
-
-	/**
 	 * Flush the buffer of a job class once it holds a full chunk.
 	 *
 	 * @param string $jobClass The job class.
@@ -344,7 +299,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * @return void
 	 */
 	private function flushWhenFull(string $jobClass): void {
-		if (count($this->buffers[$jobClass]['entries']) >= $this->buffers[$jobClass]['chunkSize']) {
+		if ($this->buffers->isFull(jobClass: $jobClass) === true) {
 			$this->flushBuffer(jobClass: $jobClass);
 		}
 	}//end flushWhenFull()
@@ -361,7 +316,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 */
 	#[\Override]
 	public function flushAll(): void {
-		foreach (array_keys($this->buffers) as $jobClass) {
+		foreach ($this->buffers->jobClasses() as $jobClass) {
 			$this->flushBuffer(jobClass: $jobClass);
 		}
 	}//end flushAll()
@@ -391,15 +346,10 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 * @spec openspec/specs/event-driven-architecture/spec.md#requirement-a-deferred-listener-chunk-fits-the-job-argument-limit
 	 */
 	private function flushBuffer(string $jobClass): void {
-		$entries = ($this->buffers[$jobClass]['entries'] ?? []);
+		['entries' => $entries, 'causes' => $causes] = $this->buffers->take(jobClass: $jobClass);
 		if (count($entries) === 0) {
 			return;
 		}
-
-		$causes = ($this->buffers[$jobClass]['causes'] ?? []);
-		$this->buffers[$jobClass]['entries'] = [];
-		$this->buffers[$jobClass]['causes'] = [];
-		$this->buffers[$jobClass]['dedupe'] = [];
 
 		foreach (DeferredCauseSegments::split(entries: $entries, causes: $causes) as $segment) {
 			foreach ($this->chunksUnderLimit(jobClass: $jobClass, segment: $segment) as $chunk) {
@@ -580,7 +530,7 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	 */
 	private function enqueue(string $jobClass, array $segment): void {
 		$entries = $segment['entries'];
-		$context = $this->contextFor(entries: $entries, cause: $segment['cause']);
+		$context = $this->contextFor(segment: $segment);
 		try {
 			$this->queue->jobList->add($jobClass, $context->toJobArguments());
 		} catch (\Throwable $e) {
@@ -594,17 +544,17 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 	/**
 	 * The job arguments' context: the captured actor, the chunk's entries and its cause.
 	 *
-	 * @param array<int, array<string, mixed>> $entries The chunk's entries.
-	 * @param CauseFrame|null                  $cause   The cause the job carries, null for a person's.
+	 * @param array{entries: array<int, array<string, mixed>>, cause: CauseFrame|null} $segment The chunk's entries and the cause
+	 *                                                                          the job carries (null for a person's).
 	 *
 	 * @return DeferredListenerContext
 	 */
-	private function contextFor(array $entries, ?CauseFrame $cause): DeferredListenerContext {
+	private function contextFor(array $segment): DeferredListenerContext {
 		return new DeferredListenerContext(
 			userId: $this->capturedUserId,
 			orgUuid: $this->capturedOrgUuid,
-			entries: $entries,
-			cause: $cause
+			entries: $segment['entries'],
+			cause: $segment['cause']
 		);
 	}//end contextFor()
 
