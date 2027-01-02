@@ -236,7 +236,8 @@ class RelationCascadeHandler implements SchemaReferenceResolverInterface {
 
 		$lookup = new EntityLookup(
 			kind: 'register',
-			find: fn (string $id) => $this->registerMapper->find(id: $id),
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			find: fn (string $id) => $this->registerMapper->find(id: $id, _rbac: false),
 			findAll: fn () => $this->registerMapper->findAll()
 		);
 

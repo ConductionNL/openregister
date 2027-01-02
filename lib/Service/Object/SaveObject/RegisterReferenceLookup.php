@@ -77,7 +77,8 @@ final class RegisterReferenceLookup {
 		}
 
 		try {
-			return (string)$this->registerMapper->find($identifier)->getId();
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			return (string)$this->registerMapper->find($identifier, _rbac: false)->getId();
 		} catch (DoesNotExistException $e) {
 			return null;
 		}

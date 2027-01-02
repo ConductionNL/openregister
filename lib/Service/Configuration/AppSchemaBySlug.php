@@ -111,7 +111,8 @@ final class AppSchemaBySlug
 		try {
 			// Stays global: a diagnostic on the app-scoped path, reached only when the import has no register
 			// schema ids.
-			return $this->schemaMapper->find($slug, _multitenancy: false)->getApplication();
+			// Import read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($slug, _rbac: false, _multitenancy: false)->getApplication();
 		} catch (\Throwable $ignore) {
 			// No pre-existing schema (or ambiguous) — nothing to warn about.
 			$this->logger->debug(

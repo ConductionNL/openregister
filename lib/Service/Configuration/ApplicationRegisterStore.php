@@ -292,7 +292,8 @@ final class ApplicationRegisterStore {
 	 */
 	private function listedSchemaSlug(int $schemaId): ?string {
 		try {
-			return $this->schemaMapper->find($schemaId, _multitenancy: false)->getSlug();
+			// Import read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaId, _rbac: false, _multitenancy: false)->getSlug();
 		} catch (\Throwable $ignore) {
 			return null;
 		}

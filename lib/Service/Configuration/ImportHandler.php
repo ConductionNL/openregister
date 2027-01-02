@@ -1539,7 +1539,8 @@ class ImportHandler {
 	 */
 	private function noteSlugOutsideRegisterScope(mixed $slug): void {
 		try {
-			$foreign = $this->schemaMapper->find($slug, _multitenancy: false);
+			// Import read: the definition serves this step's own work (register-schema-read-rbac).
+			$foreign = $this->schemaMapper->find($slug, _rbac: false, _multitenancy: false);
 			$this->noteForeignSchemaId(slug: $slug, foreignId: $foreign->getId());
 		} catch (\Throwable $ignore) {
 			// No pre-existing schema anywhere (or ambiguous) — nothing to note.
@@ -1592,7 +1593,8 @@ class ImportHandler {
 	private function resolveSchemaGlobally(array $data, SchemaImportOptions $options): ?Schema {
 		try {
 			// Stays global: the legacy fallback for an import with neither register schema ids nor an app id.
-			return $this->schemaMapper->find($data['slug'], _multitenancy: false);
+			// Import read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->schemaMapper->find($data['slug'], _rbac: false, _multitenancy: false);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
 			$msg = "Schema '{$data['slug']}' not found, will create new one";
 			$this->logger->debug(message: '[ImportHandler] ' . $msg, context: ['file' => __FILE__, 'line' => __LINE__]);
@@ -1958,7 +1960,8 @@ class ImportHandler {
 		}
 
 		try {
-			$existingRegister = $this->registerMapper->find($registerSlug, _multitenancy: false);
+			// Import read: the definition serves this step's own work (register-schema-read-rbac).
+			$existingRegister = $this->registerMapper->find($registerSlug, _rbac: false, _multitenancy: false);
 			$config['register'] = $existingRegister->getId();
 			$this->registersMap[$registerSlug] = $existingRegister;
 		} catch (\OCP\AppFramework\Db\DoesNotExistException|ValidationException $e) {
