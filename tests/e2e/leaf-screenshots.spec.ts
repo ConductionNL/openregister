@@ -7,7 +7,7 @@
  * under docs/static/screenshots/integrations/{id}.png.
  *
  * The standalone integrations page this used to drive is gone; the detail
- * page's integrations tab renders the same registry-driven widget.
+ * page's object sidebar renders one tab per registry provider.
  *
  * Run:
  *   NEXTCLOUD_URL=http://localhost:8080 npx playwright test \
@@ -46,9 +46,9 @@ test.describe('Per-leaf screenshot harness', () => {
 		//    going through the login form. NC accepts Basic auth and
 		//    sets the session cookie on the first authenticated page hit.
 		await page.goto(
-			// HASH form — the router runs in hash mode (src/main.js); the
-			// path-form URL renders the dashboard instead of the object.
-			`${baseURL}/index.php/apps/openregister/#${ObjectDetail(
+			// Path form: the router runs in history mode (createWebHistory in
+			// src/main.js), so the detail route follows the app base directly.
+			`${baseURL}/index.php/apps/openregister${ObjectDetail(
 				REGISTER,
 				SCHEMA,
 				OBJECT_ID,
@@ -106,6 +106,12 @@ test.describe('Per-leaf screenshot harness', () => {
 			'registry should advertise ≥18 providers',
 		).toBeGreaterThanOrEqual(18)
 
+		// 4b. The leaf tabs live in the detail page's object sidebar
+		//     (`cn-object-sidebar`), which starts closed.
+		const openSidebar = page.getByRole('button', { name: 'Open sidebar' })
+		await expect(openSidebar).toBeVisible({ timeout: 15_000 })
+		await openSidebar.click()
+
 		// 5. Take an overview screenshot of the integrations strip first.
 		await page.screenshot({
 			path: path.join(SCREENSHOT_DIR, '_overview.png'),
@@ -115,9 +121,10 @@ test.describe('Per-leaf screenshot harness', () => {
 		// 6. Walk every provider, click its tab, wait for the inner
 		//    CnIntegrationTab to finish loading, then screenshot.
 		for (const provider of providers) {
-			// Bootstrap-vue BTab titles render as <a role="tab">title</a>.
+			// The object sidebar gives every provider tab a stable data-testid.
 			const tab = page
-				.locator(`role=tab[name="${provider.label || provider.id}"]`)
+				.getByTestId('cn-object-sidebar')
+				.locator(`[data-testid="cn-object-sidebar-tab-${provider.id}"]`)
 				.first()
 			if ((await tab.count()) === 0) {
 				console.warn(`[leaf-screenshots] tab not found for ${provider.id}`)

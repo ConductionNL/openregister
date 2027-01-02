@@ -14,8 +14,8 @@ import type { APIRequestContext } from '@playwright/test'
  * the action the notes tab offers is the one under test, and the lock is read
  * back from the API afterwards.
  *
- * The record is opened on the object detail page, whose tabbed integration
- * widget has the Notes tab (`CnNotesTab`).
+ * The record is opened on the object detail page, whose object sidebar
+ * (`cn-object-sidebar`) has the Notes tab (`CnNotesTab`).
  *
  * HERMETIC: it creates its own schema, register and record and removes them.
  */
@@ -114,11 +114,22 @@ test.describe('a note can be locked from the notes tab', () => {
 	test('the author locks a note with a heading and its edit control is gone', async ({
 		page,
 	}) => {
+		// History-mode route (createWebHistory in src/main.js): no `#`.
 		await page.goto(
-			`/index.php/apps/openregister/#/objects/${registerId}/${schemaId}/${uuid}`,
+			`/index.php/apps/openregister/objects/${registerId}/${schemaId}/${uuid}`,
+			{ waitUntil: 'domcontentloaded' },
 		)
 
-		const notesTab = page.getByRole('tab', { name: /^(Notes|Notities)/ }).first()
+		// The leaf tabs live in the object sidebar of the detail page
+		// (`cn-object-sidebar`), which starts closed.
+		const openSidebar = page.getByRole('button', { name: /^(Open sidebar|Zijbalk openen)/ })
+		await expect(openSidebar).toBeVisible({ timeout: 30_000 })
+		await openSidebar.click()
+
+		const notesTab = page
+			.getByTestId('cn-object-sidebar')
+			.getByRole('tab', { name: /^(Notes|Notities)/ })
+			.first()
 		await expect(notesTab).toBeVisible({ timeout: 30_000 })
 		await notesTab.click()
 
