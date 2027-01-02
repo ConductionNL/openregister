@@ -275,7 +275,8 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 		$result = $this->groupedQuery(column: $column, criteria: ($criteria ?? new SearchTrailCriteria()))->executeQuery();
 		$counts = [];
 		while (($row = $result->fetch()) !== false) {
-			$counts[(string)($row[$column] ?? '')] = (int)$row['total'];
+			$key = (string)($row[$column] ?? '');
+			$counts[$key] = (($counts[$key] ?? 0) + (int)$row['total']);
 		}
 
 		$result->closeCursor();
@@ -519,7 +520,7 @@ class SearchTrailMapper extends QBMapper implements SearchTrailMapperInterface, 
 			// Build the delete query to remove expired search trail logs that have the 'expires' column set.
 			$qb->delete($this->getTableName())
 				->where($qb->expr()->isNotNull('expires'))
-				->andWhere($qb->expr()->lt('expires', $qb->createFunction('NOW()')));
+				->andWhere($qb->expr()->lt('expires', $qb->createFunction('CURRENT_TIMESTAMP')));
 
 			// Execute the query and get the number of affected rows.
 			$result = $qb->executeStatement();
