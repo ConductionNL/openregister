@@ -212,3 +212,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL
 2026-12-30T05:25:51Z rn-2 end ConductionNL/pipelinq#6562 started the Image run on the seed-check branch (52683109075), still building; 8 reviews approved
 - 2026-12-30T05:25:51Z rn-2 run-end 46m reason:other: 45 minutes used; reviewed 8 PRs (learniq#4281, openregister#22069 #22067 #22066 #22065 #22088 #16642, versioniq#1546, buildiq#2905, humaniq#2124), pipelinq#6562 awaiting its Image run stories:ConductionNL/pipelinq#6562
+2027-01-02T09:43:15Z rn-2 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
