@@ -247,12 +247,22 @@ namespace OCA\OpenRegister\Service\Schemas {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface SemanticTypeResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
 	}
 }
 
 namespace OCA\OpenRegister\Service {
 	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface TenantLogRedactorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantLogRedactorInterface {
 	}
 }
 

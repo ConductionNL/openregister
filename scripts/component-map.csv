@@ -5306,7 +5306,6 @@ Service/SearchTrailServiceInterface.php,,Service,,,,,Compliance
 Service/SearchTrailStatistics.php,,Service,,,,,Compliance
 Service/SearchTrailUserAgentParser.php,,Service,,,,,Compliance
 Service/SemanticTypeQuery.php,,Service,,,,,Core
-Service/SemanticTypeResolverInterface.php,,Service,,,,,Core
 Service/SequenceScope.php,,Service,,,,,Processes
 Service/SequenceServiceInterface.php,,Service,,,,,Processes
 Service/ServiceBootstrap.php,,Service,,,,,Core
@@ -5333,7 +5332,7 @@ Service/TenantLifecycleServiceInterface.php,,Service,,,,,Core
 Service/TenantEnvironmentInterface.php,,Service,,,,,Core
 Kernel/Contracts/Core/TenantStatusInterface.php,,Service,,,,,Core
 Service/TenantTransitionsInterface.php,,Service,,,,,Core
-Service/TenantLogRedactorInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TenantLogRedactorInterface.php,,Kernel,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
 Service/TimeTrackerLinkServiceInterface.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/AnonymousRedactionInterface.php,,Kernel,,,,,Core
@@ -7329,6 +7328,7 @@ Controller/Support/ScopeCatalogue.php,,Controller,,,,,Core
 Search/Service/Reporting/ReportGroupedColumns.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupedSection.php,,Search,,,,,Search
 Search/Service/Reporting/ReportGroupedTable.php,,Search,,,,,Search
+Search/Service/Reporting/ReportLevelColumns.php,,Search,,,,,Search
 Search/Service/Reporting/JsonReportWriter.php,,Search,,,,,Search
 Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
