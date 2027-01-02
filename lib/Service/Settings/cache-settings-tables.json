@@ -1,0 +1,131 @@
+{
+    "clearTargets": {
+        "all": [
+            "object",
+            "schema",
+            "facet",
+            "distributed",
+            "names"
+        ],
+        "object": [
+            "object"
+        ],
+        "schema": [
+            "schema"
+        ],
+        "facet": [
+            "facet"
+        ],
+        "distributed": [
+            "distributed"
+        ],
+        "names": [
+            "names"
+        ]
+    },
+    "serviceFields": {
+        "entries": [
+            "entries",
+            0
+        ],
+        "hits": [
+            "hits",
+            0
+        ],
+        "requests": [
+            "requests",
+            0
+        ],
+        "memoryUsage": [
+            "memoryUsage",
+            0
+        ]
+    },
+    "nameFields": {
+        "cache_size": [
+            "name_cache_size",
+            0
+        ],
+        "hit_rate": [
+            "name_hit_rate",
+            0.0
+        ],
+        "hits": [
+            "name_hits",
+            0
+        ],
+        "misses": [
+            "name_misses",
+            0
+        ],
+        "warmups": [
+            "name_warmups",
+            0
+        ]
+    },
+    "emptyObjectStats": {
+        "entries": 0,
+        "hits": 0,
+        "requests": 0,
+        "memoryUsage": 0,
+        "name_cache_size": 0,
+        "name_hit_rate": 0.0,
+        "name_hits": 0,
+        "name_misses": 0,
+        "name_warmups": 0
+    },
+    "untrackedService": {
+        "entries": 0,
+        "hits": 0,
+        "requests": 0,
+        "memoryUsage": 0
+    },
+    "unavailableStats": {
+        "overview": {
+            "totalCacheSize": 0,
+            "totalCacheEntries": 0,
+            "overallHitRate": 0.0,
+            "averageResponseTime": 0.0,
+            "cacheEfficiency": 0.0
+        },
+        "services": {
+            "object": {
+                "entries": 0,
+                "hits": 0,
+                "requests": 0,
+                "memoryUsage": 0
+            },
+            "schema": {
+                "entries": 0,
+                "hits": 0,
+                "requests": 0,
+                "memoryUsage": 0
+            },
+            "facet": {
+                "entries": 0,
+                "hits": 0,
+                "requests": 0,
+                "memoryUsage": 0
+            }
+        },
+        "names": {
+            "cache_size": 0,
+            "hit_rate": 0.0,
+            "hits": 0,
+            "misses": 0,
+            "warmups": 0,
+            "enabled": false
+        },
+        "distributed": {
+            "type": "none",
+            "backend": "Unknown",
+            "available": false
+        },
+        "performance": {
+            "averageHitTime": 0,
+            "averageMissTime": 0,
+            "performanceGain": 0,
+            "optimalHitRate": 85.0
+        }
+    }
+}

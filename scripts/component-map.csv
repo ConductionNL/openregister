@@ -7816,6 +7816,7 @@ Service/Import/ImportSavedMappings.php,,Service,,,,,Configuration
 Service/Import/BaseImportTarget.php,,Service,,,,,Configuration
 Service/Import/BaseImportWriteMode.php,,Service,,,,,Configuration
 Service/Import/BaseColumnLink.php,,Service,,,,,Configuration
+Service/JwtTwigSandbox.php,,Service,,,,,Integrations
 Service/Flow/FlowInlineDeferral.php,,Service,,,,,Processes
 Service/Handoff/HandoffDrainMarks.php,,Service,,,,,Integrations
 Service/JsonLd/JsonLdNodes.php,,Service,,,,,Core

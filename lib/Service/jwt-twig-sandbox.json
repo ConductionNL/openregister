@@ -1,0 +1,22 @@
+{
+    "_about": "What a user-authored JWT payload template may use (SSTI hardening, SEC-SVC-4): only what builds a claim set. `filters` come after Twig's common sandbox filters (TwigSandboxFilters::COMMON). The policy allows no method or property, whatever these lists hold.",
+    "tags": [
+        "if",
+        "for",
+        "set",
+        "apply"
+    ],
+    "filters": [
+        "merge",
+        "keys",
+        "escape",
+        "raw",
+        "json_encode"
+    ],
+    "functions": [
+        "max",
+        "min",
+        "range",
+        "date"
+    ]
+}
