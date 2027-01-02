@@ -416,14 +416,7 @@ class ChangeGateListener implements IEventListener {
 
 		$pending = ['base' => $base, 'key' => $this->nextKey(objectUuid: (string)$base->getUuid()), 'template' => $template];
 		$this->queuePending(change: $change, pending: $pending);
-		$this->audit?->held(
-			record: $base,
-			facts: new HeldChangeFacts(
-				chainKey: $change->chainKey,
-				draftKey: (string)$pending['key'],
-				actor: (string)$this->userSession->getUser()?->getUID()
-			)
-		);
+		$this->auditHeld(base: $base, chainKey: $change->chainKey, draftKey: (string)$pending['key']);
 
 		$event = $change->write->event;
 		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
@@ -710,6 +703,22 @@ class ChangeGateListener implements IEventListener {
 			context: ['key' => (string)$held['draft']->getDraftKey(), 'object' => $held['anchor']]
 		);
 	}//end discardRejected()
+
+	/**
+	 * Put a held change on the record's own audit trail.
+	 *
+	 * @param ObjectEntity $base     The record the change waits beside.
+	 * @param string       $chainKey The chain that holds it.
+	 * @param string       $draftKey The key of the pending change.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	private function auditHeld(ObjectEntity $base, string $chainKey, string $draftKey): void {
+		$actor = (string)$this->userSession->getUser()?->getUID();
+		$this->audit?->held(record: $base, facts: new HeldChangeFacts(chainKey: $chainKey, draftKey: $draftKey, actor: $actor));
+	}//end auditHeld()
 
 	/**
 	 * Put the rejection and its reason on the record's own audit trail.
