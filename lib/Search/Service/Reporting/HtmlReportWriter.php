@@ -65,8 +65,8 @@ class HtmlReportWriter {
 	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-3
 	 */
 	public function write(array $dashboard, array $resolvedWidgets): string {
-		$title = $this->escape(value: (string)($dashboard['titel'] ?? 'Dashboard'));
-		$description = $this->escape(value: (string)($dashboard['beschrijving'] ?? ''));
+		$title = $this->escape(value: (string)($dashboard['title'] ?? 'Dashboard'));
+		$description = $this->escape(value: (string)($dashboard['description'] ?? ''));
 		$generated = (new DateTime())->format(DateTime::ATOM);
 
 		$widgetsHtml = $this->renderWidgets(resolvedWidgets: $resolvedWidgets);
