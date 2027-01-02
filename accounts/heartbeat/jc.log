@@ -2854,6 +2854,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T00:50:29Z jc-8 end ConductionNL/shillinq#4289 OpenSpec change and draft template pushed on feature/4289/iv3-statement-report-template, claim kept
 - 2027-01-02T00:50:29Z jc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/pipelinq#6877,ConductionNL/dossiq#10845,ConductionNL/shillinq#4298,ConductionNL/shillinq#4289
 2027-01-02T00:41:08Z jc-7 note: openregister#24397 (promotion) conflicts with main and has no checks; claimed and released unreviewed, not enough time left to merge main into it
+2027-01-02T01:05:00Z jc-2 end PRs: shillinq#5557, pipelinq#7128, workspace-demo#477, integriq#6314, openregister#24422, openregister#24424; released design-system#1660 with notes
 2027-01-02T00:57:59Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T01:06:27Z jc-5 end ConductionNL/openregister#22982 PR #24425 adds admin/FG tests (code already correct)
 2027-01-02T01:06:27Z jc-5 run-end 30m reason:other: stories-pick next kept returning my own just-built story (continuation) after it went in-review; no other story reachable stories:ConductionNL/openregister#22982
+2027-01-02T01:01:03Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
