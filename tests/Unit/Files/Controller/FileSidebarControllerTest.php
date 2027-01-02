@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Files\Controller;
 
 use OCA\OpenRegister\Files\Controller\FileSidebarController;
+use OCA\OpenRegister\Files\Controller\Support\FileSidebarCaller;
 use OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices;
 use OCA\OpenRegister\Files\Service\FileSidebarService;
 use OCP\AppFramework\Http\JSONResponse;
@@ -71,7 +72,7 @@ class FileSidebarControllerTest extends TestCase {
 
 		$this->controller = new FileSidebarController(
 			$this->request,
-			new FileSidebarControllerServices($this->fileSidebarService, $this->rootFolder, $this->userSession, $this->logger)
+			new FileSidebarControllerServices($this->fileSidebarService, new FileSidebarCaller(rootFolder: $this->rootFolder, userSession: $this->userSession), $this->logger)
 		);
 	}//end setUp()
 
@@ -93,7 +94,7 @@ class FileSidebarControllerTest extends TestCase {
 
 		$controller = new FileSidebarController(
 			$this->request,
-			new FileSidebarControllerServices($this->fileSidebarService, $rootFolder, $session, $this->logger)
+			new FileSidebarControllerServices($this->fileSidebarService, new FileSidebarCaller(rootFolder: $rootFolder, userSession: $session), $this->logger)
 		);
 
 		$this->fileSidebarService->expects($this->never())->method('getObjectsForFile');

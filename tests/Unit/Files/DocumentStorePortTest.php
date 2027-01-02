@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Files;
 
-use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsOptions;
 use OCA\OpenRegister\Files\Service\File\ObjectFileMigrationSettings;
 use OCA\OpenRegister\Kernel\Contracts\Core\DocumentStoreInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
@@ -48,7 +48,7 @@ class DocumentStorePortTest extends TestCase {
 	}//end testTheConstantsKeepTheirValues()
 
 	public function testFilesCallersTypeAgainstThePort(): void {
-		foreach ([FileSettingsControllerServices::class, ObjectFileMigrationSettings::class] as $class) {
+		foreach ([FileSettingsOptions::class, ObjectFileMigrationSettings::class] as $class) {
 			$types = [];
 			foreach ((new ReflectionMethod($class, '__construct'))->getParameters() as $parameter) {
 				$types[$parameter->getName()] = ltrim((string)$parameter->getType(), '?');

@@ -6,6 +6,7 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Settings;
 
 use OCA\OpenRegister\Files\Controller\Settings\FileSettingsController;
 use OCA\OpenRegister\Files\Controller\Support\FileSettingsControllerServices;
+use OCA\OpenRegister\Files\Controller\Support\FileSettingsOptions;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\ProbeResult;
 use OCA\OpenRegister\Service\File\DocumentStore;
@@ -218,7 +219,7 @@ class FileSettingsControllerTest extends TestCase {
 	private function controllerWithStore(DocumentStore $store): FileSettingsController {
 		return new FileSettingsController(
 			$this->request,
-			new FileSettingsControllerServices($this->container, $this->settingsService, $this->logger, $store)
+			new FileSettingsControllerServices($this->container, $this->settingsService, $this->logger, new FileSettingsOptions(documentStore: $store))
 		);
 	}
 

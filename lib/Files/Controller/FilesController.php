@@ -2993,11 +2993,12 @@ class FilesController extends Controller {
 	/**
 	 * Restore a specific file version
 	 *
+	 * The version identifier is the route's `versionId` segment, read from the request.
+	 *
 	 * @param string $register Register slug
 	 * @param string $schema Schema slug
 	 * @param string $id Object ID
 	 * @param int $fileId File ID
-	 * @param string $versionId Version identifier
 	 *
 	 * @return JSONResponse
 	 *
@@ -3009,14 +3010,14 @@ class FilesController extends Controller {
 	 */
 	#[AnonRateLimit(limit: 30, period: 60)]
 	#[UserRateLimit(limit: 300, period: 60)]
-	public function restoreVersion(string $register, string $schema, string $id, int $fileId, string $versionId): JSONResponse {
+	public function restoreVersion(string $register, string $schema, string $id, int $fileId): JSONResponse {
 		$this->setObjectContext(register: $register, schema: $schema);
 
 		try {
 			// ADR-005 / gate-7: enforce object-level RBAC before restoring.
 			$route = new FileObjectRoute(register: $register, schema: $schema, id: $id);
 			$this->ensureObjectAccess(check: (new FileAccessCheck(route: $route))->onFile(fileId: $fileId));
-			return $this->restoreTarget(target: new FileActionTarget(object: $this->routedObject(id: $id), fileId: $fileId), versionId: $versionId);
+			return $this->restoreTarget(target: new FileActionTarget(object: $this->routedObject(id: $id), fileId: $fileId));
 		} catch (Exception $e) {
 			return $this->actionFailed(e: $e, status: $this->restoreFailureStatus(e: $e));
 		}
@@ -3025,13 +3026,15 @@ class FilesController extends Controller {
 	/**
 	 * Restore a version of the file, with its audit row and event.
 	 *
-	 * @param FileActionTarget $target    The file.
-	 * @param string           $versionId The version.
+	 * The version is the route's `versionId` segment.
+	 *
+	 * @param FileActionTarget $target The file.
 	 *
 	 * @return JSONResponse The restored file.
 	 */
-	private function restoreTarget(FileActionTarget $target, string $versionId): JSONResponse {
-		$file = $this->routedFile(object: $target->object, fileId: $target->fileId);
+	private function restoreTarget(FileActionTarget $target): JSONResponse {
+		$versionId = (string) $this->request->getParam('versionId', '');
+		$file      = $this->routedFile(object: $target->object, fileId: $target->fileId);
 		$this->actionHandlers()->getVersioningHandler()->restoreVersion($file, $versionId);
 		$version = ['versionId' => $versionId];
 
