@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use OCA\OpenRegister\Db\AuditTrailPageQueryInterface;
-use OCA\OpenRegister\Service\LogServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface;
 
 /**
  * The row selection and the renderer of a queued audit trail export.
