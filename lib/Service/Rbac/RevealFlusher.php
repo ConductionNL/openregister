@@ -57,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\AuditChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditEntryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PlacedAuditEntry;
 use Symfony\Component\Uid\Uuid;
+use OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface;
 
 /**
  * Turns collected reveals into hash-chained audit rows, once per request.

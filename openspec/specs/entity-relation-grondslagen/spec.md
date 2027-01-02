@@ -474,6 +474,7 @@ Existing rows (pre-migration) MUST continue to read with `bases = null` and `ski
 - **WHEN** the anonymise flow runs
 - **THEN** the call MUST succeed with identical text-replacement behaviour to today
 - **AND** the `bases` field on payload entries MUST NOT alter the EntityRelation rows (PATCH endpoint is the only path for that)
+- @e2e exclude a service-level anonymise call with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\File\PlaceholderGroundTest::testAPayloadEntryWithABasesFieldChangesNothing (seen red with the payload's bases written into the placeholder); also asserted at the facade by phpunit:Service\FileServiceFacadeTest::testAnonymizeDocumentIgnoresTheBasesFieldOfPayloadEntries (the entries, `bases` included, reach the processing handler unchanged)
 
 #### Scenario: HTTP anonymise route's signature is unchanged
 

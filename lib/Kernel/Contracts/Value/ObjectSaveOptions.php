@@ -22,6 +22,8 @@
 
 namespace OCA\OpenRegister\Kernel\Contracts\Value;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+
 /**
  * The published ObjectSaveOptions, under the name openregister used before it was published.
  *
@@ -31,4 +33,29 @@ namespace OCA\OpenRegister\Kernel\Contracts\Value;
  * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class ObjectSaveOptions extends \OCA\OpenRegister\Contract\ObjectSaveOptions {
+
+	/**
+	 * The stored row the caller already read for this uuid, register and schema.
+	 *
+	 * Internal, not part of the published contract: the save reuses it for its permission check
+	 * instead of finding it again, and finds it as before when it is not that row.
+	 *
+	 * @var ObjectEntityInterface|null
+	 */
+	public ?ObjectEntityInterface $row = null;
+
+	/**
+	 * Carry the row the caller already read.
+	 *
+	 * @param ObjectEntityInterface|null $row The row, or null for none.
+	 *
+	 * @return self These options.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	public function withRow(?ObjectEntityInterface $row): self {
+		$this->row = $row;
+
+		return $this;
+	}//end withRow()
 }//end class

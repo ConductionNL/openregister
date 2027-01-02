@@ -55,6 +55,25 @@ class CoverageMetadataListsBuiltClassesTest extends TestCase {
 	}
 
 	/**
+	 * A class phpunit.xml leaves out of coverage is not asked for: PHPUnit warns that such a
+	 * class "is not a valid target for code coverage" when a test lists it.
+	 *
+	 * @return void
+	 */
+	public function testTheDetectorSkipsCodeOutsideCoverage(): void {
+		$root = dirname(__DIR__, 3);
+		$this->assertTrue($this->outsideCoverage(path: 'lib/Contract/SearchOptions.php', root: $root));
+		$this->assertTrue($this->outsideCoverage(path: 'lib/Migration/Version1Date20261113140200.php', root: $root));
+		$this->assertTrue($this->outsideCoverage(path: 'lib/Db/Flow/FlowFieldTypes.php', root: $root));
+		$this->assertTrue($this->outsideCoverage(path: 'lib/Db/FieldTypesFile.php', root: $root));
+		$this->assertFalse($this->outsideCoverage(path: 'lib/Db/ObjectEntity.php', root: $root));
+
+		$bad = "<?php\nuse OCA\\OpenRegister\\Contract\\SearchOptions;\nuse OCA\\OpenRegister\\Service\\Object\\ObjectNamesByUuid;\n"
+			."#[CoversClass(ObjectNamesByUuid::class)]\nfinal class X extends TestCase {\n function t() { \$o = new SearchOptions(); }\n}\n";
+		$this->assertSame([], $this->unlisted(source: $bad, root: $root));
+	}
+
+	/**
 	 * The detector finds a built class missing from the list, and accepts it once listed.
 	 *
 	 * @return void
@@ -113,6 +132,7 @@ class CoverageMetadataListsBuiltClassesTest extends TestCase {
 
 			$path = $root.'/lib/'.str_replace('\\', '/', substr($class, strlen('OCA\\OpenRegister\\'))).'.php';
 			if (is_file($path) === false
+				|| $this->outsideCoverage(path: substr($path, strlen($root) + 1), root: $root) === true
 				|| preg_match('/^(?:final |readonly |abstract )*(?:class|enum) /m', (string) file_get_contents($path)) !== 1
 			) {
 				continue;
@@ -122,6 +142,42 @@ class CoverageMetadataListsBuiltClassesTest extends TestCase {
 		}
 
 		return array_keys($missing);
+	}
+
+	/**
+	 * Whether phpunit.xml's coverage source leaves this lib/ file out.
+	 *
+	 * @param string $path The file path relative to the app root.
+	 * @param string $root The app root.
+	 *
+	 * @return bool
+	 */
+	private function outsideCoverage(string $path, string $root): bool {
+		static $excludes = null;
+		if ($excludes === null) {
+			$excludes = [];
+			// Nextcloud's bootstrap blocks libxml from opening files itself, so read the file first.
+			$config = simplexml_load_string((string) file_get_contents($root.'/phpunit.xml'));
+			if ($config === false || isset($config->source->exclude) === false) {
+				throw new \RuntimeException('phpunit.xml has no <source><exclude> to read the coverage excludes from.');
+			}
+
+			foreach ($config->source->exclude->children() as $entry) {
+				$excludes[] = [$entry->getName(), rtrim((string) $entry, '/'), (string) ($entry['suffix'] ?? '')];
+			}
+		}
+
+		foreach ($excludes as [$kind, $target, $suffix]) {
+			if ($kind === 'file' && $path === $target) {
+				return true;
+			}
+
+			if ($kind === 'directory' && str_starts_with($path, $target.'/') === true && str_ends_with($path, $suffix === '' ? '.php' : $suffix) === true) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

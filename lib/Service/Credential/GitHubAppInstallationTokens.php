@@ -194,12 +194,24 @@ final class GitHubAppInstallationTokens {
 		}
 
 		[$token, $expires] = $this->tokenFrom(decoded: $decoded, credentialId: $credentialId);
+		return [$token, self::expiry(expires: $expires, now: $now)];
+	}//end mint()
+
+	/**
+	 * The token's expiry: the one GitHub sent, or an hour from the mint when it could not be read.
+	 *
+	 * @param int|false $expires The expiry GitHub sent (unix time), or false when it could not be read.
+	 * @param int       $now     When the token was minted (unix time).
+	 *
+	 * @return int The expiry (unix time).
+	 */
+	private static function expiry(int|false $expires, int $now): int {
 		if ($expires === false) {
-			$expires = $now + 3600;
+			return $now + 3600;
 		}
 
-		return [$token, $expires];
-	}//end mint()
+		return $expires;
+	}//end expiry()
 
 	/**
 	 * The request options of the mint call: the JWT and the narrowing.

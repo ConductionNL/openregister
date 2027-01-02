@@ -77,7 +77,8 @@ class DataSubjectRequestControllerTest extends TestCase {
 
 		$this->controller = new DataSubjectRequestController(
 			$this->request,
-			$this->service
+			$this->service,
+			$this->createMock(\OCP\EventDispatcher\IEventDispatcher::class)
 		);
 	}//end setUp()
 

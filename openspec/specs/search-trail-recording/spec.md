@@ -33,6 +33,7 @@ The system SHALL expose an admin retention setting `searchTrailRecordingMode` wi
 
 - **WHEN** an administrator sets `searchTrailRecordingMode` to `all` via the retention admin page and saves
 - **THEN** the setting persists and every subsequent paginated search is recorded, not only free-text searches
+- @e2e exclude the admin page only calls the settings endpoint; the stored value is asserted by phpunit:Service\Settings\ObjectRetentionHandlerGoldenTest::testSettingsGolden (updateRetentionSettingsOnly stores a submitted mode normalised, 'None' as `none`, and falls back to `_search` for a non-text mode; a stored 'ALL' reads back as `all`) and the recording it decides by phpunit:Service\Object\SearchQueryHandlerRecordingModeTest::testTheSettingsDecide ('all' records every search)
 
 #### Scenario: Master switch overrides the configured mode
 - @e2e exclude server-side mode resolution with no screen of its own; PHPUnit SearchQueryHandlerRecordingModeTest::testTheSettingsDecide ('disabled wins': searchTrailsEnabled false with mode all resolves to none)
@@ -78,6 +79,7 @@ WHEN a paginated search executes, the system SHALL record search-trail entries a
 
 - **WHEN** one or more searches have been recorded
 - **THEN** the "Popular Search Terms" widget lists the recorded terms with their counts and the "Searches" KPI reflects the recorded total
+- @e2e exclude the figures the widget and KPI show are computed in the service, asserted by phpunit:Service\SearchTrailStatisticsGoldenTest::testPopularTerms and ::testDerivedMetricsWithoutPeriod; the widget rendering is not proven here
 
 ### Requirement: Search-trail recording honors the enabled setting
 

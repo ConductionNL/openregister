@@ -55,7 +55,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\PropertyReadGuard::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowAccess::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowExistsClause::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Query\RelatedRowFilterParser::class)]

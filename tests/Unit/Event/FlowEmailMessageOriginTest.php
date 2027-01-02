@@ -52,10 +52,10 @@ final class FlowEmailMessageOriginTest extends TestCase {
 			content: new FlowEmailContent(subject: 'Uw aanvraag', body: 'Ontvangen.')
 		);
 
-		$this->assertSame('burger@example.org', $message->recipient);
-		$this->assertSame('external', $message->channelKind);
-		$this->assertSame('Uw aanvraag', $message->subject);
-		$this->assertSame('Ontvangen.', $message->body);
+		$this->assertSame(expected: 'burger@example.org', actual: $message->recipient);
+		$this->assertSame(expected: 'external', actual: $message->channelKind);
+		$this->assertSame(expected: 'Uw aanvraag', actual: $message->subject);
+		$this->assertSame(expected: 'Ontvangen.', actual: $message->body);
 	}//end testTheMessageReadsItsRecipientAndContent()
 
 	/**
@@ -69,10 +69,10 @@ final class FlowEmailMessageOriginTest extends TestCase {
 			sender: new FlowEmailSender(stepName: 'node-3', actingUser: 'alice')
 		);
 
-		$this->assertSame('flow-1', $origin->flowId);
-		$this->assertSame('run-9', $origin->runId);
-		$this->assertSame('node-3', $origin->stepName);
-		$this->assertSame('alice', $origin->actingUser);
+		$this->assertSame(expected: 'flow-1', actual: $origin->flowId);
+		$this->assertSame(expected: 'run-9', actual: $origin->runId);
+		$this->assertSame(expected: 'node-3', actual: $origin->stepName);
+		$this->assertSame(expected: 'alice', actual: $origin->actingUser);
 	}//end testTheOriginReadsItsRunAndSender()
 
 	/**
@@ -86,7 +86,7 @@ final class FlowEmailMessageOriginTest extends TestCase {
 			sender: new FlowEmailSender(stepName: 'sendEmail', actingUser: 'bob')
 		);
 
-		$this->assertNull($origin->flowId);
-		$this->assertNull($origin->runId);
+		$this->assertNull(actual: $origin->flowId);
+		$this->assertNull(actual: $origin->runId);
 	}//end testAnUnknownRunStaysNull()
 }//end class

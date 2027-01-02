@@ -11,14 +11,16 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Rbac\ClassifiedObject;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An object read against its scale: its uuid and the label in the scale's property.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\ClassifiedObject
- * @uses   \OCA\OpenRegister\Service\Rbac\ClassificationScale
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassifiedObject::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationScale::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class ClassifiedObjectTest extends TestCase {
 
 	/**
@@ -37,14 +39,14 @@ final class ClassifiedObjectTest extends TestCase {
 
 	public function testItReadsTheLabelFromTheScalesProperty(): void {
 		$scale      = ClassificationScaleTest::zgw();
-		$classified = new ClassifiedObject($scale, self::entity(['titel' => 'x', 'vertrouwelijkheidaanduiding' => 'geheim']));
-		$this->assertSame('geheim', $classified->label());
-		$this->assertSame('u9', $classified->objectId());
-		$this->assertSame($scale, $classified->scale);
+		$classified = new ClassifiedObject(scale: $scale, object: self::entity(data: ['titel' => 'x', 'vertrouwelijkheidaanduiding' => 'geheim']));
+		$this->assertSame(expected: 'geheim', actual: $classified->label());
+		$this->assertSame(expected: 'u9', actual: $classified->objectId());
+		$this->assertSame(expected: $scale, actual: $classified->scale);
 	}
 
 	public function testAnAbsentLabelOrNoDataIsNull(): void {
-		$this->assertNull((new ClassifiedObject(ClassificationScaleTest::zgw(), self::entity(['titel' => 'x'])))->label());
-		$this->assertNull((new ClassifiedObject(ClassificationScaleTest::zgw(), self::entity(null)))->label());
+		$this->assertNull(actual: (new ClassifiedObject(scale: ClassificationScaleTest::zgw(), object: self::entity(data: ['titel' => 'x'])))->label());
+		$this->assertNull(actual: (new ClassifiedObject(scale: ClassificationScaleTest::zgw(), object: self::entity(data: null)))->label());
 	}
 }

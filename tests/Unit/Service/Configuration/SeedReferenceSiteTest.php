@@ -38,10 +38,10 @@ final class SeedReferenceSiteTest extends TestCase {
 	public function testANewSiteHasNoTarget(): void {
 		$site = new SeedReferenceSite(schemaSlug: 'committee', property: 'chair');
 
-		self::assertSame('committee', $site->schemaSlug);
-		self::assertSame('chair', $site->property);
-		self::assertSame('', $site->target);
-		self::assertFalse($site->list);
+		self::assertSame(expected: 'committee', actual: $site->schemaSlug);
+		self::assertSame(expected: 'chair', actual: $site->property);
+		self::assertSame(expected: '', actual: $site->target);
+		self::assertFalse(condition: $site->list);
 	}//end testANewSiteHasNoTarget()
 
 	/**
@@ -53,13 +53,13 @@ final class SeedReferenceSiteTest extends TestCase {
 		$site   = new SeedReferenceSite(schemaSlug: 'committee', property: 'members');
 		$listed = $site->withTarget(target: 'person', list: true);
 
-		self::assertNotSame($site, $listed);
-		self::assertSame('committee', $listed->schemaSlug);
-		self::assertSame('members', $listed->property);
-		self::assertSame('person', $listed->target);
-		self::assertTrue($listed->list);
-		self::assertSame('', $site->target);
-		self::assertFalse($site->list);
+		self::assertNotSame(expected: $site, actual: $listed);
+		self::assertSame(expected: 'committee', actual: $listed->schemaSlug);
+		self::assertSame(expected: 'members', actual: $listed->property);
+		self::assertSame(expected: 'person', actual: $listed->target);
+		self::assertTrue(condition: $listed->list);
+		self::assertSame(expected: '', actual: $site->target);
+		self::assertFalse(condition: $site->list);
 	}//end testWithTargetReturnsACopy()
 
 	/**
@@ -70,7 +70,7 @@ final class SeedReferenceSiteTest extends TestCase {
 	public function testASingleReferenceIsNoList(): void {
 		$single = (new SeedReferenceSite(schemaSlug: 'committee', property: 'chair'))->withTarget(target: '12', list: false);
 
-		self::assertSame('12', $single->target);
-		self::assertFalse($single->list);
+		self::assertSame(expected: '12', actual: $single->target);
+		self::assertFalse(condition: $single->list);
 	}//end testASingleReferenceIsNoList()
 }//end class

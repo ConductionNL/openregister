@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ApiVersion;
 
 use OCP\IRequest;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface;
 
 /**
  * ApiVersionNegotiator, typed for callers outside the Service component.

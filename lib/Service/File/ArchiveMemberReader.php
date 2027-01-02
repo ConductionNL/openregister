@@ -87,8 +87,10 @@ class ArchiveMemberReader {
 
 			$bytes = (string)$zip->getFromIndex($index);
 			$visit->visit(path: $path, bytes: $bytes);
-			$inside = $visit->isNestedZip(path: $path) === true ? $this->nested(bytes: $bytes, visit: $visit->inside(path: $path)) : 0;
-			$visited += (1 + $inside);
+			$visited++;
+			if ($visit->isNestedZip(path: $path) === true) {
+				$visited += $this->nested(bytes: $bytes, visit: $visit->inside(path: $path));
+			}
 		}
 
 		return $visited;

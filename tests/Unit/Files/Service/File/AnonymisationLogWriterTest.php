@@ -23,6 +23,7 @@ use OCA\OpenRegister\Files\Db\AnonymisationLog;
 use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Files\Service\File\AnonymisationLogWriter;
+use OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionRecords;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
@@ -46,7 +47,7 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testPlainTextRunRecordsEngineCountAndProfile(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->expects(self::once())->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
@@ -55,24 +56,26 @@ class AnonymisationLogWriterTest extends TestCase {
 		);
 
 		$this->writer(mapper: $mapper)->persist(
-			fileId: 42,
-			mimeType: 'text/plain',
-			replacements: 3,
-			stepsRan: [],
-			sanitization: null,
-			profile: ['name' => 'strict', 'maskForms' => ['x']],
-			verification: ['verdict' => 'irreversible'],
+			run: new AnonymisationRunRecord(
+				fileId: 42,
+				mimeType: 'text/plain',
+				replacements: 3,
+				stepsRan: [],
+				sanitization: null,
+				profile: ['name' => 'strict', 'maskForms' => ['x']],
+				verification: ['verdict' => 'irreversible'],
+			)
 		);
 
-		self::assertInstanceOf(AnonymisationLog::class, $inserted);
-		self::assertSame(42, $inserted->getFileId());
-		self::assertSame('text/plain', $inserted->getMimeType());
-		self::assertSame('TextReplacer', $inserted->getEngine());
-		self::assertSame(3, $inserted->getReplacements());
-		self::assertSame(AnonymisationLog::STATUS_SUCCESS, $inserted->getStatus());
-		self::assertSame('{"name":"strict"}', $inserted->getProfile());
-		self::assertSame('{"verdict":"irreversible"}', $inserted->getVerification());
-		self::assertNull($inserted->getSanitization());
+		self::assertInstanceOf(expected: AnonymisationLog::class, actual: $inserted);
+		self::assertSame(expected: 42, actual: $inserted->getFileId());
+		self::assertSame(expected: 'text/plain', actual: $inserted->getMimeType());
+		self::assertSame(expected: 'TextReplacer', actual: $inserted->getEngine());
+		self::assertSame(expected: 3, actual: $inserted->getReplacements());
+		self::assertSame(expected: AnonymisationLog::STATUS_SUCCESS, actual: $inserted->getStatus());
+		self::assertSame(expected: '{"name":"strict"}', actual: $inserted->getProfile());
+		self::assertSame(expected: '{"verdict":"irreversible"}', actual: $inserted->getVerification());
+		self::assertNull(actual: $inserted->getSanitization());
 	}//end testPlainTextRunRecordsEngineCountAndProfile()
 
 	/**
@@ -82,7 +85,7 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testPdfRunNamesThePdfEngine(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
@@ -91,18 +94,20 @@ class AnonymisationLogWriterTest extends TestCase {
 		);
 
 		$this->writer(mapper: $mapper)->persist(
-			fileId: 1,
-			mimeType: 'application/pdf',
-			replacements: 0,
-			stepsRan: [],
-			sanitization: null,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecord(
+				fileId: 1,
+				mimeType: 'application/pdf',
+				replacements: 0,
+				stepsRan: [],
+				sanitization: null,
+				profile: null,
+				verification: null,
+			)
 		);
 
-		self::assertSame('PdfTextReplacer', $inserted->getEngine());
-		self::assertNull($inserted->getProfile());
-		self::assertNull($inserted->getVerification());
+		self::assertSame(expected: 'PdfTextReplacer', actual: $inserted->getEngine());
+		self::assertNull(actual: $inserted->getProfile());
+		self::assertNull(actual: $inserted->getVerification());
 	}//end testPdfRunNamesThePdfEngine()
 
 	/**
@@ -112,29 +117,31 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testSanitisedOfficeRunStoresTheReport(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
 				return $entity;
 			}
 		);
-		$sanitizer = $this->createMock(OfficeDocumentSanitizer::class);
+		$sanitizer = $this->createMock(type: OfficeDocumentSanitizer::class);
 		$sanitizer->method('isSanitizable')->willReturn(true);
 
 		$report = new SanitizationReport();
 		$this->writer(mapper: $mapper, sanitizer: $sanitizer)->persist(
-			fileId: 7,
-			mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-			replacements: 2,
-			stepsRan: [],
-			sanitization: $report,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecord(
+				fileId: 7,
+				mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+				replacements: 2,
+				stepsRan: [],
+				sanitization: $report,
+				profile: null,
+				verification: null,
+			)
 		);
 
-		self::assertSame('OfficeDocumentSanitizer', $inserted->getEngine());
-		self::assertSame(json_encode($report->jsonSerialize()), $inserted->getSanitization());
+		self::assertSame(expected: 'OfficeDocumentSanitizer', actual: $inserted->getEngine());
+		self::assertSame(expected: json_encode($report->jsonSerialize()), actual: $inserted->getSanitization());
 	}//end testSanitisedOfficeRunStoresTheReport()
 
 	/**
@@ -144,27 +151,29 @@ class AnonymisationLogWriterTest extends TestCase {
 	 */
 	public function testDetectorRecordIsStored(): void {
 		$inserted = null;
-		$mapper   = $this->createMock(AnonymisationLogMapper::class);
+		$mapper   = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			static function (AnonymisationLog $entity) use (&$inserted): AnonymisationLog {
 				$inserted = $entity;
 				return $entity;
 			}
 		);
-		$detectors = $this->createMock(DetectorRecordInterface::class);
+		$detectors = $this->createMock(type: DetectorRecordInterface::class);
 		$detectors->method('detectorRecord')->willReturn('{"backend":"local"}');
 
 		$this->writer(mapper: $mapper, detectors: $detectors)->persist(
-			fileId: 1,
-			mimeType: 'text/plain',
-			replacements: 1,
-			stepsRan: [],
-			sanitization: null,
-			profile: null,
-			verification: null,
+			run: new AnonymisationRunRecord(
+				fileId: 1,
+				mimeType: 'text/plain',
+				replacements: 1,
+				stepsRan: [],
+				sanitization: null,
+				profile: null,
+				verification: null,
+			)
 		);
 
-		self::assertSame('{"backend":"local"}', $inserted->getDetector());
+		self::assertSame(expected: '{"backend":"local"}', actual: $inserted->getDetector());
 	}//end testDetectorRecordIsStored()
 
 	/**
@@ -175,15 +184,15 @@ class AnonymisationLogWriterTest extends TestCase {
 	public function testWithoutAMapperNothingHappens(): void {
 		$writer = new AnonymisationLogWriter(
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class),
-				sanitizer: $this->createMock(OfficeDocumentSanitizer::class),
+				entityRelationMapper: $this->createMock(type: EntityRelationMapperInterface::class),
+				sanitizer: $this->createMock(type: OfficeDocumentSanitizer::class),
 			),
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->createMock(type: LoggerInterface::class),
 		);
 
-		$writer->persist(1, 'text/plain', 1, [], null, null, null);
+		$writer->persist(run: new AnonymisationRunRecord(fileId: 1, mimeType: 'text/plain', replacements: 1));
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testWithoutAMapperNothingHappens()
 
 	/**
@@ -192,15 +201,15 @@ class AnonymisationLogWriterTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailingInsertIsLoggedAndSwallowed(): void {
-		$mapper = $this->createMock(AnonymisationLogMapper::class);
+		$mapper = $this->createMock(type: AnonymisationLogMapper::class);
 		$mapper->method('insert')->willThrowException(new Exception('db down'));
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
-			self::stringContains('persistence failed'),
-			self::callback(static fn (array $context): bool => $context['fileId'] === 9 && $context['error'] === 'db down')
+			self::stringContains(string: 'persistence failed'),
+			self::callback(callback: static fn (array $context): bool => $context['fileId'] === 9 && $context['error'] === 'db down')
 		);
 
-		$this->writer(mapper: $mapper, logger: $logger)->persist(9, 'text/plain', 1, [], null, null, null);
+		$this->writer(mapper: $mapper, logger: $logger)->persist(run: new AnonymisationRunRecord(fileId: 9, mimeType: 'text/plain', replacements: 1));
 	}//end testFailingInsertIsLoggedAndSwallowed()
 
 	/**
@@ -221,11 +230,11 @@ class AnonymisationLogWriterTest extends TestCase {
 	): AnonymisationLogWriter {
 		return new AnonymisationLogWriter(
 			redaction: new DocumentRedactionServices(
-				entityRelationMapper: $this->createMock(EntityRelationMapperInterface::class),
-				sanitizer: ($sanitizer ?? $this->createMock(OfficeDocumentSanitizer::class)),
+				entityRelationMapper: $this->createMock(type: EntityRelationMapperInterface::class),
+				sanitizer: ($sanitizer ?? $this->createMock(type: OfficeDocumentSanitizer::class)),
 				records: new DocumentRedactionRecords(anonymisationLogs: $mapper, detectors: $detectors),
 			),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class)),
 		);
 	}//end writer()
 }//end class

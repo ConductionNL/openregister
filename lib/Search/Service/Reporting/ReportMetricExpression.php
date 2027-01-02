@@ -111,6 +111,13 @@ final class ReportMetricExpression {
 	public const SUMEXPR = 'sumexpr';
 
 	/**
+	 * The metric name of a LOOKUP call: the keyed sum of a lookup the section declares under `lookups`.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public const LOOKUP = 'lookup';
+
+	/**
 	 * The metric name of a MEDIAN or P<n> call; its rank is the fifth argument of the aggregator.
 	 */
 	public const PERCENTILE = 'percentile';
@@ -202,6 +209,59 @@ final class ReportMetricExpression {
 	public function evaluate(callable $aggregate): ?float {
 		return ReportMetricTree::valueOf(node: $this->tree, aggregate: $aggregate);
 	}//end evaluate()
+
+	/**
+	 * The fields the conditions of its SUM, AVG, MIN and MAX read, such as `status` in `SUM(total, status='paid')`.
+	 *
+	 * COUNT's condition is left out: it has always been passed on as written.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function conditionFields(): array {
+		return self::filterFields(node: $this->tree);
+	}//end conditionFields()
+
+	/**
+	 * The condition fields in a parsed node and everything under it.
+	 *
+	 * @param array<mixed> $node The node.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function filterFields(array $node): array {
+		if (($node['metric'] ?? null) === 'count') {
+			unset($node['filter']);
+		}
+
+		$fields = [];
+		foreach ($node as $key => $child) {
+			$fields = array_merge($fields, self::fieldsUnder(key: $key, child: $child));
+		}
+
+		return array_values(array_unique($fields));
+	}//end filterFields()
+
+	/**
+	 * The condition fields one entry of a node holds: its own filter's keys, or those of the nodes under it.
+	 *
+	 * @param int|string $key   The entry's key.
+	 * @param mixed      $child The entry.
+	 *
+	 * @return array<int, string>
+	 */
+	private static function fieldsUnder(int|string $key, mixed $child): array {
+		if (is_array($child) === false) {
+			return [];
+		}
+
+		if ($key === 'filter') {
+			return array_map('strval', array_keys($child));
+		}
+
+		return self::filterFields(node: $child);
+	}//end fieldsUnder()
 
 	/**
 	 * The value per group of `groupBy`, each aggregation run once, grouped.
@@ -406,6 +466,7 @@ final class ReportMetricExpression {
 			'DATEDIFF' => $this->parseDateDiff(),
 			'SUMPRODUCT' => $this->parseSumProduct(),
 			'SUMEXPR' => $this->parseSumExpression(),
+			'LOOKUP' => $this->parseLookup(),
 			'ANNUALISE' => $this->parseAnnualise(),
 			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
 			default => $this->parsePercentile(name: $name),
@@ -452,7 +513,7 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, LOOKUP, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -539,6 +600,23 @@ final class ReportMetricExpression {
 
 		return ['metric' => self::SUMPRODUCT, 'field' => null, 'filter' => [], 'dates' => ['factors' => [$first, $second]]];
 	}//end parseSumProduct()
+
+	/**
+	 * The argument of LOOKUP: the name of a lookup the section declares under `lookups`.
+	 *
+	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{lookup: string}}
+	 *
+	 * @throws InvalidArgumentException When the name is missing.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function parseLookup(): array {
+		$this->expect(operator: '(');
+		$name = $this->take(kinds: ['name'], message: 'LOOKUP needs the name of a lookup the section declares');
+		$this->expect(operator: ')');
+
+		return ['metric' => self::LOOKUP, 'field' => null, 'filter' => [], 'dates' => ['lookup' => $name]];
+	}//end parseLookup()
 
 	/**
 	 * The argument of SUMEXPR: a per-object expression up to its matching bracket.

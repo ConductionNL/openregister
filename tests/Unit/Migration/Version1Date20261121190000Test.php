@@ -18,13 +18,11 @@ use OCP\BackgroundJob\IJobList;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `direction` column on the email links.
  */
-#[CoversClass(\OCA\OpenRegister\Migration\Version1Date20261121190000::class)]
 class Version1Date20261121190000Test extends TestCase {
 	use SchemaTableMockTrait;
 

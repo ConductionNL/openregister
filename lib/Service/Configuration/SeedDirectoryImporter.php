@@ -123,15 +123,34 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	}//end lastReport()
 
 	/**
+	 * The seed directory config.php names, or null when it names none.
+	 *
+	 * @return string|null The configured directory.
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-every-seed-run-reports-what-it-did-and-a-partial-run-says-it-is-partial-req-smd-002
+	 */
+	public function configuredDirectory(): ?string {
+		$directory = trim($this->config->getSystemValueString(self::CONFIG_KEY, ''));
+
+		if ($directory === '') {
+			return null;
+		}
+
+		return $directory;
+	}//end configuredDirectory()
+
+	/**
 	 * Run the seed.
 	 *
 	 * @param bool $onlyWhenChanged Skip when the digest equals the last run's.
 	 *
 	 * @return SeedReport|null
+	 *
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-an-installation-is-seeded-from-an-operators-mounted-directory-without-the-admin-req-smd-001
 	 */
 	private function run(bool $onlyWhenChanged): ?SeedReport {
-		$directory = trim($this->config->getSystemValueString(self::CONFIG_KEY, ''));
-		if ($directory === '') {
+		$directory = $this->configuredDirectory();
+		if ($directory === null) {
 			return null;
 		}
 
@@ -317,7 +336,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 		}
 
 		try {
-			$result = $this->runImport(name: $entry['name'], data: $data, digest: $digest);
+			$result = $this->runImport(import: $this->appImport(name: $entry['name'], data: $data), digest: $digest);
 		} catch (Throwable $e) {
 			return SeedFileEntry::failed(file: $entry['name'], reason: $entry['name'] . ' could not be imported: ' . $e->getMessage());
 		}
@@ -326,25 +345,36 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 	}//end importEntry()
 
 	/**
-	 * Import one decoded seed file as the seed cause of this directory's digest.
+	 * Import one seed file as the seed cause of this directory's digest.
 	 *
-	 * @param string $name   The file name.
-	 * @param array  $data   The decoded file.
-	 * @param string $digest The directory's digest.
+	 * @param AppImport $import The seed file's import.
+	 * @param string    $digest The directory's digest.
 	 *
 	 * @return array The import result.
 	 */
-	private function runImport(string $name, array $data, string $digest): array {
+	private function runImport(AppImport $import, string $digest): array {
 		return (new WriteCause())->runAs(
 			frame: new CauseFrame(cause: WriteCause::SEED, run: 'seed-' . substr($digest, 0, 12)),
-			operation: fn (): array => $this->importer->importApp(import: new AppImport(
-				appId: self::APP_ID_PREFIX . $this->baseName(name: $name),
-				data: $data,
-				version: $this->version(data: $data),
-				force: false
-			))
+			operation: fn (): array => $this->importer->importApp(import: $import)
 		);
 	}//end runImport()
+
+	/**
+	 * The app import of one decoded seed file.
+	 *
+	 * @param string $name The file name.
+	 * @param array  $data The decoded file.
+	 *
+	 * @return AppImport
+	 */
+	private function appImport(string $name, array $data): AppImport {
+		return new AppImport(
+			appId: self::APP_ID_PREFIX . $this->baseName(name: $name),
+			data: $data,
+			version: $this->version(data: $data),
+			force: false
+		);
+	}//end appImport()
 
 	/**
 	 * The file name without `.json`, lower-cased and limited to safe characters.

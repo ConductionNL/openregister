@@ -38,7 +38,6 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]

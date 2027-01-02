@@ -37,11 +37,11 @@ final class RegisterPayloadTest extends TestCase {
 	private RegisterPayload $payload;
 
 	protected function setUp(): void {
-		$this->schemaMapper = $this->createMock(SchemaMapperInterface::class);
-		$this->db           = $this->createMock(IDBConnection::class);
-		$logger             = $this->createMock(LoggerInterface::class);
+		$this->schemaMapper = $this->createMock(type: SchemaMapperInterface::class);
+		$this->db           = $this->createMock(type: IDBConnection::class);
+		$logger             = $this->createMock(type: LoggerInterface::class);
 		$this->payload      = new RegisterPayload(
-			serializer: new RegisterSerializer($this->schemaMapper, $logger),
+			serializer: new RegisterSerializer(schemaMapper: $this->schemaMapper, logger: $logger),
 			schemaMapper: $this->schemaMapper,
 			db: $this->db,
 			logger: $logger
@@ -59,8 +59,8 @@ final class RegisterPayloadTest extends TestCase {
 
 		$out = $this->payload->one(register: $this->register(id: 7), _extend: []);
 
-		$this->assertSame(7, $out['id']);
-		$this->assertSame([20], $out['schemas']);
+		$this->assertSame(expected: 7, actual: $out['id']);
+		$this->assertSame(expected: [20], actual: $out['schemas']);
 	}//end testWithoutStatsNothingIsCounted()
 
 	/**
@@ -73,7 +73,7 @@ final class RegisterPayloadTest extends TestCase {
 
 		$out = $this->payload->page(registers: [$this->register(id: 7), $this->register(id: 8)], _extend: ['@self.stats']);
 
-		$this->assertSame([7, 8], array_column($out, 'id'));
+		$this->assertSame(expected: [7, 8], actual: array_column($out, 'id'));
 	}//end testAPageSerializesEveryRegisterInOrder()
 
 	/**

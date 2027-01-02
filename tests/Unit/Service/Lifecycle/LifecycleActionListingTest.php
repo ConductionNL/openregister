@@ -36,42 +36,43 @@ use OCA\OpenRegister\Service\ObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing
- * @uses   \OCA\OpenRegister\Db\ObjectEntity
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Db\SchemaCatalog
- * @uses   \OCA\OpenRegister\Db\Schema\SchemaHydrateInput
- * @uses   \OCA\OpenRegister\Service\CauseFrame
- * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue
- * @uses   \OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode
- * @uses   \OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionEventScope
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionInputs
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSave
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup
- * @uses   \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects
- * @uses   \OCA\OpenRegister\Service\Object\PermissionAsk
- * @uses   \OCA\OpenRegister\Service\WriteCause
- */
+#[\PHPUnit\Framework\Attributes\CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionListing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CauseFrame::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphMoveCatalogue::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\GraphSiblingRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleCallerPermission::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleEdgeMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphCandidates::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleProviderMove::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStaticMode::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleWriteBoundary::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionAnnouncer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionDispatch::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionEventScope::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionPlatform::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSave::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubjects::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleActionContext::class)]
 final class LifecycleActionListingTest extends TestCase {
 	private const LIFECYCLE = [
 		'field'       => 'status',
@@ -88,17 +89,17 @@ final class LifecycleActionListingTest extends TestCase {
 	private PermissionHandler&MockObject $permissions;
 
 	protected function setUp(): void {
-		$this->objects     = $this->createMock(ObjectService::class);
-		$this->schemas     = $this->createMock(SchemaMapper::class);
-		$this->permissions = $this->createMock(PermissionHandler::class);
+		$this->objects     = $this->createMock(type: ObjectService::class);
+		$this->schemas     = $this->createMock(type: SchemaMapper::class);
+		$this->permissions = $this->createMock(type: PermissionHandler::class);
 	}
 
 	private function listing(): LifecycleActionListing {
 		$services = new TransitionEngineServices(
-			new TransitionSubjects($this->objects, new SchemaCatalog($this->createMock(RegisterMapper::class), $this->schemas, $this->createMock(MagicMapperInterface::class))),
-			new TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class)),
-			new TransitionPlatform($this->createMock(IUserSession::class), $this->createMock(IAppConfig::class), new NullLogger()),
-			$this->permissions
+			subjects: new TransitionSubjects(objectService: $this->objects, catalog: new SchemaCatalog(registers: $this->createMock(type: RegisterMapper::class), schemas: $this->schemas, tables: $this->createMock(type: MagicMapperInterface::class))),
+			dispatch: new TransitionDispatch(eventDispatcher: $this->createMock(type: IEventDispatcher::class), writeBoundary: new LifecycleWriteBoundary(actions: new LifecycleActionContext()), providerRegistry: $this->createMock(type: LifecycleActionProviderRegistry::class)),
+			platform: new TransitionPlatform(userSession: $this->createMock(type: IUserSession::class), appConfig: $this->createMock(type: IAppConfig::class), logger: new NullLogger()),
+			permissionHandler: $this->permissions
 		);
 
 		$parts = new TransitionEngineParts(services: $services, loadSchema: static fn (ObjectEntity $object): mixed => null);
@@ -135,18 +136,18 @@ final class LifecycleActionListingTest extends TestCase {
 
 	public function testAReaderSeesTheStaticActionsThatLeaveTheCurrentState(): void {
 		$this->subject();
-		$this->schemas->method('find')->willReturn(self::schema(self::LIFECYCLE));
+		$this->schemas->method('find')->willReturn(self::schema(lifecycle: self::LIFECYCLE));
 		$this->permissions->method('hasPermission')->willReturn(true);
 
-		self::assertSame(['close'], array_column($this->listing()->actions(objectId: 'o-1'), 'action'));
+		self::assertSame(expected: ['close'], actual: array_column($this->listing()->actions(objectId: 'o-1'), 'action'));
 	}
 
 	public function testACallerWhoMayNotReadTheObjectIsRefused(): void {
 		$this->subject();
-		$this->schemas->method('find')->willReturn(self::schema(self::LIFECYCLE));
+		$this->schemas->method('find')->willReturn(self::schema(lifecycle: self::LIFECYCLE));
 		$this->permissions->method('hasPermission')->willReturn(false);
-		$this->expectException(NotAuthorizedException::class);
-		$this->expectExceptionMessage('You do not have permission to read object "o-1".');
+		$this->expectException(exception: NotAuthorizedException::class);
+		$this->expectExceptionMessage(message: 'You do not have permission to read object "o-1".');
 
 		$this->listing()->actions(objectId: 'o-1');
 	}
@@ -154,28 +155,28 @@ final class LifecycleActionListingTest extends TestCase {
 	public function testNoSchemaOrNoLifecycleListsNothing(): void {
 		$this->subject();
 		$this->permissions->method('hasPermission')->willReturn(true);
-		$this->schemas->method('find')->willReturnOnConsecutiveCalls(self::schema(null), self::throwException(new RuntimeException('gone')));
+		$this->schemas->method('find')->willReturnOnConsecutiveCalls(self::schema(lifecycle: null), self::throwException(exception: new RuntimeException('gone')));
 
-		self::assertSame([], $this->listing()->actions(objectId: 'o-1'));
-		self::assertSame([], $this->listing()->actions(objectId: 'o-1'));
+		self::assertSame(expected: [], actual: $this->listing()->actions(objectId: 'o-1'));
+		self::assertSame(expected: [], actual: $this->listing()->actions(objectId: 'o-1'));
 	}
 
 	public function testTheSchemaIsReadWithoutTheOrganisationFilterAndNotForAnEmptyReference(): void {
-		$schema = self::schema(self::LIFECYCLE);
+		$schema = self::schema(lifecycle: self::LIFECYCLE);
 		$this->schemas->expects($this->once())->method('find')->with('7', [], true, false)->willReturn($schema);
 		$listing = $this->listing();
 
-		self::assertSame($schema, $listing->schemaOf(object: $this->subject()));
+		self::assertSame(expected: $schema, actual: $listing->schemaOf(object: $this->subject()));
 		$empty = new ObjectEntity();
 		$empty->setSchema('');
-		self::assertNull($listing->schemaOf(object: $empty));
+		self::assertNull(actual: $listing->schemaOf(object: $empty));
 	}
 
 	public function testTheDeclaredLifecycleIsTheSchemasAnnotationOrNull(): void {
 		$listing = $this->listing();
 
-		self::assertSame(self::LIFECYCLE, $listing->declared(schema: self::schema(self::LIFECYCLE)));
-		self::assertNull($listing->declared(schema: self::schema(null)));
-		self::assertSame(self::LIFECYCLE, $listing->annotationFor(schema: self::schema(self::LIFECYCLE), object: new ObjectEntity()));
+		self::assertSame(expected: self::LIFECYCLE, actual: $listing->declared(schema: self::schema(lifecycle: self::LIFECYCLE)));
+		self::assertNull(actual: $listing->declared(schema: self::schema(lifecycle: null)));
+		self::assertSame(expected: self::LIFECYCLE, actual: $listing->annotationFor(schema: self::schema(lifecycle: self::LIFECYCLE), object: new ObjectEntity()));
 	}
 }

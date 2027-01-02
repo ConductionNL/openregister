@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Integrations;
 use OCA\OpenRegister\Calendar\RegisterCalendarProvider;
 use OCA\OpenRegister\Capabilities\PlatformIntegrations;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarProviders;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-/**
- * @covers \OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarProviders
- * @uses   \OCA\OpenRegister\Capabilities\PlatformIntegrations
- */
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarProviders::class)]
+#[UsesClass(\OCA\OpenRegister\Capabilities\PlatformIntegrations::class)]
 final class CalendarProvidersTest extends TestCase {
 
 	/**
@@ -38,7 +38,7 @@ final class CalendarProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisterIsTheRegisterCalendarProviderClass(): void {
-		self::assertSame(RegisterCalendarProvider::class, CalendarProviders::REGISTER);
+		self::assertSame(expected: RegisterCalendarProvider::class, actual: CalendarProviders::REGISTER);
 	}//end testRegisterIsTheRegisterCalendarProviderClass()
 
 	/**
@@ -47,8 +47,8 @@ final class CalendarProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCatalogueNamesTheRegisterCalendarProvider(): void {
-		self::assertSame(RegisterCalendarProvider::class, PlatformIntegrations::IMPLEMENTATIONS['caldav-backend']);
-		self::assertTrue(PlatformIntegrations::switches()['caldav-backend']);
+		self::assertSame(expected: RegisterCalendarProvider::class, actual: PlatformIntegrations::IMPLEMENTATIONS['caldav-backend']);
+		self::assertTrue(condition: PlatformIntegrations::switches()['caldav-backend']);
 	}//end testTheCatalogueNamesTheRegisterCalendarProvider()
 
 	/**
@@ -57,6 +57,6 @@ final class CalendarProvidersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheHolderIsNotInstantiable(): void {
-		self::assertFalse((new ReflectionClass(CalendarProviders::class))->isInstantiable());
+		self::assertFalse(condition: (new ReflectionClass(CalendarProviders::class))->isInstantiable());
 	}//end testTheHolderIsNotInstantiable()
 }//end class

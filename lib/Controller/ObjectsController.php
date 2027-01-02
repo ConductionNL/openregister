@@ -33,6 +33,7 @@ use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftAccess;
+use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -58,6 +59,7 @@ use OCA\OpenRegister\Controller\Support\ObjectRequestParams;
 use OCA\OpenRegister\Controller\Support\ObjectShow;
 use OCA\OpenRegister\Controller\Support\LinkedDataServices;
 use OCA\OpenRegister\Controller\Support\RelationUrlStamper;
+use OCA\OpenRegister\Controller\Support\GeoListingParams;
 use OCA\OpenRegister\Controller\Support\GeoServices;
 use OCA\OpenRegister\Controller\Support\ValidationWindow;
 use OCA\OpenRegister\Controller\Support\ObjectsControllerServices;
@@ -138,7 +140,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectListingInterface;
 use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
-use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
@@ -407,22 +409,17 @@ class ObjectsController extends Controller implements
 	 * The caller's own flags are passed in rather than assumed, so an admin -
 	 * who reads exempt on the primary path - still gets the helpful answer.
 	 *
-	 * @param ObjectShow        $show The identifier the caller asked for, and the register named in the
-	 *                               URL (when numeric), so the lookup cannot wander.
-	 * @param ObjectReadOptions $read The caller's own RBAC and tenancy posture, as used by the read.
+	 * @param ObjectShow           $show    The identifier the caller asked for, and the register named in the
+	 *                                      URL (when numeric), so the answer cannot wander.
+	 * @param array<string, mixed> $context The lookup of {@see self::trashedContext()}, read once per miss.
 	 *
 	 * @return array<string, mixed>|null The refusal body, or null when the object does not exist.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
-	private function deletedRefusal(ObjectShow $show, ObjectReadOptions $read): ?array {
-		if ($this->governance->windowService === null) {
-			return null;
-		}
-
-		$context = $this->trashedContext(show: $show, read: $read);
-		$deleted = ($context['object'] ?? null);
-		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
+	private function deletedRefusal(ObjectShow $show, array $context): ?array {
+		$deleted = $this->trashedInUrlRegister(show: $show, context: $context);
+		if ($this->governance->windowService === null || $deleted === null) {
 			return null;
 		}
 
@@ -434,9 +431,11 @@ class ObjectsController extends Controller implements
 
 	/**
 	 * The object asked for, looked up across every source with deleted rows
-	 * included, under the caller's own posture and the register in the URL.
+	 * included, under the caller's own posture. One search answers the whole
+	 * miss path: it is empty when the object exists nowhere for this caller, so
+	 * neither the moved lookup nor the trash refusal needs a search of its own.
 	 *
-	 * @param ObjectShow        $show The identifier and the register named in the URL.
+	 * @param ObjectShow        $show The identifier.
 	 * @param ObjectReadOptions $read The caller's own RBAC and tenancy posture.
 	 *
 	 * @return array<string, mixed> The lookup context, or an empty array when it cannot be read.
@@ -445,7 +444,7 @@ class ObjectsController extends Controller implements
 		try {
 			$magicMapper = $this->container->get(\OCA\OpenRegister\Db\MagicMapperInterface::class);
 			return $magicMapper->findAcross(
-				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true, registerIdScope: self::numericRegisterScope(show: $show)),
+				find: new MagicIdentifierFind(identifier: $show->id, includeDeleted: true),
 				_rbac: $read->scoped,
 				_multitenancy: $read->scoped
 			);
@@ -453,6 +452,43 @@ class ObjectsController extends Controller implements
 			return [];
 		}
 	}//end trashedContext()
+
+	/**
+	 * The soft-deleted object of the lookup, when it lives in the register named in the URL.
+	 *
+	 * A trashed object of another register stays a plain miss: the URL register bounds the answer.
+	 *
+	 * @param ObjectShow           $show    The identifier and the register named in the URL.
+	 * @param array<string, mixed> $context The lookup of {@see self::trashedContext()}.
+	 *
+	 * @return ObjectEntity|null The trashed object, or null.
+	 */
+	private function trashedInUrlRegister(ObjectShow $show, array $context): ?ObjectEntity {
+		$deleted = ($context['object'] ?? null);
+		if (($deleted instanceof ObjectEntity) === false || $deleted->isSoftDeleted() === false) {
+			return null;
+		}
+
+		if (self::outsideUrlRegister(show: $show, object: $deleted) === true) {
+			return null;
+		}
+
+		return $deleted;
+	}//end trashedInUrlRegister()
+
+	/**
+	 * Whether the object lives in another register than the numeric one named in the URL.
+	 *
+	 * @param ObjectShow   $show   The identifier and the register named in the URL.
+	 * @param ObjectEntity $object The object found.
+	 *
+	 * @return bool True when the URL names a register the object is not in.
+	 */
+	private static function outsideUrlRegister(ObjectShow $show, ObjectEntity $object): bool {
+		$scope = self::numericRegisterScope(show: $show);
+
+		return $scope !== null && (int)$object->getRegister() !== $scope;
+	}//end outsideUrlRegister()
 
 	/**
 	 * The register named in the URL as an id scope, or null when it is not numeric.
@@ -1142,12 +1178,15 @@ class ObjectsController extends Controller implements
 	 * @param array $query   The search query.
 	 *
 	 * @return array<int, array> The rows.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
 	private function crossTableRows(array $results, array $query): array {
 		$renderHandler = $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class);
 		$renderHandler->redactWriteOnlyFromRows(rows: $results, _rbac: $query['_rbac']);
 		$renderHandler->applyLensesToRows(rows: $results, _rbac: $query['_rbac']);
 		$renderHandler->resolveTranslationsForRows(rows: $results);
+		$renderHandler->applyTemporalValuesToRows(rows: $results);
 		$renderHandler->attachLightweightFilesToRows(rows: $results);
 
 		$serializedResults = $this->serializedRows(results: $results);
@@ -2051,7 +2090,7 @@ class ObjectsController extends Controller implements
 			filter: FILTER_VALIDATE_BOOLEAN
 		);
 		if ($includeEmpty === false) {
-			$responseData['results'] = $this->stripEmptyFromResults(results: $responseData['results']);
+			$responseData['results'] = $this->stripEmptyFromResults(results: $responseData['results'], schemaEntity: $listing['resolved']['schemaEntity']);
 		}
 
 		// Spatial post-filter, as on the non-magic-mapped path.
@@ -2070,7 +2109,8 @@ class ObjectsController extends Controller implements
 	/**
 	 * Build the search query of a listing and warn about filter keys the schema does not know.
 	 *
-	 * Parameters withheld for this call (a geo-search body's own keys) are not filters.
+	 * Parameters withheld for this call (a geo-search body's own keys) are not filters, and
+	 * neither is a spatial filter this listing applies to its rows afterwards.
 	 *
 	 * @param array $listing The listing scope.
 	 * @param ObjectOperationsInterface $objectService The object service.
@@ -2081,10 +2121,17 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
+		$params = array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams));
+		$withoutGeo = (new GeoListingParams())->withoutFilter(params: $params);
+		if ($withoutGeo !== $params && $this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === true) {
+			$params = $withoutGeo;
+		}
+
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams)),
+			requestParams: $params,
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -2588,15 +2635,36 @@ class ObjectsController extends Controller implements
 	/**
 	 * Strip empty values from every row, serializing ObjectEntity rows first.
 	 *
-	 * @param array $results The rows.
+	 * An empty array of a property the schema declares as an array stays (#17740).
+	 *
+	 * @param array      $results      The rows.
+	 * @param mixed|null $schemaEntity The schema the rows belong to, or null when unknown.
 	 *
 	 * @return array The rows without null, empty-string and empty-array values.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
-	private function stripEmptyFromResults(array $results): array {
-		return (new EmptyValueStripper())->strippedRows(results: $results);
+	private function stripEmptyFromResults(array $results, mixed $schemaEntity=null): array {
+		return $this->emptyValueStripper(schemaEntity: $schemaEntity)->strippedRows(results: $results);
 	}//end stripEmptyFromResults()
+
+	/**
+	 * The stripper for a schema's objects: it keeps an empty array of every property the schema declares as an
+	 * array, so a read-then-save of the object does not lose a required array (#17740).
+	 *
+	 * @param mixed|null $schemaEntity The schema, or null when unknown.
+	 *
+	 * @return EmptyValueStripper
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	private function emptyValueStripper(mixed $schemaEntity): EmptyValueStripper {
+		if (is_object($schemaEntity) === false || method_exists($schemaEntity, 'getProperties') === false) {
+			return new EmptyValueStripper();
+		}
+
+		return (new EmptyValueStripper())->keepingArraysOf(properties: (array) ($schemaEntity->getProperties() ?? []));
+	}//end emptyValueStripper()
 
 	/**
 	 * List the objects through ObjectService, which picks the source.
@@ -2618,10 +2686,11 @@ class ObjectsController extends Controller implements
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		}
 
-		$result = $this->withEmptyStrippedUnlessAsked(result: $result, params: $listing['params']);
+		$result = $this->withEmptyStrippedUnlessAsked(result: $result, listing: $listing);
 
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
+		$result = $this->withGeoPage(params: $listing['params'], result: $result);
 		$result = self::withDraftKeys(
 			result: $result,
 			annotation: $this->draftKeysAnnotation(listing: $listing, objectService: $objectService)
@@ -2639,7 +2708,7 @@ class ObjectsController extends Controller implements
 	 * @return array<string, mixed>|null The paginated result.
 	 */
 	private function searchListing(array $listing, ObjectOperationsInterface $objectService): ?array {
-		$query = $this->buildListingQuery(listing: $listing, objectService: $objectService);
+		$query = $this->unpagedForGeo(listing: $listing, query: $this->buildListingQuery(listing: $listing, objectService: $objectService));
 
 		try {
 			return $objectService->searchObjectsPaginated(
@@ -2679,18 +2748,20 @@ class ObjectsController extends Controller implements
 	/**
 	 * Strip empty values from the results unless the caller asked for them with `_empty`.
 	 *
-	 * @param array<string, mixed> $result The paginated result.
-	 * @param array<string, mixed> $params The listing parameters.
+	 * @param array<string, mixed> $result  The paginated result.
+	 * @param array<string, mixed> $listing The listing: its parameters, and the resolved schema whose empty arrays stay.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
 	 */
-	private function withEmptyStrippedUnlessAsked(array $result, array $params): array {
+	private function withEmptyStrippedUnlessAsked(array $result, array $listing): array {
 		$includeEmpty = filter_var(
-			value: $params['_empty'] ?? false,
+			value: $listing['params']['_empty'] ?? false,
 			filter: FILTER_VALIDATE_BOOLEAN
 		);
 		if ($includeEmpty === false && isset($result['results']) === true && is_array($result['results']) === true) {
-			$result['results'] = $this->stripEmptyFromResults(results: $result['results']);
+			$result['results'] = $this->stripEmptyFromResults(results: $result['results'], schemaEntity: ($listing['resolved']['schemaEntity'] ?? null));
 		}
 
 		return $result;
@@ -3303,6 +3374,48 @@ class ObjectsController extends Controller implements
 	}//end applyGeoQueryFilters()
 
 	/**
+	 * The search query, asking for every row when the request names a spatial filter.
+	 *
+	 * The filter narrows the rows after the search, so the page is cut after it (`withGeoPage()`).
+	 *
+	 * @param array $listing The listing scope.
+	 * @param array $query   The search query.
+	 *
+	 * @return array The query, unpaged for a spatial listing.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	private function unpagedForGeo(array $listing, array $query): array {
+		if ($this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $listing['params'])) === false) {
+			return $query;
+		}
+
+		return (new GeoListingParams())->unpaged(query: $query);
+	}//end unpagedForGeo()
+
+	/**
+	 * Cut the page out of a listing the spatial filter narrowed, and set its total and window.
+	 *
+	 * Only a listing searched without paging (see `searchListing()`) is cut here.
+	 *
+	 * @param array $params The HTTP query params from the request.
+	 * @param array $result The listing envelope, narrowed by the spatial filter.
+	 *
+	 * @return array The result with one page of `results`.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	private function withGeoPage(array $params, array $result): array {
+		if ($this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === false || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
+		$geoParams = new GeoListingParams();
+
+		return $geoParams->pageOf(result: $result, window: $geoParams->windowOf(params: $params));
+	}//end withGeoPage()
+
+	/**
 	 * The filters to order the rows by distance: the parsed ones, or none when the request names its own `_order`.
 	 *
 	 * @param array $params  The request's query params.
@@ -3358,11 +3471,10 @@ class ObjectsController extends Controller implements
 	}//end asksForGeoFilter()
 
 	/**
-	 * Flatten NC's nested `geo: {bbox: ...}` query-param shape back into
-	 * the dotted `geo.bbox: ...` form the spatial filter expects.
+	 * Hoist the spatial filter's keys into the dotted `geo.bbox: ...` form it expects.
 	 *
-	 * Accepts both already-flat keys and nested `geo` arrays — the
-	 * dotted form takes priority when both are present.
+	 * Accepts already-dotted keys, a nested `geo` array and PHP's underscored
+	 * `geo_bbox`; the dotted form takes priority when several are present.
 	 *
 	 * @param array $params The raw query params from IRequest::getParams.
 	 *
@@ -3371,17 +3483,7 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function flattenGeoParams(array $params): array {
-		$nested = ($params['geo'] ?? null);
-		if (is_array($nested) === true) {
-			foreach ($nested as $subkey => $value) {
-				$flatKey = 'geo.' . $subkey;
-				if (isset($params[$flatKey]) === false) {
-					$params[$flatKey] = $value;
-				}
-			}
-		}
-
-		return $params;
+		return (new GeoListingParams())->withDottedKeys(params: $params);
 	}//end flattenGeoParams()
 
 	/**
@@ -3522,12 +3624,14 @@ class ObjectsController extends Controller implements
 	 * @return array<int, array<string, mixed>> The serialised rows.
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md#requirement-a-temporal-value-is-derived-when-the-object-is-read
 	 */
 	private function renderedMagicRows(array $results, bool $rbac): array {
 		$renderHandler = $this->container->get(\OCA\OpenRegister\Service\Object\RenderObjectInterface::class);
 		$renderHandler->redactWriteOnlyFromRows(rows: $results, _rbac: $rbac);
 		$renderHandler->applyLensesToRows(rows: $results, _rbac: $rbac);
 		$renderHandler->resolveTranslationsForRows(rows: $results);
+		$renderHandler->applyTemporalValuesToRows(rows: $results);
 		$renderHandler->attachLightweightFilesToRows(rows: $results);
 
 		return array_values(array_map(static fn ($entity) => $entity->jsonSerialize(), $results));
@@ -3594,7 +3698,7 @@ class ObjectsController extends Controller implements
 		}
 
 		if ($this->wantsEmptyValues() === false && is_array(($result['results'] ?? null)) === true) {
-			$result['results'] = $this->stripEmptyFromResults(results: $result['results']);
+			$result['results'] = $this->stripEmptyFromResults(results: $result['results'], schemaEntity: ($resolved['schemaEntity'] ?? null));
 		}
 
 		return new JSONResponse(data: $result);
@@ -4025,7 +4129,7 @@ class ObjectsController extends Controller implements
 		} catch (DoesNotExistException $exception) {
 			// A soft-deleted object surfaces here too: the refusal names the trash
 			// and its window rather than a bare "Not Found".
-			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
+			return $this->missedShow(show: $show, read: $read);
 		} catch (NotAuthorizedException $exception) {
 			return new JSONResponse(data: ['error' => 'Not Found'], statusCode: 404);
 		} catch (MultipleObjectsReturnedException $exception) {
@@ -4050,7 +4154,7 @@ class ObjectsController extends Controller implements
 	private function shownOrAbsent(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
 		$objectEntity = $this->foundForShow(show: $show, read: $read);
 		if ($objectEntity === null) {
-			return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, read: $read));
+			return $this->missedShow(show: $show, read: $read);
 		}
 
 		return $this->shownFound(shown: new ShownEntity(show: $show, entity: $objectEntity, extend: $read->extend), read: $read);
@@ -4176,9 +4280,11 @@ class ObjectsController extends Controller implements
 	 */
 	private function foundForShow(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
 		try {
+			// The miss path, missedShow(), finds a moved object with one cross-table search, so the
+			// register-wide retry in find() would only search for a miss twice.
 			$found = $this->objectService->find(
 				id: $show->id,
-				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				options: new ScopedObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
 				_rbac: $read->scoped,
 				_multitenancy: $read->scoped
 			);
@@ -4550,21 +4656,44 @@ class ObjectsController extends Controller implements
 	}//end withMovedTo()
 
 	/**
+	 * The answer for an object find() did not return: moved, in the trash, or absent.
+	 *
+	 * One cross-table search (deleted rows included) decides. An object that exists
+	 * nowhere for this caller answers the plain 404 at once, so a miss costs no
+	 * more searches than the one that proved it (a miss used to run three).
+	 *
+	 * @param ObjectShow        $show The object asked for and its resolved scope.
+	 * @param ObjectReadOptions $read The caller's scope.
+	 *
+	 * @return JSONResponse The moved object, or the 404.
+	 *
+	 * @spec openspec/specs/objects-crud/spec.md#requirement-the-old-address-keeps-answering
+	 */
+	private function missedShow(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
+		$context = $this->trashedContext(show: $show, read: $read);
+		if ((($context['object'] ?? null) instanceof ObjectEntity) === false) {
+			return $this->absentObject(show: $show, context: []);
+		}
+
+		return ($this->movedShow(show: $show, read: $read) ?? $this->absentObject(show: $show, context: $context));
+	}//end missedShow()
+
+	/**
 	 * The 404 for an object find() did not return.
 	 *
 	 * The refusal says where the object went: a flat "not found" on a
 	 * soft-deleted object makes a caseworker think their work is gone, when it
 	 * is in the trash with a stated window still open.
 	 *
-	 * @param ObjectShow $show The object asked for and its resolved scope.
-	 * @param ObjectReadOptions $read The caller's scope.
+	 * @param ObjectShow           $show    The object asked for and its resolved scope.
+	 * @param array<string, mixed> $context The one lookup of the miss, see trashedContext().
 	 *
 	 * @return JSONResponse The 404.
 	 *
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
-	private function absentObject(ObjectShow $show, ObjectReadOptions $read): JSONResponse {
-		$deleted = $this->deletedRefusal(show: $show, read: $read);
+	private function absentObject(ObjectShow $show, array $context): JSONResponse {
+		$deleted = $this->deletedRefusal(show: $show, context: $context);
 		if ($deleted !== null) {
 			return new JSONResponse(data: $deleted, statusCode: Http::STATUS_NOT_FOUND);
 		}
@@ -4592,7 +4721,7 @@ class ObjectsController extends Controller implements
 		$this->grantExplicitReveal(object: $shown->entity);
 		$rendered = $this->withSelfExtras(rendered: $this->renderedEntity(entity: $shown->entity, read: $read), shown: $shown);
 		if ($this->wantsEmptyValues() === false) {
-			$rendered = (new EmptyValueStripper())->stripped(data: $rendered);
+			$rendered = $this->emptyValueStripper(schemaEntity: ($shown->show->resolved['schemaEntity'] ?? null))->stripped(data: $rendered);
 		}
 
 		$rendered = $this->withPermittedActions(renderedData: $rendered, shown: $shown);
@@ -5818,7 +5947,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function updatedResponse(ObjectUpdate $update, ObjectEntity $existing): JSONResponse {
 		try {
-			$objectEntity = $update->saved(uuid: ($existing->getUuid() ?? $update->target->id));
+			$objectEntity = $update->saved(uuid: ($existing->getUuid() ?? $update->target->id), existing: $existing);
 			$this->releaseOwnLockAfterWrite(objectEntity: $objectEntity);
 			\OCA\OpenRegister\Service\WritePhase::stamp('ctrl.update.unlocked');
 			$body = $objectEntity->jsonSerialize();
@@ -7774,7 +7903,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function pushArrival(ObjectEntity $object, string $objectUuid): void {
 		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
-		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+		$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)
 			->pushPresence(object: $object, present: $present);
 	}//end pushArrival()
 
@@ -7858,7 +7987,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function pushPresenceOf(ObjectEntity $object, string $objectUuid): void {
 		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
-		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)->pushPresence(object: $object, present: $present);
+		$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)->pushPresence(object: $object, present: $present);
 	}//end pushPresenceOf()
 
 	/**

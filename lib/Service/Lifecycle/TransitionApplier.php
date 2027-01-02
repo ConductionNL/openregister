@@ -30,6 +30,7 @@ use Closure;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
+use OCA\OpenRegister\Service\Object\PermissionAsk;
 use RuntimeException;
 
 /**
@@ -191,7 +192,7 @@ final class TransitionApplier {
 	 * @return bool True when the caller may update it.
 	 */
 	private function callerMayUpdate(ObjectEntity $object, Schema $schema): bool {
-		return $this->parts->permission->may(schema: $schema, object: $object, action: 'update');
+		return $this->parts->permission->may(ask: new PermissionAsk(schema: $schema, action: 'update'), object: $object);
 	}//end callerMayUpdate()
 
 	/**

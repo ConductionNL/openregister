@@ -93,10 +93,8 @@ class GitHubRepoReader {
 	 * @spec openspec/specs/apphost-store-plane/spec.md
 	 */
 	public function files(GitHubRepoRead $read, GitHubFileSelection $selection): array {
-		$wanted = $this->paths->matcher(paths: $selection->paths);
-		$budget = $selection->budget;
-
-		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $budget->maxBytes]);
+		$wanted  = $this->paths->matcher(paths: $selection->paths);
+		$archive = $this->archive(read: $read, filter: ['wanted' => $wanted, 'maxBytes' => $selection->budget->maxBytes]);
 		if ($archive !== null) {
 			return ['files' => $archive, 'truncated' => false, 'source' => self::SOURCE_ARCHIVE];
 		}
@@ -108,7 +106,7 @@ class GitHubRepoReader {
 
 		return $this->filesOneByOne(
 			read: $read,
-			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'bytes' => $budget->maxBytes, 'files' => $budget->maxFiles]
+			plan: ['paths' => array_values(array_filter($blobs, $wanted)), 'budget' => $selection->budget]
 		);
 	}//end files()
 
@@ -241,18 +239,18 @@ class GitHubRepoReader {
 	/**
 	 * Read the given files one contents call each, stopping at the bounds.
 	 *
-	 * The plan names the wanted file paths, the most bytes the files may hold
-	 * together, and the most files.
+	 * The plan names the wanted file paths and the budget: the most bytes the
+	 * files may hold together, and the most files.
 	 *
-	 * @param GitHubRepoRead                                           $read The repository, ref and identity.
-	 * @param array{paths: array<int, string>, bytes: int, files: int} $plan The paths and the bounds.
+	 * @param GitHubRepoRead                                                   $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, budget: GitHubFileBudget} $plan The paths and the bounds.
 	 *
 	 * @return array{files: array<string, string>, truncated: bool, source: string}
 	 */
 	private function filesOneByOne(GitHubRepoRead $read, array $plan): array {
 		$paths = $plan['paths'];
 		sort($paths, SORT_STRING);
-		[$files, $truncated] = $this->readWithinBounds(read: $read, paths: $paths, plan: $plan);
+		[$files, $truncated] = $this->readWithinBounds(read: $read, plan: ['paths' => $paths, 'budget' => $plan['budget']]);
 
 		$this->warnWhenTruncated(read: $read, truncated: $truncated);
 
@@ -264,35 +262,39 @@ class GitHubRepoReader {
 	 *
 	 * A path whose contents cannot be read is skipped and counts toward neither bound.
 	 *
-	 * @param GitHubRepoRead                                           $read  The repository, ref and identity.
-	 * @param array<int, string>                                       $paths The wanted paths, in reading order.
-	 * @param array{paths: array<int, string>, bytes: int, files: int} $plan  The bounds.
+	 * @param GitHubRepoRead                                             $read The repository, ref and identity.
+	 * @param array{paths: array<int, string>, budget: GitHubFileBudget} $plan The paths in reading order, and the bounds.
 	 *
 	 * @return array{0: array<string, string>, 1: bool} The files read, and whether a bound stopped the read.
 	 */
-	private function readWithinBounds(GitHubRepoRead $read, array $paths, array $plan): array {
+	private function readWithinBounds(GitHubRepoRead $read, array $plan): array {
 		$files = [];
-		$bytes = 0;
-		foreach ($paths as $path) {
-			if (count($files) >= $plan['files']) {
+		foreach ($plan['paths'] as $path) {
+			if (count($files) >= $plan['budget']->maxFiles) {
 				return [$files, true];
 			}
 
-			$contents = $this->file(read: $read, path: $path);
-			if ($contents === null) {
-				continue;
-			}
-
-			$bytes += strlen($contents);
-			if ($bytes > $plan['bytes']) {
+			$next = array_filter([$path => $this->file(read: $read, path: $path)], is_string(...));
+			if (self::bytesOf(files: $files + $next) > $plan['budget']->maxBytes) {
 				return [$files, true];
 			}
 
-			$files[$path] = $contents;
+			$files += $next;
 		}
 
 		return [$files, false];
 	}//end readWithinBounds()
+
+	/**
+	 * The bytes the files hold together.
+	 *
+	 * @param array<string, string> $files The files, by path.
+	 *
+	 * @return int The total length of their contents.
+	 */
+	private static function bytesOf(array $files): int {
+		return array_sum(array_map(strlen(...), $files));
+	}//end bytesOf()
 
 	/**
 	 * Warn that a file-by-file read stopped at its bound, when it did.

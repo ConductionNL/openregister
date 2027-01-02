@@ -33,12 +33,12 @@ class LeanBootLogTest extends TestCase {
 	 */
 	public function testAnExceptionIsLoggedAsAnErrorWithItsContext(): void {
 		$exception = new RuntimeException('lean dispatch failed');
-		$logger    = $this->createMock(LoggerInterface::class);
+		$logger    = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with(
 			'lean dispatch failed',
 			['app' => 'openregister', 'exception' => $exception]
 		);
-		$container = $this->createMock(ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(LoggerInterface::class)->willReturn($logger);
 
 		LeanBoot::logException(container: $container, exception: $exception);

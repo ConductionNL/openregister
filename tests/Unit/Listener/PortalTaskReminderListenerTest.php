@@ -91,13 +91,6 @@ final class FakeTimerFiredEvent extends Event {
 /**
  * Tests for {@see PortalTaskReminderListener}.
  */
-#[CoversClass(\OCA\OpenRegister\Listener\PortalTaskReminderListener::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
-#[UsesClass(\OCA\OpenRegister\Db\PortalTaskDelivery::class)]
-#[UsesClass(\OCA\OpenRegister\Db\FlowTimer::class)]
-#[UsesClass(\OCA\OpenRegister\Event\FlowTimerFiredEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\EscalationNotice::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\Timer\TimerFiring::class)]
 class PortalTaskReminderListenerTest extends TestCase {
 
 	/**
@@ -205,6 +198,8 @@ class PortalTaskReminderListenerTest extends TestCase {
 	 * even when the timers listed them as a recipient.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-a-breach-escalates-inward-not-to-the-party
 	 */
 	public function testABreachRungDeliversNothingToTheParty(): void {
 		$this->tasks->method('get')->willReturn($this->externalTask());

@@ -50,6 +50,7 @@ use OCP\IL10N;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionClass;
@@ -122,6 +123,7 @@ use ZipArchive;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderRun::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\WordDocumentReplacement::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\AnonymisationRunRecord::class)]
 class PlaceholderGroundTest extends TestCase {
 
 	/**
@@ -144,6 +146,13 @@ class PlaceholderGroundTest extends TestCase {
 	 * @var array<int, string>
 	 */
 	private array $tempPaths = [];
+
+	/**
+	 * The relation mapper of the last handler built.
+	 *
+	 * @var EntityRelationMapper&MockObject
+	 */
+	private EntityRelationMapper&MockObject $relations;
 
 	protected function tearDown(): void {
 		foreach ($this->tempPaths as $path) {
@@ -172,6 +181,7 @@ class PlaceholderGroundTest extends TestCase {
 			]
 		);
 		$mapper->method('findEntitiesForAnonymization')->with(42)->willReturn($anonymisationRows);
+		$this->relations = $mapper;
 
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => ['PERSON' => 'PERSOON'][$text] ?? $text);
@@ -287,6 +297,33 @@ class PlaceholderGroundTest extends TestCase {
 		$handler->anonymize(request: new DocumentAnonymisationRequest(node: $this->node(name: 'brief.txt', content: self::SENTENCE, mime: 'text/plain'), entities: self::entities()));
 		return $this->written['brief_anonymized.txt'];
 	}//end anonymiseText()
+
+	/**
+	 * A payload entry that carries a `bases` field is replaced as if it did not: grounds come from the stored relations only.
+	 *
+	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#scenario-existing-anonymise-call-ignores-extra-fields-on-payload-entries
+	 *
+	 * @return void
+	 */
+	public function testAPayloadEntryWithABasesFieldChangesNothing(): void {
+		$entities = array_map(
+			static fn (array $entity): array => ($entity + ['bases' => ['9.9.9z']]),
+			self::entities()
+		);
+		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: null), self::row(value: 'NL91ABNA0417164300', bases: null)]);
+		foreach (['insert', 'update', 'insertOrUpdate', 'insertBatch', 'updateDecisionMetadata', 'linkDecision'] as $write) {
+			$this->relations->expects($this->never())->method($write);
+		}
+
+		$this->relations->expects($this->once())->method('markAsAnonymizedWithPlaceholders')->with(
+			42,
+			$this->callback(static fn (array $placeholders): bool => str_contains(implode('|', $placeholders), '9.9.9z') === false)
+		);
+
+		$handler->anonymize(request: new DocumentAnonymisationRequest(node: $this->node(name: 'brief.txt', content: self::SENTENCE, mime: 'text/plain'), entities: $entities));
+
+		$this->assertSame('Brief aan [PERSOON: 1] over rekening [IBAN: 2].', $this->written['brief_anonymized.txt']);
+	}//end testAPayloadEntryWithABasesFieldChangesNothing()
 
 	public function testAGroundIsPrintedInThePlaceholder(): void {
 		$handler = $this->handler(anonymisationRows: [self::row(value: 'Maria Bakker', bases: ['5.1.2e']), self::row(value: 'Maria Bakker', bases: ['5.1.2e', '5.1.1d'])]);

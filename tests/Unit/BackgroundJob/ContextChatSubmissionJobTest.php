@@ -182,7 +182,7 @@ class ContextChatSubmissionJobTest extends TestCase {
 		$forwarded = $this->createMock(ActorForwardedRunInterface::class);
 		$argument = ['userId' => 'alice', 'entries' => [['uuid' => 'a', 'schemaId' => '7']]];
 		$forwarded->expects($this->once())->method('runForwarded')
-			->with($argument, ContextChatSubmissionJob::class, $this->isType('callable'))
+			->with($argument, ContextChatSubmissionJob::class, $this->isCallable())
 			->willReturnCallback(function (mixed $argument, string $job, callable $work): void {
 				$work([['uuid' => 'a', 'schemaId' => '7']]);
 			});

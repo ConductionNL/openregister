@@ -32,6 +32,7 @@ use OCP\IDBConnection;
 use OCP\Security\ICrypto;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -40,7 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ConsumerMapper::class)]
 #[UsesClass(Consumer::class)]
 #[UsesClass(SecretAtRest::class)]
-#[UsesClass(ColumnFiltersTrait::class)]
+#[UsesTrait(ColumnFiltersTrait::class)]
 #[UsesClass(ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]

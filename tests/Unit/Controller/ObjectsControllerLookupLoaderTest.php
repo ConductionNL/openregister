@@ -56,7 +56,7 @@ class ObjectsControllerLookupLoaderTest extends TestCase {
 	public function testEachLoadIsALookup(): void {
 		(new WriteCause())->reset();
 		$seen    = [];
-		$service = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$service = $this->createMock(type: ObjectOperationsInterface::class);
 		$service->method('find')->willReturnCallback(
 			static function () use (&$seen): ObjectEntity {
 				$seen[] = (new WriteCause())->current()['cause'];

@@ -15,13 +15,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunStamp;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The stamp carries the attribution and pinned version onto the run row.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowRunStamp
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowRunStamp::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
 class FlowRunStampTest extends TestCase {
 
 	/**

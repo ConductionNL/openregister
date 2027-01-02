@@ -34,15 +34,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use FilesystemIterator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
 /**
  * Structural: aggregate paths and the read rule.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class AggregatePathsAskPermissionTest extends TestCase {
 
 	/**
@@ -62,7 +62,10 @@ class AggregatePathsAskPermissionTest extends TestCase {
 		'lib/Service/Aggregation/NativeAggregationRequest.php' => 'carries the native request AggregationRunner builds after it asks; computes nothing',
 		'lib/Service/GraphQL/ListRequest.php' => 'reads the groupBy argument for ListAggregations, which goes through AggregationRunner; computes nothing',
 		'lib/Controller/ObjectsController.php' => 'delegates to ObjectService and FacetHandler',
+		'lib/Search/Service/Reporting/ReportRelationGroups.php' => 'reads its rows through ReportRowReader, whose ReportReadGuard refuses a schema or property the caller may not read',
+		'lib/Search/Service/Reporting/ReportSectionQuery.php' => 'runs every aggregation through AggregationRunner, which asks; its own property read only checks that a condition names a known field',
 		'lib/Search/Service/Reporting/ReportMultiValueGroups.php' => 'reads only property types to word a report note; the section is counted through AggregationRunner, which asks',
+		'lib/Db/AuditTrailMapper.php' => 'reads schema properties only to name the computed fields an entry rewrote; it summarises no value',
 		'lib/Db/MagicMapper.php' => 'delegates to its handlers',
 		'lib/Db/MagicMapper/MagicTableLifecycleInterface.php' => 'a role of the mapper\'s interface, declares, summarises nothing',
 		'lib/Service/ObjectService.php' => 'delegates to FacetHandler and the mappers',

@@ -7,7 +7,7 @@
  * links, scoped to the caller's own address books by
  * `ContactService::getObjectsForContact()`; the schema's title as the group
  * heading; and every linked object read with the caller's rights. Grouping,
- * the unreadable count and the read bound are `ContactCasesResolver`'s.
+ * the read bound is `ContactCasesResolver`'s.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -69,7 +69,7 @@ class ContactCasesReader {
 	 *
 	 * @param string $contactUid The contact's vCard UID.
 	 *
-	 * @return array{groups:array<int,array<string,mixed>>,unreadable:int,total:int,truncated:bool}
+	 * @return array{groups:array<int,array<string,mixed>>,total:int,truncated:bool}
 	 *
 	 * @spec openspec/specs/integration-contacts/spec.md
 	 */
@@ -81,7 +81,10 @@ class ContactCasesReader {
 
 		return $this->resolver->panelFor(
 			links: $links,
-			resolve: fn (string $register, string $schema, string $uuid): ?array => $this->read(uuid: $uuid, linked: ['register' => $register, 'schema' => $schema])
+			resolve: fn (string $register, string $schema, string $uuid): ?array => $this->read(
+				uuid: $uuid,
+				linked: ['register' => $register, 'schema' => $schema]
+			)
 		);
 	}//end forContact()
 
@@ -133,7 +136,7 @@ class ContactCasesReader {
 	/**
 	 * Read one linked object with the caller's rights.
 	 *
-	 * A refusal throws, and the resolver counts the row as unreadable.
+	 * A refusal throws, and the resolver leaves the row out.
 	 *
 	 * @param string                                $uuid   The object's uuid.
 	 * @param array{register: string, schema: string} $linked The register and schema ids the link names, for a deep link the object does not fill.

@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Form;
 
 use OCA\OpenRegister\Service\Form\ConditionOperatorComparer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Form\ConditionOperatorComparer
- */
+#[CoversClass(\OCA\OpenRegister\Service\Form\ConditionOperatorComparer::class)]
 class ConditionOperatorComparerTest extends TestCase {
 
 	/**
@@ -52,7 +51,7 @@ class ConditionOperatorComparerTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('cases')]
-	public function testEachOperatorHoldsOnlyForTheValuesItAccepts(?string $operator, mixed $actual, mixed $expected, bool $holds): void {
+	public function testEachOperatorComparesTheValues(?string $operator, mixed $actual, mixed $expected, bool $holds): void {
 		self::assertSame(expected: $holds, actual: $this->comparer->compare(condition: ['op' => $operator, 'value' => $expected], actual: $actual));
 	}
 

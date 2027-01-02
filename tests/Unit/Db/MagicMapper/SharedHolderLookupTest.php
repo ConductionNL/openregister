@@ -24,8 +24,8 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable;
 use OCA\OpenRegister\Db\MagicMapper\SharedHolderLookup;
-use OCA\OpenRegister\Service\DeclaredPair;
-use OCA\OpenRegister\Service\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 /**
  * @covers \OCA\OpenRegister\Db\MagicMapper\SharedHolderLookup
  * @uses   \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
- * @uses   \OCA\OpenRegister\Service\DeclaredPair
+ * @uses   \OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair
  * @uses   \OCA\OpenRegister\Service\TenancyCollaborators
  */
 class SharedHolderLookupTest extends TestCase {

@@ -94,14 +94,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\BooleanFilterValues::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\NativeAggregationRequest::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\RequestedNarrowing::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\ResultGrouping::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Aggregation\RowAggregation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\BooleanFilterValues::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\NativeAggregationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\RequestedNarrowing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\ResultGrouping::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Aggregation\RowAggregation::class)]
 class AggregationRunnerPeriodTest extends TestCase {
 
 	/**
