@@ -109,6 +109,7 @@ class RegisterSchemaLookup {
 	 * @return Schema Schema entity.
 	 *
 	 * @throws \Exception If schema is not found or doesn't belong to register.
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 */
 	public function fetchSchema(int $schemaId, ?Register $register): Schema {
 		try {
