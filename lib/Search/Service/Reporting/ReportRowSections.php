@@ -69,7 +69,9 @@ class ReportRowSections {
 			return true;
 		}
 
-		return is_string($section['condition'] ?? null) === true && ($type === 'metric' || $type === 'grouped');
+		$counted = (is_string($section['condition'] ?? null) === true || isset($section['difference']) === true);
+
+		return $counted === true && ($type === 'metric' || $type === 'grouped');
 	}//end handles()
 
 	/**
@@ -89,6 +91,7 @@ class ReportRowSections {
 		}
 
 		$this->assertConditionalShare(section: $section);
+		$this->assertDifference(section: $section);
 
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'classify') {
@@ -221,9 +224,77 @@ class ReportRowSections {
 		return match ((string)($section['type'] ?? 'grouped')) {
 			'rows' => $this->rowsData(section: $section, scope: $scope),
 			'classify' => $this->classifyData(section: $section, scope: $scope),
-			default => $this->conditionData(section: $section, scope: $scope),
+			default => $this->countedData(section: $section, scope: $scope),
 		};
 	}//end data()
+
+	/**
+	 * A metric or grouped section: a difference between two sources, or a condition count.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param ReportReadScope      $scope   Where and when to read.
+	 *
+	 * @return array<string, mixed> The section data.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
+	 */
+	private function countedData(array $section, ReportReadScope $scope): array {
+		if (isset($section['difference']) === false) {
+			return $this->conditionData(section: $section, scope: $scope);
+		}
+
+		$difference = new ReportDifference(declaration: $section['difference']);
+		$condition  = null;
+		if (is_string($section['condition'] ?? null) === true) {
+			$condition = new ReportCondition(condition: $section['condition']);
+		}
+
+		if ((string)($section['type'] ?? 'grouped') === 'metric') {
+			$missing = $this->counts->missingCounts(scope: $scope->groupedBy(groupBy: null), difference: $difference, condition: $condition);
+			return self::metricData(section: $section, value: array_sum($missing));
+		}
+
+		$grouped = $scope->groupedBy(groupBy: (string)($section['groupBy'] ?? ''));
+		$groups  = [];
+		foreach ($this->counts->missingCounts(scope: $grouped, difference: $difference, condition: $condition) as $key => $count) {
+			$groups[] = ['key' => (string)$key, 'value' => $count];
+		}
+
+		return ['groups' => (new ReportSectionRows())->countsShaped(groups: $groups, section: $section)];
+	}//end countedData()
+
+	/**
+	 * Refuse a malformed `difference`, or one on a section that does not count.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the option cannot be used.
+	 *
+	 * @spec openspec/changes/report-difference-section/specs/rapportage-bi-export/spec.md
+	 */
+	private function assertDifference(array $section): void {
+		if (isset($section['difference']) === false) {
+			return;
+		}
+
+		$name = (string)($section['key'] ?? '');
+		$type = (string)($section['type'] ?? 'grouped');
+		if ($type !== 'metric' && $type !== 'grouped') {
+			throw new InvalidArgumentException(sprintf('Section "%s": difference needs a metric or grouped section', $name));
+		}
+
+		if (($section['metric'] ?? 'count') !== 'count' || ($section['conditionalShare'] ?? false) === true) {
+			throw new InvalidArgumentException(sprintf('Section "%s": difference counts members, so it takes no metric or conditionalShare', $name));
+		}
+
+		try {
+			new ReportDifference(declaration: $section['difference']);
+		} catch (InvalidArgumentException $error) {
+			throw new InvalidArgumentException(sprintf('Section "%s": %s', $name, $error->getMessage()), 0, $error);
+		}
+	}//end assertDifference()
 
 	/**
 	 * A metric or grouped section that counts only the objects meeting its `condition`.

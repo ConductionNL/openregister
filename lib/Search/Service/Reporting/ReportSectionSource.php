@@ -110,6 +110,7 @@ final class ReportSectionSource {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(array $template, array $section) {
+		$section        = ReportDifference::readingFrom(section: $section);
 		$dataSource     = self::map(value: ($template['dataSource'] ?? []));
 		$this->type     = self::typeOf(dataSource: $dataSource);
 		$this->register = self::firstText(key: 'register', sources: [$section, $dataSource]);
