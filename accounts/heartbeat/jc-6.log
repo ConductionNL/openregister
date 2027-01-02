@@ -1637,3 +1637,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T15:01:51Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T15:14:17Z jc-6 end ConductionNL/dossiq#11325 PRs #11657 and #11658 (Refs), review approved openregister#24648
 - 2027-01-02T15:14:17Z jc-6 run-end 25m reason:other: remaining slices of the story held by siblings, time used stories:ConductionNL/dossiq#11325
+- 2027-01-02T15:20:10Z jc-6 end ConductionNL/pipelinq#6914 PRs #7324 #7325; reviews approved openregister#24648 #24690 pipelinq#7316
+- 2027-01-02T15:20:10Z jc-6 run-end 30m reason:other: slices done, largest review (openregister#24688, 35 min) did not fit the time left stories:ConductionNL/dossiq#11325,ConductionNL/pipelinq#6914

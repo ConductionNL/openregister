@@ -36,3 +36,9 @@
 2027-01-02T15:11:15Z cx-2 end ConductionNL/openregister#23806 claimed and released unbuilt (review queue refilled; reviews first)
 2027-01-02T15:11:15Z cx-2 end reviews: openregister#24655 lost to another worker; #24679 reviewed in full (APPROVE rendered by the skill, gates ran locally) but auto mode refused the review-queue.py post as [Deception]; not retried, unclaimed
 - 2027-01-02T15:11:15Z cx-2 run-end 38m reason:other: review post refused by auto mode, too little time left for another review stories:ConductionNL/openregister#23723,ConductionNL/openregister#23804
+2027-01-02T15:33:33Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T15:54:10Z cx-2 end ConductionNL/openregister#24698 reviewed in full (2 test files, tests and diff-scoped gates run locally), APPROVE posted
+2027-01-02T15:54:10Z cx-2 end ConductionNL/openregister#24394 reviewed; the skill rendered HOLD (phpstan red on the head, green on main's head), nothing posted, unclaimed
+2027-01-02T15:54:10Z cx-2 end ConductionNL/openregister#23820 released not buildable: all 9 units are public methods of fleet-called classes, comment posted
+2027-01-02T15:54:10Z cx-2 end ConductionNL/openregister#23821 8 of 9 units protected (published contracts / fleet-called class); resolveUrl started on feature/23821/p3-service (da2fa51360, DeepLinkObject + test), progress comment posted, claim kept
+- 2027-01-02T15:54:10Z cx-2 run-end 40m reason:other: time used; openregister#24711 and #24707 were claimed by siblings, #23821 continues next run stories:ConductionNL/openregister#23820,ConductionNL/openregister#23821
