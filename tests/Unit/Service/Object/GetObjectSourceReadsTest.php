@@ -321,4 +321,35 @@ final class GetObjectSourceReadsTest extends TestCase
         $this->assertSame([], $this->reads()->findAll(source: new ObjectSourceBinding(provider: $provider, register: new Register(), schema: $schema), request: new ObjectListRequest()));
         $this->assertSame([], $this->reads()->findAll(source: new ObjectSourceBinding(provider: null, register: new Register(), schema: $schema), request: new ObjectListRequest()));
     }//end testFindAllUnboundedAndWithoutAProvider()
+
+    /**
+     * A find without a register is not found, and the provider is not asked.
+     *
+     * @return void
+     */
+    public function testFindWithoutARegisterIsNotFound(): void
+    {
+        $provider = $this->provider();
+        $provider->expects($this->never())->method('find');
+        $binding = new ObjectSourceBinding(provider: $provider, register: null, schema: self::virtualSchema());
+
+        $this->expectException(DoesNotExistException::class);
+        $this->expectExceptionMessage('Object x1 not found');
+
+        $this->reads()->find(source: $binding, request: self::findRequest(rbac: true));
+    }//end testFindWithoutARegisterIsNotFound()
+
+    /**
+     * A list without a register is empty, and the provider is not asked.
+     *
+     * @return void
+     */
+    public function testFindAllWithoutARegisterIsEmpty(): void
+    {
+        $provider = $this->provider();
+        $provider->expects($this->never())->method('findAll');
+        $binding = new ObjectSourceBinding(provider: $provider, register: null, schema: self::virtualSchema());
+
+        $this->assertSame([], $this->reads()->findAll(source: $binding, request: new ObjectListRequest()));
+    }//end testFindAllWithoutARegisterIsEmpty()
 }//end class

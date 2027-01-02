@@ -125,7 +125,7 @@ class ManualEntityWrite {
 	private function transactionFailure(ManualEntityRequest $request, Throwable $error): ManualEntityException {
 		$this->logger->error(
 			'[ManualEntityService] Transactional manual-entity write failed; rolled back',
-			['file' => __FILE__, 'line' => __LINE__] + $this->actorFields(request: $request) + self::errorFields(error: $error)
+			['file' => __FILE__, 'line' => __LINE__] + $request->logFields() + self::errorFields(error: $error)
 		);
 
 		return new ManualEntityException(
@@ -151,19 +151,4 @@ class ManualEntityWrite {
 		];
 
 	}//end errorFields()
-
-	/**
-	 * The file id and acting user the access log lines carry.
-	 *
-	 * @param ManualEntityRequest $request The manual-entity input.
-	 *
-	 * @return array{fileId: int, actor: string}
-	 */
-	private function actorFields(ManualEntityRequest $request): array {
-		return [
-			'fileId' => $request->fileId,
-			'actor' => $request->actor->getUID(),
-		];
-
-	}//end actorFields()
 }//end class

@@ -126,12 +126,7 @@ class ProcessingActivityMapper extends QBMapper implements ProcessingActivityMap
 			return null;
 		}
 
-		$byCode = $this->findByCode(code: $reference);
-		if ($byCode !== null) {
-			return $byCode;
-		}
-
-		return $this->findByUuid(uuid: $reference);
+		return ($this->findByCode(code: $reference) ?? $this->findByUuid(uuid: $reference));
 	}//end resolveReference()
 
 	/**

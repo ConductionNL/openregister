@@ -121,7 +121,7 @@ final class InjectableSecretRead {
 	private function storedFields(AdmittedCredential $credential): ?array {
 		// The same routing as secret(), without reading the single value twice.
 		if ($credential->kind->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credential->credentialId);
+			throw $this->denial()->refuse(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credential->credentialId);
 		}
 
 		if ($credential->kind->readsStoredFields() === false) {
@@ -162,7 +162,7 @@ final class InjectableSecretRead {
 	private function requiredFields(string $credentialId, array $data): array {
 		$fields = $this->secrets->fieldsOf(credentialId: $credentialId, data: $data);
 		if ($fields === null || $fields === []) {
-			$this->deny(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
+			throw $this->denial()->refuse(reason: 'no secret stored for inject-only credential', credentialId: $credentialId);
 		}
 
 		return $fields;
@@ -199,23 +199,18 @@ final class InjectableSecretRead {
 		}
 
 		if ($kind->kind === CredentialKind::OUTSIDE_VAULT) {
-			$this->deny(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
+			throw $this->denial()->refuse(reason: 'an outside-vault connection is never resolved app-side', credentialId: $credentialId);
 		}
 
 		return false;
 	}//end staysInCustody()
 
 	/**
-	 * Log a secret-free reason and throw the static access-denied exception, as the broker does.
+	 * The broker's refusal: it logs the secret-free reason and answers the static access-denied exception to throw.
 	 *
-	 * @param string $reason       The real, secret-free reason (server-side only).
-	 * @param string $credentialId The credential UUID (for correlation), or empty.
-	 *
-	 * @return never
-	 *
-	 * @throws CredentialAccessDeniedException Always.
+	 * @return CredentialDenial
 	 */
-	private function deny(string $reason, string $credentialId): never {
-		throw (new CredentialDenial(logger: $this->outbound->logger))->refuse(reason: $reason, credentialId: $credentialId);
-	}//end deny()
+	private function denial(): CredentialDenial {
+		return new CredentialDenial(logger: $this->outbound->logger);
+	}//end denial()
 }//end class
