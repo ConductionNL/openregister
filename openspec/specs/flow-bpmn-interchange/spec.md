@@ -57,18 +57,21 @@ the canvas, not as an unlaid-out graph.
 - **GIVEN** a flow whose end node carries `config.error: true`
 - **WHEN** it is exported
 - **THEN** that node MUST serialise as an error end event (an `endEvent` with an `errorEventDefinition`), not a plain one
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnErrorEndEventTest::testAFailingEndIsAnErrorEndEvent (the exported XML holds one errorEventDefinition under the failing end)
 
 #### Scenario: A plain end stays plain
 
 - **GIVEN** an end node without `config.error`, or with `config.error: false`
 - **WHEN** it is exported
 - **THEN** it MUST serialise as a plain `endEvent`
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnErrorEndEventTest::testAPlainEndStaysPlain (neither the flagless nor the false end carries an error definition)
 
 #### Scenario: An error end event imports back as a failing end
 
 - **GIVEN** an exported file with an error end event
 - **WHEN** it is imported
 - **THEN** the end node MUST come back with `config.error: true`
+- @e2e exclude the interchange is a file format with no screen of its own; asserted by phpunit:Service\Flow\Bpmn\FlowBpmnErrorEndEventTest::testAnErrorEndEventImportsAsAFailingEnd (the imported end has config.error true, also without the openregister extension elements)
 
 #### Scenario: Export requires only read access
 
