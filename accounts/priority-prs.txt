@@ -1,11 +1,16 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
 ConductionNL/decidiq#3770  # FIRST: MT blocker part 3 of 3 (approved; follows #3769)
-ConductionNL/openregister#24665  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/openregister#24655  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/integriq#6349  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/tables#167  # Tables demo Mon 4 Jan (apps-extra-f0): review now with review-pr; HOLD, must not merge before "rename done" on .github#1171
+ConductionNL/tables#170  # Tables demo (apps-extra-f0): review now; HOLD until "rename done"
+ConductionNL/tables#188  # Tables demo (apps-extra-f0): review now; HOLD until "rename done"
+ConductionNL/portaliq#6068  # Zuiddrecht demo live Mon 4 Jan 17:00 (apps-extra-dc): residents sign in on the portal page (story portaliq#6047)
+ConductionNL/humaniq#2293  # Ruben wants to see his overtime on cloud (apps-extra-77): monthly overtime calculation (story humaniq#2279)
+ConductionNL/openregister#24711  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/integriq#6348  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/dossiq#11629  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/dossiq#11660  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#7206  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/portaliq#6463  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/portaliq#6477  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/decidiq#3812  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/humaniq#2337  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#16217  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
