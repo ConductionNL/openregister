@@ -2972,3 +2972,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T14:42:43Z rc-2 end ConductionNL/pipelinq#6977 PR 7306 folded repair run opening; portaliq#6473 closed (already green)
 - 2027-01-02T14:42:43Z rc-2 run-end 25m reason:other: GitHub 503s and slow search calls; stopped after one slice stories:ConductionNL/pipelinq#6977,ConductionNL/portaliq#6473
 - 2027-01-02T14:56:14Z rc-1 run-end 35m reason:other: two GitHub writes refused by auto mode (shillinq#5586 APPROVE post, convert-to-draft of pipelinq#7307/hermiq#3304/integriq#6350); remaining time used for notes stories:openregister#19122,portaliq#6473(released)
+- 2027-01-02T15:11:08Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
