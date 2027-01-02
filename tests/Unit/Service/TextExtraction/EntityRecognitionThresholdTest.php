@@ -68,6 +68,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CapacityPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\OfficialsSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterNames::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\AnonymisationSettingsNormaliser::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Db\EntityMention::class)]

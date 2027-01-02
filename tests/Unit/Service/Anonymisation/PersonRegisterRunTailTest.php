@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterNames;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
  * A name that normalises to nothing is returned untouched and not looked up.
  */
 #[CoversClass(PersonRegisterRun::class)]
+#[CoversClass(PersonRegisterNames::class)]
 final class PersonRegisterRunTailTest extends TestCase {
 
 	/**
@@ -31,7 +33,7 @@ final class PersonRegisterRunTailTest extends TestCase {
 	 * @return void
 	 */
 	public function testANameOfOnlyPunctuationIsLeftAlone(): void {
-		$run = new PersonRegisterRun(register: 'personen', purpose: 'test', boost: 0.2, personNames: ['jan' => true], placeNames: ['utrecht' => true]);
+		$run = new PersonRegisterRun(register: 'personen', purpose: 'test', boost: 0.2, names: new PersonRegisterNames(persons: ['jan' => true], places: ['utrecht' => true]));
 		$detected = ['type' => 'PERSON', 'value' => ' -- !! ', 'confidence' => 0.5];
 
 		$this->assertSame($detected, $run->apply($detected));
