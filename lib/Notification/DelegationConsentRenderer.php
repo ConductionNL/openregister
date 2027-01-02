@@ -144,27 +144,63 @@ class DelegationConsentRenderer extends SubjectRenderer {
 	private function explain(ConsentPromptDraft $draft, array $requester): void {
 		$terms = $this->terms(draft: $draft);
 		$draft->notification->setRichMessage(
-			$draft->l->t(
-				'If you allow this, {requester} may perform work using your permissions until the grant '
-				. 'expires or you withdraw it. Anything they do will be recorded as done on your behalf. '
-				. 'You can withdraw the grant at any time.'
-			) . ' ' . $draft->l->t('Covers: {scope}. Ends: {expiry}.'),
+			$this->richMessage(draft: $draft, terms: $terms),
 			['requester' => $requester] + $this->termObjects(terms: $terms)
 		);
 		$draft->notification->setParsedMessage(
-			$this->plainExplanation(draft: $draft, name: $requester['name'])
-			. ' ' . $draft->l->t('Covers: %1$s. Ends: %2$s.', [$terms['scope'], $terms['expiry']])
+			$this->plainExplanation(draft: $draft, name: $requester['name']) . $this->plainTerms(draft: $draft, terms: $terms)
 		);
 	}//end explain()
 
 	/**
+	 * The rich-text message, with the covers and ends sentence when the prompt carries the terms.
+	 *
+	 * @param ConsentPromptDraft                        $draft The prompt being written
+	 * @param array{scope: string, expiry: string}|null $terms The terms, null for a prompt sent before they existed
+	 *
+	 * @return string The message
+	 */
+	private function richMessage(ConsentPromptDraft $draft, ?array $terms): string {
+		$message = $draft->l->t(
+			'If you allow this, {requester} may perform work using your permissions until the grant '
+			. 'expires or you withdraw it. Anything they do will be recorded as done on your behalf. '
+			. 'You can withdraw the grant at any time.'
+		);
+		if ($terms === null) {
+			return $message;
+		}
+
+		return $message . ' ' . $draft->l->t('Covers: {scope}. Ends: {expiry}.');
+	}//end richMessage()
+
+	/**
+	 * The plain-text covers and ends sentence, led by a space; empty for a prompt without terms.
+	 *
+	 * @param ConsentPromptDraft                        $draft The prompt being written
+	 * @param array{scope: string, expiry: string}|null $terms The terms, or null
+	 *
+	 * @return string The sentence
+	 */
+	private function plainTerms(ConsentPromptDraft $draft, ?array $terms): string {
+		if ($terms === null) {
+			return '';
+		}
+
+		return ' ' . $draft->l->t('Covers: %1$s. Ends: %2$s.', [$terms['scope'], $terms['expiry']]);
+	}//end plainTerms()
+
+	/**
 	 * The scope and the expiry as rich-text highlights.
 	 *
-	 * @param array{scope: string, expiry: string} $terms The two texts
+	 * @param array{scope: string, expiry: string}|null $terms The two texts, null for none
 	 *
 	 * @return array<string, array<string, string>> The rich object parameters
 	 */
-	private function termObjects(array $terms): array {
+	private function termObjects(?array $terms): array {
+		if ($terms === null) {
+			return [];
+		}
+
 		return [
 			'scope' => ['type' => 'highlight', 'id' => 'scope', 'name' => $terms['scope']],
 			'expiry' => ['type' => 'highlight', 'id' => 'expiry', 'name' => $terms['expiry']],
@@ -179,12 +215,17 @@ class DelegationConsentRenderer extends SubjectRenderer {
 	 *
 	 * @param ConsentPromptDraft $draft The prompt being written
 	 *
-	 * @return array{scope: string, expiry: string} The two texts
+	 * @return array{scope: string, expiry: string}|null The two texts, null when the prompt predates them
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
-	private function terms(ConsentPromptDraft $draft): array {
+	private function terms(ConsentPromptDraft $draft): ?array {
 		$parameters = $draft->notification->getSubjectParameters();
+		if (array_key_exists('scope', $parameters) === false && array_key_exists('expiresAt', $parameters) === false) {
+			// A prompt sent before the terms existed: say nothing rather than "no limit".
+			return null;
+		}
+
 		$scope = trim((string)($parameters['scope'] ?? ''));
 		if ($scope === '') {
 			$scope = $draft->l->t('no limit is recorded');
@@ -207,10 +248,17 @@ class DelegationConsentRenderer extends SubjectRenderer {
 		}
 
 		try {
-			return (string)$draft->l->l('datetime', new DateTime($expiry));
+			$text = $draft->l->l('datetime', new DateTime($expiry));
 		} catch (Exception) {
 			return $expiry;
 		}
+
+		// IL10N::l() answers false for a value it cannot format.
+		if (is_string($text) === false || $text === '') {
+			return $expiry;
+		}
+
+		return $text;
 	}//end expiryText()
 
 	/**

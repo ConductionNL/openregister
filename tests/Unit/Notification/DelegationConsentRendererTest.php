@@ -106,6 +106,14 @@ class DelegationConsentRendererTest extends TestCase {
 		$this->assertSame('no end date is recorded', $written['richParameters']['expiry']['name']);
 	}//end testAMissingScopeAndExpiryAreSaidToBeMissing()
 
+	public function testAPromptSentBeforeTheTermsExistedStatesNothingAboutThem(): void {
+		$written = $this->render(['principal' => 'alice', 'actingAs' => 'mayor', 'grantUuid' => 'g-1']);
+
+		$this->assertStringNotContainsString('Covers', $written['parsed']);
+		$this->assertStringNotContainsString('{scope}', $written['rich']);
+		$this->assertArrayNotHasKey('scope', $written['richParameters']);
+	}//end testAPromptSentBeforeTheTermsExistedStatesNothingAboutThem()
+
 	public function testAnUnreadableExpiryIsShownAsStored(): void {
 		$written = $this->render(['principal' => 'alice', 'grantUuid' => 'g-1', 'scope' => 'x: y', 'expiresAt' => 'not a date']);
 
