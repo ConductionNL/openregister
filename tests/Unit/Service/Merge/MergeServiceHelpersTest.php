@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Merge\MergeReportingServices;
 use OCA\OpenRegister\Service\Merge\MergeRun;
 use OCA\OpenRegister\Service\Merge\MergeFieldDecisions;
 use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
+use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeReverser;
 use OCA\OpenRegister\Service\Merge\MergeService;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
@@ -139,6 +140,20 @@ final class MergeServiceHelpersTest extends TestCase {
 	}//end callGuard()
 
 	/**
+	 * Invoke a method of the service's reverse-FK relinker.
+	 *
+	 * @param string $method The method name
+	 * @param array  $args   Named arguments
+	 *
+	 * @return mixed The return value.
+	 */
+	private function callRelinker(string $method, array $args) {
+		$relinker = (new \ReflectionProperty(MergeService::class, 'reverseFkRelinker'))->getValue($this->service);
+
+		return (new ReflectionMethod(MergeReverseFkRelinker::class, $method))->invokeArgs($relinker, $args);
+	}//end callRelinker()
+
+	/**
 	 * Invoke a private method of the guard's unreadable-property finder.
 	 *
 	 * @param string $method The method name
@@ -194,7 +209,7 @@ final class MergeServiceHelpersTest extends TestCase {
 			new MergePair($this->object('a', []), $this->object('b', []), null, [])
 		);
 
-		$this->assertSame([], $this->call('relinkReverseFk', ['run' => $run]));
+		$this->assertSame([], $this->callRelinker('relinkReverseFk', ['run' => $run, 'survivorshipConfig' => []]));
 	}//end testWithoutAReverseFkDescriptorNothingIsRelinked()
 
 	/**
@@ -365,9 +380,9 @@ final class MergeServiceHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReferenceHeldByACandidate(): void {
-		$this->assertSame('m1', $this->call('referenceHeldBy', ['object' => $this->object('s', ['master' => 'm1']), 'field' => 'master']));
-		$this->assertSame('', $this->call('referenceHeldBy', ['object' => $this->object('s', []), 'field' => 'master']));
-		$this->assertNull($this->call('referenceHeldBy', ['object' => ['master' => 'm1'], 'field' => 'master']));
+		$this->assertSame('m1', $this->callRelinker('referenceHeldBy', ['object' => $this->object('s', ['master' => 'm1']), 'field' => 'master']));
+		$this->assertSame('', $this->callRelinker('referenceHeldBy', ['object' => $this->object('s', []), 'field' => 'master']));
+		$this->assertNull($this->callRelinker('referenceHeldBy', ['object' => ['master' => 'm1'], 'field' => 'master']));
 	}//end testTheReferenceHeldByACandidate()
 
 	/**
