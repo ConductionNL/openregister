@@ -2112,3 +2112,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T06:05:10Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:11:56Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:22:07Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T06:48:11Z ag-1 end ConductionNL/learniq#3644 no build possible: #4702 and #4703 wait for merge; reviewed openregister#24516, planninq#2075, shillinq#5580 (approved), fixed conflict dossiq#11435
+- 2027-01-02T06:48:11Z ag-1 run-end 27m reason:other: review queue empty and the only story held is waiting on its two open PRs stories:ConductionNL/learniq#3644
