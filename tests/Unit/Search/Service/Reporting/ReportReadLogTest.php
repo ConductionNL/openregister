@@ -310,4 +310,33 @@ class ReportReadLogTest extends TestCase {
 			$this->assertSame(expected: ['reportTemplate' => 'tpl-1'], actual: $entry->getResultSummary());
 		}
 	}//end testAPackageExportLogsTheReadsOfItsDataSource()
+
+	/**
+	 * A template without `logReads` writes no read entries when it is exported as a package either.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function testAPackageExportWithoutTheOptionWritesNoReadEntries(): void {
+		$rows = $this->rows(objects: [$this->object(uuid: 'a'), $this->object(uuid: 'b')]);
+		$rows->method('rows')->willReturnCallback(
+			static function (): \Generator {
+				yield ['title' => 'Besluit A'];
+			}
+		);
+		$generator = new ReportTemplateGenerator(
+			sectionQuery: new ReportRowSections(sections: $this->createMock(type: ReportSectionQuery::class)),
+			renderService: $this->createMock(type: ReportRenderService::class),
+			services: new ReportTemplateServices(package: new ReportExportPackageRender(rows: $rows)),
+			trail: new ReportAuditTrailUse(reads: new ReportReadLog(rows: $rows, reads: $this->recorder()))
+		);
+		$template = $this->template(extra: ['export' => ['elements' => ['title' => ['from' => 'title']]]]);
+		$period   = new ReportPeriod(from: '2026-01-01', to: '2026-12-31');
+
+		$rendered = $generator->generate(template: $template, period: $period, format: ReportExportPackageRender::FORMAT_JSON);
+
+		$this->assertSame(expected: 'application/json', actual: $rendered['mime']);
+		$this->assertSame(expected: [], actual: $this->entries);
+	}//end testAPackageExportWithoutTheOptionWritesNoReadEntries()
 }//end class
