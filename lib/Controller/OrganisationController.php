@@ -2123,6 +2123,11 @@ class OrganisationController extends Controller {
 	 * Whether a field holds another value on the edited organisation than on the stored one.
 	 *
 	 * The authorization block is compared without its special rights, which are refused separately.
+	 * The comparison is strict: PHP's loose `!=` counts null equal to 0 and any non-empty
+	 * string equal to true, so a member could turn an unset quota into 0 or a group name
+	 * in a rule into `true` without the refusal seeing a change. The setters have already
+	 * cast the request to the stored types, so an edit form that sends the stored values
+	 * back compares equal.
 	 *
 	 * @param string                $field The entity property.
 	 * @param array<string, object> $pair  The `before` (stored) and `after` (request applied) organisation.
@@ -2139,7 +2144,7 @@ class OrganisationController extends Controller {
 			$edited = array_diff_key(((array) $edited), array_flip(OrganisationSpecialRightsInterface::ALL));
 		}
 
-		return $stored != $edited;
+		return $stored !== $edited;
 	}//end fieldDiffers()
 
 	/**

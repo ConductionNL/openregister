@@ -207,6 +207,11 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 			'its groups' => [['groups' => ['other-team']], 'groups'],
 			'another parent' => [['parent' => 'org-9'], 'parent'],
 			'a rule of the authorization block' => [['authorization' => self::storedWith('read', ['everyone'])], 'authorization'],
+			'an unset quota set to 0, which PHP counts equal to null' => [['storageQuota' => 0], 'storageQuota'],
+			'a group in a rule replaced by true, which PHP counts equal to the name' => [
+				['authorization' => array_replace(self::STORED, ['object' => ['create' => [], 'read' => [true], 'update' => [], 'delete' => []]])],
+				'authorization',
+			],
 		];
 	}//end administratorOnlyChanges()
 
