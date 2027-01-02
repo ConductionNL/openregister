@@ -646,11 +646,26 @@ class DocumentStoreMove {
 
 			return $this->copyVerified(file: $file, versions: $versions, into: $into);
 		} catch (\Throwable $e) {
-			$run->outcome->refuse(reason: sprintf('%s: %s', $file->getPath(), $e->getMessage()));
-			$this->ledger->record(run: $run, entry: $this->ledger->refusedFile(fileId: $fileId, reason: $e->getMessage()));
-			return null;
+			return $this->refuseCopy(file: $file, run: $run, error: $e);
 		}
 	}//end tryCopy()
+
+	/**
+	 * Record a file whose copy failed as refused, in the outcome and in the ledger.
+	 *
+	 * @param File        $file  The file that was not copied.
+	 * @param DocumentCopyRun $run   The move run.
+	 * @param \Throwable  $error Why the copy failed.
+	 *
+	 * @return null Always: the file is not copied.
+	 *
+	 * @spec exclude Private step of tryCopy(); the failure branch.
+	 */
+	private function refuseCopy(File $file, DocumentCopyRun $run, \Throwable $error): null {
+		$run->outcome->refuse(reason: sprintf('%s: %s', $file->getPath(), $error->getMessage()));
+		$this->ledger->record(run: $run, entry: $this->ledger->refusedFile(fileId: (int)$file->getId(), reason: $error->getMessage()));
+		return null;
+	}//end refuseCopy()
 
 	/**
 	 * Write the copy with its earlier versions and check every byte against the source.

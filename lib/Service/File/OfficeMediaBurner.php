@@ -225,20 +225,38 @@ class OfficeMediaBurner {
 
 		$byPart = [];
 		foreach ($regions as $region) {
-			$part = ($parts[(($region->page ?? 0) - 1)] ?? null);
-			if ($part === null) {
-				throw new ImageRegionNotBurnableException(
-					fileName: $fileName,
-					reason: sprintf('the document has %d images, so the region addresses none of them.', count($parts)),
-					region: $region
-				);
-			}
-
+			$part = self::partOf(region: $region, parts: $parts, fileName: $fileName);
 			$byPart[$part][] = $this->standalone(region: $region);
 		}
 
 		return $byPart;
 	}//end regionsByPart()
+
+	/**
+	 * The media part a region's `page` addresses (1-based).
+	 *
+	 * @param ImageRegion $region   The region.
+	 * @param array       $parts    The media part names, in document order.
+	 * @param string      $fileName The document's file name, for the refusal.
+	 *
+	 * @return string The part name.
+	 *
+	 * @throws ImageRegionNotBurnableException When the region addresses no image of the document.
+	 *
+	 * @spec exclude Private step of regionsByPart(); the lookup and its refusal.
+	 */
+	private static function partOf(ImageRegion $region, array $parts, string $fileName): string {
+		$part = ($parts[(($region->page ?? 0) - 1)] ?? null);
+		if ($part === null) {
+			throw new ImageRegionNotBurnableException(
+				fileName: $fileName,
+				reason: sprintf('the document has %d images, so the region addresses none of them.', count($parts)),
+				region: $region
+			);
+		}
+
+		return $part;
+	}//end partOf()
 
 	/**
 	 * The region without its page, as the image burner takes it.
