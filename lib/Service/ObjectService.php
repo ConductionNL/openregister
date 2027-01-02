@@ -35,6 +35,7 @@ use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
+use OCA\OpenRegister\Service\Object\ObjectServiceScope;
 use OCA\OpenRegister\Service\Object\ObjectServiceState;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
@@ -234,6 +235,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private const TRANSFERRED_MESSAGE = DeleteRowRules::TRANSFERRED_MESSAGE;
 
+    use ObjectServiceScope;
     use ObjectServiceState;
 
 
