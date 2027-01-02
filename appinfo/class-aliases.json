@@ -2071,6 +2071,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\AuditRetentionResolverInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\AuditRetentionResolverInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\NotificationServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface",
 			"eager": false,
