@@ -1190,6 +1190,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php",
   "lib/Search/AppPickerSearchProvider.php",
+  "lib/Search/AppPickerSearchScope.php",
   "lib/Service/Reference/AppRoute/AppPickerCatalog.php"
  ],
  "exposed_loc": {
