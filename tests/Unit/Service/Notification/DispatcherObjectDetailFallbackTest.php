@@ -45,6 +45,8 @@ use OCA\OpenRegister\Service\DeepLinkRegistryService;
 use OCA\OpenRegister\Notifications\Service\Notification\ActionTargetContext;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
@@ -139,41 +141,45 @@ class DispatcherObjectDetailFallbackTest extends TestCase {
 		$urlGenerator->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => self::BASE . $url);
 
 		return new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: new NcNotificationSender(
-					notificationManager: $this->createMock(INotificationManager::class),
-					logger: $this->createMock(LoggerInterface::class),
-					webPush: new NcWebPushQueue(userManager: $this->createMock(IUserManager::class))
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: new NcNotificationSender(
+						notificationManager: $this->createMock(INotificationManager::class),
+						logger: $this->createMock(LoggerInterface::class),
+						webPush: new NcWebPushQueue(userManager: $this->createMock(IUserManager::class))
+					),
+					emailSender: new EmailSender(
+						userManager: $this->createMock(IUserManager::class),
+						mailer: $this->createMock(IMailer::class),
+						logger: $this->createMock(LoggerInterface::class)
+					),
+					talkSender: new TalkSender(
+						httpClient: $this->createMock(IClientService::class),
+						logger: $this->createMock(LoggerInterface::class)
+					),
+					activityManager: $this->createMock(IActivityManager::class)
 				),
-				emailSender: new EmailSender(
-					userManager: $this->createMock(IUserManager::class),
-					mailer: $this->createMock(IMailer::class),
-					logger: $this->createMock(LoggerInterface::class)
-				),
-				talkSender: new TalkSender(
-					httpClient: $this->createMock(IClientService::class),
-					logger: $this->createMock(LoggerInterface::class)
-				),
-				activityManager: $this->createMock(IActivityManager::class)
-			),
-			gates: new DispatchGates(
-				throttle: new DispatchThrottle(),
-				deliveryHold: new DeliveryHold()
+				gates: new DispatchGates(
+					throttle: new DispatchThrottle(),
+					deliveryHold: new DeliveryHold()
+				)
 			),
 			integrations: new AppIntegrations(
 				httpClient: $this->createMock(IClientService::class),
 				serverContainer: $this->createMock(IServerContainer::class)
 			),
-			ledger: new DeliveryLedger(
-				logger: $this->createMock(LoggerInterface::class)
-			),
-			audience: new RuleAudience(
-				schemaMapper: $this->createMock(SchemaMapper::class),
-				recipientResolver: new NotificationRecipientResolver(
-					userManager: $this->createMock(IUserManager::class),
-					groupManager: $this->createMock(IGroupManager::class),
-					logger: $this->createMock(LoggerInterface::class),
-					serverContainer: $this->createMock(IServerContainer::class)
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
+					logger: $this->createMock(LoggerInterface::class)
+				),
+				audience: new RuleAudience(
+					schemaMapper: $this->createMock(SchemaMapper::class),
+					recipientResolver: new NotificationRecipientResolver(
+						userManager: $this->createMock(IUserManager::class),
+						groupManager: $this->createMock(IGroupManager::class),
+						logger: $this->createMock(LoggerInterface::class),
+						serverContainer: $this->createMock(IServerContainer::class)
+					)
 				)
 			),
 			rendering: new MessageRendering(

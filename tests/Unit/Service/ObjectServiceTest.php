@@ -1753,6 +1753,38 @@ class ObjectServiceTest extends TestCase {
 		$this->assertIsArray($result);
 	}
 
+	/**
+	 * An ObjectAccess value decides the checks the render handler applies, over the flags.
+	 */
+	public function testRenderEntityPassesTheObjectAccessChecks(): void {
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+
+		$this->renderHandler
+			->expects($this->once())
+			->method('render')
+			->with($this->anything(), $this->anything(), false, true)
+			->willReturn($entity);
+
+		$this->service->renderEntity(entity: $entity, _rbac: true, _multitenancy: false, access: \OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess::TenancyOnly);
+	}
+
+	/**
+	 * Without an ObjectAccess value the two flags still decide the checks.
+	 */
+	public function testRenderEntityStillHonoursTheFlags(): void {
+		$entity = new ObjectEntity();
+		$entity->setUuid('test-uuid');
+
+		$this->renderHandler
+			->expects($this->once())
+			->method('render')
+			->with($this->anything(), $this->anything(), true, false)
+			->willReturn($entity);
+
+		$this->service->renderEntity(entity: $entity, _rbac: true, _multitenancy: false);
+	}
+
 	// ── 30. findSilent() tests ──────────────────────────────────────────
 
 	/**

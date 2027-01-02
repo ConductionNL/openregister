@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Kernel;
 
-use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionStorage;
+use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources;
 use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TextSignatureStoreInterface;
 use OCA\OpenRegister\Search\SearchWiring;
@@ -55,7 +55,7 @@ final class BurnerAndSignaturePortsTest extends TestCase {
 
 	public function testTheFileCallersTypeAgainstThePorts(): void {
 		$this->assertSame(ImageBurnerInterface::class, $this->parameterType(OfficeMediaBurner::class, 'burner'));
-		$this->assertSame(TextSignatureStoreInterface::class, $this->parameterType(TextExtractionStorage::class, 'signatures'));
+		$this->assertSame(TextSignatureStoreInterface::class, $this->parameterType(TextExtractionSources::class, 'signatures'));
 	}
 
 	public function testTheMediaBurnerTakesAnyBurnerBehindThePort(): void {

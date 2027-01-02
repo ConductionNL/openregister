@@ -35,20 +35,36 @@ namespace OCA\OpenRegister\Service\Query;
 final readonly class RelatedRowBoundCondition {
 
 	/**
+	 * The parser's operator.
+	 *
+	 * @var string
+	 */
+	public string $operator;
+
+	/**
+	 * The value or values.
+	 *
+	 * @var mixed
+	 */
+	public mixed $value;
+
+	/**
 	 * Bundle the condition.
 	 *
-	 * @param string $left        The field expression.
-	 * @param string $placeholder The bound parameter's name.
-	 * @param string $operator    The parser's operator.
-	 * @param mixed  $value       The value or values.
-	 * @param string $field       The property the condition reads, as the filter names it.
+	 * @param string                 $left        The field expression.
+	 * @param string                 $placeholder The bound parameter's name.
+	 * @param RelatedRowComparison   $comparison  The parser's operator and the value or values it compares with.
+	 * @param string                 $field       The property the condition reads, as the filter names it.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
 	 */
 	public function __construct(
 		public string $left,
 		public string $placeholder,
-		public string $operator,
-		public mixed $value,
+		RelatedRowComparison $comparison,
 		public string $field = '',
 	) {
+		$this->operator = $comparison->operator;
+		$this->value    = $comparison->value;
 	}//end __construct()
 }//end class

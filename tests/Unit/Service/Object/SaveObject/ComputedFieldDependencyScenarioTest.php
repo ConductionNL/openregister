@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object\SaveObject;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
+use OCA\OpenRegister\Service\Object\SaveObject\TwigVariableScan;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -30,6 +31,7 @@ use ReflectionMethod;
  * Each scenario of the dependency-graph requirements, with the spec's own expressions and graphs.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler::class)]
+#[CoversClass(TwigVariableScan::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldCycleWalk::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ComputedFieldDependencyScenarioTest extends TestCase {
@@ -51,8 +53,7 @@ class ComputedFieldDependencyScenarioTest extends TestCase {
 	 * @return array<int, string>
 	 */
 	private function identifiers(string $expression): array {
-		$method = new ReflectionMethod(ComputedFieldHandler::class, 'extractTwigVariables');
-		return $method->invoke($this->handler(), $expression);
+		return (new TwigVariableScan())->variables(expression: $expression);
 	}//end identifiers()
 
 	/**

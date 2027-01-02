@@ -31,6 +31,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\Object\ObjectServiceScope;
 use OCA\OpenRegister\Service\Object\ObjectServiceState;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
@@ -4056,6 +4057,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param RenderSelection|null $selection     The extend, filter, fields and unset lists; null renders the plain object
      * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
      * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
+     * @param ObjectAccess|null    $access        Which access checks apply; when given it is used instead of the two flags
      *
      * @return array Rendered entity data
      *
@@ -4065,14 +4067,20 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
      */
     #[\Override]
-    public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array
-    {
+    public function renderEntity(
+        ObjectEntity $entity,
+        ?RenderSelection $selection=null,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
+    ): array {
+        $access    ??= ObjectAccess::fromFlags(rbac: $_rbac, multitenancy: $_multitenancy);
         $selection ??= new RenderSelection(extend: [], filter: [], fields: [], unset: []);
         return $this->read->renderHandler->render(
             entity: $entity,
             request: RenderRequest::page(selection: $selection),
-            _rbac: $_rbac,
-            _multitenancy: $_multitenancy
+            _rbac: $access->checksRbac(),
+            _multitenancy: $access->scopesTenancy()
         )->jsonSerialize();
     }//end renderEntity()
 

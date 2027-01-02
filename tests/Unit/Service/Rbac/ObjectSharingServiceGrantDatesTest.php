@@ -112,7 +112,7 @@ class ObjectSharingServiceGrantDatesTest extends TestCase {
 		$this->share->expects($this->once())->method('setShareTime')->with($sharedAt);
 		$this->times->expects($this->once())->method('stamp')->with(41, $sharedAt);
 
-		$grant = $this->sharing->grantWithTerms(object: $this->record, request: new \OCA\OpenRegister\Service\Rbac\GrantRequest(type: 'group', shareWith: 'juridische-zaken', terms: new \OCA\OpenRegister\Service\Rbac\GrantTerms(expiresAt: $expires, sharedAt: $sharedAt)));
+		$grant = $this->sharing->grantWithTerms(object: $this->record, request: new \OCA\OpenRegister\Service\Rbac\GrantRequest(type: 'group', shareWith: 'juridische-zaken', terms: new \OCA\OpenRegister\Service\Rbac\GrantTerms(moments: new \OCA\OpenRegister\Service\Rbac\GrantMoments(expiresAt: $expires, sharedAt: $sharedAt))));
 
 		$this->assertSame('ocinternal:41', $grant['id']);
 	}//end testAGrantCarriesItsExpiryAndShareTime()
@@ -140,7 +140,7 @@ class ObjectSharingServiceGrantDatesTest extends TestCase {
 		$this->times->expects($this->never())->method('stamp');
 
 		$this->expectException(NotAuthorizedException::class);
-		$this->sharing->grantWithTerms(object: $this->record, request: new \OCA\OpenRegister\Service\Rbac\GrantRequest(type: 'group', shareWith: 'juridische-zaken', terms: new \OCA\OpenRegister\Service\Rbac\GrantTerms(sharedAt: new DateTime('2026-10-06'))));
+		$this->sharing->grantWithTerms(object: $this->record, request: new \OCA\OpenRegister\Service\Rbac\GrantRequest(type: 'group', shareWith: 'juridische-zaken', terms: new \OCA\OpenRegister\Service\Rbac\GrantTerms(moments: new \OCA\OpenRegister\Service\Rbac\GrantMoments(sharedAt: new DateTime('2026-10-06')))));
 	}//end testARefusedGrantWritesNoShareTime()
 
 	/**

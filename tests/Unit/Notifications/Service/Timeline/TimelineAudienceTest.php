@@ -29,6 +29,7 @@ use OCA\OpenRegister\Notifications\Db\TimelineEntryMapper;
 use OCA\OpenRegister\Notifications\Service\Timeline\LanguageDetector;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineAudience;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryRecords;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineKindService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineValidationException;
@@ -104,6 +105,21 @@ class TimelineAudienceTest extends TestCase {
 		);
 	}
 
+	private function actions(): TimelineEntryActions {
+		$kinds = $this->createMock(TimelineKindService::class);
+		$kinds->method('validateFields')->willReturn([]);
+		$kinds->method('carriesFollowUp')->willReturn(false);
+		$visibility = $this->createMock(TimelineVisibilityService::class);
+		$visibility->method('normalise')->willReturnCallback(static fn (?string $value): string => ($value === 'public' ? 'public' : 'internal'));
+
+		return new TimelineEntryActions(
+			new TimelineEntryRecords(entryMapper: $this->mapper, kinds: $kinds, languages: new LanguageDetector()),
+			$visibility,
+			new TimelineEntryGuards(audience: $this->audience()),
+			$this->createMock(LoggerInterface::class)
+		);
+	}
+
 	private function object(): ObjectEntity {
 		$object = new ObjectEntity();
 		$object->setUuid('case-1');
@@ -172,24 +188,24 @@ class TimelineAudienceTest extends TestCase {
 		$this->mapper->method('findByUuid')->willReturn($this->entryFor(['vertrouwenspersonen']));
 
 		$this->readerGroups = ['vertrouwenspersonen'];
-		$this->assertNotNull($this->service()->get($this->object(), 'entry-1'));
+		$this->assertNotNull($this->actions()->get($this->object(), 'entry-1'));
 
 		$this->readerGroups = ['behandelaars'];
-		$this->assertNull($this->service()->get($this->object(), 'entry-1'));
+		$this->assertNull($this->actions()->get($this->object(), 'entry-1'));
 	}
 
 	public function testBeingAnAdminIsNotMembership(): void {
 		$this->mapper->method('findByUuid')->willReturn($this->entryFor(['vertrouwenspersonen']));
 		$this->readerGroups = ['admin'];
 
-		$this->assertNull($this->service()->get($this->object(), 'entry-1'));
+		$this->assertNull($this->actions()->get($this->object(), 'entry-1'));
 	}
 
 	public function testWithoutASessionNoRestrictedEntryIsRead(): void {
 		$this->mapper->method('findByUuid')->willReturn($this->entryFor(['vertrouwenspersonen']));
 		$this->signedIn = false;
 
-		$this->assertNull($this->service()->get($this->object(), 'entry-1'));
+		$this->assertNull($this->actions()->get($this->object(), 'entry-1'));
 		$this->assertSame([], $this->audience()->readerGroups());
 	}
 
@@ -199,16 +215,15 @@ class TimelineAudienceTest extends TestCase {
 		$visibility = $this->createMock(TimelineVisibilityService::class);
 		$visibility->method('normalise')->willReturn('internal');
 		$this->mapper->method('findByUuid')->willReturn($this->entryFor(['vertrouwenspersonen']));
-		$service = new TimelineEntryService(
-			new TimelineEntryRecords(entryMapper: $this->mapper, kinds: $kinds, languages: new LanguageDetector()),
-			$visibility,
-			new TimelineEntryGuards(
-				audience: new TimelineAudience(userSession: $this->createMock(IUserSession::class), groups: null)
-			),
-			$this->createMock(LoggerInterface::class)
+		$records = new TimelineEntryRecords(entryMapper: $this->mapper, kinds: $kinds, languages: new LanguageDetector());
+		$guards  = new TimelineEntryGuards(
+			audience: new TimelineAudience(userSession: $this->createMock(IUserSession::class), groups: null)
 		);
+		$logger  = $this->createMock(LoggerInterface::class);
+		$actions = new TimelineEntryActions($records, $visibility, $guards, $logger);
+		$service = new TimelineEntryService($records, $visibility, $guards, $logger);
 
-		$this->assertNull($service->get($this->object(), 'entry-1'));
+		$this->assertNull($actions->get($this->object(), 'entry-1'));
 		$this->expectException(TimelineValidationException::class);
 		$service->record($this->object(), ['message' => 'x', 'audienceGroups' => ['vertrouwenspersonen']]);
 	}
