@@ -30,3 +30,4 @@
 2027-01-02T10:12:43Z cx-2 end ConductionNL/openregister#23688 #24594: both coded-property units within 15 lines
 2027-01-02T10:12:43Z cx-2 end reviews: openregister#24432 HOLD (required phpstan red on head, green on main; nothing posted, unclaimed); #24575 and #24394 lost to other workers; #20382 (2,883 lines) left for a fresh run
 - 2027-01-02T10:12:43Z cx-2 run-end 41m reason:other: time used stories:ConductionNL/openregister#23698,ConductionNL/openregister#23719,ConductionNL/openregister#23688
+2027-01-02T14:33:16Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

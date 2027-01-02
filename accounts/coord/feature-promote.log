@@ -2179,3 +2179,11 @@
 2027-01-02T13:11:54Z humaniq feature/refactoring #2326 red told on humaniq#1737 (story #2322)
 2027-01-02T13:12:27Z launchpad feature/refactoring #5427 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-02T13:12:31Z launchpad feature/refactoring #5427 red told on launchpad#4654 (story #5428)
+2027-01-02T14:11:57Z dossiq feature/refactoring #11629 held: new red: PHP Quality (phpcs);
+2027-01-02T14:12:00Z dossiq story dossiq#11647 not linked under epic #10348
+2027-01-02T14:12:00Z dossiq feature/refactoring #11629 red told on dossiq#10348 (story #11647)
+2027-01-02T14:12:17Z pipelinq feature/refactoring #7206 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T14:12:39Z portaliq feature/refactoring #6463 held: new red: PHP Quality (phpstan);
+2027-01-02T14:12:42Z portaliq story portaliq#6473 not linked under epic #5080
+2027-01-02T14:12:43Z portaliq feature/refactoring #6463 red told on portaliq#5080 (story #6473)
+2027-01-02T14:12:56Z humaniq feature/refactoring #2326 held: needs a bypass (ruleset blocks a normal merge)
