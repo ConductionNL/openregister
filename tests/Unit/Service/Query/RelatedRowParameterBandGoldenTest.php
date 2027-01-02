@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSource;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -129,7 +130,7 @@ class RelatedRowParameterBandGoldenTest extends TestCase {
 			],
 			'pgsql columns forward, camelCase key and fields' => [
 				new RelatedRowFilter('cp', 'parentCase', $mixed, RelatedRowFilter::DIRECTION_FORWARD),
-				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 'o', storage: 'columns'),
+				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 'o', layout: new RelatedRowStorage(shape: 'columns')),
 				'EXISTS (SELECT 1 FROM tbl r1 WHERE r1._uuid = o."parent_case" AND r1._deleted IS NULL AND (P)'
 				. ' AND r1."a" IN (:q1_c0_0) AND r1."b" > :q1_c1 AND r1."c" = :q1_c2 AND r1."d" <= :q1_c3)',
 				['q1_c0_0' => 'single', 'q1_c1' => 7, 'q1_c2' => 9, 'q1_c3' => true],
@@ -171,7 +172,7 @@ class RelatedRowParameterBandGoldenTest extends TestCase {
 			],
 			'in on unknown engine' => [
 				new RelatedRowFilter('cp', 'ref', [['field' => 'x', 'operator' => 'in', 'value' => ['a']]], RelatedRowFilter::DIRECTION_FORWARD),
-				new RelatedRowSqlTarget(engine: 'oracle', table: 'tbl', outerAlias: 'o', storage: 'columns'),
+				new RelatedRowSqlTarget(engine: 'oracle', table: 'tbl', outerAlias: 'o', layout: new RelatedRowStorage(shape: 'columns')),
 				"No related-row SQL for engine 'oracle'.",
 			],
 			'unknown engine wins over unknown operator on json' => [
@@ -181,12 +182,12 @@ class RelatedRowParameterBandGoldenTest extends TestCase {
 			],
 			'refused column name in a condition' => [
 				new RelatedRowFilter('cp', 'ref', [['field' => '9lives', 'operator' => 'eq', 'value' => '1']]),
-				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 'o', storage: 'columns'),
+				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 'o', layout: new RelatedRowStorage(shape: 'columns')),
 				"'9lives' is not a column name a related-row filter may reference.",
 			],
 			'refused column name in the join wins over the condition' => [
 				new RelatedRowFilter('cp', '1ref', $eq, RelatedRowFilter::DIRECTION_FORWARD),
-				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 'o', storage: 'columns'),
+				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 'o', layout: new RelatedRowStorage(shape: 'columns')),
 				"'1ref' is not a column name a related-row filter may reference.",
 			],
 		];

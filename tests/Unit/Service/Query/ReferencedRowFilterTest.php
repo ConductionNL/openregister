@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -91,7 +92,7 @@ class ReferencedRowFilterTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_1_7',
 				outerAlias: 't',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'rel0',
@@ -132,7 +133,7 @@ class ReferencedRowFilterTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_1_2',
 				outerAlias: 't',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'rel0',
@@ -190,7 +191,7 @@ class ReferencedRowFilterTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_1_2',
 				outerAlias: 't',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'rel0',

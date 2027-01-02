@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Service\Query\RelatedRowSource;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -181,7 +182,7 @@ class RelatedRowAccessGoldenTest extends TestCase {
 				engine: $engine,
 				table: 'oc_t',
 				outerAlias: 'o',
-				storage: $storage
+				layout: new RelatedRowStorage(shape: $storage)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'r0',

@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -41,7 +42,7 @@ final class RelatedRowJoinOnTest extends TestCase {
 
 	private function subquery(string $engine, string $storage, string $predicate = 'r0.o = 1'): RelatedRowSubquery {
 		return new RelatedRowSubquery(
-			target: new RelatedRowSqlTarget(engine: $engine, table: 'tbl', outerAlias: 't', storage: $storage),
+			target: new RelatedRowSqlTarget(engine: $engine, table: 'tbl', outerAlias: 't', layout: new RelatedRowStorage(shape: $storage)),
 			inner: new RelatedRowInnerRow(alias: 'r0', accessPredicate: $predicate, parameterPrefix: 'p0')
 		);
 	}//end subquery()

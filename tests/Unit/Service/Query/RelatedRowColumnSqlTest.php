@@ -21,6 +21,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowField;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -128,6 +129,6 @@ final class RelatedRowColumnSqlTest extends TestCase {
 	 * @return RelatedRowSqlTarget The target.
 	 */
 	private static function target(string $engine, string $storage): RelatedRowSqlTarget {
-		return new RelatedRowSqlTarget(engine: $engine, table: 'oc_t', outerAlias: 'o', storage: $storage);
+		return new RelatedRowSqlTarget(engine: $engine, table: 'oc_t', outerAlias: 'o', layout: new RelatedRowStorage(shape: $storage));
 	}//end target()
 }//end class
