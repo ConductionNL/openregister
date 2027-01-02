@@ -2066,6 +2066,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\NotificationServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
 			"eager": false,
