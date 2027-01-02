@@ -28,6 +28,7 @@ use OCA\OpenRegister\Files\Service\File\SanitizationHiddenCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationReport;
 use OCA\OpenRegister\Files\Service\File\SanitizationRevisionCounts;
 use OCA\OpenRegister\Files\Service\File\SanitizationStructureCounts;
+use OCA\OpenRegister\Files\Service\File\SpreadsheetHiddenCounts;
 
 /**
  * Takes out of a workbook what a reader of the visible sheets does not see.
@@ -212,9 +213,11 @@ final class XlsxSanitizer implements MetadataMaskingSanitizerInterface {
 			structure: new SanitizationStructureCounts(metadataFieldsScrubbed: $counts['metadata'], customXmlPartsDropped: $counts['customXml']),
 			sentinelApplied: $this->sentinel,
 			hidden: new SanitizationHiddenCounts(
-				hiddenSheetsRemoved: $counts['sheets'],
-				hiddenRowsCleared: $counts['rows'],
-				hiddenColumnsCleared: $counts['columns']
+				spreadsheet: new SpreadsheetHiddenCounts(
+					sheetsRemoved: $counts['sheets'],
+					rowsCleared: $counts['rows'],
+					columnsCleared: $counts['columns']
+				)
 			),
 			unmaskableFields: $mask->reported()
 		);

@@ -33,23 +33,57 @@ namespace OCA\OpenRegister\Files\Service\File;
  */
 final class SanitizationHiddenCounts {
 	/**
-	 * Bundle the counts.
+	 * Hidden and very hidden sheets removed.
 	 *
-	 * @param int $hiddenSheetsRemoved  Hidden and very hidden sheets removed.
-	 * @param int $hiddenRowsCleared    Hidden rows whose cells were cleared.
-	 * @param int $hiddenColumnsCleared Hidden columns whose cells were cleared.
-	 * @param int $hiddenSlidesRemoved  Hidden slides removed.
-	 * @param int $speakerNotesRemoved  Speaker notes removed.
+	 * @var integer
+	 */
+	public readonly int $hiddenSheetsRemoved;
+
+	/**
+	 * Hidden rows whose cells were cleared.
+	 *
+	 * @var integer
+	 */
+	public readonly int $hiddenRowsCleared;
+
+	/**
+	 * Hidden columns whose cells were cleared.
+	 *
+	 * @var integer
+	 */
+	public readonly int $hiddenColumnsCleared;
+
+	/**
+	 * Hidden slides removed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $hiddenSlidesRemoved;
+
+	/**
+	 * Speaker notes removed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $speakerNotesRemoved;
+
+	/**
+	 * Bundle the counts of a spreadsheet and of a presentation; a sanitiser fills the one it handles.
+	 *
+	 * @param SpreadsheetHiddenCounts  $spreadsheet  Hidden sheets removed, and hidden rows and columns cleared.
+	 * @param PresentationHiddenCounts $presentation Hidden slides and speaker notes removed.
 	 *
 	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-spreadsheets-and-slides-are-sanitised-like-documents-req-rrs-003
 	 */
 	public function __construct(
-		public readonly int $hiddenSheetsRemoved = 0,
-		public readonly int $hiddenRowsCleared = 0,
-		public readonly int $hiddenColumnsCleared = 0,
-		public readonly int $hiddenSlidesRemoved = 0,
-		public readonly int $speakerNotesRemoved = 0,
+		SpreadsheetHiddenCounts $spreadsheet = new SpreadsheetHiddenCounts(),
+		PresentationHiddenCounts $presentation = new PresentationHiddenCounts(),
 	) {
+		$this->hiddenSheetsRemoved  = $spreadsheet->sheetsRemoved;
+		$this->hiddenRowsCleared    = $spreadsheet->rowsCleared;
+		$this->hiddenColumnsCleared = $spreadsheet->columnsCleared;
+		$this->hiddenSlidesRemoved  = $presentation->slidesRemoved;
+		$this->speakerNotesRemoved  = $presentation->speakerNotesRemoved;
 	}//end __construct()
 
 	/**

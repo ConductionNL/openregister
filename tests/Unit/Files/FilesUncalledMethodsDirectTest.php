@@ -176,7 +176,7 @@ class FilesUncalledMethodsDirectTest extends TestCase {
 	public function testHiddenCountsSerialiseEveryCountByName(): void {
 		$this->assertSame(
 			['hiddenSheetsRemoved' => 1, 'hiddenRowsCleared' => 2, 'hiddenColumnsCleared' => 3, 'hiddenSlidesRemoved' => 4, 'speakerNotesRemoved' => 5],
-			(new SanitizationHiddenCounts(1, 2, 3, 4, 5))->toArray()
+			(new SanitizationHiddenCounts(new \OCA\OpenRegister\Files\Service\File\SpreadsheetHiddenCounts(1, 2, 3), new \OCA\OpenRegister\Files\Service\File\PresentationHiddenCounts(4, 5)))->toArray()
 		);
 		$this->assertSame([0, 0, 0, 0, 0], array_values((new SanitizationHiddenCounts())->toArray()));
 	}//end testHiddenCountsSerialiseEveryCountByName()
