@@ -2878,3 +2878,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T01:47:17Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T02:07:00Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T02:14:42Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T02:27:38Z jc-8 end ConductionNL/nextcloud-vue#4000 PR nextcloud-vue#4031 (tab endpoint sources); shillinq#5543 red is gate 53 schema-behind, waits on .github#1454 (commented); planninq#2068 already split, waits re-review; thematiq#4732 done by sibling
+- 2027-01-02T02:27:38Z jc-8 run-end 49m reason:story-done-next-taken stories:ConductionNL/nextcloud-vue#4000,ConductionNL/shillinq#5543
