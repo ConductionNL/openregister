@@ -45,6 +45,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
+use OCP\AppFramework\Http\Attribute\FrontpageRoute;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
@@ -190,6 +191,7 @@ class FederationController extends Controller {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'GET', url: '/api/federation/shares')]
 	public function shares(): JSONResponse {
 		$direction = $this->request->getParam('direction');
 		if ($direction !== null) {
@@ -209,6 +211,7 @@ class FederationController extends Controller {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/federation/shares')]
 	public function createShare(): JSONResponse {
 		try {
 			$share = $this->shareService->createOutgoingShare(params: $this->shareParams());
@@ -261,6 +264,7 @@ class FederationController extends Controller {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md#requirement-a-share-never-grants-more-than-its-creator-holds-req-fse-005
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'DELETE', url: '/api/federation/shares/{id}', requirements: ['id' => '\\d+'])]
 	public function revokeShare(int $id): JSONResponse {
 		try {
 			$share = $this->shareService->setStatus(id: $id, status: 'revoked');
@@ -292,6 +296,7 @@ class FederationController extends Controller {
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/federation/shares/{id}/accept', requirements: ['id' => '\\d+'])]
 	public function acceptShare(int $id): JSONResponse {
 		return $this->answerShare(id: $id, accept: true);
 	}//end acceptShare()
@@ -309,6 +314,7 @@ class FederationController extends Controller {
 	 * @spec openspec/specs/federation/spec.md#requirement-an-object-is-shared-with-a-principal-at-another-instance-with-a-two-sided-lifecycle-req-pcf-001
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/federation/shares/{id}/decline', requirements: ['id' => '\\d+'])]
 	public function declineShare(int $id): JSONResponse {
 		return $this->answerShare(id: $id, accept: false);
 	}//end declineShare()
@@ -354,6 +360,7 @@ class FederationController extends Controller {
 	 * @spec openspec/specs/federation-scope-enforcement/spec.md
 	 */
 	#[NoAdminRequired]
+	#[FrontpageRoute(verb: 'POST', url: '/api/federation/shares/{id}/renew', requirements: ['id' => '\\d+'])]
 	public function renewShare(int $id): JSONResponse {
 		try {
 			$share = $this->shareService->renewShare(id: $id);
@@ -380,6 +387,7 @@ class FederationController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[FrontpageRoute(verb: 'GET', url: '/api/federation/{shareToken}/objects', requirements: ['shareToken' => '[^/]+'])]
 	public function objects(string $shareToken): JSONResponse {
 		$share = $this->lookup->resolveAcceptedShare(shareToken: $shareToken, ip: $this->request->getRemoteAddress());
 		if ($share === null) {
@@ -464,6 +472,7 @@ class FederationController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[FrontpageRoute(verb: 'GET', url: '/api/federation/{shareToken}/objects/{id}', requirements: ['id' => '[^/]+', 'shareToken' => '[^/]+'])]
 	public function object(string $shareToken, string $id): JSONResponse {
 		$share = $this->lookup->resolveAcceptedShare(shareToken: $shareToken, ip: $this->request->getRemoteAddress());
 		if ($share === null) {
@@ -496,6 +505,7 @@ class FederationController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[FrontpageRoute(verb: 'POST', url: '/api/federation/{shareToken}/objects', requirements: ['shareToken' => '[^/]+'])]
 	public function createObject(string $shareToken): JSONResponse {
 		$share = $this->lookup->resolveWritableShare(shareToken: $shareToken, ip: $this->request->getRemoteAddress());
 		if ($share === null) {
@@ -526,6 +536,7 @@ class FederationController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[FrontpageRoute(verb: 'PUT', url: '/api/federation/{shareToken}/objects/{id}', requirements: ['id' => '[^/]+', 'shareToken' => '[^/]+'])]
 	public function updateObject(string $shareToken, string $id): JSONResponse {
 		$target = $this->writeTargets->writableTarget(shareToken: $shareToken, ip: $this->request->getRemoteAddress(), id: $id, verb: 'update');
 		if ($target instanceof JSONResponse) {
@@ -555,6 +566,7 @@ class FederationController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 20, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[FrontpageRoute(verb: 'DELETE', url: '/api/federation/{shareToken}/objects/{id}', requirements: ['id' => '[^/]+', 'shareToken' => '[^/]+'])]
 	public function deleteObject(string $shareToken, string $id): JSONResponse {
 		$target = $this->writeTargets->writableTarget(shareToken: $shareToken, ip: $this->request->getRemoteAddress(), id: $id, verb: 'delete');
 		if ($target instanceof JSONResponse) {
@@ -584,6 +596,7 @@ class FederationController extends Controller {
 	#[NoCSRFRequired]
 	#[AnonRateLimit(limit: 60, period: 60)]
 	#[BruteForceProtection(action: self::THROTTLE_ACTION)]
+	#[FrontpageRoute(verb: 'GET', url: '/api/federation/{shareToken}/meta', requirements: ['shareToken' => '[^/]+'])]
 	public function meta(string $shareToken): JSONResponse {
 		$share = $this->lookup->resolveAcceptedShare(shareToken: $shareToken, ip: $this->request->getRemoteAddress());
 		if ($share === null) {

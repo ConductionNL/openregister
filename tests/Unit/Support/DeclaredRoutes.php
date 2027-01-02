@@ -21,9 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Support;
 
 use OCA\OpenRegister\Middleware\Support\ApiPathAliases;
-use OCP\AppFramework\Http\Attribute\Route as RouteAttribute;
-use ReflectionAttribute;
-use ReflectionClass;
+use OCA\OpenRegister\Service\Observability\AttributeRoutes;
 
 /**
  * The routes the app declares: routing attributes on lib/Controller/*Controller.php
@@ -43,27 +41,7 @@ final class DeclaredRoutes {
 	 * @return list<array{type: string, source: string, route: array<string, mixed>}> The routes.
 	 */
 	public static function attributeRoutes(): array {
-		$files = glob(dirname(__DIR__, 3) . '/lib/Controller/*Controller.php') ?: [];
-		$found = [];
-		foreach ($files as $file) {
-			// Only a file that names a routing attribute can declare one.
-			$named = preg_match('/#\[\s*\\\\?(?:[A-Za-z0-9_]+\\\\)*(?:FrontpageRoute|ApiRoute|Route)\s*\(/', (string) file_get_contents($file));
-			if ($named !== 1) {
-				continue;
-			}
-
-			$class = new ReflectionClass('OCA\\OpenRegister\\Controller\\' . basename($file, '.php'));
-			foreach ($class->getMethods() as $method) {
-				foreach ($method->getAttributes(RouteAttribute::class, ReflectionAttribute::IS_INSTANCEOF) as $attribute) {
-					$instance      = $attribute->newInstance();
-					$route         = $instance->toArray();
-					$route['name'] = lcfirst(substr($class->getShortName(), 0, -10)) . '#' . $method->getName();
-					$found[]       = ['type' => $instance->getType(), 'source' => 'lib/Controller/' . basename($file), 'route' => $route];
-				}
-			}
-		}
-
-		return $found;
+		return AttributeRoutes::found();
 	}//end attributeRoutes()
 
 	/**
@@ -73,19 +51,7 @@ final class DeclaredRoutes {
 	 * @return array<string, mixed> The table.
 	 */
 	public static function raw(): array {
-		$declared   = require dirname(__DIR__, 3) . '/appinfo/routes.php';
-		$attributes = ['routes' => [], 'ocs' => []];
-		foreach (self::attributeRoutes() as $found) {
-			$attributes[$found['type']][] = $found['route'];
-		}
-
-		foreach ($attributes as $type => $routes) {
-			if ($routes !== []) {
-				$declared[$type] = array_merge($routes, ($declared[$type] ?? []));
-			}
-		}
-
-		return $declared;
+		return AttributeRoutes::prepend(declared: require dirname(__DIR__, 3) . '/appinfo/routes.php');
 	}//end raw()
 
 	/**

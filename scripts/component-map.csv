@@ -5925,6 +5925,7 @@ Service/Observability/RequestMetricsRecorder.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricKeyPart.php,72,Service,,,,,Integrations
 Service/Observability/MetricCounter.php,,Service,,,,,Integrations
 Service/Observability/RequestMetricsProvider.php,,Service,,,,,Integrations
+Service/Observability/AttributeRoutes.php,,Service,,,,,Integrations
 Service/Observability/RouteTemplates.php,,Service,,,,,Integrations
 Middleware/RequestMetricsMiddleware.php,,Middleware,,,,,Platform
 Migration/Version1Date20261116230000.php,,Migration,,,,,Platform
