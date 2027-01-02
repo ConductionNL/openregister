@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Contract\RegisterSchemaSlugs;
 use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Formats\UuidFormat;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
@@ -1666,10 +1667,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         int | string $id,
         ?PublishedObjectFindOptions $options=null,
         bool $_rbac=true,
-        bool $_multitenancy=true
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
     ): ?ObjectEntity {
         $options ??= new ObjectFindOptions();
-        $request   = $this->findRequest(id: $id, options: $options)->withAccess(rbac: $_rbac, multitenancy: $_multitenancy);
+        $request   = $this->findRequest(id: $id, options: $options)->withAccess(
+            rbac: ($access?->checksRbac() ?? $_rbac),
+            multitenancy: ($access?->scopesTenancy() ?? $_multitenancy)
+        );
         $target    = ObjectFindTarget::fromFindOptions(options: $options);
         if ($options->render === false) {
             return $this->findUnrendered(request: $request, target: $target);
@@ -2171,10 +2176,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         string $id,
         ?PublishedObjectFindOptions $options=null,
         bool $_rbac=true,
-        bool $_multitenancy=true
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
     ): ObjectEntity {
         $options ??= new ObjectFindOptions();
-        $request   = $this->findRequest(id: $id, options: $options)->withAccess(rbac: $_rbac, multitenancy: $_multitenancy);
+        $request   = $this->findRequest(id: $id, options: $options)->withAccess(
+            rbac: ($access?->checksRbac() ?? $_rbac),
+            multitenancy: ($access?->scopesTenancy() ?? $_multitenancy)
+        );
 
         // The read goes through findWithoutAudit(), so it never writes an audit entry, whatever the options say.
         return $this->findWithoutAudit(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
@@ -6843,8 +6852,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array $query=[],
         bool $_rbac=true,
         bool $_multitenancy=true,
-        SearchOptions $options=new SearchOptions()
+        SearchOptions $options=new SearchOptions(),
+        ?ObjectAccess $access=null
     ): array {
+        $_rbac         = ($access?->checksRbac() ?? $_rbac);
+        $_multitenancy = ($access?->scopesTenancy() ?? $_multitenancy);
+
         // Object-source delegation: a schema served from an external source
         // (x-openregister-object-source) lists live from its provider, never the
         // search index or magic table. Returns the standard paginated shape.

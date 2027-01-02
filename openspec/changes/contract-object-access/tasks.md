@@ -1,0 +1,5 @@
+- [x] Add `ObjectAccess $access = null` to find, findSilent, searchObjectsPaginated of the contracts and ObjectService
+- [ ] Move openregister's own callers
+- [ ] Find the fleet callers and open one PR per app
+- [x] Unit tests for the implementation both ways
+- [x] OpenSpec change `openspec/changes/contract-object-access/`

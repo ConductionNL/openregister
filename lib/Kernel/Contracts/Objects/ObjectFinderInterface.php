@@ -46,6 +46,7 @@ interface ObjectFinderInterface
      *                                              machine-to-machine reads inside one operation).
      * @param bool                   $_rbac         Whether to apply RBAC checks (default: true).
      * @param bool                   $_multitenancy Whether to apply multitenancy filtering (default: true).
+     * @param ObjectAccess|null      $access        The access scoping by name; when given it is used instead of the two flags.
      *
      * @return ObjectEntity|null The rendered object (or the raw entity when `render` is false) or null.
      *
@@ -59,7 +60,7 @@ interface ObjectFinderInterface
      *   read/RBAC/render behavior owned by object-interactions / rbac-scopes / files-render-extension.
      */
     public function find(
-    	int | string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true
+    	int | string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true, ?ObjectAccess $access=null
     ): ?ObjectEntity;
 
     /**
@@ -76,6 +77,7 @@ interface ObjectFinderInterface
      * @param ObjectFindOptions|null $options       Register, schema, extend and files; render and audit are ignored.
      * @param bool                   $_rbac         Whether to apply RBAC checks (default: true).
      * @param bool                   $_multitenancy Whether to apply multitenancy filtering (default: true).
+     * @param ObjectAccess|null      $access        The access scoping by name; when given it is used instead of the two flags.
      *
      * @return ObjectEntity The retrieved object.
      *
@@ -86,7 +88,7 @@ interface ObjectFinderInterface
      * @spec exclude Facade variant of find() that skips audit logging; read behavior owned by object-interactions / audit-trail-immutable.
      */
     public function findSilent(
-    	string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true
+    	string $id, ?ObjectFindOptions $options=null, bool $_rbac=true, bool $_multitenancy=true, ?ObjectAccess $access=null
     ): ObjectEntity;
 
 }//end interface
