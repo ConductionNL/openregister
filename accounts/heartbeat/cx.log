@@ -2409,3 +2409,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T09:19:08Z cx-5 run-end 55m reason:other: 45-minute run used; review queue had only a PR held by another worker stories:ConductionNL/openregister#23709
 2027-01-02T09:10:37Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:15:27Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:20:46Z cx-3 end ConductionNL/openregister#23700 PR #24567 into feature/refactoring (4 Controller/Support constructors to <=4 params); ConductionNL/openregister#23708 PR #24573 into feature/refactoring (6 Notifications constructors to <=4 params); review #24558 APPROVE
+- 2027-01-02T09:20:46Z cx-3 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#23700,ConductionNL/openregister#23708
