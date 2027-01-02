@@ -80,6 +80,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchGates::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]

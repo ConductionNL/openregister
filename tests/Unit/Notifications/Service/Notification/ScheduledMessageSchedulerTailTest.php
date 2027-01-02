@@ -19,7 +19,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
-use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAudit;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAuditWriter;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
@@ -33,7 +33,7 @@ use RuntimeException;
 /**
  * A failed audit write is logged and never fails the scheduling.
  */
-#[CoversClass(ScheduledMessageAudit::class)]
+#[CoversClass(ScheduledMessageAuditWriter::class)]
 #[CoversClass(ScheduledMessageScheduler::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(ObjectAuditEntry::class)]
@@ -60,7 +60,7 @@ final class ScheduledMessageSchedulerTailTest extends TestCase {
 		$scheduler = new ScheduledMessageScheduler(
 			$store,
 			$this->createMock(TimelineVisibilityService::class),
-			new ScheduledMessageAudit($audit, $logger),
+			new ScheduledMessageAuditWriter($audit, $logger),
 			$this->createMock(IUserSession::class)
 		);
 		$result = $scheduler->schedule(

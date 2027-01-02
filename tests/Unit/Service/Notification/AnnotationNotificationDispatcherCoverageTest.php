@@ -91,7 +91,7 @@ class AnnotationNotificationDispatcherCoverageTest extends TestCase {
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(logger: new NullLogger()),
-				objectService: $objects
+				links: new \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources(objectService: $objects)
 			)
 		);
 	}

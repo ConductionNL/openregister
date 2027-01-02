@@ -1930,6 +1930,7 @@ Notifications/Service/EmailService.php,225,Notifications,Notifications,Notificat
 Notifications/Service/EmailServiceInterface.php,12,Notifications,Notifications,Notifications/Service/EmailServiceInterface.php,0,,Integrations
 Notifications/Service/ExampleSet/ExampleSetTimelineEntries.php,120,Notifications,Notifications,Notifications/Service/ExampleSet/ExampleSetTimelineEntries.php,0,245,Configuration
 Notifications/Service/GraphQL/SubscriptionService.php,115,Notifications,Notifications,Notifications/Service/GraphQL/SubscriptionService.php,0,,Notifications
+Notifications/Service/Notification/ActionLinkSources.php,,Notifications,,,,,Notifications
 Notifications/Service/Notification/AnnotationNotificationDispatcher.php,1700,Notifications,Notifications,Notifications/Service/Notification/AnnotationNotificationDispatcher.php,0,23,Notifications
 Notifications/Service/Notification/DigestScheduleEvaluator.php,58,Notifications,Notifications,Notifications/Service/Notification/DigestScheduleEvaluator.php,0,,Notifications
 Notifications/Service/Notification/EmailSender.php,77,Notifications,Notifications,Notifications/Service/Notification/EmailSender.php,0,313,Notifications
@@ -1993,6 +1994,7 @@ Notifications/Service/Notification/ScheduledFilterOperands.php,223,Notifications
 Notifications/Service/Notification/ScheduledFilterParser.php,368,Notifications,Notifications,Notifications/Service/Notification/ScheduledFilterParser.php,2,,Notifications
 Notifications/Service/Notification/ScheduledFilterPosition.php,41,Notifications,Notifications,Notifications/Service/Notification/ScheduledFilterPosition.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageAudit.php,57,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageAudit.php,0,,Notifications
+Notifications/Service/Notification/ScheduledMessageAuditWriter.php,,Notifications,,,,,Notifications
 Kernel/Contracts/ObjectActivityAuditInterface.php,,Kernel,,,,,Kernel
 Notifications/Service/NotificationRules.php,26,Notifications,Notifications,Notifications/Service/NotificationRules.php,0,,Notifications
 Notifications/Service/ObjectTimeline.php,31,Notifications,Notifications,Notifications/Service/ObjectTimeline.php,0,,Notifications
@@ -5733,7 +5735,6 @@ Service/Import/RecordImport/RowRangeFilter.php,,Service,,,,,Core
 Service/Import/RecordImport/UnconfirmedMappingException.php,,Service,,,,,Core
 Notifications/Service/Notification/ScheduledMessageRefusal.php,46,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageRefusal.php,0,,Notifications
 Notifications/Service/Notification/ScheduledMessageScheduler.php,247,Notifications,Notifications,Notifications/Service/Notification/ScheduledMessageScheduler.php,0,,Notifications
-Notifications/Service/Notification/ScheduledMessageAudit.php,,Notifications,,,,,Notifications
 Service/Outbound/OutboundAllowlist.php,,Service,,,,,Integrations
 Controller/Support/DraftVersionRead.php,103,Controller,Service,Service/Controller/Support/DraftVersionRead.php,0,,Core
 Db/FlowMoment.php,126,Db,Flows,Flows/Db/FlowMoment.php,0,,Processes

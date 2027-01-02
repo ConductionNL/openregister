@@ -181,9 +181,9 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 		private readonly MessageRendering $rendering,
 	) {
 		$this->logger           = $ledger->logger;
-		$this->urlGenerator     = $rendering->urlGenerator;
-		$this->objectService    = $rendering->objectService;
-		$this->deepLinkRegistry = $rendering->deepLinkRegistry;
+		$this->urlGenerator     = $rendering->links->urlGenerator;
+		$this->objectService    = $rendering->links->objectService;
+		$this->deepLinkRegistry = $rendering->links->deepLinkRegistry;
 		$this->reachRecorder    = ($ledger->reachRecorder ?? new RuleReachRecorder(logger: $ledger->logger));
 	}//end __construct()
 

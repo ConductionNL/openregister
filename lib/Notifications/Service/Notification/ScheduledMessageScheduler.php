@@ -64,13 +64,13 @@ class ScheduledMessageScheduler implements ScheduledMessagesInterface {
 	 *
 	 * @param ScheduledMessageStoreInterface $store      The scheduled messages.
 	 * @param TimelineVisibilityServiceInterface      $visibility Answers whether the caller holds `update` on an object.
-	 * @param ScheduledMessageAudit          $audit      Writes on the bound object's audit trail; a failure never fails the call.
+	 * @param ScheduledMessageAuditWriter    $audit      Writes on the bound object's audit trail; a failure never fails the call.
 	 * @param IUserSession                   $session    The caller.
 	 */
 	public function __construct(
 		private readonly ScheduledMessageStoreInterface $store,
 		private readonly TimelineVisibilityServiceInterface $visibility,
-		private readonly ScheduledMessageAudit $audit,
+		private readonly ScheduledMessageAuditWriter $audit,
 		private readonly IUserSession $session,
 	) {
 		$this->policy = new ScheduledMessagePolicy();

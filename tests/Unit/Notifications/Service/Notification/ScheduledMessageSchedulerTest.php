@@ -30,7 +30,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditRecorderInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ScheduledMessagesInterface;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal;
-use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAudit;
+use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageAuditWriter;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler;
 use OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageStoreInterface;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
@@ -42,7 +42,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-#[CoversClass(ScheduledMessageAudit::class)]
+#[CoversClass(ScheduledMessageAuditWriter::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageScheduler::class)]
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\ScheduledMessageRefusal::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectAuditEntry::class)]
@@ -103,7 +103,7 @@ class ScheduledMessageSchedulerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		return new ScheduledMessageScheduler($store, $visibility, new ScheduledMessageAudit($audit, $this->createMock(LoggerInterface::class)), $session);
+		return new ScheduledMessageScheduler($store, $visibility, new ScheduledMessageAuditWriter($audit, $this->createMock(LoggerInterface::class)), $session);
 	}
 
 	public function storeInsert(array $message): string {
