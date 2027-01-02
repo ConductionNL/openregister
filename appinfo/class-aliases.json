@@ -2150,6 +2150,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Hardening\\AllowedOriginsInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\AllowedOriginsInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }

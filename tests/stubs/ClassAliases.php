@@ -106,6 +106,11 @@ namespace OCA\OpenRegister\Service\Flow {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Hardening {
+	interface AllowedOriginsInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\AllowedOriginsInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Integration {
 	interface IntegrationCatalogueInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\IntegrationCatalogueInterface {
 	}

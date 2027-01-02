@@ -5248,6 +5248,7 @@ Service/Photos/PhotoRef.php,,Service,,,,,Integrations
 Service/PollIdentity.php,,Service,,,,,Integrations
 Service/PollLinkServiceInterface.php,,Service,,,,,Integrations
 Service/PollOptionRow.php,,Service,,,,,Integrations
+Kernel/Contracts/Compliance/AllowedOriginsInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Compliance/ProcessingRead.php,,Kernel,,,,,Compliance
 Service/PropertyAccessCollaborators.php,,Service,,,,,Core
 Service/PropertyDiscoveryRun.php,,Service,,,,,Configuration

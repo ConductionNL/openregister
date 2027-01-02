@@ -1105,7 +1105,7 @@
   "lib/Service/File/UrlFetchRefused.php",
   "lib/Service/Flow/FlowRegistrar.php",
   "lib/Service/Form/JourneyDefinition.php",
-  "lib/Service/Hardening/AllowedOriginsInterface.php",
+  "lib/Kernel/Contracts/Compliance/AllowedOriginsInterface.php",
   "lib/Service/Integration/IntegrationsBootstrap.php",
   "lib/Service/Interaction/AddressedObject.php",
   "lib/Service/Lifecycle/StateFieldRulesInterface.php",
