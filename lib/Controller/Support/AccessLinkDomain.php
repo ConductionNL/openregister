@@ -24,10 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkMintGuardInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkSubjectLinks;
-use OCA\OpenRegister\Service\Sharing\LinkJourneyGuard;
 
 /**
  * The domain services of the access link API.
@@ -39,22 +36,18 @@ final class AccessLinkDomain {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param AccessLinkServiceInterface   $links     The link lifecycle.
-	 * @param AccessLinkReaderInterface    $reader    Serves what a link opens.
-	 * @param AccessLinkMintGuardInterface $mintGuard Decides whether a caller may publish a subject.
-	 * @param AccessLinkActsInterface      $acts      Performs the comment and the upload, as the link.
-	 * @param AccessLinkSubjectLinks       $subjectLinks Lists and revokes every link on a subject the caller may publish.
-	 * @param LinkJourneyGuard|null        $journeys     Decides whether an `edit` link may open its journey; null refuses every `edit` link.
+	 * @param AccessLinkServiceInterface $links      The link lifecycle.
+	 * @param AccessLinkReaderInterface  $reader     Serves what a link opens.
+	 * @param AccessLinkActsInterface    $acts       Performs the comment and the upload, as the link.
+	 * @param AccessLinkPublishing       $publishing Who may publish a subject, its links and the journey of an `edit` link.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function __construct(
 		public readonly AccessLinkServiceInterface $links,
 		public readonly AccessLinkReaderInterface $reader,
-		public readonly AccessLinkMintGuardInterface $mintGuard,
 		public readonly AccessLinkActsInterface $acts,
-		public readonly AccessLinkSubjectLinks $subjectLinks,
-		public readonly ?LinkJourneyGuard $journeys = null,
+		public readonly AccessLinkPublishing $publishing,
 	) {
 	}//end __construct()
 }//end class

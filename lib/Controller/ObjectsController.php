@@ -65,6 +65,7 @@ use OCA\OpenRegister\Controller\Support\ObjectReadBatch;
 use OCA\OpenRegister\Controller\Support\ObjectReadControllers;
 use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
 use OCA\OpenRegister\Controller\Support\ObjectReadResult;
+use OCA\OpenRegister\Controller\Support\ObjectReadRun;
 use OCA\OpenRegister\Controller\Support\MagicMappedTable;
 use OCA\OpenRegister\Controller\Support\ObjectsRouteScope;
 use OCA\OpenRegister\Controller\Support\ObjectsTableRead;
@@ -2806,10 +2807,12 @@ class ObjectsController extends Controller implements
 	public function reads(): JSONResponse {
 		$batch = new ObjectReadBatch(
 			request: $this->request,
-			controllers: new ObjectReadControllers(container: $this->container),
 			rateLimit: new ObjectReadRateLimit(limiter: $this->container->get(ILimiter::class), user: $this->userSession->getUser()),
-			replay: $this->container->get(ControllerMiddlewareReplayInterface::class),
-			results: new ObjectReadResult(logger: $this->logger)
+			runner: new ObjectReadRun(
+				controllers: new ObjectReadControllers(container: $this->container),
+				replay: $this->container->get(ControllerMiddlewareReplayInterface::class),
+				results: new ObjectReadResult(logger: $this->logger)
+			)
 		);
 
 		return $batch->respond(reads: $this->request->getParam('reads'));

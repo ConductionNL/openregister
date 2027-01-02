@@ -58,6 +58,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterDownloads::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterGitHubPublisher::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterIntegrations::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterExchange::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RegisterStatistics::class)]

@@ -85,19 +85,21 @@ final class RegistersControllerFactory {
 					registerSerializer: $registerSerializer,
 					migrationPacks: new \OCA\OpenRegister\Service\MigrationPack\MigrationPackDefinitions(packs: $migrationPackService),
 				),
-				integrations: new \OCA\OpenRegister\Controller\Support\RegisterIntegrations(
-					bundles: new \OCA\OpenRegister\Service\Configuration\RegisterBundles(
-						configurations: $configurationService,
-						binding: new \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding(schemaMapper: $schemaMapper, rules: new \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules()),
+				exchange: new \OCA\OpenRegister\Controller\Support\RegisterExchange(
+					integrations: new \OCA\OpenRegister\Controller\Support\RegisterIntegrations(
+						bundles: new \OCA\OpenRegister\Service\Configuration\RegisterBundles(
+							configurations: $configurationService,
+							binding: new \OCA\OpenRegister\Service\Configuration\RegisterBundleBinding(schemaMapper: $schemaMapper, rules: new \OCA\OpenRegister\Service\Rbac\SchemaAuthorizationRules()),
+						),
+						githubService: $githubService,
+						oasService: $oasService,
+						container: $container,
 					),
-					githubService: $githubService,
-					oasService: $oasService,
-					container: $container,
+					transfer: \OCA\OpenRegister\Controller\Support\LazyObjectTransfer::holding(transfer: new \OCA\OpenRegister\Controller\Support\ObjectTransfer(
+						exportService: $exportService,
+						importService: $importService,
+					)),
 				),
-				transfer: \OCA\OpenRegister\Controller\Support\LazyObjectTransfer::holding(transfer: new \OCA\OpenRegister\Controller\Support\ObjectTransfer(
-					exportService: $exportService,
-					importService: $importService,
-				)),
 			),
 		];
 	}

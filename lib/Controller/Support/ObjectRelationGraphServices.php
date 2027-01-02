@@ -22,10 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExportGuardInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
-use OCA\OpenRegister\Service\Object\ObjectReadAccessInterface;
 use OCA\OpenRegister\Service\Relation\ObjectTreeServiceInterface;
 use OCA\OpenRegister\Service\Relation\RelationGraphServiceInterface;
 
@@ -38,22 +35,20 @@ final class ObjectRelationGraphServices {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param RelationGraphServiceInterface $graphs         The bounded graph walk.
-	 * @param ExportGuardInterface          $exportGate     The export verb, checked before the graph leaves.
-	 * @param ObjectReadAccessInterface     $access         Resolves an object under the caller's own RBAC.
-	 * @param ObjectTreeServiceInterface    $trees          The bounded walk along a schema's parent property.
-	 * @param ReadPurposeGuardInterface     $purposeGuard   The doelbinding guard the object read runs, asked before a tree or a graph is answered.
-	 * @param RegisterMapperInterface       $registerMapper Finds the register an object's purpose is declared on.
+	 * @param RelationGraphServiceInterface $graphs       The bounded graph walk.
+	 * @param ExportGuardInterface          $exportGate   The export verb, checked before the graph leaves.
+	 * @param ObjectTreeServiceInterface    $trees        The bounded walk along a schema's parent property.
+	 * @param ObjectRelationsPurposeScope   $purposeScope Resolves an object under the caller's own RBAC and applies the
+	 *                                                    doelbinding guard the object read runs, asked before a tree or a
+	 *                                                    graph is answered.
 	 *
 	 * @spec openspec/specs/referential-integrity/spec.md
 	 */
 	public function __construct(
 		public readonly RelationGraphServiceInterface $graphs,
 		public readonly ExportGuardInterface $exportGate,
-		public readonly ObjectReadAccessInterface $access,
 		public readonly ObjectTreeServiceInterface $trees,
-		public readonly ReadPurposeGuardInterface $purposeGuard,
-		public readonly RegisterMapperInterface $registerMapper,
+		public readonly ObjectRelationsPurposeScope $purposeScope,
 	) {
 	}//end __construct()
 }//end class

@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
@@ -60,30 +59,19 @@ final class ObjectReadBatch {
 	private readonly ObjectReadList $list;
 
 	/**
-	 * Runs each read and hands its outcome through the middlewares; built on first use.
-	 *
-	 * @var ObjectReadRun|null
-	 */
-	private ?ObjectReadRun $runner = null;
-
-
-	/**
 	 * Build the batch for one request.
 	 *
-	 * @param IRequest                            $request     The batch request.
-	 * @param ObjectReadControllers               $controllers Builds and runs each read's controller.
-	 * @param ObjectReadRateLimit                 $rateLimit   Counts each read against its GET's limit.
-	 * @param ControllerMiddlewareReplayInterface $replay      The dispatcher's after-action steps over OpenRegister's middlewares.
-	 * @param ObjectReadResult                    $results     Shapes each result (and logs an unanswered read).
+	 * @param IRequest            $request   The batch request.
+	 * @param ObjectReadRateLimit $rateLimit Counts each read against its GET's limit.
+	 * @param ObjectReadRun       $runner    Builds and runs each read's controller, replays the dispatcher's after-action
+	 *                                       steps over OpenRegister's middlewares and shapes each result.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-several-object-list-reads-can-be-asked-in-one-request
 	 */
 	public function __construct(
 		private readonly IRequest $request,
-		private readonly ObjectReadControllers $controllers,
 		private readonly ObjectReadRateLimit $rateLimit,
-		private readonly ControllerMiddlewareReplayInterface $replay,
-		private readonly ObjectReadResult $results,
+		private readonly ObjectReadRun $runner,
 	) {
 		$this->list = new ObjectReadList();
 	}//end __construct()
@@ -147,18 +135,22 @@ final class ObjectReadBatch {
 		$register    = (string)$read['register'];
 		$schema      = (string)$read['schema'];
 		$query       = (string)($read['query'] ?? '');
-		$readRequest = $this->controllers->readRequest(request: $this->request, query: $query, register: $register, schema: $schema);
+		$readRequest = $this->runner->controllers->readRequest(request: $this->request, query: $query, register: $register, schema: $schema);
 
 		$carried     = $this->list->batchParams(requestParams: $this->request->getParams());
-		$unbatchable = ($this->list->unbatchableParam(query: $query, batchParams: $carried) ?? $this->replay->refusesInnerActions(request: $this->request));
+		$unbatchable = (
+			$this->list->unbatchableParam(query: $query, batchParams: $carried)
+			?? $this->runner->replay->refusesInnerActions(request: $this->request)
+		);
 		if ($unbatchable !== null) {
-			return $this->results->fromResponse(response: $this->results->notBatchable(reason: $unbatchable), uri: $readRequest->getRequestUri());
+			$refusal = $this->runner->results->notBatchable(reason: $unbatchable);
+			return $this->runner->results->fromResponse(response: $refusal, uri: $readRequest->getRequestUri());
 		}
 
-		$controller = $this->controllers->controllerFor(readRequest: $readRequest);
+		$controller = $this->runner->controllers->controllerFor(readRequest: $readRequest);
 		$response   = $this->outcome(controller: $controller, table: new RegisterSchemaRef(register: $register, schema: $schema));
 
-		return $this->results->fromResponse(response: $response, uri: $readRequest->getRequestUri());
+		return $this->runner->results->fromResponse(response: $response, uri: $readRequest->getRequestUri());
 	}//end answer()
 
 	/**
@@ -172,8 +164,7 @@ final class ObjectReadBatch {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	private function outcome(Controller $controller, RegisterSchemaRef $table): Response {
-		$this->runner ??= new ObjectReadRun(controllers: $this->controllers, replay: $this->replay, results: $this->results);
-		$response       = ($this->rateLimit->refusal() ?? $this->runner->run(controller: $controller, table: $table));
+		$response = ($this->rateLimit->refusal() ?? $this->runner->run(controller: $controller, table: $table));
 
 		return $this->runner->shaped(controller: $controller, response: $response);
 	}//end outcome()
