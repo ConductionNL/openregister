@@ -26,3 +26,6 @@
 2026-12-29T09:47:15Z cx-4 budget-stop n/a/99
 - 2026-12-29T09:47:15Z cx-4 run-end 2m reason:other: budget-stop, week at 99% (USAGE 09:07Z) stories:
 2027-01-02T08:47:31Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:30:39Z cx-4 end ConductionNL/openregister#23691 QUESTION posted on ADR-011 Rule 5 (the four wrappers and markSeen are fixed signatures), status:needs-ruben, claim released
+2027-01-02T09:30:39Z cx-4 end ConductionNL/openregister#23622 openregister half in review as openregister#24574, manifest schema half as nextcloud-vue#4045; Newman left, claim kept
+- 2027-01-02T09:30:39Z cx-4 run-end 44m reason:other: time used; story continues next run (Newman fixture); review queue had only openregister#16499 (5,900-line split request, not fixable in a run) stories:ConductionNL/openregister#23691,ConductionNL/openregister#23622
