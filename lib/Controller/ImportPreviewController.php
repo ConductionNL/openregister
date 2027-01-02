@@ -32,12 +32,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use OCA\OpenRegister\Service\Import\BaseImportOptions;
 use OCA\OpenRegister\Service\Import\BaseImportUpload;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Import\ImportCommit;
 use OCA\OpenRegister\BackgroundJob\ConfigurationJobHandlesInterface;
+use OCA\OpenRegister\Controller\Support\BaseImportSource;
 use OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices;
+use OCA\OpenRegister\Controller\Support\ImportPreviewQueue;
 use OCA\OpenRegister\Controller\Support\ImportRegisterManageCheck;
 use OCA\OpenRegister\Controller\Support\ImportPreviewDomain;
 use OCA\OpenRegister\Controller\Trait\HandlesExceptionsTrait;
@@ -57,7 +58,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\BackgroundJob\IJobList;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
@@ -125,11 +125,18 @@ class ImportPreviewController extends Controller {
 	private readonly ImportRegisterManageCheck $manageCheck;
 
 	/**
-	 * The background queue.
+	 * Hands a preview or its commit to the background queue.
 	 *
-	 * @var IJobList
+	 * @var ImportPreviewQueue
 	 */
-	private readonly IJobList $jobList;
+	private readonly ImportPreviewQueue $queue;
+
+	/**
+	 * Where a whole-base import reads its data from.
+	 *
+	 * @var BaseImportSource
+	 */
+	private readonly BaseImportSource $baseSource;
 
 	/**
 	 * Current-user session.
@@ -177,7 +184,13 @@ class ImportPreviewController extends Controller {
 		$this->previewMapper  = $services->mappers->previewMapper;
 		$this->rowMapper      = $services->mappers->rowMapper;
 		$this->manageCheck    = new ImportRegisterManageCheck(mappers: $services->mappers, platform: $services->platform);
-		$this->jobList        = $services->platform->jobList;
+		$this->queue          = new ImportPreviewQueue(
+			service: $services->domain->service,
+			reader: $services->domain->reader,
+			previewMapper: $services->mappers->previewMapper,
+			jobList: $services->platform->jobList
+		);
+		$this->baseSource     = new BaseImportSource(request: $this->request, connection: $services->domain->baseConnection);
 		$this->userSession    = $services->platform->userSession;
 		$this->groupManager   = $services->platform->groupManager;
 		$this->logger         = $services->logger;
@@ -298,21 +311,7 @@ class ImportPreviewController extends Controller {
 			return $causeRun;
 		}
 
-		$params = $this->previewParams(register: $register, uploadedFile: $uploadedFile);
-
-		return ($params + self::causeRunParam(causeRun: $causeRun));
-	}//end previewInputs()
-
-	/**
-	 * The preview parameters of a create request.
-	 *
-	 * @param Register             $register     The register the import writes into.
-	 * @param array<string, mixed> $uploadedFile The uploaded `file`.
-	 *
-	 * @return array<string, mixed> The preview parameters.
-	 */
-	private function previewParams(Register $register, array $uploadedFile): array {
-		return [
+		$params = [
 			'register' => $register,
 			'schema' => $this->request->getParam('schema'),
 			'filePath' => ($uploadedFile['tmp_name'] ?? ''),
@@ -322,7 +321,13 @@ class ImportPreviewController extends Controller {
 			'matchKey' => $this->request->getParam('matchKey'),
 			'packSlug' => $this->request->getParam('mapping'),
 		];
-	}//end previewParams()
+
+		if ($causeRun === null) {
+			return $params;
+		}
+
+		return ($params + ['causeRun' => $causeRun]);
+	}//end previewInputs()
 
 	/**
 	 * The register named in the request, when the caller may manage it.
@@ -346,21 +351,6 @@ class ImportPreviewController extends Controller {
 	}//end manageableRegister()
 
 	/**
-	 * The preview parameter naming the run this one retries, when there is one.
-	 *
-	 * @param string|null $causeRun The run retried, or null.
-	 *
-	 * @return array<string, string> `causeRun` => the run, or nothing.
-	 */
-	private static function causeRunParam(?string $causeRun): array {
-		if ($causeRun === null) {
-			return [];
-		}
-
-		return ['causeRun' => $causeRun];
-	}//end causeRunParam()
-
-	/**
 	 * Read a whole base export and propose the register it becomes. Writes nothing (REQ-IPC-006).
 	 *
 	 * The answer is the plan a person confirms: the proposed register,
@@ -381,7 +371,7 @@ class ImportPreviewController extends Controller {
 		}
 
 		try {
-			return $this->withBaseSource(
+			return $this->baseSource->with(
 				use: fn (string $path): JSONResponse => new JSONResponse(
 					data: $this->domain->basePlanner->plan(format: (string)$this->request->getParam('format', 'baserow'), filePath: $path)
 				)
@@ -390,30 +380,6 @@ class ImportPreviewController extends Controller {
 			return self::refusal(error: 'The base could not be read', status: 500);
 		}
 	}//end proposeBase()
-
-	/**
-	 * Hand the base the request names to `$use`, answering 400 for a refused input, and remove a
-	 * temporary copy afterwards.
-	 *
-	 * @param \Closure(string): JSONResponse $use What to do with the path of the base.
-	 *
-	 * @return JSONResponse What `$use` answered, or the refusal.
-	 */
-	private function withBaseSource(\Closure $use): JSONResponse {
-		$source = null;
-		try {
-			$source = $this->baseSource();
-			if ($source instanceof JSONResponse) {
-				return $source;
-			}
-
-			return $use($source['path']);
-		} catch (InvalidArgumentException $exception) {
-			return self::refusal(error: $exception->getMessage(), status: 400);
-		} finally {
-			self::forget(source: $source);
-		}
-	}//end withBaseSource()
 
 	/**
 	 * Import a whole base as confirmed: its register, its schemas, then one
@@ -439,49 +405,21 @@ class ImportPreviewController extends Controller {
 
 		$uid = (string)$this->currentUid();
 
-		$overrides = $this->proposalOverrides();
+		$overrides = $this->baseSource->overrides();
 		if ($overrides === null) {
 			return new JSONResponse(data: ['error' => 'The proposal changes are not valid JSON'], statusCode: 400);
 		}
 
-		return $this->queueBase(uid: $uid, overrides: $overrides);
-	}//end confirmBase()
-
-	/**
-	 * Queue the confirmed whole-base import as a bulk job.
-	 *
-	 * @param string       $uid       The administrator importing.
-	 * @param array<mixed> $overrides The administrator's changes to the proposal.
-	 *
-	 * @return JSONResponse 202 with the job, or 400 / 503.
-	 */
-	private function queueBase(string $uid, array $overrides): JSONResponse {
-		return $this->withBaseSource(
+		return $this->baseSource->with(
 			use: fn (string $path): JSONResponse => new JSONResponse(
 				data: $this->domain->baseRun->queue(
 					upload: new BaseImportUpload(uid: $uid, format: (string)$this->request->getParam('format', 'baserow'), filePath: $path),
-					options: $this->baseImportOptions(overrides: $overrides)
+					options: $this->baseSource->options(overrides: $overrides)
 				),
 				statusCode: 202
 			)
 		);
-	}//end queueBase()
-
-	/**
-	 * The options of a confirmed whole-base import.
-	 *
-	 * @param array<mixed> $overrides The administrator's changes to the proposal.
-	 *
-	 * @return BaseImportOptions The options.
-	 */
-	private function baseImportOptions(array $overrides): BaseImportOptions {
-		return new BaseImportOptions(
-			overrides: $overrides,
-			policy: $this->request->getParam('policy'),
-			trial: filter_var($this->request->getParam('trial', false), FILTER_VALIDATE_BOOLEAN),
-			views: filter_var($this->request->getParam('views', false), FILTER_VALIDATE_BOOLEAN)
-		);
-	}//end baseImportOptions()
+	}//end confirmBase()
 
 	/**
 	 * Why a whole-base import is refused for this caller, or null when it may go on.
@@ -510,152 +448,6 @@ class ImportPreviewController extends Controller {
 
 		return null;
 	}//end baseImportRefusal()
-
-	/**
-	 * The administrator's changes to the proposal, from a JSON string or a decoded map.
-	 *
-	 * @return array<mixed>|null The changes, or null when they are not valid JSON.
-	 */
-	private function proposalOverrides(): ?array {
-		$overrides = $this->request->getParam('proposal', []);
-		if (is_string($overrides) === true) {
-			$overrides = json_decode($overrides, true);
-		}
-
-		if (is_array($overrides) === false) {
-			return null;
-		}
-
-		return $overrides;
-	}//end proposalOverrides()
-
-	/**
-	 * Where the base comes from: the uploaded export, or a NocoDB base read with a personal token.
-	 *
-	 * The token is a request parameter only: it is passed to the connection
-	 * and never stored or logged. The base read through it lands in a
-	 * temporary file that forget() removes after the call.
-	 *
-	 * @return array{path: string, temporary: bool}|JSONResponse The file to read, or 400.
-	 *
-	 * @throws InvalidArgumentException When NocoDB refuses or the input is incomplete.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
-	 */
-	private function baseSource(): array|JSONResponse {
-		$uploaded = $this->uploadedPath();
-		if ($uploaded !== null) {
-			return ['path' => $uploaded, 'temporary' => false];
-		}
-
-		$token = (string)$this->request->getParam('token', '');
-		if ($token === '' || strtolower((string)$this->request->getParam('format', '')) !== 'nocodb') {
-			return new JSONResponse(data: ['error' => 'No file uploaded'], statusCode: 400);
-		}
-
-		return $this->connectionSource(token: $token);
-	}//end baseSource()
-
-	/**
-	 * The base read over its NocoDB connection with a personal token, into a temporary file.
-	 *
-	 * @param string $token The personal token; passed on, never stored or logged.
-	 *
-	 * @return array{path: string, temporary: bool}|JSONResponse The file to read, or 503.
-	 *
-	 * @throws InvalidArgumentException When NocoDB refuses or the input is incomplete.
-	 */
-	private function connectionSource(string $token): array|JSONResponse {
-		if ($this->domain->baseConnection === null) {
-			return self::refusal(error: 'Reading a base over its connection is not available', status: 503);
-		}
-
-		$path = $this->domain->baseConnection->export(
-			address: (string)$this->request->getParam('address', ''),
-			baseId: (string)$this->request->getParam('baseId', ''),
-			token: $token
-		);
-
-		return ['path' => $path, 'temporary' => true];
-	}//end connectionSource()
-
-	/**
-	 * The temporary path of the uploaded `file`, or null when none was uploaded.
-	 *
-	 * @return string|null The path.
-	 */
-	private function uploadedPath(): ?string {
-		$uploadedFile = $this->request->getUploadedFile('file');
-		if ($uploadedFile === null || ($uploadedFile['tmp_name'] ?? '') === '') {
-			return null;
-		}
-
-		return (string)$uploadedFile['tmp_name'];
-	}//end uploadedPath()
-
-	/**
-	 * Remove the temporary file a connection wrote.
-	 *
-	 * @param array{path: string, temporary: bool}|JSONResponse|null $source The source baseSource() gave.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
-	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Best-effort temp-file cleanup; a missing file must not fail it.
-	 */
-	private static function forget(array|JSONResponse|null $source): void {
-		if (is_array($source) === true && $source['temporary'] === true && is_file($source['path']) === true) {
-			@unlink($source['path']);
-		}
-	}//end forget()
-
-	/**
-	 * Roll a completed whole-base import back within seven days: the objects it
-	 * created are deleted; updated objects, the register and its types stay (REQ-WBB-001).
-	 *
-	 * @param int $id The bulk job of the import.
-	 *
-	 * @return JSONResponse 200 with the job and `report.rolledBack`, or 400 / 401 / 403 / 503.
-	 *
-	 * @spec openspec/specs/data-import-export/spec.md#requirement-the-whole-base-import-screen-follows-its-board-req-wbb-001
-	 */
-	#[NoAdminRequired]
-	public function rollbackBase(int $id): JSONResponse {
-		$uid     = $this->currentUid();
-		$refusal = $this->rollbackRefusal(uid: $uid);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		try {
-			return new JSONResponse(data: $this->domain->baseRollback->rollBack(jobId: $id, uid: $uid));
-		} catch (InvalidArgumentException $exception) {
-			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
-		}
-	}//end rollbackBase()
-
-	/**
-	 * Why rolling a whole base back is refused for this caller, or null when it may go on.
-	 *
-	 * @param string|null $uid The caller, or null when nobody is logged in.
-	 *
-	 * @return JSONResponse|null 401 / 403 / 503, or null.
-	 */
-	private function rollbackRefusal(string|null $uid): JSONResponse|null {
-		if ($uid === null) {
-			return $this->authRequired();
-		}
-
-		if ($this->groupManager->isAdmin($uid) === false) {
-			return self::refusal(error: 'Only administrators may import a whole base, so only they may roll one back', status: 403);
-		}
-
-		if ($this->domain->baseRollback === null) {
-			return self::refusal(error: 'Rolling back a whole base is not available', status: 503);
-		}
-
-		return null;
-	}//end rollbackRefusal()
 
 	/**
 	 * The uuid of the run a retry names through `retryOf`, which the caller must be able to read.
@@ -705,7 +497,9 @@ class ImportPreviewController extends Controller {
 				return new JSONResponse(data: $preview->jsonSerialize(), statusCode: 201);
 			}
 
-			return $this->enqueuePreview(params: $params);
+			$queued = $this->queue->queuePreview(params: $params, currentUser: $this->userSession->getUser());
+
+			return new JSONResponse(data: $queued->jsonSerialize(), statusCode: 202);
 		} catch (InvalidArgumentException $exception) {
 			return new JSONResponse(data: ['error' => $exception->getMessage()], statusCode: 400);
 		} catch (Throwable $exception) {
@@ -752,32 +546,23 @@ class ImportPreviewController extends Controller {
 			return $preview;
 		}
 
+		$decision = $this->optionalParam(name: 'decision');
+		$limit    = min((int)$this->request->getParam('limit', 100), self::MAX_PAGE);
+		$offset   = (int)$this->request->getParam('offset', 0);
+
+		$page = $this->rowMapper->findByPreview(
+			previewId: (int)$preview->getId(),
+			query: new ListQuery(limit: $limit, offset: $offset, filters: ['decision' => $decision])
+		);
+
 		return new JSONResponse(
 			data: [
-				'results' => $this->rowsPage(preview: $preview),
+				'results' => $page,
 				'total' => $preview->getTotal(),
 				'pruned' => $preview->getRowsPrunedAt() !== null,
 			]
 		);
 	}//end rows()
-
-	/**
-	 * The page of a preview's rows the request asks for, filtered on `decision`.
-	 *
-	 * @param ImportPreview $preview The caller's own preview.
-	 *
-	 * @return array<mixed> The rows.
-	 */
-	private function rowsPage(ImportPreview $preview): array {
-		$decision = $this->optionalParam(name: 'decision');
-		$limit    = min((int)$this->request->getParam('limit', 100), self::MAX_PAGE);
-		$offset   = (int)$this->request->getParam('offset', 0);
-
-		return $this->rowMapper->findByPreview(
-			previewId: (int)$preview->getId(),
-			query: new ListQuery(limit: $limit, offset: $offset, filters: ['decision' => $decision])
-		);
-	}//end rowsPage()
 
 	/**
 	 * The failed rows of a run as CSV, in the shape they were submitted.
@@ -847,10 +632,17 @@ class ImportPreviewController extends Controller {
 			$async = filter_var($this->request->getParam('async', false), FILTER_VALIDATE_BOOLEAN);
 
 			if ($async === true) {
-				return $this->queueCommit(preview: $preview, sourceHash: $sourceHash);
+				$this->queue->queueCommit(preview: $preview, sourceHash: $sourceHash);
+
+				return new JSONResponse(data: $preview->jsonSerialize(), statusCode: 202);
 			}
 
-			return $this->commitNow(preview: $preview, sourceHash: $sourceHash);
+			$committed = $this->domain->service->commit(
+				preview: $preview,
+				commit: new ImportCommit(sourceHash: $sourceHash, currentUser: $this->userSession->getUser())
+			);
+
+			return new JSONResponse(data: $committed->jsonSerialize());
 		} catch (ImportPreviewRefusedException $exception) {
 			return self::refusal(error: $exception->getMessage(), status: 409);
 		} catch (InvalidArgumentException $exception) {
@@ -859,99 +651,6 @@ class ImportPreviewController extends Controller {
 			return $this->handleApiException(e: $exception, context: 'Failed to commit an import preview');
 		}//end try
 	}//end runCommit()
-
-	/**
-	 * Apply a preview's decisions on the request.
-	 *
-	 * @param ImportPreview $preview    The caller's own preview.
-	 * @param string|null   $sourceHash The source file's hash, or null when none was sent.
-	 *
-	 * @return JSONResponse 200 with the committed preview.
-	 */
-	private function commitNow(ImportPreview $preview, string|null $sourceHash): JSONResponse {
-		$committed = $this->domain->service->commit(
-			preview: $preview,
-			commit: new ImportCommit(sourceHash: $sourceHash, currentUser: $this->userSession->getUser())
-		);
-
-		return new JSONResponse(data: $committed->jsonSerialize());
-	}//end commitNow()
-
-	/**
-	 * Queue the commit of a preview off the request.
-	 *
-	 * @param ImportPreview $preview    The caller's own preview.
-	 * @param string|null   $sourceHash The source file's hash, or null when none was sent.
-	 *
-	 * @return JSONResponse 202 with the preview.
-	 */
-	private function queueCommit(ImportPreview $preview, string|null $sourceHash): JSONResponse {
-		$this->queueRunner(
-			arguments: [
-				'preview_id' => (int)$preview->getId(),
-				'phase' => ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_COMMIT,
-				'source_hash' => $sourceHash,
-			]
-		);
-
-		return new JSONResponse(data: $preview->jsonSerialize(), statusCode: 202);
-	}//end queueCommit()
-
-	/**
-	 * Stage the upload and queue the preview, so a large file is decided off
-	 * the request.
-	 *
-	 * @param array<string, mixed> $params The preview parameters.
-	 *
-	 * @return JSONResponse The pending preview.
-	 */
-	private function enqueuePreview(array $params): JSONResponse {
-		$preview = $this->stagedPreview(params: $params);
-
-		$this->queueRunner(
-			arguments: [
-				'preview_id' => (int)$preview->getId(),
-				'phase' => ConfigurationJobHandlesInterface::IMPORT_PREVIEW_PHASE_PREVIEW,
-			]
-		);
-
-		return new JSONResponse(data: $preview->jsonSerialize(), statusCode: 202);
-	}//end enqueuePreview()
-
-	/**
-	 * Create a pending preview and stage its upload where the runner reads it.
-	 *
-	 * @param array<string, mixed> $params The preview parameters.
-	 *
-	 * @return ImportPreview The persisted, pending preview.
-	 */
-	private function stagedPreview(array $params): ImportPreview {
-		$preview = $this->domain->service->createPreview(
-			params: $params,
-			currentUser: $this->userSession->getUser()
-		);
-
-		$staged = $this->domain->reader->stage(
-			filePath: (string)$params['filePath'],
-			token: (string)$preview->getUuid()
-		);
-
-		$preview->setSourcePath($staged);
-		$this->previewMapper->persist(preview: $preview);
-
-		return $preview;
-	}//end stagedPreview()
-
-	/**
-	 * Queue the background runner that builds or commits a preview off the request.
-	 *
-	 * @param array<string, mixed> $arguments The runner's arguments: the preview and the phase.
-	 *
-	 * @return void
-	 */
-	private function queueRunner(array $arguments): void {
-		$this->jobList->add(ConfigurationJobHandlesInterface::IMPORT_PREVIEW_RUNNER, $arguments);
-	}//end queueRunner()
 
 	/**
 	 * A JSON error answer.

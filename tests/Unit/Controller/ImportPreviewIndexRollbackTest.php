@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ImportPreviewController index and rollbackBase.
+ * ImportPreviewController index and ImportBaseRollbackController rollbackBase.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\OpenRegister\Controller\ImportBaseRollbackController;
 use OCA\OpenRegister\Controller\ImportPreviewController;
 use OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices;
 use OCA\OpenRegister\Controller\Support\ImportPreviewDomain;
@@ -55,6 +56,7 @@ use PHPUnit\Framework\TestCase;
  * The caller's own previews, paged and filtered; a whole-base rollback for administrators only.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\ImportPreviewController::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ImportBaseRollbackController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewDomain::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ImportPreviewMappers::class)]
@@ -92,7 +94,7 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 		$this->groups   = $this->createMock(IGroupManager::class);
 	}
 
-	private function controller(?string $uid, ?BaseImportRollback $rollback = null): ImportPreviewController {
+	private function controller(?string $uid, ?BaseImportRollback $rollback = null): ImportBaseRollbackController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => ($this->params[$key] ?? $default)
@@ -118,7 +120,7 @@ class ImportPreviewIndexRollbackTest extends TestCase {
 			$this->groups
 		);
 		$services = $args[1];
-		return new ImportPreviewController(
+		return new ImportBaseRollbackController(
 			$request,
 			new ImportPreviewControllerServices(
 				mappers: $services->mappers,

@@ -174,7 +174,9 @@ BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
 Command/RegisterFilesShareCommand.php,119,Command,Service,Service/Command/RegisterFilesShareCommand.php,0,,Core
 Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/ExampleSetController.php,170,Controller,Configuration,Configuration/Controller/ExampleSetController.php,0,,Configuration
+Controller/ImportBaseRollbackController.php,,Controller,,,,,Configuration
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
+Controller/Support/BaseImportSource.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/CrossTableTargets.php,,Controller,,,,,Core
 BulkAction/ExportSelectionAction.php,120,BulkAction,Configuration,Configuration/BulkAction/ExportSelectionAction.php,0,,Configuration
@@ -363,6 +365,7 @@ Controller/IntegrationsController.php,96,Controller,Integrations,Integrations/Co
 Controller/LinkedEntityController.php,117,Controller,Integrations,Integrations/Controller/LinkedEntityController.php,0,,Integrations
 Controller/Support/HeldGrantApplier.php,74,Controller,Compliance,Compliance/Controller/Support/HeldGrantApplier.php,0,,Compliance
 Controller/Support/HeldGrantChangeLog.php,,Controller,,,,,Compliance
+Controller/Support/ImportPreviewQueue.php,,Controller,,,,,Configuration
 Controller/Support/LazyObjectTransfer.php,,Controller,,,,,Core
 Controller/Support/JsonLinesScan.php,,Controller,,,,,Core
 Controller/Support/LinkedEntityControllerServices.php,,Controller,,,,,Integrations
