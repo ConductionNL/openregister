@@ -247,6 +247,11 @@ namespace OCA\OpenRegister\Service\Schemas {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface SemanticTypeResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface SettingsCacheInterface extends \OCA\OpenRegister\Kernel\Contracts\Settings\SettingsCacheInterface {
 	}
 }
