@@ -198,7 +198,7 @@ class RuleEvaluationPointTest extends TestCase {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheRuleListenersAreSubscribedToThoseEvents(): void {
-		$application = (string)file_get_contents($this->lib() . '/Listener/ListenerRegistrar.php');
+		$application = (string)file_get_contents($this->lib() . '/Listener/SaveRuleListenerRegistrar.php');
 
 		$this->assertStringContainsString(
 			'registerEventListener(ObjectCreatingEvent::class, CalculationOnSaveListener::class)',
@@ -230,7 +230,7 @@ class RuleEvaluationPointTest extends TestCase {
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function testTheAdministeredValidationsAreSubscribedToThoseEvents(): void {
-		$application = (string)file_get_contents($this->lib() . '/Listener/ListenerRegistrar.php');
+		$application = (string)file_get_contents($this->lib() . '/Listener/SaveRuleListenerRegistrar.php');
 
 		foreach (['ObjectCreatingEvent', 'ObjectUpdatingEvent'] as $event) {
 			$this->assertStringContainsString(
