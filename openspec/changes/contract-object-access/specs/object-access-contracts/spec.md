@@ -10,3 +10,10 @@ An object contract method that applies role-based access and organisation scopin
 - **WHEN** this change's PRs are merged (openregister into feature/refactoring, each fleet app that calls it into its main)
 - **THEN** the method takes `ObjectAccess $access` as its optional last parameter, used before the flags when given
 - **AND** no call in openregister or a fleet app's default branch passes the flags any more
+
+#### Scenario: The object writer takes the access value
+@e2e exclude covered by tests/Unit/Service/ObjectServiceTest.php::testSaveObjectAppliesTheObjectAccessOverTheFlags, ::testSaveObjectStillHonoursTheFlags, ::testCreateObjectHandsTheObjectAccessToTheSave and ::testUpdateObjectLooksUpTheRowWithTheObjectAccessChecks (phpunit); no user-visible behaviour
+- **GIVEN** `ObjectWriterInterface` (saveObject, createObject, updateObject)
+- **WHEN** a caller passes `ObjectAccess $access`
+- **THEN** the access value decides the RBAC and organisation checks of the save and of the stored-row lookup of an update, over the two flags
+- **AND** a call without it behaves as before

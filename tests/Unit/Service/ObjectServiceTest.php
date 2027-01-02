@@ -22,6 +22,7 @@
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
@@ -1784,6 +1785,124 @@ class ObjectServiceTest extends TestCase {
 			->willReturn($entity);
 
 		$this->service->renderEntity(entity: $entity, _rbac: true, _multitenancy: false);
+	}
+
+	/**
+	 * A schema whose validation failures do not stop a save.
+	 *
+	 * @return Schema The schema.
+	 */
+	private function softValidationSchema(): Schema {
+		$schema = new Schema();
+		$schema->setId(2);
+		$schema->setHardValidation(false);
+
+		return $schema;
+	}//end softValidationSchema()
+
+	/**
+	 * The save guards the save handler is given when saveObject() runs with the given arguments.
+	 *
+	 * @param array<string, mixed> $arguments The extra arguments of saveObject(), flags or an access value.
+	 *
+	 * @return array{rbac: bool, multitenancy: bool} The guards' two switches.
+	 */
+	private function savedGuardsFor(array $arguments): array {
+		$this->setProperty('currentRegister', $this->register);
+		$this->setProperty('currentSchema', $this->softValidationSchema());
+
+		$this->cascadingHandler->method('handlePreValidationCascading')->willReturn([['name' => 'Test'], null]);
+		$this->saveHandler->method('applyAlwaysDefaults')->willReturnArgument(1);
+
+		$saved = new ObjectEntity();
+		$saved->setId(1);
+		$saved->setUuid('550e8400-e29b-41d4-a716-446655440000');
+
+		$seen = [];
+		$this->saveHandler->method('saveObject')->willReturnCallback(
+			function (array $data, $options, $guards) use (&$seen, $saved): ObjectEntity {
+				$seen = ['rbac' => $guards->rbac, 'multitenancy' => $guards->multitenancy];
+				return $saved;
+			}
+		);
+		$this->renderHandler->method('render')->willReturn($saved);
+
+		$this->service->saveObject(...(['object' => ['name' => 'Test']] + $arguments));
+
+		return $seen;
+	}//end savedGuardsFor()
+
+	/**
+	 * An ObjectAccess value decides the save guards, over the flags.
+	 */
+	public function testSaveObjectAppliesTheObjectAccessOverTheFlags(): void {
+		$seen = $this->savedGuardsFor(
+			arguments: ['_rbac' => true, '_multitenancy' => true, 'access' => ObjectAccess::Unscoped]
+		);
+
+		$this->assertSame(['rbac' => false, 'multitenancy' => false], $seen);
+	}
+
+	/**
+	 * Without an ObjectAccess value the two flags still decide the save guards.
+	 */
+	public function testSaveObjectStillHonoursTheFlags(): void {
+		$seen = $this->savedGuardsFor(arguments: ['_rbac' => false, '_multitenancy' => true]);
+
+		$this->assertSame(['rbac' => false, 'multitenancy' => true], $seen);
+	}
+
+	/**
+	 * createObject() hands the ObjectAccess value on to the save.
+	 */
+	public function testCreateObjectHandsTheObjectAccessToTheSave(): void {
+		$this->setProperty('currentRegister', $this->register);
+		$this->setProperty('currentSchema', $this->softValidationSchema());
+
+		$this->cascadingHandler->method('handlePreValidationCascading')->willReturn([['title' => 'New'], null]);
+		$this->saveHandler->method('applyAlwaysDefaults')->willReturnArgument(1);
+
+		$saved = new ObjectEntity();
+		$saved->setId(1);
+		$saved->setUuid('550e8400-e29b-41d4-a716-446655440000');
+
+		$seen = [];
+		$this->saveHandler->method('saveObject')->willReturnCallback(
+			function (array $data, $options, $guards) use (&$seen, $saved): ObjectEntity {
+				$seen = ['rbac' => $guards->rbac, 'multitenancy' => $guards->multitenancy];
+				return $saved;
+			}
+		);
+		$this->renderHandler->method('render')->willReturn($saved);
+
+		$this->service->createObject(data: ['title' => 'New'], access: ObjectAccess::RbacOnly);
+
+		$this->assertSame(['rbac' => true, 'multitenancy' => false], $seen);
+	}
+
+	/**
+	 * updateObject() looks the stored row up with the checks its ObjectAccess value names.
+	 */
+	public function testUpdateObjectLooksUpTheRowWithTheObjectAccessChecks(): void {
+		$seen = [];
+		$this->objectEntityMapper
+			->expects($this->once())
+			->method('find')
+			->willReturnCallback(
+				function (string|int $identifier, $register=null, $schema=null, bool $includeDeleted=false, bool $_rbac=true, bool $_multitenancy=true) use (&$seen): ObjectEntity {
+					$seen = ['rbac' => $_rbac, 'multitenancy' => $_multitenancy];
+					throw new \RuntimeException('stop after the lookup');
+				}
+			);
+
+		try {
+			$this->service->updateObject(objectId: '42', data: ['title' => 'Updated'], access: ObjectAccess::Unscoped);
+			$this->fail('The lookup should have stopped the update.');
+		} catch (\RuntimeException $stop) {
+			$this->assertSame('stop after the lookup', $stop->getMessage());
+		}
+
+		$this->assertSame(['rbac' => false, 'multitenancy' => false], $seen);
 	}
 
 	// ── 30. findSilent() tests ──────────────────────────────────────────
