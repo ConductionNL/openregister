@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
 use OCA\OpenRegister\Service\Object\BulkRowChecks;
 use OCA\OpenRegister\Service\Object\BulkRowRules;
+use OCA\OpenRegister\Service\Object\BulkWriteGuards;
 use OCA\OpenRegister\Service\Object\BulkSaveReporting;
 use OCA\OpenRegister\Service\Object\BulkSaveSession;
 use OCA\OpenRegister\Service\Object\BulkSaveStores;
@@ -103,7 +104,7 @@ class SaveObjectsBulkQuotaTest extends TestCase {
 			stores: new BulkSaveStores(catalog: new SchemaCatalog(registers: $registers, schemas: $schemas, tables: $mapper), saveHandler: $this->createMock(SaveObject::class)),
 			session: new BulkSaveSession(userSession: $session, organisationService: $organisations, groupManager: $groups),
 			reporting: new BulkSaveReporting(logger: new NullLogger()),
-			checks: new BulkRowChecks(permissionHandler: $permissions, rowRules: new BulkRowRules(quota: $this->quota))
+			checks: new BulkRowChecks(permissionHandler: $permissions, rowRules: new BulkRowRules(guards: new BulkWriteGuards(quota: $this->quota)))
 		);
 	}
 
