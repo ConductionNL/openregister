@@ -20,32 +20,23 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\Task;
-use OCA\OpenRegister\Db\TaskAuditMapper;
-use OCA\OpenRegister\Db\TaskCandidateMapper;
 use OCA\OpenRegister\Db\TaskMapper;
-use OCA\OpenRegister\Db\TaskSequenceMapper;
-use OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks;
-use OCA\OpenRegister\Repair\Support\ApprovalTaskStores;
-use OCA\OpenRegister\Repair\Support\RepairPlatform;
+use OCA\OpenRegister\Repair\Support\ApprovalChainTemplates;
+use OCA\OpenRegister\Repair\Support\ApprovalMigrationVerifier;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IAppConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\NullLogger;
-use ReflectionMethod;
 use RuntimeException;
 
 /**
  * Pins verifyStep() outcome by outcome, and templateFor() for declared and undeclared chains.
  */
-#[CoversClass(\OCA\OpenRegister\Repair\MigrateApprovalChainsToTasks::class)]
+#[CoversClass(ApprovalMigrationVerifier::class)]
+#[CoversClass(ApprovalChainTemplates::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Task::class)]
-#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalTaskStores::class)]
-#[UsesClass(\OCA\OpenRegister\Repair\Support\RepairPlatform::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Task\TaskBuilder::class)]
 class MigrateApprovalChainsVerifyStepTest extends TestCase {
 
 	/**
@@ -53,9 +44,9 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 	 *
 	 * @param Task|null $task The task the lookup finds.
 	 *
-	 * @return MigrateApprovalChainsToTasks The step.
+	 * @return ApprovalMigrationVerifier The verifier.
 	 */
-	private function step(?Task $task): MigrateApprovalChainsToTasks {
+	private function step(?Task $task): ApprovalMigrationVerifier {
 		$tasks = $this->createMock(TaskMapper::class);
 		if ($task === null) {
 			$tasks->method('findByUuid')->willThrowException(new DoesNotExistException('gone'));
@@ -63,10 +54,7 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 			$tasks->method('findByUuid')->willReturn($task);
 		}
 
-		return new MigrateApprovalChainsToTasks(
-			platform: new RepairPlatform(db: $this->createMock(IDBConnection::class), config: $this->createMock(IAppConfig::class), logger: new NullLogger()),
-			stores: new ApprovalTaskStores(tasks: $tasks, candidates: $this->createMock(TaskCandidateMapper::class), audits: $this->createMock(TaskAuditMapper::class), sequences: $this->createMock(TaskSequenceMapper::class))
-		);
+		return new ApprovalMigrationVerifier(db: $this->createMock(IDBConnection::class), tasks: $tasks);
 	}//end step()
 
 	/**
@@ -130,14 +118,13 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 		}
 
 		$step = ['id' => 11, 'chain_id' => 7, 'object_uuid' => 'obj-1', 'status' => $status, 'step_order' => 2, 'migrated_task_uuid' => $taskUuid];
-		$verify = new ReflectionMethod(MigrateApprovalChainsToTasks::class, 'verifyStep');
 
 		if (is_string($expected) === true) {
 			$this->expectException(RuntimeException::class);
 			$this->expectExceptionMessage($expected);
 		}
 
-		$this->assertSame($expected, $verify->invoke($this->step($task), $step));
+		$this->assertSame($expected, $this->step($task)->verifyStep($step));
 	}//end testVerifyStep()
 
 	/**
@@ -157,7 +144,7 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 				['role' => 'director', 'statusOnReject' => 'no'],
 			]),
 		];
-		$template = (new ReflectionMethod(MigrateApprovalChainsToTasks::class, 'templateFor'))->invoke($this->step(null), $chain);
+		$template = ApprovalChainTemplates::templateFor(chain: $chain);
 
 		$hash = md5('or-approval-template:12:Inkoop');
 		$this->assertSame(
@@ -183,10 +170,7 @@ class MigrateApprovalChainsVerifyStepTest extends TestCase {
 	 * @return void
 	 */
 	public function testTemplateForAChainWithoutSchema(): void {
-		$template = (new ReflectionMethod(MigrateApprovalChainsToTasks::class, 'templateFor'))->invoke(
-			$this->step(null),
-			['id' => 9, 'name' => 'Losse keten', 'steps' => '{not json']
-		);
+		$template = ApprovalChainTemplates::templateFor(chain: ['id' => 9, 'name' => 'Losse keten', 'steps' => '{not json']);
 
 		$hash = md5('or-approval-template:legacy:9:Losse keten');
 		$this->assertSame(substr($hash, 0, 8) . '-' . substr($hash, 8, 4) . '-' . substr($hash, 12, 4) . '-' . substr($hash, 16, 4) . '-' . substr($hash, 20, 12), $template['templateId']);

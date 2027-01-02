@@ -2108,7 +2108,7 @@ Repair/MigrateApprovalChainsToTasks.php,414,Repair,Work,Work/Repair/MigrateAppro
 Repair/MigrateNotificationSubscriptionsToUserConfig.php,151,Repair,Platform,Platform/Repair/MigrateNotificationSubscriptionsToUserConfig.php,0,,Platform
 Repair/MigrateRegisterFlowsToTable.php,169,Repair,Platform,Platform/Repair/MigrateRegisterFlowsToTable.php,0,,Processes
 Repair/MigrateRenamedFlowNodeTypes.php,140,Repair,Flows,Flows/Repair/MigrateRenamedFlowNodeTypes.php,0,,Processes
-Repair/ProtectStoredSecrets.php,,Repair,,,,,Integrations
+Repair/ProtectStoredSecrets.php,,Repair,,,,,Processes
 Repair/PurgePhantomMigratedFlows.php,142,Repair,Platform,Platform/Repair/PurgePhantomMigratedFlows.php,0,,Processes
 Repair/RechainAuditTrailForFlowAttribution.php,161,Repair,Compliance,Compliance/Repair/RechainAuditTrailForFlowAttribution.php,0,,Compliance
 Repair/ReconcileDeclaredBackgroundJobs.php,85,Repair,Platform,Platform/Repair/ReconcileDeclaredBackgroundJobs.php,0,,Platform
@@ -4511,6 +4511,9 @@ Repair/Support/WorkingCalendarStore.php,,Repair,,,,,Processes
 Repair/Support/,,Repair,,,,,Platform
 Repair/Support/ApprovalTaskStores.php,,Repair,,,,,Processes
 Repair/Support/ChainMigrationRun.php,,Repair,,,,,Processes
+Repair/Support/ApprovalChainTemplates.php,,Repair,,,,,Processes
+Repair/Support/ApprovalMigrationVerifier.php,,Repair,,,,,Processes
+Repair/Support/ApprovalTaskAuditTrail.php,,Repair,,,,,Processes
 Repair/Support/EveryFlow.php,,Repair,,,,,Processes
 Repair/Support/RepairPlatform.php,,Repair,,,,,Processes
 Search/,,Search,,,,,Search
@@ -5610,6 +5613,7 @@ Service/File/ImageRedactionBookkeeping.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
 Service/File/ImageRedactionTools.php,,Service,,,,,Files
 Service/File/ImageRegion.php,,Service,,,,,Kernel
+Service/File/RegionFinding.php,,Service,,,,,Files
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
 Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Files
 Service/File/OcrWordLocator.php,,Service,,,,,Files
@@ -6655,7 +6659,9 @@ Controller/RedactionPolicyLayersController.php,,Controller,,,,,Configuration
 Db/AfterCommitQueue.php,,Db,,,,,Kernel
 Db/ObjectIndexBackfill.php,,Db,,,,,Core
 Db/ObjectIndexEntry.php,,Db,,,,,Core
+Db/ObjectIndexLocator.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
+Db/ObjectIndexNames.php,,Db,,,,,Core
 Db/ObjectIndexProbe.php,,Db,,,,,Core
 Db/ObjectIndexQueries.php,,Db,,,,,Core
 Db/ObjectIndexRowSet.php,,Db,,,,,Core
@@ -7680,6 +7686,7 @@ Controller/Support/ContextsControllerServices.php,,Controller,,,,,Core
 Search/BackgroundJob/Support/ReportRenderSources.php,,Search,,,,,Search
 Search/Service/Quality/DedupScoringSources.php,,Search,,,,,Search
 Service/Aggregation/AggregationSources.php,,Service,,,,,Core
+Service/Aggregation/AggregationReads.php,,Service,,,,,Core
 Service/Archival/ArchivalRegisterMappers.php,,Service,,,,,Compliance
 Service/Archival/RetentionScanStores.php,,Service,,,,,Compliance
 Service/Archival/SelectielijstStorage.php,,Service,,,,,Compliance
@@ -7747,6 +7754,8 @@ Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
+Service/Rbac/IdentifierMatchCaller.php,,Service,,,,,Core
+Service/Rbac/PersonalTokenSession.php,,Service,Access,Access/Service/Rbac/PersonalTokenSession.php,0,,Core
 Service/Import/RecordImport/RecordFile.php,,Service,,,,,Core
 Service/Import/RecordImport/RecordImportTarget.php,,Service,,,,,Core
 Service/Import/InstanceSetConfigurationPorts.php,,Service,,,,,Configuration
@@ -7757,3 +7766,10 @@ Service/Import/BaseColumnLink.php,,Service,,,,,Configuration
 Service/Query/RelatedRowComparison.php,,Service,,,,,Core
 Service/Query/RelatedRowStorage.php,,Service,,,,,Core
 Service/Query/RelatedRowLink.php,,Service,,,,,Core
+Db/SchemaMapperWiring.php,,Db,,,,,Core
+AppHost/ObservabilityControllerWiring.php,,AppHost,,,,,Integrations
+AppHost/ObservabilityEngineWiring.php,,AppHost,,,,,Integrations
+AppHost/ObservabilitySourceWiring.php,,AppHost,,,,,Integrations
+Service/Rbac/ProvenanceParty.php,,Service,,,,,Core
+Service/Rbac/BreakGlassRecipients.php,,Service,,,,,Core
+Service/Rbac/GrantMoments.php,,Service,,,,,Core

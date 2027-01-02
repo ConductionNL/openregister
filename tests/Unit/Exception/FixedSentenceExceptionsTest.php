@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCA\OpenRegister\Service\Exchange\EncryptedSetException;
 use OCA\OpenRegister\Service\Exchange\ExportKeyException;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasurePreviewUnknownException;
 use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureRefusedException;
@@ -156,8 +157,8 @@ final class FixedSentenceExceptionsTest extends TestCase {
 	 */
 	public function testAnUnburnableImageNamesTheRegion(): void {
 		$box     = ['x' => 0.1, 'y' => 0.25, 'w' => 0.5, 'h' => 0.125];
-		$onPage  = new ImageRegion(page: 3, box: $box, entityType: 'PERSON', confidence: 0.9, source: 'detector');
-		$noPage  = new ImageRegion(page: null, box: $box, entityType: 'BSN', confidence: 0.9, source: 'manual');
+		$onPage  = new ImageRegion(page: 3, box: $box, entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'detector'));
+		$noPage  = new ImageRegion(page: null, box: $box, entityType: 'BSN', finding: new RegionFinding(confidence: 0.9, source: 'manual'));
 		$first   = new ImageRegionNotBurnableException('scan.png', 'Out of bounds.', $onPage);
 		$second  = new ImageRegionNotBurnableException('scan.png', 'Out of bounds.', $noPage);
 

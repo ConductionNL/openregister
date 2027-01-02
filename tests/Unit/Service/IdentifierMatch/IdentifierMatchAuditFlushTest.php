@@ -38,6 +38,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierMatchAudit::class)]
 #[UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\IdentifierMatchCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealScope::class)]
 class IdentifierMatchAuditFlushTest extends TestCase {
 

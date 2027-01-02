@@ -31,12 +31,13 @@ use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
 use OCA\OpenRegister\Service\File\DetectorRegionStore;
 use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use PHPUnit\Framework\TestCase;
 
 final class DetectorRegionStoreTest extends TestCase {
 
 	private function region(): ImageRegion {
-		return new ImageRegion(page: 2, box: ['x' => 0.1, 'y' => 0.2, 'w' => 0.3, 'h' => 0.4], entityType: 'FACE', confidence: 0.9, source: 'anonymiq 0.4.1');
+		return new ImageRegion(page: 2, box: ['x' => 0.1, 'y' => 0.2, 'w' => 0.3, 'h' => 0.4], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 0.4.1'));
 	}
 
 	public function testANewRegionStoresAnEntityAndARelationOnTheFileAndChunk(): void {

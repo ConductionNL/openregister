@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
+use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicPostgresIndexes;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
 use OCP\IDBConnection;
@@ -54,7 +55,7 @@ class MagicTableIndexerFailureBranchesTest extends TestCase {
 			'[MagicMapper] Skipped the stemmed metadata index',
 			['tableName' => 'openregister_table_1_2', 'error' => 'column _summary missing']
 		);
-		$indexer = new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger), null, 'dutch');
+		$indexer = new MagicPostgresIndexes($db, $logger, new MagicPgTrgmProbe($db, $logger), new MagicPostgresIndexOptions(textSearchConfig: 'dutch'));
 
 		(new ReflectionMethod(MagicPostgresIndexes::class, 'createStemmedMetadataIndex'))->invoke(
 			$indexer,

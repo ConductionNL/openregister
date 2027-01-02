@@ -120,7 +120,7 @@ class MagicFacetHandlerReferenceFacetTest extends TestCase {
 	 * @return MagicFacetHandler
 	 */
 	private function handler(): MagicFacetHandler {
-		return new MagicFacetHandler($this->createMock(IDBConnection::class), new NullLogger(), $this->search, null);
+		return new MagicFacetHandler($this->createMock(IDBConnection::class), new NullLogger(), $this->search);
 	}//end handler()
 
 	/**
@@ -220,7 +220,7 @@ class MagicFacetHandlerReferenceFacetTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutASearchHandlerAReferenceFacetIsRefused(): void {
-		$handler = new MagicFacetHandler($this->createMock(IDBConnection::class), new NullLogger(), null, null);
+		$handler = new MagicFacetHandler($this->createMock(IDBConnection::class), new NullLogger(), null);
 
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage('A facet through a reference is not available on this route.');

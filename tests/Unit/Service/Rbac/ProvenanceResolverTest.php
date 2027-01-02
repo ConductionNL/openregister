@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 use OCA\OpenRegister\Service\Rbac\DenyEntryMatcher;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
 use OCA\OpenRegister\Service\Rbac\ProvenanceOptions;
+use OCA\OpenRegister\Service\Rbac\ProvenanceParty;
 use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use PHPUnit\Framework\TestCase;
 
@@ -357,7 +358,7 @@ class ProvenanceResolverTest extends TestCase {
 			actions: ['update'],
 			options: new ProvenanceOptions(
 				blocks: ['object' => ['update' => [['partyRole' => 'behandelaar']]], 'schema' => null, 'register' => null],
-				heldSlots: ['behandelaar']
+				party: new ProvenanceParty(heldSlots: ['behandelaar'])
 			)
 		);
 
@@ -378,7 +379,7 @@ class ProvenanceResolverTest extends TestCase {
 			actions: ['update'],
 			options: new ProvenanceOptions(
 				blocks: ['object' => null, 'schema' => ['update' => [['partyRole' => 'behandelaar']]], 'register' => null],
-				heldSlots: ['behandelaar']
+				party: new ProvenanceParty(heldSlots: ['behandelaar'])
 			)
 		);
 
