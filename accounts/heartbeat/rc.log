@@ -2698,3 +2698,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T23:48:46Z rc-3 end ConductionNL/decidiq#3778 resolved l10n merge conflict, review held (no checks on new head), commented; shillinq#5517 red gate 53 is inherited (.github#1438)
 - 2027-01-01T23:48:46Z rc-3 run-end 25m reason:other: review-pr pool script pool-body.py missing, so no approval posted; stopped early on context/tooling limits stories:none
 - 2027-01-01T23:52:32Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:17:08Z rc-4 end ConductionNL/learniq#4622 spec change pushed; reviewed learniq#4670,#4671, stackiq#3751-3753, launchpad#5402, openregister#24405,#24407,#24408,#24410 (all approved); closed thematiq#4665, dossiq#11364 as already merged
+- 2027-01-02T00:17:08Z rc-4 run-end 32m reason:other: time used on the ladder, review queue emptied, story slice pushed stories:ConductionNL/learniq#4622,ConductionNL/thematiq#4665,ConductionNL/dossiq#11364
