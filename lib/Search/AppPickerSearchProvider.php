@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Reference\AppPickerReferenceProvider;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppPickerDeclaration;
@@ -29,6 +30,7 @@ use OCP\IUser;
 use OCP\Search\IProvider;
 use OCP\Search\ISearchQuery;
 use OCP\Search\SearchResult;
+use Psr\Container\ContainerInterface;
 
 /**
  * Searches only the schemas an app declared under `references.picker`, in one query.
@@ -69,6 +71,36 @@ final class AppPickerSearchProvider implements IProvider {
 		private readonly ObjectsProviderOutput $output,
 	) {
 	}//end __construct()
+
+	/**
+	 * One app's search provider over the generic provider's pipeline, built from the app container.
+	 *
+	 * @param ContainerInterface   $container   The app container.
+	 * @param string               $appId       The app.
+	 * @param string               $appName     The app's name.
+	 * @param AppPickerDeclaration $declaration The schemas it declared.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
+	 */
+	public static function fromContainer(
+		ContainerInterface $container,
+		string $appId,
+		string $appName,
+		AppPickerDeclaration $declaration,
+	): self {
+		$output = $container->get(ObjectsProviderOutput::class);
+
+		return new self(
+			appId: $appId,
+			appName: $appName,
+			declaration: $declaration,
+			schemas: new SearchableSchemaIds(catalog: $container->get(RegisterSchemaCatalogInterface::class), output: $output),
+			chunkSearch: new ObjectsChunkSearch(container: $container, output: $output),
+			output: $output
+		);
+	}//end fromContainer()
 
 	/**
 	 * The provider id, `openregister_objects_app_<appId>`.

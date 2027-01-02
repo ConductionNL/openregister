@@ -24,12 +24,15 @@ namespace OCA\OpenRegister\Service\Reference\AppRoute;
 
 use OCA\OpenRegister\Reference\AppPickerReferenceProvider;
 use OCP\App\IAppManager;
+use OCP\ICacheFactory;
 
 /**
  * Lists the enabled apps whose manifest declares `references.picker`, and builds their picker entries.
  *
- * The declarations come from the cached route index of each app, so a warm
- * cache reads no manifest. The list is kept for the rest of the request.
+ * The declarations come from the cached route index of each app, so a cold
+ * cache reads each manifest once. The list itself is cached under the enabled
+ * apps and their versions, so a warm request costs one cache read (the list is
+ * read at `register()`, on every request), and kept for the rest of the request.
  *
  * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
  */
@@ -41,6 +44,11 @@ final class AppPickerCatalog {
 	private const OWN_APP = 'openregister';
 
 	/**
+	 * How long the list is kept; an enable, disable or upgrade changes its key at once.
+	 */
+	private const TTL = 3600;
+
+	/**
 	 * The declarations by app id, once read in this request.
 	 *
 	 * @var array<string, AppPickerDeclaration>|null
@@ -50,12 +58,14 @@ final class AppPickerCatalog {
 	/**
 	 * Constructor.
 	 *
-	 * @param AppRouteIndexes $indexes    The cached route index per app.
-	 * @param IAppManager     $appManager The enabled apps, their names and icons.
+	 * @param AppRouteIndexes    $indexes      The cached route index per app.
+	 * @param IAppManager        $appManager   The enabled apps, their names and icons.
+	 * @param ICacheFactory|null $cacheFactory Keeps the list between requests; null keeps it for this request only.
 	 */
 	public function __construct(
 		private readonly AppRouteIndexes $indexes,
 		private readonly IAppManager $appManager,
+		private readonly ?ICacheFactory $cacheFactory=null,
 	) {
 	}//end __construct()
 
@@ -64,6 +74,8 @@ final class AppPickerCatalog {
 	 *
 	 * @return array<string, AppPickerDeclaration>
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPickerDeclaration::fromArray() is the cached value object's named constructor.
+	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
 	 */
 	public function declarations(): array {
@@ -71,16 +83,43 @@ final class AppPickerCatalog {
 			return $this->declarations;
 		}
 
+		$apps   = array_map('strval', $this->appManager->getEnabledApps());
+		$key    = $this->keyOf(apps: $apps);
+		$cache  = $this->cacheFactory?->createDistributed('openregister-app-pickers');
+		$cached = $cache?->get($key);
+		if (is_array($cached) === true) {
+			$this->declarations = array_map(static fn (array $data): AppPickerDeclaration => AppPickerDeclaration::fromArray(data: $data), $cached);
+			return $this->declarations;
+		}
+
 		$this->declarations = [];
-		foreach ($this->appManager->getEnabledApps() as $appId) {
-			$picker = $this->pickerOf(appId: (string)$appId);
+		foreach ($apps as $appId) {
+			$picker = $this->pickerOf(appId: $appId);
 			if ($picker !== null) {
-				$this->declarations[(string)$appId] = $picker;
+				$this->declarations[$appId] = $picker;
 			}
 		}
 
+		$cache?->set($key, array_map(static fn (AppPickerDeclaration $picker): array => $picker->toArray(), $this->declarations), self::TTL);
 		return $this->declarations;
 	}//end declarations()
+
+	/**
+	 * The cache key of the list: the enabled apps and their versions.
+	 *
+	 * @param list<string> $apps The enabled apps.
+	 *
+	 * @return string
+	 */
+	private function keyOf(array $apps): string {
+		$versions = [];
+		foreach ($apps as $appId) {
+			$versions[] = $appId.'@'.$this->appManager->getAppVersion($appId);
+		}
+
+		sort($versions);
+		return 'pickers-'.md5(implode(',', $versions));
+	}//end keyOf()
 
 	/**
 	 * The picker declaration of one app, or null when it asks for none.

@@ -128,7 +128,7 @@ final class AppPickerCatalogTest extends TestCase {
 		$factory->method('createDistributed')->willReturn($cache);
 
 		$indexes = new AppRouteIndexes(appManager: $apps, cacheFactory: $factory, logger: $this->createStub(type: LoggerInterface::class));
-		return new AppPickerCatalog(indexes: $indexes, appManager: $apps);
+		return new AppPickerCatalog(indexes: $indexes, appManager: $apps, cacheFactory: $factory);
 	}//end catalog()
 
 	/**
@@ -213,9 +213,25 @@ final class AppPickerCatalogTest extends TestCase {
 		$catalog = $this->catalog();
 		$catalog->declarations();
 		$catalog->provider(appId: 'pipelinq');
-		$this->assertSame(2, $this->compiled);
+		$this->assertSame(3, $this->compiled, 'Two compiled indexes and the list itself.');
 
 		$this->catalog()->declarations();
-		$this->assertSame(2, $this->compiled);
+		$this->assertSame(3, $this->compiled);
 	}//end testManifestsAreReadOnce()
+
+	/**
+	 * A warm request takes the list from the cache without touching a manifest; a version change rebuilds it.
+	 *
+	 * @return void
+	 */
+	public function testAWarmRequestReadsNoManifest(): void {
+		$this->catalog()->declarations();
+		rename($this->root.'/pipelinq/src/manifest.json', $this->root.'/pipelinq/src/manifest.gone');
+
+		try {
+			$this->assertSame(['pipelinq'], array_keys($this->catalog()->declarations()));
+		} finally {
+			rename($this->root.'/pipelinq/src/manifest.gone', $this->root.'/pipelinq/src/manifest.json');
+		}
+	}//end testAWarmRequestReadsNoManifest()
 }//end class
