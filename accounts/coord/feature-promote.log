@@ -2097,3 +2097,8 @@
 2027-01-02T01:15:11Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-02T01:15:45Z humaniq feature/test-coverage #2297 held: needs-review: fixed by rc-8; a second worker reviews the fix (promotion)
 2027-01-02T01:16:11Z keepiq feature/refactoring #3294 held: changes: changes requested by ag-5 on head cba76fe8
+2027-01-02T02:16:36Z openregister feature/test-coverage #24397 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T02:16:39Z openregister story openregister#24441 not linked under epic #16949
+2027-01-02T02:16:40Z openregister feature/test-coverage #24397 red told on openregister#16949 (story #24441)
+2027-01-02T02:16:52Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T02:18:18Z stackiq feature/test-coverage PROMOTED #3758
