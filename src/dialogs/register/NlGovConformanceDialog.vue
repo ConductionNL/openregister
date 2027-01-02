@@ -173,6 +173,21 @@ function findingsFromText(text) {
 }
 
 /**
+ * The rules of the engine's `rule-list` section: each row of cells keyed by its column.
+ *
+ * @param {object|undefined} section The `rule-list` section of the document
+ * @return {Array<object>} The rules
+ */
+function rulesOfSection(section) {
+	const columns = asArray(section?.table?.columns)
+	return asArray(section?.table?.rows).map((cells) =>
+		ruleFromRow(
+			Object.fromEntries(columns.map((column, index) => [column, cells[index]])),
+		),
+	)
+}
+
+/**
  * The conformance report the dialog shows, from the engine's json document of the
  * register template: its `rule-list` section carries one row per rule.
  *
@@ -184,12 +199,7 @@ export function reportFromDocument(document) {
 	const section = asArray(document?.sections).find(
 		(one) => one?.key === 'rule-list',
 	)
-	const columns = asArray(section?.table?.columns)
-	const rules = asArray(section?.table?.rows).map((cells) =>
-		ruleFromRow(
-			Object.fromEntries(columns.map((column, index) => [column, cells[index]])),
-		),
-	)
+	const rules = rulesOfSection(section)
 
 	return {
 		ruleset: String(rules[0]?.ruleset ?? ''),
