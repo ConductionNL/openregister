@@ -32,7 +32,6 @@ use OCA\OpenRegister\Controller\Support\ShapesControllerServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Shacl\ShapeTarget;
 use OCA\OpenRegister\Service\Shacl\SliceRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -187,9 +186,7 @@ class ShapesController extends Controller {
 			'openregister.shapes.show',
 			['register' => $urlRefs[0], 'schema' => $urlRefs[1]]
 		);
-		$generated = $this->services->generator->forSchema(target: new ShapeTarget(schema: $schema, register: $register, shapeUrl: $shapeUrl));
-
-		return $this->services->union->serve(generated: $generated, schema: $schema);
+		return $this->services->shapesGraph(register: $register, schema: $schema, shapeUrl: $shapeUrl);
 	}//end shapesDocument()
 
 	/**
