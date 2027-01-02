@@ -7809,6 +7809,8 @@ AppHost/ObservabilitySourceWiring.php,,AppHost,,,,,Integrations
 Service/Rbac/ProvenanceParty.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRecipients.php,,Service,,,,,Core
 Service/Rbac/GrantMoments.php,,Service,,,,,Core
+Service/Object/RelationPage.php,,Service,,,,,Core
+Service/Object/SaveObject/TwigVariableScan.php,,Service,,,,,Core
 Db/Task/TaskProvenanceFields.php,,Db,,,,,Processes
 Db/Task/TaskRoutingFields.php,,Db,,,,,Processes
 Db/Task/TaskWorkFields.php,,Db,,,,,Processes
