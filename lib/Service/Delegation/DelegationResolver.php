@@ -70,12 +70,14 @@ class DelegationResolver {
 	/**
 	 * Constructor.
 	 *
-	 * @param DelegationGrantMapperInterface $grants Finds candidate grants.
-	 * @param LoggerInterface       $logger Records a store that cannot be read.
+	 * @param DelegationGrantMapperInterface $grants   Finds candidate grants.
+	 * @param LoggerInterface                $logger   Records a store that cannot be read.
+	 * @param StandingGrantConditions|null   $standing Re-checks a standing grant at use; null means no standing grant is live.
 	 */
 	public function __construct(
 		private readonly DelegationGrantMapperInterface $grants,
 		private readonly LoggerInterface $logger,
+		private readonly ?StandingGrantConditions $standing = null,
 	) {
 	}//end __construct()
 
@@ -200,7 +202,7 @@ class DelegationResolver {
 		$nearest = DelegationVerdict::REASON_NONE;
 
 		foreach ($candidates as $grant) {
-			if ($grant->isLiveAt($request->now) === true && $this->covers(grant: $grant, scope: $request->scope) === true) {
+			if ($this->isLive(grant: $grant, request: $request) === true && $this->covers(grant: $grant, scope: $request->scope) === true) {
 				return DelegationVerdict::granted($grant);
 			}
 
@@ -214,6 +216,30 @@ class DelegationResolver {
 	}//end judge()
 
 	/**
+	 * Whether the grant permits anything at the request's moment, its standing conditions included.
+	 *
+	 * 🔴 A grant with no expiry is live only while the facts it was given on
+	 * still hold: its principal an administrator, its acted-as account a service
+	 * account. Without the conditions wired, such a grant is never live.
+	 *
+	 * @param DelegationGrant   $grant   The grant.
+	 * @param DelegationRequest $request The request: its moment.
+	 *
+	 * @return boolean Whether it is live.
+	 */
+	private function isLive(DelegationGrant $grant, DelegationRequest $request): bool {
+		if ($grant->isLiveAt($request->now) === false) {
+			return false;
+		}
+
+		if ($grant->getExpiresAt() !== null) {
+			return true;
+		}
+
+		return $this->standing?->hold($grant) === true;
+	}//end isLive()
+
+	/**
 	 * Why this particular grant did not permit the work.
 	 *
 	 * @param DelegationGrant   $grant   The grant.
@@ -225,6 +251,10 @@ class DelegationResolver {
 		$statusReason = $this->statusMissReason(grant: $grant, now: $request->now);
 		if ($statusReason !== null) {
 			return $statusReason;
+		}
+
+		if ($grant->isLiveAt($request->now) === true && $this->isLive(grant: $grant, request: $request) === false) {
+			return DelegationVerdict::REASON_EXPIRED;
 		}
 
 		if ($grant->isLiveAt($request->now) === true && $this->covers(grant: $grant, scope: $request->scope) === false) {

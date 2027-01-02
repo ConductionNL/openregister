@@ -2010,6 +2010,8 @@ deptrac:
         - type: directory
           value: 'lib/Service/Delegation/DelegationCaller[.]php$'
         - type: directory
+          value: 'lib/Service/Delegation/DelegationConsentEnvironment[.]php$'
+        - type: directory
           value: 'lib/Service/Delegation/DelegationConsentService[.]php$'
         - type: directory
           value: 'lib/Service/Delegation/DelegationConsentServiceInterface[.]php$'
@@ -2025,6 +2027,12 @@ deptrac:
           value: 'lib/Service/Delegation/DelegationService[.]php$'
         - type: directory
           value: 'lib/Service/Delegation/DelegationVerdict[.]php$'
+        - type: directory
+          value: 'lib/Service/Delegation/ServiceAccounts[.]php$'
+        - type: directory
+          value: 'lib/Service/Delegation/StandingGrantAudit[.]php$'
+        - type: directory
+          value: 'lib/Service/Delegation/StandingGrantConditions[.]php$'
         - type: directory
           value: 'lib/Service/Deletion/ApprovedObjectDeleter[.]php$'
         - type: directory

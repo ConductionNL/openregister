@@ -362,6 +362,7 @@ class ActingHumanGuardTest extends TestCase {
 		$grant->setActingAs($actingAs);
 		$grant->setStatus(DelegationGrant::STATUS_GRANTED);
 		$grant->setGrantedBy($actingAs);
+		$grant->setExpiresAt(new \DateTime('2099-01-01'));
 		$grant->setScope([]);
 		$grant->setUuid('grant-'.$actingAs);
 

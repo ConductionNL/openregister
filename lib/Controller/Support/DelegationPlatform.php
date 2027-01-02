@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
+use OCA\OpenRegister\Service\Delegation\StandingGrantAudit;
 use OCP\IUserManager;
 
 /**
@@ -33,12 +34,14 @@ final class DelegationPlatform {
 	/**
 	 * Bundle the services.
 	 *
-	 * @param IUserManager $userManager Proves the acted-as account exists.
+	 * @param IUserManager            $userManager Proves the acted-as account exists.
+	 * @param StandingGrantAudit|null $audit       Writes standing grants to the admin audit.
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
 	public function __construct(
 		public readonly IUserManager $userManager,
+		public readonly ?StandingGrantAudit $audit = null,
 	) {
 	}//end __construct()
 }//end class

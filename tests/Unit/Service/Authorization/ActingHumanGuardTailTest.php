@@ -88,6 +88,7 @@ final class ActingHumanGuardTailTest extends TestCase {
 		$grant->setActingAs('m.jansen');
 		$grant->setStatus(DelegationGrant::STATUS_GRANTED);
 		$grant->setGrantedBy('m.jansen');
+		$grant->setExpiresAt(new \DateTime('2099-01-01'));
 		$grant->setScope([]);
 		$store = $this->createMock(DelegationGrantMapperInterface::class);
 		$store->expects($this->once())->method('findFor')->with('koppeling', 'm.jansen')->willReturn([$grant]);

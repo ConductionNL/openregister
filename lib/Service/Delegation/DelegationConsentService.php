@@ -57,7 +57,6 @@ use DateInterval;
 use DateTime;
 use OCA\OpenRegister\Db\DelegationGrant;
 use OCA\OpenRegister\Db\DelegationGrantMapperInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use InvalidArgumentException;
 
 /**
@@ -98,12 +97,12 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param DelegationGrantMapperInterface $grants Reads and writes grants.
-	 * @param ITimeFactory                   $clock  The moment of asking, answering and withdrawing.
+	 * @param DelegationGrantMapperInterface $grants      Reads and writes grants.
+	 * @param DelegationConsentEnvironment   $environment The clock and the service accounts.
 	 */
 	public function __construct(
 		private readonly DelegationGrantMapperInterface $grants,
-		private readonly ITimeFactory $clock,
+		private readonly DelegationConsentEnvironment $environment,
 	) {
 	}//end __construct()
 
@@ -150,6 +149,107 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	}//end request()
 
 	/**
+	 * An administrator grants, without asking, a standing delegation over a service account.
+	 *
+	 * 🔴 Only over a member of the service-account group. A service account has
+	 * no person to answer a consent request, which is the whole reason this path
+	 * exists; a human's consent stays mandatory, so any other identity is refused.
+	 * The grant has no expiry, carries its scope like every other grant, and is
+	 * withdrawn through {@see self::revoke()}.
+	 *
+	 * @param ConsentRequest   $ask    Who may act, as which service account, on what scope and why.
+	 * @param DelegationCaller $caller The administrator granting it.
+	 *
+	 * @return DelegationGrant The stored, granted delegation.
+	 *
+	 * @throws InvalidArgumentException When the caller or the identity does not qualify.
+	 *
+	 * @spec openspec/changes/standing-service-account-grants/specs/delegation-grants/spec.md
+	 */
+	#[\Override]
+	public function grantStanding(ConsentRequest $ask, DelegationCaller $caller): DelegationGrant {
+		$ask = new ConsentRequest(principal: trim($ask->principal), actingAs: trim($ask->actingAs), scope: $ask->scope, reason: $ask->reason);
+		$this->assertAskable(ask: $ask);
+		$this->assertMayGrantStanding(ask: $ask, caller: $caller);
+
+		return ($this->liveStandingGrant(ask: $ask) ?? $this->grants->insert($this->standingGrant(ask: $ask, grantedBy: trim($caller->uid))));
+	}//end grantStanding()
+
+	/**
+	 * The live standing grant that already says the same, so a repeated save does not pile up grants.
+	 *
+	 * @param ConsentRequest $ask The trimmed request.
+	 *
+	 * @return DelegationGrant|null The existing grant, or null.
+	 */
+	private function liveStandingGrant(ConsentRequest $ask): ?DelegationGrant {
+		$now = $this->environment->clock->getDateTime();
+		foreach ($this->grants->findFor(principal: $ask->principal, actingAs: $ask->actingAs) as $grant) {
+			if (self::saysTheSame(grant: $grant, ask: $ask) === true && $grant->isLiveAt($now) === true) {
+				return $grant;
+			}
+		}
+
+		return null;
+	}//end liveStandingGrant()
+
+	/**
+	 * Whether a grant is a standing grant on exactly the asked scope.
+	 *
+	 * @param DelegationGrant $grant The stored grant.
+	 * @param ConsentRequest  $ask   The trimmed request.
+	 *
+	 * @return boolean Whether they say the same.
+	 */
+	private static function saysTheSame(DelegationGrant $grant, ConsentRequest $ask): bool {
+		return $grant->getExpiresAt() === null && ($grant->getScope() ?? []) === $ask->scope;
+	}//end saysTheSame()
+
+	/**
+	 * Refuse a standing grant from a non-administrator, or over an account that is not a service account.
+	 *
+	 * @param ConsentRequest   $ask    The trimmed request.
+	 * @param DelegationCaller $caller The caller.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the caller or the identity does not qualify.
+	 */
+	private function assertMayGrantStanding(ConsentRequest $ask, DelegationCaller $caller): void {
+		if ($caller->isAdmin === false) {
+			throw new InvalidArgumentException('Only an administrator may give a standing grant.');
+		}
+
+		if ($ask->scope === []) {
+			throw new InvalidArgumentException('A standing grant needs a scope; an unscoped one would cover every action.');
+		}
+
+		if ($this->environment->serviceAccounts?->contains($ask->actingAs) !== true) {
+			throw new InvalidArgumentException(
+				sprintf('"%s" is not a service account; acting as a person needs that person\'s consent.', $ask->actingAs)
+			);
+		}
+	}//end assertMayGrantStanding()
+
+	/**
+	 * A granted delegation with no expiry, answered at the moment it is made.
+	 *
+	 * @param ConsentRequest $ask       The trimmed request.
+	 * @param string         $grantedBy The administrator.
+	 *
+	 * @return DelegationGrant The unsaved grant.
+	 */
+	private function standingGrant(ConsentRequest $ask, string $grantedBy): DelegationGrant {
+		$grant = $this->pendingGrant(ask: $ask);
+		$grant->setAnsweredAt($grant->getRequestedAt());
+		$grant->setGrantedBy($grantedBy);
+		$grant->setStatus(DelegationGrant::STATUS_GRANTED);
+		$grant->setExpiresAt(null);
+
+		return $grant;
+	}//end standingGrant()
+
+	/**
 	 * Refuse a consent request that names no party, or the same party twice.
 	 *
 	 * @param ConsentRequest $ask The trimmed request.
@@ -180,7 +280,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	 * @return DelegationGrant The unsaved grant.
 	 */
 	private function pendingGrant(ConsentRequest $ask): DelegationGrant {
-		$now   = $this->clock->getDateTime();
+		$now   = $this->environment->clock->getDateTime();
 		$grant = new DelegationGrant();
 		$grant->setUuid($this->newUuid());
 		$grant->setPrincipal($ask->principal);
@@ -240,7 +340,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 		$this->assertMayAnswer(grant: $grant, caller: $caller);
 		$this->assertOutstanding(grant: $grant);
 
-		$now = $this->clock->getDateTime();
+		$now = $this->environment->clock->getDateTime();
 		$grant->setAnsweredAt($now);
 		$grant->setGrantedBy($answeredBy);
 
@@ -347,7 +447,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 		}
 
 		$grant->setStatus(DelegationGrant::STATUS_REVOKED);
-		$grant->setRevokedAt($this->clock->getDateTime());
+		$grant->setRevokedAt($this->environment->clock->getDateTime());
 
 		return $this->grants->update($grant);
 	}//end revoke()
@@ -391,11 +491,14 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 	}//end describe()
 
 	/**
-	 * When the request expires, was made, was answered and was revoked, as ISO 8601 or null.
+	 * When the request expires, was made, was answered and was revoked, as ISO 8601 or null, and whether it is standing.
+	 *
+	 * Only a standing grant over a service account is granted with no expiry;
+	 * an answered request always gets one.
 	 *
 	 * @param DelegationGrant $grant The request.
 	 *
-	 * @return array<string, string|null> The moments, keyed as describe() shows them.
+	 * @return array<string, string|boolean|null> The moments, keyed as describe() shows them.
 	 *
 	 * @spec openspec/specs/delegation-grants/spec.md
 	 */
@@ -405,6 +508,7 @@ class DelegationConsentService implements DelegationConsentServiceInterface {
 			'requestedAt' => $grant->getRequestedAt()?->format('c'),
 			'answeredAt' => $grant->getAnsweredAt()?->format('c'),
 			'revokedAt' => $grant->getRevokedAt()?->format('c'),
+			'standing' => ($grant->getStatus() === DelegationGrant::STATUS_GRANTED && $grant->getExpiresAt() === null),
 		];
 	}//end moments()
 
