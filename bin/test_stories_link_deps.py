@@ -60,5 +60,28 @@ class ClosedByPr(unittest.TestCase):
         self.assertEqual(link.closed_by_pr("Refs #9 only.", OWN), [])
 
 
+class BranchStory(unittest.TestCase):
+    def test_a_feature_branch_names_its_story(self):
+        self.assertEqual(link.branch_story("feature/17163/report-conditions"), 17163)
+
+    def test_other_branches_name_no_story(self):
+        for ref in ("hotfix/x", "feature/test-coverage", "main", "", None):
+            self.assertIsNone(link.branch_story(ref))
+
+    def test_a_full_ref_with_the_branch_number_names_the_story_repo(self):
+        body = "Refs ConductionNL/.github#1304\nSpec: none"
+        self.assertEqual(link.branch_story_repos(body, "ConductionNL/openregister", 1304), ["ConductionNL/.github", "ConductionNL/openregister"])
+
+    def test_without_a_matching_ref_the_story_is_in_the_pr_repo(self):
+        body = "Refs ConductionNL/.github#99"
+        self.assertEqual(link.branch_story_repos(body, "ConductionNL/openregister", 1304), ["ConductionNL/openregister"])
+
+    def test_only_a_story_labelled_issue_counts(self):
+        self.assertTrue(link.is_story({"labels": [{"name": "story"}]}))
+        self.assertFalse(link.is_story({"labels": [{"name": "bug"}]}))
+        self.assertFalse(link.is_story({"labels": [{"name": "story"}], "pull_request": {}}))
+        self.assertFalse(link.is_story(None))
+
+
 if __name__ == "__main__":
     unittest.main()
