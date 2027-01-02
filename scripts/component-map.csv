@@ -6843,6 +6843,7 @@ Controller/Support/ArchivalNominationSubject.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewAnswer.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalReviewEntry.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalAccess.php,,Controller,,,,,Compliance
+Controller/Support/ArchivalAccessInterface.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalListCreation.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalListViews.php,,Controller,,,,,Compliance
 Controller/Support/ArchivalNominationDesk.php,,Controller,,,,,Compliance

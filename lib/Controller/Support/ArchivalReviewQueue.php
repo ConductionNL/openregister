@@ -62,11 +62,11 @@ final class ArchivalReviewQueue {
 	/**
 	 * Constructor.
 	 *
-	 * @param ArchivalAccess             $access   Who is calling, and the audit line.
+	 * @param ArchivalAccessInterface    $access   Who is calling, and the audit line.
 	 * @param ArchivalControllerServices $services The archival controller services.
 	 */
 	public function __construct(
-		private readonly ArchivalAccess $access,
+		private readonly ArchivalAccessInterface $access,
 		ArchivalControllerServices $services,
 	) {
 		$this->lists = $services->mappers->lists;
