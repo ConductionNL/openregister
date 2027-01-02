@@ -77,6 +77,11 @@ namespace OCA\OpenRegister\Service\ApiVersion {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface AuditRetentionResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface ConditionMatcherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ConditionMatcherInterface {
 	}
 }

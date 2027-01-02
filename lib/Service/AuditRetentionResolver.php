@@ -36,6 +36,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface;
 use OCA\OpenRegister\Service\Audit\DomainRetentionFloor;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
