@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Answers lookups against openregister_object_index.
  */
-final class ObjectIndexLocator {
+class ObjectIndexLocator {
 
 	/**
 	 * How many uuids one IN (...) probe carries.

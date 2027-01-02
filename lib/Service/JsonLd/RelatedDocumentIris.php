@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\JsonLd;
 
+use OCA\OpenRegister\Db\ObjectIndexLocator;
 use OCA\OpenRegister\Db\ObjectIndexMapper;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -54,13 +55,13 @@ class RelatedDocumentIris {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectIndexMapper       $index     The uuid-to-table index.
+	 * @param ObjectIndexLocator      $index     The read side of the uuid-to-table index.
 	 * @param RegisterMapperInterface $registers The registers (for the route slug).
 	 * @param SchemaMapperInterface   $schemas   The schemas (for the route slug).
 	 * @param IURLGenerator           $urls      The URL generator (for the show route).
 	 */
 	public function __construct(
-		private readonly ObjectIndexMapper $index,
+		private readonly ObjectIndexLocator $index,
 		private readonly RegisterMapperInterface $registers,
 		private readonly SchemaMapperInterface $schemas,
 		private readonly IURLGenerator $urls,
