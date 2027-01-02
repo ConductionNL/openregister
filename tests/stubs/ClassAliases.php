@@ -76,6 +76,11 @@ namespace OCA\OpenRegister\Service\ApiVersion {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface AuditRetentionResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}
@@ -137,7 +142,17 @@ namespace OCA\OpenRegister\Service\Lifecycle {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface LogServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface MigrationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface {
 	}
 }
 
@@ -168,6 +183,11 @@ namespace OCA\OpenRegister\Service\ObjectSource {
 
 namespace OCA\OpenRegister\Service\ObjectSource {
 	interface TablesSchemaReconcilerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TablesSchemaReconcilerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface OrganisationUsageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface {
 	}
 }
 
@@ -206,6 +226,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Registers {
+	interface RegisterCacheHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
@@ -233,6 +258,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service {
 	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface TenantStatusInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface {
 	}
 }
 

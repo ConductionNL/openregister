@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectRelationsControllerFactory;
-use OCA\OpenRegister\Controller\ObjectRelationsController;
+use OCA\OpenRegister\Controller\ObjectRelationGraphController;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapper;
@@ -44,11 +44,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationsController::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsMappers::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGraph::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGuards::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices::class)]
+#[CoversClass(\OCA\OpenRegister\Controller\ObjectRelationGraphController::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationGraphServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -68,13 +65,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\CsvCell::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsProvenance::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecorder::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRecordings::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsUpdateRight::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\RelationGraphDownload::class)]
-class ObjectRelationsControllerTreeTest extends TestCase {
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsDeriver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\RelationGraphDownload::class)]
+class ObjectRelationGraphControllerTreeTest extends TestCase {
 
 	/**
 	 * The tree walk double.
@@ -122,9 +115,9 @@ class ObjectRelationsControllerTreeTest extends TestCase {
 	 *
 	 * @param array<string, mixed> $params The query.
 	 *
-	 * @return ObjectRelationsController The controller.
+	 * @return ObjectRelationGraphController The controller.
 	 */
-	private function controller(array $params): ObjectRelationsController {
+	private function controller(array $params): ObjectRelationGraphController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
@@ -139,7 +132,7 @@ class ObjectRelationsControllerTreeTest extends TestCase {
 		$registerMapper = $this->createMock(RegisterMapper::class);
 		$registerMapper->method('find')->willReturn(new Register());
 
-		return ObjectRelationsControllerFactory::create(
+		return ObjectRelationsControllerFactory::createGraph(
 			appName: 'openregister',
 			request: $request,
 			relations: $this->createMock(ObjectRelationService::class),

@@ -40,7 +40,7 @@ use OCA\OpenRegister\Service\MappingServiceInterface;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCA\OpenRegister\Service\MigrationPackServiceInterface;
 use OCA\OpenRegister\Service\MigrationService;
-use OCA\OpenRegister\Service\MigrationServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface;
 use OCA\OpenRegister\Service\NotificationService;
 use OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface;
 use OCA\OpenRegister\Service\OasService;

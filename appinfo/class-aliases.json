@@ -2071,8 +2071,18 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\AuditRetentionResolverInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\AuditRetentionResolverInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\NotificationServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\TenantStatusInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantStatusInterface",
 			"eager": false,
 			"service": true
 		},
@@ -2158,6 +2168,26 @@
 		},
 		"OCA\\OpenRegister\\Service\\Quality\\UniqueHintAnnotationValidatorInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueHintAnnotationValidatorInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\LogServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\LogServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\MigrationServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\MigrationServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\OrganisationUsageServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\OrganisationUsageServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Registers\\RegisterCacheHandlerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterCacheHandlerInterface",
 			"eager": false,
 			"service": true
 		}

@@ -114,7 +114,7 @@ class ReportStatisticsResolverTest extends TestCase {
 			$this->resolver('admin', admin: true)
 		);
 
-		$rendered = $render->render(['titel' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'statistics', 'endpoint' => 'audit-trail/statistics']]]], 'pdf');
+		$rendered = $render->render(['title' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'statistics', 'endpoint' => 'audit-trail/statistics']]]], 'pdf');
 
 		$this->assertSame('[{"total":7,"creates":7,"updates":0,"deletes":0,"reads":0}]', $rendered['bytes']);
 	}
@@ -134,7 +134,7 @@ class ReportStatisticsResolverTest extends TestCase {
 			$this->resolver('admin', admin: true)
 		);
 
-		$rendered = $render->render(['titel' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'sparql']]]], 'pdf');
+		$rendered = $render->render(['title' => 'Audit', 'widgets' => [['type' => 'kpi', 'title' => 'Events', 'dataSource' => ['mode' => 'sparql']]]], 'pdf');
 
 		$this->assertSame('[null]', $rendered['bytes']);
 	}

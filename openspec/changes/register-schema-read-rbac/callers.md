@@ -2,6 +2,8 @@
 
 Measured on `main` at cfba8b22 with `grep -rnE "(registerMapper|schemaMapper)->find\(" lib`: 309 call lines, 132 pass `_rbac: false` on the same line, and 177 do not, in the 111 files below. A multi-line call may pass the flag on a later line, so a file listed here is a candidate, not yet a confirmed default caller. The class column is a first sort by path; step 1 of design.md confirms each file when it flips it.
 
+The grep also misses a flag passed by position: `CalculationOnSaveListener.php:448` calls `registerMapper->find($registerRef, false, false)`, which already turns the check off, so that file counts one default caller, not two.
+
 | File | Call lines without `_rbac: false` | Class |
 |---|---|---|
 | `lib/BackgroundJob/ArchivalRetentionTask.php` | 1 | system (job, listener, repair, command) |
@@ -35,7 +37,7 @@ Measured on `main` at cfba8b22 with `grep -rnE "(registerMapper|schemaMapper)->f
 | `lib/Listener/AnnotationNotificationListener.php` | 1 | system (job, listener, repair, command) |
 | `lib/Listener/ApprovalChainAdvanceListener.php` | 1 | system (job, listener, repair, command) |
 | `lib/Listener/AutoTransitionRecordListener.php` | 1 | system (job, listener, repair, command) |
-| `lib/Listener/CalculationOnSaveListener.php` | 2 | system (job, listener, repair, command) |
+| `lib/Listener/CalculationOnSaveListener.php` | 1 | system (job, listener, repair, command) |
 | `lib/Listener/LifecycleScheduleListener.php` | 1 | system (job, listener, repair, command) |
 | `lib/Listener/SourceRecordChangeListener.php` | 1 | system (job, listener, repair, command) |
 | `lib/Listener/StateFieldRuleListener.php` | 1 | system (job, listener, repair, command) |

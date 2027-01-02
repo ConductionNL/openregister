@@ -118,6 +118,8 @@ function wizard(state) {
 		...MdmMergeWizardModal.data.call({}),
 		from: 'a',
 		into: 'b',
+		fromId: 'a',
+		intoId: 'b',
 		$emit: (...args) => emitted.push(args),
 		emitted,
 		...state,

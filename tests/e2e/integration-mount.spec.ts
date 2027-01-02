@@ -229,7 +229,7 @@ test.describe('Integration tabs MOUNT on the object detail page (K3 / Phase-A re
 	// the first object load + registry flush.
 	test.setTimeout(180_000)
 
-	test('the Integrations tab is present and dispatches a component per provider', async ({
+	test('the object sidebar has a tab per provider and each mounts a component', async ({
 		page,
 		request,
 		baseURL,
@@ -310,37 +310,29 @@ async function assertEveryTabMounts(
 			'in-page registry should advertise providers',
 		).toBeGreaterThan(0)
 
-		// 1. The host-page "Integrations" BTab must exist. Its absence is
-		//    the symptom of the empty-`integrationProviders` half of the
-		//    Phase-A bug (the drained-registry setup() never ran).
-		const integrationsTab = page.locator('role=tab[name="Integrations"]').first()
+		// 1. The leaf tabs live in the detail page's object sidebar
+		//    (`cn-object-sidebar`), which starts closed. The button that
+		//    opens it must exist when providers are advertised.
+		const openSidebar = page.getByRole('button', { name: 'Open sidebar' })
 		await expect(
-			integrationsTab,
-			'ObjectDetails.vue must render an "Integrations" tab when providers are advertised',
+			openSidebar,
+			'the object detail page must offer the object sidebar when providers are advertised',
 		).toBeVisible({ timeout: 15_000 })
-		await integrationsTab.click()
+		await openSidebar.click()
 
-		// 2. The inner per-provider tab strip must carry one tab per
-		//    advertised provider. Walk each, click it, and assert the
-		//    dispatched <component :is="provider.tab || CnIntegrationTab">
-		//    actually MOUNTED something — not an empty pane. An empty pane
-		//    is the other half of the Phase-A bug (the dispatch was never
-		//    wired, so the bespoke tabs were dead code).
+		// 2. The sidebar's tab strip must carry one tab per advertised
+		//    provider. Walk each, click it, and assert the tab's panel
+		//    actually MOUNTED something, not an empty pane. The sidebar gives
+		//    every provider a tab button `tab-button-{id}` and a panel with
+		//    `data-testid="cn-object-sidebar-tab-{id}"`, which we target directly.
 		const mountFailures: string[] = []
-		// Scope to the CnIntegrationWidget container — the outer ObjectDetails
-		// BTabs strip ALSO has tabs named "Files" / "Emails" / "Contacts" /
-		// "Audit Trail" alongside the registry, so `role=tab[name="Files"]`
-		// would match the outer strip first and clicking it would close the
-		// Integrations panel (hiding every subsequent inner tab from the
-		// a11y tree). The widget exposes a stable per-provider data-testid
-		// (`cn-integration-widget-tab-{id}`) that we target directly.
-		const widget = page.locator('.cn-integration-widget')
+		const widget = page.getByTestId('cn-object-sidebar')
 		for (const id of registeredIds) {
 			const provider = providers.find((p) => p.id === id)
 			const tabName = provider?.label || id
-			const innerTab = widget.locator(
-				`[data-testid="cn-integration-widget-tab-${id}"]`,
-			)
+			// The sidebar's tab button is `tab-button-{id}`; the panel it
+			// controls carries `data-testid="cn-object-sidebar-tab-{id}"`.
+			const innerTab = widget.locator(`[id="tab-button-${id}"]`)
 			if ((await innerTab.count()) === 0) {
 				mountFailures.push(`${id}: no inner tab rendered for "${tabName}"`)
 				continue
@@ -348,10 +340,7 @@ async function assertEveryTabMounts(
 			await innerTab.click()
 			// The panel the clicked tab controls (not the first panel of the
 			// strip, which belongs to the first tab), given a moment to render.
-			const controls = await innerTab.getAttribute('aria-controls')
-			const activePanel = controls
-				? page.locator(`[id="${controls}"]`)
-				: widget.locator('[role="tabpanel"]:visible').first()
+			const activePanel = widget.getByTestId(`cn-object-sidebar-tab-${id}`)
 			const mounted = await expect
 				.poll(
 					() => activePanel
@@ -364,7 +353,7 @@ async function assertEveryTabMounts(
 				.catch(() => false)
 			if (!mounted) {
 				mountFailures.push(
-					`${id}: Integrations sub-tab "${tabName}" mounted no component (dead-code dispatch)`,
+					`${id}: sidebar tab "${tabName}" mounted no component (dead-code dispatch)`,
 				)
 			}
 		}

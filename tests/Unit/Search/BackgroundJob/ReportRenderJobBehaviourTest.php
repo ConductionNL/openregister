@@ -124,7 +124,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 
 	private function due(array $delivery, array $extra = []): array {
 		return array_merge(
-			['titel' => 'Quarterly WOO Report', 'schedule' => ['active' => true, 'intervalSec' => 3600], 'delivery' => $delivery],
+			['title' => 'Quarterly WOO Report', 'schedule' => ['active' => true, 'intervalSec' => 3600], 'delivery' => $delivery],
 			$extra
 		);
 	}
@@ -235,7 +235,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 	 */
 	public static function notDueProvider(): array {
 		return [
-			'no schedule' => [['titel' => 'a']],
+			'no schedule' => [['title' => 'a']],
 			'schedule not an array' => [['schedule' => 'daily']],
 			'inactive' => [['schedule' => ['active' => false, 'intervalSec' => 60]]],
 			'zero interval' => [['schedule' => ['active' => true, 'intervalSec' => 0]]],
@@ -379,7 +379,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 	}
 
 	public function testTitleWithoutSlugCharactersUsesDashboardAndAnExistingFileIsOverwritten(): void {
-		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files'], ['titel' => ' !!! ']))]);
+		$this->withDashboards([$this->dashboard($this->due(['channel' => 'files'], ['title' => ' !!! ']))]);
 		$this->renderService->method('render')->willReturn(['filename' => 'r.xlsx', 'bytes' => 'NEW']);
 
 		$existing = $this->createMock(File::class);
@@ -413,7 +413,7 @@ class ReportRenderJobBehaviourTest extends TestCase {
 	}
 
 	public function testDashboardWithoutDeliveryRendersXlsxIntoFiles(): void {
-		$this->withDashboards([$this->dashboard(['titel' => 'T', 'schedule' => ['active' => 'yes', 'intervalSec' => '60']])]);
+		$this->withDashboards([$this->dashboard(['title' => 'T', 'schedule' => ['active' => 'yes', 'intervalSec' => '60']])]);
 		$this->renderService->expects($this->once())->method('render')->with($this->anything(), 'xlsx')
 			->willReturn(['filename' => 'r.xlsx', 'bytes' => 'B']);
 

@@ -136,9 +136,9 @@ final class ReportGroupedTable {
 	 * @param array<string, mixed> $entry    The listed entry, with its `expression`.
 	 * @param int                  $position The entry's place in the list.
 	 *
-	 * @return array{metric: string, field: null, as: string, label: string, expression: string, decimals: int}
+	 * @return array<string, mixed> The metric, field, key, label, expression, decimals and the validated thresholds.
 	 *
-	 * @throws InvalidArgumentException When the expression is empty or cannot be parsed.
+	 * @throws InvalidArgumentException When the expression is empty or cannot be parsed, or the thresholds are malformed.
 	 */
 	private static function calculated(array $entry, int $position): array {
 		$expression = self::expression(value: $entry['expression']);
@@ -151,8 +151,29 @@ final class ReportGroupedTable {
 			'label'      => (string)($entry['label'] ?? $alias),
 			'expression' => $expression,
 			'decimals'   => max(0, min(6, (int)($entry['decimals'] ?? 1))),
+			'thresholds' => self::columnThresholds(thresholds: ($entry['thresholds'] ?? []), alias: $alias),
 		];
 	}//end calculated()
+
+	/**
+	 * A calculated column's thresholds, validated as a metric section's are, the column named in a refusal.
+	 *
+	 * @param mixed  $thresholds The column's `thresholds`.
+	 * @param string $alias      The column's key.
+	 *
+	 * @return array<int, array{level: string, min: float|null}>
+	 *
+	 * @throws InvalidArgumentException When an entry has no level or a non-numeric min.
+	 *
+	 * @spec openspec/changes/report-grouped-column-thresholds/specs/rapportage-bi-export/spec.md#requirement-a-calculated-column-of-a-grouped-section-may-carry-a-threshold-level-per-row
+	 */
+	private static function columnThresholds(mixed $thresholds, string $alias): array {
+		try {
+			return ReportMetricLevel::thresholds(thresholds: $thresholds);
+		} catch (InvalidArgumentException $error) {
+			throw new InvalidArgumentException(sprintf('The calculated column `%s`: %s', $alias, $error->getMessage()), 0, $error);
+		}
+	}//end columnThresholds()
 
 	/**
 	 * A calculated metric's expression, parsed once to refuse a bad one.
@@ -224,9 +245,13 @@ final class ReportGroupedTable {
 	 * @param array<string, mixed>             $section The section, with its `metrics`.
 	 * @param array<int, array<string, mixed>> $groups  The runner's groups, each with `key` and `values` or `value`.
 	 *
-	 * @return array{columns: array<int, string>, rows: array<int, array<int, mixed>>}
+	 * A calculated column that declares `thresholds` adds, per row, the level its value reaches under `levels`
+	 * (by column key) and its thresholds under `thresholds`; a table without such a column is as before.
+	 *
+	 * @return array<string, mixed> `columns` and `rows`, and `levels` and `thresholds` when a column declares thresholds.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 * @spec openspec/changes/report-grouped-column-thresholds/specs/rapportage-bi-export/spec.md#requirement-a-calculated-column-of-a-grouped-section-may-carry-a-threshold-level-per-row
 	 */
 	public static function metricsTable(array $section, array $groups): array {
 		$metrics = self::metrics(section: $section);
@@ -240,8 +265,50 @@ final class ReportGroupedTable {
 			$rows[] = self::row(metrics: $metrics, group: $group);
 		}
 
-		return ['columns' => $columns, 'rows' => $rows];
+		return self::withLevels(table: ['columns' => $columns, 'rows' => $rows], metrics: $metrics);
 	}//end metricsTable()
+
+	/**
+	 * The table with `levels` per row and `thresholds` by column key, when a column declares thresholds.
+	 *
+	 * @param array{columns: array<int, string>, rows: array<int, array<int, mixed>>} $table   The table.
+	 * @param array<int, array<string, mixed>>                                      $metrics The section's checked metrics.
+	 *
+	 * @return array<string, mixed> The table, unchanged when no column declares thresholds.
+	 */
+	private static function withLevels(array $table, array $metrics): array {
+		$levelled = array_filter($metrics, static fn (array $metric): bool => ($metric['thresholds'] ?? []) !== []);
+		if ($levelled === []) {
+			return $table;
+		}
+
+		$table['levels']     = array_map(static fn (array $row): array => self::levelsOf(levelled: $levelled, row: $row), $table['rows']);
+		$table['thresholds'] = array_column($levelled, 'thresholds', 'as');
+
+		return $table;
+	}//end withLevels()
+
+	/**
+	 * One row's level per levelled column, by column key; a null value has no level.
+	 *
+	 * @param array<int, array<string, mixed>> $levelled The levelled columns, keyed by their place among the metrics.
+	 * @param array<int, mixed>                $row      The row: its key, then a value per metric.
+	 *
+	 * @return array<string, string|null>
+	 */
+	private static function levelsOf(array $levelled, array $row): array {
+		$levels = [];
+		foreach ($levelled as $position => $metric) {
+			$value = null;
+			if (is_numeric($row[($position + 1)] ?? null) === true) {
+				$value = (float) $row[($position + 1)];
+			}
+
+			$levels[$metric['as']] = ReportMetricLevel::levelOf(value: $value, thresholds: $metric['thresholds']);
+		}
+
+		return $levels;
+	}//end levelsOf()
 
 	/**
 	 * One group as a row: its key, then a value per metric (null when the group has none).

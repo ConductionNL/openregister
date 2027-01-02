@@ -290,7 +290,7 @@ class ReportRenderJob extends TimedJob {
 		$this->platform->logger->warning(
 			message: '[ReportRenderJob] Render failed for dashboard',
 			context: [
-				'dashboard' => ($run->payload['titel'] ?? $run->dashboard->getUuid()),
+				'dashboard' => ($run->payload['title'] ?? $run->dashboard->getUuid()),
 				'error' => $error->getMessage(),
 			]
 		);
@@ -437,7 +437,7 @@ class ReportRenderJob extends TimedJob {
 	private function deliveryFolderPath(DashboardRenderRun $run): string {
 		$folderPath = (string)($run->delivery()['filesFolder'] ?? '');
 		if ($folderPath === '') {
-			$slug = $this->slugify(value: (string)($run->payload['titel'] ?? 'dashboard'));
+			$slug = $this->slugify(value: (string)($run->payload['title'] ?? 'dashboard'));
 			$folderPath = sprintf('Reports/%s', $slug);
 		}
 

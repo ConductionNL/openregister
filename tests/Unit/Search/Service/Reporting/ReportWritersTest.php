@@ -85,7 +85,7 @@ final class ReportWritersTest extends TestCase {
 		);
 
 		$json = $writers->jsonWriter->write(
-			dashboard: ['titel' => 'Q4'],
+			dashboard: ['title' => 'Q4'],
 			resolvedWidgets: [['widget' => ['type' => 'kpi', 'title' => 'Open cases'], 'data' => ['value' => 7]]]
 		);
 

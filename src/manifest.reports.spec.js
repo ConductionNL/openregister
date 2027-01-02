@@ -38,8 +38,8 @@ describe('reports page (#21762)', () => {
 			expect(Object.keys(dashboard.properties)).toContain(property)
 		}
 		expect(source.fields).toEqual({
-			label: 'titel',
-			description: 'beschrijving',
+			label: 'title',
+			description: 'description',
 			category: 'category',
 			meta: 'widgets',
 		})

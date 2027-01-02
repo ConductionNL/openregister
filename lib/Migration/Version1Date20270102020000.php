@@ -26,7 +26,6 @@ use Closure;
 use Doctrine\DBAL\Types\Types;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use OCP\Migration\SimpleMigrationStep;
 
 /**
  * Adds a nullable `finished_at` to the flow runs, so a run's duration no longer reads the row's last update.
@@ -35,7 +34,7 @@ use OCP\Migration\SimpleMigrationStep;
  *
  * @spec openspec/specs/flow-and-run-detail-pages/spec.md#requirement-a-run-has-its-own-page
  */
-class Version1Date20270102020000 extends SimpleMigrationStep {
+class Version1Date20270102020000 extends TargetedMigrationStep {
 
 	/**
 	 * The flow runs table.
@@ -49,23 +48,23 @@ class Version1Date20270102020000 extends SimpleMigrationStep {
 	 * @param Closure $schemaClosure Returns the schema.
 	 * @param array   $options       Options.
 	 *
-	 * @return ISchemaWrapper|null The changed schema.
+	 * @return ISchemaWrapper|null The schema, changed when the column was missing.
 	 */
 	#[\Override]
-	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
+	protected function changeTargetedSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
 		$schema = $schemaClosure();
 		if ($schema->hasTable(self::TABLE) === false) {
-			return null;
+			return $schema;
 		}
 
 		$table = $schema->getTable(self::TABLE);
 		if ($table->hasColumn('finished_at') === true) {
-			return null;
+			return $schema;
 		}
 
 		$table->addColumn('finished_at', Types::DATETIME_MUTABLE, ['notnull' => false, 'default' => null]);
 		$output->info('Added finished_at to ' . self::TABLE . '.');
 
 		return $schema;
-	}//end changeSchema()
+	}//end changeTargetedSchema()
 }//end class

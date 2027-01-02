@@ -207,4 +207,21 @@ class StoredRuleBlocksTest extends TestCase {
 			(new StoredRuleBlocks())->propertyBlocks(save: new SchemaSave(schema: $schema, stored: null), name: 'new')
 		);
 	}//end testPropertyBlocksWithoutStoredSchema()
+
+	/**
+	 * A property keyed by a number keeps that key when its stored block is looked up.
+	 *
+	 * @return void
+	 */
+	public function testPropertyBlocksKeepNumericPropertyKeys(): void {
+		$schema = new Schema();
+		$schema->setProperties([7 => ['authorization' => ['read' => ['hr']]], 'x' => ['authorization' => null]]);
+		$stored = new Schema();
+		$stored->setProperties([7 => ['authorization' => ['read' => ['admin']]]]);
+
+		$this->assertSame(
+			[['authorization' => ['read' => ['hr']], 'context' => 'property "7" of schema Y', 'stored' => ['read' => ['admin']]]],
+			(new StoredRuleBlocks())->propertyBlocks(save: new SchemaSave(schema: $schema, stored: $stored), name: 'schema Y')
+		);
+	}//end testPropertyBlocksKeepNumericPropertyKeys()
 }//end class

@@ -62,7 +62,7 @@ class SpreadsheetReportWriterTest extends TestCase {
 	 */
 	public function testOverviewSheetListsTheWidgets(): void {
 		$sheets = $this->sheets(
-			dashboard: ['titel' => 'Kwartaal', 'beschrijving' => 'Open zaken', 'category' => 'Woo'],
+			dashboard: ['title' => 'Kwartaal', 'description' => 'Open zaken', 'category' => 'Woo'],
 			widgets: [
 				['widget' => ['title' => 'Zaken', 'type' => 'kpi', 'dataSource' => ['mode' => 'aggregation', 'register' => 'r', 'schema' => 's', 'aggregation' => 'a']], 'data' => ['value' => 7]],
 				['widget' => ['title' => 'Leeg', 'type' => 'kpi'], 'data' => null],

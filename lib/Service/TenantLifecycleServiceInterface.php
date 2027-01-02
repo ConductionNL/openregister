@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface;
+
 /**
  * The lifecycle of a tenant organisation: its states and OTAP environments, and the transitions the
  * organisation endpoints and the tenant jobs drive.

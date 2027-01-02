@@ -272,6 +272,8 @@ final class FakeStatement implements IPreparedStatement {
 
 #[CoversClass(\OCA\OpenRegister\Repair\RenameDutchColumns::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\ColumnMove::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ColumnMover::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\DutchColumnCatalogue::class)]
 class RenameDutchColumnsTest extends TestCase {
 	/** @var array<int, string> Every statement the step executed. */
 	private array $executed = [];

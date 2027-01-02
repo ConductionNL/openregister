@@ -1014,9 +1014,9 @@ tests/Unit/Controller/ObjectGrantsControllerTest.php
 tests/Unit/Controller/ObjectGrantsRouteTest.php
 tests/Unit/Controller/ObjectPermissionsControllerTest.php
 tests/Unit/Controller/ObjectReadStateControllerTest.php
-tests/Unit/Controller/ObjectRelationsControllerAffectedTest.php
+tests/Unit/Controller/ObjectRelationGraphControllerAffectedTest.php
 tests/Unit/Controller/ObjectRelationsControllerDerivationTest.php
-tests/Unit/Controller/ObjectRelationsControllerTreeTest.php
+tests/Unit/Controller/ObjectRelationGraphControllerTreeTest.php
 tests/Unit/Controller/ObjectScopedRoutesGoldenTest.php
 tests/Unit/Controller/ObjectStateControllerTest.php
 tests/Unit/Controller/ObjectTransferControllerTest.php
