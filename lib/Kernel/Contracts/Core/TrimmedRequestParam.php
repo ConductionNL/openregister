@@ -44,8 +44,19 @@ final class TrimmedRequestParam {
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public static function read(IRequest $request, string $name): ?string {
-		$value = $request->getParam($name, null);
+		return self::value(value: $request->getParam($name, null));
+	}//end read()
 
+	/**
+	 * A value trimmed, or null when it is not a string or is blank.
+	 *
+	 * @param mixed $value The value
+	 *
+	 * @return string|null The trimmed value, or null when not a string or blank
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md
+	 */
+	public static function value(mixed $value): ?string {
 		if (is_string($value) === false) {
 			return null;
 		}
@@ -56,5 +67,5 @@ final class TrimmedRequestParam {
 		}
 
 		return $trimmed;
-	}//end read()
+	}//end value()
 }//end class

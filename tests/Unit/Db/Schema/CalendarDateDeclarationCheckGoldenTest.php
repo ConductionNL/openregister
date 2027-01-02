@@ -42,6 +42,7 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationValueRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\DateDeclarationRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateExtent::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateTerm::class)]

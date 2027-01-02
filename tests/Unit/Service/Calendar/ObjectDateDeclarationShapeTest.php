@@ -29,6 +29,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\CalendarDateKindException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateLayout::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateTerm::class)]

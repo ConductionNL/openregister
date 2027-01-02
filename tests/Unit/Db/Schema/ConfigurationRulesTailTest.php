@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(PreviewUrlTemplate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\CalendarDateDeclarationCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Calendar\ObjectDateDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\TrimmedRequestParam::class)]
 final class ConfigurationRulesTailTest extends TestCase {
 
 	public function testABlankPreviewUrlIsNotStored(): void {
