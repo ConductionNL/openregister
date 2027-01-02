@@ -2278,3 +2278,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2027-01-02T12:35:16Z rn-1 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:41:42Z rn-2 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:56:19Z rn-4 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:35:36Z rn-4 end ConductionNL/portaliq#6189,ConductionNL/dossiq#11332,ConductionNL/stackiq#3027,ConductionNL/humaniq#1913 four slice PRs opened: portaliq#6454, dossiq#11626, stackiq#3765, humaniq#2330
+- 2027-01-02T13:35:36Z rn-4 run-end 39m reason:other: reviews all held (red required checks on launchpad#5427 and dossiq#11572, portaliq#6386 claimed by a sibling, openregister#24638 too large for the time left); four cleanup slices built and opened; no story left that fit the last minutes. stories:ConductionNL/portaliq#6189,ConductionNL/dossiq#11332,ConductionNL/stackiq#3027,ConductionNL/humaniq#1913
