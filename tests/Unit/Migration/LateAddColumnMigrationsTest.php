@@ -70,6 +70,15 @@ class LateAddColumnMigrationsTest extends TestCase {
 	private array $mistakes = [];
 
 	/**
+	 * Just the step class of each step, for the test that needs nothing else.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>}>
+	 */
+	public static function stepClasses(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 1), self::steps());
+	}//end stepClasses()
+
+	/**
 	 * Per step: the class and the tables it changes, each with the columns it adds (in order)
 	 * and the indexes it adds.
 	 *
@@ -255,7 +264,7 @@ class LateAddColumnMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/changes/unit-test-coverage/tasks.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepClasses')]
 	public function testAMissingTableIsSkipped(string $class): void {
 		$this->runStep($class);
 

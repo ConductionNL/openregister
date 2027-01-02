@@ -5215,7 +5215,6 @@ Service/MagicTableMigrationInterface.php,,Service,,,,,Configuration
 Service/StorageMigrationStatusInterface.php,,Service,,,,,Configuration
 Service/MockImportRun.php,,Service,,,,,Configuration
 Service/NewForm.php,,Service,,,,,Integrations
-Service/NotificationServiceInterface.php,,Service,,,,,Configuration
 Service/OasServiceInterface.php,,Service,,,,,Core
 Service/OasSources.php,,Service,,,,,Core
 Service/ObjectHandlerAccessInterface.php,,Service,,,,,Core
@@ -7670,3 +7669,4 @@ Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Processes/SequenceServiceInterface.php,,Kernel,,,,,Processes
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Configuration/NotificationServiceInterface.php,,Kernel,,,,,Configuration

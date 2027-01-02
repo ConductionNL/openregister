@@ -82,6 +82,7 @@ emitting schema never names a concrete target property.
 - **GIVEN** the `ns#Case` contract lists `caseType` as an optional field, next to `requester` and `priority`
 - **WHEN** an emitting schema maps a source property to `caseType` and the implementer binds `caseType` to its own case-type property
 - **THEN** the created case SHALL carry that case type, and an implementer that does not bind `caseType` SHALL still accept the handoff
+- @e2e exclude covered by tests/Unit/Service/Handoff/HandoffCaseTypeOptionalFieldTest.php::testTheCreatedCaseCarriesTheCaseTypeOnlyWhereItIsBound and ::testAnImplementerIsAcceptedWithOrWithoutTheCaseTypeBinding (phpunit)
 
 ### Requirement: HandoffService executes conversions on top of SemanticTypeResolver
 

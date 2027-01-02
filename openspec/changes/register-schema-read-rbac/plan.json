@@ -1,0 +1,5 @@
+{
+  "change": "register-schema-read-rbac",
+  "tracking_issue": 22628,
+  "feature_branch": "feature/22628/register-schema-read-rbac"
+}
