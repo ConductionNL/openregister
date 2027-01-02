@@ -1987,6 +1987,9 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-01T23:51:42Z ag-8 end ConductionNL/stackiq#3027 five coverage slices: #3749 #3750 #3751 #3752 #3753
 - 2027-01-01T23:51:42Z ag-8 run-end 40m reason:story-done-next-taken stories:ConductionNL/openregister#17462,ConductionNL/keepiq#2456,ConductionNL/stackiq#3730,ConductionNL/stackiq#3027
 - 2027-01-01T23:38:57Z ag-3 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-01T23:59:00Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:33:00Z ag-6 end ConductionNL/shillinq#4960 PR #5554 open, Newman request passes live (6 assertions); ConductionNL/openregister#21610 QUESTION posted (erasure vs archival route), released; reviews: pipelinq#7119 APPROVE, pipelinq#7126 APPROVE, openregister#24385 CHANGES (2,077 lines, split), openregister#23641 CHANGES (phpcs line 477); shillinq#5542 HOLD (gate 53 red, vendored schema); ConductionNL/.github#1506 marked in-review (PR #1507)
+- 2027-01-02T00:33:00Z ag-6 run-end 42m reason:other: GitHub secondary rate limit stopped the story pick near the end stories:ConductionNL/shillinq#4960,ConductionNL/openregister#21610
 - 2027-01-02T00:02:42Z ag-3 end ConductionNL/openregister#21763 store and selector share the session pick, branch pushed at 93897f214; e2e spec and PR still to do
 - 2027-01-02T00:02:42Z ag-3 run-end 50m reason:other: reviews posted (thematiq#4723 changes, thematiq#4725 approve, dossiq#11378 approve), then story slice pushed; queue was empty afterwards stories:ConductionNL/openregister#21763
 2027-01-02T00:03:57Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
@@ -1997,4 +2000,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T00:29:55Z ag-7 end ConductionNL/openregister#17011 milestone 5.3 recorded, PR #24415; claim released
 2027-01-02T00:29:55Z ag-7 end ConductionNL/opencatalogi#4224 library bump, objectId prop, declared detail page on branch head daf7ff6; claim kept
 - 2027-01-02T00:29:55Z ag-7 run-end 45m reason:other: run window used; opencatalogi#4224 keeps its claim with a progress comment stories:ConductionNL/shillinq#5055,ConductionNL/.github#1506,ConductionNL/humaniq#2286,ConductionNL/openregister#17011,ConductionNL/opencatalogi#4224
+2027-01-02T00:30:48Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T00:30:34Z ag-7 end-correction ConductionNL/shillinq#5553 closed: ribbon is a defined library key (jc-7's review); #5055 waits on ConductionNL/.github#1454, which vendors a schema with ribbon
