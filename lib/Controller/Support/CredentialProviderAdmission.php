@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Credential\DeclaredProviderResolver;
+use OCA\OpenRegister\Service\Credential\DeclaredProviderStatus;
 
 /**
  * The declared-provider rules of the credential create and update endpoints.
@@ -79,7 +79,7 @@ final class CredentialProviderAdmission {
 	 * @spec openspec/specs/app-declared-credential-providers/spec.md#requirement-a-declared-provider-is-usable-only-by-the-app-that-declared-it
 	 */
 	private static function admittedOrigin(array $state): array|null {
-		if ($state['status'] !== DeclaredProviderResolver::STATUS_ADMITTED || $state['origin'] === '') {
+		if ($state['status'] !== DeclaredProviderStatus::ADMITTED || $state['origin'] === '') {
 			return null;
 		}
 

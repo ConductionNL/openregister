@@ -24,7 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller\Support;
 
-use OCA\OpenRegister\Service\Credential\DeclaredProviderResolver;
+use OCA\OpenRegister\Service\Credential\DeclaredProviderStatus;
 
 /**
  * The provider listing behind the credential settings picker.
@@ -171,7 +171,7 @@ final class CredentialProviderListings {
 			'requiresInstanceBaseUrl' => (trim((string)($entry['baseUrlFrom'] ?? '')) !== ''),
 			'preview' => (($entry['preview'] ?? false) === true),
 			'origin' => 'catalogue',
-			'status' => DeclaredProviderResolver::STATUS_ADMITTED,
+			'status' => DeclaredProviderStatus::ADMITTED,
 		];
 	}//end catalogueListing()
 

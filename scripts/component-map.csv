@@ -7846,3 +7846,4 @@ Service/Object/SaveObject/OptionalValueSteps.php,,Service,,,,,Core
 Service/Object/SaveObject/RegisterContextKey.php,,Service,,,,,Core
 Db/RegisterBatchFinder.php,,Db,,,,,Core
 Listener/SaveRuleListenerRegistrar.php,,Listener,,,,,Processes
+Service/Credential/DeclaredProviderStatus.php,,Service,,,,,Integrations
