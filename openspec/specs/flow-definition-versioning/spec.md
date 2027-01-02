@@ -370,6 +370,7 @@ skip and name every run that fails validation, and SHALL report per run.
 - **GIVEN** forty-one runs on version 2, one of them parked on an unmapped removed node
 - **WHEN** the bulk migration runs
 - **THEN** forty runs read version 3 and the report names the one that was skipped with its place
+- @e2e exclude a bulk service report with no screen of its own; asserted by phpunit:Service\Flow\FlowRunMigrationServiceTest::testFortyRunsMoveAndTheOneOnARemovedNodeIsNamed (forty runs read version 3, one is skipped and the report names it with its unmapped place)
 
 ### Requirement: A changed shipped flow is published as the next version
 

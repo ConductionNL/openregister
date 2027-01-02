@@ -44,6 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReimportRequest::class)]
 #[UsesClass(SourceUpdateFailure::class)]
 #[UsesClass(SchemaFetchException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Exception\SchemaImportException::class)]
 final class ReimportAnswerTest extends TestCase {
 	private SourceReimport&MockObject $reimport;
 	private ReimportAnswer $answer;
