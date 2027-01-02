@@ -48,7 +48,7 @@ class MomentFiring {
 	/**
 	 * Constructor.
 	 *
-	 * @param CalculationMomentMapper $moments The moments table.
+	 * @param CalculationMomentMapper $moments The moments, stored as FlowTimer moment rows.
 	 * @param MomentResave            $resave  Loads and re-saves the moment's object.
 	 * @param RuleMomentDispatch      $rules   Fires the moment of a `calculatedChange` rule.
 	 * @param LoggerInterface         $logger  Structured logging.

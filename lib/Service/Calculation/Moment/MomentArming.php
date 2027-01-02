@@ -45,7 +45,7 @@ class MomentArming {
 	/**
 	 * Constructor.
 	 *
-	 * @param CalculationMomentMapper $moments   The moments table.
+	 * @param CalculationMomentMapper $moments   The moments, stored as FlowTimer moment rows.
 	 * @param NextChangeSearch        $search    The next-change search.
 	 * @param CalculationEvaluator    $evaluator The evaluator, moved to other instants by the search.
 	 * @param TemporalCalculations    $temporal  Which calculations read the clock.
