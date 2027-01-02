@@ -1,8 +1,8 @@
 /**
  * Per-leaf screenshot harness.
  *
- * Logs in to the OR dev container, navigates to the object detail page
- * (/objects/:register/:schema/:id), then
+ * Creates its own schema, register and object through the API, navigates to
+ * that object's detail page (/objects/:register/:schema/:id), then
  * walks every advertised provider tab and writes one PNG per leaf
  * under docs/static/screenshots/integrations/{id}.png.
  *
@@ -13,9 +13,11 @@
  *   NEXTCLOUD_URL=http://localhost:8080 npx playwright test \
  *     tests/e2e/leaf-screenshots.spec.ts --project=chromium
  */
-import { expect, test } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test'
+import { expect, request as pwRequest, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
+import { resolveBaseUrl } from './base-url.ts'
 // The route is COMPOSED from the component binding (tests/e2e/_page-routes.ts)
 // rather than repeated as a template string here. The spec already drove this
 // page; what it could not say in executable code was WHICH page host it drove.
@@ -23,9 +25,11 @@ import * as path from 'path'
 // route and this line changes with it.
 import { ObjectDetail } from './_page-routes.ts'
 
-const REGISTER = '21'
-const SCHEMA = '166'
-const OBJECT_ID = '25706ca9-c989-4d6b-9f7b-98cf1cc70639'
+const BASE = resolveBaseUrl()
+const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
+const ADMIN_PASS = process.env.ADMIN_PASSWORD || process.env.OR_PASS || 'admin'
+const API = '/index.php/apps/openregister/api'
+const RUN = Math.random().toString(36).slice(2, 10)
 
 const SCREENSHOT_DIR = path.resolve(
 	__dirname,
@@ -34,6 +38,65 @@ const SCREENSHOT_DIR = path.resolve(
 
 test.describe('Per-leaf screenshot harness', () => {
 	test.setTimeout(300_000)
+
+	// The object whose sidebar is photographed. It is created here, so the
+	// spec does not depend on ids that exist only in one dev container.
+	let admin: APIRequestContext
+	let registerId: string
+	let schemaId: string
+	let objectId: string
+
+	test.beforeAll(async () => {
+		admin = await pwRequest.newContext({
+			baseURL: BASE,
+			storageState: { cookies: [], origins: [] },
+			extraHTTPHeaders: {
+				Authorization: `Basic ${Buffer.from(`${ADMIN}:${ADMIN_PASS}`).toString('base64')}`,
+				'OCS-APIRequest': 'true',
+				Accept: 'application/json',
+			},
+		})
+
+		const schema = await admin.post(`${API}/schemas`, {
+			data: {
+				title: `Leaf screenshots ${RUN}`,
+				slug: `leafshots${RUN}`,
+				properties: { title: { type: 'string' } },
+			},
+		})
+		expect(schema.ok(), await schema.text()).toBe(true)
+		schemaId = String((await schema.json()).id)
+
+		const register = await admin.post(`${API}/registers`, {
+			data: {
+				title: `Leaf screenshots ${RUN}`,
+				slug: `leafshotsregister${RUN}`,
+				schemas: [Number(schemaId)],
+			},
+		})
+		expect(register.ok(), await register.text()).toBe(true)
+		registerId = String((await register.json()).id)
+
+		const record = await admin.post(`${API}/objects/${registerId}/${schemaId}`, {
+			data: { title: 'Leaf screenshot fixture' },
+		})
+		expect(record.status(), await record.text()).toBe(201)
+		objectId = (await record.json())['@self'].id
+	})
+
+	test.afterAll(async () => {
+		if (objectId !== undefined) {
+			await admin.delete(`${API}/objects/${registerId}/${schemaId}/${objectId}`)
+			await admin.delete(`${API}/deleted/${objectId}?force=true`)
+		}
+		if (registerId !== undefined) {
+			await admin.delete(`${API}/registers/${registerId}`)
+		}
+		if (schemaId !== undefined) {
+			await admin.delete(`${API}/schemas/${schemaId}`)
+		}
+		await admin.dispose()
+	})
 
 	test('captures one PNG per advertised provider tab', async ({
 		page,
@@ -49,9 +112,9 @@ test.describe('Per-leaf screenshot harness', () => {
 			// Path form: the router runs in history mode (createWebHistory in
 			// src/main.js), so the detail route follows the app base directly.
 			`${baseURL}/index.php/apps/openregister${ObjectDetail(
-				REGISTER,
-				SCHEMA,
-				OBJECT_ID,
+				registerId,
+				schemaId,
+				objectId,
 			)}`,
 			// `networkidle` never settles on Nextcloud — its long-poll and
 			// notification channels keep at least one request in flight for
