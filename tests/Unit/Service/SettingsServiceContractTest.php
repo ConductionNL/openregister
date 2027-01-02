@@ -23,7 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\ContractBindings;
-use OCA\OpenRegister\Service\SettingsCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Settings\SettingsCacheInterface;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\SettingsValidationInterface;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -76,4 +76,19 @@ class SettingsServiceContractTest extends TestCase {
 		$bindings = json_decode((string) file_get_contents(ContractBindings::MAP_FILE), true);
 		$this->assertSame(SettingsService::class, $bindings[SettingsServiceInterface::class] ?? null);
 	}//end testTheContractIsACoreContractBoundToTheService()
+
+	/**
+	 * The cache role is the Kernel settings role, and its former lib/Service name still resolves to it.
+	 *
+	 * @return void
+	 */
+	public function testTheCacheRoleIsTheKernelSettingsRole(): void {
+		$former = 'OCA\\OpenRegister\\Service\\SettingsCacheInterface';
+		$role   = new ReflectionClass(SettingsCacheInterface::class);
+
+		$this->assertSame('OCA\\OpenRegister\\Kernel\\Contracts\\Settings', $role->getNamespaceName());
+		$this->assertTrue(interface_exists($former));
+		$this->assertTrue(is_subclass_of(SettingsService::class, $former));
+		$this->assertTrue((new ReflectionClass(SettingsServiceInterface::class))->isSubclassOf(SettingsCacheInterface::class));
+	}//end testTheCacheRoleIsTheKernelSettingsRole()
 }//end class

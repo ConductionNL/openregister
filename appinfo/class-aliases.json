@@ -2081,6 +2081,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\SettingsCacheInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Settings\\SettingsCacheInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
 			"eager": false,

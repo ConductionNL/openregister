@@ -22,7 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use OCA\OpenRegister\Service\SettingsCacheInterface;
+use OCA\OpenRegister\Kernel\Contracts\Settings\SettingsCacheInterface;
 use OCA\OpenRegister\Service\SettingsDeckDefaultsInterface;
 use OCA\OpenRegister\Service\SettingsLlmAndFilesInterface;
 use OCA\OpenRegister\Service\SettingsMultitenancyInterface;
