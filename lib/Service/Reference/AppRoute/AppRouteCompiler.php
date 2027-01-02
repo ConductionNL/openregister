@@ -60,6 +60,8 @@ final class AppRouteCompiler {
 	 *
 	 * @return AppRouteIndex
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromManifest() is a value object's named constructor.
+	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
 	public function compile(array $manifest): AppRouteIndex {
@@ -72,8 +74,10 @@ final class AppRouteCompiler {
 			array_push($routes, ...$this->pageRoutes(page: $page));
 		}
 
-		$routes = array_values(array_filter($routes));
-		return new AppRouteIndex(appId: $this->appId, routes: self::staticFirst(routes: $this->withoutDuplicates(routes: $routes)));
+		$routes = self::staticFirst(routes: $this->withoutDuplicates(routes: array_values(array_filter($routes))));
+		$picker = AppPickerDeclaration::fromManifest(manifest: $manifest, routes: $routes, logger: $this->logger);
+
+		return new AppRouteIndex(appId: $this->appId, routes: $routes, picker: $picker);
 	}//end compile()
 
 	/**
