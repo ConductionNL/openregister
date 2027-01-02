@@ -3752,10 +3752,10 @@ Service/ObjectAction/ObjectActionWriters.php,11,Service,Flows,Flows/Service/Obje
 Service/ObjectLinkSeeds.php,102,Service,Integrations,Integrations/Service/ObjectLinkSeeds.php,0,,Integrations
 Service/ObjectRelationCleanupService.php,134,Service,Integrations,Integrations/Service/ObjectRelationCleanupService.php,0,214,Integrations
 Service/ObjectService.php,3089,Service,Service,Service/ObjectService.php,6110,3,Core
+Service/ObjectServiceDeletes.php,,Service,,,,,Core
+Service/ObjectServiceLocks.php,,Service,,,,,Core
 Service/ObjectServiceOperations.php,,Service,,,,,Core
 Service/ObjectServiceSearch.php,,Service,,,,,Core
-Service/ObjectServiceLocks.php,,Service,,,,,Core
-Service/ObjectServiceDeletes.php,,Service,,,,,Core
 Service/ObjectServiceMapperAdapter.php,142,Service,Service,Service/ObjectServiceMapperAdapter.php,15,,Core
 Service/ObjectSource/CalDavVtodoObjectSourceProvider.php,101,Service,Service,Service/ObjectSource/CalDavVtodoObjectSourceProvider.php,0,,Core
 Service/ObjectSource/CalendarEventObjectSourceProvider.php,72,Service,Service,Service/ObjectSource/CalendarEventObjectSourceProvider.php,0,,Core
