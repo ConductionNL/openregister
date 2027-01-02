@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
+use OCA\OpenRegister\Service\Rbac\BreakGlassRecipients;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * Reading and checking `x-openregister-break-glass`.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\BreakGlassRecipients::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\AnnotationVocabulary::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ConfigurationEntryRules::class)]
@@ -183,7 +185,7 @@ class BreakGlassDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTheDeclaredVerbsAreGranted(): void {
-		$declaration = new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 60, notifyUsers: ['teamlead']);
+		$declaration = new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 60, recipients: new BreakGlassRecipients(users: ['teamlead']));
 
 		$this->assertTrue($declaration->grants(verb: 'read'));
 		$this->assertFalse($declaration->grants(verb: 'update'));
@@ -196,11 +198,31 @@ class BreakGlassDeclarationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTakerGroupsNarrowWhoMayTakeIt(): void {
-		$open = new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 60, notifyUsers: ['teamlead']);
+		$open = new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 60, recipients: new BreakGlassRecipients(users: ['teamlead']));
 		$this->assertTrue($open->mayBeTakenBy(callerGroups: []));
 
-		$narrow = new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 60, notifyUsers: ['teamlead'], takerGroups: ['balie']);
+		$narrow = new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 60, recipients: new BreakGlassRecipients(users: ['teamlead']), takerGroups: ['balie']);
 		$this->assertTrue($narrow->mayBeTakenBy(callerGroups: ['medewerkers', 'balie']));
 		$this->assertFalse($narrow->mayBeTakenBy(callerGroups: ['medewerkers']));
 	}//end testTakerGroupsNarrowWhoMayTakeIt()
+
+	/**
+	 * The declaration exposes its recipients as its own notify lists, empty by default.
+	 *
+	 * @return void
+	 */
+	public function testTheRecipientsAreReadOffTheDeclaration(): void {
+		$none = new BreakGlassDeclaration(verbs: ['read'], durationSeconds: 60);
+		$this->assertSame([], $none->notifyUsers);
+		$this->assertSame([], $none->notifyGroups);
+
+		$named = new BreakGlassDeclaration(
+			verbs: ['read'],
+			durationSeconds: 60,
+			recipients: new BreakGlassRecipients(users: ['teamlead'], groups: ['beheer'])
+		);
+		$this->assertSame(['teamlead'], $named->notifyUsers);
+		$this->assertSame(['beheer'], $named->notifyGroups);
+		$this->assertSame([], $named->takerGroups);
+	}//end testTheRecipientsAreReadOffTheDeclaration()
 }//end class

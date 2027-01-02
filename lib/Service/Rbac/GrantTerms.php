@@ -35,21 +35,35 @@ use DateTime;
 final class GrantTerms {
 
 	/**
+	 * When the grant ends; null for no end.
+	 *
+	 * @var DateTime|null
+	 */
+	public readonly ?DateTime $expiresAt;
+
+	/**
+	 * The share time to record; null for now.
+	 *
+	 * @var DateTime|null
+	 */
+	public readonly ?DateTime $sharedAt;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param int           $permissions Core permission bitmask.
 	 * @param string[]      $verbs       Extension verbs (e.g. `use`, `run`) carried in the share's attribute bag (ADR-010).
-	 * @param DateTime|null $expiresAt   When the grant ends; null for no end.
-	 * @param DateTime|null $sharedAt    The share time to record; null for now.
+	 * @param GrantMoments  $moments     When the grant ends and the share time to record.
 	 * @param string|null   $note        The note the sharer leaves the recipient, the platform share's own field; null for none.
 	 */
 	public function __construct(
 		public readonly int $permissions = 1,
 		public readonly array $verbs = [],
-		public readonly ?DateTime $expiresAt = null,
-		public readonly ?DateTime $sharedAt = null,
+		GrantMoments $moments = new GrantMoments(),
 		public readonly ?string $note = null,
 	) {
+		$this->expiresAt = $moments->expiresAt;
+		$this->sharedAt  = $moments->sharedAt;
 	}//end __construct()
 
 	/**
@@ -68,8 +82,7 @@ final class GrantTerms {
 		return new self(
 			permissions: $this->permissions,
 			verbs: $this->verbs,
-			expiresAt: $this->moment(value: $expiresAt),
-			sharedAt: $this->moment(value: $sharedAt),
+			moments: new GrantMoments(expiresAt: $this->moment(value: $expiresAt), sharedAt: $this->moment(value: $sharedAt)),
 			note: $this->note
 		);
 	}//end dated()
