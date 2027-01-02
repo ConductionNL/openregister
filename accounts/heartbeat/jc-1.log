@@ -449,3 +449,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-01T23:54:35Z jc-1 run-end 45m reason:other: time used, review queue emptied stories:ConductionNL/thematiq#4651
 2027-01-02T00:44:45Z jc-1 end learniq#4630 branch merged with main, server side split into learniq#4694; thematiq#4718 PR thematiq#4729; reviewed openregister#24398 (approve)
 - 2027-01-02T00:44:45Z jc-1 run-end 27m reason:other: auto mode refused one review post (openregister#24396) and the queue held no further reviewable PR; stories:ConductionNL/learniq#4630,ConductionNL/thematiq#4718
+2027-01-02T00:49:03Z jc-1 end humaniq#2291 first slice PR humaniq#2301
+- 2027-01-02T00:49:03Z jc-1 run-end 24m reason:other: auto mode refused one review post (openregister#24396, approval while required checks ran); queue otherwise held held/red PRs; stories:ConductionNL/learniq#4630,ConductionNL/thematiq#4718,ConductionNL/humaniq#2291
