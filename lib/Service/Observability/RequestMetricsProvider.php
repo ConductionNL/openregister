@@ -297,6 +297,23 @@ class RequestMetricsProvider implements IMetricsProvider {
 	 * @spec openspec/specs/production-observability/spec.md#requirement-database-connection-monitoring
 	 */
 	private function queryHistogram(array $totals, array $buckets): MetricSample {
+		return new MetricSample(
+			name: 'db_query_duration_seconds',
+			type: 'histogram',
+			help: 'Database query duration in seconds by operation, timed around the object mapper',
+			samples: self::histogramPoints(series: self::querySeries(totals: $totals, buckets: $buckets))
+		);
+	}//end queryHistogram()
+
+	/**
+	 * The bucket counts, label and summed duration per operation, every timed operation included.
+	 *
+	 * @param array<string, array{count: int, sumMs: int}>                    $totals  Count and summed duration per operation.
+	 * @param array<int, array{operation: string, bucket: string, count: int}> $buckets Non-cumulative bucket counts.
+	 *
+	 * @return array<string, array<string, mixed>> The series per operation.
+	 */
+	private static function querySeries(array $totals, array $buckets): array {
 		$series = array_fill_keys(DatabaseQueryTimer::OPERATIONS, self::emptyCounts());
 		foreach ($buckets as $row) {
 			$series[$row['operation']] ??= self::emptyCounts();
@@ -308,13 +325,8 @@ class RequestMetricsProvider implements IMetricsProvider {
 			$series[$operation]['sumMs']  = ($totals[$operation]['sumMs'] ?? 0);
 		}
 
-		return new MetricSample(
-			name: 'db_query_duration_seconds',
-			type: 'histogram',
-			help: 'Database query duration in seconds by operation, timed around the object mapper',
-			samples: self::histogramPoints(series: $series)
-		);
-	}//end queryHistogram()
+		return $series;
+	}//end querySeries()
 
 	/**
 	 * The slow database query counter by operation.

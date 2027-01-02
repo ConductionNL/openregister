@@ -72,9 +72,29 @@ final class AppRouteCompiler {
 			array_push($routes, ...$this->pageRoutes(page: $page));
 		}
 
-		$routes = array_values(array_filter($routes));
-		return new AppRouteIndex(appId: $this->appId, routes: self::staticFirst(routes: $this->withoutDuplicates(routes: $routes)));
+		$routes = self::staticFirst(routes: $this->withoutDuplicates(routes: array_values(array_filter($routes))));
+		$picker = $this->pickerOf(manifest: $manifest, routes: $routes);
+
+		return new AppRouteIndex(appId: $this->appId, routes: $routes, picker: $picker);
 	}//end compile()
+
+	/**
+	 * The app's picker declaration, with one debug line when its block is invalid.
+	 *
+	 * @param array<string, mixed> $manifest The decoded src/manifest.json.
+	 * @param array<int, AppRoute> $routes   The compiled routes.
+	 *
+	 * @return AppPickerDeclaration|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPickerDeclaration's named constructors read the same manifest.
+	 */
+	private function pickerOf(array $manifest, array $routes): ?AppPickerDeclaration {
+		if (AppPickerDeclaration::invalidIn(manifest: $manifest) === true) {
+			$this->logger?->debug('[AppRouteCompiler] Ignored an invalid references.picker block of '.$this->appId.'.');
+		}
+
+		return AppPickerDeclaration::fromManifest(manifest: $manifest, routes: $routes);
+	}//end pickerOf()
 
 	/**
 	 * The routes with fewer placeholders first, manifest order kept among equals.

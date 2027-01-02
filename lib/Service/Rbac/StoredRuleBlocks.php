@@ -90,13 +90,9 @@ class StoredRuleBlocks {
 		$storedProperties = ($save->stored?->getProperties() ?? []);
 		$blocks = [];
 
-		foreach ($save->schema->getProperties() as $property => $config) {
-			if (is_array($config) === false || is_array(($config['authorization'] ?? null)) === false) {
-				continue;
-			}
-
+		foreach (self::declaredBlocks(properties: $save->schema->getProperties()) as $property => $authorization) {
 			$blocks[] = [
-				'authorization' => $config['authorization'],
+				'authorization' => $authorization,
 				'context'       => sprintf('property "%s" of %s', (string)$property, $name),
 				'stored'        => self::heldBlock(storedProperties: $storedProperties, property: $property),
 			];
@@ -104,6 +100,24 @@ class StoredRuleBlocks {
 
 		return $blocks;
 	}//end propertyBlocks()
+
+	/**
+	 * The authorization block of every property that declares one, keyed by property.
+	 *
+	 * @param array<int|string, mixed> $properties The schema's properties.
+	 *
+	 * @return array<int|string, array> The declared blocks.
+	 */
+	private static function declaredBlocks(array $properties): array {
+		$declared = [];
+		foreach ($properties as $property => $config) {
+			if (is_array($config) === true && is_array(($config['authorization'] ?? null)) === true) {
+				$declared[$property] = $config['authorization'];
+			}
+		}
+
+		return $declared;
+	}//end declaredBlocks()
 
 	/**
 	 * The authorization block stored for one property, or null when none is stored.

@@ -12555,7 +12555,6 @@
   "src/views/organisation/OrganisationsIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 395, "s": [0, 0, 0], "sha": "064fe458944b"},
   "src/views/pageShell.js": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "javascript", "loc": 0, "s": [0, 0, 0], "sha": "728a7ea90ef7"},
   "src/views/publicForm/PublicFormPage.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 11, "s": [0, 0, 0], "sha": "94e350757142"},
-  "src/views/quality/DuplicatesIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 34, "s": [0, 0, 0], "sha": "5eec480f25ce"},
   "src/views/quality/GoldenRecordDetail.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 82, "s": [0, 0, 0], "sha": "c8bad5aaf07b"},
   "src/views/quality/MasterEntitiesIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 53, "s": [0, 0, 0], "sha": "fc0c7c056357"},
   "src/views/quality/MergeOperationsIndex.vue": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "vue", "loc": 67, "s": [0, 0, 0], "sha": "8f253e325456"},
