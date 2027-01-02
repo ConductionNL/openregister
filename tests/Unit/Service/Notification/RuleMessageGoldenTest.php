@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
+use OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -37,6 +38,7 @@ use Psr\Log\LoggerInterface;
  * without actions. Re-record with UPDATE_GOLDEN=1.
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
@@ -127,6 +129,6 @@ final class RuleMessageGoldenTest extends TestCase {
 		$appManager->method('getAppInfo')->willReturn(['name' => 'Open Register']);
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new RuleMessageRenderer(new NotificationTemplating(logger: $logger), ['nl', 'en'], $appManager, $logger);
+		return new RuleMessageRenderer(new LocalisedTemplating(new NotificationTemplating(logger: $logger), ['nl', 'en']), $appManager, $logger);
 	}//end renderer()
 }//end class

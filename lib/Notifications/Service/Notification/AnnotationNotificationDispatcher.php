@@ -863,8 +863,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 	 */
 	private function messages(): RuleMessageRenderer {
 		return new RuleMessageRenderer(
-			templating: $this->templating(),
-			languages: $this->registerLanguages,
+			templating: new LocalisedTemplating(templating: $this->templating(), languages: $this->registerLanguages),
 			appManager: $this->integrations->appManager,
 			logger: $this->logger,
 			l10n: $this->rendering->l10n

@@ -23,6 +23,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleFiring;
+use OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer;
 use OCP\IL10N;
 use OCP\L10N\IFactory;
@@ -39,6 +40,7 @@ use RuntimeException;
  * body goes through the catalogue as well.
  */
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
@@ -95,7 +97,7 @@ final class RuleMessageRendererCatalogueFallbackTest extends TestCase {
 	private function renderer(?IFactory $factory): RuleMessageRenderer {
 		$logger = $this->createMock(LoggerInterface::class);
 
-		return new RuleMessageRenderer(new NotificationTemplating(logger: $logger), ['nl', 'en'], null, $logger, $factory);
+		return new RuleMessageRenderer(new LocalisedTemplating(new NotificationTemplating(logger: $logger), ['nl', 'en']), null, $logger, $factory);
 	}
 
 	public function testAMissingLanguageReadsTheEnglishTextThroughTheCatalogue(): void {
