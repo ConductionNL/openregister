@@ -2173,3 +2173,9 @@
 2027-01-02T12:17:41Z filinq feature/test-coverage PROMOTED #3616
 2027-01-02T12:18:00Z keepiq feature/test-coverage PROMOTED #3324
 2027-01-02T12:18:21Z stackiq feature/test-coverage PROMOTED #3764
+2027-01-02T13:11:13Z pipelinq feature/refactoring #7206 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T13:11:43Z portaliq feature/refactoring #6386 held: needs-review: needs a reviewer (author coordinator, head 03a3ed8b)
+2027-01-02T13:11:52Z humaniq feature/refactoring #2326 held: new red: PHP Quality (phpcs);
+2027-01-02T13:11:54Z humaniq feature/refactoring #2326 red told on humaniq#1737 (story #2322)
+2027-01-02T13:12:27Z launchpad feature/refactoring #5427 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T13:12:31Z launchpad feature/refactoring #5427 red told on launchpad#4654 (story #5428)
