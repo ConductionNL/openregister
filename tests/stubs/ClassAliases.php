@@ -287,6 +287,11 @@ namespace OCA\OpenRegister\Service\TextExtraction {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface TranslationProjectionServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface TranslationStatusServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TranslationStatusServiceInterface {
 	}
 }
