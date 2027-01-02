@@ -146,6 +146,40 @@ final class ReportKeyedSumTest extends TestCase {
 		$this->assertSame(['P3' => 0.0], $sums);
 	}
 
+	public function testACountedObjectWithoutAKeyAddsNothing(): void {
+		$this->rows['mapping'] = [
+			['allocationPercentage' => 100, 'programmeCode' => 'P1'],
+			['glAccountNumber' => '', 'allocationPercentage' => 100, 'programmeCode' => 'P1'],
+			['glAccountNumber' => '4000', 'allocationPercentage' => 100, 'programmeCode' => 'P2'],
+		];
+		$this->rows['ledger-line'] = [
+			['accountNumber' => '', 'amount' => 500],
+			['amount' => 300],
+			['accountNumber' => '4000', 'amount' => 20],
+		];
+
+		$sums = (new ReportKeyedSum(reader: $this->reader))->sumByGroup(
+			source: $this->source(),
+			call: ['filter' => [], 'groupBy' => 'programmeCode', 'lookup' => self::LOOKUP]
+		);
+
+		$this->assertSame(['P1' => 0.0, 'P2' => 20.0], $sums);
+	}
+
+	public function testANonTextWeightIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('weight');
+
+		ReportKeyedSum::lookup(call: ['lookup' => (['weight' => 100] + self::LOOKUP)]);
+	}
+
+	public function testANonTextRegisterIsRefused(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('register');
+
+		ReportKeyedSum::lookup(call: ['lookup' => (self::LOOKUP + ['register' => 7])]);
+	}
+
 	public function testOnlyTheLinesTheReaderReturnsAreSummed(): void {
 		// The reader answers with the caller's rights: a line the caller may not read is never in its rows.
 		$this->rows['mapping'] = [

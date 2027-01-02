@@ -77,7 +77,7 @@ class ReportKeyedSum {
 		$sums   = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: $call['filter'] ?? [], fields: $fields) as $row) {
 			$group        = (string) ReportRowFields::valueOf(row: $row, field: $groupBy);
-			$matched      = ($totals[(string) ReportRowFields::valueOf(row: $row, field: $lookup['key'])] ?? 0.0);
+			$matched      = ($totals[self::keyOf(row: $row, field: $lookup['key']) ?? ''] ?? 0.0);
 			$sums[$group] = (($sums[$group] ?? 0.0) + ($matched * self::weight(row: $row, lookup: $lookup)));
 		}
 
@@ -100,15 +100,32 @@ class ReportKeyedSum {
 		$fields = [$lookup['foreignKey'], $lookup['field']];
 		$totals = [];
 		foreach ($this->reader->rows(register: $register, schema: $schema, filter: ($lookup['filters'] ?? []), fields: $fields) as $row) {
-			$key   = ReportRowFields::valueOf(row: $row, field: $lookup['foreignKey']);
+			$key   = self::keyOf(row: $row, field: $lookup['foreignKey']);
 			$value = ReportRowFields::valueOf(row: $row, field: $lookup['field']);
 			if ($key !== null && is_numeric($value) === true) {
-				$totals[(string) $key] = (($totals[(string) $key] ?? 0.0) + (float) $value);
+				$totals[$key] = (($totals[$key] ?? 0.0) + (float) $value);
 			}
 		}
 
 		return $totals;
 	}//end totalsByKey()
+
+	/**
+	 * The join key of a row: its field's value as text, or null when the value is missing or empty.
+	 *
+	 * @param array<string, mixed> $row   The row.
+	 * @param string               $field The key field.
+	 *
+	 * @return string|null The key, or null when the row joins nothing.
+	 */
+	private static function keyOf(array $row, string $field): ?string {
+		$key = ReportRowFields::valueOf(row: $row, field: $field);
+		if ($key === null || is_scalar($key) === false || (string) $key === '') {
+			return null;
+		}
+
+		return (string) $key;
+	}//end keyOf()
 
 	/**
 	 * The weight of one counted object: its weight field divided by the divisor, or 1 without a weight field.
@@ -155,6 +172,12 @@ class ReportKeyedSum {
 		$missing = array_diff(['schema', 'key', 'foreignKey', 'field'], array_keys(array_filter($lookup, 'is_string')));
 		if ($missing !== []) {
 			throw new InvalidArgumentException('A lookup metric needs '.implode(', ', $missing));
+		}
+
+		foreach (['weight', 'register'] as $optional) {
+			if (isset($lookup[$optional]) === true && is_string($lookup[$optional]) === false) {
+				throw new InvalidArgumentException('The '.$optional.' of a lookup metric must be a field name');
+			}
 		}
 
 		$divisor = ($lookup['divisor'] ?? 1);
