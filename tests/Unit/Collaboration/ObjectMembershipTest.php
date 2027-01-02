@@ -113,8 +113,7 @@ class ObjectMembershipTest extends TestCase {
 	private function membership(): ObjectMembership {
 		return new ObjectMembership(
 			manager: $this->manager,
-			provider: $this->provider,
-			rights: $this->rights,
+			checks: new \OCA\OpenRegister\Collaboration\MembershipChecks(provider: $this->provider, rights: $this->rights),
 			audit: $this->audit,
 			logger: $this->createMock(LoggerInterface::class)
 		);

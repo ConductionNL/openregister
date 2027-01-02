@@ -18,6 +18,7 @@ use Exception;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\FileService;
@@ -92,10 +93,7 @@ class FilePublishingHandlerTest extends TestCase {
 		);
 
 		$this->handler = new FilePublishingHandler(
-			$this->objectEntityMapper,
-			$this->fileMapper,
-			$this->logger,
-			$this->container,
+			new FilePublishingBasics($this->objectEntityMapper, $this->fileMapper, $this->logger, $this->container),
 			$this->passThroughDigests()
 		);
 
@@ -122,10 +120,7 @@ class FilePublishingHandlerTest extends TestCase {
 	#[Test]
 	public function testSetFileServiceStoresReference(): void {
 		$handler = new FilePublishingHandler(
-			$this->objectEntityMapper,
-			$this->fileMapper,
-			$this->logger,
-			$this->container,
+			new FilePublishingBasics($this->objectEntityMapper, $this->fileMapper, $this->logger, $this->container),
 			$this->passThroughDigests()
 		);
 

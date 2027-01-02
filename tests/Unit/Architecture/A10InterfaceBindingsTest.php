@@ -63,8 +63,7 @@ final class A10InterfaceBindingsTest extends TestCase {
 	 * @var array<class-string, list<string>>
 	 */
 	private const KEPT_CALLERS = [
-		FlowNodeRegistry::class => ['Service/Flow/RegisterFlowNodesEvent.php', 'Service/ProcessesServiceBindings.php'],
-		SlaCalculator::class => ['Service/ProcessesServiceBindings.php'],
+		FlowNodeRegistry::class => ['Service/Flow/RegisterFlowNodesEvent.php'],
 	];
 
 	/**
@@ -104,7 +103,7 @@ final class A10InterfaceBindingsTest extends TestCase {
 	 */
 	#[DataProvider('classes')]
 	public function testTheInterfaceIsBound(string $class): void {
-		$bindings = ProcessesServiceBindings::BINDINGS;
+		$bindings = ProcessesServiceBindings::bindings();
 		$this->assertArrayHasKey(self::CLASSES[$class], $bindings);
 		$this->assertSame($class, $bindings[self::CLASSES[$class]]);
 	}//end testTheInterfaceIsBound()

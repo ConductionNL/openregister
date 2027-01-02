@@ -12,6 +12,7 @@ use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use Exception;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCA\OpenRegister\Service\SettingsService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
@@ -20,6 +21,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use OCP\IConfig;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
@@ -93,7 +95,7 @@ class SettingsServiceDatabaseStatsGoldenTest extends TestCase {
 		}
 
 		$args = [];
-		$given = ['db' => $db, 'logger' => $logger];
+		$given = ['platform' => new SettingsPlatform(config: $this->createMock(IConfig::class), logger: $logger, db: $db)];
 		foreach ((new ReflectionMethod(SettingsService::class, '__construct'))->getParameters() as $param) {
 			$name = $param->getName();
 			if (isset($given[$name]) === true) {

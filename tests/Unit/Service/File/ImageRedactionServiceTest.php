@@ -34,6 +34,7 @@ use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRedactionBookkeeping;
 use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
@@ -137,7 +138,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
@@ -345,7 +346,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
@@ -564,7 +565,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
@@ -1044,7 +1045,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),

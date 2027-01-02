@@ -2926,6 +2926,7 @@ Service/File/AntivirusScan.php,54,Service,Service,Service/File/AntivirusScan.php
 Service/File/AntivirusScannerAdapter.php,167,Service,Service,Service/File/AntivirusScannerAdapter.php,0,,Files
 Service/File/AntivirusScannerInterface.php,43,Service,Service,Service/File/AntivirusScannerInterface.php,0,,Files
 Service/File/ArchiveMemberReader.php,127,Service,Service,Service/File/ArchiveMemberReader.php,0,,Files
+Service/File/ArchiveMembers.php,,Service,,,,,Files
 Service/File/ArchiveMemberVisit.php,,Service,,,,,Files
 Service/File/CreateFileHandler.php,146,Service,Service,Service/File/CreateFileHandler.php,0,189,Files
 Service/File/DeleteFileHandler.php,71,Service,Service,Service/File/DeleteFileHandler.php,0,329,Files
@@ -5296,11 +5297,15 @@ Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
 Service/RetentionRules.php,,Service,,,,,Compliance
+Service/RetentionRuntime.php,,Service,,,,,Compliance
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/RetentionStores.php,,Service,,,,,Compliance
 Service/ScheduledReportDelivery.php,,Service,,,,,Configuration
 Service/ScheduledReportExportQuery.php,,Service,,,,,Configuration
 Service/ScheduledReportExporters.php,,Service,,,,,Configuration
+Service/ScheduledReportKinds.php,,Service,,,,,Configuration
+Service/ScheduledReportMail.php,,Service,,,,,Configuration
+Service/SettingsPlatform.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
@@ -5600,6 +5605,7 @@ Service/File/IImageRegionDetector.php,,Service,,,,,Files
 Service/File/ImageBurner.php,,Service,,,,,Files
 Service/File/ImageDetection.php,,Service,,,,,Files
 Service/File/ImageRedactionRecords.php,,Service,,,,,Files
+Service/File/ImageRedactionBookkeeping.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
 Service/File/ImageRedactionTools.php,,Service,,,,,Files
 Service/File/ImageRegion.php,,Service,,,,,Kernel
@@ -5762,6 +5768,7 @@ Service/Flow/Nodes/TriggerWebhookNode.php,171,Service,Flows,Flows/Service/Flow/N
 Service/Flow/Nodes/WebhookAuthentication.php,62,Service,Flows,Flows/Service/Flow/Nodes/WebhookAuthentication.php,0,,Processes
 Service/Flow/Nodes/TriggerWebhookNodeInterface.php,33,Service,Flows,Flows/Service/Flow/Nodes/TriggerWebhookNodeInterface.php,0,,Processes
 Controller/Support/CodedOptionPage.php,,Controller,,,,,Core
+Service/OwnedWebhookOwners.php,12,Service,Service,Service/OwnedWebhookOwners.php,0,,Integrations
 Service/OwnedWebhookView.php,288,Service,Service,Service/OwnedWebhookView.php,0,,Integrations
 Listener/SourceFetcherRegistrationListener.php,,Listener,,,,,Integrations
 Service/Http/,,Service,,,,,Integrations
@@ -5796,6 +5803,7 @@ Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMo
 Service/File/DocumentStoreMoveOptions.php,60,Service,Service,Service/File/DocumentStoreMoveOptions.php,0,,Core
 Service/File/DocumentMoveTarget.php,51,Service,Service,Service/File/DocumentMoveTarget.php,0,,Core
 Service/File/DocumentRegisterMove.php,10,Service,Service,Service/File/DocumentRegisterMove.php,0,,Core
+Service/File/DocumentShareTagAccess.php,,Service,,,,,Core
 Service/File/DocumentStoreMovePlatform.php,57,Service,Service,Service/File/DocumentStoreMovePlatform.php,0,,Core
 Service/File/DocumentStoreMoveRecords.php,52,Service,Service,Service/File/DocumentStoreMoveRecords.php,0,,Core
 Service/File/DocumentStoreMoveContent.php,47,Service,Service,Service/File/DocumentStoreMoveContent.php,0,,Core
@@ -6332,6 +6340,7 @@ Service/File/FileMetadataChange.php,,Service,,,,,Files
 Service/File/FileNodeHandlers.php,,Service,,,,,Files
 Service/File/FileRename.php,,Service,,,,,Files
 Service/File/FileServicePlatform.php,,Service,,,,,Files
+Service/File/FileServiceSharing.php,,Service,,,,,Files
 Service/File/FileSession.php,,Service,,,,,Files
 Service/File/FileStorageHandlers.php,,Service,,,,,Files
 Service/File/FileTransfer.php,,Service,,,,,Files
@@ -6523,6 +6532,7 @@ Kernel/Contracts/AdministratorCheck.php,63,Kernel,Kernel,Kernel/Contracts/Admini
 Migration/Version1Date20261125013000.php,,Migration,,,,,Platform
 Migration/Version1Date20261126090000.php,,Migration,,,,,Platform
 Collaboration/ObjectMembership.php,,Collaboration,,,,,Platform
+Collaboration/MembershipChecks.php,,Collaboration,,,,,Platform
 Controller/ObjectTransferController.php,,Controller,,,,,Core
 Controller/Support/ObjectTransferInput.php,,Controller,,,,,Core
 Service/Organisation/ObjectGraphTransfer.php,,Service,,,,,Core
@@ -7462,6 +7472,7 @@ Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
 Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
 Service/File/FilePublicShares.php,,Service,,,,,Files
 Service/File/FilePublicationGuard.php,,Service,,,,,Files
+Service/File/FilePublishingBasics.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
@@ -7708,6 +7719,7 @@ Service/Query/QueriedSchema.php,,Service,,,,,Core
 Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/ConfidentialityReading.php,,Service,,,,,Core
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
+Controller/Support/IntegrationEntityCall.php,,Controller,,,,,Integrations
 Service/Credential/CredentialProviderGuard.php,,Service,,,,,Integrations
 Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
@@ -7735,3 +7747,10 @@ Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
+Service/Import/RecordImport/RecordFile.php,,Service,,,,,Core
+Service/Import/RecordImport/RecordImportTarget.php,,Service,,,,,Core
+Service/Import/InstanceSetConfigurationPorts.php,,Service,,,,,Configuration
+Service/Import/ImportSavedMappings.php,,Service,,,,,Configuration
+Service/Import/BaseImportTarget.php,,Service,,,,,Configuration
+Service/Import/BaseImportWriteMode.php,,Service,,,,,Configuration
+Service/Import/BaseColumnLink.php,,Service,,,,,Configuration

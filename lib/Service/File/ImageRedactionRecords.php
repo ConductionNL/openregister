@@ -23,10 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\File;
 
 use OCA\OpenRegister\Db\GdprEntityMapperInterface;
-use OCA\OpenRegister\Files\Db\AnonymisationLogMapper;
 use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Files\Db\EntityRelationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\EntityOrganisationResolverInterface;
 
 /**
  * The stores of the image redaction service: the OCR chunks, the entity relations and
@@ -41,8 +39,7 @@ final class ImageRedactionRecords {
 	 * @param ChunkSourceReaderInterface               $chunks             The file's chunks, where the OCR words are kept.
 	 * @param EntityRelationMapperInterface            $relations          The entity relations.
 	 * @param GdprEntityMapperInterface                $entities           The entities.
-	 * @param AnonymisationLogMapper|null              $runs               Where detection runs are recorded; none records nothing.
-	 * @param EntityOrganisationResolverInterface|null $entityOrganisation The organisation a new entity belongs to.
+	 * @param ImageRedactionBookkeeping|null           $bookkeeping        The run log and the organisation of a new entity, when there are any.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md
 	 */
@@ -50,8 +47,7 @@ final class ImageRedactionRecords {
 		public readonly ChunkSourceReaderInterface $chunks,
 		public readonly EntityRelationMapperInterface $relations,
 		public readonly GdprEntityMapperInterface $entities,
-		public readonly ?AnonymisationLogMapper $runs = null,
-		public readonly ?EntityOrganisationResolverInterface $entityOrganisation = null,
+		public readonly ?ImageRedactionBookkeeping $bookkeeping = null,
 	) {
 	}//end __construct()
 }//end class
