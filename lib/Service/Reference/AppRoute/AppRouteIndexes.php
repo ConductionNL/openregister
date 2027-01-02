@@ -159,6 +159,8 @@ final class AppRouteIndexes {
 	 * The cache key of an app's index: its version and the manifest file's modification time and size.
 	 *
 	 * Reading the file's metadata instead of hashing its contents keeps a cached lookup free of a file read.
+	 * The price: an edit that keeps the size within the filesystem's timestamp resolution, or that lands between
+	 * the read and this key in compiled(), is served from the cache until the next change, the TTL or a version bump.
 	 *
 	 * @param string $appId The app.
 	 * @param string $file  The manifest file.

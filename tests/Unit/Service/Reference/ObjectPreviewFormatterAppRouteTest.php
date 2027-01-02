@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteIndexes;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteObjects;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
 use OCA\OpenRegister\Service\Reference\ObjectPreviewSources;
+use OCA\OpenRegister\Tests\Unit\Support\OneServiceContainer;
 use OCP\App\IAppManager;
 use OCP\ICache;
 use OCP\ICacheFactory;
@@ -193,4 +194,36 @@ final class ObjectPreviewFormatterAppRouteTest extends TestCase {
 	public function testALinkOnAnotherHostIsNotLookedUp(): void {
 		self::assertNull(actual: $this->formatter()->parseReference('https://other.example.com/apps/dossiq/cases/'.self::UUID));
 	}//end testALinkOnAnotherHostIsNotLookedUp()
+
+	/**
+	 * A link on this instance into a fleet app that matches none of its routes parses to nothing.
+	 *
+	 * @return void
+	 */
+	public function testASameHostLinkThatMatchesNoRouteIsNotAnObject(): void {
+		self::assertNull(actual: $this->formatter()->parseReference('https://cloud.example.com/apps/dossiq/unknown/'.self::UUID));
+	}//end testASameHostLinkThatMatchesNoRouteIsNotAnObject()
+
+	/**
+	 * Without the app route resolver in the container, an app link parses to nothing instead of failing.
+	 *
+	 * @return void
+	 */
+	public function testNoResolverInTheContainerParsesToNothing(): void {
+		$urls = $this->createStub(type: IURLGenerator::class);
+		$urls->method('getAbsoluteURL')->willReturn('https://cloud.example.com/');
+		$formatter = new ObjectPreviewFormatter(
+			urlGenerator: $urls,
+			l10n: $this->createStub(type: IL10N::class),
+			sources: new ObjectPreviewSources(
+				container: new OneServiceContainer(id: ObjectOperationsInterface::class, service: $this->createStub(type: ObjectOperationsInterface::class)),
+				deepLinkRegistry: $this->createStub(type: AppDeepLinksInterface::class),
+				schemaMapper: $this->createStub(type: SchemaMapperInterface::class),
+				registerMapper: $this->createStub(type: RegisterMapperInterface::class),
+			),
+			logger: $this->createStub(type: LoggerInterface::class),
+		);
+
+		self::assertNull(actual: $formatter->parseReference('https://cloud.example.com/apps/dossiq/cases/'.self::UUID));
+	}//end testNoResolverInTheContainerParsesToNothing()
 }//end class
