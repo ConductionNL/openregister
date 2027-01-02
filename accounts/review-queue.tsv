@@ -1,3 +1,7 @@
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T12:55:13Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
+ConductionNL/buildiq#3006	6d7c43f1d4f3fcc395b717ebe05f090a9054960e	-	2027-01-02	feature/test-coverage<-feature/2605/connector-reference-test	test(connectors): ConnectorReference reads a binding into its kind and uuid (sli	review
+ConductionNL/buildiq#3007	9777fb1e3d86a0d583663f15351800b644560f1d	-	2027-01-02	feature/test-coverage<-feature/2605/caller-groups-test	test(permissions): CallerGroups reads the caller and the groups from the session	review
 # Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T12:57:53Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/dossiq#10465	8b99d56b5996f67cbe5ffec88a74a36dadd9b4e5	-	2026-12-26	main<-hotfix/mandate-escalation-labels	fix(notifications): label the two mandate escalation rules	review
 ConductionNL/openregister#17246	c1bf17851159fb3c24d2840328986c02d516c897	-	2026-12-26	main<-feature/17195/delegations-screen	feat(delegations): a screen to answer and revoke delegations	review
