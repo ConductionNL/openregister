@@ -30,6 +30,7 @@ use OCA\OpenRegister\Mcp\Attribute\McpToolTitle;
 use OCA\OpenRegister\Search\Controller\Support\AggregationRun;
 use OCA\OpenRegister\Service\ExampleSet\FragmentDeclarations;
 use OCA\OpenRegister\Service\Query\RelatedRowBoundCondition;
+use OCA\OpenRegister\Service\Query\RelatedRowComparison;
 use OCA\OpenRegister\Service\ScheduledReportExportQuery;
 use OCP\IUser;
 use PHPUnit\Framework\TestCase;
@@ -86,12 +87,12 @@ class IndirectOnlyCarriersDirectTest extends TestCase
 
     public function testRelatedRowBoundConditionKeepsAnyValueAndIsReadOnly(): void
     {
-        $condition = new RelatedRowBoundCondition('r.status', ':status0', 'IN', ['open', 'new']);
+        $condition = new RelatedRowBoundCondition('r.status', ':status0', new RelatedRowComparison('IN', ['open', 'new']));
         $this->assertSame('r.status', $condition->left);
         $this->assertSame(':status0', $condition->placeholder);
         $this->assertSame('IN', $condition->operator);
         $this->assertSame(['open', 'new'], $condition->value);
-        $this->assertNull((new RelatedRowBoundCondition('r.x', ':x', 'IS', null))->value);
+        $this->assertNull((new RelatedRowBoundCondition('r.x', ':x', new RelatedRowComparison('IS', null)))->value);
 
         $this->expectException(Error::class);
         $condition->operator = '=';

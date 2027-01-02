@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\IdentifierMatch;
 
+use OCA\OpenRegister\Service\Rbac\IdentifierMatchCaller;
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealFlusherInterface;
@@ -75,8 +76,7 @@ class IdentifierMatchAudit {
 	public function record(IdentifierQuery $query, array $provider, string $property, array $matchedUuids): bool {
 		$this->collector->recordIdentifierMatch(
 			match: new IdentifierMatchReveal(
-				userId: ($this->userSession->getUser()?->getUID() ?? ''),
-				callingApp: $query->callingApp,
+				caller: new IdentifierMatchCaller(userId: ($this->userSession->getUser()?->getUID() ?? ''), callingApp: $query->callingApp),
 				identifier: $query->identifier,
 				property: $property,
 				matchedUuids: $matchedUuids

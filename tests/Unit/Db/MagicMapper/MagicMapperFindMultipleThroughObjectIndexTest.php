@@ -26,7 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper;
-use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexLocator;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCP\DB\IPreparedStatement;
@@ -67,11 +67,11 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 	/**
 	 * A mapper whose table listing returns three magic tables in two registers.
 	 *
-	 * @param ObjectIndexMapper|null $index The object index, or null for none.
+	 * @param ObjectIndexLocator|null $index The object index, or null for none.
 	 *
 	 * @return MagicMapper The mapper.
 	 */
-	private function makeMapper(?ObjectIndexMapper $index): MagicMapper {
+	private function makeMapper(?ObjectIndexLocator $index): MagicMapper {
 		$tables = [
 			['table_name' => 'oc_openregister_table_23_165'],
 			['table_name' => 'oc_openregister_table_23_172'],
@@ -107,7 +107,7 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 			'config'         => $config,
 			'registerMapper' => $this->createMock(RegisterMapper::class),
 			'schemaMapper'   => $this->createMock(SchemaMapper::class),
-			'objectIndex'    => $index,
+			'objectIndexLocator' => $index,
 		];
 		foreach ($values as $name => $value) {
 			$prop = $reflection->getProperty(name: $name);
@@ -147,10 +147,10 @@ class MagicMapperFindMultipleThroughObjectIndexTest extends TestCase {
 	 * @param bool                                   $readable Whether the index is complete.
 	 * @param array<string, list<string>>|RuntimeException $located  What locateUuids() answers or throws.
 	 *
-	 * @return ObjectIndexMapper&MockObject
+	 * @return ObjectIndexLocator&MockObject
 	 */
-	private function index(bool $readable, array|RuntimeException $located=[]): ObjectIndexMapper {
-		$index = $this->createMock(ObjectIndexMapper::class);
+	private function index(bool $readable, array|RuntimeException $located=[]): ObjectIndexLocator {
+		$index = $this->createMock(ObjectIndexLocator::class);
 		$index->method('isReadable')->willReturn($readable);
 		if ($located instanceof RuntimeException) {
 			$index->method('locateUuids')->willThrowException($located);

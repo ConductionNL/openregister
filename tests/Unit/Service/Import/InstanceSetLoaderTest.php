@@ -31,6 +31,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileCarrierInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
+use OCA\OpenRegister\Service\Import\InstanceSetConfigurationPorts;
 use OCA\OpenRegister\Service\Import\InstanceSetLoader;
 use OCA\OpenRegister\Service\Import\InstanceSetUnlistedObjects;
 use OCA\OpenRegister\Service\Import\InstanceSetSerialiser;
@@ -92,7 +93,7 @@ final class InstanceSetLoaderTest extends TestCase {
 			}
 		);
 
-		return new InstanceSetLoader($transfer, $configurations, $files, $appConfig, new InstanceSetUnlistedObjects($objects));
+		return new InstanceSetLoader(new InstanceSetConfigurationPorts($transfer, $configurations), $files, $appConfig, new InstanceSetUnlistedObjects($objects));
 	}
 
 	private function set(): array {
@@ -272,7 +273,7 @@ final class InstanceSetLoaderTest extends TestCase {
 				return new Configuration();
 			}
 		);
-		$loader = new InstanceSetLoader($transfer, $configurations, $this->createMock(ObjectFileCarrierInterface::class), $this->createMock(IAppConfig::class));
+		$loader = new InstanceSetLoader(new InstanceSetConfigurationPorts($transfer, $configurations), $this->createMock(ObjectFileCarrierInterface::class), $this->createMock(IAppConfig::class));
 
 		$loader->load(['format' => InstanceSetSerialiser::FORMAT, 'version' => InstanceSetSerialiser::VERSION, 'registers' => ['school' => ['info' => ['version' => '2.1.0']]]]);
 

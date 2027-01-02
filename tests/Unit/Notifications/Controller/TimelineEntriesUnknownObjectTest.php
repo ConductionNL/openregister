@@ -28,7 +28,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Notifications\Controller\TimelineEntriesController;
 use OCA\OpenRegister\Notifications\Service\Timeline\ReferenceService;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCA\OpenRegister\Service\ObjectService;
@@ -48,7 +48,7 @@ class TimelineEntriesUnknownObjectTest extends TestCase {
 
 	private ObjectService&MockObject $objects;
 
-	private TimelineEntryService&MockObject $entries;
+	private TimelineEntryActions&MockObject $entries;
 
 	private TimelineWriteService&MockObject $writer;
 
@@ -59,7 +59,7 @@ class TimelineEntriesUnknownObjectTest extends TestCase {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn(['message' => 'hello']);
 		$this->objects = $this->createMock(ObjectService::class);
-		$this->entries = $this->createMock(TimelineEntryService::class);
+		$this->entries = $this->createMock(TimelineEntryActions::class);
 		$this->writer = $this->createMock(TimelineWriteService::class);
 		$this->controller = TimelineEntriesControllerFactory::create(
 			$request,

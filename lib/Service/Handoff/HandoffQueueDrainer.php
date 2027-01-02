@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Service\Handoff;
 
 use DateTime;
 use OCA\OpenRegister\Db\HandoffQueueEntry;
-use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\IUser;
 
@@ -40,11 +39,11 @@ use OCP\IUser;
 final class HandoffQueueDrainer {
 
 	/**
-	 * The audit row writer for the dequeue.
+	 * Records each drain's outcome on its entry.
 	 *
-	 * @var HandoffAuditWriter
+	 * @var HandoffDrainMarks
 	 */
-	private readonly HandoffAuditWriter $auditWriter;
+	private readonly HandoffDrainMarks $marks;
 
 	/**
 	 * The handoff execution a parked entry replays.
@@ -69,8 +68,8 @@ final class HandoffQueueDrainer {
 		private readonly HandoffRequesters $requesters,
 		HandoffReplay $replay,
 	) {
-		$this->auditWriter = $replay->auditWriter;
-		$this->handoffs    = $replay->handoffs;
+		$this->marks    = new HandoffDrainMarks(ledger: $ledger, requesters: $requesters, auditWriter: $replay->auditWriter);
+		$this->handoffs = $replay->handoffs;
 	}//end __construct()
 
 	/**
@@ -179,25 +178,12 @@ final class HandoffQueueDrainer {
 
 		$requester = $this->requesters->userManager->get($entry->getRequestingUser());
 		if ($requester === null) {
-			$this->failMissingRequester(entry: $entry);
+			$this->marks->failMissingRequester(entry: $entry);
 			return false;
 		}
 
 		return $this->replayAsRequester(entry: $entry, requester: $requester);
 	}//end drainEntry()
-
-	/**
-	 * Mark an entry failed because the user who parked it no longer exists.
-	 *
-	 * @param HandoffQueueEntry $entry The parked entry.
-	 *
-	 * @return void
-	 */
-	private function failMissingRequester(HandoffQueueEntry $entry): void {
-		$entry->setStatus(HandoffQueueEntry::STATUS_FAILED_PERMISSION);
-		$entry->setLastError('Requesting user no longer exists.');
-		$this->ledger->queueMapper->update(entity: $entry);
-	}//end failMissingRequester()
 
 	/**
 	 * Replay an entry with the session set to its requester, then restore the session user.
@@ -213,10 +199,10 @@ final class HandoffQueueDrainer {
 
 		try {
 			$this->replayEntry(entry: $entry);
-			$this->markDrained(entry: $entry);
+			$this->marks->markDrained(entry: $entry);
 			return true;
 		} catch (\Throwable $e) {
-			$this->markDrainFailed(entry: $entry, error: $e);
+			$this->marks->markDrainFailed(entry: $entry, error: $e);
 			return false;
 		} finally {
 			// Restore the session user the drain started with.
@@ -241,41 +227,4 @@ final class HandoffQueueDrainer {
 			correlationId: $entry->getCorrelationId()
 		);
 	}//end replayEntry()
-
-	/**
-	 * Mark an entry executed and audit the dequeue on its source.
-	 *
-	 * @param HandoffQueueEntry $entry The drained entry.
-	 *
-	 * @return void
-	 */
-	private function markDrained(HandoffQueueEntry $entry): void {
-		$entry->setStatus(HandoffQueueEntry::STATUS_EXECUTED);
-		$entry->setExecutedAt(new DateTime());
-		$entry->setLastError(null);
-		$this->ledger->queueMapper->update(entity: $entry);
-
-		$this->auditWriter->auditDequeued(entry: $entry);
-	}//end markDrained()
-
-	/**
-	 * Mark an entry failed and notify its requester. RBAC re-evaluated at drain time
-	 * refusing is `failed-permission` (never escalate); any other failure is `failed-validation`.
-	 *
-	 * @param HandoffQueueEntry $entry The entry that failed to drain.
-	 * @param \Throwable        $error The failure.
-	 *
-	 * @return void
-	 */
-	private function markDrainFailed(HandoffQueueEntry $entry, \Throwable $error): void {
-		$status = HandoffQueueEntry::STATUS_FAILED_VALIDATION;
-		if ($error instanceof NotAuthorizedException) {
-			$status = HandoffQueueEntry::STATUS_FAILED_PERMISSION;
-		}
-
-		$entry->setStatus($status);
-		$entry->setLastError($error->getMessage());
-		$this->ledger->queueMapper->update(entity: $entry);
-		(new HandoffDrainFailureNotifier(requesters: $this->requesters, ledger: $this->ledger))->notifyDrainFailure(entry: $entry);
-	}//end markDrainFailed()
 }//end class

@@ -20,6 +20,7 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationSlot;
 use OCA\OpenRegister\Search\Service\Search\PlaceholderResolver;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
 use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
@@ -286,11 +287,13 @@ class AggregationRunnerRunGoldenTest extends TestCase {
 		$orgHandler->method('resolveOrganizationScope')->willReturn(['mode' => MagicOrganizationHandler::SCOPE_IN, 'uuids' => ['__none__']]);
 
 		return new AggregationRunner(
-			sources: new AggregationSources(
-				catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magic),
-				db: $db
+			reads: new AggregationReads(
+				sources: new AggregationSources(
+					catalog: new \OCA\OpenRegister\Db\SchemaCatalog(registers: $registerMapper, schemas: $schemaMapper, tables: $magic),
+					db: $db
+				),
+				cache: $cache
 			),
-			cache: $cache,
 			access: new AggregationAccess(
 				permissionHandler: $permissions,
 				organizationHandler: $orgHandler

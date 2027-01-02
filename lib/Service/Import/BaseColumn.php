@@ -47,13 +47,26 @@ final class BaseColumn {
 	public const TYPE_FILE = 'file';
 
 	/**
+	 * For a link column: the name of the linked table.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $linkTable;
+
+	/**
+	 * For a link column: whether a row may link to several rows.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $multiple;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string      $name      The column's name in the source product.
-	 * @param string      $type      One of the TYPE_* constants.
-	 * @param string|null $linkTable For a link column: the name of the linked table.
-	 * @param bool        $multiple  For a link column: whether a row may link to several rows.
-	 * @param bool        $primary   Whether this is the table's primary (display) column.
+	 * @param string              $name    The column's name in the source product.
+	 * @param string              $type    One of the TYPE_* constants.
+	 * @param BaseColumnLink|null $link For a link column: the linked table and whether a row may link to several rows.
+	 * @param bool                $primary Whether this is the table's primary (display) column.
 	 *
 	 * @return void
 	 *
@@ -64,10 +77,11 @@ final class BaseColumn {
 	public function __construct(
 		public readonly string $name,
 		public readonly string $type,
-		public readonly ?string $linkTable=null,
-		public readonly bool $multiple=true,
+		?BaseColumnLink $link=null,
 		public readonly bool $primary=false,
 	) {
+		$this->linkTable = $link?->table;
+		$this->multiple  = ($link?->multiple ?? true);
 	}//end __construct()
 
 	/**

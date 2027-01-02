@@ -29,6 +29,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Files\Service\Sharing;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
+use OCA\OpenRegister\Service\FileServiceInterface;
 use OCP\Files\File;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -43,12 +45,15 @@ class AccessLinkFileFinder {
 	/**
 	 * Constructor.
 	 *
-	 * @param AccessLinkReaderSources $sources The optional file service and file restriction store.
-	 * @param LoggerInterface         $logger  PSR logger.
+	 * @param LoggerInterface           $logger       PSR logger.
+	 * @param FileServiceInterface|null $files        Lists the files in an object's folder, where an attached file lives;
+	 *                                                without it a file link serves only files recorded on the object.
+	 * @param FileRestrictionStore|null $restrictions Refuses a restricted file to a link. Null only in legacy fixtures.
 	 */
 	public function __construct(
-		private readonly AccessLinkReaderSources $sources,
 		private readonly LoggerInterface $logger,
+		private readonly ?FileServiceInterface $files = null,
+		private readonly ?FileRestrictionStore $restrictions = null,
 	) {
 	}//end __construct()
 
@@ -110,11 +115,11 @@ class AccessLinkFileFinder {
 	 */
 	private function folderDescriptor(ObjectEntity $object, string $fileId): ?array {
 		$node = $this->folderFile(object: $object, fileId: $fileId);
-		if ($node === null || $this->sources->files === null) {
+		if ($node === null || $this->files === null) {
 			return null;
 		}
 
-		return $this->sources->files->formatFile(file: $node);
+		return $this->files->formatFile(file: $node);
 	}//end folderDescriptor()
 
 	/**
@@ -183,7 +188,7 @@ class AccessLinkFileFinder {
 	 * @return bool True when the file carries a restriction.
 	 */
 	private function isRestricted(string $fileId): bool {
-		return ctype_digit($fileId) === true && $this->sources->restrictions?->find(fileId: (int)$fileId) !== null;
+		return ctype_digit($fileId) === true && $this->restrictions?->find(fileId: (int)$fileId) !== null;
 	}//end isRestricted()
 
 	/**
@@ -215,12 +220,12 @@ class AccessLinkFileFinder {
 	 * @return iterable<mixed> The nodes.
 	 */
 	private function folderNodes(ObjectEntity $object): iterable {
-		if ($this->sources->files === null) {
+		if ($this->files === null) {
 			return [];
 		}
 
 		try {
-			return $this->sources->files->getFiles(object: $object);
+			return $this->files->getFiles(object: $object);
 		} catch (Throwable $e) {
 			$this->logger->info('[AccessLinkReader] The files of a linked object could not be listed: ' . $e->getMessage());
 			return [];

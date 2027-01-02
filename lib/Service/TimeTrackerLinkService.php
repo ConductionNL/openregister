@@ -55,11 +55,12 @@ use OCA\OpenRegister\Db\TimeTrackerLink;
 use OCA\OpenRegister\Db\TimeTrackerLinkMapperInterface;
 use OCA\OpenRegister\Service\TimeTracker\ClientSearch;
 use OCA\OpenRegister\Service\TimeTracker\EntryRowLookup;
+use OCA\OpenRegister\Service\TimeTracker\EntryRowReader;
 use OCA\OpenRegister\Service\TimeTracker\NewClient;
 use OCA\OpenRegister\Service\TimeTracker\TimeEntry;
+use OCA\OpenRegister\Service\TimeTracker\TimeManagerClients;
 use OCA\OpenRegister\Service\TimeTracker\TimeTrackerEntryInfo;
-use OCP\DB\IResult;
-use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCA\OpenRegister\Service\TimeTracker\TimeTrackerLinkShapes;
 use OCP\IDBConnection;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -92,9 +93,6 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	private const ENTRY_TASK = 'task';
 
 	private const ENTRY_TIME = 'time';
-
-	private const STALE_AFTER = 86400;
-	// 24 hours in seconds.
 
 	/**
 	 * Where each mapper-backed entry kind lives: [mapper class, fallback table]. Time
@@ -131,6 +129,27 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	private readonly TimeTrackerEntryInfo $entryInfo;
 
 	/**
+	 * Creates TimeManager clients and lists them for the picker.
+	 *
+	 * @var TimeManagerClients
+	 */
+	private readonly TimeManagerClients $clients;
+
+	/**
+	 * Reads one TimeManager row by uuid as link metadata.
+	 *
+	 * @var EntryRowReader
+	 */
+	private readonly EntryRowReader $rows;
+
+	/**
+	 * The pure shapes of a stored link.
+	 *
+	 * @var TimeTrackerLinkShapes
+	 */
+	private readonly TimeTrackerLinkShapes $shapes;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TimeTrackerLinkMapperInterface $timeTrackerLinkMapper Persistence for link rows.
@@ -144,12 +163,26 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 */
 	public function __construct(
 		private readonly TimeTrackerLinkMapperInterface $timeTrackerLinkMapper,
-		private readonly IDBConnection $db,
+		IDBConnection $db,
 		private readonly ContainerInterface $container,
 		private readonly LinkServiceRuntimeInterface $runtime,
 	) {
-		$this->entryInfo = new TimeTrackerEntryInfo();
+		$this->wire(db: $db);
 	}//end __construct()
+
+	/**
+	 * Build the helpers the service delegates to: the entry info, the client table, the row reader and the link shapes.
+	 *
+	 * @param IDBConnection $db The database the TimeManager tables live in.
+	 *
+	 * @return void
+	 */
+	private function wire(IDBConnection $db): void {
+		$this->entryInfo = new TimeTrackerEntryInfo();
+		$this->clients   = new TimeManagerClients(db: $db, entryInfo: $this->entryInfo, runtime: $this->runtime);
+		$this->rows      = new EntryRowReader(db: $db, entryInfo: $this->entryInfo, runtime: $this->runtime);
+		$this->shapes    = new TimeTrackerLinkShapes();
+	}//end wire()
 
 	/**
 	 * Whether NC TimeManager is installed + enabled for the current user.
@@ -293,7 +326,8 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 			throw new Exception('Client name is required', 400);
 		}
 
-		$clientUuid = $this->createClient(client: new NewClient(name: $name, uid: $uid));
+		$clientMapper = $this->resolveMapper(class: self::CLIENT_MAPPER) ?? throw new Exception('NC TimeManager is not available', 503);
+		$clientUuid   = $this->clients->create(clientMapper: $clientMapper, client: new NewClient(name: $name, uid: $uid));
 		$info       = ['name' => $name, 'duration' => null, 'billable' => null, 'startedAt' => null];
 		$link       = $this->hydrateLink(entry: new TimeEntry(type: self::ENTRY_CLIENT, id: $clientUuid), info: $info);
 		$target->stamp(link: $link, linkedBy: $uid);
@@ -301,75 +335,9 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 		return $this->timeTrackerLinkMapper->insert($link);
 	}//end createAndLinkClient()
 
-	/**
-	 * Create a TimeManager client row.
-	 *
-	 * @param NewClient $client The client name and its owner.
-	 *
-	 * @return string The new client's uuid.
-	 *
-	 * @throws Exception When TimeManager is unavailable (503) or the insert fails (500).
-	 */
-	private function createClient(NewClient $client): string {
-		$clientMapper = $this->resolveMapper(class: self::CLIENT_MAPPER) ?? throw new Exception('NC TimeManager is not available', 503);
-		try {
-			return $this->insertClient(clientMapper: $clientMapper, client: $client);
-		} catch (Throwable $e) {
-			$this->runtime->logger()->warning('TimeTrackerLinkService::createAndLinkClient failed: ' . $e->getMessage());
-			throw new Exception('Failed to create TimeManager client', 500);
-		}
-	}//end createClient()
 
-	/**
-	 * Insert the client row into TimeManager's table.
-	 *
-	 * @param object    $clientMapper TimeManager's ClientMapper (for its table name).
-	 * @param NewClient $client       The client name and its owner.
-	 *
-	 * @return string The new client's uuid.
-	 */
-	private function insertClient(object $clientMapper, NewClient $client): string {
-		$uuid      = $this->generateUuid();
-		$tableName = $clientMapper->getTableName();
 
-		$qb = $this->db->getQueryBuilder();
-		$qb->insert($tableName)->values($this->namedParameters(qb: $qb, values: $this->clientColumns(client: $client, uuid: $uuid)));
-		$qb->executeStatement();
 
-		return $uuid;
-	}//end insertClient()
-
-	/**
-	 * The column values of a new client row.
-	 *
-	 * @param NewClient $client The client name and its owner.
-	 * @param string    $uuid   The new client's uuid.
-	 *
-	 * @return array<string, string> The columns.
-	 */
-	private function clientColumns(NewClient $client, string $uuid): array {
-		$now = (new DateTime())->format('Y-m-d\TH:i:sP');
-
-		// TimeManager lists rows by status != 'deleted', which a NULL status never passes: '' is its own "live".
-		return ['name' => $client->name, 'user_id' => $client->uid, 'uuid' => $uuid, 'created' => $now, 'changed' => $now, 'commit' => '', 'status' => ''];
-	}//end clientColumns()
-
-	/**
-	 * A named string parameter per column value, in column order.
-	 *
-	 * @param IQueryBuilder        $qb     The query being built.
-	 * @param array<string,string> $values Column => value.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function namedParameters(IQueryBuilder $qb, array $values): array {
-		$params = [];
-		foreach ($values as $column => $value) {
-			$params[$column] = $qb->createNamedParameter($value);
-		}
-
-		return $params;
-	}//end namedParameters()
 
 	/**
 	 * A new link row for the entry, with its cached metadata.
@@ -467,7 +435,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 
 		$results = [];
 		foreach ($links as $link) {
-			$results[] = $this->rowFromLink(link: $this->currentLink(link: $link, uid: $uid));
+			$results[] = $this->shapes->rowFromLink(link: $this->currentLink(link: $link, uid: $uid));
 		}
 
 		return $results;
@@ -497,69 +465,15 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 * @return TimeTrackerLink The (possibly refreshed) link.
 	 */
 	private function currentLink(TimeTrackerLink $link, ?string $uid): TimeTrackerLink {
-		if ($uid !== null && $this->isStale(link: $link) === true) {
+		if ($uid !== null && $this->shapes->isStale(link: $link) === true) {
 			return $this->refreshLink(link: $link, uid: $uid);
 		}
 
 		return $link;
 	}//end currentLink()
 
-	/**
-	 * Convert a TimeTrackerLink into the registry leaf-row shape (the
-	 * three-kind shape the bespoke tab + TimeProvider share).
-	 *
-	 * @param TimeTrackerLink $link Link row.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function rowFromLink(TimeTrackerLink $link): array {
-		$entryType = (string)$link->getEntryType();
-		$id        = $this->entryId(link: $link);
-		$name      = (string)$link->getName();
 
-		$row         = ['id' => $id, 'kind' => $entryType, 'type' => $entryType, 'title' => $name, 'name' => $name];
-		$row         = array_merge($row, $this->cachedColumns(link: $link));
-		$row['url']  = $this->entryDeepLink(entryType: $entryType, id: $id);
-		$row['data'] = $link->jsonSerialize();
 
-		return $row;
-	}//end rowFromLink()
-
-	/**
-	 * The id columns and cached metadata of a link, in leaf-row form.
-	 *
-	 * @param TimeTrackerLink $link Link row.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function cachedColumns(TimeTrackerLink $link): array {
-		return [
-			'clientId' => $link->getClientId(),
-			'taskId' => $link->getTaskId(),
-			'timeId' => $link->getTimeId(),
-			'duration' => $link->getDuration(),
-			'billable' => $link->getBillable(),
-			'startedAt' => $link->getStartedAt()?->format(DateTime::ATOM),
-		];
-	}//end cachedColumns()
-
-	/**
-	 * The upstream entry id carried by the link, per entry type.
-	 *
-	 * @param TimeTrackerLink $link Link row.
-	 *
-	 * @return string
-	 */
-	private function entryId(TimeTrackerLink $link): string {
-		switch ((string)$link->getEntryType()) {
-			case self::ENTRY_TASK:
-				return (string)$link->getTaskId();
-			case self::ENTRY_TIME:
-				return (string)$link->getTimeId();
-			default:
-				return (string)$link->getClientId();
-		}
-	}//end entryId()
 
 	/**
 	 * Return the current user's NC TimeManager clients (picker source).
@@ -580,105 +494,13 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 			return [];
 		}
 
-		return $this->clientPickerRows(rows: $this->fetchClientRows(clientMapper: $clientMapper, search: new ClientSearch(uid: $uid, search: $search)));
+		return $this->clients->pickerRows(clientMapper: $clientMapper, search: new ClientSearch(uid: $uid, search: $search));
 	}//end getAvailableClients()
 
-	/**
-	 * Picker rows for the client rows that carry a uuid.
-	 *
-	 * @param array<int,object> $rows Raw client rows.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function clientPickerRows(array $rows): array {
-		$out = [];
-		foreach ($rows as $row) {
-			$entry = $this->clientPickerRow(row: $row);
-			if ($entry !== null) {
-				$out[] = $entry;
-			}
-		}
 
-		return $out;
-	}//end clientPickerRows()
 
-	/**
-	 * A picker row for one client row, or null when it carries no uuid.
-	 *
-	 * @param object $row Raw client row.
-	 *
-	 * @return array{id:string,kind:string,name:string,title:string}|null
-	 */
-	private function clientPickerRow(object $row): ?array {
-		$uuid = $this->entryInfo->stringProperty(row: $row, property: 'uuid');
-		$name = $this->entryInfo->stringProperty(row: $row, property: 'name');
-		if ($uuid === '') {
-			return null;
-		}
 
-		return ['id' => $uuid, 'kind' => self::ENTRY_CLIENT, 'name' => $name, 'title' => $name];
-	}//end clientPickerRow()
 
-	/**
-	 * The user's client rows, or none when the read fails.
-	 *
-	 * @param object       $clientMapper TimeManager's ClientMapper (for its table name).
-	 * @param ClientSearch $search       The user and the optional name filter.
-	 *
-	 * @return array<int, object> The rows.
-	 */
-	private function fetchClientRows(object $clientMapper, ClientSearch $search): array {
-		try {
-			$tableName = $clientMapper->getTableName();
-			return $this->fetchObjects(result: $this->clientsQuery(tableName: $tableName, search: $search)->executeQuery());
-		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('TimeTrackerLinkService::fetchClientRows failed: ' . $e->getMessage());
-			return [];
-		}
-	}//end fetchClientRows()
-
-	/**
-	 * The query for the user's clients, filtered by name when asked.
-	 *
-	 * @param string       $tableName The client table.
-	 * @param ClientSearch $search    The user and the optional name filter.
-	 *
-	 * @return IQueryBuilder The query.
-	 */
-	private function clientsQuery(string $tableName, ClientSearch $search): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($tableName)
-			->where($qb->expr()->eq('user_id', $qb->createNamedParameter($search->uid)));
-
-		if ($search->search !== null && $search->search !== '') {
-			$pattern = '%' . $this->db->escapeLikeParameter($search->search) . '%';
-			$qb->andWhere($qb->expr()->iLike('name', $qb->createNamedParameter($pattern)));
-		}
-
-		$qb->orderBy('name', 'ASC');
-
-		return $qb;
-	}//end clientsQuery()
-
-	/**
-	 * Every row of a result as an object, closing the cursor afterwards.
-	 *
-	 * @param IResult $result The query result.
-	 *
-	 * @return array<int,object>
-	 */
-	private function fetchObjects(IResult $result): array {
-		$rows = [];
-		$row  = $result->fetch();
-		while ($row !== false) {
-			$rows[] = (object)$row;
-			$row    = $result->fetch();
-		}
-
-		$result->closeCursor();
-		return $rows;
-	}//end fetchObjects()
 
 	/**
 	 * Reconcile every persisted link row's denormalised entry metadata
@@ -816,18 +638,6 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 		}
 	}//end saveReconciled()
 
-	/**
-	 * Whether a link row's cache is older than the stale window.
-	 *
-	 * @param TimeTrackerLink $link The link row.
-	 *
-	 * @return bool
-	 */
-	private function isStale(TimeTrackerLink $link): bool {
-		$linkedAt = $link->getLinkedAt();
-
-		return $linkedAt === null || (time() - $linkedAt->getTimestamp()) > self::STALE_AFTER;
-	}//end isStale()
 
 	/**
 	 * Refresh a link row's cached entry metadata in place.
@@ -846,7 +656,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 			return $link;
 		}
 
-		$this->applyCachedInfo(link: $link, info: $info);
+		$this->shapes->applyCachedInfo(link: $link, info: $info);
 		$link->setLinkedAt(new DateTime());
 
 		try {
@@ -866,26 +676,9 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 * @return array<string, mixed>|null The entry info, or null when not found.
 	 */
 	private function fetchLinkInfo(TimeTrackerLink $link, string $uid): ?array {
-		return $this->fetchEntryInfo(entry: new TimeEntry(type: (string)$link->getEntryType(), id: $this->entryId(link: $link)), uid: $uid);
+		return $this->fetchEntryInfo(entry: new TimeEntry(type: (string)$link->getEntryType(), id: $this->shapes->entryId(link: $link)), uid: $uid);
 	}//end fetchLinkInfo()
 
-	/**
-	 * Overwrite the cached metadata with upstream info; a missing name or value keeps the cached one.
-	 *
-	 * @param TimeTrackerLink     $link The link row.
-	 * @param array<string,mixed> $info Normalised upstream info.
-	 *
-	 * @return void
-	 */
-	private function applyCachedInfo(TimeTrackerLink $link, array $info): void {
-		if (($info['name'] ?? '') !== '') {
-			$link->setName((string)$info['name']);
-		}
-
-		$link->setDuration($info['duration'] ?? $link->getDuration());
-		$link->setBillable($info['billable'] ?? $link->getBillable());
-		$link->setStartedAt($info['startedAt'] ?? $link->getStartedAt());
-	}//end applyCachedInfo()
 
 	/**
 	 * Read one TimeManager entry, as the user.
@@ -896,7 +689,7 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 	 * @return array<string, mixed>|null The entry info, or null when not found.
 	 */
 	private function fetchEntryInfo(TimeEntry $entry, string $uid): ?array {
-		return $this->fetchRow(lookup: new EntryRowLookup(table: $this->entryTable(entryType: $entry->type), uuid: $entry->id, uid: $uid));
+		return $this->rows->fetchRow(lookup: new EntryRowLookup(table: $this->entryTable(entryType: $entry->type), uuid: $entry->id, uid: $uid));
 	}//end fetchEntryInfo()
 
 	/**
@@ -935,93 +728,8 @@ class TimeTrackerLinkService implements TimeTrackerLinkServiceInterface {
 		}
 	}//end tableOf()
 
-	/**
-	 * Read one row by uuid and normalise it.
-	 *
-	 * @param EntryRowLookup $lookup The table, uuid and user.
-	 *
-	 * @return array<string, mixed>|null The normalised row, or null when not found.
-	 */
-	private function fetchRow(EntryRowLookup $lookup): ?array {
-		$row = $this->queryRowByUuid(lookup: $lookup);
-		if ($row === null) {
-			return null;
-		}
 
-		return $this->entryInfo->fromRow(row: $row);
-	}//end fetchRow()
 
-	/**
-	 * Read one row by uuid, restricted to the user's rows.
-	 *
-	 * @param EntryRowLookup $lookup The table, uuid and user.
-	 *
-	 * @return object|null The row, or null when absent or unreadable.
-	 */
-	private function queryRowByUuid(EntryRowLookup $lookup): ?object {
-		try {
-			$result = $this->rowByUuidQuery(lookup: $lookup)->executeQuery();
-			$row    = $result->fetch();
-			$result->closeCursor();
 
-			if ($row === false) {
-				return null;
-			}
 
-			return (object)$row;
-		} catch (Throwable $e) {
-			$this->runtime->logger()->debug('TimeTrackerLinkService::queryRowByUuid failed: ' . $e->getMessage());
-			return null;
-		}
-	}//end queryRowByUuid()
-
-	/**
-	 * The query for one row by uuid, restricted to the user's rows.
-	 *
-	 * @param EntryRowLookup $lookup The table, uuid and user.
-	 *
-	 * @return IQueryBuilder The query.
-	 */
-	private function rowByUuidQuery(EntryRowLookup $lookup): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($lookup->table)
-			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($lookup->uuid)))
-			->andWhere($qb->expr()->eq('user_id', $qb->createNamedParameter($lookup->uid)))
-			->setMaxResults(1);
-
-		return $qb;
-	}//end rowByUuidQuery()
-
-	/**
-	 * Build the NC TimeManager deep link for an entry.
-	 *
-	 * @param string $entryType Entry kind.
-	 * @param string $id Upstream entry uuid.
-	 *
-	 * @return string
-	 */
-	private function entryDeepLink(string $entryType, string $id): string {
-		switch ($entryType) {
-			case self::ENTRY_TASK:
-				return '/index.php/apps/timemanager/tasks/' . $id;
-			case self::ENTRY_TIME:
-				return '/index.php/apps/timemanager/times/' . $id;
-			default:
-				return '/index.php/apps/timemanager/clients/' . $id;
-		}
-	}//end entryDeepLink()
-
-	/**
-	 * Generate a v4 uuid for new TimeManager rows.
-	 *
-	 * @return string
-	 */
-	private function generateUuid(): string {
-		$data = random_bytes(16);
-		$data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
-		$data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
-
-		return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
-	}//end generateUuid()
 }//end class

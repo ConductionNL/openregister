@@ -19,6 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\TypedImage;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -39,8 +40,8 @@ final class BurnArgumentsTest extends TestCase {
 	}
 
 	public function testFileRegionsKeepTheRegionsInOrderAndTheFileName(): void {
-		$first  = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], 'PERSON', 0.9, 'ocr-text');
-		$second = new ImageRegion(2, ['x' => 0.5, 'y' => 0.5, 'w' => 0.5, 'h' => 0.5], 'SIGNATURE', 0.8, 'ocr-text');
+		$first  = new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
+		$second = new ImageRegion(page: 2, box: ['x' => 0.5, 'y' => 0.5, 'w' => 0.5, 'h' => 0.5], entityType: 'SIGNATURE', finding: new RegionFinding(confidence: 0.8, source: 'ocr-text'));
 
 		$regions = new FileRegions(regions: [$first, $second], fileName: 'scan.tif');
 

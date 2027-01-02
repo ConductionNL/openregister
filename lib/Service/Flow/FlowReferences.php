@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow;
 
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -107,7 +108,7 @@ class FlowReferences {
 			return null;
 		}
 
-		return new FlowSelection(organisation: (string)$organisation, slug: $slug);
+		return new FlowSelection(columns: new FlowColumns(organisation: (string)$organisation, slug: $slug));
 	}//end selectionFor()
 
 	/**

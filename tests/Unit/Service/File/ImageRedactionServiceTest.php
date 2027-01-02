@@ -34,10 +34,12 @@ use OCA\OpenRegister\Files\Db\ChunkSourceReaderInterface;
 use OCA\OpenRegister\Service\Anonymisation\PipelineSteps;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\ImageBurner;
+use OCA\OpenRegister\Service\File\ImageRedactionBookkeeping;
 use OCA\OpenRegister\Service\File\ImageRedactionRecords;
 use OCA\OpenRegister\Service\File\ImageRedactionService;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWordLocator;
@@ -137,7 +139,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
@@ -345,7 +347,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
@@ -564,7 +566,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),
@@ -725,7 +727,7 @@ final class ImageRedactionServiceTest extends TestCase {
 	}//end testADetectorThatDoesNotNameItsClassesLeavesThemUnknown()
 
 	public function testARegionIsUniformFillAfterBurning(): void {
-		$region = new ImageRegion(null, ['x' => 0.25, 'y' => 0.25, 'w' => 0.5, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: null, box: ['x' => 0.25, 'y' => 0.25, 'w' => 0.5, 'h' => 0.25], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		$this->service()->redactImage($this->file('form.png', 'image/png', self::gradient(100, 80, 'png')), [$region]);
 
@@ -736,7 +738,7 @@ final class ImageRedactionServiceTest extends TestCase {
 	}//end testARegionIsUniformFillAfterBurning()
 
 	public function testAJpegRegionReadsBackAsOneColour(): void {
-		$region = new ImageRegion(1, ['x' => 0.3, 'y' => 0.3, 'w' => 0.2, 'h' => 0.2], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: 1, box: ['x' => 0.3, 'y' => 0.3, 'w' => 0.2, 'h' => 0.2], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		$this->service()->redactImage($this->file('photo.jpg', 'image/jpeg', self::gradient(160, 160, 'jpeg')), [$region]);
 
@@ -760,7 +762,7 @@ final class ImageRedactionServiceTest extends TestCase {
 	}//end testExifAndXmpAreGone()
 
 	public function testAnUnburnableRegionLeavesNoOutput(): void {
-		$region = new ImageRegion(null, ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: null, box: ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		try {
 			$this->service()->redactImage($this->file('broken.png', 'image/png', "\x89PNG corrupt"), [$region]);
@@ -775,7 +777,7 @@ final class ImageRedactionServiceTest extends TestCase {
 	public function testATiffScanIsBurnedAndItsMetadataIsGone(): void {
 		$scan = (string)file_get_contents(__DIR__ . '/../../../fixtures/tiff/rgb-lzw-xmp.tif');
 		$this->assertStringContainsString('Jan Jansen', $scan, 'The fixture names a person in its metadata.');
-		$region = new ImageRegion(null, ['x' => 0.25, 'y' => 0.2, 'w' => 0.5, 'h' => 0.5], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: null, box: ['x' => 0.25, 'y' => 0.2, 'w' => 0.5, 'h' => 0.5], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		$this->service()->redactImage($this->file('scan.tif', 'image/tiff', $scan), [$region]);
 
@@ -793,7 +795,7 @@ final class ImageRedactionServiceTest extends TestCase {
 	}//end testATiffScanIsBurnedAndItsMetadataIsGone()
 
 	public function testARegionOnAPageAStandaloneImageDoesNotHaveIsRefused(): void {
-		$region = new ImageRegion(3, ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], 'FACE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: 3, box: ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		$this->expectException(ImageRegionNotBurnableException::class);
 		$this->expectExceptionMessage('region FACE on page 3');
@@ -825,7 +827,7 @@ final class ImageRedactionServiceTest extends TestCase {
 
 	public function testAnImageOnlyPdfPageIsBurnedNotOverlaid(): void {
 		$scan = PdfImageFixture::onePage(PdfImageFixture::jpegImage());
-		$region = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		$this->service()->redactImage($this->file('scan.pdf', 'application/pdf', $scan), [$region]);
 
@@ -837,7 +839,7 @@ final class ImageRedactionServiceTest extends TestCase {
 	}//end testAnImageOnlyPdfPageIsBurnedNotOverlaid()
 
 	public function testAPdfRegionThatCannotBeBurnedLeavesNoOutput(): void {
-		$region = new ImageRegion(3, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: 3, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		try {
 			$this->service()->redactImage($this->file('scan.pdf', 'application/pdf', PdfImageFixture::onePage(PdfImageFixture::jpegImage())), [$region]);
@@ -869,7 +871,7 @@ final class ImageRedactionServiceTest extends TestCase {
 		$second = self::gradient(80, 80, 'png');
 		$document = '<w:document>Jan Jansen</w:document>';
 		$docx = self::archive(['word/document.xml' => $document, 'word/media/image1.png' => $first, 'word/media/image2.png' => $second]);
-		$region = new ImageRegion(2, ['x' => 0.25, 'y' => 0.25, 'w' => 0.5, 'h' => 0.5], 'SIGNATURE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: 2, box: ['x' => 0.25, 'y' => 0.25, 'w' => 0.5, 'h' => 0.5], entityType: 'SIGNATURE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		$this->service()->redactImage(
 			$this->file('letter.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', $docx),
@@ -886,7 +888,7 @@ final class ImageRedactionServiceTest extends TestCase {
 	public function testATiffInsideADocxIsBurned(): void {
 		$tiff = (string)file_get_contents(__DIR__ . '/../../../fixtures/tiff/grey-lzw.tif');
 		$docx = self::archive(['word/document.xml' => '<w:document/>', 'word/media/image1.tif' => $tiff]);
-		$region = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.1], 'SIGNATURE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.1], entityType: 'SIGNATURE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		$this->service()->redactImage(
 			$this->file('scan.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', $docx),
@@ -905,7 +907,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				'Pictures/photo.jpg' => self::gradient(64, 64, 'jpeg'),
 			]
 		);
-		$region = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], 'FACE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		$this->service()->redactImage($this->file('note.odt', 'application/vnd.oasis.opendocument.text', $odt), [$region]);
 
@@ -916,7 +918,7 @@ final class ImageRedactionServiceTest extends TestCase {
 
 	public function testARegionAddressingNoImageOfTheDocumentLeavesNoOutput(): void {
 		$docx = self::archive(['word/document.xml' => '<w:document/>', 'word/media/image1.png' => self::gradient(10, 10, 'png')]);
-		$region = new ImageRegion(2, ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], 'FACE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: 2, box: ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		try {
 			$this->service()->redactImage($this->file('a.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', $docx), [$region]);
@@ -930,7 +932,7 @@ final class ImageRedactionServiceTest extends TestCase {
 
 	public function testAMediaFormatThatCannotBeBurnedLeavesNoOutput(): void {
 		$docx = self::archive(['word/document.xml' => '<w:document/>', 'word/media/image1.emf' => 'EMF bytes']);
-		$region = new ImageRegion(1, ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], 'FACE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: 1, box: ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		try {
 			$this->service()->redactImage($this->file('a.docx', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', $docx), [$region]);
@@ -1044,7 +1046,7 @@ final class ImageRedactionServiceTest extends TestCase {
 				chunks: $this->chunks,
 				relations: $this->relations,
 				entities: $this->entities,
-				runs: $this->runs
+				bookkeeping: new ImageRedactionBookkeeping(runs: $this->runs)
 			),
 			tools: new ImageRedactionTools(
 				detectors: new ImageRegionDetectorRegistry($this->anonymiq),

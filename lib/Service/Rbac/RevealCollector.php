@@ -188,14 +188,14 @@ class RevealCollector {
 	public function recordIdentifierMatch(IdentifierMatchReveal $match, RevealScope $scope=new RevealScope()): void {
 		$this->pending['match|' . count($this->pending) . '|' . bin2hex(random_bytes(4))] = [
 			'action' => self::ACTION,
-			'user' => $match->userId,
+			'user' => $match->caller->userId,
 			'object' => ($match->matchedUuids[0] ?? ''),
 			'property' => $match->property,
 			'schema' => $scope->schemaId,
 			'register' => $scope->registerId,
 			'match' => [
 				'identifier' => $match->identifier,
-				'callingApp' => $match->callingApp,
+				'callingApp' => $match->caller->callingApp,
 				'matched' => count($match->matchedUuids),
 			],
 		];

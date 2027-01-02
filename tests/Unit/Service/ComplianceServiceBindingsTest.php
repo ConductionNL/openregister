@@ -45,6 +45,35 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	private const ROOT = __DIR__ . '/../../..';
 
 	/**
+	 * The map is read from the JSON file beside the class, one pair per interface.
+	 *
+	 * A JSON object keeps only the last of two equal keys, so a duplicated
+	 * interface would drop a binding without an error; the raw file is counted.
+	 *
+	 * @return void
+	 */
+	public function testTheMapIsReadFromItsJsonFile(): void {
+		$raw     = (string) file_get_contents(filename: ComplianceServiceBindings::MAP_FILE);
+		$decoded = json_decode(json: $raw, associative: true, depth: 2, flags: JSON_THROW_ON_ERROR);
+
+		$this->assertSame(expected: $decoded, actual: ComplianceServiceBindings::bindings());
+		$this->assertSame(expected: count(value: $decoded), actual: preg_match_all(pattern: '/^\s*"[^"]+":\s*"/m', subject: $raw));
+		foreach ($decoded as $interface => $class) {
+			$this->assertTrue(condition: interface_exists(interface: $interface) || class_exists(class: $interface), message: $interface . ' exists');
+			$this->assertTrue(condition: class_exists(class: $class), message: $class . ' exists');
+		}
+	}//end testTheMapIsReadFromItsJsonFile()
+
+	/**
+	 * The registrar serves the same map as the bindings class.
+	 *
+	 * @return void
+	 */
+	public function testTheRegistrarServesTheSameMap(): void {
+		$this->assertSame(ComplianceServiceBindings::bindings(), ComplianceServiceRegistrar::bindings());
+	}//end testTheRegistrarServesTheSameMap()
+
+	/**
 	 * ComplianceServiceRegistrar aliases every entry of the Compliance map.
 	 *
 	 * @return void
@@ -54,8 +83,8 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		ComplianceServiceRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertNotSame([], ComplianceServiceBindings::BINDINGS);
-		$this->assertSame(ComplianceServiceBindings::BINDINGS, array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
+		$this->assertNotSame([], ComplianceServiceBindings::bindings());
+		$this->assertSame(ComplianceServiceBindings::bindings(), array_intersect_key($aliases, ComplianceServiceBindings::bindings()));
 	}//end testComplianceServiceRegistrarAliasesEveryEntry()
 
 	/**
@@ -64,7 +93,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryInterfaceIsImplementedByItsClass(): void {
-		foreach (ComplianceServiceBindings::BINDINGS as $interface => $class) {
+		foreach (ComplianceServiceBindings::bindings() as $interface => $class) {
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryInterfaceIsImplementedByItsClass()
@@ -78,7 +107,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		(new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);
 
-		foreach (ComplianceServiceBindings::BINDINGS as $interface => $class) {
+		foreach (ComplianceServiceBindings::bindings() as $interface => $class) {
 			$targets = array_column(array_filter($context->aliases, static fn (array $alias): bool => $alias['alias'] === $interface), 'target');
 			$this->assertSame([$class], $targets, $interface . ' is aliased once, to ' . $class);
 			$this->assertNotContains($interface, $context->services, $interface . ' has no factory of its own');
@@ -95,7 +124,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 		ContractBindings::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertSame([], array_intersect_key($aliases, ComplianceServiceBindings::BINDINGS));
+		$this->assertSame([], array_intersect_key($aliases, ComplianceServiceBindings::bindings()));
 	}//end testContractBindingsDoesNotRegisterThemAgain()
 
 	/**
@@ -106,7 +135,7 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	public function testEveryClassCountsToCompliance(): void {
 		[$files, $dirs] = $this->csvRows();
 		$elsewhere      = [];
-		foreach (ComplianceServiceBindings::BINDINGS as $class) {
+		foreach (ComplianceServiceBindings::bindings() as $class) {
 			$path = 'lib/' . str_replace('\\', '/', substr($class, strlen('OCA\\OpenRegister\\'))) . '.php';
 			$area = $files[$path] ?? $this->directoryArea(path: $path, dirs: $dirs);
 			if ($area !== 'Compliance') {
@@ -123,9 +152,9 @@ final class ComplianceServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoOtherServiceMapListsAComplianceId(): void {
-		$others = (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS);
+		$others = (ContractBindings::bindings() + CoreServiceBindings::BINDINGS + ProcessesServiceBindings::bindings());
 
-		$this->assertSame([], array_intersect_key(ComplianceServiceBindings::BINDINGS, $others));
+		$this->assertSame([], array_intersect_key(ComplianceServiceBindings::bindings(), $others));
 	}//end testNoOtherServiceMapListsAComplianceId()
 
 	/**

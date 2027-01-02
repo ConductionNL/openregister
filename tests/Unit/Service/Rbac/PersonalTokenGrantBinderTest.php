@@ -32,6 +32,7 @@ use OCA\OpenRegister\Exception\AuthenticationException;
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantBinder;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenGrantStore;
+use OCA\OpenRegister\Service\Rbac\PersonalTokenSession;
 use OCA\OpenRegister\Service\Rbac\TokenGrant;
 use OCA\OpenRegister\Service\Rbac\TokenGrantRateLimiter;
 use OCA\OpenRegister\Service\Rbac\TokenGrantReach;
@@ -51,6 +52,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonalTokenGrantBinder::class)]
 #[UsesClass(PersonalTokenGrantStore::class)]
+#[UsesClass(PersonalTokenSession::class)]
 #[UsesClass(TokenGrant::class)]
 #[UsesClass(TokenGrantReach::class)]
 #[UsesClass(TokenGrantTerms::class)]
@@ -109,7 +111,7 @@ final class PersonalTokenGrantBinderTest extends TestCase {
 		$factory->method('isAvailable')->willReturn(true);
 		$factory->method('createDistributed')->willReturn($cache);
 
-		return new PersonalTokenGrantBinder($session, $provider, new PersonalTokenGrantStore($config), $this->source, $factory);
+		return new PersonalTokenGrantBinder(new PersonalTokenSession($session, $provider), new PersonalTokenGrantStore($config), $this->source, $factory);
 	}//end binder()
 
 	private function storeGrant(string $uid, string $tokenId, array $grant): void {
@@ -198,7 +200,7 @@ final class PersonalTokenGrantBinderTest extends TestCase {
 		$provider = $this->createMock(ITokenProvider::class);
 		$provider->expects($this->never())->method('getToken');
 		$store = new PersonalTokenGrantStore($this->createMock(IConfig::class));
-		$binder = new PersonalTokenGrantBinder($session, $provider, $store, $this->source, $this->createMock(ICacheFactory::class));
+		$binder = new PersonalTokenGrantBinder(new PersonalTokenSession($session, $provider), $store, $this->source, $this->createMock(ICacheFactory::class));
 
 		$this->assertFalse($binder->isTokenRequest());
 		$this->assertNull($binder->bind(1000));
