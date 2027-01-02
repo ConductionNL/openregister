@@ -46,7 +46,6 @@ use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Db\Schema\DeclaredActions;
 use OCP\IUser;
 use OCA\OpenRegister\Event\ActionEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
@@ -69,11 +68,9 @@ use OCA\OpenRegister\Service\Rbac\TokenGrantUse;
 use OCA\OpenRegister\Service\Rbac\DenyEnforcementMode;
 use OCA\OpenRegister\Service\Rbac\DenyResolver;
 use OCA\OpenRegister\Service\Rbac\DenyResolverInterface;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixCompiler;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixPersonValues;
-use OCA\OpenRegister\Service\Rbac\DepartmentMatrixValidator;
 use OCA\OpenRegister\Service\Rbac\McpScope;
 use OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps;
+use OCA\OpenRegister\Service\Object\Permission\DepartmentMatrixScopes;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantResolver;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
@@ -232,19 +229,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 */
 	private bool $lastRefusalFinal = false;
 
-	/**
-	 * The person-source reader for department matrices, built on first use.
-	 *
-	 * @var DepartmentMatrixPersonValues|null
-	 */
-	private ?DepartmentMatrixPersonValues $personValues = null;
 
 	/**
-	 * The asker of app-contributed matrix rows, built on first use.
+	 * Compiles and previews department matrices; built on first use.
 	 *
-	 * @var MatrixRowsFromApps|null
+	 * @var DepartmentMatrixScopes|null
 	 */
-	private ?MatrixRowsFromApps $matrixRowsFromApps = null;
+	private ?DepartmentMatrixScopes $departmentMatrix = null;
 
 	/**
 	 * The canonical action verbs the static rule chain knows.
@@ -4414,59 +4405,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	private function compileDepartmentMatrix(?array $authorization, Schema $schema): ?array {
-		$matrix = ($authorization[DepartmentMatrixCompiler::KEY] ?? null);
-		if (is_array($matrix) === false) {
-			return $authorization;
-		}
-
-		try {
-			$compiler = new DepartmentMatrixCompiler(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
-			$compiled = $this->compiledMatrixRules(compiler: $compiler, matrix: $this->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix));
-			return $compiler->merge(authorization: $authorization, compiled: $compiled);
-		} catch (\Throwable $e) {
-			$this->logMatrixCompileFailure(error: $e);
-			return $authorization;
-		}
+		return $this->departmentMatrix()->compile(
+			authorization: $authorization,
+			schema: $schema,
+			caller: fn (): ?string => $this->callerId(userId: null),
+			groupsOf: fn (?string $userId): array => $this->groupsOf(userId: $userId)
+		);
 	}//end compileDepartmentMatrix()
-
-	/**
-	 * The rules a matrix (its app rows added) compiles to for the caller's own values.
-	 *
-	 * @param DepartmentMatrixCompiler $compiler The compiler, for the schema's declared actions.
-	 * @param array<string, mixed>     $matrix   The matrix declaration with its app rows.
-	 *
-	 * @return array<string, mixed> The compiled rules, by action.
-	 */
-	private function compiledMatrixRules(DepartmentMatrixCompiler $compiler, array $matrix): array {
-		$userId = $this->callerId(userId: null);
-
-		return $compiler->compile(matrix: $matrix, ownValues: $this->matrixOwnValues(matrix: $matrix, userId: $userId));
-	}//end compiledMatrixRules()
-
-	/**
-	 * A user's own values for a matrix: the union of both declared sources.
-	 *
-	 * The group values do not depend on the schema's declared actions, so a plain compiler reads them.
-	 *
-	 * @param array<string, mixed> $matrix The matrix declaration.
-	 * @param string|null          $userId The user, or null for none.
-	 *
-	 * @return list<string>
-	 */
-	private function matrixOwnValues(array $matrix, ?string $userId): array {
-		$source = self::matrixUserSource(matrix: $matrix);
-
-		// Both sources may be declared; the caller's own values are the
-		// union. The person source is read only when it is declared.
-		$ownValues = (new DepartmentMatrixCompiler())->valuesFromGroups(source: $source, userGroups: $this->groupsOf(userId: $userId));
-		if (trim((string)($source['schema'] ?? '')) !== '') {
-			$ownValues = array_values(
-				array_unique(array_merge($ownValues, $this->personValues()->valuesFor(source: $source, userId: $userId)))
-			);
-		}
-
-		return array_values($ownValues);
-	}//end matrixOwnValues()
 
 	/**
 	 * The scopes a schema's department matrix compiles to for one user.
@@ -4485,47 +4430,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 */
 	#[\Override]
 	public function previewDepartmentMatrix(Schema $schema, IUser $user): array {
-		$matrix = ($schema->getAuthorization()[DepartmentMatrixCompiler::KEY] ?? null);
-		if (is_array($matrix) === false) {
-			return ['values' => [], 'scopes' => []];
-		}
-
-		$compiler = new DepartmentMatrixCompiler(declaredActions: (new DeclaredActions())->names(configuration: $schema->getConfiguration()));
-		$matrix = $this->matrixRowsFromApps()->withAppRows(schema: $schema, matrix: $matrix);
-		$values = $this->matrixOwnValues(matrix: $matrix, userId: $user->getUID());
-
-		return ['values' => $values, 'scopes' => $compiler->compile(matrix: $matrix, ownValues: $values)];
-	}//end previewDepartmentMatrix()
-
-	/**
-	 * The matrix's user source, or null when it does not declare one as a map.
-	 *
-	 * @param array<string, mixed> $matrix The matrix declaration.
-	 *
-	 * @return array<string, mixed>|null The user source.
-	 */
-	private static function matrixUserSource(array $matrix): ?array {
-		$source = $matrix['userSource'] ?? null;
-		if (is_array($source) === false) {
-			return null;
-		}
-
-		return $source;
-	}//end matrixUserSource()
-
-	/**
-	 * Log a department matrix that could not be compiled.
-	 *
-	 * @param \Throwable $error Why it could not be compiled.
-	 *
-	 * @return void
-	 */
-	private function logMatrixCompileFailure(\Throwable $error): void {
-		$this->data->logger->error(
-			message: '[PermissionHandler] Could not compile a department matrix; the schema keeps its own rules',
-			context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+		return $this->departmentMatrix()->preview(
+			schema: $schema,
+			userId: $user->getUID(),
+			groupsOf: fn (?string $userId): array => $this->groupsOf(userId: $userId)
 		);
-	}//end logMatrixCompileFailure()
+	}//end previewDepartmentMatrix()
 
 	/**
 	 * The asker of app-contributed matrix rows, built once.
@@ -4540,32 +4450,19 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 */
 	#[\Override]
 	public function matrixRowsFromApps(): MatrixRowsFromApps {
-		$this->matrixRowsFromApps ??= new MatrixRowsFromApps(
-			dispatcher: $this->rules->eventDispatcher,
-			validator: new DepartmentMatrixValidator(),
-			logger: $this->data->logger
-		);
-
-		return $this->matrixRowsFromApps;
+		return $this->departmentMatrix()->rowsFromApps();
 	}//end matrixRowsFromApps()
 
 	/**
-	 * The reader of a matrix user's own values from a person schema, built once.
+	 * The department matrix compiler for this handler's services; built on first use.
 	 *
-	 * @return DepartmentMatrixPersonValues The reader.
-	 *
-	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-a-schema-declares-a-department-by-role-matrix-keyed-on-an-object-field
+	 * @return DepartmentMatrixScopes The compiler.
 	 */
-	private function personValues(): DepartmentMatrixPersonValues {
-		$this->personValues ??= new DepartmentMatrixPersonValues(
-			schemas: $this->data->schemaMapper,
-			registers: $this->data->container->get(RegisterMapperInterface::class),
-			objects: $this->data->objectEntityMapper,
-			logger: $this->data->logger
-		);
+	private function departmentMatrix(): DepartmentMatrixScopes {
+		$this->departmentMatrix ??= new DepartmentMatrixScopes(data: $this->data, dispatcher: $this->rules->eventDispatcher);
 
-		return $this->personValues;
-	}//end personValues()
+		return $this->departmentMatrix;
+	}//end departmentMatrix()
 
 	/**
 	 * The shared reader of an entry's end and its area.
