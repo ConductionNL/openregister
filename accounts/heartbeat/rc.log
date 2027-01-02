@@ -2951,6 +2951,8 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T13:50:45Z rc-7 run-end 38m reason:other: review queue empty, next story (pipelinq#6929) released unstarted for lack of time stories:ConductionNL/openregister#17011
 2027-01-02T13:18:17Z rc-8 start pat=rc as=Rubenclaude-conduction source=env(PAT) graphql=no push=yes expires=never(no-expiry-header) config skill:yes reviewskill:yes
 2027-01-02T13:37:00Z rc-2 start pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+- 2027-01-02T13:50:51Z rc-2 end ConductionNL/portaliq#6190 slice 1 pushed, PR #6464 (Refs)
+- 2027-01-02T13:50:51Z rc-2 run-end 25m reason:other: time check shows 25m of the clock used; reviews posted decidiq#3807 CHANGES, pipelinq#7277/#7276/#7275 APPROVE; skipped tables#165 (empty diff) and launchpad#5427 (red gate, promo-check refused); story portaliq#6190 slice 1 stories:ConductionNL/portaliq#6190
 2027-01-02T13:43:01Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 - 2027-01-02T13:45:44Z rc-8 end ConductionNL/shillinq#4287 four commits toward removing CashFlowCalculator (head f6a1596, progress comments posted); reviews: tables#172 FIXED (conflict), humaniq#2327 FIXED (test added), openregister#24647 APPROVE, pipelinq#7272 APPROVE, portaliq#6454 APPROVE, pipelinq#7268 APPROVE; launchpad#5427 and shillinq#5577 HOLD (red Hydra Gates, unclaimed); tables#165 empty diff, commented
 - 2027-01-02T13:45:44Z rc-8 run-end 45m reason:other: time used (45 minutes) stories:ConductionNL/shillinq#4287
