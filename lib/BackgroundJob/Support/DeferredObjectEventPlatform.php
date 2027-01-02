@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites;
+use OCA\OpenRegister\Service\Object\ObjectEventGate;
 use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 
@@ -45,6 +46,17 @@ final class DeferredObjectEventPlatform {
 		public readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
+
+	/**
+	 * The gate a deferred created, updated or deleted event goes out through, on this dispatcher.
+	 *
+	 * @return ObjectEventGate The gate.
+	 *
+	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
+	 */
+	public function gate(): ObjectEventGate {
+		return new ObjectEventGate(events: $this->eventDispatcher);
+	}//end gate()
 
 	/**
 	 * Run a deferred dispatch, inside the quiet-write scope when the write that queued it was quiet.
