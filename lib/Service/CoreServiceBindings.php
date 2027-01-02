@@ -43,10 +43,6 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectNoteAsRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CalculationRecomputeQueueInterface;
 use OCA\OpenRegister\BackgroundJob\CalculationRecomputeQueue;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
-use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidator;
-use OCA\OpenRegister\Service\Aggregation\WidgetAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidator;
 use OCA\OpenRegister\Service\Consent\ConsentAnnotationValidatorInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
@@ -262,14 +258,6 @@ use OCA\OpenRegister\Service\Registry\RegistryAnnotationValidatorInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionLifecycleInterface;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionService;
 use OCA\OpenRegister\Service\Registry\RegistrySubscriptionServiceInterface;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\NextcloudSchemaFetchTransport;
-use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchTransport;
-use OCA\OpenRegister\Service\SchemaImport\Ref\BoundSchemaLookup;
-use OCA\OpenRegister\Service\SchemaImport\Ref\FetchedReferenceSource;
-use OCA\OpenRegister\Service\SchemaImport\Ref\ReferenceSource;
-use OCA\OpenRegister\Service\SchemaImport\Ref\SchemaBoundLookup;
-use OCA\OpenRegister\Service\SchemaImport\SchemaImportService;
-use OCA\OpenRegister\Service\SchemaImport\SchemaImportServiceInterface;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
@@ -309,6 +297,8 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		...CoreAggregationBindings::BINDINGS,
+		...CoreSchemaImportBindings::BINDINGS,
 		...CoreMergeBindings::BINDINGS,
 		...CoreDbalBindings::BINDINGS,
 		...CoreRelationBindings::BINDINGS,
@@ -367,8 +357,6 @@ final class CoreServiceBindings {
 		ObjectActivityAuditInterface::class => ObjectActivityAudit::class,
 		\OCA\OpenRegister\Kernel\Contracts\OperatorActionAuditInterface::class => \OCA\OpenRegister\Service\Audit\OperatorActionAudit::class,
 		MandateEvidenceInterface::class => MandateEvidence::class,
-		AggregationRunnerInterface::class => AggregationRunner::class,
-		WidgetAnnotationValidatorInterface::class => WidgetAnnotationValidator::class,
 		LookupReadInterface::class => WriteCauseLookup::class,
 		\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class
 			=> \OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class,
@@ -539,11 +527,7 @@ final class CoreServiceBindings {
 		RegistryAnnotationValidatorInterface::class => RegistryAnnotationValidator::class,
 		RegistrySubscriptionLifecycleInterface::class => RegistrySubscriptionService::class,
 		RegistrySubscriptionServiceInterface::class => RegistrySubscriptionService::class,
-		SchemaImportServiceInterface::class => SchemaImportService::class,
-		SchemaFetchTransport::class => NextcloudSchemaFetchTransport::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ShaclShapesBodyCheckInterface::class => \OCA\OpenRegister\Service\Shacl\ShapesBodyCheck::class,
-		ReferenceSource::class => FetchedReferenceSource::class,
-		BoundSchemaLookup::class => SchemaBoundLookup::class,
 		ObjectSearchResultFormatterInterface::class => ObjectSearchResultFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface::class => ObjectSearchResultFormatter::class,
 		SemanticTypeResolverInterface::class => SemanticTypeResolver::class,
@@ -610,8 +594,6 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface::class => RegisterScopedSchemaResolver::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ProblemDetailsInterface::class => ProblemDetailsBuilder::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ViewAlertsInterface::class => \OCA\OpenRegister\Service\View\ViewAlertDeclarations::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\AdhocAggregationInterface::class => AggregationRunner::class,
-		\OCA\OpenRegister\Kernel\Contracts\Core\NamedAggregationInterface::class => AggregationRunner::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ConsentEnvelopeEvaluatorInterface::class
 			=> \OCA\OpenRegister\Service\Consent\ConsentEnvelopeEvaluator::class,
 	];

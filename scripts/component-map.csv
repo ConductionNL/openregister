@@ -6143,6 +6143,7 @@ Service/PlatformServiceRegistrar.php,,Service,,,,,Platform
 Service/Config/ShareableConfigCatalogue.php,,Service,,,,,Configuration
 Service/ComplianceServiceBindings.php,,Service,,,,,Compliance
 Service/ComplianceServiceRegistrar.php,,Service,,,,,Compliance
+Service/CoreAggregationBindings.php,,Service,,,,,Core
 Service/CoreApiVersionBindings.php,,Service,,,,,Core
 Service/CoreAuthorizationBindings.php,,Service,,,,,Core
 Service/CoreDbalBindings.php,,Service,,,,,Core
@@ -6152,6 +6153,7 @@ Service/CoreOrganisationBindings.php,,Service,,,,,Core
 Service/CoreRegisterBindings.php,,Service,,,,,Core
 Service/CoreRelationBindings.php,,Service,,,,,Core
 Service/CoreSchemaBindings.php,,Service,,,,,Core
+Service/CoreSchemaImportBindings.php,,Service,,,,,Core
 Service/CoreServiceBindings.php,,Service,,,,,Core
 Service/CoreSharingBindings.php,,Service,,,,,Core
 Service/CoreVocabularyBindings.php,,Service,,,,,Core
