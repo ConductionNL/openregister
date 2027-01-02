@@ -3910,3 +3910,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T13:45:27Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:58:40Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T14:06:29Z bb-4 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T14:20:28Z bb-4 end ConductionNL/pipelinq#6930 PR #7299 (OptInModes slice); reviewed opencatalogi#4254 APPROVE, openregister#24432 HOLD (phpstan red)
+- 2027-01-02T14:20:28Z bb-4 run-end 28m reason:other: queue emptied after two reviews, one refactor slice pushed; stopped before 45m (context of a long session) stories:ConductionNL/pipelinq#6930
