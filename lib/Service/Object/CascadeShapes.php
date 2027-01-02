@@ -139,11 +139,8 @@ final class CascadeShapes {
 	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
 	 */
 	public function buildCascadeContext(DeletionRun $run, DeletionAnalysis $analysis): ?array {
-		$cascadeCount = count($analysis->cascadeTargets);
-		$nullifyCount = count($analysis->nullifyTargets);
-		$defaultCount = count($analysis->defaultTargets);
-
-		if ($cascadeCount === 0 && $nullifyCount === 0 && $defaultCount === 0) {
+		$counts = self::cascadeCounts(analysis: $analysis);
+		if (array_sum($counts) === 0) {
 			return null;
 		}
 
@@ -151,12 +148,26 @@ final class CascadeShapes {
 			'action_type' => 'referential_integrity.root_delete',
 			'triggerObject' => $run->uuid,
 			'triggerSchema' => $run->triggerSlug(),
-			'cascadeDeleteCount' => $cascadeCount,
-			'setNullCount' => $nullifyCount,
-			'setDefaultCount' => $defaultCount,
-		];
+		] + $counts;
 
 	}//end buildCascadeContext()
+
+	/**
+	 * The number of cascade, set-null and set-default targets of a deletion, under their audit keys.
+	 *
+	 * @param DeletionAnalysis $analysis The deletion analysis.
+	 *
+	 * @return array{cascadeDeleteCount: int, setNullCount: int, setDefaultCount: int}
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private static function cascadeCounts(DeletionAnalysis $analysis): array {
+		return [
+			'cascadeDeleteCount' => count($analysis->cascadeTargets),
+			'setNullCount' => count($analysis->nullifyTargets),
+			'setDefaultCount' => count($analysis->defaultTargets),
+		];
+	}//end cascadeCounts()
 
 	/**
 	 * Whether a schema property declares `cascade: true`.
