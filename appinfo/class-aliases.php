@@ -13,8 +13,9 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 82619,
+	'jsonSize' => 82813,
 	'entries'  => [
+		'OCA\\OpenRegister\\Service\\Oas\\OasRequestValidatorInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\OasRequestValidatorInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\ReportRenderJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\ReportRenderJob', 'eager' => false, 'service' => true],

@@ -6416,7 +6416,7 @@ Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnDecisionChoice.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnTableWriter.php,,Service,,,,,Processes
-Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/OasRequestValidatorInterface.php,,Kernel,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel
 Files/Db/FileChunkSearch.php,,Files,,,,,Files
 Service/File/ScopedContentSearchService.php,,Service,,,,,Files

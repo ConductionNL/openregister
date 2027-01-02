@@ -25,7 +25,7 @@
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
-use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
+use OCA\OpenRegister\Kernel\Contracts\OasRequestValidatorInterface;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedConfigurationGuardInterface;
 
 /**
