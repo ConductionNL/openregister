@@ -2180,6 +2180,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\OrganisationUsageServiceInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Registers\\RegisterCacheHandlerInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RegisterCacheHandlerInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
