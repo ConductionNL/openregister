@@ -245,4 +245,25 @@ final class AppRouteIndexTest extends TestCase {
 		self::assertFalse((bool)$index->match('/apps/x/cases/new')?->isObject());
 		self::assertSame('7', $index->match('/apps/x/cases/7')?->identifier);
 	}//end testAStaticPageWinsOverALaterDeclaredDetailPage()
+
+	/**
+	 * Routes with the same number of placeholders keep their manifest order.
+	 *
+	 * @return void
+	 */
+	public function testRoutesWithEqualPlaceholdersKeepManifestOrder(): void {
+		$manifest = [
+			'pages' => [
+				['id' => 'First', 'type' => 'custom', 'route' => '/cases/open'],
+				['id' => 'Second', 'type' => 'custom', 'route' => '/cases/closed'],
+				['id' => 'Third', 'type' => 'custom', 'route' => '/cases/archived'],
+			],
+		];
+		$pageIds  = array_map(
+			static fn ($route): ?string => $route->pageId,
+			AppRouteIndex::fromManifest(appId: 'x', manifest: $manifest)->routes
+		);
+
+		self::assertSame(expected: ['First', 'First', 'Second', 'Second', 'Third', 'Third'], actual: $pageIds);
+	}//end testRoutesWithEqualPlaceholdersKeepManifestOrder()
 }//end class
