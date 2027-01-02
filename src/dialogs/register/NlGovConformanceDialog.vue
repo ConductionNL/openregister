@@ -331,15 +331,18 @@ export default {
 		/**
 		 * Render the register's conformance report template as json and read the report from it.
 		 *
+		 * @param {boolean} fresh Skip the engine's short-lived cache (after a probe)
 		 * @return {Promise<object>} The report
 		 * @spec openspec/specs/oas-validation/spec.md
 		 */
-		async fetchReport() {
+		async fetchReport(fresh = false) {
 			const response = await axios.post(
 				generateUrl('/apps/openregister/api/reports/generate'),
 				{
 					templateId: 'nl-gov-conformance-register-report',
 					format: 'json',
+					year: new Date().getFullYear(),
+					fresh,
 					parameters: { register: String(this.register.id) },
 				},
 			)
@@ -349,13 +352,14 @@ export default {
 		/**
 		 * Read the report.
 		 *
+		 * @param {boolean} fresh Read past the engine's cache
 		 * @return {Promise<void>}
 		 * @spec openspec/specs/oas-validation/spec.md
 		 */
-		async load() {
+		async load(fresh = false) {
 			Object.assign(this, { loading: true, error: '' })
 			try {
-				this.report = await this.fetchReport()
+				this.report = await this.fetchReport(fresh)
 			} catch {
 				this.report = null
 				this.error = t(
@@ -378,7 +382,7 @@ export default {
 			this.error = ''
 			try {
 				await axios.post(this.reportUrl('/probe'))
-				await this.load()
+				await this.load(true)
 			} catch {
 				this.error = t('openregister', 'The responses could not be probed.')
 			} finally {

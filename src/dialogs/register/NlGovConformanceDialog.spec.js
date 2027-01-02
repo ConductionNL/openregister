@@ -279,6 +279,8 @@ describe('NlGovConformanceDialog', () => {
 		expect(axios.post).toHaveBeenCalledWith(GENERATE_URL, {
 			templateId: 'nl-gov-conformance-register-report',
 			format: 'json',
+			year: new Date().getFullYear(),
+			fresh: false,
 			parameters: { register: '7' },
 		})
 		expect(wrapper.find('h2').text()).toBe('Dutch API design rules for Zaken')
@@ -331,6 +333,10 @@ describe('NlGovConformanceDialog', () => {
 		await settle()
 
 		expect(axios.post).toHaveBeenCalledWith(PROBE_URL)
+		expect(axios.post).toHaveBeenLastCalledWith(
+			GENERATE_URL,
+			expect.objectContaining({ fresh: true }),
+		)
 		expect(wrapper.find('[data-testid="nlgov-group-fail"]').text()).toContain(
 			'/core/version-header',
 		)

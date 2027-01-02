@@ -5,7 +5,7 @@
 - [x] Add `Kernel\Contracts\ApiConformanceRowsInterface` (done, with `ReportApiConformanceCounts` in Search that answers total, grouped and entries sections); `Service\Oas\ApiConformanceRows` carries the rows and the result rules
 - [x] Wire `apiConformance` into `ReportTemplateGenerator`; `NlGovConformanceRows` answers the port and is bound in `CoreServiceBindings`
 - [x] Define the template `nl-gov-conformance-report` in `lib/Settings/report_templates_register.json`
-- [x] Parity test: golden figures against the template's render, rule by rule and in the counts
+- [ ] Parity test: golden figures captured from the removed class against the template's render, rule by rule and in the counts (the current test builds both sides with `ApiConformanceRows`, so it does not yet prove parity)
 - [x] The dialog reads the engine; the public GET routes and the probe keep their shape and access, built from `ApiConformanceRows` (done: `NlGovConformanceDialog.vue`, through the per-register template `nl-gov-conformance-register-report`)
 - [x] Remove `NlGovConformanceReport`: its result rules moved unchanged into `ApiConformanceRows`, its tests follow (`ApiConformanceRowsJudgementTest`).
 - [x] Unit tests for every scenario; the existing Newman collection and e2e spec cover the unchanged routes
