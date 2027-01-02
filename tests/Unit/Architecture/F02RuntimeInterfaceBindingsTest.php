@@ -75,15 +75,13 @@ final class F02RuntimeInterfaceBindingsTest extends TestCase {
 	/**
 	 * Outside files still allowed to name the class, and why.
 	 *
-	 * PlaceholderResolver lives in the Search directory but counts to Core
-	 * (scripts/component-map.csv), so Core's own map binds it; that map is the
-	 * only file outside the directory that names it.
+	 * None at the moment: PlaceholderResolver lives in the Search directory but
+	 * counts to Core (scripts/component-map.csv), and Core's map binds it from
+	 * lib/Service/core-service-bindings.json, which is not a PHP file.
 	 *
 	 * @var array<class-string, list<string>>
 	 */
-	private const KEPT_CALLERS = [
-		PlaceholderResolver::class => ['Service/CoreServiceBindings.php'],
-	];
+	private const KEPT_CALLERS = [];
 
 	/**
 	 * Classes whose area (csv row) differs from their directory, with the area that binds them.
