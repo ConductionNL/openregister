@@ -7,7 +7,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * @category Service
- * @package  OCA\OpenRegister\Service
+ * @package  OCA\OpenRegister\Kernel\Contracts\Integrations
  *
  * @author    Conduction Development Team <dev@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -20,10 +20,12 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Integrations;
 
 use Exception;
 use OCA\OpenRegister\Db\BookmarkLink;
+use OCA\OpenRegister\Service\BookmarkDraft;
+use OCA\OpenRegister\Service\LinkTarget;
 
 /**
  * The methods of BookmarkLinkService that callers outside the Service component use.

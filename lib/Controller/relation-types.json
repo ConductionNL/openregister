@@ -65,7 +65,7 @@
             "method": "getLinkedPolls"
         },
         "bookmarks": {
-            "class": "OCA\\OpenRegister\\Service\\BookmarkLinkServiceInterface",
+            "class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BookmarkLinkServiceInterface",
             "available": "isBookmarksAvailable",
             "method": "getLinkedBookmarks"
         },

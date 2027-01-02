@@ -44,6 +44,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\BookmarkLink;
 use OCA\OpenRegister\Db\BookmarkLinkMapperInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\BookmarkLinkServiceInterface;
 use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use Throwable;

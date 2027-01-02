@@ -2066,6 +2066,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\BookmarkLinkServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BookmarkLinkServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
 			"eager": false,
