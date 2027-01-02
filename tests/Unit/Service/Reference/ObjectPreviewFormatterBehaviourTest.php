@@ -167,6 +167,28 @@ final class ObjectPreviewFormatterBehaviourTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Ten links to ten objects of one schema cost ten object reads, one schema read and one register read.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	public function testTenLinksCostTenObjectReadsOneSchemaReadAndOneRegisterRead(): void {
+		$uuids = array_map(static fn (int $n): string => sprintf('0b1e2c3d-4e5f-4a6b-8c7d-%012d', $n), range(1, 10));
+		$this->objects->expects($this->exactly(10))->method('find')
+			->willReturnCallback(fn (mixed $id): ObjectEntity => $this->object(['@self' => ['name' => 'Case '.$id]]));
+		$this->schemas->expects($this->once())->method('find')->willReturn($this->titled(Schema::class, 'Cases'));
+		$this->registers->expects($this->once())->method('find')->willReturn($this->titled(Register::class, 'Dossiers'));
+		$this->deepLinks->method('resolveUrl')->willReturn(null);
+
+		foreach ($uuids as $uuid) {
+			$reference = $this->formatter->buildReference('https://cloud.example.com/index.php/apps/openregister/objects/3/4/'.$uuid);
+
+			$this->assertSame('Case '.$uuid, $reference->getTitle());
+			$this->assertSame(['id' => 4, 'title' => 'Cases'], $reference->getRichObject()['schema']);
+			$this->assertSame(['id' => 3, 'title' => 'Dossiers'], $reference->getRichObject()['register']);
+		}
+	}
+
 	public function testWithoutADeepLinkTheDefaultRouteAndAppIconAreUsed(): void {
 		$this->objects->method('find')->willReturn($this->object(['@self' => [], 'title' => 'Titel']));
 		$this->deepLinks->method('resolveUrl')->willReturn(null);
