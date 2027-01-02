@@ -33,7 +33,7 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ContactCasesReaderTailTest extends TestCase {
 
-	public function testASchemalessLinkIsCountedApartWithoutLookingUpASchema(): void {
+	public function testASchemalessLinkIsLeftOutWithoutLookingUpASchema(): void {
 		$contacts = $this->createMock(ContactService::class);
 		$contacts->method('getObjectsForContact')->willReturn(
 			[['objectUuid' => 'case-1', 'registerId' => 3, 'role' => 'requester']]
@@ -56,10 +56,10 @@ final class ContactCasesReaderTailTest extends TestCase {
 			schemas: $schemas
 		))->forContact(contactUid: 'piet-jansen');
 
-		$this->assertSame(1, $panel['total']);
-		$this->assertSame(1, $panel['unreadable']);
+		$this->assertSame(0, $panel['total']);
+		$this->assertArrayNotHasKey('unreadable', $panel);
 		$this->assertSame([], $panel['groups']);
-	}//end testASchemalessLinkIsCountedApartWithoutLookingUpASchema()
+	}//end testASchemalessLinkIsLeftOutWithoutLookingUpASchema()
 
 	public function testAnObjectWithoutItsRegisterAndSchemaIsLinkedUnderTheLinksIds(): void {
 		$contacts = $this->createMock(ContactService::class);
@@ -83,7 +83,7 @@ final class ContactCasesReaderTailTest extends TestCase {
 			schemas: $schemas
 		))->forContact(contactUid: 'piet-jansen');
 
-		$this->assertSame(0, $panel['unreadable']);
+		$this->assertArrayNotHasKey('unreadable', $panel);
 		$this->assertSame(['/apps/openregister/objects/3/7/case-1'], array_column($panel['groups'][0]['rows'], 'url'));
 	}//end testAnObjectWithoutItsRegisterAndSchemaIsLinkedUnderTheLinksIds()
 }//end class
