@@ -173,10 +173,11 @@ class ExampleSetUserObjectRowsGoldenTest extends TestCase {
 	public function testReadStateWrite(): void {
 		$mapper = $this->createMock(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class);
 		$mapper->expects($this->exactly(2))->method('markSeen')->willReturnCallback(
-			function (string $userId, string $objectUuid, ?string $register, ?string $schema, ?DateTime $seenAt): void {
+			function (\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSighting $sighting): void {
 				static $call = 0;
 				$call++;
-				$args = [$userId, $objectUuid, $register, $schema];
+				$args   = [$sighting->userId, $sighting->objectUuid, $sighting->register, $sighting->schema];
+				$seenAt = $sighting->seenAt;
 				if ($call === 1) {
 					$this->assertSame(['alice', 'o-1', 'r', 's'], $args);
 					$this->assertInstanceOf(DateTime::class, $seenAt);

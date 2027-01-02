@@ -20,7 +20,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Core;
 
-use DateTime;
 use OCA\OpenRegister\Db\ObjectReadState;
 
 /**
@@ -46,28 +45,18 @@ interface ObjectReaderSeenInterface {
 	public function readState(string $userId, string $objectUuid): ?ObjectReadState;
 
 	/**
-	 * Record that a user saw an object, at $seenAt or now; an existing read state is refreshed.
+	 * Record that a user saw an object, at its sighting's time or now; an existing read state is refreshed.
 	 *
-	 * The caller passes plain values, so an area outside Core records a sighting without building
-	 * Core's read-state entity.
+	 * The caller passes a plain value object, so an area outside Core records a sighting without
+	 * building Core's read-state entity.
 	 *
-	 * @param string        $userId     The user.
-	 * @param string        $objectUuid The object.
-	 * @param string|null   $register   The object's register, when known.
-	 * @param string|null   $schema     The object's schema, when known.
-	 * @param DateTime|null $seenAt     When it was seen, or null for now.
+	 * @param ObjectSighting $sighting Who saw which object, and when.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
-	public function markSeen(
-		string $userId,
-		string $objectUuid,
-		?string $register=null,
-		?string $schema=null,
-		?DateTime $seenAt=null
-	): void;
+	public function markSeen(ObjectSighting $sighting): void;
 
 	/**
 	 * Put an object back to unread for a user.

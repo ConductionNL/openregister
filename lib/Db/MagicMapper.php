@@ -68,6 +68,7 @@ use OCA\OpenRegister\Kernel\Contracts\QueryTimerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\LinkedObjectRowsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectRowStoreInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSighting;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeGuardInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Db\MagicMapper\TableSearch;
@@ -13985,33 +13986,23 @@ class MagicMapper extends AbstractObjectMapper implements
 	}//end readState()
 
 	/**
-	 * Record that a user saw an object, at $seenAt or now; an existing read state is refreshed.
+	 * Record that a user saw an object, at its sighting's time or now; an existing read state is refreshed.
 	 *
-	 * @param string        $userId     The user.
-	 * @param string        $objectUuid The object.
-	 * @param string|null   $register   The object's register, when known.
-	 * @param string|null   $schema     The object's schema, when known.
-	 * @param DateTime|null $seenAt     When it was seen, or null for now.
+	 * @param ObjectSighting $sighting Who saw which object, and when.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	#[\Override]
-	public function markSeen(
-		string $userId,
-		string $objectUuid,
-		?string $register=null,
-		?string $schema=null,
-		?DateTime $seenAt=null
-	): void {
-		$sighting = new ObjectReadState();
-		$sighting->setUserId($userId);
-		$sighting->setObjectUuid($objectUuid);
-		$sighting->setRegister($register);
-		$sighting->setSchema($schema);
-		$sighting->setLastSeenAt($seenAt);
-		$this->container->get(ObjectReadStateMapperInterface::class)->markSeen(sighting: $sighting);
+	public function markSeen(ObjectSighting $sighting): void {
+		$state = new ObjectReadState();
+		$state->setUserId($sighting->userId);
+		$state->setObjectUuid($sighting->objectUuid);
+		$state->setRegister($sighting->register);
+		$state->setSchema($sighting->schema);
+		$state->setLastSeenAt($sighting->seenAt);
+		$this->container->get(ObjectReadStateMapperInterface::class)->markSeen(sighting: $state);
 	}//end markSeen()
 
 	/**

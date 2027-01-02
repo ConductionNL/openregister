@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectReadState;
 use OCA\OpenRegister\Db\ObjectReadStateMapperInterface;
 use OCA\OpenRegister\Db\Schema;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSighting;
 use OCA\OpenRegister\Service\Object\TranslationHandlerInterface;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -77,8 +78,8 @@ final class MagicMapperReaderPortTest extends TestCase {
 		);
 
 		$mapper = $this->mapperWith(id: ObjectReadStateMapperInterface::class, service: $states);
-		$mapper->markSeen(userId: 'piet', objectUuid: 'u-1', register: '5', schema: '7', seenAt: $seenAt);
-		$mapper->markSeen(userId: 'anna', objectUuid: 'u-2');
+		$mapper->markSeen(sighting: new ObjectSighting(userId: 'piet', objectUuid: 'u-1', register: '5', schema: '7', seenAt: $seenAt));
+		$mapper->markSeen(sighting: new ObjectSighting(userId: 'anna', objectUuid: 'u-2'));
 
 		$this->assertSame(
 			[

@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\ExampleSet;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ObjectSighting;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -131,11 +132,13 @@ class ExampleSetReadStates extends ExampleSetEngineRows {
 		$data = $row->data;
 		return $this->userObjectWrite(
 			write: fn () => $this->mapper()->markSeen(
-				userId: (string) $data['user'],
-				objectUuid: (string) $data['objectUuid'],
-				register: $this->textOrNull(value: ($data['register'] ?? null)),
-				schema: $this->textOrNull(value: ($data['schema'] ?? null)),
-				seenAt: ExampleSetDateValue::moment(value: ($data['seenAt'] ?? null))
+				sighting: new ObjectSighting(
+					userId: (string) $data['user'],
+					objectUuid: (string) $data['objectUuid'],
+					register: $this->textOrNull(value: ($data['register'] ?? null)),
+					schema: $this->textOrNull(value: ($data['schema'] ?? null)),
+					seenAt: ExampleSetDateValue::moment(value: ($data['seenAt'] ?? null))
+				)
 			),
 			data: $data
 		);
