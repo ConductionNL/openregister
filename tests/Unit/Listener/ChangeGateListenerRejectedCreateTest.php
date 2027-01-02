@@ -184,6 +184,7 @@ class ChangeGateListenerRejectedCreateTest extends TestCase {
 		[$held, $rejected] = $this->audited;
 
 		$this->assertSame('held', $held->action);
+		$this->assertSame([], $held->new->getObject(), 'the held entry carries the record identity only, never its fields');
 		$this->assertSame('aanvraag-1', $held->new->getUuid());
 		$this->assertSame('applicant', $held->details->marks['submittedBy']);
 		$this->assertSame('intake', $held->details->marks['chain']);

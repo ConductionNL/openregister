@@ -717,8 +717,28 @@ class ChangeGateListener implements IEventListener {
 	 */
 	private function auditHeld(ObjectEntity $base, string $chainKey, string $draftKey): void {
 		$actor = (string)$this->userSession->getUser()?->getUID();
-		$this->audit?->held(record: $base, facts: new HeldChangeFacts(chainKey: $chainKey, draftKey: $draftKey, actor: $actor));
+		$facts = new HeldChangeFacts(chainKey: $chainKey, draftKey: $draftKey, actor: $actor);
+		$this->audit?->held(record: self::auditStub(record: $base), facts: $facts);
 	}//end auditHeld()
+
+	/**
+	 * A stub of a record carrying only its identity, so an audit entry never lists the record's fields as changed.
+	 *
+	 * @param ObjectEntity $record The record.
+	 *
+	 * @return ObjectEntity The stub.
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	private static function auditStub(ObjectEntity $record): ObjectEntity {
+		$stub = new ObjectEntity();
+		$stub->setUuid((string)$record->getUuid());
+		$stub->setRegister($record->getRegister());
+		$stub->setSchema($record->getSchema());
+		$stub->setObject([]);
+
+		return $stub;
+	}//end auditStub()
 
 	/**
 	 * Put the rejection and its reason on the record's own audit trail.
