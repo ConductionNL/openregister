@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseColumnLink;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
 use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
 use OCA\OpenRegister\Service\Import\BaseImportTarget;
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(BaseImportTarget::class)]
 #[UsesClass(BaseImportWriteMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(BaseColumnLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseAttachments::class)]
@@ -183,20 +185,20 @@ final class BaseImportPassTest extends TestCase {
 		);
 		$contacten = new BaseTable(
 			'contacten',
-			[new BaseColumn('Klanten', BaseColumn::TYPE_LINK, 'klanten'), new BaseColumn('Hoofdklant', BaseColumn::TYPE_LINK, 'klanten', false)],
+			[new BaseColumn('Klanten', BaseColumn::TYPE_LINK, new BaseColumnLink('klanten')), new BaseColumn('Hoofdklant', BaseColumn::TYPE_LINK, new BaseColumnLink('klanten', false))],
 			['c1' => ['Klanten' => [1, 2, 9], 'Hoofdklant' => [2, 1]]]
 		);
 		$orders = new BaseTable(
 			'2024',
 			[
 				new BaseColumn('Bedrag', BaseColumn::TYPE_NUMBER),
-				new BaseColumn('Klant', BaseColumn::TYPE_LINK, 'klanten'),
-				new BaseColumn('Vorige', BaseColumn::TYPE_LINK, '2024', false),
+				new BaseColumn('Klant', BaseColumn::TYPE_LINK, new BaseColumnLink('klanten')),
+				new BaseColumn('Vorige', BaseColumn::TYPE_LINK, new BaseColumnLink('2024', false)),
 			],
 			[10 => ['Bedrag' => 50, 'Klant' => [1], 'Vorige' => [11]]]
 		);
 
-		$leeg = new BaseTable('leeg', [new BaseColumn('Order', BaseColumn::TYPE_LINK, '2024')], []);
+		$leeg = new BaseTable('leeg', [new BaseColumn('Order', BaseColumn::TYPE_LINK, new BaseColumnLink('2024'))], []);
 
 		return new BaseImportPass(
 			new BaseSet('crm', 'airtable', [$klanten, $contacten, $orders, $leeg]),
