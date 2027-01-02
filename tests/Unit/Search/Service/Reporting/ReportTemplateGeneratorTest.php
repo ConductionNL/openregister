@@ -36,6 +36,7 @@ use OCA\OpenRegister\Search\Service\GraphQL\GraphQLService;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
+use OCA\OpenRegister\Search\Service\Reporting\ReportCarriedFigures;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRenderService;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowSections;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
@@ -52,6 +53,9 @@ use Psr\Log\LoggerInterface;
 
 #[CoversClass(ReportTemplateGenerator::class)]
 #[CoversClass(ReportPeriod::class)]
+#[UsesClass(ReportCarriedFigures::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportCarriedFiguresCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFigureComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportFiscalYear::class)]
 #[CoversClass(ReportSectionRows::class)]
 #[CoversClass(ReportSectionQuery::class)]
@@ -271,6 +275,90 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
 	}//end testAYearsValueOutsideOneToTwentyIsRefused()
+
+	/**
+	 * @spec openspec/changes/report-carried-figures/specs/rapportage-bi-export/spec.md#requirement-a-grouped-section-may-carry-a-figure-from-period-to-period-and-compare-two-figures-as-a-flag
+	 */
+	public function testACarryWithoutYearsIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'reserves', 'type' => 'grouped', 'groupBy' => 'reserve', 'carry' => ['into' => 'opening', 'from' => 'closing']]];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('A carry without years was accepted.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('`carry` needs `years`', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testACarryWithoutYearsIsRefusedBeforeAnythingIsRead()
+
+	public function testACarryThatDoesNotNameBothMetricsIsRefused(): void {
+		$template = $this->template();
+		$template['sections'] = [['key' => 'reserves', 'type' => 'grouped', 'groupBy' => 'reserve', 'years' => 5, 'carry' => ['into' => 'opening']]];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`from`');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testACarryThatDoesNotNameBothMetricsIsRefused()
+
+	public function testACarryNamingAMetricTheSectionDoesNotCountIsRefusedBeforeAnythingIsRead(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			[
+				'key'     => 'reserves',
+				'type'    => 'grouped',
+				'groupBy' => 'reserve',
+				'years'   => 3,
+				'metrics' => [['metric' => 'sum', 'field' => 'closing', 'as' => 'closing']],
+				'carry'   => ['into' => 'opening', 'from' => 'closing'],
+			],
+		];
+
+		try {
+			$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+			$this->fail('A carry into an uncounted metric was accepted.');
+		} catch (InvalidArgumentException $e) {
+			$this->assertStringContainsString('`carry.into` names `opening`', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->runs);
+	}//end testACarryNamingAMetricTheSectionDoesNotCountIsRefusedBeforeAnythingIsRead()
+
+	public function testAFlagWithAnUnknownComparisonIsRefused(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			[
+				'key'     => 'reserves',
+				'type'    => 'grouped',
+				'groupBy' => 'reserve',
+				'flags'   => [['name' => 'underFloor', 'left' => 'closing', 'op' => '<<', 'right' => 'floor']],
+			],
+		];
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('`op`');
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+	}//end testAFlagWithAnUnknownComparisonIsRefused()
+
+	public function testAWellFormedFlagIsAccepted(): void {
+		$template = $this->template();
+		$template['sections'] = [
+			[
+				'key'     => 'reserves',
+				'type'    => 'grouped',
+				'groupBy' => 'reserve',
+				'metrics' => [
+					['metric' => 'sum', 'field' => 'closing', 'as' => 'closing'],
+					['metric' => 'max', 'field' => 'floor', 'as' => 'floor'],
+				],
+				'flags'   => [['name' => 'underFloor', 'left' => 'closing', 'op' => '<', 'right' => 'floor']],
+			],
+		];
+
+		$this->generator()->generate($template, new ReportPeriod('2026-01-01', '2026-12-31'), 'pdf');
+		$this->assertNotSame([], $this->runs, 'A well-formed flag lets the section be read.');
+	}//end testAWellFormedFlagIsAccepted()
 
 	public function testATemplateWithoutADateWindowCountsWithoutAPeriodFilter(): void {
 		$template = $this->template();

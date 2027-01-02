@@ -65,6 +65,7 @@ use OCA\OpenRegister\Exception\NotAuthorizedException;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) It joins the section query, the writers and the audience.
  */
 class ReportTemplateGenerator {
+
 	/**
 	 * The section types a template may declare.
 	 *
@@ -256,6 +257,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			(new ReportSectionPeriods(mostYears: self::MAX_YEARS))->assertYears(section: $section, index: $index);
+			(new ReportCarriedFigures(section: (array) $section))->assertValid(index: $index);
 			ReportDateWindow::assertSection(template: $template, section: $section);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
@@ -435,7 +437,8 @@ class ReportTemplateGenerator {
 	}//end objectData()
 
 	/**
-	 * A section's blocks in order: the earlier years, the requested period, then the compared periods.
+	 * A section's blocks in order: the earlier years, the requested period, then the compared periods; a `carry` feeds
+	 * each of the first ones into the next, and `flags` add their columns to every block.
 	 *
 	 * @param array<string, mixed> $template The template.
 	 * @param array<string, mixed> $section The section.
@@ -453,12 +456,13 @@ class ReportTemplateGenerator {
 		}
 
 		$blocks[] = $current;
+		$chained  = count($blocks);
 		foreach ($periods->comparisons(section: $section, period: $period) as $comparison => $compared) {
 			$block    = $this->resolvedSection(template: $template, section: $section, period: $compared);
 			$blocks[] = self::marked(block: $block, comparison: $comparison);
 		}
 
-		return $blocks;
+		return (new ReportCarriedFigures(section: $section))->apply(blocks: $blocks, chained: $chained);
 	}//end periodBlocks()
 
 	/**
