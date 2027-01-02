@@ -42,10 +42,6 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
 use OCP\IUser;
-use OCA\OpenRegister\Event\ActionEvaluatedEvent;
-use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
-use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
-use OCA\OpenRegister\Event\EvaluatedSchemaAction;
 use OCA\OpenRegister\Exception\AuthorizationUnresolvableException;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Authorization\AuthorizationBlock;
@@ -65,6 +61,7 @@ use OCA\OpenRegister\Service\Rbac\McpScope;
 use OCA\OpenRegister\Service\Rbac\MatrixRowsFromApps;
 use OCA\OpenRegister\Service\Object\Permission\DepartmentMatrixScopes;
 use OCA\OpenRegister\Service\Object\Permission\ReadRefusalGates;
+use OCA\OpenRegister\Service\Object\Permission\PermissionEvents;
 use OCA\OpenRegister\Service\Rbac\DerivedGrantResolver;
 use OCA\OpenRegister\Service\Rbac\GrantConstraints;
 use OCA\OpenRegister\Service\Rbac\ObjectGrantResolver;
@@ -235,6 +232,13 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @var ReadRefusalGates|null
 	 */
 	private ?ReadRefusalGates $readRefusals = null;
+
+	/**
+	 * The permission check's event dispatch; built on first use.
+	 *
+	 * @var PermissionEvents|null
+	 */
+	private ?PermissionEvents $events = null;
 
 	/**
 	 * The canonical action verbs the static rule chain knows.
@@ -775,24 +779,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	private function dispatchActionEvaluated(PermissionAsk $ask, bool $granted): void {
-		if ($this->rules->eventDispatcher === null) {
-			return;
-		}
-
-		try {
-			$this->rules->eventDispatcher->dispatchTyped(
-				new ActionEvaluatedEvent(
-					asked: new EvaluatedSchemaAction(schema: $ask->schema, action: $ask->action, userId: $ask->userId),
-					granted: $granted,
-					object: $ask->object
-				)
-			);
-		} catch (\Throwable $e) {
-			$this->warnWith(
-				message: '[PermissionHandler] ActionEvaluatedEvent dispatch failed; verdict unaffected',
-				facts: ['action' => $ask->action, 'granted' => $granted, 'error' => $e->getMessage()]
-			);
-		}
+		$this->events()->actionEvaluated(ask: $ask, granted: $granted);
 	}//end dispatchActionEvaluated()
 
 	/**
@@ -2892,124 +2879,33 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	}//end privateObjectAdmits()
 
 	/**
-	 * Dispatch `CustomScopeEvaluatingEvent` and collect a listener
-	 * verdict. Returns null when no listener voted so the caller can
-	 * fall through to the standard rule chain.
+	 * Dispatch `CustomScopeEvaluatingEvent` and collect a listener verdict; null when
+	 * no listener voted, false when a listener crashed (fail closed).
 	 *
 	 * @param PermissionCheck $check The check, its caller's groups resolved.
 	 *
 	 * @return bool|null Listener verdict, or null when no listener voted.
 	 */
 	private function dispatchCustomScopeEvaluation(PermissionCheck $check): ?bool {
-		$event = new CustomScopeEvaluatingEvent(check: $check);
-		if ($this->listenersRan(event: $event) === false) {
-			return false;
-		}
-
-		return $this->listenerVerdict(check: $check, event: $event);
+		return $this->events()->customScopeVerdict(check: $check);
 	}//end dispatchCustomScopeEvaluation()
 
 	/**
-	 * Run the custom-scope listeners; false when one crashed.
+	 * The permission check's event dispatch, built on first use.
 	 *
-	 * SECURITY: fail CLOSED. A listener exception means the app that owns the
-	 * verdict for this verb is unavailable. For verbs the standard rule chain has no
-	 * opinion on (the common case for custom verbs like ZGW `besluit_nemen`), falling
-	 * through to "deny by default" is acceptable, but for verbs where a listener has
-	 * previously voted ALLOW, returning null lets the standard chain re-decide and
-	 * potentially open access. The caller treats this false as a deny vote so a
-	 * crashed listener cannot upgrade-to-allow.
+	 * @return PermissionEvents
 	 *
-	 * @param CustomScopeEvaluatingEvent $event The event.
-	 *
-	 * @return bool True when every listener ran.
+	 * @spec openspec/specs/declared-actions/spec.md
 	 */
-	private function listenersRan(CustomScopeEvaluatingEvent $event): bool {
-		try {
-			$this->rules->eventDispatcher?->dispatchTyped($event);
-		} catch (Exception $e) {
-			$this->warnWith(
-				message: '[PermissionHandler] CustomScopeEvaluatingEvent dispatch failed — denying',
-				facts: ['action' => $event->getAction(), 'error' => $e->getMessage()]
-			);
-			return false;
-		}
-
-		return true;
-	}//end listenersRan()
-
-	/**
-	 * The listeners' vote, reported to telemetry; null when nobody voted.
-	 *
-	 * @param PermissionCheck            $check The check.
-	 * @param CustomScopeEvaluatingEvent $event The event after the listeners ran.
-	 *
-	 * @return bool|null The vote.
-	 */
-	private function listenerVerdict(PermissionCheck $check, CustomScopeEvaluatingEvent $event): ?bool {
-		if ($event->hasVerdict() === false) {
-			return null;
-		}
-
-		$verdict = (bool) $event->getVerdict();
-		$this->warnWhenVerbUndeclared(check: $check, verdict: $verdict);
-		$this->dispatchCustomScopeEvaluated(check: $check, verdict: $verdict);
-
-		return $verdict;
-	}//end listenerVerdict()
-
-	/**
-	 * Report a listener deciding a verb no app declares.
-	 *
-	 * The opposite configuration error to a declared verb nobody evaluates, and the
-	 * more dangerous one: the verb works, and it is invisible to every role editor
-	 * and every audit that reads the catalogue. It is NOT refused here, because
-	 * refusing would break the apps that vote today and were written before
-	 * declarations existed. It is reported, which is what design D-2 asks for: a
-	 * configuration error surfaced, never a silent grant.
-	 *
-	 * @param PermissionCheck $check   The check.
-	 * @param bool            $verdict The listener's verdict.
-	 *
-	 * @return void
-	 */
-	private function warnWhenVerbUndeclared(PermissionCheck $check, bool $verdict): void {
-		if ($this->permissionCatalogue()->isGrantable($check->action) === true) {
-			return;
-		}
-
-		$this->warnWith(
-			message: '[PermissionHandler] A listener decided a verb no app declares; it cannot be offered or audited',
-			facts: ['action' => $check->action, 'verdict' => $verdict, 'schemaId' => $check->schema->getId()]
+	private function events(): PermissionEvents {
+		$this->events ??= new PermissionEvents(
+			rules: $this->rules,
+			warn: fn (string $message, array $facts) => $this->warnWith(message: $message, facts: $facts),
+			isGrantable: fn (string $action): bool => $this->permissionCatalogue()->isGrantable($action)
 		);
-	}//end warnWhenVerbUndeclared()
 
-	/**
-	 * Dispatch the paired telemetry event for a listener's verdict. Best-effort;
-	 * listener exceptions are caught and logged so telemetry can never block the
-	 * permission verdict.
-	 *
-	 * @param PermissionCheck $check   The check.
-	 * @param bool            $verdict Final verdict.
-	 *
-	 * @return void
-	 */
-	private function dispatchCustomScopeEvaluated(PermissionCheck $check, bool $verdict): void {
-		try {
-			$this->rules->eventDispatcher?->dispatchTyped(
-				new CustomScopeEvaluatedEvent(
-					asked: new EvaluatedSchemaAction(schema: $check->schema, action: $check->action, userId: $check->userId),
-					verdict: $verdict,
-					fromListener: true
-				)
-			);
-		} catch (Exception $e) {
-			$this->warnWith(
-				message: '[PermissionHandler] CustomScopeEvaluatedEvent dispatch failed',
-				facts: ['action' => $check->action, 'error' => $e->getMessage()]
-			);
-		}
-	}//end dispatchCustomScopeEvaluated()
+		return $this->events;
+	}//end events()
 
 	/**
 	 * Reset the per-request permission verdict cache.

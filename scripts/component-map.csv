@@ -7120,6 +7120,9 @@ Service/Object/Permission/PropertyReadAccessInterface.php,,Service,,,,,Core
 Service/Object/Permission/PropertyRulesInterface.php,,Service,,,,,Core
 Service/Object/Permission/PropertyWriteAccessInterface.php,,Service,,,,,Core
 Service/Object/Permission/WriteOnlyPropertiesInterface.php,,Service,,,,,Core
+Service/Object/Permission/DepartmentMatrixScopes.php,,Service,,,,,Core
+Service/Object/Permission/PermissionEvents.php,,Service,,,,,Core
+Service/Object/Permission/ReadRefusalGates.php,,Service,,,,,Core
 Kernel/Contracts/Core/DbalConnectionsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/DatabaseIntrospectionInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/QueryPreviewInterface.php,,Kernel,,,,,Core

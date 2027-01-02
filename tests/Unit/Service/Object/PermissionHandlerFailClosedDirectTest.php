@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\ConditionMatcher;
 use OCA\OpenRegister\Service\Object\PermissionCheck;
+use OCA\OpenRegister\Service\Object\Permission\PermissionEvents;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\ProvenanceRequest;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
@@ -354,7 +355,9 @@ final class PermissionHandlerFailClosedDirectTest extends TestCase {
 			$this->callback(static fn (array $context): bool => $context['action'] === 'read' && $context['error'] === 'listener broke')
 		);
 
-		$this->call($this->handler(events: $events), 'dispatchCustomScopeEvaluated', check: new PermissionCheck(schema: $this->schema(), action: 'read'), verdict: true);
+		// The dispatch moved to PermissionEvents (#23744); the handler still builds it and owns the log line.
+		$dispatch = $this->call($this->handler(events: $events), 'events');
+		(new ReflectionMethod(PermissionEvents::class, 'customScopeEvaluated'))->invoke($dispatch, check: new PermissionCheck(schema: $this->schema(), action: 'read'), verdict: true);
 	}//end testAFailingCustomScopeEventIsOnlyAWarning()
 	// ------------------------------------------------------- unresolvable
 
