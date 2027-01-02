@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuthRateLimitCeilingInterface;
 use OCP\IAppConfig;
 use Throwable;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AllowedOriginsInterface;
 
 /**
  * Reads the administered controls and the declared floors.

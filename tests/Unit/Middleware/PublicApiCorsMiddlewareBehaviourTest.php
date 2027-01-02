@@ -19,7 +19,7 @@ namespace OCA\OpenRegister\Tests\Unit\Middleware;
 
 use OCA\OpenRegister\Middleware\InboundCall;
 use OCA\OpenRegister\Middleware\PublicApiCorsMiddleware;
-use OCA\OpenRegister\Service\Hardening\AllowedOriginsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AllowedOriginsInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Utility\IControllerMethodReflector;

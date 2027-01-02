@@ -225,7 +225,7 @@
   "lib/Mcp/BuiltIn/FlowMcpToolProvider.php -> lib/Mcp/BuiltIn/AbstractBuiltInToolProvider.php",
   "lib/Middleware/LanguageMiddleware.php -> lib/Db/TranslationMapperInterface.php",
   "lib/Middleware/LanguageMiddleware.php -> lib/Kernel/Contracts/Core/LanguageServiceInterface.php",
-  "lib/Middleware/PublicApiCorsMiddleware.php -> lib/Service/Hardening/AllowedOriginsInterface.php",
+  "lib/Middleware/PublicApiCorsMiddleware.php -> lib/Kernel/Contracts/Compliance/AllowedOriginsInterface.php",
   "lib/Middleware/RevealAuditMiddleware.php -> lib/Kernel/Contracts/Core/RevealFlusherInterface.php",
   "lib/Repair/FillCalendarTimeZones.php -> lib/Repair/Support/WorkingCalendarStore.php",
   "lib/Repair/GrantExportWhereReadIsGranted.php -> lib/Repair/SchemaListing.php",
