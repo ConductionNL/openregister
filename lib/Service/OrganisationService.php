@@ -24,7 +24,6 @@
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\SystemUserId;
-use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
@@ -32,6 +31,7 @@ use OCA\OpenRegister\Exception\OrganisationSlugConflictException;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Kernel\Contracts\DefaultOrganisationInterface;
 use OCA\OpenRegister\Service\Organisation\AdminGroupAuthorization;
+use OCA\OpenRegister\Service\Organisation\CachedOrganisation;
 use OCA\OpenRegister\Service\Organisation\NewOrganisation;
 use OCA\OpenRegister\Service\Organisation\OrganisationPlatformServices;
 use OCA\OpenRegister\Service\Organisation\OrganisationUserServices;
@@ -104,20 +104,6 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @var list<string>
 	 */
 	private const DEFAULT_ORGANISATION_NAMES = ['Default Organisation', 'Default Organisation (system)'];
-
-	/**
-	 * The organisation setter for each plain cached field, in the order they are restored.
-	 *
-	 * @var array<string, string>
-	 */
-	private const CACHED_ORGANISATION_SETTERS = [
-		'id'          => 'setId',
-		'uuid'        => 'setUuid',
-		'name'        => 'setName',
-		'description' => 'setDescription',
-		'owner'       => 'setOwner',
-		'users'       => 'setUsers',
-	];
 
 	/**
 	 * Configuration key for the system identifier used as `_owner` when a write
@@ -2139,59 +2125,8 @@ class OrganisationService implements OrganisationServiceInterface, DefaultOrgani
 	 * @spec openspec/specs/saas-multi-tenant/spec.md
 	 */
 	private function reconstructOrganisationFromCache(array $cachedData): Organisation {
-		$organisation = new Organisation();
-
-		// Set all properties from cached data.
-		foreach (self::CACHED_ORGANISATION_SETTERS as $key => $setter) {
-			if (($cachedData[$key] ?? null) !== null) {
-				$organisation->$setter($cachedData[$key]);
-			}
-		}
-
-		$this->restoreCachedTimestamps(organisation: $organisation, cachedData: $cachedData);
-
-		return $organisation;
+		return (new CachedOrganisation())->restore(cachedData: $cachedData);
 	}//end reconstructOrganisationFromCache()
-
-	/**
-	 * Set the created and updated timestamps of a reconstructed organisation.
-	 *
-	 * @param Organisation $organisation The organisation being reconstructed.
-	 * @param array        $cachedData   The cached organisation data.
-	 *
-	 * @return void
-	 */
-	private function restoreCachedTimestamps(Organisation $organisation, array $cachedData): void {
-		$created = $this->cachedDateTime(value: $cachedData['created'] ?? null);
-		if ($created !== null) {
-			$organisation->setCreated($created);
-		}
-
-		$updated = $this->cachedDateTime(value: $cachedData['updated'] ?? null);
-		if ($updated !== null) {
-			$organisation->setUpdated($updated);
-		}
-	}//end restoreCachedTimestamps()
-
-	/**
-	 * A cached timestamp as a DateTime: a string is parsed, a DateTime kept, anything else dropped.
-	 *
-	 * @param mixed $value The cached value.
-	 *
-	 * @return DateTime|null The timestamp, or null when there is none to set.
-	 */
-	private function cachedDateTime(mixed $value): ?DateTime {
-		// Convert string back to DateTime if needed.
-		if (is_string($value) === true) {
-			return new DateTime($value);
-		}
-
-		if ($value instanceof DateTime) {
-			return $value;
-		}
-
-		return null;
-	}//end cachedDateTime()
 
 	/**
 	 * Clear active organisation cache for a specific user
