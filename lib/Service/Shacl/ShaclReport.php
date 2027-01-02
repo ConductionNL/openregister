@@ -154,7 +154,11 @@ final class ShaclReport {
 			RdfNamespace::set(prefix: 'sh', long: ShapeTriples::SH);
 		}
 
-		return (string)(new ReportTerms())->graph(report: $this)->serialise('turtle');
+		$turtle = (string)(new ReportTerms())->graph(report: $this)->serialise('turtle');
+
+		// EasyRdf writes a blank node without triples, such as a blank source shape,
+		// as `[ ]`, which is valid Turtle that its own parser refuses; `[]` reads in both.
+		return (string)preg_replace('/(?<=\s)\[ \](?=\s*[;,.])/', '[]', $turtle);
 	}//end toTurtle()
 
 	/**

@@ -92,6 +92,38 @@ final class ShaclReportTest extends TestCase {
 	}//end testTurtleSerialisation()
 
 	/**
+	 * Blank nodes of the shapes graph and the data graph stay apart from the report's own nodes in Turtle.
+	 *
+	 * @return void
+	 */
+	public function testBlankNodesDoNotMergeWithTheReport(): void {
+		$report = $this->report(
+			'ggm:S a sh:NodeShape ; sh:targetClass ggm:Adres ; sh:property [ sh:path ggm:postcode ; sh:minCount 1 ] .',
+			'[] a ggm:Adres . [] a ggm:Adres .'
+		);
+
+		$graph = new Graph();
+		$graph->parse($report->toTurtle(), 'turtle');
+
+		$reportNode = $graph->allOfType(self::SH.'ValidationReport')[0]->getUri();
+		$results    = $graph->allOfType(self::SH.'ValidationResult');
+		$this->assertCount(2, $results);
+
+		$focusNodes = [];
+		foreach ($results as $result) {
+			$shape = $graph->getResource($result->getUri(), '<'.self::SH.'sourceShape>')->getUri();
+			$focus = $graph->getResource($result->getUri(), '<'.self::SH.'focusNode>')->getUri();
+			$this->assertNotSame($reportNode, $shape);
+			$this->assertSame([], $graph->all($shape, 'rdf:type'));
+			$this->assertNotSame($reportNode, $focus);
+			$this->assertSame([], $graph->all($focus, 'rdf:type'));
+			$focusNodes[] = $focus;
+		}
+
+		$this->assertCount(2, array_unique($focusNodes));
+	}//end testBlankNodesDoNotMergeWithTheReport()
+
+	/**
 	 * A conforming report says so; the value and a complex path are written as the W3C terms.
 	 *
 	 * @return void

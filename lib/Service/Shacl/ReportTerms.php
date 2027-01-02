@@ -96,7 +96,7 @@ final class ReportTerms {
 		$graph->addResource($entry, self::SH.'resultSeverity', $result->severity);
 		$graph->addResource($entry, self::SH.'sourceConstraintComponent', $result->component);
 		$shape = ['type' => $this->kindOf(id: $result->shape), 'value' => $result->shape];
-		$graph->add($entry, self::SH.'sourceShape', $this->term(graph: $graph, term: $shape));
+		$graph->add($entry, self::SH.'sourceShape', $this->term(graph: $graph, term: $shape, space: 'shape'));
 		foreach ($this->optionalTerms(graph: $graph, result: $result) as [$predicate, $object]) {
 			$graph->add($entry, $predicate, $object);
 		}
@@ -203,19 +203,30 @@ final class ReportTerms {
 	/**
 	 * An RDF/PHP term as a node of the graph.
 	 *
+	 * A blank node keeps its label, prefixed with the graph it came from. The
+	 * shapes graph, the data graph and the report graph each number their blank
+	 * nodes `_:genid1`, `_:genid2` and so on, so without the prefix a shape, a
+	 * focus node and the report node itself could become one node.
+	 *
 	 * @param Graph                 $graph The graph.
 	 * @param array<string, string> $term  The term.
+	 * @param string                $space Where the term comes from: `shape` or `data`.
 	 *
 	 * @return Resource|Literal
 	 *
 	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.6
 	 */
-	private function term(Graph $graph, array $term): Resource|Literal {
+	private function term(Graph $graph, array $term, string $space='data'): Resource|Literal {
 		if (($term['type'] ?? '') === 'literal') {
 			return new Literal((string)$term['value'], ($term['lang'] ?? null), ($term['datatype'] ?? null));
 		}
 
-		return $graph->resource((string)$term['value']);
+		$value = (string)$term['value'];
+		if (str_starts_with($value, '_:') === true) {
+			$value = '_:'.$space.'_'.substr($value, 2);
+		}
+
+		return $graph->resource($value);
 	}//end term()
 
 	/**
