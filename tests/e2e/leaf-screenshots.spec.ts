@@ -14,16 +14,17 @@
  *     tests/e2e/leaf-screenshots.spec.ts --project=chromium
  */
 import type { APIRequestContext } from '@playwright/test'
+
 import { expect, request as pwRequest, test } from '@playwright/test'
 import * as fs from 'fs'
 import * as path from 'path'
-import { resolveBaseUrl } from './base-url.ts'
 // The route is COMPOSED from the component binding (tests/e2e/_page-routes.ts)
 // rather than repeated as a template string here. The spec already drove this
 // page; what it could not say in executable code was WHICH page host it drove.
 // Importing the builder makes that binding load-bearing: change the manifest
 // route and this line changes with it.
 import { ObjectDetail } from './_page-routes.ts'
+import { resolveBaseUrl } from './base-url.ts'
 
 const BASE = resolveBaseUrl()
 const ADMIN = process.env.ADMIN_USER || process.env.OR_USER || 'admin'
