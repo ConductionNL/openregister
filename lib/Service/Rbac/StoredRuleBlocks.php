@@ -90,32 +90,34 @@ class StoredRuleBlocks {
 		$storedProperties = ($save->stored?->getProperties() ?? []);
 		$blocks = [];
 
-		foreach ($save->schema->getProperties() as $property => $config) {
-			if (is_array($config) === true && is_array(($config['authorization'] ?? null)) === true) {
-				$blocks[] = self::propertyBlock(authorization: $config['authorization'], property: $property, name: $name, storedProperties: $storedProperties);
-			}
+		foreach (self::declaredBlocks(properties: $save->schema->getProperties()) as $property => $authorization) {
+			$blocks[] = [
+				'authorization' => $authorization,
+				'context'       => sprintf('property "%s" of %s', (string)$property, $name),
+				'stored'        => self::heldBlock(storedProperties: $storedProperties, property: $property),
+			];
 		}
 
 		return $blocks;
 	}//end propertyBlocks()
 
 	/**
-	 * One property's authorization block with its context and what is stored for it.
+	 * The authorization block of every property that declares one, keyed by property.
 	 *
-	 * @param array                    $authorization    The property's authorization block.
-	 * @param int|string               $property         The property.
-	 * @param string                   $name             How a message names the schema.
-	 * @param array<int|string, mixed> $storedProperties The stored schema's properties.
+	 * @param array<int|string, mixed> $properties The schema's properties.
 	 *
-	 * @return array{authorization: array, context: string, stored: array|null} The block.
+	 * @return array<int|string, array> The declared blocks.
 	 */
-	private static function propertyBlock(array $authorization, int|string $property, string $name, array $storedProperties): array {
-		return [
-			'authorization' => $authorization,
-			'context'       => sprintf('property "%s" of %s', (string)$property, $name),
-			'stored'        => self::heldBlock(storedProperties: $storedProperties, property: $property),
-		];
-	}//end propertyBlock()
+	private static function declaredBlocks(array $properties): array {
+		$declared = [];
+		foreach ($properties as $property => $config) {
+			if (is_array($config) === true && is_array(($config['authorization'] ?? null)) === true) {
+				$declared[$property] = $config['authorization'];
+			}
+		}
+
+		return $declared;
+	}//end declaredBlocks()
 
 	/**
 	 * The authorization block stored for one property, or null when none is stored.

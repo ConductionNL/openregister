@@ -210,29 +210,28 @@ class LensResolver {
 			return null;
 		}
 
+		return $this->readLensValue(target: $target, _rbac: $_rbac);
+	}//end resolveOne()
+
+	/**
+	 * Read the lens target's property from its referenced object, or answer the withheld marker.
+	 *
+	 * @param LensTarget $target What the lens reads.
+	 * @param bool       $_rbac  Whether the caller's access is being enforced.
+	 *
+	 * @return mixed The value, the withheld marker when the caller may not read the object, or null when it cannot be read.
+	 */
+	private function readLensValue(LensTarget $target, bool $_rbac): mixed {
 		$referenced = $this->referenced(reference: $target->reference);
 		if ($referenced === null) {
 			return null;
 		}
 
-		return $this->readLensValue(referenced: $referenced, property: $target->property, _rbac: $_rbac);
-	}//end resolveOne()
-
-	/**
-	 * Read one property of a referenced object, or answer the withheld marker.
-	 *
-	 * @param ObjectEntity $referenced The referenced object.
-	 * @param string       $property   The property to read, dot-separated for nesting.
-	 * @param bool         $_rbac      Whether the caller's access is being enforced.
-	 *
-	 * @return mixed The value, or the withheld marker when the caller may not read the object.
-	 */
-	private function readLensValue(ObjectEntity $referenced, string $property, bool $_rbac): mixed {
 		if ($this->mayRead(referenced: $referenced, _rbac: $_rbac) === false) {
 			return self::WITHHELD;
 		}
 
-		return $this->readPath(data: $referenced->getObject(), path: $property);
+		return $this->readPath(data: $referenced->getObject(), path: $target->property);
 	}//end readLensValue()
 
 	/**
