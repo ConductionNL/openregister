@@ -63,20 +63,11 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	private array $cleared = [];
 
 	/**
-	 * The arguments the deep link registry was asked to resolve.
-	 *
-	 * @var list<array<string, mixed>>
-	 */
-	private array $resolved = [];
-
-	/**
-	 * An invalidation whose deep link registry answers that URL.
-	 *
-	 * @param string|null $deepLink The deep link, or null when none is registered.
+	 * An invalidation over a real formatter and a recording reference manager.
 	 *
 	 * @return ReferencePreviewInvalidation
 	 */
-	private function invalidation(?string $deepLink): ReferencePreviewInvalidation {
+	private function invalidation(): ReferencePreviewInvalidation {
 		$references = $this->createMock(IReferenceManager::class);
 		$references->method('invalidateCache')->willReturnCallback(
 			function (string $cachePrefix): void {
@@ -88,12 +79,6 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 		$urls->method('getAbsoluteURL')->willReturn('https://cloud.example/');
 
 		$deepLinks = $this->createMock(DeepLinkRegistryService::class);
-		$deepLinks->method('resolveUrl')->willReturnCallback(
-			function (int $registerId, int $schemaId, array $objectData) use ($deepLink): ?string {
-				$this->resolved[] = ['registerId' => $registerId, 'schemaId' => $schemaId, 'objectData' => $objectData];
-				return $deepLink;
-			}
-		);
 
 		$formatter = new ObjectPreviewFormatter(
 			urlGenerator: $urls,
@@ -107,7 +92,7 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		return new ReferencePreviewInvalidation(references: $references, formatter: $formatter, deepLinks: $deepLinks);
+		return new ReferencePreviewInvalidation(references: $references, formatter: $formatter);
 	}//end invalidation()
 
 	/**
@@ -126,44 +111,13 @@ final class ReferencePreviewInvalidationTest extends TestCase {
 	}//end saved()
 
 	/**
-	 * The three canonical URL shapes share one prefix, cleared once, then the deep link is cleared.
+	 * The three canonical URL shapes share one prefix, and it is cleared once.
 	 *
 	 * @return void
 	 */
-	public function testThePrefixIsClearedOnceAndTheDeepLinkAfterIt(): void {
-		$this->invalidation(deepLink: 'https://cloud.example/apps/zaken/#/case/1')->invalidate(saved: self::saved(data: ['title' => 'Case']));
-
-		$this->assertSame(['3/5/'.self::UUID, 'https://cloud.example/apps/zaken/#/case/1'], $this->cleared);
-	}//end testThePrefixIsClearedOnceAndTheDeepLinkAfterIt()
-
-	/**
-	 * The deep link is resolved from the object's fields with the identity triple laid over them.
-	 *
-	 * @return void
-	 */
-	public function testTheDeepLinkIsResolvedWithTheIdentityTriple(): void {
-		$this->invalidation(deepLink: null)->invalidate(saved: self::saved(data: ['title' => 'Case', 'uuid' => 'stale', 'register' => 99]));
-
-		$this->assertSame(
-			[
-				[
-					'registerId' => 3,
-					'schemaId'   => 5,
-					'objectData' => ['id' => self::UUID, 'title' => 'Case', 'uuid' => self::UUID, 'register' => 3, 'schema' => 5],
-				],
-			],
-			$this->resolved
-		);
-	}//end testTheDeepLinkIsResolvedWithTheIdentityTriple()
-
-	/**
-	 * Without a registered deep link only the canonical prefix is cleared.
-	 *
-	 * @return void
-	 */
-	public function testNoDeepLinkClearsOnlyThePrefix(): void {
-		$this->invalidation(deepLink: null)->invalidate(saved: self::saved(data: []));
+	public function testThePrefixIsClearedOnce(): void {
+		$this->invalidation()->invalidate(saved: self::saved(data: ['title' => 'Case']));
 
 		$this->assertSame(['3/5/'.self::UUID], $this->cleared);
-	}//end testNoDeepLinkClearsOnlyThePrefix()
+	}//end testThePrefixIsClearedOnce()
 }//end class

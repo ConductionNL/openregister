@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Service\Object;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ContactMatchCacheInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectPreviewCacheInterface;
-use OCA\OpenRegister\Kernel\Contracts\DeepLinkResolverInterface;
 use OCP\AppFramework\IAppContainer;
 use OCP\Collaboration\Reference\IReferenceManager;
 use Psr\Log\LoggerInterface;
@@ -99,8 +98,7 @@ final class ObjectCacheInvalidator {
 		try {
 			$invalidation = new ReferencePreviewInvalidation(
 				references: $this->container->get(IReferenceManager::class),
-				formatter: $this->container->get(ObjectPreviewCacheInterface::class),
-				deepLinks: $this->container->get(DeepLinkResolverInterface::class)
+				formatter: $this->container->get(ObjectPreviewCacheInterface::class)
 			);
 			$invalidation->invalidate(saved: $saved);
 		} catch (Throwable $e) {
