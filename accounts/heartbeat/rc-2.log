@@ -2033,3 +2033,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T02:36:14Z rc-2 start pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 - 2027-01-02T03:02:14Z rc-2 end ConductionNL/.github#1505 findings for chunk 3424 written
 - 2027-01-02T03:02:50Z rc-2 run-end 26m reason:other: context of the run kept short; secondary search limit hit once, waited 4m stories:ConductionNL/hermiq#3212,ConductionNL/pipelinq#6783,ConductionNL/.github#1505
+2027-01-02T04:35:42Z rc-2 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
