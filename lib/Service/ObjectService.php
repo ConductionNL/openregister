@@ -5289,14 +5289,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function findDeleteTarget(ObjectDeleteRequest $request): ObjectEntity
     {
-        // A scoped delete looks in the register and schema in context, as the
-        // transfer and draft checks did: reuse their row (openregister#21028).
-        $known = null;
-        if ($request->scoped === true && $request->rowScope === $this->deleteRowScope()) {
-            $known = $request->row;
-        }
-
-        $objectToDelete = $known ?? $this->objectMapper->find(
+        $objectToDelete = $this->knownDeleteRow(request: $request) ?? $this->objectMapper->find(
             identifier: $request->uuid,
             register: $this->scopedDeleteRegister(request: $request),
             schema: $this->scopedDeleteSchema(request: $request),
@@ -5309,6 +5302,27 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $objectToDelete;
     }//end findDeleteTarget()
+
+    /**
+     * The row the transfer and draft checks already found for this delete, when it still applies.
+     *
+     * A scoped delete looks in the register and schema in context, as the
+     * transfer and draft checks did: reuse their row (openregister#21028).
+     *
+     * @param ObjectDeleteRequest $request The delete request.
+     *
+     * @return ObjectEntity|null The row, or null when a lookup is needed.
+     *
+     * @spec exclude Refactoring: split out of findDeleteTarget() for unit size, no behaviour change.
+     */
+    private function knownDeleteRow(ObjectDeleteRequest $request): ?ObjectEntity
+    {
+        if ($request->scoped === true && $request->rowScope === $this->deleteRowScope()) {
+            return $request->row;
+        }
+
+        return null;
+    }//end knownDeleteRow()
 
     /**
      * Settle the scope from the row found: its schema when none was provided, then its register.
@@ -5450,12 +5464,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function deleteFromObjectSource(Schema $schema, ObjectDeleteRequest $request): bool
     {
-        $this->permissionHandler->checkPermission(
-            schema: $schema,
-            action: 'delete',
-            options: new PermissionCheckOptions(userId: $request->actingUserId(), register: $this->currentRegisterId()),
-            _rbac: $request->rbac
-        );
+        $this->checkSourceDeletePermission(schema: $schema, request: $request);
 
         return $this->removal->deleteHandler->deleteObject(
             request: new DeletionRequest(
@@ -5468,6 +5477,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             _multitenancy: $request->multitenancy
         );
     }//end deleteFromObjectSource()
+
+    /**
+     * Refuse a delete on an object-source schema the caller may not delete on.
+     *
+     * @param Schema              $schema  The object-source schema.
+     * @param ObjectDeleteRequest $request The delete request.
+     *
+     * @return void
+     *
+     * @throws \Exception If the caller may not delete on this schema.
+     *
+     * @spec exclude Refactoring: split out of deleteFromObjectSource() for unit size, no behaviour change.
+     */
+    private function checkSourceDeletePermission(Schema $schema, ObjectDeleteRequest $request): void
+    {
+        $this->permissionHandler->checkPermission(
+            schema: $schema,
+            action: 'delete',
+            options: new PermissionCheckOptions(userId: $request->actingUserId(), register: $this->currentRegisterId()),
+            _rbac: $request->rbac
+        );
+    }//end checkSourceDeletePermission()
 
     /**
      * Check whether a schema declares an `x-openregister-archival` annotation.
@@ -5559,24 +5590,40 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $request->row;
         }
 
-        try {
-            $row = $this->objectMapper->find(
-                identifier: $request->uuid,
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                includeDeleted: true,
-                _rbac: $request->rbac,
-                _multitenancy: $request->multitenancy
-            );
-        } catch (OcpDoesNotExistException) {
-            $row = null;
-        }
+        $row = $this->findInContext(uuid: $request->uuid, rbac: $request->rbac, multitenancy: $request->multitenancy);
 
         $request->row      = $row;
         $request->rowScope = $scope;
 
         return $row;
     }//end deleteRowInContext()
+
+    /**
+     * The row an identifier names in the register and schema in context, deleted rows included.
+     *
+     * @param string $uuid         The object identifier.
+     * @param bool   $rbac         Whether RBAC applies to the lookup.
+     * @param bool   $multitenancy Whether multitenancy applies to the lookup.
+     *
+     * @return ObjectEntity|null The row, or null when the identifier names none.
+     *
+     * @spec exclude Refactoring: shared by deleteRowInContext() and appendOnlyTargetExists() for unit size, no behaviour change.
+     */
+    private function findInContext(string $uuid, bool $rbac, bool $multitenancy): ?ObjectEntity
+    {
+        try {
+            return $this->objectMapper->find(
+                identifier: $uuid,
+                register: $this->currentRegister,
+                schema: $this->currentSchema,
+                includeDeleted: true,
+                _rbac: $rbac,
+                _multitenancy: $multitenancy
+            );
+        } catch (OcpDoesNotExistException) {
+            return null;
+        }
+    }//end findInContext()
 
     /**
      * The register and schema in context, as the key a delete's row was found under.
@@ -5786,20 +5833,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return true;
         }
 
-        try {
-            $this->objectMapper->find(
-                identifier: $uuid,
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                includeDeleted: true,
-                _rbac: false,
-                _multitenancy: false
-            );
-        } catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-            return false;
-        }
-
-        return true;
+        return $this->findInContext(uuid: $uuid, rbac: false, multitenancy: false) !== null;
     }//end appendOnlyTargetExists()
 
     /**
@@ -6134,21 +6168,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // organisation filter still selects the wrong one. Only the register
         // disambiguates them.
         $schemaIds = $register->getSchemas();
-        $schema    = $this->schemaMapper->findBySlugInIds(slug: $slug, schemaIds: $schemaIds);
+        $schema    = $this->schemaAmongIds(identifier: $slug, schemaIds: $schemaIds);
         if ($schema !== null) {
             return $schema;
-        }
-
-        // A numeric id or a UUID of a schema the register carries is just as
-        // unambiguous inside the register as a slug. Apps keep schema ids in
-        // their config and pass them with a register slug (dossiq#1361); the
-        // lookup stays register-scoped, so an id the register does not carry is
-        // still refused.
-        if ($this->isSchemaIdOrUuid(identifier: $slug) === true) {
-            $schema = $this->schemaMapper->findInIds(id: $slug, schemaIds: $schemaIds);
-            if ($schema !== null) {
-                return $schema;
-            }
         }
 
         throw new SchemaNotInRegisterException(
@@ -6159,6 +6181,32 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             registerSchemaCount: count($schemaIds)
         );
     }//end schemaWithinRegister()
+
+    /**
+     * The schema a slug, numeric id or UUID names among a register's schemas.
+     *
+     * A slug is tried first. A numeric id or a UUID of a schema the register carries is just as
+     * unambiguous inside the register as a slug. Apps keep schema ids in
+     * their config and pass them with a register slug (dossiq#1361); the
+     * lookup stays register-scoped, so an id the register does not carry is
+     * still refused.
+     *
+     * @param string            $identifier The schema identifier the caller gave.
+     * @param array<int|string> $schemaIds  The ids of the register's schemas.
+     *
+     * @return Schema|null The schema, or null when the identifier names none of them.
+     *
+     * @spec exclude Refactoring: split out of schemaWithinRegister() for unit size, no behaviour change.
+     */
+    private function schemaAmongIds(string $identifier, array $schemaIds): ?Schema
+    {
+        $schema = $this->schemaMapper->findBySlugInIds(slug: $identifier, schemaIds: $schemaIds);
+        if ($schema !== null || $this->isSchemaIdOrUuid(identifier: $identifier) === false) {
+            return $schema;
+        }
+
+        return $this->schemaMapper->findInIds(id: $identifier, schemaIds: $schemaIds);
+    }//end schemaAmongIds()
 
     /**
      * Whether a schema identifier is a numeric id or a UUID rather than a slug.
@@ -6415,38 +6463,73 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         // Object-source delegation: a schema served from an external source
         // (x-openregister-object-source) lists live from its provider, never the
         // search index or magic table. Returns the standard paginated shape.
-        $sourcePaginated = $this->paginateObjectSource(query: $query, _rbac: $_rbac);
-        if ($sourcePaginated !== null) {
-            return $sourcePaginated;
-        }
+        return $this->paginateObjectSource(query: $query, _rbac: $_rbac)
+            ?? $this->searchPaginatedScoped(query: $query, rbac: $_rbac, multitenancy: $_multitenancy, options: $options);
+    }//end searchObjectsPaginated()
 
+    /**
+     * Scope a paginated search, run it on the database and record it in the search trail.
+     *
+     * @param array<string, mixed> $query        The search query, before scoping.
+     * @param bool                 $rbac         Whether RBAC applies.
+     * @param bool                 $multitenancy Whether multitenancy applies.
+     * @param SearchOptions        $options      The search options.
+     *
+     * @return array<string, mixed> The paginated result.
+     *
+     * @throws \OCP\DB\Exception If a database error occurs
+     *
+     * @spec exclude Refactoring: split out of searchObjectsPaginated() for unit size, no behaviour change.
+     */
+    private function searchPaginatedScoped(array $query, bool $rbac, bool $multitenancy, SearchOptions $options): array
+    {
         // Capture the start time so the search trail can record the real
         // response time regardless of which backend (index/database) runs.
         $searchStartTime = microtime(true);
 
-        $query = $this->scopeSearchQuery(query: $query, options: $options);
-
-        $result = $this->search->queryHandler->searchObjectsPaginatedDatabase(
-            query: $query,
-            _rbac: $_rbac,
-            _multitenancy: $this->searchMultitenancy(multitenancy: $_multitenancy),
-            selection: $options->selection
-        );
-        $result = $this->describeSearchResult(
-            result: $result,
-            query: $query,
-            flags: ['rbac' => $_rbac, 'multi' => $_multitenancy, 'deleted' => $options->deleted]
-        );
-
+        $query  = $this->scopeSearchQuery(query: $query, options: $options);
         $result = $this->attachSearchSnippets(
-            result: $this->extendSearchResult(result: $result, query: $query),
+            result: $this->extendSearchResult(
+                result: $this->databaseSearchResult(query: $query, rbac: $rbac, multitenancy: $multitenancy, options: $options),
+                query: $query
+            ),
             query: $query
         );
 
         $this->recordSearch(search: [$query, $result], startTime: $searchStartTime);
 
         return $result;
-    }//end searchObjectsPaginated()
+    }//end searchPaginatedScoped()
+
+    /**
+     * Run a scoped paginated search on the database and stamp how it ran.
+     *
+     * @param array<string, mixed> $query        The scoped query.
+     * @param bool                 $rbac         Whether RBAC applies.
+     * @param bool                 $multitenancy Whether multitenancy applies.
+     * @param SearchOptions        $options      The search options.
+     *
+     * @return array<string, mixed> The backend's result with its `@self` block filled in.
+     *
+     * @throws \OCP\DB\Exception If a database error occurs
+     *
+     * @spec exclude Refactoring: split out of searchObjectsPaginated() for unit size, no behaviour change.
+     */
+    private function databaseSearchResult(array $query, bool $rbac, bool $multitenancy, SearchOptions $options): array
+    {
+        $result = $this->search->queryHandler->searchObjectsPaginatedDatabase(
+            query: $query,
+            _rbac: $rbac,
+            _multitenancy: $this->searchMultitenancy(multitenancy: $multitenancy),
+            selection: $options->selection
+        );
+
+        return $this->describeSearchResult(
+            result: $result,
+            query: $query,
+            flags: ['rbac' => $rbac, 'multi' => $multitenancy, 'deleted' => $options->deleted]
+        );
+    }//end databaseSearchResult()
 
     /**
      * Stamp a paginated search result's `@self` block with how the search ran.
@@ -6528,10 +6611,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         try {
             $finder = $this->container->get(ContentSnippetFinder::class);
         } catch (\Throwable $e) {
-            $this->logger->debug(
-                message: '[ObjectService] Content snippets unavailable',
-                context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $e->getMessage()]
-            );
+            $this->logSnippetsUnavailable(error: $e);
             return null;
         }
 
@@ -6541,6 +6621,23 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return null;
     }//end contentSnippetFinder()
+
+    /**
+     * Log at debug level that content snippets are off because their finder could not be built.
+     *
+     * @param \Throwable $error Why the container could not build the finder.
+     *
+     * @return void
+     *
+     * @spec exclude Refactoring: split out of contentSnippetFinder() for unit size, no behaviour change.
+     */
+    private function logSnippetsUnavailable(\Throwable $error): void
+    {
+        $this->logger->debug(
+            message: '[ObjectService] Content snippets unavailable',
+            context: ['file' => __FILE__, 'line' => __LINE__, 'error' => $error->getMessage()]
+        );
+    }//end logSnippetsUnavailable()
 
     /**
      * The passage builder, with PostgreSQL's stemmed marking when the container provides it.
@@ -6970,23 +7067,37 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $schemas = [];
 
         foreach ($register->getSchemas() as $schemaId) {
-            try {
-                $schema    = $this->schemaMapper->find(id: (int) $schemaId, _multitenancy: false);
-                $schemas[] = $schema->jsonSerialize();
-            } catch (\Exception $e) {
-                // Skip schemas that cannot be found.
-                $this->logger->debug(
-                    message: '[ObjectService] Skipping a register schema that cannot be loaded',
-                    context: [
-                        'schemaId' => $schemaId,
-                        'exception' => $e->getMessage(),
-                    ]
-                );
+            $serialized = $this->serializedSchemaOrNull(schemaId: $schemaId);
+            if ($serialized !== null) {
+                $schemas[] = $serialized;
             }
         }
 
         return $schemas;
     }//end serializedSchemasOf()
+
+    /**
+     * One register schema serialised, or null (logged) when it cannot be loaded.
+     *
+     * @param int|string $schemaId The schema id the register lists.
+     *
+     * @return array<string, mixed>|null The serialised schema, or null to skip it.
+     *
+     * @spec exclude Refactoring: split out of serializedSchemasOf() for unit size, no behaviour change.
+     */
+    private function serializedSchemaOrNull(int|string $schemaId): ?array
+    {
+        try {
+            return $this->schemaMapper->find(id: (int) $schemaId, _multitenancy: false)->jsonSerialize();
+        } catch (\Exception $e) {
+            // Skip schemas that cannot be found.
+            $this->logger->debug(
+                message: '[ObjectService] Skipping a register schema that cannot be loaded',
+                context: ['schemaId' => $schemaId, 'exception' => $e->getMessage()]
+            );
+            return null;
+        }
+    }//end serializedSchemaOrNull()
 
     /**
      * Renders the rendered object.
