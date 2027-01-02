@@ -144,7 +144,8 @@ final class CascadeRestoreServiceTest extends TestCase {
 		);
 		$this->windows->method('windowOf')->willReturnCallback(
 			function ($query): DeletionWindow {
-				$until = new DateTimeImmutable('2027-01-01T00:00:00+00:00');
+				// Far ahead: restore() reads the wall clock, so a near date expires the window.
+				$until = new DateTimeImmutable('2099-01-01T00:00:00+00:00');
 				if (isset($this->expired[(string)$query->object->getUuid()]) === true) {
 					$until = new DateTimeImmutable('2026-11-21T00:00:00+00:00');
 				}
