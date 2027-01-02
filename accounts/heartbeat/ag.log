@@ -2106,3 +2106,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T05:49:30Z ag-8 run-end 39m reason:story-done-next-taken stories:ConductionNL/openregister#17011
 2027-01-02T05:50:10Z ag-5 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T05:58:15Z ag-6 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:22:11Z ag-6 review decidiq#3794 APPROVE, shillinq#5547 APPROVE, humaniq#2308 CHANGES (wrong e2e URL); decidiq#3792 and portaliq#6259 held (duplicate, checks pending)
+2027-01-02T06:22:11Z ag-6 end ConductionNL/openregister#23755 PR #24528 opened (ArchivalAccess 16 to 1, AuditListParams 12 to 3)
