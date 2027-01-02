@@ -99,7 +99,7 @@ final class SchemaDocumentAccess {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($this->visibleSchemas(schemas: [$schemaEntity]) === []) {
+		if ($this->isAnonymous() === true && $this->mayRead(schema: $schemaEntity) === false) {
 			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
@@ -116,7 +116,7 @@ final class SchemaDocumentAccess {
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public function loadSchemas(Register $register): array {
+	private function loadSchemas(Register $register): array {
 		$schemas = [];
 		foreach ($register->getSchemas() as $schemaId) {
 			try {
@@ -133,18 +133,19 @@ final class SchemaDocumentAccess {
 	 * The schemas this caller may see: all of them when signed in, else only
 	 * the published ones (readable anonymously).
 	 *
-	 * @param array<Schema> $schemas The schemas.
+	 * @param Register $register The register whose schemas are read.
 	 *
 	 * @return array<Schema> The visible schemas.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public function visibleSchemas(array $schemas): array {
+	public function visibleSchemas(Register $register): array {
+		$schemas = $this->loadSchemas(register: $register);
 		if ($this->isAnonymous() === false) {
 			return $schemas;
 		}
 
-		return array_values(array_filter($schemas, fn (Schema $schema): bool => $this->isPublished(schema: $schema)));
+		return array_values(array_filter($schemas, fn (Schema $schema): bool => $this->mayRead(schema: $schema)));
 	}//end visibleSchemas()
 
 	/**
@@ -253,23 +254,12 @@ final class SchemaDocumentAccess {
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
 	public function mayRead(Schema $schema): bool {
-		return $this->isPublished(schema: $schema);
-	}//end mayRead()
-
-	/**
-	 * Whether an anonymous caller may read the schema's objects; a check that fails refuses.
-	 *
-	 * @param Schema $schema The schema.
-	 *
-	 * @return bool True when the schema is published.
-	 */
-	private function isPublished(Schema $schema): bool {
 		try {
 			return $this->permissions->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 		} catch (\Throwable $e) {
 			return false;
 		}
-	}//end isPublished()
+	}//end mayRead()
 
 	/**
 	 * An update moment as epoch seconds, or '0' for one never updated.

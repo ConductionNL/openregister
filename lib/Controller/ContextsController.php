@@ -96,7 +96,7 @@ class ContextsController extends Controller implements ShapesGraphAdvertisingCon
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$schemas = $this->access->visibleSchemas(schemas: $this->access->loadSchemas(register: $registerEntity));
+		$schemas = $this->access->visibleSchemas(register: $registerEntity);
 		if ($schemas === [] && $this->access->isAnonymous() === true) {
 			return new DataResponse(['error' => 'Register not found'], Http::STATUS_NOT_FOUND);
 		}
