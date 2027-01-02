@@ -11,8 +11,8 @@
           "schema": "dashboard",
           "slug": "woo-transparantie"
         },
-        "titel": "Woo-transparantie",
-        "beschrijving": "Maandelijkse transparantierapportage conform de Wet open overheid: gepubliceerde objecten per maand, verdeling over publicatiecategorieën, en SLA-tracker voor publicaties zonder recente actualisatie.",
+        "title": "Woo-transparantie",
+        "description": "Maandelijkse transparantierapportage conform de Wet open overheid: gepubliceerde objecten per maand, verdeling over publicatiecategorieën, en SLA-tracker voor publicaties zonder recente actualisatie.",
         "category": "transparency",
         "layout": {
           "cols": 3

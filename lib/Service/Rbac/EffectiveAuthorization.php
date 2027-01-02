@@ -89,7 +89,8 @@ class EffectiveAuthorization {
 		try {
 			$registerId = $this->registerMapper->getFirstRegisterWithSchema(schemaId: $schema->getId());
 			if ($registerId !== null) {
-				$register = $this->registerMapper->find(id: $registerId);
+				// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+				$register = $this->registerMapper->find(id: $registerId, _rbac: false);
 				$registerAuth = $register->getAuthorization();
 				if ($this->isConfigured(block: $registerAuth) === true) {
 					return $this->expandRoles(authorization: $registerAuth, register: $register);
@@ -194,7 +195,8 @@ class EffectiveAuthorization {
 				return null;
 			}
 
-			return $this->registerMapper->find($registerId);
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			return $this->registerMapper->find($registerId, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

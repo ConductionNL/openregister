@@ -109,7 +109,7 @@ final class TransparencyComplianceReportTest extends TestCase {
 			request: new TransparencyReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new TransparencyReportFields(), today: $this->today)
 		);
 
-		$this->assertSame('Woo-jaarrapportage 2025', $content->dashboard['titel']);
+		$this->assertSame('Woo-jaarrapportage 2025', $content->dashboard['title']);
 		$this->assertCount(4, $content->resolvedWidgets);
 
 		$perCategory = $content->resolvedWidgets[0]['data']['table'];
