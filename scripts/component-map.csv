@@ -5181,7 +5181,6 @@ Service/FileWriterInterface.php,,Service,,,,,Files
 Service/FilesServiceBindings.php,,Service,,,,,Files
 Service/FlowJsonColumn.php,,Service,,,,,Integrations
 Service/FlowLinkPlatform.php,,Service,,,,,Integrations
-Service/FlowLinkServiceInterface.php,,Service,,,,,Integrations
 Service/FormLinkScope.php,,Service,,,,,Integrations
 Service/FormLinkNesting.php,,Service,,,,,Integrations
 Service/FormLinkServiceInterface.php,,Service,,,,,Integrations
@@ -7668,6 +7667,7 @@ Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Processes/SequenceServiceInterface.php,,Kernel,,,,,Processes
+Kernel/Contracts/Integrations/FlowLinkServiceInterface.php,,Kernel,,,,,Integrations
 Kernel/Contracts/Core/TranslationProjectionServiceInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core

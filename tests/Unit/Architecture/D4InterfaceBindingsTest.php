@@ -26,7 +26,7 @@ use OCA\OpenRegister\Service\ContractBindings;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
 use OCA\OpenRegister\Service\CoreServiceBindings;
 use OCA\OpenRegister\Service\FlowLinkService;
-use OCA\OpenRegister\Service\FlowLinkServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\FlowLinkServiceInterface;
 use OCA\OpenRegister\Service\FormLinkService;
 use OCA\OpenRegister\Service\FormLinkServiceInterface;
 use OCA\OpenRegister\Service\LinkedEntityService;

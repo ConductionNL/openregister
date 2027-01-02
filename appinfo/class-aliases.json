@@ -2076,6 +2076,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\FlowLinkServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\FlowLinkServiceInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\TranslationProjectionServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationProjectionServiceInterface",
 			"eager": false,

@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 83024,
+	'jsonSize' => 83219,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -430,6 +430,7 @@ return [
 		'OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\SequenceServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\SequenceServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\FlowLinkServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\FlowLinkServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\TranslationProjectionServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationProjectionServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\AuditRetentionResolverInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\AuditRetentionResolverInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\NotificationServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface', 'eager' => false, 'service' => true],
