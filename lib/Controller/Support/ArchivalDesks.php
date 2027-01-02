@@ -32,9 +32,9 @@ final class ArchivalDesks {
 	/**
 	 * Who is calling, and the audit line.
 	 *
-	 * @var ArchivalAccess
+	 * @var ArchivalAccessInterface
 	 */
-	public readonly ArchivalAccess $access;
+	public readonly ArchivalAccessInterface $access;
 
 	/**
 	 * Reads destruction lists.

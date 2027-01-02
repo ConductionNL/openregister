@@ -68,9 +68,9 @@ final class AuditExports {
 	/**
 	 * Reads the list parameters from the request.
 	 *
-	 * @var AuditListParams
+	 * @var AuditListParamsInterface
 	 */
-	private readonly AuditListParams $listParams;
+	private readonly AuditListParamsInterface $listParams;
 
 	/**
 	 * Constructor.

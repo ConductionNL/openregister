@@ -43,9 +43,9 @@ final class AuditTrailReads {
 	/**
 	 * Reads the list parameters from the request.
 	 *
-	 * @var AuditListParams
+	 * @var AuditListParamsInterface
 	 */
-	private readonly AuditListParams $listParams;
+	private readonly AuditListParamsInterface $listParams;
 
 	/**
 	 * The audit services.
