@@ -41,6 +41,7 @@ final readonly class ChangeGateDecision {
 	public function __construct(
 		public ?ApprovalChainSequences $sequences = null,
 		public ?ObjectOperationsInterface $objects = null,
+		public ?HeldChangeAudit $audit = null,
 	) {
 	}//end __construct()
 }//end class

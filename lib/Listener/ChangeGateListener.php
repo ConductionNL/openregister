@@ -60,6 +60,7 @@ use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
 use OCA\OpenRegister\Listener\Support\GatedWrite;
 use OCA\OpenRegister\Listener\Support\HeldChange;
+use OCA\OpenRegister\Listener\Support\HeldChangeAudit;
 use OCA\OpenRegister\Service\Task\ChangeGateDeclaration;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\Event;
@@ -161,6 +162,13 @@ class ChangeGateListener implements IEventListener {
 	private readonly ?ObjectOperationsInterface $objects;
 
 	/**
+	 * Records each held change and its rejection on the record's audit trail.
+	 *
+	 * @var HeldChangeAudit|null
+	 */
+	private readonly ?HeldChangeAudit $audit;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ChangeGateRecords       $records  The schema lookup and the pending-change store.
@@ -180,6 +188,7 @@ class ChangeGateListener implements IEventListener {
 		$this->groups      = $caller->groups;
 		$this->sequences   = $decision?->sequences;
 		$this->objects     = $decision?->objects;
+		$this->audit       = $decision?->audit;
 	}//end __construct()
 
 	/**
@@ -227,7 +236,7 @@ class ChangeGateListener implements IEventListener {
 		}
 
 		if ($event instanceof TaskSequenceRejectedEvent) {
-			$this->discardRejected(held: $held);
+			$this->discardRejected(held: $held, event: $event);
 			return;
 		}
 
@@ -406,6 +415,12 @@ class ChangeGateListener implements IEventListener {
 
 		$pending = ['base' => $base, 'key' => $this->nextKey(objectUuid: (string)$base->getUuid()), 'template' => $template];
 		$this->queuePending(change: $change, pending: $pending);
+		$this->audit?->held(
+			record: $base,
+			submitter: (string)$this->userSession->getUser()?->getUID(),
+			chainKey: $change->chainKey,
+			draftKey: (string)$pending['key']
+		);
 
 		$event = $change->write->event;
 		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
@@ -677,19 +692,52 @@ class ChangeGateListener implements IEventListener {
 	/**
 	 * Discard a rejected pending change; the rejecting decision stays on the task's own audit trail.
 	 *
-	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held The decided change.
+	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held  The decided change.
+	 * @param TaskSequenceRejectedEvent                                                              $event The rejection.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
-	private function discardRejected(array $held): void {
+	private function discardRejected(array $held, TaskSequenceRejectedEvent $event): void {
+		$this->auditRejection(held: $held, event: $event);
 		$this->drafts->deleteDraftVersion(draft: $held['draft']);
 		$this->logger->info(
 			message: '[ChangeGateListener] the pending change {key} of {object} was rejected and discarded.',
 			context: ['key' => (string)$held['draft']->getDraftKey(), 'object' => $held['anchor']]
 		);
 	}//end discardRejected()
+
+	/**
+	 * Put the rejection and its reason on the record's own audit trail.
+	 *
+	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held  The decided change.
+	 * @param TaskSequenceRejectedEvent                                                              $event The rejection.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	private function auditRejection(array $held, TaskSequenceRejectedEvent $event): void {
+		if ($this->audit === null) {
+			return;
+		}
+
+		$draft  = $held['draft'];
+		$record = new ObjectEntity();
+		$record->setUuid($held['anchor']);
+		$record->setRegister((string)$draft->getObjectRegister());
+		$record->setSchema((string)$draft->getObjectSchema());
+
+		$task = $event->getTask();
+		$this->audit->rejected(
+			record: $record,
+			reviewer: $task->getCompletedBy(),
+			reason: $task->getComment(),
+			chainKey: (string)$draft->getName(),
+			draftKey: (string)$draft->getDraftKey()
+		);
+	}//end auditRejection()
 
 	/**
 	 * The schema chain, the record and the open pending change a sequence decides; null when it decides none.

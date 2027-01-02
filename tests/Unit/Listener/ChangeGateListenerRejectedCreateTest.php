@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Listener;
 
+use OCA\OpenRegister\Db\AuditTrail\AuditedChange;
+use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -38,6 +40,7 @@ use OCA\OpenRegister\Listener\ChangeGateListener;
 use OCA\OpenRegister\Listener\Support\ChangeGateCaller;
 use OCA\OpenRegister\Listener\Support\ChangeGateDecision;
 use OCA\OpenRegister\Listener\Support\ChangeGateRecords;
+use OCA\OpenRegister\Listener\Support\HeldChangeAudit;
 use OCA\OpenRegister\Service\Object\DraftFinder;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
@@ -62,6 +65,13 @@ class ChangeGateListenerRejectedCreateTest extends TestCase {
 	 * @var list<mixed>
 	 */
 	private array $saved = [];
+
+	/**
+	 * The audit trail entries written, in order.
+	 *
+	 * @var list<AuditedChange>
+	 */
+	private array $audited = [];
 
 	private ChangeGateListener $listener;
 
@@ -95,6 +105,12 @@ class ChangeGateListenerRejectedCreateTest extends TestCase {
 			return new ObjectEntity();
 		});
 
+		$trail = $this->createMock(AuditTrailMapperInterface::class);
+		$trail->method('recordChange')->willReturnCallback(function (AuditedChange $change): \OCA\OpenRegister\Db\AuditTrail {
+			$this->audited[] = $change;
+			return new \OCA\OpenRegister\Db\AuditTrail();
+		});
+
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('applicant');
 		$session = $this->createMock(IUserSession::class);
@@ -113,7 +129,7 @@ class ChangeGateListenerRejectedCreateTest extends TestCase {
 			),
 			new ChangeGateCaller($session, $groups),
 			$this->createMock(LoggerInterface::class),
-			new ChangeGateDecision(objects: $objects)
+			new ChangeGateDecision(objects: $objects, audit: new HeldChangeAudit($trail, $this->createMock(LoggerInterface::class)))
 		);
 	}
 
@@ -134,6 +150,7 @@ class ChangeGateListenerRejectedCreateTest extends TestCase {
 
 		$task = new Task();
 		$task->setCompletedBy('reviewer');
+		$task->setComment('The applicant is not eligible');
 		return new TaskSequenceRejectedEvent(sequence: $sequence, task: $task);
 	}
 
@@ -152,5 +169,29 @@ class ChangeGateListenerRejectedCreateTest extends TestCase {
 
 		$this->assertSame([], $this->drafts, 'the rejected pending change is discarded');
 		$this->assertSame([], $this->saved, 'no aanvraag object is ever written under that uuid');
+	}
+
+	/**
+	 * The trail of the record shows the submission, the rejection and the reason.
+	 *
+	 * @return void
+	 */
+	public function testTheAuditTrailRecordsTheSubmissionTheRejectionAndItsReason(): void {
+		$this->listener->handle(new ObjectCreatingEvent(object: $this->aanvraag()));
+		$this->listener->handle($this->rejection());
+
+		$this->assertCount(2, $this->audited);
+		[$held, $rejected] = $this->audited;
+
+		$this->assertSame('held', $held->action);
+		$this->assertSame('aanvraag-1', $held->new->getUuid());
+		$this->assertSame('applicant', $held->details->marks['submittedBy']);
+		$this->assertSame('intake', $held->details->marks['chain']);
+
+		$this->assertSame('rejected', $rejected->action);
+		$this->assertSame('aanvraag-1', $rejected->new->getUuid());
+		$this->assertSame('reviewer', $rejected->details->marks['rejectedBy']);
+		$this->assertSame('The applicant is not eligible', $rejected->details->marks['reason']);
+		$this->assertSame($held->details->marks['pendingChange'], $rejected->details->marks['pendingChange']);
 	}
 }
