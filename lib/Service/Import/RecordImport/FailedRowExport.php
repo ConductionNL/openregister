@@ -75,24 +75,54 @@ class FailedRowExport {
 		$handle  = self::buffer();
 		fputcsv($handle, [...$columns, self::reasonColumn(columns: $columns)], ',', '"', '');
 
-		$rows = 0;
+		$source = [];
 		if ($reasons !== []) {
-			foreach ($this->reader->rows(path: $path, format: $format) as $row) {
-				if (isset($reasons[$row['line']]) === false) {
-					continue;
-				}
-
-				fputcsv($handle, [...self::cells(columns: $columns, values: $row['values']), $reasons[$row['line']]], ',', '"', '');
-				$rows++;
-			}
+			$source = $this->reader->rows(path: $path, format: $format);
 		}
 
+		$rows = self::writeFailedRows(handle: $handle, rows: $source, columns: $columns, reasons: $reasons);
+
+		return ['csv' => self::drain(handle: $handle), 'rows' => $rows, 'unplaced' => $unplaced];
+	}//end export()
+
+	/**
+	 * The CSV buffer's whole content; the buffer is closed afterwards.
+	 *
+	 * @param resource $handle The CSV buffer.
+	 *
+	 * @return string The CSV.
+	 */
+	private static function drain($handle): string {
 		rewind($handle);
 		$csv = (string)stream_get_contents($handle);
 		fclose($handle);
 
-		return ['csv' => $csv, 'rows' => $rows, 'unplaced' => $unplaced];
-	}//end export()
+		return $csv;
+	}//end drain()
+
+	/**
+	 * Write the rows of the file that failed, each with its reason, to the CSV buffer.
+	 *
+	 * @param resource                                                   $handle  The CSV buffer.
+	 * @param iterable<int, array{line: int, values: array<string, mixed>}> $rows    The file's rows.
+	 * @param list<string>                                               $columns The file's columns.
+	 * @param array<int, string>                                         $reasons The failures' reasons per line.
+	 *
+	 * @return int How many rows were written.
+	 */
+	private static function writeFailedRows($handle, iterable $rows, array $columns, array $reasons): int {
+		$written = 0;
+		foreach ($rows as $row) {
+			if (isset($reasons[$row['line']]) === false) {
+				continue;
+			}
+
+			fputcsv($handle, [...self::cells(columns: $columns, values: $row['values']), $reasons[$row['line']]], ',', '"', '');
+			$written++;
+		}
+
+		return $written;
+	}//end writeFailedRows()
 
 	/**
 	 * The failures' reasons per line (joined with `; ` when a line failed more than once),
