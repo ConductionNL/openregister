@@ -418,6 +418,10 @@ Vrij en open source onder de EUPL-licentie.
 			<!-- The reports register's dashboard schema names title and description in
 			     English now; same reason as the step above, scoped to that register. -->
 			<step>OCA\OpenRegister\Repair\RenameReportDashboardColumns</step>
+			<!-- The stored dashboard schema of an earlier bundle import still names the Dutch
+			     properties; without this the Dutch columns are re-added empty and saves
+			     validate against the required titel. -->
+			<step>OCA\OpenRegister\Repair\RenameReportDashboardSchemaProperties</step>
 			<!-- AUDIT CHAIN SEED v1 → v2. The flow-attribution fields joined the
 			     canonical JSON the hash covers, so every stored hash has to be
 			     recomputed; ADR-003 Rule 4 requires that be a verify-then-reseal

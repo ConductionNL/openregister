@@ -56,7 +56,6 @@ namespace OCA\OpenRegister\Repair;
 use OCA\OpenRegister\Repair\Support\ColumnMove;
 use OCA\OpenRegister\Repair\Support\ColumnMover;
 use OCA\OpenRegister\Repair\Support\DutchColumnCatalogue;
-use OCP\DB\Exception;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;

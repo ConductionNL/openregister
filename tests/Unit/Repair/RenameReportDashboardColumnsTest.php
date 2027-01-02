@@ -358,6 +358,20 @@ class RenameReportDashboardColumnsTest extends TestCase {
 	}//end testOnlyTheReportsRegisterIsAsked()
 
 	/**
+	 * Another register's shard table, even with a `titel` column, is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAnotherRegistersShardTableIsLeftAlone(): void {
+		$reports = 'oc_openregister_table_7_3';
+		$other = 'oc_openregister_table_8_3';
+		$step = $this->step([7], [$reports, $other], [$reports => ['titel'], $other => ['titel', 'beschrijving']]);
+		$step->run($this->repairOutput());
+
+		$this->assertSame(['ALTER TABLE "oc_openregister_table_7_3" RENAME COLUMN "titel" TO "title"'], $this->executed);
+	}//end testAnotherRegistersShardTableIsLeftAlone()
+
+	/**
 	 * The Dutch columns are renamed when the English ones are absent.
 	 *
 	 * @return void

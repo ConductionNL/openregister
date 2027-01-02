@@ -99,7 +99,7 @@ final class DutchColumnCatalogue {
 			)->fetchAll(\PDO::FETCH_COLUMN);
 		} catch (Exception $e) {
 			$this->logger->warning(
-				'RenameDutchColumns: could not resolve the register; skipping.',
+				'DutchColumnCatalogue: could not resolve the register; skipping.',
 				['slug' => $slug, 'exception' => $e->getMessage()]
 			);
 			return [];
