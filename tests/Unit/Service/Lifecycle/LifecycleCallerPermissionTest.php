@@ -50,8 +50,8 @@ final class LifecycleCallerPermissionTest extends TestCase
 		$object->setOwner('bob');
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
 
-		$this->assertTrue(condition: $check->may(schema: new Schema(), object: $object, action: 'read'));
-		$this->assertFalse(condition: $check->may(schema: new Schema(), object: $object, action: 'reopen'));
+		$this->assertTrue(condition: $check->may(ask: new PermissionAsk(schema: new Schema(), action: 'read'), object: $object));
+		$this->assertFalse(condition: $check->may(ask: new PermissionAsk(schema: new Schema(), action: 'reopen'), object: $object));
 		$this->assertSame(expected: ['read', 'reopen'], actual: array_map(static fn (PermissionAsk $a): string => $a->action, $asks));
 		$this->assertSame(expected: 'alice', actual: $asks[0]->userId);
 		$this->assertSame(expected: 'bob', actual: $asks[0]->objectOwner);
@@ -72,7 +72,7 @@ final class LifecycleCallerPermissionTest extends TestCase
 			->willReturn(true);
 
 		$check = new LifecycleCallerPermission(permissionHandler: $handler, userSession: $session);
-		$this->assertTrue(condition: $check->may(schema: new Schema(), object: new ObjectEntity(), action: 'update'));
+		$this->assertTrue(condition: $check->may(ask: new PermissionAsk(schema: new Schema(), action: 'update'), object: new ObjectEntity()));
 	}//end testAnonymousCallerAsksWithoutUid()
 
 	/**

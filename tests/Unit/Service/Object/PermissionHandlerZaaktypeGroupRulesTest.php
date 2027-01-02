@@ -37,6 +37,7 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -47,6 +48,9 @@ use Psr\Log\NullLogger;
  * clearance by group and the register default.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\JsonArrayColumn::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
@@ -86,6 +90,9 @@ use Psr\Log\NullLogger;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\UndeclaredPropertyConditions::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionAsk::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 class PermissionHandlerZaaktypeGroupRulesTest extends TestCase {
 	/** The CRUD verbs a schema's authorization block names. */
 	private const CRUD = ['create', 'read', 'update', 'delete'];

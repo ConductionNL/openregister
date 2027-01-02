@@ -25,3 +25,29 @@ make it read as a report people know:
 
 The share is taken before `limit` cuts the groups, so it is a share of the whole
 section, not of the groups shown.
+
+## The share of a conditional count
+
+A grouped section with a `condition` counts only the objects that meet it. Set
+`conditionalShare: true` to give each group the share of its objects that do:
+
+- `count`: the objects of the group you may read.
+- `conditionalCount`: those that meet the condition.
+- `conditionalShare`: `conditionalCount` over `count`, rounded to four decimals;
+  0 for a group with no objects.
+
+`value` stays the conditional count. Both counts are over the objects the
+reading user may read. The option needs a grouped section with a `condition`
+and is refused together with `emptyLabel` or `limit`. The JSON output carries
+the three fields; the HTML, PDF and spreadsheet writers print the group's key
+and value.
+
+```json
+{
+  "key": "lateConsultations",
+  "type": "grouped",
+  "groupBy": "advisoryBody",
+  "condition": "status = 'late'",
+  "conditionalShare": true
+}
+```

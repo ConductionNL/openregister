@@ -167,6 +167,23 @@ final class ShareGrantProbeTest extends TestCase {
 	}//end testTheQueryKeepsEveryConditionTheSupersetNeeds()
 
 	/**
+	 * The issued side binds the caller's own id, not one of their groups.
+	 *
+	 * The principals list puts the caller first; the initiator and owner
+	 * conditions read that first entry, so a group id there would widen or
+	 * narrow the probe to the wrong rows.
+	 *
+	 * @return void
+	 */
+	public function testTheIssuedSideBindsTheCallerNotAGroup(): void {
+		$probe = new ShareGrantProbe(container: $this->container(row: false, groups: ['staff', 'admin']));
+		$probe->mayHoldGrants(userId: 'alice', shareTypes: self::TYPES);
+
+		$this->assertSame(expected: ['alice', 'staff', 'admin'], actual: $this->params[3]);
+		$this->assertSame(expected: ['alice', 'alice'], actual: array_slice($this->params, 4));
+	}//end testTheIssuedSideBindsTheCallerNotAGroup()
+
+	/**
 	 * A candidate row: the caller may hold a grant.
 	 *
 	 * @return void

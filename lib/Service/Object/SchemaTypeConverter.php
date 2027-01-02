@@ -91,7 +91,8 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 		}
 
 		return match ($schemaType) {
-			'array', 'object' => $this->convertArrayOrObject(value: $value),
+			// A calendar range is stored and returned as its `{ start, end }` object.
+			'array', 'object', 'calendar-range' => $this->convertArrayOrObject(value: $value),
 			'number' => $this->convertNumber(value: $value),
 			'integer' => $this->convertInteger(value: $value),
 			'boolean' => $this->convertBoolean(value: $value),
@@ -103,11 +104,10 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 			'color', 'recurrence' => $this->convertString(value: $value),
 			// A declared string reads back exactly as stored, JSON-looking text included.
 			'string' => $this->stringAsStored(value: $value),
-			// A calendar range is stored and returned as its `{ start, end }`
-			// object. An image is always read in its object form: a bare URL
+			// An image is always read in its object form: a bare URL
 			// stored before the save path normalised it reads as `{ url }`.
-			'calendar-range' => $this->convertArrayOrObject(value: $value),
 			'image-url' => $this->convertImageUrl(value: $value),
+			self::UNTYPED => $this->untypedValue(value: $value),
 			default => $this->convertString(value: $value),
 		};
 	}//end convertValue()
@@ -158,6 +158,29 @@ class SchemaTypeConverter implements SchemaTypeConverterInterface, StringTypedVa
 
 		return $value;
 	}//end stringAsStored()
+
+	/**
+	 * The value an untyped column's JSON text decodes to. A row written before
+	 * untyped values were JSON-encoded holds plain text, which is returned as it is.
+	 *
+	 * @param mixed $value The column value.
+	 *
+	 * @return mixed The decoded value.
+	 *
+	 * @spec openspec/specs/schema-import/spec.md
+	 */
+	private function untypedValue(mixed $value): mixed {
+		if (is_string($value) === false) {
+			return $value;
+		}
+
+		$decoded = json_decode($value, true);
+		if (json_last_error() !== JSON_ERROR_NONE) {
+			return $value;
+		}
+
+		return $decoded;
+	}//end untypedValue()
 
 	/**
 	 * The array a JSON array or object string decodes to, else the string itself.

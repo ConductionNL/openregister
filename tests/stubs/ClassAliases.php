@@ -47,7 +47,17 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core {
 }
 
 namespace OCA\OpenRegister\Listener {
+	interface PresencePushInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Listener {
 	interface UniqueConstraintListenerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueConstraintListenerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Repair {
+	interface FlowTimerRegisterPathInterface extends \OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface {
 	}
 }
 
@@ -56,8 +66,23 @@ namespace OCA\OpenRegister\Service\Aggregation {
 	}
 }
 
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\ApiVersion {
+	interface ApiVersionNegotiationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface DemoDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\DemoDataServiceInterface {
 	}
 }
 
@@ -91,6 +116,11 @@ namespace OCA\OpenRegister\Service\Integration\Providers {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Interaction {
+	interface ReadStateServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service {
 	interface LanguageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface {
 	}
@@ -108,6 +138,11 @@ namespace OCA\OpenRegister\Service\Notification {
 
 namespace OCA\OpenRegister\Service\Notification {
 	interface RecipientResolverInterface extends \OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface ObjectRelationCleanupServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface {
 	}
 }
 
@@ -131,13 +166,48 @@ namespace OCA\OpenRegister\Service\Rbac {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceListInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceListInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceReaderInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceReaderInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface RegisterServiceWriterInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceWriterInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
 }
 
 namespace OCA\OpenRegister\Service\Schemas {
+	interface ExtendingFormDeclarationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Schemas {
 	interface SemanticRoleHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
 	}
 }
 

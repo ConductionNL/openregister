@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
-use OCA\OpenRegister\Repair\FlowTimerRegisterPathInterface;
+use OCA\OpenRegister\Kernel\Contracts\Processes\FlowTimerRegisterPathInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\IntakeSourceRegisterAddressInterface;
 use OCA\OpenRegister\Repair\IntakeSourceRegisterSlugsInterface;
 use OCA\OpenRegister\Repair\SeedFlowTimerRegister;
@@ -116,7 +116,12 @@ final class E18ConstantHoldersInterfaceBindingsTest extends TestCase {
 		[$contract, $registrar] = self::CLASSES[$class];
 		$this->assertTrue(interface_exists($contract), $contract . ' exists');
 		$this->assertContains($contract, class_implements($class), $class . ' implements ' . $contract);
-		$this->assertSame(explode('\\', $class)[2], explode('\\', $contract)[2], 'The interface lives in the component of the class');
+		// A contract either sits next to its class or has moved to the Kernel contracts (#17011).
+		$this->assertContains(
+			explode('\\', $contract)[2],
+			[explode('\\', $class)[2], 'Kernel'],
+			'The interface lives in the component of the class, or in the Kernel contracts'
+		);
 		if ($registrar !== null) {
 			$this->assertSame(explode('\\', $class)[2], explode('\\', $registrar)[2], 'Bound in its own component');
 		}

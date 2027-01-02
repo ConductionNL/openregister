@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Credential;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use Error;
-use OCA\OpenRegister\Service\Credential\CredentialMint;
+use OCA\OpenRegister\Kernel\Contracts\Value\CredentialMint;
 use PHPUnit\Framework\TestCase;
 
 /**

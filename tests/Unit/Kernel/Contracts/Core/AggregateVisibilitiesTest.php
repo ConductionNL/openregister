@@ -32,6 +32,7 @@ use ReflectionClass;
 #[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\AggregateVisibilities::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacRuleChecks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AggregateVisibility::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class AggregateVisibilitiesTest extends TestCase {
 
 	/**

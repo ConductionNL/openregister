@@ -24,12 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Object\RelatedObjectSet;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the related object set.
  */
 #[CoversClass(RelatedObjectSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 class RelatedObjectSetTest extends TestCase {
 
 	/**

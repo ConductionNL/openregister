@@ -57,6 +57,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Event\FolderAccessDeniedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\FolderBindGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderBindGuardTest extends TestCase {
 
 	/**

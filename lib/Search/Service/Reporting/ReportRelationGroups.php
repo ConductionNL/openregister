@@ -202,6 +202,24 @@ class ReportRelationGroups {
 	}//end seriesCounts()
 
 	/**
+	 * A series' metric per bucket label, and per column value for a `columnBy` split (ReportRelationRowMetrics::seriesMetric()).
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, rows, period, dateField, gap, metric, field, columnBy}`.
+	 *
+	 * @return array{
+	 *     totals: array<string, int|float|null>,
+	 *     cells: list<array{row: string, column: string, value: int|float|null}>,
+	 *     columns: array<string, int|float|null>
+	 * }
+	 *
+	 * @spec openspec/changes/report-series-relation-sums/specs/rapportage-bi-export/spec.md
+	 */
+	public function seriesMetric(ReportSectionSource $source, array $call): array {
+		return (new ReportRelationRowMetrics(groups: $this))->seriesMetric(source: $source, call: $call);
+	}//end seriesMetric()
+
+	/**
 	 * A relation-path section split by `columnBy`: the pivot of ReportPivotSection, with row and column totals.
 	 *
 	 * The row totals keep the section's listed `rows`; a cell holds the metric over the objects of one row and column

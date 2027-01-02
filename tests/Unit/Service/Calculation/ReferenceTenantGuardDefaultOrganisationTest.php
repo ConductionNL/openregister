@@ -39,7 +39,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Service\Calculation\ReferenceTenantGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Service\DeclaredPair::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair::class)]
 final class ReferenceTenantGuardDefaultOrganisationTest extends TestCase {
 
 	/**

@@ -42,6 +42,8 @@ use OCA\OpenRegister\Service\CountedRegisterImport;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetException;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetRegisters;
 use OCA\OpenRegister\Service\RegisterDescriptorService;
+use OCA\OpenRegister\Service\DescriptorImports;
+use OCA\OpenRegister\Service\ShippedDescriptorFiles;
 use OCA\OpenRegister\Service\RegisterImporters;
 use OCA\OpenRegister\Service\ShippedBaseline\ShippedAuthorizationDecision;
 use OCP\App\IAppManager;
@@ -232,22 +234,24 @@ class ExampleSetMockRegisterImportTest extends ExampleSetTestCase {
 		);
 
 		$descriptors = new RegisterDescriptorService(
-			$appManager,
-			$registerMapper,
-			new RegisterImporters(
-				$configuration,
-				new CountedRegisterImport(
-				catalog: new SchemaCatalog(registers: $registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapperInterface::class)),
-				decision: new ShippedAuthorizationDecision()
-			),
-				new AppRegisterImportRunner(
-				appManager: $appManager,
-				containers: $this->createMock(AppContainerLocator::class),
-				configurationService: $configuration,
-				documents: new RegisterDocumentLoader(appManager: $appManager)
+			descriptors: new ShippedDescriptorFiles(appManager: $appManager, logger: $this->createMock(LoggerInterface::class)),
+			registerMapper: $registerMapper,
+			imports: new DescriptorImports(
+				importers: new RegisterImporters(
+					$configuration,
+					new CountedRegisterImport(
+					catalog: new SchemaCatalog(registers: $registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapperInterface::class)),
+					decision: new ShippedAuthorizationDecision()
+				),
+					new AppRegisterImportRunner(
+					appManager: $appManager,
+					containers: $this->createMock(AppContainerLocator::class),
+					configurationService: $configuration,
+					documents: new RegisterDocumentLoader(appManager: $appManager)
+				)
+				),
+				logger: $this->createMock(LoggerInterface::class)
 			)
-			),
-			$this->createMock(LoggerInterface::class)
 		);
 
 		$jobs = $this->createMock(AppImportJobRecorder::class);

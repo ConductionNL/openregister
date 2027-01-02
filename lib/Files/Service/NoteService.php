@@ -310,6 +310,21 @@ class NoteService implements NoteServiceInterface {
 	}//end auditEdit()
 
 	/**
+	 * Record on the object that a note was created on it.
+	 *
+	 * @param ObjectEntityInterface $object The object the note hangs on
+	 * @param array<string, mixed>  $note   The created note as createNote() returned it
+	 *
+	 * @return bool True when an audit entry was written
+	 *
+	 * @spec openspec/specs/object-interactions/spec.md
+	 */
+	#[\Override]
+	public function auditCreate(ObjectEntityInterface $object, array $note): bool {
+		return $this->versions->auditCreate(object: StoredEntity::object(object: $object), note: $note);
+	}//end auditCreate()
+
+	/**
 	 * Merge each note's edit summary onto it.
 	 *
 	 * @param array<int, array<string, mixed>> $notes The notes to enrich
@@ -390,7 +405,7 @@ class NoteService implements NoteServiceInterface {
 	 * @return array<string, mixed> The created note.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-link-declares-its-capabilities-carries-an-expiry-and-may-carry-a-password-req-abl-002
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/design.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-record-closes-to-new-entries-and-an-entry-can-be-withdrawn-or-locked-req-oas-006
 	 */
 	#[\Override]

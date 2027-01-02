@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db\MagicMapper;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Service\Calculation\Query\UntranslatableCalculationException;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 use OCA\OpenRegister\Service\Calculation\Query\VirtualCalculationFilters;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 

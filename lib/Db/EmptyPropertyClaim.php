@@ -57,6 +57,19 @@ final class EmptyPropertyClaim {
 	}//end hold()
 
 	/**
+	 * Whether a claim is held for the next write of this object, without forgetting it.
+	 *
+	 * @param string $uuid The object.
+	 *
+	 * @return bool True while a claim is held.
+	 *
+	 * @spec openspec/specs/declared-actions/spec.md
+	 */
+	public static function isHeld(string $uuid): bool {
+		return isset(self::$claims[$uuid]);
+	}//end isHeld()
+
+	/**
 	 * The property this write may only fill while empty, and forget the claim.
 	 *
 	 * Only the first write of the save is conditional; a later write of the same

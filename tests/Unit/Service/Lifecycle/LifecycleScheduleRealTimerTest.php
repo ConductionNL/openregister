@@ -33,6 +33,7 @@ use OCA\OpenRegister\Service\Flow\Timer\SlaCalculator;
 use OCA\OpenRegister\Service\Flow\Timer\WorkingCalendarService;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleStep;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleTimers;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleStepTiming;
 use OCA\OpenRegister\Service\Task\TaskService;
 use OCA\OpenRegister\Tests\Unit\Service\Flow\Timer\InMemoryTimerStore;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -109,7 +110,7 @@ class LifecycleScheduleRealTimerTest extends TestCase {
 		$object->setUuid('round-1');
 		$object->setSchema('12');
 		$object->setOrganisation('org-1');
-		$step = new LifecycleScheduleStep(object: $object, name: 'close-booking', moment: $moment, timer: null, now: new DateTimeImmutable('2026-12-28T10:00:00Z'), reason: null);
+		$step = new LifecycleScheduleStep(object: $object, name: 'close-booking', timing: new LifecycleStepTiming(moment: $moment, timer: null, reason: null), now: new DateTimeImmutable('2026-12-28T10:00:00Z'));
 
 		self::assertSame(expected: 'armed', actual: $this->timers->arm($step, $moment));
 

@@ -167,7 +167,7 @@ class ManualEntityRelationRows {
 	 *
 	 * @return callable|null The suggester, or null.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/specs/person-aware-detection/spec.md#requirement-a-suggestion-is-confirmed-by-a-person-and-the-applied-capacity-is-recorded-req-dkp-002
 	 */
 	private function capacitySuggester(GdprEntity $entity): ?callable {
 		if ($this->personCapacity === null || $entity->getType() !== EntityVocabulary::ENTITY_TYPE_PERSON) {

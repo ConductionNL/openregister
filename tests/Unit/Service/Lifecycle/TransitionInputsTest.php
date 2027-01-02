@@ -19,10 +19,12 @@ use OCA\OpenRegister\Service\Lifecycle\BoundedSubmission;
 use OCA\OpenRegister\Service\Lifecycle\TransitionInputs;
 use OCA\OpenRegister\Service\Lifecycle\TransitionSubmission;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\TransitionInputs::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\BoundedSubmission::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\TransitionSubmission::class)]
 final class TransitionInputsTest extends TestCase {
 	public function testNormaliseSkipsMalformedEntriesAndLetsALaterDeclarationWin(): void {
 		$declared = (new TransitionInputs())->normalise(inputs: [

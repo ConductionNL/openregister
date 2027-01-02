@@ -18,9 +18,12 @@ use OCA\OpenRegister\Service\Authorization\GroupRightsBlockRepair;
 use OCA\OpenRegister\Service\Authorization\GroupRightsReconciler;
 use OCA\OpenRegister\Service\Authorization\RbacGroupCollector;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Authorization\GroupRightsBlockRepair::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\DeclaredGroupRights::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Authorization\RbacGroupCollector::class)]
 final class GroupRightsBlockRepairTest extends TestCase {
 
 	/**
@@ -106,6 +109,28 @@ final class GroupRightsBlockRepairTest extends TestCase {
 		$this->assertSame($live, $out['block']);
 		$this->assertSame([], $out['changes']);
 	}//end testNonListActionsAndUnchangedBlocks()
+
+	/**
+	 * Only changed actions are written: an unchanged one keeps its place, an undeclared one that empties
+	 * goes, and a declared action the block lacks comes after the live ones.
+	 *
+	 * @return void
+	 */
+	public function testOnlyChangedActionsAreWrittenInLiveOrderFirst(): void {
+		$out = self::repair()->repairBlock(
+			live: ['read' => ['woo-redactie'], 'update' => ['woo-extra']],
+			want: ['declared' => ['create' => ['woo-redactie'], 'read' => ['woo-redactie']], 'groups' => ['woo-redactie', 'woo-extra']]
+		);
+
+		$this->assertSame(['read' => ['woo-redactie'], 'create' => ['woo-redactie']], $out['block']);
+		$this->assertSame(
+			[
+				['group' => 'woo-extra', 'action' => 'update', 'direction' => GroupRightsReconciler::REMOVED],
+				['group' => 'woo-redactie', 'action' => 'create', 'direction' => GroupRightsReconciler::RESTORED],
+			],
+			$out['changes']
+		);
+	}//end testOnlyChangedActionsAreWrittenInLiveOrderFirst()
 
 	/**
 	 * One rule list: a missing declared rule is restored, an undeclared managed one removed, others kept.

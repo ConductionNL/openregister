@@ -29,6 +29,7 @@ use RuntimeException;
 #[CoversClass(SchemaChangelogRecorder::class)]
 #[UsesClass(SchemaChangeRecord::class)]
 #[UsesClass(SchemaChangeSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
 final class SchemaChangelogRecorderTest extends TestCase {
 
 	/**

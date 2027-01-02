@@ -85,31 +85,28 @@ class RecordCategoryWrite {
 			return $this->refused(status: 409, error: 'This schema lets no record set its own category');
 		}
 
-		$change = ['property' => $property, 'category' => $category, 'reason' => $reason];
-		return $this->recategorise(object: $object, schema: $schema, change: $change, override: $override);
+		$change         = ['property' => $property, 'category' => $category, 'reason' => $reason];
+		$change['from'] = $override->requested(property: $property, data: $object->getObject());
+		return $this->recategorise(update: new RecordUpdate(object: $object, schema: $schema, previousData: $object->getObject()), change: $change);
 	}//end set()
 
 	/**
 	 * Write the new category onto the record, re-derive its stamps and store it.
 	 *
-	 * @param ObjectEntity                                              $object   The stored record.
-	 * @param Schema                                                    $schema   The record's schema.
-	 * @param array{property: string, category: string, reason: string} $change   The override property, the new category and why.
-	 * @param ClassificationOverride                                    $override Reads the category the record carried before.
+	 * @param RecordUpdate                                                          $update The stored record, its schema and its data before the change.
+	 * @param array{property: string, category: string, reason: string, from: mixed} $change The override property, the new and old category, why.
 	 *
 	 * @return RecordCategoryAnswer The accepted write, or the refusal of the new category.
 	 *
 	 * @throws Throwable When storing the record fails for another reason.
 	 */
-	private function recategorise(ObjectEntity $object, Schema $schema, array $change, ClassificationOverride $override): RecordCategoryAnswer {
-		$previous = $object->getObject();
-		$object->setObject(array_merge($previous, [$change['property'] => $change['category']]));
-		$stamped = $this->stamp(update: new RecordUpdate(object: $object, schema: $schema, previousData: $previous));
+	private function recategorise(RecordUpdate $update, array $change): RecordCategoryAnswer {
+		$update->object->setObject(array_merge($update->previousData, [$change['property'] => $change['category']]));
+		$stamped = $this->stamp(update: $update);
 		if ($stamped instanceof RecordCategoryAnswer) {
 			return $stamped;
 		}
 
-		$change['from'] = $override->requested(property: $change['property'], data: $previous);
 		return $this->storeAccepted(object: $stamped, change: $change);
 	}//end recategorise()
 
@@ -129,6 +126,24 @@ class RecordCategoryWrite {
 
 		return $this->accepted(object: $object, category: $change['category']);
 	}//end storeAccepted()
+
+	/**
+	 * Whether the record's schema declares a property through which the record sets its own category.
+	 *
+	 * @param string $id The record uuid.
+	 *
+	 * @return boolean True when the record exists and its schema names an override property.
+	 *
+	 * @spec openspec/changes/archival-classification-one-action/specs/archival-destruction-workflow/spec.md
+	 */
+	public function allowsOverride(string $id): bool {
+		$record = $this->objects->records->find(id: $id);
+		if ($record === null) {
+			return false;
+		}
+
+		return $this->categoryProperty(schema: $record[1], override: new ClassificationOverride()) !== null;
+	}//end allowsOverride()
 
 	/**
 	 * The data property that holds a record's own category, or null when the schema allows none.

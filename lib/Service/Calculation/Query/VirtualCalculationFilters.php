@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Calculation\Query;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Kernel\Contracts\Core\UntranslatableCalculationException;
 
 /**
  * The filters and sorts of one list request on a schema's virtual
@@ -197,8 +198,8 @@ class VirtualCalculationFilters
 		[$operator, $number] = $entry;
 		if (isset(self::VALUE_OPERATORS[$operator]) === false || filter_var($number, FILTER_VALIDATE_INT) === false) {
 			throw new UntranslatableCalculationException(
-				$name,
-				'the filter value must be true, false, a whole number or a map of eq, gt, gte, lt, lte to whole numbers.'
+				calculation: $name,
+				reason: 'the filter value must be true, false, a whole number or a map of eq, gt, gte, lt, lte to whole numbers.'
 			);
 		}
 

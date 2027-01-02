@@ -27,7 +27,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionsInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiCapabilitiesServiceInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersion;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionCatalogueInterface;
-use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiationInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ApiVersionNegotiationInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersionNegotiatorInterface;
 use OCA\OpenRegister\Service\ApiVersion\ApiVersions;
 use OCP\IRequest;

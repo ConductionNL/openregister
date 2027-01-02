@@ -6879,15 +6879,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         }
     ],
@@ -6895,15 +6897,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": false
+                "type": "json",
+                "nullable": false,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": false
+                "type": "json",
+                "nullable": false,
+                "untyped": true
             }
         }
     ],
@@ -6911,15 +6915,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         }
     ],
@@ -6927,15 +6933,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": false,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         }
     ],
@@ -6943,15 +6951,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": false
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         }
     ],
@@ -6959,15 +6969,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         }
     ],
@@ -6975,15 +6987,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         }
     ],
@@ -6991,15 +7005,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": true
+                "type": "json",
+                "nullable": true,
+                "untyped": true
             }
         }
     ],
@@ -7007,15 +7023,17 @@
         {
             "column": {
                 "name": "my_prop",
-                "type": "text",
-                "nullable": false
+                "type": "json",
+                "nullable": false,
+                "untyped": true
             }
         },
         {
             "column": {
                 "name": "weird_name",
-                "type": "text",
-                "nullable": false
+                "type": "json",
+                "nullable": false,
+                "untyped": true
             }
         }
     ]

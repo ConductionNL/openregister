@@ -153,4 +153,101 @@ class ReportSectionConditionTest extends TestCase {
 			['type' => 'metric', 'condition' => 'a = 1']
 		);
 	}//end testAConditionWithoutACounterIsRefused()
+
+	/**
+	 * With `conditionalShare` each group carries its objects, those meeting the condition and their share.
+	 *
+	 * @return void
+	 */
+	public function testConditionalShareGivesEachGroupItsCountsAndShare(): void {
+		$counter = $this->createMock(ReportConditionCount::class);
+		$counter->method('groupCounts')->willReturn(['a' => 1, 'b' => 3]);
+		$counter->expects($this->once())->method('groupTotals')->willReturn([
+			'a' => ['count' => 4, 'matching' => 1],
+			'b' => ['count' => 3, 'matching' => 3],
+			'c' => ['count' => 5, 'matching' => 0],
+		]);
+
+		$section = [
+			'type' => 'grouped',
+			'groupBy' => 'category',
+			'rows' => ['a', 'b', 'd'],
+			'condition' => 'doneAt <= deadline',
+			'conditionalShare' => true,
+		];
+		$data = $this->query($counter)->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-03-31'), new DateTimeImmutable('2026-12-25'))),
+			$section
+		);
+
+		$this->assertSame(
+			[
+				['key' => 'a', 'value' => 1, 'count' => 4, 'conditionalCount' => 1, 'conditionalShare' => 0.25],
+				['key' => 'b', 'value' => 3, 'count' => 3, 'conditionalCount' => 3, 'conditionalShare' => 1.0],
+				['key' => 'd', 'value' => 0, 'count' => 0, 'conditionalCount' => 0, 'conditionalShare' => 0.0],
+			],
+			$data['groups']
+		);
+	}//end testConditionalShareGivesEachGroupItsCountsAndShare()
+
+	/**
+	 * Without `conditionalShare` the groups keep only their key and value, and the totals are not read.
+	 *
+	 * @return void
+	 */
+	public function testWithoutConditionalShareTheTotalsAreNotRead(): void {
+		$counter = $this->createMock(ReportConditionCount::class);
+		$counter->method('groupCounts')->willReturn(['a' => 1]);
+		$counter->expects($this->never())->method('groupTotals');
+
+		$data = $this->query($counter)->data(
+			new ReportReadScope(self::source(), new ReportReadWindow(new ReportPeriod('2026-01-01', '2026-03-31'), new DateTimeImmutable('2026-12-25'))),
+			['type' => 'grouped', 'groupBy' => 'category', 'condition' => 'doneAt <= deadline', 'conditionalShare' => false]
+		);
+
+		$this->assertSame([['key' => 'a', 'value' => 1]], $data['groups']);
+	}//end testWithoutConditionalShareTheTotalsAreNotRead()
+
+	/**
+	 * `conditionalShare` is refused where a group has no counts of its own.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param string               $message A part of the refusal.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedSections')]
+	public function testConditionalShareIsRefusedWhereItCannotBeGiven(array $section, string $message): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage($message);
+
+		$this->query($this->createMock(ReportConditionCount::class))->assertConfig($section);
+	}//end testConditionalShareIsRefusedWhereItCannotBeGiven()
+
+	/**
+	 * The sections `conditionalShare` is refused on.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: string}>
+	 */
+	public static function refusedSections(): array {
+		return [
+			'without a condition' => [
+				['key' => 'late', 'type' => 'grouped', 'conditionalShare' => true],
+				'needs a grouped section with a condition',
+			],
+			'on a metric' => [
+				['key' => 'late', 'type' => 'metric', 'condition' => 'a = 1', 'conditionalShare' => true],
+				'needs a grouped section with a condition',
+			],
+			'with a limit' => [
+				['key' => 'late', 'condition' => 'a = 1', 'limit' => 3, 'conditionalShare' => true],
+				'cannot be combined with emptyLabel or limit',
+			],
+			'with an empty label' => [
+				['key' => 'late', 'condition' => 'a = 1', 'emptyLabel' => 'None', 'conditionalShare' => true],
+				'cannot be combined with emptyLabel or limit',
+			],
+			'not a boolean' => [['key' => 'late', 'condition' => 'a = 1', 'conditionalShare' => 'yes'], 'true or false'],
+		];
+	}//end refusedSections()
 }//end class
