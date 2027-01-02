@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\FetchHandler;
+use OCA\OpenRegister\Service\Configuration\ImportSelectionRecord;
 use OCA\OpenRegister\Service\Configuration\RemoteVersionCheck;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
@@ -52,7 +53,6 @@ use OCA\OpenRegister\Service\Configuration\PreviewHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Support\FleetAppId;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use Psr\Container\ContainerExceptionInterface;
@@ -108,6 +108,13 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @var RemoteVersionCheck
 	 */
 	private readonly RemoteVersionCheck $remoteVersions;
+
+	/**
+	 * Records what an import with a selection brought in.
+	 *
+	 * @var ImportSelectionRecord
+	 */
+	private readonly ImportSelectionRecord $importRecord;
 
 	/**
 	 * App config for storing configuration metadata
@@ -204,6 +211,11 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			configurationMapper: $configurationMapper,
 			logger: $this->logger,
 			container: $this->container
+		);
+		$this->importRecord = new ImportSelectionRecord(
+			configurationMapper: $configurationMapper,
+			logger: $this->logger,
+			remoteVersions: $this->remoteVersions
 		);
 
 		// NOTE: PreviewHandler wiring removed to prevent circular dependency during construction.
@@ -1000,35 +1012,20 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	public function importConfigurationWithSelection(Configuration $configuration, array $selection): array {
 		$remoteData = $this->fetchRemoteDocument(configuration: $configuration);
 		$whole = ImportSelection::isEmpty(selection: $selection);
-		$data = $this->selectedPart(remoteData: $remoteData, selection: $selection);
+		$data = $this->importRecord->selectedPart(remoteData: $remoteData, selection: $selection);
 		if ($data === null) {
 			return ['registers' => [], 'schemas' => [], 'objects' => []];
 		}
 
 		$result = $this->importSelectedPart(configuration: $configuration, data: $data);
 		if ($whole === true) {
-			$this->storeRemoteVersion(configuration: $configuration, remoteData: $remoteData);
+			$this->importRecord->storeRemoteVersion(configuration: $configuration, remoteData: $remoteData);
 		}
 
-		$this->trackImported(configuration: $configuration, result: $result);
-		$this->logImported(configuration: $configuration, context: (['whole' => $whole] + $this->importCounts(result: $result)));
+		$this->importRecord->record(configuration: $configuration, result: $result, whole: $whole);
 		return $result;
 	}//end importConfigurationWithSelection()
 
-	/**
-	 * Record the remote document's version as the configuration's local version, when it names one.
-	 *
-	 * @param Configuration $configuration Configuration that was imported
-	 * @param array         $remoteData    The remote document the import read
-	 *
-	 * @return void
-	 */
-	private function storeRemoteVersion(Configuration $configuration, array $remoteData): void {
-		$remoteVersion = $this->remoteVersions->versionOf(document: $remoteData);
-		if ($remoteVersion !== null) {
-			$configuration->setLocalVersion((string)$remoteVersion);
-		}
-	}//end storeRemoteVersion()
 
 	/**
 	 * Import a configuration document under the configuration's app, with the schemas whose local edits were kept.
@@ -1077,95 +1074,8 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		return $remoteData;
 	}//end fetchRemoteDocument()
 
-	/**
-	 * The part of a remote document a selection names: all of it for an empty selection.
-	 *
-	 * @param array $remoteData The remote document.
-	 * @param array $selection  The selection; empty = all.
-	 *
-	 * @return array|null The document to import, or null when the selection names nothing in it.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ImportSelection is a stateless helper over its arguments; there is nothing to inject.
-	 */
-	private function selectedPart(array $remoteData, array $selection): ?array {
-		if (ImportSelection::isEmpty(selection: $selection) === true) {
-			return $remoteData;
-		}
 
-		$data = ImportSelection::filter(document: $remoteData, selection: $selection);
-		if (ImportSelection::hasContent(filtered: $data) === false) {
-			return null;
-		}
 
-		return $data;
-	}//end selectedPart()
 
-	/**
-	 * Track every register, schema and object an import returned on the configuration, and save it.
-	 *
-	 * @param Configuration $configuration The configuration.
-	 * @param array         $result        The import results.
-	 *
-	 * @return void
-	 */
-	private function trackImported(Configuration $configuration, array $result): void {
-		$configuration->setRegisters($this->mergeIds(existing: $configuration->getRegisters(), entities: $result['registers'] ?? []));
-		$configuration->setSchemas($this->mergeIds(existing: $configuration->getSchemas(), entities: $result['schemas'] ?? []));
-		$configuration->setObjects($this->mergeIds(existing: $configuration->getObjects(), entities: $result['objects'] ?? []));
-		$this->configurationMapper->update($configuration);
-	}//end trackImported()
 
-	/**
-	 * Log that a configuration was imported.
-	 *
-	 * @param Configuration        $configuration The configuration.
-	 * @param array<string, mixed> $context       What was imported: `whole` and the counts per kind.
-	 *
-	 * @return void
-	 */
-	private function logImported(Configuration $configuration, array $context): void {
-		$this->logger->info(
-			message: '[ConfigurationService] Imported configuration ' . $configuration->getId(),
-			context: (['file' => __FILE__, 'line' => __LINE__] + $context)
-		);
-	}//end logImported()
-
-	/**
-	 * How many registers, schemas and objects an import returned.
-	 *
-	 * @param array $result The import results.
-	 *
-	 * @return array{registers: int, schemas: int, objects: int} The counts.
-	 */
-	private function importCounts(array $result): array {
-		return [
-			'registers' => count($result['registers'] ?? []),
-			'schemas' => count($result['schemas'] ?? []),
-			'objects' => count($result['objects'] ?? []),
-		];
-	}//end importCounts()
-
-	/**
-	 * Add the ids of imported entities to a tracked id list, without duplicates.
-	 *
-	 * @param array|null $existing Ids already tracked.
-	 * @param array $entities Entities the import returned.
-	 *
-	 * @return array<int, int>
-	 */
-	private function mergeIds(array|null $existing, array $entities): array {
-		$ids = array_values($existing ?? []);
-		foreach ($entities as $entity) {
-			if (($entity instanceof Entity) === false) {
-				continue;
-			}
-
-			$id = $entity->getId();
-			if ($id !== null && in_array($id, $ids, true) === false) {
-				$ids[] = $id;
-			}
-		}
-
-		return $ids;
-	}//end mergeIds()
 }//end class

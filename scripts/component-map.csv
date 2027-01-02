@@ -2591,6 +2591,7 @@ Service/Configuration/ImportHandlerServices.php,20,Service,Configuration,Configu
 Service/Configuration/ImportReferenceMap.php,18,Service,Configuration,Configuration/Service/Configuration/ImportReferenceMap.php,0,,Configuration
 Service/Configuration/ImportRun.php,23,Service,Configuration,Configuration/Service/Configuration/ImportRun.php,0,,Configuration
 Service/Configuration/ImportSelection.php,59,Service,Configuration,Configuration/Service/Configuration/ImportSelection.php,0,,Configuration
+Service/Configuration/ImportSelectionRecord.php,,Service,,,,,Configuration
 Service/Configuration/ImportedConfigurationUpdate.php,11,Service,Configuration,Configuration/Service/Configuration/ImportedConfigurationUpdate.php,0,,Configuration
 Service/Configuration/ImportedFlows.php,139,Service,Configuration,Configuration/Service/Configuration/ImportedFlows.php,0,,Configuration
 Service/Configuration/ImportedMappings.php,239,Service,Configuration,Configuration/Service/Configuration/ImportedMappings.php,0,,Configuration
