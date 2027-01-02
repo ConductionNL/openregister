@@ -165,6 +165,24 @@ class RetentionControllerApprovalCountTest extends TestCase {
 		$this->assertSame($response->getData()['objectCount'], $recorded['objectCount']);
 	}
 
+	public function testTheAuditTrailNamesTheApprovingArchivist(): void {
+		$controller = $this->controller();
+
+		$recorded = null;
+		$this->auditMapper->method('writeObjectEvent')
+			->willReturnCallback(AuditTrailEvents::positional(
+				function ($object, $entryAction, $payload) use (&$recorded) {
+					$recorded = $payload;
+					return new AuditTrail();
+				}
+			));
+
+		$controller->approveDestructionList('list-uuid');
+
+		$this->assertSame('archivist', $recorded['approvedBy']);
+		$this->assertSame('approved', $this->listObject->getObject()['status']);
+	}
+
 	public function testTheWithheldEntriesAreKeptOnTheListRatherThanDropped(): void {
 		// Withholding is not deletion: the retained and transferred records move
 		// to excludedObjects so the certificate can say what was spared and why.

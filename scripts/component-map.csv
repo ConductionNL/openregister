@@ -387,6 +387,7 @@ Controller/ObjectIntegrationsController.php,247,Controller,Integrations,Integrat
 Controller/ObjectOwnershipController.php,172,Controller,Access,Access/Controller/ObjectOwnershipController.php,0,,Core
 Controller/ObjectPermissionsController.php,85,Controller,Access,Access/Controller/ObjectPermissionsController.php,0,,Core
 Controller/ObjectReadStateController.php,124,Controller,Service,Service/Controller/ObjectReadStateController.php,0,,Core
+Controller/ObjectRelationGraphController.php,,Controller,,,,,Core
 Controller/ObjectRelationsController.php,542,Controller,Service,Service/Controller/ObjectRelationsController.php,0,,Core
 Controller/ObjectShareLinkController.php,137,Controller,Integrations,Integrations/Controller/ObjectShareLinkController.php,0,,Integrations
 Controller/ObjectSharingController.php,205,Controller,Access,Access/Controller/ObjectSharingController.php,0,,Core
@@ -627,10 +628,10 @@ Controller/Support/ObjectIntegrationRoute.php,,Controller,,,,,Integrations
 Controller/Support/ObjectIntegrationsAccess.php,,Controller,,,,,Integrations
 Controller/Support/ObjectLinkRoute.php,11,Controller,Integrations,Integrations/Controller/Support/ObjectLinkRoute.php,0,,Kernel
 Controller/Support/ObjectOwnershipControllerServices.php,16,Controller,Access,Access/Controller/Support/ObjectOwnershipControllerServices.php,0,,Core
+Controller/Support/ObjectRelationGraphServices.php,,Controller,,,,,Core
 Controller/Support/ObjectRelationsControllerServices.php,11,Controller,Service,Service/Controller/Support/ObjectRelationsControllerServices.php,0,,Core
 Controller/Support/ObjectRelationsGraph.php,16,Controller,Service,Service/Controller/Support/ObjectRelationsGraph.php,0,,Core
 Controller/Support/ObjectRelationsGuards.php,14,Controller,Service,Service/Controller/Support/ObjectRelationsGuards.php,0,,Core
-Controller/Support/ObjectRelationsMappers.php,10,Controller,Service,Service/Controller/Support/ObjectRelationsMappers.php,0,,Core
 Controller/Support/ObjectRelationsProvenance.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsProvenance.php,0,,Core
 Controller/Support/ObjectRelationsRecorder.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecorder.php,0,,Core
 Controller/Support/ObjectRelationsRecordings.php,60,Controller,Service,Service/Controller/Support/ObjectRelationsRecordings.php,0,,Core
@@ -3885,7 +3886,6 @@ Service/Quality/QualityAuditPass.php,,Service,,,,,Compliance
 Service/Quality/QualityAuditPassRunner.php,,Service,,,,,Compliance
 Service/Quality/QualityScorer.php,153,Service,Compliance,Compliance/Service/Quality/QualityScorer.php,0,,Core
 Service/Quality/QualityStatisticsService.php,221,Service,Compliance,Compliance/Service/Quality/QualityStatisticsService.php,0,,Core
-Service/Quality/UniqueHintAnnotationValidatorInterface.php,,Service,,,,,Kernel
 Service/Quality/UniqueHintChecker.php,100,Service,Service,Service/Quality/UniqueHintChecker.php,0,,Core
 Service/Quality/UniqueHintWarnings.php,18,Service,Service,Service/Quality/UniqueHintWarnings.php,0,,Core
 Service/Query/PropertyReadGuard.php,42,Service,Service,Service/Query/PropertyReadGuard.php,0,,Core
@@ -6924,6 +6924,7 @@ Search/Service/Aggregation/AggregationLayout.php,,Search,,,,,Kernel
 Search/Service/Aggregation/AggregationSlot.php,,Search,,,,,Kernel
 Db/AuditTrail/AuditTrailSealedForm.php,,Db,,,,,Kernel
 Db/AuditTrail/AuditTrailFieldTypes.php,,Db,,,,,Kernel
+Kernel/Contracts/Core/UniqueHintAnnotationValidatorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Search/PersonalStateSectionInterface.php,,Kernel,,,,,Search
 Search/Service/ViewPersonalState.php,,Search,,,,,Search
 Service/File/FileOverwrite.php,,Service,,,,,Kernel

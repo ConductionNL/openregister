@@ -314,6 +314,8 @@ class ReportReadLogTest extends TestCase {
 	/**
 	 * A template without `logReads` writes no read entries when it is rendered as a JSON or XML export package.
 	 *
+	 * @return void
+	 *
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function testAPackageExportWithoutTheOptionWritesNoReadEntries(): void {
@@ -335,12 +337,18 @@ class ReportReadLogTest extends TestCase {
 			$rendered = $generator->generate(template: $template, period: new ReportPeriod(from: '2026-01-01', to: '2026-12-31'), format: $format);
 
 			$this->assertNotSame(expected: '', actual: (string)$rendered['bytes'], message: $format.' still renders a package');
+			if ($format === ReportExportPackageRender::FORMAT_JSON) {
+				$this->assertSame(expected: 'application/json', actual: $rendered['mime']);
+			}
+
 			$this->assertSame(expected: [], actual: $this->entries, message: $format.' wrote read entries without logReads');
 		}
 	}//end testAPackageExportWithoutTheOptionWritesNoReadEntries()
 
 	/**
 	 * A `logReads: true` template logs the reads of its data source when it is rendered as an XML package, as it does for JSON.
+	 *
+	 * @return void
 	 *
 	 * @spec openspec/changes/report-read-logging/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */

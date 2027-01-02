@@ -225,7 +225,8 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 	#[\Override]
 	public function schemaOf(ObjectEntity $object): ?Schema {
 		try {
-			return $this->schemaMapper->find($object->getSchema());
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			return $this->schemaMapper->find($object->getSchema(), _rbac: false);
 		} catch (\Throwable $exception) {
 			return null;
 		}
@@ -247,7 +248,8 @@ class ObjectReadAccess implements ObjectReadAccessInterface, ObjectReadCheckInte
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaId);
+			// Object-plane read: the definition serves or authorises an object, it is not returned (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaId, _rbac: false);
 		} catch (\Throwable $exception) {
 			return null;
 		}
