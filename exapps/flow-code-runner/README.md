@@ -7,7 +7,7 @@ takes back `{ items, logs, durationMs }`, or `{ error, logs }` with HTTP 422.
 
 ## What a run gets
 
-- A fresh `isolated-vm` isolate per call, disposed afterwards.
+- A fresh `isolated-vm` 7 isolate per call, disposed afterwards. It needs Node 24 or later; the image is built on `node:24-bookworm-slim`.
 - `perItem` (default): the source is a function body that sees `item` and
   `itemIndex` and returns the item. Returning nothing keeps the item as the
   code left it. `allItems`: the source sees `items` and returns a list.
