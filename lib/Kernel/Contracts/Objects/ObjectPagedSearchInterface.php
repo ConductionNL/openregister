@@ -170,6 +170,7 @@ interface ObjectPagedSearchInterface
      *                                     apply (refused when `viewScopeRequired` is set and no view
      *                                     narrows the query) and the deleted flag echoed as
      *                                     `@self.deleted`
+     * @param ObjectAccess|null $access  The access scoping by name; when given it is used instead of the two flags.
      *
      * @psalm-param   array<string, mixed> $query
      * @phpstan-param array<string, mixed> $query
@@ -196,7 +197,7 @@ interface ObjectPagedSearchInterface
      *   behavior owned by zoeken-filteren / faceting-configuration.
      */
     public function searchObjectsPaginated(
-    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, SearchOptions $options=new SearchOptions()
+    	array $query=[], bool $_rbac=true, bool $_multitenancy=true, SearchOptions $options=new SearchOptions(), ?ObjectAccess $access=null
     ): array;
 
 }//end interface
