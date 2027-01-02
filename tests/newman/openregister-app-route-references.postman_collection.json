@@ -1,0 +1,399 @@
+{
+  "info": {
+    "name": "OpenRegister: app-route references",
+    "_postman_id": "b5f0f6a2-9d1e-4f6e-8c1a-app-route-refs",
+    "description": "Links to an app route resolve on /ocs/v2.php/references/resolve (openspec/changes/app-route-references): a reader gets the object card, an outsider and a missing uuid get the identical No access card. Needs dossiq enabled next to OpenRegister, because the route comes from dossiq's manifest deepLinks. Run: npx newman run tests/newman/openregister-app-route-references.postman_collection.json --env-var base_url=http://127.0.0.1:8080 --env-var password=<admin password> The test case is not deleted afterwards: dossiq's case schema declares x-openregister-archival, so a user may not delete it and it expires through the archival retention task.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      {
+        "key": "username",
+        "value": "{{username}}",
+        "type": "string"
+      },
+      {
+        "key": "password",
+        "value": "{{password}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": "admin"
+    },
+    {
+      "key": "outsider",
+      "value": "newman-route-outsider"
+    },
+    {
+      "key": "outsider_password",
+      "value": "Newman-Outsider-2027!"
+    },
+    {
+      "key": "missing_uuid",
+      "value": "00000000-0000-4000-8000-00000000dead"
+    },
+    {
+      "key": "register_id",
+      "value": ""
+    },
+    {
+      "key": "schema_id",
+      "value": ""
+    },
+    {
+      "key": "case_uuid",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup: create the outsider user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the outsider exists', () => pm.expect([200, 400]).to.include(pm.response.code));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userid\": \"{{outsider}}\", \"password\": \"{{outsider_password}}\"}"
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Setup: find the dossiq register",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const body = pm.response.json();",
+              "const register = (body.results || body).find(r => r.slug === 'dossiq');",
+              "pm.test('dossiq is enabled, its register exists', () => pm.expect(register, 'this collection needs dossiq enabled').to.be.an('object'));",
+              "pm.collectionVariables.set('register_id', register.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/registers?_limit=500"
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Setup: find the case schema",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status is 200', () => pm.expect(pm.response.code).to.equal(200));",
+              "const body = pm.response.json();",
+              "const schema = (body.results || body).find(s => s.slug === 'case');",
+              "pm.test('the case schema exists', () => pm.expect(schema).to.be.an('object'));",
+              "pm.collectionVariables.set('schema_id', schema.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/schemas?_limit=1000"
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Setup: the admin creates a case",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the case is created', () => pm.expect([200, 201]).to.include(pm.response.code));",
+              "const body = pm.response.json();",
+              "pm.collectionVariables.set('case_uuid', (body['@self'] && body['@self'].id) || body.id);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/{{register_id}}/{{schema_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"title\": \"Newman case {{$randomInt}}\", \"caseType\": \"00000000-0000-4000-8000-000000000001\"}"
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "A reader resolves the case link to the object card",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('reference', encodeURIComponent(pm.variables.get('base_url') + '/apps/dossiq/cases/' + pm.collectionVariables.get('case_uuid')));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const refs = pm.response.json().ocs.data.references;",
+              "const card = Object.values(refs)[0];",
+              "pm.test('status is 200', () => pm.expect(pm.response.code).to.equal(200));",
+              "pm.test('the card is the object card', () => pm.expect(card.richObjectType).to.equal('openregister-object'));",
+              "pm.test('the card carries the case title', () => pm.expect(card.richObject.title).to.match(/^Newman case/));",
+              "pm.test('the card names the case schema', () => pm.expect(card.richObject.schema.id).to.equal(Number(pm.collectionVariables.get('schema_id'))));",
+              "pm.test('the card url is the link as given', () => pm.expect(card.richObject.url).to.equal(decodeURIComponent(pm.variables.get('reference'))));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/references/resolve?format=json&reference={{reference}}"
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "An outsider resolves the case link to the No access card",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('reference', encodeURIComponent(pm.variables.get('base_url') + '/apps/dossiq/cases/' + pm.collectionVariables.get('case_uuid')));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const refs = pm.response.json().ocs.data.references;",
+              "const card = Object.values(refs)[0];",
+              "pm.test('status is 200', () => pm.expect(pm.response.code).to.equal(200));",
+              "pm.test('the card is the No access card', () => pm.expect(card.richObjectType).to.equal('conduction-no-access'));",
+              "pm.test('the rich object names only the app', () => pm.expect(card.richObject).to.eql({app: 'dossiq'}));",
+              "pm.test('the card is titled No access', () => pm.expect(card.openGraphObject.name).to.equal('No access'));",
+              "pm.test('the card has no description and no image', () => { pm.expect(card.openGraphObject.description).to.equal(null); pm.expect(card.openGraphObject.thumb).to.equal(null); });",
+              "pm.test('the card does not carry the case title', () => pm.expect(JSON.stringify(card)).to.not.include('Newman case'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/references/resolve?format=json&reference={{reference}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{outsider}}",
+              "type": "string"
+            },
+            {
+              "key": "password",
+              "value": "{{outsider_password}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "A missing uuid resolves to the same No access card",
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.variables.set('reference', encodeURIComponent(pm.variables.get('base_url') + '/apps/dossiq/cases/' + pm.collectionVariables.get('missing_uuid')));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const refs = pm.response.json().ocs.data.references;",
+              "const card = Object.values(refs)[0];",
+              "pm.test('status is 200', () => pm.expect(pm.response.code).to.equal(200));",
+              "pm.test('the card is the No access card', () => pm.expect(card.richObjectType).to.equal('conduction-no-access'));",
+              "pm.test('the rich object names only the app', () => pm.expect(card.richObject).to.eql({app: 'dossiq'}));",
+              "pm.test('the card is titled No access', () => pm.expect(card.openGraphObject.name).to.equal('No access'));",
+              "pm.test('the card has no description and no image', () => { pm.expect(card.openGraphObject.description).to.equal(null); pm.expect(card.openGraphObject.thumb).to.equal(null); });",
+              "pm.test('the card does not carry the case title', () => pm.expect(JSON.stringify(card)).to.not.include('Newman case'));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/references/resolve?format=json&reference={{reference}}"
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "Cleanup: delete the outsider user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('the outsider is deleted', () => pm.expect(pm.response.code).to.equal(200));"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users/{{outsider}}?format=json"
+      },
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    }
+  ]
+}
