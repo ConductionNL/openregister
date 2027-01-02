@@ -265,17 +265,28 @@ final class ReportGroupedTable {
 			$rows[] = self::row(metrics: $metrics, group: $group);
 		}
 
-		$table     = ['columns' => $columns, 'rows' => $rows];
-		$levelled  = array_filter($metrics, static fn (array $metric): bool => ($metric['thresholds'] ?? []) !== []);
+		return self::withLevels(table: ['columns' => $columns, 'rows' => $rows], metrics: $metrics);
+	}//end metricsTable()
+
+	/**
+	 * The table with `levels` per row and `thresholds` by column key, when a column declares thresholds.
+	 *
+	 * @param array{columns: array<int, string>, rows: array<int, array<int, mixed>>} $table   The table.
+	 * @param array<int, array<string, mixed>>                                      $metrics The section's checked metrics.
+	 *
+	 * @return array<string, mixed> The table, unchanged when no column declares thresholds.
+	 */
+	private static function withLevels(array $table, array $metrics): array {
+		$levelled = array_filter($metrics, static fn (array $metric): bool => ($metric['thresholds'] ?? []) !== []);
 		if ($levelled === []) {
 			return $table;
 		}
 
-		$table['levels']     = array_map(static fn (array $row): array => self::levelsOf(levelled: $levelled, row: $row), $rows);
+		$table['levels']     = array_map(static fn (array $row): array => self::levelsOf(levelled: $levelled, row: $row), $table['rows']);
 		$table['thresholds'] = array_column($levelled, 'thresholds', 'as');
 
 		return $table;
-	}//end metricsTable()
+	}//end withLevels()
 
 	/**
 	 * One row's level per levelled column, by column key; a null value has no level.
