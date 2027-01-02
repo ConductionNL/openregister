@@ -328,6 +328,6 @@ final class AuditTrailAnonymisationTargetTest extends TestCase {
 			}
 		});
 
-		return new AuditHashService($this->auditConnection(), $locks, new NullLogger(), $this->createMock(IAppConfig::class));
+		return new AuditHashService($this->auditConnection(), new \OCA\OpenRegister\Service\AuditSealStore($locks, $this->createMock(IAppConfig::class)), new NullLogger());
 	}//end hashes()
 }//end class

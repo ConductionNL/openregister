@@ -62,9 +62,8 @@ class AuditChainTombstoneTest extends TestCase {
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->service = new AuditHashService(
 			$this->db,
-			$this->createMock(ILockingProvider::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(\OCP\IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(\OCP\IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -389,11 +388,9 @@ class AuditChainTombstoneTest extends TestCase {
 
 		return new AuditHashService(
 			$this->db,
-			$this->createMock(ILockingProvider::class),
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(\OCP\IAppConfig::class)),
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(\OCP\IAppConfig::class),
-			null,
-			$ledger
+			new \OCA\OpenRegister\Service\AuditChainProofs(null, $ledger)
 		);
 	}//end serviceWithLedger()
 

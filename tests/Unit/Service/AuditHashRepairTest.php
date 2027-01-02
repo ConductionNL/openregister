@@ -83,9 +83,8 @@ class AuditHashRepairTest extends TestCase {
 		$this->lockingProvider = $this->createMock(ILockingProvider::class);
 		$this->service = new AuditHashService(
 			$this->db,
-			$this->lockingProvider,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->lockingProvider, $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 
 	}//end setUp()

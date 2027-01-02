@@ -273,23 +273,53 @@ class AuditHashService implements
 	private int|null|false $sealCutover = false;
 
 	/**
+	 * Advisory lock provider serializing seal passes.
+	 *
+	 * @var ILockingProvider
+	 */
+	private readonly ILockingProvider $lockingProvider;
+
+	/**
+	 * Records when the seal lock was taken, and the seal cutover marker.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * Keys the chain from its keyed-from row on; null leaves every link unkeyed.
+	 *
+	 * @var AuditChainKey|null
+	 */
+	private readonly ?AuditChainKey $chainKey;
+
+	/**
+	 * Proves tombstones; null counts a tombstone instead of proving it.
+	 *
+	 * @var AuditTombstoneLedgerInterface|null
+	 */
+	private readonly ?AuditTombstoneLedgerInterface $tombstoneLedger;
+
+	/**
 	 * Constructor for AuditHashService.
 	 *
-	 * @param IDBConnection $db The database connection
-	 * @param ILockingProvider $lockingProvider Advisory lock provider serializing seal passes
-	 * @param LoggerInterface $logger Logger for fail-soft lock warnings
-	 * @param IAppConfig $appConfig Records when the seal lock was taken, to detect an abandoned one
-	 * @param AuditChainKey|null $chainKey Keys the chain from its keyed-from row on; without it every link is unkeyed
-	 * @param AuditTombstoneLedgerInterface|null $tombstoneLedger Proves tombstones; without it a tombstone is counted, not proven
+	 * @param IDBConnection    $db     The database connection
+	 * @param AuditSealStore   $seal   The lock serializing seal passes, and the app config recording when it was
+	 *                                 taken (to detect an abandoned one) and the seal cutover marker
+	 * @param LoggerInterface  $logger Logger for fail-soft lock warnings
+	 * @param AuditChainProofs $proofs The chain key (without it every link is unkeyed) and the tombstone ledger
+	 *                                 (without it a tombstone is counted, not proven)
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
-		private readonly ILockingProvider $lockingProvider,
+		AuditSealStore $seal,
 		private readonly LoggerInterface $logger,
-		private readonly IAppConfig $appConfig,
-		private readonly ?AuditChainKey $chainKey = null,
-		private readonly ?AuditTombstoneLedgerInterface $tombstoneLedger = null,
+		AuditChainProofs $proofs = new AuditChainProofs(),
 	) {
+		$this->lockingProvider = $seal->locks;
+		$this->appConfig       = $seal->appConfig;
+		$this->chainKey        = $proofs->chainKey;
+		$this->tombstoneLedger = $proofs->tombstoneLedger;
 	}//end __construct()
 
 	/**

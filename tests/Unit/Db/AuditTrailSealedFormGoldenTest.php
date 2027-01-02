@@ -80,9 +80,8 @@ class AuditTrailSealedFormGoldenTest extends TestCase {
 	public function testSealedHashIsUnchanged(): void {
 		$service = new AuditHashService(
 			$this->createMock(IDBConnection::class),
-			$this->createMock(ILockingProvider::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 		$this->assertSame(
 			hash('sha256', 'prev' . '{"action":"update","cause":"flow","causeRun":"cr","changed":{"title":{"old":"a","new":"b"}},"confidentiality":"internal","created":"2026-01-02T03:04:05+00:00","expires":"2027-01-02T03:04:05+00:00","flowNode":"fn","flowRun":"fr","flowStep":7,"id":5,"ipAddress":"10.0.0.1","object":4,"objectUuid":"o-1","organisationId":"org","organisationIdType":"uuid","paramsDigest":"pd","processingActivityId":"pa","processingActivityUrl":"https://pa","processingId":"p","register":3,"registerUuid":"r-1","request":"req","resultSummary":{"ok":true},"retentionPeriod":"P1Y","schema":2,"schemaUuid":"s-1","session":"sess","size":42,"toolId":"tool","user":"alice","userName":"Alice","uuid":"u-1","version":"1.2.3"}'),

@@ -88,9 +88,8 @@ final class AuditCategoryBackfillTest extends TestCase {
 	public function testTheChainVerifiesAfterBackfill(): void {
 		$hash = new AuditHashService(
 			$this->createMock(IDBConnection::class),
-			$this->createMock(ILockingProvider::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 
 		$row = new AuditTrail();

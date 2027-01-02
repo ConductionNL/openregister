@@ -99,9 +99,8 @@ class AuditHashVerifyPagingTest extends TestCase {
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->service = new AuditHashService(
 			$this->db,
-			$this->createMock(ILockingProvider::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 
 	}//end setUp()

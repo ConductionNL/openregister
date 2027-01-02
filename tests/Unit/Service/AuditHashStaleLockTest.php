@@ -84,9 +84,8 @@ class AuditHashStaleLockTest extends TestCase {
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->service = new AuditHashService(
 			$this->createMock(IDBConnection::class),
-			$this->locks,
-			$this->createMock(LoggerInterface::class),
-			$this->appConfig
+			new \OCA\OpenRegister\Service\AuditSealStore($this->locks, $this->appConfig),
+			$this->createMock(LoggerInterface::class)
 		);
 
 	}//end setUp()

@@ -189,9 +189,8 @@ class RevealChainIntegrityTest extends TestCase {
 	public function testThisSuiteAgreesWithTheRealHashService(): void {
 		$service = new \OCA\OpenRegister\Service\AuditHashService(
 			db: $this->createMock(\OCP\IDBConnection::class),
-			lockingProvider: $this->createMock(\OCP\Lock\ILockingProvider::class),
-			logger: $this->createMock(\Psr\Log\LoggerInterface::class),
-			appConfig: $this->createMock(\OCP\IAppConfig::class)
+			seal: new \OCA\OpenRegister\Service\AuditSealStore(locks: $this->createMock(\OCP\Lock\ILockingProvider::class), appConfig: $this->createMock(\OCP\IAppConfig::class)),
+			logger: $this->createMock(\Psr\Log\LoggerInterface::class)
 		);
 
 		$row = $this->revealRow('object-1', 'bsn');

@@ -136,9 +136,8 @@ class AuditHashSealCutoverTest extends TestCase {
 
 		return new AuditHashService(
 			db: $this->db,
-			lockingProvider: $this->createMock(ILockingProvider::class),
-			logger: $this->createMock(LoggerInterface::class),
-			appConfig: $this->appConfig
+			seal: new \OCA\OpenRegister\Service\AuditSealStore(locks: $this->createMock(ILockingProvider::class), appConfig: $this->appConfig),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end serviceWithCutover()
 

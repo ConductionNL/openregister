@@ -356,9 +356,8 @@ class AuditTrailRegisterEventTest extends TestCase {
 
 		return new AuditHashService(
 			$db,
-			$this->createMock(ILockingProvider::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 
 	}//end chainOver()

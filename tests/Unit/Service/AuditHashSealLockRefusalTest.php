@@ -50,7 +50,7 @@ class AuditHashSealLockRefusalTest extends TestCase {
 
 		$db ??= $this->createMock(IDBConnection::class);
 
-		return new AuditHashService($db, $locks, $this->createMock(LoggerInterface::class), $config, $key, $ledger);
+		return new AuditHashService($db, new \OCA\OpenRegister\Service\AuditSealStore($locks, $config), $this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\AuditChainProofs($key, $ledger));
 	}//end service()
 
 	/**
@@ -105,9 +105,8 @@ class AuditHashSealLockRefusalTest extends TestCase {
 		$locks->expects($this->never())->method('acquireLock');
 		$service = new AuditHashService(
 			$this->createMock(IDBConnection::class),
-			$locks,
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($locks, $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 		(new ReflectionProperty(AuditHashService::class, 'holdsSealLock'))->setValue($service, true);
 

@@ -30,9 +30,8 @@ class AuditHashServiceTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = new AuditHashService(
 			$this->db,
-			$this->lockingProvider,
-			$this->logger,
-			$this->createMock(\OCP\IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->lockingProvider, $this->createMock(\OCP\IAppConfig::class)),
+			$this->logger
 		);
 	}
 

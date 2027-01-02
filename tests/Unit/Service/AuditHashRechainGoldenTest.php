@@ -195,7 +195,7 @@ class AuditHashRechainGoldenTest extends TestCase {
 			}
 		);
 
-		return new AuditHashService($db, $locks, $logger, $config);
+		return new AuditHashService($db, new \OCA\OpenRegister\Service\AuditSealStore($locks, $config), $logger);
 	}//end service()
 
 	private function queryBuilder(array &$state, array $case): IQueryBuilder {

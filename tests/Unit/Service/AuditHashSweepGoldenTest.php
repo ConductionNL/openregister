@@ -127,9 +127,8 @@ class AuditHashSweepGoldenTest extends TestCase {
 
 		$this->service = new AuditHashService(
 			$this->db,
-			$this->locks,
-			$this->logger,
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->locks, $this->createMock(IAppConfig::class)),
+			$this->logger
 		);
 	}//end setUp()
 

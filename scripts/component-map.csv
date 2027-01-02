@@ -5356,6 +5356,8 @@ Service/UserDirectory.php,,Service,,,,,Integrations
 Service/AuthorizationTokens.php,,Service,,,,,Integrations
 Service/AuthorizationRequest.php,,Service,,,,,Integrations
 Service/ConditionComparison.php,,Service,,,,,Core
+Service/AuditSealStore.php,,Service,,,,,Compliance
+Service/AuditChainProofs.php,,Service,,,,,Compliance
 Service/UserLinkRequest.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
 Service/ValidationChunkResult.php,,Service,,,,,Configuration

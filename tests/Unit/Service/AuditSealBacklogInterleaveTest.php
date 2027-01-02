@@ -143,9 +143,8 @@ class AuditSealBacklogInterleaveTest extends TestCase {
 
 		$service = new AuditHashService(
 			$db,
-			$this->createMock(ILockingProvider::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 
 		$sealed = $service->sealRows([20, 21, 22, 23]);
@@ -174,9 +173,8 @@ class AuditSealBacklogInterleaveTest extends TestCase {
 
 		$service = new AuditHashService(
 			$db,
-			$this->createMock(ILockingProvider::class),
-			$this->createMock(LoggerInterface::class),
-			$this->createMock(IAppConfig::class)
+			new \OCA\OpenRegister\Service\AuditSealStore($this->createMock(ILockingProvider::class), $this->createMock(IAppConfig::class)),
+			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(0, $service->sealRows([30, 31]));

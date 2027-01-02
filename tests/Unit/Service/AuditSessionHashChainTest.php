@@ -52,9 +52,8 @@ class AuditSessionHashChainTest extends TestCase {
 		parent::setUp();
 		$this->service = new AuditHashService(
 			db: $this->createMock(originalClassName: IDBConnection::class),
-			lockingProvider: $this->createMock(originalClassName: ILockingProvider::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class)
+			seal: new \OCA\OpenRegister\Service\AuditSealStore(locks: $this->createMock(originalClassName: ILockingProvider::class), appConfig: $this->createMock(originalClassName: IAppConfig::class)),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
 		);
 	}//end setUp()
 

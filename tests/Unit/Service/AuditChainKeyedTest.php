@@ -112,7 +112,7 @@ class AuditChainKeyedTest extends TestCase {
 	private function service(?AuditChainKey $key): AuditHashService {
 		$locks = $this->createMock(ILockingProvider::class);
 
-		return new AuditHashService($this->db, $locks, $this->createMock(LoggerInterface::class), $this->appConfig, $key);
+		return new AuditHashService($this->db, new \OCA\OpenRegister\Service\AuditSealStore($locks, $this->appConfig), $this->createMock(LoggerInterface::class), new \OCA\OpenRegister\Service\AuditChainProofs($key));
 	}//end service()
 
 	private function wireDb(): void {
