@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T09:22:54Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T09:53:51Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/openregister#24573	52be8ef148d9ba3e979ae3a93408c7c48f2f1ab7	-	2027-01-02	feature/refactoring<-feature/23708/p5-notifications	refactor(notifications): six Notifications units within four parameters (#23708)	review
-ConductionNL/portaliq#6346	c5592ddfef3020393c6880f651d8c361a35ad015	-	2027-01-02	feature/refactoring<-feature/6186/scoped-page-interfacing	refactor(reader): readScopedPage takes a target and a page	review
+ConductionNL/pipelinq#7231	bc1431352d99495ed0724ebaffd215e8a03911e2	-	2027-01-02	feature/refactoring<-feature/6924/portal-session-manager-interfacing	refactor(portal): createSession takes one session request (slice of #6924)	review
+ConductionNL/portaliq#6356	1b7d4495ee32a6100823ec0228f99b6457adef44	-	2027-01-02	feature/refactoring<-feature/6186/portal-jwt-session-interfacing	refactor(sessions): createSession takes the subject and the options as two array	review
