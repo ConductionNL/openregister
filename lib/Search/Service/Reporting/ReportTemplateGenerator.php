@@ -446,7 +446,7 @@ class ReportTemplateGenerator {
 	 */
 	private function periodBlocks(array $template, array $section, ReportPeriod $period, array $current): array {
 		$blocks  = [];
-		$periods = new ReportSectionPeriods();
+		$periods = new ReportSectionPeriods(mostYears: self::MAX_YEARS);
 		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
 			$block    = $this->resolvedSection(template: $template, section: $section, period: $earlier);
 			$blocks[] = self::marked(block: $block, comparison: ReportSectionPeriods::EARLIER_YEAR);

@@ -714,6 +714,72 @@
         "@self": {
           "register": "report-templates",
           "schema": "report-templates",
+          "slug": "audit"
+        },
+        "name": "Audit report",
+        "slug": "audit",
+        "description": "Who changed what in the period: the number of audit trail entries, the count per action, the ten most active objects and every entry. Only entries about objects the reader may read are counted.",
+        "app": "openregister",
+        "dataSource": {
+          "type": "auditTrail",
+          "filters": {
+            "user": {
+              "$param": "user"
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "user",
+            "type": "string",
+            "required": false
+          }
+        ],
+        "sections": [
+          {
+            "key": "entries",
+            "type": "total",
+            "title": "Entries"
+          },
+          {
+            "key": "actions",
+            "type": "grouped",
+            "title": "Entries per action",
+            "groupBy": "action"
+          },
+          {
+            "key": "objects",
+            "type": "grouped",
+            "title": "Most active objects",
+            "groupBy": "objectUuid",
+            "limit": 10
+          },
+          {
+            "key": "log",
+            "type": "entries",
+            "title": "Audit trail",
+            "columns": [
+              "created",
+              "action",
+              "objectUuid",
+              "objectName",
+              "user",
+              "changed"
+            ]
+          }
+        ],
+        "formats": [
+          "csv",
+          "xlsx",
+          "ods",
+          "html",
+          "pdf"
+        ]
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
           "slug": "processing-purpose-report"
         },
         "name": "Processing purpose report",
