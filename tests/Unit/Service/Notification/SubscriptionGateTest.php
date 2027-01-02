@@ -25,6 +25,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
@@ -99,34 +101,38 @@ class SubscriptionGateTest extends TestCase {
 		);
 
 		$dispatcher = new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: $ncSender,
-				emailSender: new EmailSender(
-					userManager: $this->createMock(IUserManager::class),
-					mailer: $this->createMock(IMailer::class),
-					logger: $this->createMock(LoggerInterface::class)
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: $ncSender,
+					emailSender: new EmailSender(
+						userManager: $this->createMock(IUserManager::class),
+						mailer: $this->createMock(IMailer::class),
+						logger: $this->createMock(LoggerInterface::class)
+					),
+					talkSender: new TalkSender(
+						httpClient: $this->createMock(IClientService::class),
+						logger: $this->createMock(LoggerInterface::class)
+					),
+					activityManager: $this->createMock(IActivityManager::class)
 				),
-				talkSender: new TalkSender(
-					httpClient: $this->createMock(IClientService::class),
-					logger: $this->createMock(LoggerInterface::class)
-				),
-				activityManager: $this->createMock(IActivityManager::class)
-			),
-			gates: new DispatchGates(
-				throttle: new DispatchThrottle(),
-				deliveryHold: new DeliveryHold(),
-				subscriptionMapper: $subscriptions
+				gates: new DispatchGates(
+					throttle: new DispatchThrottle(),
+					deliveryHold: new DeliveryHold(),
+					subscriptionMapper: $subscriptions
+				)
 			),
 			integrations: new AppIntegrations(
 				httpClient: $this->createMock(IClientService::class),
 				serverContainer: $this->createMock(IServerContainer::class)
 			),
-			ledger: new DeliveryLedger(
-				logger: $logger
-			),
-			audience: new RuleAudience(
-				schemaMapper: $this->createMock(SchemaMapper::class),
-				recipientResolver: $resolver
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
+					logger: $logger
+				),
+				audience: new RuleAudience(
+					schemaMapper: $this->createMock(SchemaMapper::class),
+					recipientResolver: $resolver
+				)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(
