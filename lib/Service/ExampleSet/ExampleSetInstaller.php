@@ -1998,12 +1998,7 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 		$run->report['appConfig'][$name] = 'kept';
 		$target = $this->configTarget(run: $run, entry: $entry);
 		if (isset($run->record['appConfig'][$name]) === true) {
-			if (($entry['atLeast'] ?? false) === true) {
-				$run->report['appConfig'][$name] = $this->raiseRecordedFloor(run: $run, floor: $target);
-			}
-
-			$this->followRecordedSecret(run: $run, target: $target);
-
+			$run->report['appConfig'][$name] = $this->keepRecordedEntry(run: $run, entry: $entry, target: $target);
 			return;
 		}
 
@@ -2012,6 +2007,25 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$run->report['dropped'][] = $fragment['file'].': app config "'.$entry['key'].'": '.$made['error'];
 		}
 	}//end installConfigEntry()
+
+	/**
+	 * Keep an app config entry the record already holds: raise its floor when it declares one, and follow its secret.
+	 *
+	 * @param ExampleSetInstallRun  $run    The install; its record holds the entry.
+	 * @param array<string, mixed>  $entry  The declared entry.
+	 * @param ExampleSetConfigValue $target The key and the value the entry declares, filled.
+	 *
+	 * @return string The report of the entry: `kept`, or the outcome of raising its floor.
+	 */
+	private function keepRecordedEntry(ExampleSetInstallRun $run, array $entry, ExampleSetConfigValue $target): string {
+		$outcome = 'kept';
+		if (($entry['atLeast'] ?? false) === true) {
+			$outcome = $this->raiseRecordedFloor(run: $run, floor: $target);
+		}
+
+		$this->followRecordedSecret(run: $run, target: $target);
+		return $outcome;
+	}//end keepRecordedEntry()
 
 	/**
 	 * The app config value an entry declares, its placeholders filled in from the run's context.
@@ -2317,6 +2331,24 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			return;
 		}
 
+		$attached = $this->attachAndRecord(run: $run, object: $object);
+
+		// A refused file is its own report part, so the install names each one and fails (REQ-EXS-013).
+		$run->report['files'] += count($attached['files']);
+		foreach ($attached['errors'] as $error) {
+			$run->report['refusedFiles'][] = $run->fragment['file'].': object "'.$object['key'].'": '.$error;
+		}
+	}//end attachFiles()
+
+	/**
+	 * Attach a declared object's files to the object the record holds, and record the ones attached.
+	 *
+	 * @param ExampleSetInstallRun $run    The install; the record holds the object's id and gains the files.
+	 * @param array<string, mixed> $object The declared object, with files.
+	 *
+	 * @return array{files: array<int, array{id: string, name: string, shared: bool}>, errors: array<int, string>} The attached files and the refusals.
+	 */
+	private function attachAndRecord(ExampleSetInstallRun $run, array $object): array {
 		$fragment = $run->fragment;
 		$name     = $fragment['app'].'/'.$object['key'];
 		$objectId = (string) $run->record['objects'][$name]['id'];
@@ -2326,12 +2358,8 @@ class ExampleSetInstaller implements ExampleSetInstallerInterface {
 			$this->written(run: $run);
 		}
 
-		// A refused file is its own report part, so the install names each one and fails (REQ-EXS-013).
-		$run->report['files'] += count($attached['files']);
-		foreach ($attached['errors'] as $error) {
-			$run->report['refusedFiles'][] = $fragment['file'].': object "'.$object['key'].'": '.$error;
-		}
-	}//end attachFiles()
+		return $attached;
+	}//end attachAndRecord()
 
 	/**
 	 * This moment in the set's time zone, so "09:12" is a quarter past nine where the set takes place.
