@@ -121,10 +121,10 @@ test.describe('Per-leaf screenshot harness', () => {
 		// 6. Walk every provider, click its tab, wait for the inner
 		//    CnIntegrationTab to finish loading, then screenshot.
 		for (const provider of providers) {
-			// The object sidebar gives every provider tab a stable data-testid.
+			// The object sidebar gives every provider a tab button `tab-button-{id}`.
 			const tab = page
 				.getByTestId('cn-object-sidebar')
-				.locator(`[data-testid="cn-object-sidebar-tab-${provider.id}"]`)
+				.locator(`[id="tab-button-${provider.id}"]`)
 				.first()
 			if ((await tab.count()) === 0) {
 				console.warn(`[leaf-screenshots] tab not found for ${provider.id}`)
