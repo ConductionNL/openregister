@@ -131,3 +131,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T06:32:29Z bb-3 run-end 41m reason:time-used stories:ConductionNL/pipelinq#6766,ConductionNL/dossiq#11295
 2027-01-02T06:36:01Z bb-3 end also reviewed openregister#24522, planninq#2075 (approved)
 - 2027-01-02T06:36:01Z bb-3 run-end 39m reason:time-used (last run-end line above said 41m; the run began 05:57) stories:ConductionNL/pipelinq#6766,ConductionNL/dossiq#11295
+2027-01-02T06:58:06Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
