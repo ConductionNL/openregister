@@ -122,10 +122,7 @@ class ObjectRelationGraphController extends Controller {
 	 * @param IRequest                    $request  HTTP request.
 	 * @param ObjectRelationGraphServices $services The relation graph services.
 	 */
-	public function __construct(
-		IRequest $request,
-		ObjectRelationGraphServices $services,
-	) {
+	public function __construct(IRequest $request, ObjectRelationGraphServices $services) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->graphs = $services->graphs;
 		$this->exportGate = $services->exportGate;
