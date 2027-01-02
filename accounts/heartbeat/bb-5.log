@@ -881,3 +881,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T07:30:58Z bb-5 run-end 0m reason:other: see start time; pipelinq#6910 PR #7182 ready, tables#177 ready, 2 promotion approvals, keepiq#3316 conflict fixed stories:ConductionNL/pipelinq#6910,ConductionNL/.github#1522
 - 2027-01-02T07:36:47Z bb-5 end ConductionNL/pipelinq#6919 slice PR #7185 ready
 - 2027-01-02T07:42:10Z bb-5 end ConductionNL/pipelinq#6920 slice PR #7186 ready
+- 2027-01-02T07:49:27Z bb-5 end ConductionNL/pipelinq#6920 slice PR #7193 ready
+- 2027-01-02T07:49:27Z bb-5 run-end 38m reason:other: ran to about 38 of 45 minutes, then stopped; reviewed and approved buildiq#2992 and humaniq#2314, merged main into keepiq#3316 (its promotion now has no changes left), built pipelinq PRs #7182 #7185 #7186 #7193 and tables#177; pipelinq#6876 and openregister#24503 put right stories:ConductionNL/pipelinq#6910,ConductionNL/pipelinq#6919,ConductionNL/pipelinq#6920,ConductionNL/.github#1522
