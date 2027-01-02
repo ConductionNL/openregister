@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T01:54:17Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T02:55:25Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/filinq#3603	d063360a1afefd1d2a13a7531dd645868f5062b4	-	2027-01-02	feature/test-coverage<-feature/3572/spec-follows-grounds-resolver	test(anonymization): the grounds picker offers no options when the fetch fails	review
-ConductionNL/launchpad#5410	acc30f41eb5fe3b9815aab34fd7453c830b2eddd	-	2027-01-02	feature/test-coverage<-feature/5372/cov-dashboard-kiosk-mode	test(kiosk): every entry of a rotation is its dashboard page without a bar	review
+ConductionNL/design-system#1685	9870ba27be9d2ecbd377d144d3b4e755ecce0d3c	-	2027-01-02	main<-feature/1662/op-runtime-role-colours	refactor(screens): the hours calendar's role colours follow the token set	review
+ConductionNL/design-system#1686	70f40c924332c3e6ce5b192a38300237719939d7	-	2027-01-02	main<-feature/1662/op-agile-slice-1	refactor(screens): the agile work-type and label colours follow the token set	review
