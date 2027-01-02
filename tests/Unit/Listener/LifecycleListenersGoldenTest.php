@@ -350,7 +350,7 @@ class LifecycleListenersGoldenTest extends TestCase {
 	 * The lookup reads across tenants, on the object's own schema reference.
 	 */
 	public function testTheLookupIgnoresTenancy(): void {
-		$this->schemaMapper->expects($this->exactly(4))->method('find')->with('golden', [], true, false)->willReturn(new Schema());
+		$this->schemaMapper->expects($this->exactly(4))->method('find')->with('golden', [], false, false)->willReturn(new Schema());
 
 		$this->actionListener()->handle($this->update(['status' => 'draft'], ['status' => 'sent']));
 		$this->gateListener()->handle($this->update(['status' => 'draft'], ['status' => 'sent']));

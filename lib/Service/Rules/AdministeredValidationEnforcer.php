@@ -206,7 +206,8 @@ class AdministeredValidationEnforcer implements AdministeredValidationEnforcerIn
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaRef);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _rbac: false);
 		} catch (Throwable $e) {
 			$reason = sprintf('Administered validations skipped; schema "%s" could not be resolved: %s', $schemaRef, $e->getMessage());
 			$this->logger->warning($reason);

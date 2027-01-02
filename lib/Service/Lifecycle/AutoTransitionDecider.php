@@ -135,7 +135,8 @@ final class AutoTransitionDecider {
 	 */
 	private function annotationFor(string $schema): ?array {
 		try {
-			$entity = $this->schemaMapper->find($schema, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$entity = $this->schemaMapper->find($schema, _multitenancy: false, _rbac: false);
 		} catch (Throwable $e) {
 			return null;
 		}

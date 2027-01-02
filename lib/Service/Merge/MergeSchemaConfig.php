@@ -73,7 +73,8 @@ class MergeSchemaConfig {
 		}
 
 		try {
-			return $this->schemaMapper->find($ref, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find($ref, _multitenancy: false, _rbac: false);
 		} catch (Throwable) {
 			return null;
 		}

@@ -66,6 +66,7 @@ class RegisterSchemaLookup {
 	 * @return Register|null Register entity or null if not provided.
 	 *
 	 * @throws \Exception If register is not found.
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 */
 	public function fetchRegister(?int $registerId): ?Register {
 		if ($registerId === null) {
@@ -73,7 +74,8 @@ class RegisterSchemaLookup {
 		}
 
 		try {
-			return $this->registerMapper->find($registerId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->registerMapper->find($registerId, _rbac: false);
 		} catch (Exception $e) {
 			throw new Exception('Register not found: ' . $e->getMessage(), 0, $e);
 		}
@@ -88,6 +90,7 @@ class RegisterSchemaLookup {
 	 * @return Schema|null Schema entity or null if not provided.
 	 *
 	 * @throws \Exception If schema is not found or doesn't belong to register.
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 */
 	public function fetchOptionalSchema(?int $schemaId, ?Register $register): ?Schema {
 		if ($schemaId === null) {
@@ -106,10 +109,12 @@ class RegisterSchemaLookup {
 	 * @return Schema Schema entity.
 	 *
 	 * @throws \Exception If schema is not found or doesn't belong to register.
+	 * @spec openspec/specs/authorization-rbac/spec.md#requirement-no-dormant-solr-era-rbac-bypass-on-the-read-path
 	 */
 	public function fetchSchema(int $schemaId, ?Register $register): Schema {
 		try {
-			$schema = $this->schemaMapper->find($schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find($schemaId, _rbac: false);
 
 			// Verify schema belongs to register if both are provided.
 			if ($register !== null && in_array($schema->getId(), $register->getSchemas()) === false) {

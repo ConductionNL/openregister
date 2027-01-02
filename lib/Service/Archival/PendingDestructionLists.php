@@ -94,8 +94,10 @@ final class PendingDestructionLists {
 	 * @return array The lists.
 	 */
 	private function pending(array $ids): array {
-		$register = $this->stores->registerMapper->find((int)$ids['register']);
-		$schema = $this->stores->schemaMapper->find((int)$ids['schema']);
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$register = $this->stores->registerMapper->find((int)$ids['register'], _rbac: false);
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$schema = $this->stores->schemaMapper->find((int)$ids['schema'], _rbac: false);
 
 		// `status`, NOT `object->status`. MagicSearchHandler compares the
 		// filter key against the schema's OWN property names, and anything

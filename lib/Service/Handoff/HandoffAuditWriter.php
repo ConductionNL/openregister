@@ -203,7 +203,8 @@ final class HandoffAuditWriter {
 	 * @return ObjectEntity The source object (no RBAC, no multitenancy filter).
 	 */
 	private function entrySource(HandoffQueueEntry $entry): ObjectEntity {
-		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$entry->getSourceSchema());
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$entry->getSourceSchema(), _rbac: false);
 		$sourceRegister = $this->providers->semanticTypeResolver->findRegisterForSchema(schema: $sourceSchema);
 
 		return $this->objects->objectMapper->find(

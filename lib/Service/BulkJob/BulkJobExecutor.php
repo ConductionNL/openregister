@@ -491,7 +491,8 @@ class BulkJobExecutor {
 	 */
 	private function schemaOf(ObjectEntity $object): ?Schema {
 		try {
-			return $this->stores->schemaMapper->find($object->getSchema());
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->stores->schemaMapper->find($object->getSchema(), _rbac: false);
 		} catch (\Throwable $exception) {
 			return null;
 		}

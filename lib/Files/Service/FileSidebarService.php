@@ -299,7 +299,8 @@ class FileSidebarService {
 	 */
 	private function findSchema(int|string $schemaId): ?Schema {
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (\Exception $e) {
 			return null;
 		}

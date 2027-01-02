@@ -167,7 +167,8 @@ class AuthorizationAuditService implements RegisterAccessChangeLogInterface, Sch
 	private function affectedSchemaCount(int $registerId): int {
 		$affectedSchemaCount = 0;
 		try {
-			$affectedSchemaCount = count($this->registerMapper->find($registerId)->getSchemas());
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$affectedSchemaCount = count($this->registerMapper->find($registerId, _rbac: false)->getSchemas());
 		} catch (\Throwable $e) {
 			// The count is informational; an unreadable register reports zero.
 			$this->runtime->logger->debug(

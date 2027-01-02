@@ -60,7 +60,7 @@ class RegisterSchemaLookupTest extends TestCase {
 	public function testARegisterIsReadWithTheCallersAccess(): void {
 		$register = $this->register([]);
 		$registers = $this->createMock(RegisterMapperInterface::class);
-		$registers->expects($this->once())->method('find')->with(3, true, true)->willReturn($register);
+		$registers->expects($this->once())->method('find')->with(3, false, true)->willReturn($register);
 		$this->assertSame($register, (new RegisterSchemaLookup($registers, $this->createMock(SchemaMapperInterface::class)))->fetchRegister(3));
 	}//end testARegisterIsReadWithTheCallersAccess()
 

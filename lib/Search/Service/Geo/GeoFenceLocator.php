@@ -123,7 +123,8 @@ class GeoFenceLocator {
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaRef)->getConfiguration();
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _rbac: false)->getConfiguration();
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				'OpenRegister: geo-fences skipped, schema {schema} could not be read: {message}',

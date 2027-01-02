@@ -81,7 +81,8 @@ class ContactMatchFormatter {
 
 		$schemaId = (int)$result['@self']['schema'];
 		try {
-			$schema = $this->mappers->schemaMapper->find($schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->mappers->schemaMapper->find($schemaId, _rbac: false);
 			return [
 				'id' => $schemaId,
 				'title' => $schema->getTitle() ?? 'Unknown',
@@ -105,7 +106,8 @@ class ContactMatchFormatter {
 
 		$registerId = (int)$result['@self']['register'];
 		try {
-			$register = $this->mappers->registerMapper->find($registerId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$register = $this->mappers->registerMapper->find($registerId, _rbac: false);
 			return [
 				'id' => $registerId,
 				'title' => $register->getTitle() ?? 'Unknown',

@@ -161,7 +161,8 @@ class ObjectArchivalAnnotation {
 	 * @return array<string, mixed>|null The x-openregister-archival block.
 	 */
 	private function archivalAnnotation(int|string $schemaId): ?array {
-		$configuration = $this->lookup->schemaMapper->find($schemaId)->getConfiguration();
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$configuration = $this->lookup->schemaMapper->find($schemaId, _rbac: false)->getConfiguration();
 		$annotation    = ($configuration['x-openregister-archival'] ?? null);
 		if (is_array($annotation) === false) {
 			return null;

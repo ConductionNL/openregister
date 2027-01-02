@@ -129,7 +129,8 @@ class CalculationRematerialiser implements CalculationRecomputeInterface {
 	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function table(int|string $register, int|string $schema): RegisterSchema {
-		$found = $this->storage->registerMapper->find($register, _multitenancy: false);
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$found = $this->storage->registerMapper->find($register, _multitenancy: false, _rbac: false);
 		return new RegisterSchema(
 			register: $found,
 			schema: (new SchemaRefInRegister(schemas: $this->storage->schemaMapper))

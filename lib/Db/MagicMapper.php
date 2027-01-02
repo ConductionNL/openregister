@@ -1728,8 +1728,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	private function planSource(ScanTarget $target): ?ScanSource {
 		try {
 			return new ScanSource(
-				register: $this->registerMapper->find(id: $target->register),
-				schema: $this->schemaMapper->find(id: $target->schema)
+				// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+				register: $this->registerMapper->find(id: $target->register, _rbac: false),
+				// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+				schema: $this->schemaMapper->find(id: $target->schema, _rbac: false)
 			);
 		} catch (DoesNotExistException | MultipleObjectsReturnedException) {
 			return null;
@@ -7991,8 +7993,10 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function loadCrossTableHitContext(MagicCrossTableHit $hit): void {
 		try {
-			$hit->register = $this->registerMapper->find(id: $hit->registerId, _multitenancy: false);
-			$hit->schema = $this->schemaMapper->find(id: $hit->schemaId, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$hit->register = $this->registerMapper->find(id: $hit->registerId, _multitenancy: false, _rbac: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$hit->schema = $this->schemaMapper->find(id: $hit->schemaId, _multitenancy: false, _rbac: false);
 		} catch (\Exception $e) {
 			$this->logCrossTableHitContextFailure(hit: $hit, error: $e->getMessage());
 		}
@@ -10330,8 +10334,10 @@ class MagicMapper extends AbstractObjectMapper implements
 		$tableInfo  = $scan->tables[(string) array_key_first($match)];
 		$registerId = $tableInfo['registerId'];
 		$schemaId   = $tableInfo['schemaId'];
-		self::$crossTableCache['registers'][$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false);
-		self::$crossTableCache['schemas'][$scan->label][$schemaId]     ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false);
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		self::$crossTableCache['registers'][$scan->label][$registerId] ??= $this->registerMapper->find(id: $registerId, _multitenancy: false, _rbac: false);
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		self::$crossTableCache['schemas'][$scan->label][$schemaId]     ??= $this->schemaMapper->find(id: $schemaId, _multitenancy: false, _rbac: false);
 
 		foreach ($this->selectCrossTableRows(scan: $scan, match: $match) as $row) {
 			$row['_register'] = (string) $registerId;
@@ -13186,7 +13192,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function loadColumnToPropertyMap(int $schemaId): array {
 		try {
-			$map = $this->schemaColumnToPropertyMap(schema: $this->schemaMapper->find($schemaId));
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$map = $this->schemaColumnToPropertyMap(schema: $this->schemaMapper->find($schemaId, _rbac: false));
 		} catch (\Exception $e) {
 			$this->logger->debug(
 				message: '[MagicMapper] Could not load schema for property mapping',
@@ -15933,7 +15940,8 @@ class MagicMapper extends AbstractObjectMapper implements
 		}
 
 		try {
-			return $this->registerMapper->find(id: (int)$registerId, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->registerMapper->find(id: (int)$registerId, _multitenancy: false, _rbac: false);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to resolve register for group',
@@ -15952,7 +15960,8 @@ class MagicMapper extends AbstractObjectMapper implements
 	 */
 	private function bulkGroupSchema(string $schemaId): ?Schema {
 		try {
-			return $this->schemaMapper->find(id: (int)$schemaId, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find(id: (int)$schemaId, _multitenancy: false, _rbac: false);
 		} catch (\Exception $e) {
 			$this->logger->warning(
 				message: '[MagicMapper] Failed to resolve schema for group',
@@ -16049,7 +16058,8 @@ class MagicMapper extends AbstractObjectMapper implements
 		}
 
 		try {
-			return $this->registerMapper->find(id: $id, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->registerMapper->find(id: $id, _multitenancy: false, _rbac: false);
 		} catch (\Exception $e) {
 			$this->logger->warning(message: '[MagicMapper] Failed to resolve register', context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id]);
 			return null;
