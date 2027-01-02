@@ -1629,14 +1629,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_multitenancy=true
     ): ?ObjectEntity {
         $options ??= new ObjectFindOptions();
-        $request   = new ObjectFindRequest(
-            id: $id,
-            extend: $options->extend,
-            files: $options->files,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            audit: $options->audit
-        );
+        $request   = $this->findRequest(id: $id, options: $options)->withAccess(rbac: $_rbac, multitenancy: $_multitenancy);
         $target    = ObjectFindTarget::fromFindOptions(options: $options);
         if ($options->render === false) {
             return $this->findUnrendered(request: $request, target: $target);
@@ -2141,16 +2134,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         bool $_multitenancy=true
     ): ObjectEntity {
         $options ??= new ObjectFindOptions();
-        $request   = new ObjectFindRequest(
+        $request   = $this->findRequest(id: $id, options: $options)->withAccess(rbac: $_rbac, multitenancy: $_multitenancy);
+
+        // The read goes through findWithoutAudit(), so it never writes an audit entry, whatever the options say.
+        return $this->findWithoutAudit(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
+    }//end findSilent()
+
+    /**
+     * The find request the options describe, with both access checks on.
+     *
+     * @param int|string                 $id      The object ID or UUID.
+     * @param PublishedObjectFindOptions $options What to retrieve with it.
+     *
+     * @return ObjectFindRequest
+     */
+    private function findRequest(int|string $id, PublishedObjectFindOptions $options): ObjectFindRequest
+    {
+        return new ObjectFindRequest(
             id: $id,
             extend: $options->extend,
             files: $options->files,
-            rbac: $_rbac,
-            multitenancy: $_multitenancy,
-            audit: false
+            rbac: true,
+            multitenancy: true,
+            audit: $options->audit
         );
-        return $this->findWithoutAudit(request: $request, target: ObjectFindTarget::fromFindOptions(options: $options));
-    }//end findSilent()
+    }//end findRequest()
 
     /**
      * Find one object without writing an audit row.
