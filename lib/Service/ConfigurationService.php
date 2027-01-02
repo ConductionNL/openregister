@@ -384,18 +384,6 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @psalm-return JSONResponse<400, array{error: string, 'Content-Type'?: string}, array{}>|array
 	 */
 
-	/**
-	 * Get JSON data from a URL.
-	 *
-	 * @param string $url The URL to fetch JSON from.
-	 *
-	 * @return array|JSONResponse The parsed JSON data or error response.
-	 *
-	 * @deprecated Use FetchHandler::getJSONfromURL() directly instead.
-	 */
-	private function getJSONfromURL(string $url): array|JSONResponse {
-		return $this->getFetchHandler()->getJSONfromURL($url);
-	}//end getJSONfromURL()
 
 	/**
 	 * Import configuration from a JSON file.
@@ -1036,7 +1024,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @return void
 	 */
 	private function storeRemoteVersion(Configuration $configuration, array $remoteData): void {
-		$remoteVersion = $this->versionOf(document: $remoteData);
+		$remoteVersion = $this->remoteVersions->versionOf(document: $remoteData);
 		if ($remoteVersion !== null) {
 			$configuration->setLocalVersion((string)$remoteVersion);
 		}
@@ -1062,7 +1050,7 @@ class ConfigurationService implements ConfigurationServiceInterface {
 			configuration: $configuration,
 			owner: $configuration->getApp(),
 			appId: $configuration->getApp(),
-			version: ($this->versionOf(document: $data) ?? $configuration->getVersion()),
+			version: ($this->remoteVersions->versionOf(document: $data) ?? $configuration->getVersion()),
 			force: false
 		);
 		$result['keptLocal'] = ['schemas' => $this->getImportHandler()->takeKeptLocalReport()];

@@ -101,4 +101,17 @@ class RemoteVersionCheckTest extends TestCase {
 
 		$this->assertNull($this->check()->check(configuration: $configuration));
 	}//end testALocalConfigurationIsNotChecked()
+
+	/**
+	 * A document's version is `version`, else `info.version`, else null.
+	 *
+	 * @return void
+	 */
+	public function testTheVersionOfADocument(): void {
+		$check = $this->check();
+
+		$this->assertSame('2.0.0', $check->versionOf(document: ['version' => '2.0.0', 'info' => ['version' => '1.0.0']]));
+		$this->assertSame('1.0.0', $check->versionOf(document: ['info' => ['version' => '1.0.0']]));
+		$this->assertNull($check->versionOf(document: ['info' => []]));
+	}//end testTheVersionOfADocument()
 }//end class

@@ -243,8 +243,10 @@ final class RemoteVersionCheck {
 	 * @param array $document The configuration document.
 	 *
 	 * @return mixed The version.
+	 *
+	 * @spec openspec/changes/retrofit-2026-05-24-b-svc-report-import-link/tasks.md#task-7
 	 */
-	private function versionOf(array $document): mixed {
+	public function versionOf(array $document): mixed {
 		return $document['version'] ?? $document['info']['version'] ?? null;
 	}//end versionOf()
 
