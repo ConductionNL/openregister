@@ -40,6 +40,7 @@ use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PackSlugExistsException;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
+use OCA\OpenRegister\Service\MigrationPack\MigrationPackDocuments;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -53,6 +54,8 @@ class MigrationPackServiceTest extends TestCase {
 	use PassThroughL10nTrait;
 
 	private MigrationPackService $service;
+
+	private MigrationPackDocuments $documents;
 	private MigrationPackMapper&MockObject $mapper;
 	private IAppConfig&MockObject $appConfig;
 
@@ -79,8 +82,12 @@ class MigrationPackServiceTest extends TestCase {
 		$this->service = new MigrationPackService(
 			$this->mapper,
 			new PackDefinitionValidator($this->passThroughL10n()),
-			new MappingEngine($this->passThroughL10n()),
 			$this->appConfig
+		);
+		$this->documents = new MigrationPackDocuments(
+			$this->service,
+			new PackDefinitionValidator($this->passThroughL10n()),
+			new MappingEngine($this->passThroughL10n())
 		);
 	}
 
@@ -229,7 +236,7 @@ class MigrationPackServiceTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueArray')->willReturn([]);
 		$appConfig->method('setValueArray')->willThrowException(new RuntimeException('app config unavailable'));
-		$service = new MigrationPackService($this->mapper, new PackDefinitionValidator($this->passThroughL10n()), new MappingEngine($this->passThroughL10n()), $appConfig);
+		$service = new MigrationPackService($this->mapper, new PackDefinitionValidator($this->passThroughL10n()), $appConfig);
 		$this->mapper->method('find')->willReturn($this->builtinPack());
 		$this->mapper->expects($this->never())->method('delete');
 
@@ -314,7 +321,7 @@ class MigrationPackServiceTest extends TestCase {
 		$this->mapper->expects($this->never())->method('update');
 
 		$this->service->delete(3);
-		$imported = $this->service->importDefinition($this->validDefinition(), 'admin-uid')->pack;
+		$imported = $this->documents->importDefinition($this->validDefinition(), 'admin-uid')->pack;
 
 		$this->assertTrue($imported->getBuiltin());
 		$this->assertSame('admin-uid', $imported->getOwner());
@@ -407,14 +414,14 @@ class MigrationPackServiceTest extends TestCase {
 		$this->mapper->method('find')->willReturn($builtin);
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$pack = $this->service->importDefinition($this->validDefinition(['name' => 'Reimported']))->pack;
+		$pack = $this->documents->importDefinition($this->validDefinition(['name' => 'Reimported']))->pack;
 
 		$this->assertSame('Reimported', $pack->getName());
 	}
 
 	public function testValidateDefinitionReturnsErrorsWithoutThrowing(): void {
-		$this->assertSame([], $this->service->validateDefinition($this->validDefinition()));
-		$this->assertNotEmpty($this->service->validateDefinition(['id' => 'x']));
+		$this->assertSame([], $this->documents->validateDefinition($this->validDefinition()));
+		$this->assertNotEmpty($this->documents->validateDefinition(['id' => 'x']));
 	}
 
 	public function testPreviewRowsNumbersRowsFromOneAndKeepsDuplicateSources(): void {
@@ -440,7 +447,7 @@ class MigrationPackServiceTest extends TestCase {
 			]
 		);
 
-		$rows = $this->service->previewRows(
+		$rows = $this->documents->previewRows(
 			$definition,
 			[
 				['Soort' => 'SaaS', 'Nickname' => 'nick', 'Roepnaam' => 'roep'],
@@ -465,7 +472,7 @@ class MigrationPackServiceTest extends TestCase {
 	}
 
 	public function testPreviewRowsReportsRowErrors(): void {
-		$rows = $this->service->previewRows(
+		$rows = $this->documents->previewRows(
 			$this->validDefinition(
 				['fieldMappings' => [['source' => 'Name', 'target' => 'title', 'required' => true]]]
 			),
@@ -490,7 +497,7 @@ class MigrationPackServiceTest extends TestCase {
 			]
 		);
 
-		$rows = $this->service->previewRows(
+		$rows = $this->documents->previewRows(
 			$definition,
 			[['identificatie' => 'Z-1', 'zaak' => ['a/b' => 'x']]]
 		);
@@ -499,14 +506,14 @@ class MigrationPackServiceTest extends TestCase {
 		$this->assertSame([], $rows[0]['errors']);
 
 		// A flat key named like the pointer is not found.
-		$flat = $this->service->previewRows($definition, [['/identificatie' => 'Z-1']]);
+		$flat = $this->documents->previewRows($definition, [['/identificatie' => 'Z-1']]);
 		$this->assertSame([], $flat[0]['data']);
 		$this->assertSame('caseNumber', $flat[0]['errors'][0]['target']);
 	}
 
 	public function testPreviewRowsRejectsAnInvalidDefinition(): void {
 		$this->expectException(InvalidArgumentException::class);
-		$this->service->previewRows(['id' => 'x'], [['Name' => 'y']]);
+		$this->documents->previewRows(['id' => 'x'], [['Name' => 'y']]);
 	}
 
 	public function testImportDefinitionCreatesWhenSlugAbsent(): void {
@@ -514,7 +521,7 @@ class MigrationPackServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('insert')->willReturnCallback(static fn (MigrationPack $p) => $p);
 		$this->mapper->expects($this->never())->method('update');
 
-		$result = $this->service->importDefinition($this->validDefinition(), 'admin-uid');
+		$result = $this->documents->importDefinition($this->validDefinition(), 'admin-uid');
 		$this->assertSame('test-pack', $result->pack->getPackSlug());
 		$this->assertTrue($result->created);
 	}
@@ -533,7 +540,7 @@ class MigrationPackServiceTest extends TestCase {
 		$this->mapper->expects($this->once())->method('update')->willReturnArgument(0);
 		$this->mapper->expects($this->never())->method('insert');
 
-		$result = $this->service->importDefinition($this->validDefinition(['name' => 'Updated Name']));
+		$result = $this->documents->importDefinition($this->validDefinition(['name' => 'Updated Name']));
 		$this->assertSame('Updated Name', $result->pack->getName());
 		$this->assertFalse($result->created);
 	}

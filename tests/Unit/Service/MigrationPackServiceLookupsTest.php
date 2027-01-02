@@ -21,7 +21,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Db\MigrationPack;
 use OCA\OpenRegister\Db\MigrationPackMapperInterface;
-use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -72,7 +71,6 @@ class MigrationPackServiceLookupsTest extends TestCase {
 		return new MigrationPackService(
 			$this->mapper,
 			$this->createMock(PackDefinitionValidator::class),
-			$this->createMock(MappingEngine::class),
 			$this->config
 		);
 

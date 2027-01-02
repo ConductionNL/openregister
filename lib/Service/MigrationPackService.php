@@ -30,8 +30,6 @@ use OCA\OpenRegister\Exception\BuiltinPackSlugLockedException;
 use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PackSlugExistsException;
-use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
-use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCA\OpenRegister\Service\MigrationPack\PackRevision;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -60,13 +58,11 @@ class MigrationPackService implements MigrationPackServiceInterface {
 	 *
 	 * @param MigrationPackMapperInterface $mapper Data mapper.
 	 * @param PackDefinitionValidator $validator Pack definition validator.
-	 * @param MappingEngine $mappingEngine Applies a pack to source rows (preview).
 	 * @param IAppConfig $appConfig Remembers the slugs of deleted built-in packs.
 	 */
 	public function __construct(
 		private readonly MigrationPackMapperInterface $mapper,
 		private readonly PackDefinitionValidator $validator,
-		private readonly MappingEngine $mappingEngine,
 		private readonly IAppConfig $appConfig,
 	) {
 	}//end __construct()
@@ -386,88 +382,6 @@ class MigrationPackService implements MigrationPackServiceInterface {
 
 		return $pack;
 	}//end delete()
-
-	/**
-	 * Validate a pack definition without storing it.
-	 *
-	 * @param array<string, mixed> $definition The pack definition document.
-	 *
-	 * @return string[] The validation errors; empty when the definition is valid.
-	 *
-	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-system-must-validate-migration-pack-definitions-structurally-before-storing-them
-	 */
-	public function validateDefinition(array $definition): array {
-		return $this->validator->validate(definition: $definition);
-	}//end validateDefinition()
-
-	/**
-	 * Map sample source rows through an unsaved pack definition.
-	 *
-	 * Runs the same MappingEngine::mapRow() an import runs, so an editor can
-	 * show what a definition does before it is saved. Rows are numbered from 1
-	 * in the order given. `skipRows` is not applied: those numbers refer to
-	 * rows of a source file, not to positions in the sample.
-	 *
-	 * @param array<string, mixed> $definition The pack definition document.
-	 * @param array<int, array<string, mixed>> $rows Sample source rows, column (or key) => value.
-	 *
-	 * @return list<array{rowNumber: int, data: array<string, mixed>, errors: list<array<string, mixed>>}>
-	 *
-	 * @throws InvalidPackDefinitionException When the definition is structurally invalid.
-	 *
-	 * @spec openspec/specs/migration-mapping-packs/spec.md#the-mapping-engine-must-apply-pack-transforms-per-row-and-never-leak-unresolved-references
-	 */
-	#[\Override]
-	public function previewRows(array $definition, array $rows): array {
-		$this->validator->assertValid(definition: $definition);
-
-		$results = [];
-		foreach (array_values($rows) as $index => $row) {
-			$rowNumber = ($index + 1);
-			$mapped = $this->mappingEngine->mapRow(pack: $definition, sourceRow: $row, rowNumber: $rowNumber);
-			$results[] = [
-				'rowNumber' => $rowNumber,
-				'data' => $mapped['data'],
-				'errors' => $mapped['errors'],
-			];
-		}
-
-		return $results;
-	}//end previewRows()
-
-	/**
-	 * Import a pack document from a JSON file (upload) — upserts by the
-	 * document's own `id`, so re-importing an updated pack (e.g. shared from
-	 * another instance) updates the existing row rather than colliding.
-	 *
-	 * The result says which of the two happened, decided by the write itself.
-	 *
-	 * @param array<string, mixed> $definition The decoded pack definition document.
-	 * @param string|null $ownerUid The importing admin's uid.
-	 *
-	 * @return MigrationPackImportResult The stored pack, and whether it was created or replaced.
-	 *
-	 * @throws InvalidPackDefinitionException When the definition is structurally invalid.
-	 *
-	 * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-pack-changes-must-be-limited-to-administrators-and-logged
-	 */
-	#[\Override]
-	public function importDefinition(array $definition, ?string $ownerUid = null): MigrationPackImportResult {
-		$this->validator->assertValid(definition: $definition);
-
-		$existing = $this->packWithSlug(packSlug: (string)$definition['id']);
-		if ($existing === null) {
-			return new MigrationPackImportResult(
-				pack: $this->create(definition: $definition, ownerUid: $ownerUid),
-				created: true
-			);
-		}
-
-		return new MigrationPackImportResult(
-			pack: $this->update(id: $existing->getId(), definition: $definition),
-			created: false
-		);
-	}//end importDefinition()
 
 	/**
 	 * Whether the slug belonged to a built-in pack that was deleted.

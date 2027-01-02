@@ -75,7 +75,7 @@ final class MigrationPackOperations {
 	public function import(IRequest $request, string $userId): MigrationPackImportResult|JSONResponse {
 		try {
 			$definition = $this->services->requestReader->uploadedDefinition(request: $request);
-			return $this->services->service->importDefinition(definition: $definition, ownerUid: $userId);
+			return $this->services->documents->importDefinition(definition: $definition, ownerUid: $userId);
 		} catch (MigrationPackRefusedException $e) {
 			return $this->services->errors->refused(exception: $e);
 		} catch (Throwable $e) {
@@ -166,7 +166,7 @@ final class MigrationPackOperations {
 	public function preview(IRequest $request): JSONResponse {
 		try {
 			$input   = $this->services->requestReader->previewInput(request: $request);
-			$results = $this->services->service->previewRows(definition: $input['definition'], rows: $input['rows']);
+			$results = $this->services->documents->previewRows(definition: $input['definition'], rows: $input['rows']);
 		} catch (MigrationPackRefusedException $e) {
 			return $this->services->errors->refused(exception: $e);
 		} catch (Throwable $e) {

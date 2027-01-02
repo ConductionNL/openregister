@@ -6286,6 +6286,7 @@ Service/NotificationsServiceBindings.php,,Service,,,,,Notifications
 Service/NotificationsServiceRegistrar.php,,Service,,,,,Notifications
 Service/Configuration/RegisterBundles.php,,Service,,,,,Configuration
 Service/MigrationPack/MigrationPackDefinitions.php,,Service,,,,,Configuration
+Service/MigrationPack/MigrationPackDocuments.php,,Service,,,,,Configuration
 Service/MigrationPack/MigrationPackBuiltinsInterface.php,,Service,,,,,Configuration
 Service/MigrationPack/MigrationPackImportInterface.php,,Service,,,,,Configuration
 Service/MigrationPack/MigrationPackReaderInterface.php,,Service,,,,,Configuration

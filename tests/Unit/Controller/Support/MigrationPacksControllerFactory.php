@@ -23,6 +23,7 @@ final class MigrationPacksControllerFactory {
 	 * @param ControllerSession $session Constructor argument.
 	 * @param MigrationPackRequestReader $requestReader Constructor argument.
 	 * @param MigrationPackErrorResponder $errors Constructor argument.
+	 * @param MigrationPackImportInterface $documents Constructor argument.
 	 *
 	 * @return array<int, mixed>
 	 */
@@ -32,6 +33,7 @@ final class MigrationPacksControllerFactory {
 		\OCA\OpenRegister\Controller\Support\ControllerSession $session,
 		\OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader $requestReader,
 		\OCA\OpenRegister\Service\MigrationPack\MigrationPackErrorResponder $errors,
+		\OCA\OpenRegister\Service\MigrationPack\MigrationPackImportInterface $documents,
 	): array {
 		return [
 			$request,
@@ -40,6 +42,7 @@ final class MigrationPacksControllerFactory {
 				session: $session,
 				requestReader: $requestReader,
 				errors: $errors,
+				documents: $documents,
 			),
 		];
 	}//end args()

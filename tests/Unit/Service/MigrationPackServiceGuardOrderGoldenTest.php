@@ -30,6 +30,7 @@ use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 use OCA\OpenRegister\Exception\PackChangedException;
 use OCA\OpenRegister\Exception\PackSlugExistsException;
 use OCA\OpenRegister\Service\MigrationPack\MappingEngine;
+use OCA\OpenRegister\Service\MigrationPack\MigrationPackDocuments;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCA\OpenRegister\Tests\Unit\Service\MigrationPack\PassThroughL10nTrait;
@@ -99,7 +100,6 @@ final class MigrationPackServiceGuardOrderGoldenTest extends TestCase {
 		return new MigrationPackService(
 			$mapper,
 			new PackDefinitionValidator($this->passThroughL10n()),
-			new MappingEngine($this->passThroughL10n()),
 			$config
 		);
 	}
@@ -333,7 +333,7 @@ final class MigrationPackServiceGuardOrderGoldenTest extends TestCase {
 
 		$this->assertSame(
 			['outcome' => 'ok', 'calls' => ['findByPackSlug:locked', 'find:99', 'update:locked:builtin=true']],
-			$this->outcome(fn () => $service->importDefinition($this->definition('locked'), 'admin'))
+			$this->outcome(fn () => (new MigrationPackDocuments($service, new PackDefinitionValidator($this->passThroughL10n()), new MappingEngine($this->passThroughL10n())))->importDefinition($this->definition('locked'), 'admin'))
 		);
 	}
 }

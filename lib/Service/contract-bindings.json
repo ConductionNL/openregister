@@ -69,6 +69,7 @@
     "OCA\\OpenRegister\\Service\\ManifestServiceInterface": "OCA\\OpenRegister\\Service\\ManifestService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\McpCatalogueInterface": "OCA\\OpenRegister\\Service\\McpDiscoveryService",
     "OCA\\OpenRegister\\Service\\MigrationPack\\MigrationPackErrorResponderInterface": "OCA\\OpenRegister\\Service\\MigrationPack\\MigrationPackErrorResponder",
+    "OCA\\OpenRegister\\Service\\MigrationPack\\MigrationPackImportInterface": "OCA\\OpenRegister\\Service\\MigrationPack\\MigrationPackDocuments",
     "OCA\\OpenRegister\\Service\\MigrationPack\\MigrationPackRequestReaderInterface": "OCA\\OpenRegister\\Service\\MigrationPack\\MigrationPackRequestReader",
     "OCA\\OpenRegister\\Service\\MigrationPackServiceInterface": "OCA\\OpenRegister\\Service\\MigrationPackService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\BuiltinMigrationPacksInterface": "OCA\\OpenRegister\\Service\\MigrationPackService",

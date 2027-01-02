@@ -25,7 +25,8 @@ use OCA\OpenRegister\Exception\InvalidPackDefinitionException;
 /**
  * Use a pack definition on data: preview the mapped rows, or import the definition.
  *
- * A role of {@see \OCA\OpenRegister\Service\MigrationPackServiceInterface}, which extends it.
+ * Implemented by {@see MigrationPackDocuments}, over the stored packs of
+ * {@see \OCA\OpenRegister\Service\MigrationPackServiceInterface}.
  */
 interface MigrationPackImportInterface {
 

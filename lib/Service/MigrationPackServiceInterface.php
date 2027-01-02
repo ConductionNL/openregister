@@ -23,20 +23,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackBuiltinsInterface;
-use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportInterface;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackReaderInterface;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackWriterInterface;
 
 /**
- * Stores, validates, previews and imports migration pack definitions.
+ * Stores migration pack definitions.
  *
- * The union of four roles under Service/MigrationPack, one of which narrows the builtin-packs
- * port; a caller may depend on the thinnest one that covers its use.
+ * The union of three roles under Service/MigrationPack, one of which narrows the builtin-packs
+ * port; a caller may depend on the thinnest one that covers its use. Previewing and importing a
+ * pack document is {@see \OCA\OpenRegister\Service\MigrationPack\MigrationPackImportInterface},
+ * implemented by {@see \OCA\OpenRegister\Service\MigrationPack\MigrationPackDocuments}.
  */
 interface MigrationPackServiceInterface extends
 	MigrationPackReaderInterface,
 	MigrationPackWriterInterface,
-	MigrationPackImportInterface,
 	MigrationPackBuiltinsInterface
 {
 }//end interface

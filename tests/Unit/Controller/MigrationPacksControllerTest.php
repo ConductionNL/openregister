@@ -46,6 +46,8 @@ use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportResult;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackRequestReader;
 use OCA\OpenRegister\Service\MigrationPack\PackDefinitionValidator;
 use OCA\OpenRegister\Service\MigrationPackService;
+use OCA\OpenRegister\Service\MigrationPack\MigrationPackDocuments;
+use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportInterface;
 use OCA\OpenRegister\Tests\Unit\Support\MergingRequestFake;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
@@ -70,6 +72,8 @@ class MigrationPacksControllerTest extends TestCase {
 
 	private MigrationPacksController $controller;
 	private MigrationPackService&MockObject $service;
+
+	private MigrationPackImportInterface&MockObject $documents;
 	private IUserSession&MockObject $userSession;
 	private IGroupManager&MockObject $groupManager;
 	private IRequest&MockObject $request;
@@ -93,6 +97,7 @@ class MigrationPacksControllerTest extends TestCase {
 		parent::setUp();
 
 		$this->service = $this->createMock(MigrationPackService::class);
+		$this->documents = $this->createMock(MigrationPackImportInterface::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->request = $this->createMock(IRequest::class);
@@ -127,16 +132,18 @@ class MigrationPacksControllerTest extends TestCase {
 	 *
 	 * @param IRequest $request The request the controller reads.
 	 * @param MigrationPackService|null $service Defaults to the mocked service.
+	 * @param MigrationPackImportInterface|null $documents Defaults to the mocked documents.
 	 *
 	 * @return MigrationPacksController
 	 */
-	private function controllerFor(IRequest $request, ?MigrationPackService $service = null): MigrationPacksController {
+	private function controllerFor(IRequest $request, ?MigrationPackService $service = null, ?MigrationPackImportInterface $documents = null): MigrationPacksController {
 		return MigrationPacksControllerFactory::create(
 			$request,
 			$service ?? $this->service,
 			new \OCA\OpenRegister\Controller\Support\ControllerSession($this->userSession, $this->groupManager, $this->logger),
 			new MigrationPackRequestReader(new PackDefinitionValidator($this->passThroughL10n()), $this->l10n),
-			new MigrationPackErrorResponder($this->l10n, $this->logger)
+			new MigrationPackErrorResponder($this->l10n, $this->logger),
+			$documents ?? $this->documents
 		);
 	}
 
@@ -323,7 +330,7 @@ class MigrationPacksControllerTest extends TestCase {
 		$refusal = new InvalidPackDefinitionException(['"version" must be a semver string']);
 		$this->service->method('create')->willThrowException($refusal);
 		$this->service->method('revise')->willThrowException($refusal);
-		$this->service->method('importDefinition')->willThrowException($refusal);
+		$this->documents->method('importDefinition')->willThrowException($refusal);
 
 		$controller = $this->controller;
 		if ($method === 'import') {
@@ -361,7 +368,7 @@ class MigrationPacksControllerTest extends TestCase {
 		$this->service->method('create')->willThrowException($failure);
 		$this->service->method('revise')->willThrowException($failure);
 		$this->service->method('delete')->willThrowException($failure);
-		$this->service->method('importDefinition')->willThrowException($failure);
+		$this->documents->method('importDefinition')->willThrowException($failure);
 		$this->logger->expects($this->once())
 			->method('error')
 			->with($this->anything(), $this->callback(static fn (array $context): bool => $context['exception'] === $failure));
@@ -866,7 +873,7 @@ class MigrationPacksControllerTest extends TestCase {
 		$stored = $this->storedPack('stackiq-topdesk-module', 5, true);
 		// The outcome comes from the write, not from a lookup before it.
 		$this->service->expects($this->never())->method('findByPackSlug');
-		$this->service->expects($this->once())
+		$this->documents->expects($this->once())
 			->method('importDefinition')
 			->with($this->validDefinition(), 'ronald')
 			->willReturn(new MigrationPackImportResult($stored, false));
@@ -890,7 +897,7 @@ class MigrationPacksControllerTest extends TestCase {
 
 	public function testImportOfANewSlugLogsThatItCreatedAPack(): void {
 		$this->setupUser('ronald', true);
-		$this->service->method('importDefinition')->willReturn(
+		$this->documents->method('importDefinition')->willReturn(
 			new MigrationPackImportResult($this->storedPack('stackiq-topdesk-module', 8), true)
 		);
 
@@ -910,7 +917,7 @@ class MigrationPacksControllerTest extends TestCase {
 
 	public function testImportFailureWritesNoAuditLine(): void {
 		$this->setupUser('ronald', true);
-		$this->service->method('importDefinition')->willThrowException(new InvalidPackDefinitionException(['bad pack']));
+		$this->documents->method('importDefinition')->willThrowException(new InvalidPackDefinitionException(['bad pack']));
 		$this->logger->expects($this->never())->method('info');
 
 		$this->assertSame(422, $this->importController($this->validDefinition())->import()->getStatus());
@@ -918,7 +925,7 @@ class MigrationPacksControllerTest extends TestCase {
 
 	public function testImportWithoutAFileIsABadRequest(): void {
 		$this->setupUser('ronald', true);
-		$this->service->expects($this->never())->method('importDefinition');
+		$this->documents->expects($this->never())->method('importDefinition');
 
 		$response = $this->controller->import();
 
@@ -1077,12 +1084,12 @@ class MigrationPacksControllerTest extends TestCase {
 		$service = new MigrationPackService(
 			$this->createMock(MigrationPackMapper::class),
 			new PackDefinitionValidator($this->passThroughL10n()),
-			new MappingEngine($this->passThroughL10n()),
 			$this->createMock(IAppConfig::class)
 		);
-		$request = new MergingRequestFake(['_route' => 'openregister.migrationPacks.preview'], $body, 'POST');
+		$documents = new MigrationPackDocuments($service, new PackDefinitionValidator($this->passThroughL10n()), new MappingEngine($this->passThroughL10n()));
+		$request   = new MergingRequestFake(['_route' => 'openregister.migrationPacks.preview'], $body, 'POST');
 
-		return $this->controllerFor($request, $service);
+		return $this->controllerFor($request, $service, $documents);
 	}
 
 	public function testPreviewMapsEachSampleRow(): void {
@@ -1222,7 +1229,7 @@ class MigrationPacksControllerTest extends TestCase {
 
 	public function testPreviewFailureAnswersTheSharedErrorCode(): void {
 		$this->setupUser('admin', true);
-		$this->service->method('previewRows')->willThrowException(new RuntimeException('engine exploded'));
+		$this->documents->method('previewRows')->willThrowException(new RuntimeException('engine exploded'));
 		$request = new MergingRequestFake(
 			['_route' => 'openregister.migrationPacks.preview'],
 			['definition' => $this->validDefinition(), 'rows' => []],
@@ -1262,8 +1269,12 @@ class MigrationPacksControllerTest extends TestCase {
 	 */
 	public function testANonAdministratorChangesNoPackOnAnyWriteRoute(): void {
 		$this->setupUser('alice', false);
-		foreach (['create', 'revise', 'update', 'delete', 'importDefinition', 'previewRows'] as $write) {
+		foreach (['create', 'revise', 'update', 'delete'] as $write) {
 			$this->service->expects($this->never())->method($write);
+		}
+
+		foreach (['importDefinition', 'previewRows'] as $write) {
+			$this->documents->expects($this->never())->method($write);
 		}
 
 		$statuses = [
@@ -1286,8 +1297,12 @@ class MigrationPacksControllerTest extends TestCase {
 	 */
 	public function testAnAnonymousCallerIsRefusedOnEveryRoute(): void {
 		$this->setupUser(null);
-		foreach (['findAll', 'find', 'create', 'revise', 'update', 'delete', 'importDefinition', 'previewRows'] as $call) {
+		foreach (['findAll', 'find', 'create', 'revise', 'update', 'delete'] as $call) {
 			$this->service->expects($this->never())->method($call);
+		}
+
+		foreach (['importDefinition', 'previewRows'] as $call) {
+			$this->documents->expects($this->never())->method($call);
 		}
 
 		$statuses = [

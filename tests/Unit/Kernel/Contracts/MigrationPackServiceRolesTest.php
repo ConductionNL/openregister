@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 use OCA\OpenRegister\Service\MigrationPackService;
 use OCA\OpenRegister\Service\MigrationPackServiceInterface;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackBuiltinsInterface;
+use OCA\OpenRegister\Service\MigrationPack\MigrationPackDocuments;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackImportInterface;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackReaderInterface;
 use OCA\OpenRegister\Service\MigrationPack\MigrationPackWriterInterface;
@@ -40,7 +41,6 @@ final class MigrationPackServiceRolesTest extends TestCase {
 	private const ROLES = [
 		MigrationPackReaderInterface::class,
 		MigrationPackWriterInterface::class,
-		MigrationPackImportInterface::class,
 		MigrationPackBuiltinsInterface::class,
 	];
 
@@ -61,8 +61,13 @@ final class MigrationPackServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(10, $declared);
+		$this->assertCount(8, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(10, (new ReflectionClass(MigrationPackServiceInterface::class))->getMethods());
+		$this->assertCount(8, (new ReflectionClass(MigrationPackServiceInterface::class))->getMethods());
+	}
+
+	public function testPreviewAndImportAreTheDocumentsRoleNotTheService(): void {
+		$this->assertContains(MigrationPackImportInterface::class, class_implements(MigrationPackDocuments::class));
+		$this->assertNotContains(MigrationPackImportInterface::class, class_implements(MigrationPackService::class));
 	}
 }
