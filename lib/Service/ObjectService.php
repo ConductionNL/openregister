@@ -3978,6 +3978,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $known;
         }
 
+        return $this->findInCurrentScopeOrNull(uuid: $uuid);
+    }//end storedInContextOrNull()
+
+    /**
+     * The object with this identifier in the current register and schema, without access checks, or null.
+     *
+     * @param string $uuid The object identifier.
+     *
+     * @return ObjectEntity|null
+     */
+    private function findInCurrentScopeOrNull(string $uuid): ?ObjectEntity
+    {
         try {
             return $this->objectMapper->find(
                 $uuid,
@@ -3989,7 +4001,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         } catch (\Throwable) {
             return null;
         }
-    }//end storedInContextOrNull()
+    }//end findInCurrentScopeOrNull()
 
     /**
      * Put stored explicit-reveal values back where an update sends their mask.
@@ -4326,13 +4338,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schema: $this->currentSchema
         );
 
+        return $this->withoutStampedFields(violations: $violations, uuid: $uuid);
+    }//end readOnlyViolations()
+
+    /**
+     * The read-only violations that no read-only stamp permits for this object.
+     *
+     * @param array       $violations The violations, one row per property.
+     * @param string|null $uuid       The object identifier, null on a create.
+     *
+     * @return array The violations left, reindexed.
+     */
+    private function withoutStampedFields(array $violations, ?string $uuid): array
+    {
         return array_values(
             array_filter(
                 $violations,
                 static fn (array $row): bool => (new ReadOnlyStamp())->permits(uuid: $uuid, property: (string)($row['property'] ?? '')) === false
             )
         );
-    }//end readOnlyViolations()
+    }//end withoutStampedFields()
 
     /**
      * The immutable properties an update would change.
