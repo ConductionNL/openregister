@@ -98,14 +98,7 @@ final class NlGovDocumentInfoRules {
 	 * @return void
 	 */
 	private function checkContact(array $oas): void {
-		$missing = [];
-		foreach (self::CONTACT_FIELDS as $field) {
-			$value = ($oas['info']['contact'][$field] ?? null);
-			if (is_string($value) === false || trim($value) === '') {
-				$missing[] = $field;
-			}
-		}
-
+		$missing = self::missingContactFields(oas: $oas);
 		if ($missing === []) {
 			return;
 		}
@@ -116,6 +109,27 @@ final class NlGovDocumentInfoRules {
 			message: sprintf('The contact details have no %s.', implode(', ', $missing))
 		);
 	}//end checkContact()
+
+	/**
+	 * The contact fields the document leaves out or empty, in the order the rule names them.
+	 *
+	 * @param array<string, mixed> $oas The OpenAPI document.
+	 *
+	 * @return list<string> The missing fields.
+	 *
+	 * @spec exclude Refactoring: split out of checkContact() for unit size, no behaviour change.
+	 */
+	private static function missingContactFields(array $oas): array {
+		$missing = [];
+		foreach (self::CONTACT_FIELDS as $field) {
+			$value = ($oas['info']['contact'][$field] ?? null);
+			if (is_string($value) === false || trim($value) === '') {
+				$missing[] = $field;
+			}
+		}
+
+		return $missing;
+	}//end missingContactFields()
 
 	/**
 	 * /core/semver: info.version is a semantic version.
