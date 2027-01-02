@@ -222,6 +222,11 @@ namespace OCA\OpenRegister\Service\Schemas {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface SettingsCacheInterface extends \OCA\OpenRegister\Kernel\Contracts\Settings\SettingsCacheInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
 	}
 }

@@ -4210,7 +4210,6 @@ Service/Settings/SettingsOperationHandlers.php,,Service,Configuration,Configurat
 Service/Settings/SettingsStoreHandlers.php,,Service,Configuration,Configuration/Service/Settings/SettingsStoreHandlers.php,0,,Configuration
 Service/Settings/ValidationOperationsHandler.php,99,Service,Configuration,Configuration/Service/Settings/ValidationOperationsHandler.php,0,,Configuration
 Service/SettingsService.php,538,Service,Configuration,Configuration/Service/SettingsService.php,3,11,Configuration
-Service/SettingsCacheInterface.php,0,Service,Service,Service/SettingsCacheInterface.php,0,,Core
 Service/SettingsDeckDefaultsInterface.php,0,Service,Service,Service/SettingsDeckDefaultsInterface.php,0,,Core
 Service/SettingsLlmAndFilesInterface.php,0,Service,Service,Service/SettingsLlmAndFilesInterface.php,0,,Core
 Service/SettingsMultitenancyInterface.php,0,Service,Service,Service/SettingsMultitenancyInterface.php,0,,Core
