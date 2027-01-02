@@ -26,6 +26,7 @@ use OCA\OpenRegister\Event\ActionEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatedEvent;
 use OCA\OpenRegister\Event\CustomScopeEvaluatingEvent;
 use OCA\OpenRegister\Event\PermissionsDeclaringEvent;
+use OCA\OpenRegister\Service\Object\PermissionCheck;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -87,7 +88,7 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 		$schema = new Schema();
 		$object = new ObjectEntity();
 
-		$allowed = new CustomScopeEvaluatingEvent($schema, 'read', 'alice', ['staff'], $object);
+		$allowed = new CustomScopeEvaluatingEvent(self::check(schema: $schema, action: 'read', userId: 'alice', userGroups: ['staff'], object: $object));
 		$this->assertFalse($allowed->hasVerdict());
 		$this->assertNull($allowed->getVerdict());
 		$allowed->allow();
@@ -95,7 +96,7 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 		$this->assertTrue($allowed->hasVerdict());
 		$this->assertTrue($allowed->getVerdict());
 
-		$refused = new CustomScopeEvaluatingEvent($schema, 'update', null, []);
+		$refused = new CustomScopeEvaluatingEvent(self::check(schema: $schema, action: 'update', userId: null, userGroups: [], object: null));
 		$refused->deny();
 		$refused->allow();
 		$this->assertFalse($refused->getVerdict());
@@ -172,4 +173,23 @@ class AccessEventDeclarationsGoldenTest extends TestCase {
 			]
 		);
 	}//end testActionEvaluatedGrantedAndRefused()
+
+	/**
+	 * A permission check with the given caller and object.
+	 *
+	 * @param Schema            $schema     The schema.
+	 * @param string            $action     The action.
+	 * @param string|null       $userId     The caller, null for anonymous.
+	 * @param string[]          $userGroups The caller's groups.
+	 * @param ObjectEntity|null $object     The object, if any.
+	 *
+	 * @return PermissionCheck
+	 */
+	private static function check(Schema $schema, string $action, ?string $userId, array $userGroups, ?ObjectEntity $object): PermissionCheck {
+		$check             = new PermissionCheck(schema: $schema, action: $action);
+		$check->userId     = $userId;
+		$check->userGroups = $userGroups;
+		$check->object     = $object;
+		return $check;
+	}//end check()
 }//end class
