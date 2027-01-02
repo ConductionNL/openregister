@@ -134,23 +134,6 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	}//end candidate()
 
 	/**
-	 * Whether a client slug asks for something other than the stored slug.
-	 *
-	 * Compared after the normalisation `candidate()` applies, so re-sending the slug
-	 * the object was created with (in another case or format) is not a change request.
-	 *
-	 * @param string|null $clientSlug `@self.slug` or top-level `slug` as sent.
-	 * @param string      $stored     The stored slug.
-	 *
-	 * @return bool True when the client asked for a different slug.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-a-client-supplied-slug-must-follow-the-same-uniqueness-and-freeze-rules
-	 */
-	public function differsFromStored(string|null $clientSlug, string $stored): bool {
-		return $this->source->differsFromStored(clientSlug: $clientSlug, stored: $stored);
-	}//end differsFromStored()
-
-	/**
 	 * Decide and set the slug of one entity during a single save: legacy, frozen or fresh.
 	 *
 	 * @param SlugRequest $request      The entity being saved (uuid already set), its schema and
@@ -275,7 +258,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 */
 	private function keepFrozen(ObjectSlugWrite $write, string $originalSlug): void {
 		$write->entity->setSlug($originalSlug);
-		if ($this->differsFromStored(clientSlug: $write->clientSlug, stored: $originalSlug) === false) {
+		if ($this->source->differsFromStored(clientSlug: $write->clientSlug, stored: $originalSlug) === false) {
 			return;
 		}
 
@@ -484,15 +467,4 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	public function isSuffixOf(string $slug, string $candidate): bool {
 		return $this->source->isSuffixOf(slug: $slug, candidate: $candidate);
 	}//end isSuffixOf()
-
-	/**
-	 * The current UTC time as a `YmdHis` stamp.
-	 *
-	 * @return string The stamp.
-	 *
-	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-objectslugsuffix-must-append-a-utc-date-time-suffix-to-a-colliding-slug
-	 */
-	public function currentStamp(): string {
-		return $this->source->currentStamp();
-	}//end currentStamp()
 }//end class

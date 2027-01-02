@@ -77,7 +77,7 @@ final class ObjectSlugHandlerCurrentStampDirectTest extends TestCase {
 	public function testTheStampIsTheClockInUtc(): void {
 		$now = new DateTimeImmutable('2026-12-06 09:05:07', new DateTimeZone('UTC'));
 
-		$this->assertSame('20261206090507', $this->handler(now: $now)->currentStamp());
+		$this->assertSame('20261206090507', $this->handler(now: $now)->source->currentStamp());
 	}//end testTheStampIsTheClockInUtc()
 
 	/**
@@ -88,7 +88,7 @@ final class ObjectSlugHandlerCurrentStampDirectTest extends TestCase {
 	public function testAnotherZoneGivesTheUtcStamp(): void {
 		$now = new DateTimeImmutable('2027-01-01 00:30:00', new DateTimeZone('Europe/Amsterdam'));
 
-		$this->assertSame('20261231233000', $this->handler(now: $now)->currentStamp());
+		$this->assertSame('20261231233000', $this->handler(now: $now)->source->currentStamp());
 	}//end testAnotherZoneGivesTheUtcStamp()
 
 	/**
@@ -98,7 +98,7 @@ final class ObjectSlugHandlerCurrentStampDirectTest extends TestCase {
 	 */
 	public function testWithoutAClockTheSystemTimeIsUsed(): void {
 		$before = gmdate('YmdHis');
-		$stamp  = $this->handler(now: null)->currentStamp();
+		$stamp  = $this->handler(now: null)->source->currentStamp();
 		$after  = gmdate('YmdHis');
 
 		$this->assertMatchesRegularExpression('/^\d{14}$/D', $stamp);

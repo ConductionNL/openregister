@@ -453,12 +453,12 @@ final class ObjectSlugGoldenTest extends TestCase {
 	}
 
 	public function testDiffersFromStored(): void {
-		$this->assertFalse($this->handler->differsFromStored(null, 'a'));
-		$this->assertFalse($this->handler->differsFromStored('', 'a'));
-		$this->assertFalse($this->handler->differsFromStored('a', 'a'));
-		$this->assertFalse($this->handler->differsFromStored(' A ', 'a'));
-		$this->assertFalse($this->handler->differsFromStored('!!!', 'a'));
-		$this->assertTrue($this->handler->differsFromStored('b', 'a'));
+		$this->assertFalse($this->handler->source->differsFromStored(null, 'a'));
+		$this->assertFalse($this->handler->source->differsFromStored('', 'a'));
+		$this->assertFalse($this->handler->source->differsFromStored('a', 'a'));
+		$this->assertFalse($this->handler->source->differsFromStored(' A ', 'a'));
+		$this->assertFalse($this->handler->source->differsFromStored('!!!', 'a'));
+		$this->assertTrue($this->handler->source->differsFromStored('b', 'a'));
 	}
 
 	public function testABatchDecidesInOrderAndLogsWithContext(): void {
