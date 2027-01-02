@@ -347,9 +347,7 @@ class ImageRedactionService {
 			page: $place['page'],
 			box: $place['box'],
 			entityType: (string)($row['entity_type'] ?? ''),
-			confidence: (float)($row['confidence'] ?? 0.0),
-			source: ImageRegion::SOURCE_OCR,
-			relationId: (int)$row['relation_id']
+			finding: new RegionFinding(confidence: (float)($row['confidence'] ?? 0.0), source: ImageRegion::SOURCE_OCR, relationId: (int)$row['relation_id'])
 		);
 	}//end placeTextRelation()
 

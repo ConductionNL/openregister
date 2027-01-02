@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\TiffCodec;
 use OCA\OpenRegister\Service\File\TypedImage;
@@ -227,7 +228,7 @@ final class TiffCodecTest extends TestCase {
 
 	public function testATiffRegionIsBurnedIntoItsPageOnly(): void {
 		$burner = new ImageBurner();
-		$region = new ImageRegion(2, ['x' => 0.25, 'y' => 0.2, 'w' => 0.5, 'h' => 0.5], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: 2, box: ['x' => 0.25, 'y' => 0.2, 'w' => 0.5, 'h' => 0.5], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 		$codec = new TiffCodec();
 		$before = $codec->decode(self::fixture('two-pages.tif'), 'two.tif');
 
@@ -249,7 +250,7 @@ final class TiffCodecTest extends TestCase {
 	}//end testATiffRegionIsBurnedIntoItsPageOnly()
 
 	public function testAStandaloneRegionBurnsTheFirstPageAndAlphaStaysOpaque(): void {
-		$region = new ImageRegion(null, ['x' => 0.0, 'y' => 0.0, 'w' => 0.1, 'h' => 0.1], 'FACE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: null, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.1, 'h' => 0.1], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		$page = (new TiffCodec())->decode((new ImageBurner())->burn(new TypedImage(self::fixture('rgba-lzw.tif'), 'image/tiff'), new FileRegions([$region], 'a.tif')), 'a.tif')[0];
 
@@ -258,7 +259,7 @@ final class TiffCodecTest extends TestCase {
 	}//end testAStandaloneRegionBurnsTheFirstPageAndAlphaStaysOpaque()
 
 	public function testAGreyRegionIsFilledBlack(): void {
-		$region = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.1], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.1], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		$burned = (new ImageBurner())->burn(new TypedImage(self::fixture('bilevel-white-is-zero.tif'), 'image/tiff'), new FileRegions([$region], 'b.tif'));
 
@@ -268,7 +269,7 @@ final class TiffCodecTest extends TestCase {
 	}//end testAGreyRegionIsFilledBlack()
 
 	public function testARegionOnAPageTheTiffLacksIsRefused(): void {
-		$region = new ImageRegion(3, ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], 'FACE', 0.9, 'anonymiq 1');
+		$region = new ImageRegion(page: 3, box: ['x' => 0.1, 'y' => 0.1, 'w' => 0.1, 'h' => 0.1], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'anonymiq 1'));
 
 		$this->expectException(ImageRegionNotBurnableException::class);
 		$this->expectExceptionMessage('region FACE on page 3');

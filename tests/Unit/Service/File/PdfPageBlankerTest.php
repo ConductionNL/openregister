@@ -16,6 +16,7 @@ use ddn\sapp\PDFDoc;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Service\File\PdfPageBlanker;
@@ -45,11 +46,11 @@ final class PdfPageBlankerTest extends TestCase {
 	private const FILL = 'q 0 g -100000 -100000 200000 200000 re f Q';
 
 	private static function fullPage(int $page): ImageRegion {
-		return new ImageRegion($page, ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0], 'SCOPE', 1.0, 'filinq-scope:5.1.2e');
+		return new ImageRegion(page: $page, box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 1.0], entityType: 'SCOPE', finding: new RegionFinding(confidence: 1.0, source: 'filinq-scope:5.1.2e'));
 	}//end fullPage()
 
 	private static function partial(int $page): ImageRegion {
-		return new ImageRegion($page, ['x' => 0.1, 'y' => 0.1, 'w' => 0.2, 'h' => 0.2], 'PERSON', 0.9, 'ocr-text');
+		return new ImageRegion(page: $page, box: ['x' => 0.1, 'y' => 0.1, 'w' => 0.2, 'h' => 0.2], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 	}//end partial()
 
 	private static function burn(string $pdf, array $regions): string {
@@ -96,10 +97,10 @@ final class PdfPageBlankerTest extends TestCase {
 	public function testABoxReachingEveryEdgeCoversThePage(): void {
 		$this->assertTrue(PdfPageBlanker::coversThePage(self::fullPage(1)));
 		$this->assertTrue(
-			PdfPageBlanker::coversThePage(new ImageRegion(1, ['x' => 0.0005, 'y' => 0.0, 'w' => 0.9995, 'h' => 1.0], 'SCOPE', 1.0, 'scope')),
+			PdfPageBlanker::coversThePage(new ImageRegion(page: 1, box: ['x' => 0.0005, 'y' => 0.0, 'w' => 0.9995, 'h' => 1.0], entityType: 'SCOPE', finding: new RegionFinding(confidence: 1.0, source: 'scope'))),
 			'Rounding at the edge still covers the page.'
 		);
-		$this->assertFalse(PdfPageBlanker::coversThePage(new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 0.9], 'SCOPE', 1.0, 'scope')));
+		$this->assertFalse(PdfPageBlanker::coversThePage(new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 1.0, 'h' => 0.9], entityType: 'SCOPE', finding: new RegionFinding(confidence: 1.0, source: 'scope'))));
 		$this->assertFalse(PdfPageBlanker::coversThePage(self::partial(1)));
 	}//end testABoxReachingEveryEdgeCoversThePage()
 
