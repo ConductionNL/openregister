@@ -2193,16 +2193,7 @@ class SaveObject implements SaveObjectInterface {
 			throw new InvalidArgumentException('An object save names the schema it validates against');
 		}
 
-		// Extract UUID and @self metadata from data, then put the uploaded files in.
-		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
-		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
-
-		$call = new ObjectSaveCall();
-		$call->flags = $this->saveFlags(options: $options, guards: $guards);
-		$call->data = $data;
-		$call->selfData = $selfData;
-		$call->uuid = $uuid;
-		$call->stored = $guards->stored;
+		$call = $this->newSaveCall(data: $data, schema: $schema, options: $options, guards: $guards);
 		$this->takeDedupOverrideFromBody(call: $call);
 		$this->readClientCauseAttempt(call: $call);
 
@@ -2214,6 +2205,33 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->saveInNestedTransaction(call: $call);
 	}//end saveObject()
+
+	/**
+	 * The save call of one object: its own identity split from the data, the uploaded files put in, and the flags.
+	 *
+	 * @param array             $data    The object data to save.
+	 * @param mixed             $schema  The schema the save validates against.
+	 * @param ObjectSaveOptions $options The save's options.
+	 * @param ObjectSaveGuards  $guards  The save's guards and the stored row, when known.
+	 *
+	 * @return ObjectSaveCall
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function newSaveCall(array $data, mixed $schema, ObjectSaveOptions $options, ObjectSaveGuards $guards): ObjectSaveCall {
+		// Extract UUID and @self metadata from data, then put the uploaded files in.
+		[$uuid, $selfData, $data] = $this->splitOwnIdentity(data: $data, schema: $schema, uuid: $options->uuid);
+		$data = $this->injectUploadedFiles(data: $data, uploadedFiles: $options->uploadedFiles);
+
+		$call = new ObjectSaveCall();
+		$call->flags = $this->saveFlags(options: $options, guards: $guards);
+		$call->data = $data;
+		$call->selfData = $selfData;
+		$call->uuid = $uuid;
+		$call->stored = $guards->stored;
+
+		return $call;
+	}//end newSaveCall()
 
 	/**
 	 * The flags of one save, read from its options and guards.
@@ -2267,14 +2285,25 @@ class SaveObject implements SaveObjectInterface {
 				save: fn (): ObjectEntity => $this->saveResolvedObject(call: $call)
 			);
 		} catch (\Throwable $e) {
-			if ($this->writing->nestedSave->isOpen() === false) {
-				$this->cascade()->createdSubObjects = [];
-				$this->cascade()->pendingOrphans = [];
-			}
+			$this->forgetCascadeOnceClosed();
 
 			throw $e;
 		}
 	}//end saveInNestedTransaction()
+
+	/**
+	 * Forget the sub-objects and orphans a failed save queued, once no outer save transaction is still open.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function forgetCascadeOnceClosed(): void {
+		if ($this->writing->nestedSave->isOpen() === false) {
+			$this->cascade()->createdSubObjects = [];
+			$this->cascade()->pendingOrphans = [];
+		}
+	}//end forgetCascadeOnceClosed()
 
 	/**
 	 * Whether this save opens the write transaction when none is open yet.
@@ -2636,9 +2665,7 @@ class SaveObject implements SaveObjectInterface {
 			return $delegated;
 		}
 
-		$this->normalizeCallTranslations(call: $call);
-		$this->guardPropertyAuthorization(call: $call);
-		$this->guardClassificationFloor(call: $call);
+		$this->prepareLocalSave(call: $call);
 
 		$existingObject = $this->existingObjectForSave(call: $call);
 		if ($existingObject !== null) {
@@ -2647,6 +2674,21 @@ class SaveObject implements SaveObjectInterface {
 
 		return $this->createNewForSave(call: $call);
 	}//end saveResolvedObject()
+
+	/**
+	 * Normalise a locally stored save's translations, then refuse it on property authorization or the classification floor.
+	 *
+	 * @param ObjectSaveCall $call The save call.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/archive/retrofit-object-lifecycle-2026-04-28/tasks.md
+	 */
+	private function prepareLocalSave(ObjectSaveCall $call): void {
+		$this->normalizeCallTranslations(call: $call);
+		$this->guardPropertyAuthorization(call: $call);
+		$this->guardClassificationFloor(call: $call);
+	}//end prepareLocalSave()
 
 	/**
 	 * Hand a persisting write on a schema served from an external source to that source.
