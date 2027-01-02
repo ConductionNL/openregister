@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Task;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -132,6 +133,24 @@ final class HeldChangeAudit {
 			)
 		);
 	}//end rejected()
+
+	/**
+	 * Record the rejection of a pending change, read from the change itself and the task that rejected it.
+	 *
+	 * @param DraftVersion $draft The rejected pending change.
+	 * @param Task         $task  The task that rejected it, with the reviewer and the comment.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
+	 */
+	public function rejectedChange(DraftVersion $draft, Task $task): void {
+		$facts = (new HeldChangeFacts(chainKey: (string)$draft->getName(), draftKey: (string)$draft->getDraftKey()))
+			->by(actor: $task->getCompletedBy())
+			->because(reason: $task->getComment());
+
+		$this->rejected(record: self::ofDraft(uuid: (string)$draft->getObjectUuid(), draft: $draft), facts: $facts);
+	}//end rejectedChange()
 
 	/**
 	 * Write one entry; an entry that cannot be written never fails the gate it describes.

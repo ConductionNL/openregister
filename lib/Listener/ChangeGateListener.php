@@ -417,7 +417,8 @@ class ChangeGateListener implements IEventListener {
 
 		$pending = ['base' => $base, 'key' => $this->nextKey(objectUuid: (string)$base->getUuid()), 'template' => $template];
 		$this->queuePending(change: $change, pending: $pending);
-		$this->auditHeld(base: $base, facts: new HeldChangeFacts(chainKey: $change->chainKey, draftKey: (string)$pending['key']));
+		$facts = new HeldChangeFacts(chainKey: $change->chainKey, draftKey: (string)$pending['key']);
+		$this->audit?->held(record: $base, facts: $facts->by(actor: (string)$this->userSession->getUser()?->getUID()));
 
 		$event = $change->write->event;
 		$event->setErrors(self::pendingAnswer(pending: $pending, chainKey: $change->chainKey));
@@ -697,47 +698,13 @@ class ChangeGateListener implements IEventListener {
 	 * @spec openspec/specs/approval-workflow/spec.md#requirement-approval-applies-the-change-and-rejection-discards-it
 	 */
 	private function discardRejected(array $held, TaskSequenceRejectedEvent $event): void {
-		$this->auditRejection(held: $held, event: $event);
+		$this->audit?->rejectedChange(draft: $held['draft'], task: $event->getTask());
 		$this->drafts->deleteDraftVersion(draft: $held['draft']);
 		$this->logger->info(
 			message: '[ChangeGateListener] the pending change {key} of {object} was rejected and discarded.',
 			context: ['key' => (string)$held['draft']->getDraftKey(), 'object' => $held['anchor']]
 		);
 	}//end discardRejected()
-
-	/**
-	 * Put a held change on the record's own audit trail.
-	 *
-	 * @param ObjectEntity    $base  The record the change waits beside.
-	 * @param HeldChangeFacts $facts The chain and the pending change.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
-	 */
-	private function auditHeld(ObjectEntity $base, HeldChangeFacts $facts): void {
-		$this->audit?->held(record: $base, facts: $facts->by(actor: (string)$this->userSession->getUser()?->getUID()));
-	}//end auditHeld()
-
-	/**
-	 * Put the rejection and its reason on the record's own audit trail.
-	 *
-	 * @param array{schema: Schema, spec: array<string, mixed>, anchor: string, draft: DraftVersion} $held  The decided change.
-	 * @param TaskSequenceRejectedEvent                                                              $event The rejection.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/approval-workflow/spec.md#requirement-a-gated-new-record-does-not-exist-until-it-is-approved
-	 */
-	private function auditRejection(array $held, TaskSequenceRejectedEvent $event): void {
-		$draft = $held['draft'];
-		$task  = $event->getTask();
-		$facts = (new HeldChangeFacts(chainKey: (string)$draft->getName(), draftKey: (string)$draft->getDraftKey()))
-			->by(actor: $task->getCompletedBy())
-			->because(reason: $task->getComment());
-
-		$this->audit?->rejected(record: HeldChangeAudit::ofDraft(uuid: $held['anchor'], draft: $draft), facts: $facts);
-	}//end auditRejection()
 
 	/**
 	 * The schema chain, the record and the open pending change a sequence decides; null when it decides none.
