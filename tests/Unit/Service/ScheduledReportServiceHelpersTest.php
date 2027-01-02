@@ -28,6 +28,7 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReport;
 use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
+use OCA\OpenRegister\Service\ScheduledReportMail;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
 use OCA\OpenRegister\Service\ScheduledReportMailText;
 use OCA\OpenRegister\Service\ScheduledReportNotice;
@@ -128,8 +129,7 @@ class ScheduledReportServiceHelpersTest extends TestCase {
 					$this->rootFolder,
 					$this->notifications
 				),
-				$this->createMock(IMailer::class),
-				$this->createMock(IConfig::class),
+				new ScheduledReportMail($this->createMock(IMailer::class), $this->createMock(IConfig::class)),
 				null,
 				$this->l10nFactory
 			),

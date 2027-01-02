@@ -31,6 +31,7 @@ use OCA\OpenRegister\Notifications\Db\ScheduledReportMapperInterface;
 use OCA\OpenRegister\Service\Export\ExportProfileService;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
+use OCA\OpenRegister\Service\ScheduledReportMail;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
 use OCA\OpenRegister\Service\ScheduledReportOwnerServices;
 use OCA\OpenRegister\Service\ScheduledReportRun;
@@ -103,8 +104,7 @@ class ScheduledReportServiceFilenameTest extends TestCase {
 					$this->rootFolder,
 					$this->createMock(IManager::class)
 				),
-				$this->mailer,
-				$config
+				new ScheduledReportMail($this->mailer, $config)
 			),
 			$this->logger
 		);
