@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -31,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(PdfImageBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDocumentCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageReplacement::class)]
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
@@ -42,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 final class PdfImageBurnerResolutionTest extends TestCase {
 
 	private static function region(): ImageRegion {
-		return new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
+		return new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 	}//end region()
 
 	private static function burn(string $pdf): string {

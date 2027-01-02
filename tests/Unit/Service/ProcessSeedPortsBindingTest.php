@@ -54,7 +54,7 @@ final class ProcessSeedPortsBindingTest extends TestCase {
 			TrustedObjectReadInterface::class   => PartyService::class,
 		];
 
-		$this->assertSame($expected, array_intersect_key(ProcessesServiceBindings::BINDINGS, $expected));
+		$this->assertSame($expected, array_intersect_key(ProcessesServiceBindings::bindings(), $expected));
 	}//end testEverySeedPortIsBoundToItsImplementation()
 
 	/**

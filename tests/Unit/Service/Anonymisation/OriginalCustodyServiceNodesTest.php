@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Db\OriginalCustodyMapper;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyFiles;
 use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -48,9 +49,8 @@ class OriginalCustodyServiceNodesTest extends TestCase {
 		return new OriginalCustodyService(
 			$this->createMock(OriginalCustodyMapper::class),
 			$this->createMock(RedactionSettingsInterface::class),
-			$root,
-			$this->createMock(ITimeFactory::class),
-			$this->createMock(LoggerInterface::class)
+			new OriginalCustodyFiles($root, $this->createMock(LoggerInterface::class)),
+			$this->createMock(ITimeFactory::class)
 		);
 	}//end service()
 

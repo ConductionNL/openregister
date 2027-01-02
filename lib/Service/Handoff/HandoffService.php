@@ -175,8 +175,7 @@ class HandoffService implements HandoffServiceInterface {
 			providers: $providers,
 			ledger: $ledger,
 			requesters: $requesters,
-			auditWriter: $this->auditWriter,
-			handoffs: $this
+			replay: new HandoffReplay(auditWriter: $this->auditWriter, handoffs: $this)
 		);
 	}//end __construct()
 

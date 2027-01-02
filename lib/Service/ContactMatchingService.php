@@ -77,6 +77,13 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 	private readonly ContactMatchFormatter $formatter;
 
 	/**
+	 * Scores how well a search hit matches a display name.
+	 *
+	 * @var ContactNameScorer
+	 */
+	private readonly ContactNameScorer $nameScorer;
+
+	/**
 	 * Constructor for ContactMatchingService.
 	 *
 	 * @param ObjectOperationsInterface $objectService The object service
@@ -92,7 +99,8 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 	) {
-		$this->formatter = new ContactMatchFormatter(mappers: $this->mappers);
+		$this->formatter  = new ContactMatchFormatter(mappers: $this->mappers);
+		$this->nameScorer = new ContactNameScorer(nameProperties: self::patterns(name: 'nameProperties'));
 		$this->cache = $this->openCache(cacheFactory: $cacheFactory);
 	}//end __construct()
 
@@ -167,27 +175,9 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 		// Search for the full name.
 		return $this->rememberedMatches(
 			cacheKey: 'or_contact_match_name_' . hash('sha256', strtolower($name)),
-			search: fn (): array => $this->searchAndFilterByName(searchTerm: $name, nameParts: self::nameParts(name: $name))
+			search: fn (): array => $this->searchAndFilterByName(searchTerm: $name, nameParts: $this->nameScorer->parts(name: $name))
 		);
 	}//end matchByName()
-
-	/**
-	 * The parts of a display name longer than one character, in order.
-	 *
-	 * @param string $name The trimmed display name.
-	 *
-	 * @return array<int, string> The name parts.
-	 */
-	private static function nameParts(string $name): array {
-		return array_values(
-			array_filter(
-				explode(' ', $name),
-				static function (string $part): bool {
-					return strlen($part) > 1;
-				}
-			)
-		);
-	}//end nameParts()
 
 	/**
 	 * Match a contact by organization name (lowest confidence).
@@ -631,33 +621,17 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 				continue;
 			}
 
-			$matchedParts = $this->countMatchingNameParts(result: $result, nameParts: $nameParts);
+			$matchedParts = $this->nameScorer->matchedParts(result: $result, nameParts: $nameParts);
 			if ($matchedParts === 0) {
 				continue;
 			}
 
-			$confidence = self::nameConfidence(matchedParts: $matchedParts, totalParts: count($nameParts));
+			$confidence = $this->nameScorer->confidence(matchedParts: $matchedParts, totalParts: count($nameParts));
 			$matches[]  = $this->nameMatch(result: $result, scoring: ['searchTerm' => $searchTerm, 'confidence' => $confidence]);
 		}//end foreach
 
 		return $matches;
 	}//end searchAndFilterByName()
-
-	/**
-	 * The confidence of a name match: higher when every name part matched.
-	 *
-	 * @param int $matchedParts The name parts the result matched.
-	 * @param int $totalParts   The name parts searched for.
-	 *
-	 * @return float 0.7 for a full match, else 0.4.
-	 */
-	private static function nameConfidence(int $matchedParts, int $totalParts): float {
-		if ($matchedParts === $totalParts) {
-			return 0.7;
-		}
-
-		return 0.4;
-	}//end nameConfidence()
 
 	/**
 	 * One result formatted as a name match.
@@ -673,69 +647,6 @@ class ContactMatchingService implements ContactMatcherInterface, ContactMatchCac
 
 		return $this->formatter->formatMatch(result: $result, query: $query);
 	}//end nameMatch()
-
-	/**
-	 * Count how many name parts appear in name-like properties.
-	 *
-	 * @param array $result    The search result object
-	 * @param array $nameParts The name parts to look for
-	 *
-	 * @return int Number of name parts that match
-	 */
-	private function countMatchingNameParts(array $result, array $nameParts): int {
-		$matchedParts = 0;
-		$concatenatedValues = $this->nameValues(result: $result);
-
-		foreach ($nameParts as $part) {
-			if (stripos($concatenatedValues, strtolower($part)) !== false) {
-				$matchedParts++;
-			}
-		}
-
-		return $matchedParts;
-	}//end countMatchingNameParts()
-
-	/**
-	 * The lower-cased string values of all name-like properties, each prefixed by a space.
-	 *
-	 * @param array<string,mixed> $result The search result.
-	 *
-	 * @return string
-	 */
-	private function nameValues(array $result): string {
-		$concatenatedValues = '';
-
-		// Collect all name-like property values.
-		foreach ($result as $key => $value) {
-			if (is_string($value) === false) {
-				continue;
-			}
-
-			if ($this->isNameProperty(key: $key) === true) {
-				$concatenatedValues .= ' ' . strtolower($value);
-			}
-		}
-
-		return $concatenatedValues;
-	}//end nameValues()
-
-	/**
-	 * Whether a property name looks like a name field.
-	 *
-	 * @param int|string $key The property name.
-	 *
-	 * @return bool
-	 */
-	private function isNameProperty(int|string $key): bool {
-		$keyLower = strtolower((string)$key);
-		foreach (self::patterns(name: 'nameProperties') as $pattern) {
-			if (str_contains($keyLower, strtolower($pattern)) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isNameProperty()
 
 	/**
 	 * One of the pattern lists read from contact-matching-patterns.json.

@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\Handoff\HandoffParking;
 use OCA\OpenRegister\Service\Handoff\HandoffPlan;
 use OCA\OpenRegister\Service\Handoff\HandoffProviders;
 use OCA\OpenRegister\Service\Handoff\HandoffQueueDrainer;
+use OCA\OpenRegister\Service\Handoff\HandoffReplay;
 use OCA\OpenRegister\Kernel\Contracts\Integrations\HandoffRequest;
 use OCA\OpenRegister\Service\Handoff\HandoffRequesters;
 use OCA\OpenRegister\Service\Handoff\HandoffService;
@@ -255,8 +256,10 @@ class HandoffServiceSplitHelpersTest extends TestCase {
 			providers: $this->providers,
 			ledger: $this->ledger,
 			requesters: $this->requesters,
-			auditWriter: new HandoffAuditWriter(objects: $this->objects, providers: $this->providers, ledger: $this->ledger),
-			handoffs: $handoffs
+			replay: new HandoffReplay(
+				auditWriter: new HandoffAuditWriter(objects: $this->objects, providers: $this->providers, ledger: $this->ledger),
+				handoffs: $handoffs
+			)
 		))->drain(kindUri: self::KIND);
 
 		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 1], $summary);
@@ -270,8 +273,10 @@ class HandoffServiceSplitHelpersTest extends TestCase {
 			providers: $this->providers,
 			ledger: $this->ledger,
 			requesters: $this->requesters,
-			auditWriter: new HandoffAuditWriter(objects: $this->objects, providers: $this->providers, ledger: $this->ledger),
-			handoffs: $this->createMock(HandoffExecutionInterface::class)
+			replay: new HandoffReplay(
+				auditWriter: new HandoffAuditWriter(objects: $this->objects, providers: $this->providers, ledger: $this->ledger),
+				handoffs: $this->createMock(HandoffExecutionInterface::class)
+			)
 		))->drain();
 
 		$this->assertSame(['drained' => 0, 'failed' => 0, 'skipped' => 0], $summary);

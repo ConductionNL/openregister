@@ -26,6 +26,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDefaults;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -93,7 +94,7 @@ class MagicColumnDefaultsTest extends TestCase {
 	 * @return TableStructureSync
 	 */
 	private function sync(array $current, array $required, bool $isPostgres=true): TableStructureSync {
-		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), $isPostgres);
+		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform($isPostgres));
 	}//end sync()
 
 	/**

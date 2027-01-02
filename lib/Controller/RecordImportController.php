@@ -32,7 +32,9 @@ use OCA\OpenRegister\Controller\Support\RecordImportInput;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Import\RecordImport\ConfirmedMapping;
+use OCA\OpenRegister\Service\Import\RecordImport\RecordFile;
 use OCA\OpenRegister\Service\Import\RecordImport\RecordImportRequest;
+use OCA\OpenRegister\Service\Import\RecordImport\RecordImportTarget;
 use OCA\OpenRegister\Service\Import\RecordImport\UnconfirmedMappingException;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -236,10 +238,8 @@ class RecordImportController extends Controller {
 	 */
 	private function importRequest(array $input, ConfirmedMapping $mapping): RecordImportRequest {
 		return new RecordImportRequest(
-			path: $input['file']['path'],
-			format: $input['file']['format'],
-			register: $input['target']['register'],
-			schema: $input['target']['schema'],
+			file: new RecordFile(path: $input['file']['path'], format: $input['file']['format']),
+			target: new RecordImportTarget(register: $input['target']['register'], schema: $input['target']['schema']),
 			mapping: $mapping,
 			progressKey: $this->readInput->progressKey()
 		);

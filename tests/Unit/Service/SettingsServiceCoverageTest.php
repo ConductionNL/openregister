@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Settings\ValidationOperationsHandler;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -59,9 +60,7 @@ class SettingsServiceCoverageTest extends TestCase {
 		?ObjectRetentionHandler $retention=null
 	): SettingsService {
 		return new SettingsService(
-			config: $this->createMock(IConfig::class),
-			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
-			db: ($db ?? $this->createMock(IDBConnection::class)),
+			platform: new SettingsPlatform(config: $this->createMock(IConfig::class), logger: ($logger ?? $this->createMock(LoggerInterface::class)), db: ($db ?? $this->createMock(IDBConnection::class))),
 			container: null,
 			stores: new SettingsStoreHandlers(
 				llm: $this->createMock(LlmSettingsHandler::class),

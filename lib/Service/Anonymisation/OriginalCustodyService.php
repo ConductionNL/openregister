@@ -31,9 +31,7 @@ use OCA\OpenRegister\Db\OriginalCustody;
 use OCA\OpenRegister\Db\OriginalCustodyMapper;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
-use OCP\Files\IRootFolder;
 use OCP\Files\Node;
-use Psr\Log\LoggerInterface;
 use Throwable;
 
 /**
@@ -61,18 +59,16 @@ class OriginalCustodyService {
 	/**
 	 * Constructor.
 	 *
-	 * @param OriginalCustodyMapper $custody    The custody rows.
-	 * @param RedactionSettingsInterface $settings   Reads `anonymisation.originalRetention`.
-	 * @param IRootFolder           $rootFolder Resolves the files a row names.
-	 * @param ITimeFactory          $time       The clock.
-	 * @param LoggerInterface       $logger     Logs a copy whose original cannot be found.
+	 * @param OriginalCustodyMapper      $custody  The custody rows.
+	 * @param RedactionSettingsInterface $settings Reads `anonymisation.originalRetention`.
+	 * @param OriginalCustodyFiles       $files    Resolves the files a row names and logs a missing original.
+	 * @param ITimeFactory               $time     The clock.
 	 */
 	public function __construct(
 		private readonly OriginalCustodyMapper $custody,
 		private readonly RedactionSettingsInterface $settings,
-		private readonly IRootFolder $rootFolder,
+		private readonly OriginalCustodyFiles $files,
 		private readonly ITimeFactory $time,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -117,10 +113,7 @@ class OriginalCustodyService {
 	private function originalBeside(File $copy): ?Node {
 		$original = $this->sibling(file: $copy, name: (string) self::originalNameFor(copyName: (string) $copy->getName()));
 		if ($original === null) {
-			$this->logger->warning(
-				message: '[OriginalCustodyService] The original of a published redacted copy was not found beside it; nothing is scheduled',
-				context: ['copyFileId' => (int) $copy->getId()]
-			);
+			$this->files->reportMissingOriginal(copy: $copy);
 		}
 
 		return $original;
@@ -296,11 +289,7 @@ class OriginalCustodyService {
 	 * @return Node|null
 	 */
 	private function byId(int $fileId): ?Node {
-		try {
-			return ($this->rootFolder->getById($fileId)[0] ?? null);
-		} catch (Throwable $unreachable) {
-			return null;
-		}
+		return $this->files->byId(fileId: $fileId);
 	}//end byId()
 
 	/**

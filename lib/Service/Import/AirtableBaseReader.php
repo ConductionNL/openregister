@@ -246,8 +246,10 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 		return new BaseColumn(
 			name: self::name(item: $field),
 			type: BaseColumn::TYPE_LINK,
-			linkTable: ($namesById[(string) ($options['linkedTableId'] ?? '')] ?? null),
-			multiple: (($options['prefersSingleRecordLink'] ?? false) !== true),
+			link: new BaseColumnLink(
+				table: ($namesById[(string) ($options['linkedTableId'] ?? '')] ?? null),
+				multiple: (($options['prefersSingleRecordLink'] ?? false) !== true)
+			),
 			primary: $primary
 		);
 	}//end linkColumn()

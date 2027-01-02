@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseColumnLink;
 use OCA\OpenRegister\Service\Import\BaseSchemaProposer;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Import\BaseSchemaProposer::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(BaseColumnLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseSchemaProposerDanglingLinksTest extends TestCase {
@@ -37,7 +39,7 @@ final class BaseSchemaProposerDanglingLinksTest extends TestCase {
 		$klanten   = new BaseTable('klanten', [new BaseColumn('Naam', BaseColumn::TYPE_STRING)], ['1' => ['Naam' => 'Jansen'], '2' => ['Naam' => 'Vries']]);
 		$contacten = new BaseTable(
 			'contacten',
-			[new BaseColumn('Naam', BaseColumn::TYPE_STRING), new BaseColumn('Klant', BaseColumn::TYPE_LINK, 'klanten')],
+			[new BaseColumn('Naam', BaseColumn::TYPE_STRING), new BaseColumn('Klant', BaseColumn::TYPE_LINK, new BaseColumnLink('klanten'))],
 			[
 				'c1' => ['Naam' => 'Piet', 'Klant' => [1, 7]],
 				'c2' => ['Naam' => 'Kees', 'Klant' => 8],
@@ -76,7 +78,7 @@ final class BaseSchemaProposerDanglingLinksTest extends TestCase {
 	 * @return void
 	 */
 	public function testResolvedLinksAreNotDangling(): void {
-		$klanten = new BaseTable('klanten', [new BaseColumn('Ouder', BaseColumn::TYPE_LINK, 'klanten', false)], ['1' => ['Ouder' => ['2']], '2' => []]);
+		$klanten = new BaseTable('klanten', [new BaseColumn('Ouder', BaseColumn::TYPE_LINK, new BaseColumnLink('klanten', false))], ['1' => ['Ouder' => ['2']], '2' => []]);
 
 		$this->assertSame([], (new BaseSchemaProposer())->danglingLinks(new BaseSet('crm', 'airtable', [$klanten])));
 	}

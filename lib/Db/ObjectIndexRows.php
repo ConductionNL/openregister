@@ -88,7 +88,7 @@ final class ObjectIndexRows {
 	public function delete(ObjectIndexRowSet $set): void {
 		foreach ($set->chunks(size: self::IN_CHUNK) as $chunk) {
 			$qb = $this->db->getQueryBuilder();
-			$qb->delete(ObjectIndexMapper::TABLE);
+			$qb->delete(ObjectIndexNames::TABLE);
 			$this->whereRows(qb: $qb, set: $chunk);
 			$qb->executeStatement();
 		}
@@ -131,7 +131,7 @@ final class ObjectIndexRows {
 	 */
 	public function update(ObjectIndexEntry $entry): int {
 		$update = $this->db->getQueryBuilder();
-		$update->update(ObjectIndexMapper::TABLE);
+		$update->update(ObjectIndexNames::TABLE);
 		foreach ($entry->values as $column => $value) {
 			$update->set($column, $update->createNamedParameter($value));
 		}
@@ -152,7 +152,7 @@ final class ObjectIndexRows {
 	 */
 	public function deleteTable(array $ids): int {
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete(ObjectIndexMapper::TABLE)
+		$qb->delete(ObjectIndexNames::TABLE)
 			->where($qb->expr()->eq('register_id', $qb->createNamedParameter($ids[0], IQueryBuilder::PARAM_INT)))
 			->andWhere($qb->expr()->eq('schema_id', $qb->createNamedParameter($ids[1], IQueryBuilder::PARAM_INT)));
 
@@ -162,7 +162,7 @@ final class ObjectIndexRows {
 	/**
 	 * Copy every row of one magic table into the index.
 	 *
-	 * @param string                $tableName The unprefixed magic table name, checked by ObjectIndexMapper::tableIds().
+	 * @param string                $tableName The unprefixed magic table name, checked by ObjectIndexNames::tableIds().
 	 * @param array{0: int, 1: int} $ids       The register id and the schema id.
 	 *
 	 * @return int The number of rows copied.
@@ -172,7 +172,7 @@ final class ObjectIndexRows {
 	public function copyTable(string $tableName, array $ids): int {
 		// The table name passed the strict pattern of tableIds(), so it is safe to embed.
 		return (int)$this->db->executeStatement(
-			'INSERT INTO *PREFIX*' . ObjectIndexMapper::TABLE . ' (uuid, slug, uri, register_id, schema_id, deleted_at)'
+			'INSERT INTO *PREFIX*' . ObjectIndexNames::TABLE . ' (uuid, slug, uri, register_id, schema_id, deleted_at)'
 			. ' SELECT _uuid, _slug, _uri, ?, ?, CASE WHEN _deleted IS NULL THEN NULL ELSE CURRENT_TIMESTAMP END'
 			. ' FROM *PREFIX*' . $tableName . ' WHERE _uuid IS NOT NULL',
 			[$ids[0], $ids[1]],
@@ -202,7 +202,7 @@ final class ObjectIndexRows {
 	 */
 	private function insert(ObjectIndexEntry $entry): void {
 		$insert = $this->db->getQueryBuilder();
-		$insert->insert(ObjectIndexMapper::TABLE)
+		$insert->insert(ObjectIndexNames::TABLE)
 			->setValue('uuid', $insert->createNamedParameter($entry->uuid))
 			->setValue('register_id', $insert->createNamedParameter($entry->ids[0], IQueryBuilder::PARAM_INT))
 			->setValue('schema_id', $insert->createNamedParameter($entry->ids[1], IQueryBuilder::PARAM_INT));
@@ -224,7 +224,7 @@ final class ObjectIndexRows {
 	private function stamp(ObjectIndexRowSet $set, ?string $deletedAt): void {
 		foreach ($set->chunks(size: self::IN_CHUNK) as $chunk) {
 			$qb = $this->db->getQueryBuilder();
-			$qb->update(ObjectIndexMapper::TABLE)->set('deleted_at', $qb->createNamedParameter($deletedAt));
+			$qb->update(ObjectIndexNames::TABLE)->set('deleted_at', $qb->createNamedParameter($deletedAt));
 			$this->whereRows(qb: $qb, set: $chunk);
 			$qb->executeStatement();
 		}

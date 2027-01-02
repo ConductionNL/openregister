@@ -23,6 +23,9 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\File\DocumentCopyRun;
+use OCP\Files\Folder;
+use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
+use OCA\OpenRegister\Service\File\DocumentMoveTarget;
 use OCA\OpenRegister\Service\File\DocumentMoveOutcome;
 use OCA\OpenRegister\Service\Object\NameTableQuery;
 use OCA\OpenRegister\Service\Object\SearchPaging;
@@ -85,7 +88,12 @@ class ServiceCarriersDirectTest extends TestCase
         $old->method('getId')->willReturn(7);
         $new = $this->createStub(Node::class);
         $new->method('getId')->willReturn(70);
-        $run = new DocumentCopyRun(4, [], true, false, new DocumentMoveOutcome(4, 'Zaken'));
+        $run = new DocumentCopyRun(
+	4,
+	[],
+	new DocumentMoveTarget($this->createMock(Folder::class), true, new DocumentStoreMoveOptions('x')),
+	new DocumentMoveOutcome(4, 'Zaken')
+);
 
         $run->map([$old, $new], 'attachment');
 

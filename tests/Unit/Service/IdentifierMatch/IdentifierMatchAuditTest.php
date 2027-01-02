@@ -60,6 +60,7 @@ use RuntimeException;
  */
 #[CoversClass(IdentifierMatchAudit::class)]
 #[CoversClass(IdentifierMatchReveal::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\IdentifierMatchCaller::class)]
 #[CoversClass(IdentifierMatchService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\IdentifierMatch\IdentifierQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\AuditEntryRecorder::class)]

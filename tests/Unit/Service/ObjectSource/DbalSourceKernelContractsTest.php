@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\SourceInterface;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\Integration\IntegrationWiring;
+use OCA\OpenRegister\Service\ObjectSource\DbalMetricReader;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
 use OCA\OpenRegister\Service\ObjectSource\DbalSourceConnector;
 use OCA\OpenRegister\Service\ObjectSource\DbalSourceResolver;
@@ -61,7 +62,8 @@ final class DbalSourceKernelContractsTest extends TestCase {
 		$methods = array_merge(
 			(new ReflectionClass(DbalObjectSourceProvider::class))->getMethods(),
 			(new ReflectionClass(DbalSourceConnector::class))->getMethods(),
-			(new ReflectionClass(DbalSourceResolver::class))->getMethods()
+			(new ReflectionClass(DbalSourceResolver::class))->getMethods(),
+			(new ReflectionClass(DbalMetricReader::class))->getMethods()
 		);
 		foreach ($methods as $method) {
 			foreach ($method->getParameters() as $parameter) {
@@ -77,7 +79,8 @@ final class DbalSourceKernelContractsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(8, $checked);
+		// The aggregation path's connect step was inlined into DbalMetricReader::read(), which takes no source parameter.
+		$this->assertSame(7, $checked);
 	}
 
 	public function testOnlyADatabaseSourceIsAccepted(): void {

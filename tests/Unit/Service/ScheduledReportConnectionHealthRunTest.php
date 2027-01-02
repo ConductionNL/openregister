@@ -43,7 +43,9 @@ use OCA\OpenRegister\Service\Connection\ConnectionReportForbiddenException;
 use OCA\OpenRegister\Service\Connection\ConnectionReportKind;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
+use OCA\OpenRegister\Service\ScheduledReportMail;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
+use OCA\OpenRegister\Service\ScheduledReportKinds;
 use OCA\OpenRegister\Service\ScheduledReportOwnerServices;
 use OCA\OpenRegister\Service\ScheduledReportService;
 use OCA\OpenRegister\Service\ScheduledReportStores;
@@ -133,11 +135,10 @@ final class ScheduledReportConnectionHealthRunTest extends TestCase {
 					tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 				)
 			),
-			new ScheduledReportExporters($this->createMock(ExportService::class), null, null, new ConnectionReportKind(builder: $this->builder)),
+			new ScheduledReportExporters($this->createMock(ExportService::class), null, null, new ScheduledReportKinds(connectionReports: new ConnectionReportKind(builder: $this->builder))),
 			new ScheduledReportDelivery(
 				new ScheduledReportOwnerServices($users, $this->createMock(IUserSession::class), $this->rootFolder, $notifications),
-				$this->mailer,
-				$config,
+				new ScheduledReportMail($this->mailer, $config),
 				new AdminRecipientExpander(groups: $this->groups)
 			),
 			$this->createMock(LoggerInterface::class)

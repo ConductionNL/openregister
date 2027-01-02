@@ -31,20 +31,40 @@ use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
  */
 final readonly class AnalyzeCall {
 	/**
+	 * The full URL to POST to.
+	 *
+	 * @var string
+	 */
+	public string $url;
+
+	/**
+	 * Human-readable service name for log messages.
+	 *
+	 * @var string
+	 */
+	public string $serviceName;
+
+	/**
+	 * Additional header lines, such as credentials.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $extraHeaders;
+
+	/**
 	 * Bundle the request.
 	 *
-	 * @param string             $url          The full URL to POST to.
-	 * @param array              $requestBody  The request body to JSON-encode.
-	 * @param string             $serviceName  Human-readable service name for log messages.
-	 * @param array<int, string> $extraHeaders Additional header lines, such as credentials.
-	 * @param TextDisclosureSource|null $source The document the text belongs to, recorded before the call.
+	 * @param AnalyzeEndpoint           $endpoint    The URL, the service name and the extra headers.
+	 * @param array                     $requestBody The request body to JSON-encode.
+	 * @param TextDisclosureSource|null $source      The document the text belongs to, recorded before the call.
 	 */
 	public function __construct(
-		public string $url,
+		AnalyzeEndpoint $endpoint,
 		public array $requestBody,
-		public string $serviceName,
-		public array $extraHeaders=[],
 		public ?TextDisclosureSource $source=null,
 	) {
+		$this->url          = $endpoint->url;
+		$this->serviceName  = $endpoint->serviceName;
+		$this->extraHeaders = $endpoint->extraHeaders;
 	}//end __construct()
 }//end class

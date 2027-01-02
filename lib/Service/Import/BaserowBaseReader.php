@@ -329,14 +329,28 @@ final class BaserowBaseReader implements BaseSetReaderInterface {
 			return new BaseColumn(
 				name: $name,
 				type: BaseColumn::TYPE_LINK,
-				linkTable: ($namesById[(string) ($field['link_row_table_id'] ?? '')] ?? null),
-				multiple: (($field['link_row_multiple_relationships'] ?? true) !== false),
+				link: self::link(field: $field, namesById: $namesById),
 				primary: $primary
 			);
 		}
 
 		return new BaseColumn(name: $name, type: $this->neutralType(field: $field), primary: $primary);
 	}//end column()
+
+	/**
+	 * Where a Baserow link_row field points, and whether it allows several rows.
+	 *
+	 * @param array<string, mixed>  $field     The serialised link_row field.
+	 * @param array<string, string> $namesById Table names by Baserow table id.
+	 *
+	 * @return BaseColumnLink
+	 */
+	private static function link(array $field, array $namesById): BaseColumnLink {
+		return new BaseColumnLink(
+			table: ($namesById[(string) ($field['link_row_table_id'] ?? '')] ?? null),
+			multiple: (($field['link_row_multiple_relationships'] ?? true) !== false)
+		);
+	}//end link()
 
 	/**
 	 * The neutral type of a non-link Baserow field.

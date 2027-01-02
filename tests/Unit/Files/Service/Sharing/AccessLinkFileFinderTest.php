@@ -24,9 +24,6 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\Sharing;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
-use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
-use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\FileServiceInterface;
 use OCP\Files\File;
 use OCP\Files\Folder;
@@ -38,7 +35,6 @@ use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class AccessLinkFileFinderTest extends TestCase {
 
@@ -71,13 +67,9 @@ class AccessLinkFileFinderTest extends TestCase {
 		$restrictions->method('find')->willReturnCallback(static fn (int $id): ?array => $id === self::RESTRICTED ? ['fileId' => $id] : null);
 
 		return new AccessLinkFileFinder(
-			sources: new AccessLinkReaderSources(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				subjects: $this->createMock(AccessLinkSubjectInterface::class),
-				restrictions: $restrictions,
-				files: $files
-			),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			files: $files,
+			restrictions: $restrictions
 		);
 	}
 

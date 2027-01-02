@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Export\ExportRunRecorder;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
+use OCA\OpenRegister\Service\ScheduledReportMail;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
 use OCA\OpenRegister\Service\ScheduledReportOwnerServices;
 use OCA\OpenRegister\Service\ScheduledReportStores;
@@ -106,8 +107,7 @@ class ScheduledReportServiceProfileRunTest extends TestCase {
 			new ScheduledReportExporters($this->exportService, $profiles, $runs),
 			new ScheduledReportDelivery(
 				new ScheduledReportOwnerServices($this->userManager, $this->createMock(IUserSession::class), $this->rootFolder, $this->notificationManager),
-				$this->createMock(IMailer::class),
-				$config
+				new ScheduledReportMail($this->createMock(IMailer::class), $config)
 			),
 			new NullLogger()
 		);

@@ -38,7 +38,7 @@ final class NodeRightsMapBindingTest extends TestCase {
 
 	public function testThePortAndTheGuardInterfaceResolveToTheSameGuard(): void {
 		$this->assertSame(FlowNodeRightsGuard::class, FlowWiring::bindings()[NodeRightsMapInterface::class] ?? null);
-		$this->assertSame(FlowNodeRightsGuard::class, ProcessesServiceBindings::BINDINGS[FlowNodeRightsGuardInterface::class] ?? null);
+		$this->assertSame(FlowNodeRightsGuard::class, ProcessesServiceBindings::bindings()[FlowNodeRightsGuardInterface::class] ?? null);
 	}
 
 	public function testTheGuardInterfaceIsThePort(): void {

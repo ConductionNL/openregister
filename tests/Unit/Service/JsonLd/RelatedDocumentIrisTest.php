@@ -21,7 +21,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\JsonLd;
 
 use Exception;
-use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexLocator;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -35,11 +35,11 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/rdf-serialisation/specs/json-ld-output/spec.md#requirement-id-must-be-the-objects-thing-iri-distinct-from-its-document-iri
  */
 class RelatedDocumentIrisTest extends TestCase {
-	private ObjectIndexMapper&MockObject $index;
+	private ObjectIndexLocator&MockObject $index;
 	private RelatedDocumentIris $iris;
 
 	protected function setUp(): void {
-		$this->index = $this->createMock(ObjectIndexMapper::class);
+		$this->index = $this->createMock(ObjectIndexLocator::class);
 
 		$registers = $this->createMock(RegisterMapperInterface::class);
 		$registers->method('find')->willReturnCallback(

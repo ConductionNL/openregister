@@ -35,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\Files\ShareLinkUrlInterface;
 use OCA\OpenRegister\Listener\GeneratedIdentifierIssueRun;
 use OCA\OpenRegister\Mcp\Db\ConversationColumns;
 use OCA\OpenRegister\Service\File\FileServicePlatform;
+use OCA\OpenRegister\Service\File\FileServiceSharing;
 use OCA\OpenRegister\Service\Integration\Providers\TalkRoomScope;
 use OCP\Files\IRootFolder;
 use OCP\IUserSession;
@@ -169,10 +170,10 @@ class MiscCarriersDirectTest extends TestCase
         $platform = new FileServicePlatform(
             logger: $this->createMock(LoggerInterface::class),
             rootFolder: $this->createMock(IRootFolder::class),
-            shareUrls: $this->createMock(ShareLinkUrlInterface::class),
-            userSession: $this->createMock(IUserSession::class)
+            userSession: $this->createMock(IUserSession::class),
+            sharing: new FileServiceSharing(shareUrls: $this->createMock(ShareLinkUrlInterface::class))
         );
-        $this->assertNull($platform->reviewGate);
+        $this->assertNull($platform->sharing->reviewGate);
 
         $page = new SearchTrailPage();
         $this->assertNull($page->limit);

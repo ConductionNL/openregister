@@ -147,12 +147,23 @@ class CodedPropertyDeclaration {
 		$this->store = $rules->store;
 		$this->allowDeprecated = $rules->allowDeprecated;
 		$this->leafOnly = $rules->leafOnly;
+		$this->takeNarrowing(narrowing: $narrowing);
+		$this->scoreProperty = $scoreProperty;
+	}//end __construct()
+
+	/**
+	 * Flatten the narrowing inputs onto this declaration's own properties.
+	 *
+	 * @param CodedNarrowing $narrowing Branch, depth and context narrowing.
+	 *
+	 * @return void
+	 */
+	private function takeNarrowing(CodedNarrowing $narrowing): void {
 		$this->branch = $narrowing->branch;
 		$this->maxDepth = $narrowing->maxDepth;
 		$this->contextProperty = $narrowing->contextProperty;
 		$this->contextKey = $narrowing->contextKey;
-		$this->scoreProperty = $scoreProperty;
-	}//end __construct()
+	}//end takeNarrowing()
 
 	/**
 	 * Whether the option set is narrowed by something outside the scheme.

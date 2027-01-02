@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Lifecycle;
 
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\SchemaReading;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\Deferral\DeferredEntryObjectResolverInterface;
@@ -85,4 +86,42 @@ class AutoTransitionDeciderFailureTest extends TestCase {
 
 		$this->assertNull((new AutoTransitionDecider($container, new SchemaReading($schemas, $this->createMock(LoggerInterface::class)), $selector))->decide(self::ENTRY, []));
 	}//end testAnUnloadableSchemaDecidesNothing()
+
+	/**
+	 * A schema that cannot be loaded is not logged: only an unreadable object is.
+	 *
+	 * @return void
+	 */
+	public function testAnUnloadableSchemaIsNotLogged(): void {
+		$resolver = $this->createMock(DeferredEntryObjectResolverInterface::class);
+		$resolver->method('resolve')->willReturn(new ObjectEntity());
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($resolver);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->method('find')->willThrowException(new RuntimeException('gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('warning');
+
+		$this->assertNull((new AutoTransitionDecider($container, new SchemaReading($schemas, $logger), $this->createMock(AutoTransitionSelector::class)))->decide(self::ENTRY, []));
+	}//end testAnUnloadableSchemaIsNotLogged()
+
+	/**
+	 * A schema without a lifecycle annotation decides nothing and selects nothing.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutALifecycleDecidesNothing(): void {
+		$resolver = $this->createMock(DeferredEntryObjectResolverInterface::class);
+		$resolver->method('resolve')->willReturn(new ObjectEntity());
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($resolver);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => []]);
+		$schemas = $this->createMock(SchemaMapperInterface::class);
+		$schemas->expects($this->once())->method('find')->with('7')->willReturn($schema);
+		$selector = $this->createMock(AutoTransitionSelector::class);
+		$selector->expects($this->never())->method('select');
+
+		$this->assertNull((new AutoTransitionDecider($container, new SchemaReading($schemas, $this->createMock(LoggerInterface::class)), $selector))->decide(self::ENTRY, []));
+	}//end testASchemaWithoutALifecycleDecidesNothing()
 }//end class

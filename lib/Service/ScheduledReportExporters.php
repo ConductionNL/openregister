@@ -36,14 +36,28 @@ use OCA\OpenRegister\Service\Export\ExportRunRecorder;
  * @spec openspec/specs/scheduled-report-jobs/spec.md
  */
 final class ScheduledReportExporters {
+
+	/**
+	 * Runs the connection-health kind, when the host has it.
+	 *
+	 * @var ConnectionHealthReportInterface|null
+	 */
+	public readonly ?ConnectionHealthReportInterface $connectionReports;
+
+	/**
+	 * Runs the report-template kind, when the host has it.
+	 *
+	 * @var ScheduledTemplateReportInterface|null
+	 */
+	public readonly ?ScheduledTemplateReportInterface $templateReports;
+
 	/**
 	 * Bundle the collaborators.
 	 *
 	 * @param ExportService         $exportService  The export engine this feature composes.
 	 * @param ?ExportProfileService $profileService Runs a named export profile, when the schedule names one.
 	 * @param ?ExportRunRecorder    $exportRuns     Records what each run produced.
-	 * @param ?ConnectionHealthReportInterface  $connectionReports Runs the connection-health kind.
-	 * @param ?ScheduledTemplateReportInterface $templateReports Runs the report-template kind.
+	 * @param ?ScheduledReportKinds $kinds          The connection-health and report-template kinds, each optional.
 	 *
 	 * @spec openspec/specs/scheduled-report-jobs/spec.md
 	 */
@@ -51,8 +65,9 @@ final class ScheduledReportExporters {
 		public readonly ExportService $exportService,
 		public readonly ?ExportProfileService $profileService = null,
 		public readonly ?ExportRunRecorder $exportRuns = null,
-		public readonly ?ConnectionHealthReportInterface $connectionReports = null,
-		public readonly ?ScheduledTemplateReportInterface $templateReports = null,
+		?ScheduledReportKinds $kinds = null,
 	) {
+		$this->connectionReports = $kinds?->connectionReports;
+		$this->templateReports   = $kinds?->templateReports;
 	}//end __construct()
 }//end class

@@ -138,7 +138,7 @@ final class A03InterfaceBindingsTest extends TestCase {
 		'Search/Controller/ReportsController.php' => MagicObjectFinderInterface::class,
 		'Service/Calculation/TemporalCalculationSweepService.php' => MagicTableRowReaderInterface::class,
 		'Service/Configuration/ObjectChangePreview.php' => MagicObjectFinderInterface::class,
-		'Service/File/FilePublishingHandler.php' => MagicObjectFinderInterface::class,
+		'Service/File/FilePublishingBasics.php' => MagicObjectFinderInterface::class,
 		'Service/File/ManagedFileOwnerLookup.php' => MagicObjectFinderInterface::class,
 		'Service/File/ReadFileHandler.php' => MagicObjectFinderInterface::class,
 		'Service/Hinge/InheritedGeoCollector.php' => MagicObjectFinderInterface::class,

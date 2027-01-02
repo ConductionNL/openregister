@@ -20,11 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\File;
 
-use OCA\OpenRegister\Db\MagicMapper\MagicObjectFinderInterface;
-use OCA\OpenRegister\Files\Db\FileMapperInterface;
 use OCA\OpenRegister\Service\FileHandlerSupportInterface;
-use OCP\IServerContainer;
-use Psr\Log\LoggerInterface;
 
 /**
  * Builds the collaborators FilePublishingHandler hands its work to.
@@ -47,17 +43,11 @@ final class FilePublishingParts {
 	/**
 	 * Constructor.
 	 *
-	 * @param MagicObjectFinderInterface       $objectEntityMapper Object finder, for the ZIP builder.
-	 * @param FileMapperInterface              $fileMapper         File mapper for the window and the share rows.
-	 * @param LoggerInterface                  $logger             Logger.
-	 * @param IServerContainer                 $container          Container, for the checks resolved at the act.
-	 * @param FileHandlerSupportInterface|null $fileService        The file service, once set on the handler.
+	 * @param FilePublishingBasics             $basics      Object finder, file mapper, logger and container.
+	 * @param FileHandlerSupportInterface|null $fileService The file service, once set on the handler.
 	 */
 	public function __construct(
-		private readonly MagicObjectFinderInterface $objectEntityMapper,
-		private readonly FileMapperInterface $fileMapper,
-		private readonly LoggerInterface $logger,
-		private readonly IServerContainer $container,
+		private readonly FilePublishingBasics $basics,
 		private readonly ?FileHandlerSupportInterface $fileService,
 	) {
 	}//end __construct()
@@ -70,7 +60,7 @@ final class FilePublishingParts {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function guard(): FilePublicationGuard {
-		return new FilePublicationGuard(container: $this->container, logger: $this->logger, fileService: $this->fileService);
+		return new FilePublicationGuard(container: $this->basics->container, logger: $this->basics->logger, fileService: $this->fileService);
 	}//end guard()
 
 	/**
@@ -81,7 +71,7 @@ final class FilePublishingParts {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function shares(): FilePublicShares {
-		return new FilePublicShares(fileMapper: $this->fileMapper, logger: $this->logger, fileService: $this->fileService);
+		return new FilePublicShares(fileMapper: $this->basics->fileMapper, logger: $this->basics->logger, fileService: $this->fileService);
 	}//end shares()
 
 	/**
@@ -92,7 +82,7 @@ final class FilePublishingParts {
 	 * @spec openspec/specs/file-actions/spec.md
 	 */
 	public function custody(): RedactedCopyCustody {
-		return new RedactedCopyCustody(container: $this->container, logger: $this->logger);
+		return new RedactedCopyCustody(container: $this->basics->container, logger: $this->basics->logger);
 	}//end custody()
 
 	/**
@@ -104,9 +94,9 @@ final class FilePublishingParts {
 	 */
 	public function zip(): ObjectFilesZip {
 		return new ObjectFilesZip(
-			objectEntityMapper: $this->objectEntityMapper,
-			container: $this->container,
-			logger: $this->logger,
+			objectEntityMapper: $this->basics->objectEntityMapper,
+			container: $this->basics->container,
+			logger: $this->basics->logger,
 			fileService: $this->fileService
 		);
 	}//end zip()

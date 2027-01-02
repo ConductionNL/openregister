@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\TypedImage;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -62,7 +63,7 @@ class ImageBurnerFormatsTest extends TestCase {
 		imagepng($image);
 		$bytes = (string) ob_get_clean();
 
-		$burned = (new ImageBurner())->burn(new TypedImage($bytes, 'image/png'), new FileRegions([new ImageRegion(null, ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], 'PERSON', 0.9, 'ocr-text')], 'p.png'));
+		$burned = (new ImageBurner())->burn(new TypedImage($bytes, 'image/png'), new FileRegions([new ImageRegion(page: null, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'))], 'p.png'));
 
 		$result = imagecreatefromstring($burned);
 		$this->assertSame(0x000000, imagecolorat($result, 1, 1) & 0xFFFFFF);
@@ -82,11 +83,11 @@ class ImageBurnerFormatsTest extends TestCase {
 		$bytes = (string) ob_get_clean();
 		$box   = ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5];
 
-		$burned = (new ImageBurner())->burn(new TypedImage($bytes, 'image/png'), new FileRegions([new ImageRegion(1, $box, 'PERSON', 0.9, 'ocr-text')], 'p.png'));
+		$burned = (new ImageBurner())->burn(new TypedImage($bytes, 'image/png'), new FileRegions([new ImageRegion(page: 1, box: $box, entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'))], 'p.png'));
 		$this->assertSame(0x000000, imagecolorat(imagecreatefromstring($burned), 1, 1) & 0xFFFFFF);
 
 		try {
-			(new ImageBurner())->burn(new TypedImage($bytes, 'image/png'), new FileRegions([new ImageRegion(2, $box, 'PERSON', 0.9, 'ocr-text')], 'p.png'));
+			(new ImageBurner())->burn(new TypedImage($bytes, 'image/png'), new FileRegions([new ImageRegion(page: 2, box: $box, entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'))], 'p.png'));
 			$this->fail('A region on page 2 of a standalone image was burned');
 		} catch (ImageRegionNotBurnableException $refused) {
 			$this->assertStringContainsString('a standalone image has no such page.', $refused->getMessage());
@@ -105,7 +106,7 @@ class ImageBurnerFormatsTest extends TestCase {
 		imagewebp($image, null, 100);
 		$bytes = (string) ob_get_clean();
 
-		$burned = (new ImageBurner())->burn(new TypedImage($bytes, 'image/webp'), new FileRegions([new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], 'PERSON', 0.9, 'ocr-text')], 'p.webp'));
+		$burned = (new ImageBurner())->burn(new TypedImage($bytes, 'image/webp'), new FileRegions([new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.5, 'h' => 0.5], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'))], 'p.webp'));
 
 		$this->assertSame('RIFF', substr($burned, 0, 4));
 		$this->assertSame('WEBP', substr($burned, 8, 4));

@@ -35,6 +35,7 @@ use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -101,8 +102,7 @@ class DestructionListCreatorTest extends TestCase {
 				$this->createMock(ArchiveActionDateCalculator::class),
 				$this->createMock(SelectielijstResolver::class)
 			),
-			$session,
-			$this->createMock(LoggerInterface::class)
+			new RetentionRuntime($session, $this->createMock(LoggerInterface::class))
 		);
 
 		/** @var ObjectWriterInterface&MockObject $saveObject */

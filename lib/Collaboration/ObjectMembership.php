@@ -30,7 +30,6 @@ namespace OCA\OpenRegister\Collaboration;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectActivityAuditInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCP\Collaboration\Resources\ICollection;
 use OCP\Collaboration\Resources\IManager;
 use OCP\IUser;
@@ -115,8 +114,7 @@ class ObjectMembership {
 	 * Constructor.
 	 *
 	 * @param IManager                    $manager  Nextcloud's collaboration resources.
-	 * @param ObjectResourceProvider      $provider Says whether the object's schema joins collections.
-	 * @param ObjectUpdateRightsInterface $rights   Answers whether the actor may update the object.
+	 * @param MembershipChecks            $checks   Whether the schema joins collections and the actor may update the object.
 	 * @param ObjectActivityAuditInterface $audit   Writes the entry on the object's audit trail, as the signed-in user.
 	 * @param LoggerInterface             $logger   Logs a check that could not run.
 	 *
@@ -124,8 +122,7 @@ class ObjectMembership {
 	 */
 	public function __construct(
 		IManager $manager,
-		private readonly ObjectResourceProvider $provider,
-		private readonly ObjectUpdateRightsInterface $rights,
+		private readonly MembershipChecks $checks,
 		private readonly ObjectActivityAuditInterface $audit,
 		private readonly LoggerInterface $logger,
 	) {
@@ -171,7 +168,7 @@ class ObjectMembership {
 	private function change(ObjectEntity $object, array $request): string {
 		['collectionId' => $collectionId, 'actor' => $actor] = $request;
 		$resourceId = ObjectResourceId::fromObject(object: $object);
-		if ($resourceId === null || $this->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
+		if ($resourceId === null || $this->checks->provider->mayJoin(schemaId: (int)$object->getSchema()) === false) {
 			return self::NOT_JOINABLE;
 		}
 
@@ -225,7 +222,7 @@ class ObjectMembership {
 	 */
 	private function mayUpdate(ObjectEntity $object, IUser $actor): bool {
 		try {
-			return $this->rights->mayUpdateObject(uuid: (string)$object->getUuid(), userId: $actor->getUID());
+			return $this->checks->rights->mayUpdateObject(uuid: (string)$object->getUuid(), userId: $actor->getUID());
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[ObjectMembership] The update right on an object could not be checked',

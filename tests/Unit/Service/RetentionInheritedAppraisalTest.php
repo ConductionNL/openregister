@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\DisposalSweep;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionArchivalChecks;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -139,8 +140,7 @@ class RetentionInheritedAppraisalTest extends TestCase {
 				new ArchiveActionDateCalculator($this->objectMapper, $this->logger),
 				$this->createMock(SelectielijstResolver::class)
 			),
-			$this->createMock(IUserSession::class),
-			$this->logger,
+			new RetentionRuntime($this->createMock(IUserSession::class), $this->logger),
 			new RetentionArchivalChecks(inherited: $inherited),
 		);
 	}

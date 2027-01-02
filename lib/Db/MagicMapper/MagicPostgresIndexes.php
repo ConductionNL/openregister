@@ -40,22 +40,28 @@ class MagicPostgresIndexes
 	private ?MagicUnaccentProbe $unaccent = null;
 
 	/**
+	 * The text search configuration `_search` stems with, or null for no stemmed-match index.
+	 *
+	 * @var string|null
+	 */
+	private readonly ?string $textSearchConfig;
+
+	/**
 	 * Build the PostgreSQL index creator.
 	 *
-	 * @param IDBConnection           $db               The connection.
-	 * @param LoggerInterface         $logger           Receives the outcome.
-	 * @param MagicPgTrgmProbe        $trgm             Says whether trigram indexes can be made.
-	 * @param MagicUnaccentProbe|null $unaccent         Says whether the folded expression exists; asked of the connection when null.
-	 * @param string|null             $textSearchConfig The text search configuration `_search` stems with, or null for no stemmed-match index.
+	 * @param IDBConnection             $db      The connection.
+	 * @param LoggerInterface           $logger  Receives the outcome.
+	 * @param MagicPgTrgmProbe          $trgm    Says whether trigram indexes can be made.
+	 * @param MagicPostgresIndexOptions $options The folded-expression probe and the text search configuration.
 	 */
 	public function __construct(
 		public readonly IDBConnection $db,
 		public readonly LoggerInterface $logger,
 		public readonly MagicPgTrgmProbe $trgm,
-		?MagicUnaccentProbe $unaccent = null,
-		private readonly ?string $textSearchConfig = null,
+		MagicPostgresIndexOptions $options = new MagicPostgresIndexOptions(),
 	) {
-		$this->unaccent = $unaccent;
+		$this->unaccent         = $options->unaccent;
+		$this->textSearchConfig = $options->textSearchConfig;
 	}//end __construct()
 
 	/**

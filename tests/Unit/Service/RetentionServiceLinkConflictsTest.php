@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionArchivalChecks;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IUserSession;
@@ -72,8 +73,7 @@ class RetentionServiceLinkConflictsTest extends TestCase {
 				$this->createMock(ArchiveActionDateCalculator::class),
 				$this->createMock(SelectielijstResolver::class)
 			),
-			$this->createMock(IUserSession::class),
-			$this->createMock(LoggerInterface::class),
+			new RetentionRuntime($this->createMock(IUserSession::class), $this->createMock(LoggerInterface::class)),
 			new RetentionArchivalChecks(linkConflicts: $linkConflicts)
 		);
 	}//end service()

@@ -45,6 +45,7 @@ use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate;
 use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCA\OpenRegister\Service\Gdpr\SubjectRecords;
+use OCA\OpenRegister\Service\Gdpr\SubjectTextIndexes;
 use OCA\OpenRegister\Service\ObjectService;
 use OCA\OpenRegister\Service\RetentionService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -215,8 +216,10 @@ class DataSubjectRequestServiceDeclaredFieldsTest extends TestCase {
 					userSession: $session,
 					logger: $logger
 				),
-				declaredFields: $declaredFields,
-				draftText: $this->withDrafts === true ? new SubjectDraftTextIndex(schemas: $schemas, registers: $registers, objects: $declaredFields, logger: $logger) : null
+				text: new SubjectTextIndexes(
+					declaredFields: $declaredFields,
+					draftText: $this->withDrafts === true ? new SubjectDraftTextIndex(schemas: $schemas, registers: $registers, objects: $declaredFields, logger: $logger) : null
+				)
 			),
 			retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,

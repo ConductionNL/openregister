@@ -33,6 +33,7 @@ use DateTime;
 use OCA\OpenRegister\Db\OriginalCustody;
 use OCA\OpenRegister\Db\OriginalCustodyMapper;
 use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
+use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyFiles;
 use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -106,7 +107,7 @@ class OriginalCustodyScheduleTest extends TestCase {
 			}//end log()
 		};
 
-		return new OriginalCustodyService($custody, $settings, $this->createMock(IRootFolder::class), $time, $logger);
+		return new OriginalCustodyService($custody, $settings, new OriginalCustodyFiles($this->createMock(IRootFolder::class), $logger), $time);
 	}//end service()
 
 	/**

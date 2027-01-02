@@ -61,12 +61,25 @@ final class DocumentCopyRun {
 	public array $withoutVersions = [];
 
 	/**
+	 * Whether the target keeps earlier versions.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $keepsVersions;
+
+	/**
+	 * Whether a versioned file may move without its versions.
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $allowWithoutVersions;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param int                         $registerId           The register.
 	 * @param array<string, DocumentMove> $rows                 Its mapping rows by key().
-	 * @param bool                        $keepsVersions        Whether the target keeps earlier versions.
-	 * @param bool                        $allowWithoutVersions Whether a versioned file may move without its versions.
+	 * @param DocumentMoveTarget          $target               Whether the target keeps earlier versions, and the run's switches.
 	 * @param DocumentMoveOutcome         $outcome              Counts and refusals.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md
@@ -74,10 +87,11 @@ final class DocumentCopyRun {
 	public function __construct(
 		public readonly int $registerId,
 		public array $rows,
-		public readonly bool $keepsVersions,
-		public readonly bool $allowWithoutVersions,
+		DocumentMoveTarget $target,
 		public readonly DocumentMoveOutcome $outcome,
 	) {
+		$this->keepsVersions        = $target->keepsVersions;
+		$this->allowWithoutVersions = $target->options->withoutVersions;
 	}//end __construct()
 
 	/**

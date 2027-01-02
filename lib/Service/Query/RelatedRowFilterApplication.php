@@ -81,7 +81,7 @@ final class RelatedRowFilterApplication {
 	public function apply(RelatedRowFilterTarget $target, RelatedRowFilterRequest $request): int {
 		$filters = array_merge(
 			$this->refusedAsCallerMistake(read: fn (): array => $this->reading->filtersIn(query: $request->query)),
-			$this->reading->referenceFiltersIn(query: $request->query, queried: new QueriedSchema(schema: $request->schema, register: $target->register))
+			$this->reading->referenceFiltersIn(query: $request->query, queried: $request->queriedIn(register: $target->register))
 		);
 		if ($filters === []) {
 			return 0;

@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchivalSettingsInterface;
 use OCP\IUser;
@@ -154,8 +155,7 @@ class RetentionServiceRulesGoldenTest extends TestCase {
 		$this->service = new RetentionService(
 			new RetentionStores(objectMapper: $this->objectMapper, schemaMapper: $this->schemaMapper, registerMapper: $this->registerMapper, auditMapper: $this->createMock(\OCA\OpenRegister\Db\AuditTrailMapper::class)),
 			new RetentionRules($this->settings, $this->rowScanner, $calculator, $resolver),
-			$this->userSession,
-			$logger
+			new RetentionRuntime($this->userSession, $logger)
 		);
 	}//end setUp()
 

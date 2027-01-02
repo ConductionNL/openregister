@@ -34,16 +34,29 @@ use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter;
  * @spec openspec/specs/gdpr-data-subject-rights/spec.md
  */
 final class SubjectRecords {
+
+	/**
+	 * Discovery through schema-declared subject id fields; null searches the entity index only.
+	 *
+	 * @var SubjectDeclaredFieldIndex|null
+	 */
+	public readonly ?SubjectDeclaredFieldIndex $declaredFields;
+
+	/**
+	 * Discovery of the subject in the text of drafts, which the entity index never sees; null skips drafts.
+	 *
+	 * @var SubjectDraftTextIndex|null
+	 */
+	public readonly ?SubjectDraftTextIndex $draftText;
+
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SubjectEntityIndex  $index  GdprEntity ⋈ entity_relations discovery.
-	 * @param SubjectObjectLoader $loader RBAC/tenant scoped object loads.
-	 * @param SubjectObjectWriter $writer DSAR-attributed, audited, scoped writes.
-	 * @param SubjectDeclaredFieldIndex|null $declaredFields Discovery through schema-declared subject id fields;
-	 *                                                       null searches the entity index only.
-	 * @param SubjectDraftTextIndex|null     $draftText      Discovery of the subject in the text of drafts, which the
-	 *                                                       entity index never sees; null skips drafts.
+	 * @param SubjectEntityIndex      $index  GdprEntity ⋈ entity_relations discovery.
+	 * @param SubjectObjectLoader     $loader RBAC/tenant scoped object loads.
+	 * @param SubjectObjectWriter     $writer DSAR-attributed, audited, scoped writes.
+	 * @param SubjectTextIndexes|null $text   The declared-field and draft-text indexes, each optional; null searches
+	 *                                        the entity index only.
 	 *
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md#requirement-discovery-also-finds-records-through-schema-declared-subject-id-fields
 	 */
@@ -51,8 +64,9 @@ final class SubjectRecords {
 		public readonly SubjectEntityIndex $index,
 		public readonly SubjectObjectLoader $loader,
 		public readonly SubjectObjectWriter $writer,
-		public readonly ?SubjectDeclaredFieldIndex $declaredFields = null,
-		public readonly ?SubjectDraftTextIndex $draftText = null,
+		?SubjectTextIndexes $text = null,
 	) {
+		$this->declaredFields = $text?->declaredFields;
+		$this->draftText      = $text?->draftText;
 	}//end __construct()
 }//end class

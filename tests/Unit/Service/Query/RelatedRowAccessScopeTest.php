@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\ExplicitRevealQueryException;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowSource;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -284,7 +285,7 @@ class RelatedRowAccessScopeTest extends TestCase {
 			schema: 'person',
 			foreignKey: 'case',
 			conditions: [['field' => 'kind', 'operator' => 'eq', 'value' => 'a']],
-			direction: RelatedRowFilter::DIRECTION_FORWARD
+			link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD)
 		);
 
 		self::assertFalse($this->access()->mayReadProperty(schema: $schema, property: 'kind'));
@@ -305,7 +306,7 @@ class RelatedRowAccessScopeTest extends TestCase {
 			schema: 'aanvraag',
 			foreignKey: 'notOnThisSchema',
 			conditions: [['field' => 'status', 'operator' => 'eq', 'value' => 'open'], ['field' => 'case', 'operator' => 'eq', 'value' => 'c-1']],
-			direction: RelatedRowFilter::DIRECTION_FORWARD
+			link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD)
 		);
 
 		$this->access()->assertReadable(filter: $filter, schema: $schema);

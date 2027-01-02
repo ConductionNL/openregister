@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Notifications\Service\Notification\EmailSenderOptions;
 use OCA\OpenRegister\Notifications\Service\Notification\MailAddressee;
 use OCA\OpenRegister\Notifications\Service\Notification\MailContent;
 use OCA\OpenRegister\Tests\Unit\Service\Notification\Fixture\RecordingMessage;
@@ -62,7 +63,7 @@ class EmailSenderTest extends TestCase {
 			userManager: ($users ?? $this->createMock(IUserManager::class)),
 			mailer: $mailer,
 			logger: $this->createMock(LoggerInterface::class),
-			channelPolicy: $policy
+			options: new EmailSenderOptions(channelPolicy: $policy)
 		);
 	}
 
