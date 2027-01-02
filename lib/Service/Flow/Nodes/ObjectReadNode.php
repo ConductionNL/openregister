@@ -323,9 +323,7 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 		// contract `openregister.loop` has for an empty input. It is
 		// not an error: "nothing to reap" is the ordinary case.
 		if (($run->step->config['fanOut'] ?? false) === true) {
-			return array_values(
-				array_map(static fn (array $record): array => FlowItems::item(json: array_merge($json, $record), options: $options), $records)
-			);
+			return self::fannedOut(json: $json, options: $options, records: $records);
 		}
 
 		if ($this->endsPagedLoop(run: $run, json: $json, records: $records) === true) {
@@ -336,6 +334,23 @@ class ObjectReadNode extends ObjectNodeBase implements IFlowNode, ObjectReadNode
 
 		return [FlowItems::item(json: $json, options: $options)];
 	}//end itemsFor()
+
+	/**
+	 * One output item per record, each the input item's json with the record's fields over it.
+	 *
+	 * @param array           $json    The input item's json.
+	 * @param FlowItemOptions $options The input item's binary and index.
+	 * @param array           $records The records the read found.
+	 *
+	 * @return array<int, array> The output items.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FlowItems is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private static function fannedOut(array $json, FlowItemOptions $options, array $records): array {
+		return array_values(
+			array_map(static fn (array $record): array => FlowItems::item(json: array_merge($json, $record), options: $options), $records)
+		);
+	}//end fannedOut()
 
 	/**
 	 * Whether a paged read in a repeat step found no objects, so the loop must end.

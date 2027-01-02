@@ -369,9 +369,8 @@ class ObjectNoteNode implements
 			return $step->failed(failure: $failure);
 		}
 
+		$note = $this->readyNote(note: $note, step: $step);
 		$uuid = (string)$note['uuid'];
-		$this->requireUpdateOnce(uuid: $uuid, step: $step);
-		$note = $this->withStepModes(note: $note, config: $step->call->config);
 		try {
 			$outcome = $step->posting->post(note: $note, author: fn (): NoteAuthor => $this->authorOf(json: $json, uuid: $uuid, step: $step));
 			return $step->recorder->recorded(objectUuid: $uuid, outcome: $outcome);
@@ -379,6 +378,24 @@ class ObjectNoteNode implements
 			return $step->failed(failure: $failure);
 		}
 	}//end itemNote()
+
+	/**
+	 * A note the run may file: its object refused once when the run identity may not
+	 * update it, then the note with the step's modes.
+	 *
+	 * @param array          $note The note as the request read it.
+	 * @param ObjectNoteStep $step The step.
+	 *
+	 * @return array The note with its modes.
+	 *
+	 * @throws RuntimeException When the object may not be changed.
+	 *
+	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function readyNote(array $note, ObjectNoteStep $step): array {
+		$this->requireUpdateOnce(uuid: (string)$note['uuid'], step: $step);
+		return $this->withStepModes(note: $note, config: $step->call->config);
+	}//end readyNote()
 
 	/**
 	 * The note with the step's `dedupe`, `adopt`, `adoptAuthor` and `sync` modes.
@@ -440,6 +457,24 @@ class ObjectNoteNode implements
 			return new NoteAuthor(type: 'users', id: $step->actor->getUID());
 		}
 
+		$this->requireMayNoteAs(author: $author, uuid: $uuid, step: $step);
+		return $this->accountOrExternal(author: $author, config: $step->call->config);
+	}//end authorOf()
+
+	/**
+	 * Refuse another author unless the run is an administrator or holds `noteAs` on the object.
+	 *
+	 * @param string         $author The configured author.
+	 * @param string         $uuid   The object the note is filed on.
+	 * @param ObjectNoteStep $step   The step.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the run is no administrator and holds no `noteAs`.
+	 *
+	 * @spec openspec/changes/note-as-another-author-right/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function requireMayNoteAs(string $author, string $uuid, ObjectNoteStep $step): void {
 		if ($this->people->isAdmin(user: $step->actor) === false
 			&& $this->rights->mayNoteAs(uuid: $uuid, actor: $step->actor) === false
 		) {
@@ -451,9 +486,7 @@ class ObjectNoteNode implements
 				)
 			);
 		}
-
-		return $this->accountOrExternal(author: $author, config: $step->call->config);
-	}//end authorOf()
+	}//end requireMayNoteAs()
 
 	/**
 	 * An enabled account as a user author, else an external author when the step allows it.
