@@ -23,7 +23,9 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\ConfigurationSettingsControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\AppSettingsInterface;
+use OCA\OpenRegister\Service\Settings\RetentionBelowGovernmentFloorException;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use Psr\Log\LoggerInterface;
@@ -325,6 +327,8 @@ class ConfigurationSettingsController extends Controller {
 			$data = $this->request->getParams();
 			$result = $this->settingsService->updateRetentionSettingsOnly($data);
 			return new JSONResponse(data: $result);
+		} catch (RetentionBelowGovernmentFloorException $e) {
+			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		} catch (Exception $e) {
 			return $this->failure(action: __FUNCTION__, e: $e);
 		}

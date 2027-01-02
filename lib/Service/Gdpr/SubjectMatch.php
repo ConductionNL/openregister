@@ -41,4 +41,25 @@ final class SubjectMatch {
 		public readonly array $matched,
 	) {
 	}//end __construct()
+
+	/**
+	 * The subject's values to look for: its identifier and every matched GdprEntity value, lower-cased.
+	 *
+	 * @param string $subjectId Subject identifier value.
+	 *
+	 * @return array<int, string>
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-distinguish-data-subject-from-deleting-actor
+	 */
+	public function valuesFor(string $subjectId): array {
+		$needles = [strtolower($subjectId)];
+		foreach ($this->matched as $hit) {
+			$value = strtolower((string)($hit['value'] ?? ''));
+			if ($value !== '') {
+				$needles[] = $value;
+			}
+		}
+
+		return array_values(array_unique($needles));
+	}//end valuesFor()
 }//end class

@@ -86,6 +86,19 @@ interface ObjectDestructionInterface {
 	public function destructionRefusal(ObjectEntity $object, ?Schema $schema): ?DestructionRefusedException;
 
 	/**
+	 * The refusal that stops a system destruction, where no person acts: the retention clocks only.
+	 *
+	 * The destroy right belongs to a signed-in caller, so a scheduled sweep asks this instead.
+	 *
+	 * @param ObjectEntity $object The object about to be destroyed.
+	 *
+	 * @return DestructionRefusedException|null The refusal, or null when none applies.
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-automated-purge-of-expired-soft-deleted-objects
+	 */
+	public function systemDestructionRefusal(ObjectEntity $object): ?DestructionRefusedException;
+
+	/**
 	 * Delete an object as an approved retention destruction.
 	 *
 	 * The delete runs as the system (no RBAC, no multitenancy filter) and inside

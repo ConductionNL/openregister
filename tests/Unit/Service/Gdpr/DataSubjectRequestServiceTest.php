@@ -29,6 +29,10 @@ use OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard;
 use OCA\OpenRegister\Service\DsarService;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectDeadline;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestService;
+use OCA\OpenRegister\Service\Gdpr\Erasure\AuditTrailPseudonymiser;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasedObjectTrail;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureTraces;
+use OCA\OpenRegister\Service\Gdpr\Erasure\TrailErasure;
 use OCA\OpenRegister\Service\Gdpr\SubjectRecords;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
@@ -139,15 +143,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 			fn ($id) => $this->makeSchema(identifier: (string)$id, archival: false)
 		);
 
-		$this->service = new DataSubjectRequestService(records: new SubjectRecords(index: new SubjectEntityIndex(db: $this->db, logger: $this->createMock(LoggerInterface::class)), loader: new SubjectObjectLoader(objectMapper: $this->objectMapper, logger: $this->createMock(LoggerInterface::class)), writer: new SubjectObjectWriter(
-				objectService: $this->objectService,
-				dsarService: $this->dsarService,
-				userSession: $this->userSession,
-				logger: $this->createMock(LoggerInterface::class)
-			)), retentionGate: new SubjectRetentionGate(
-				retentionService: $this->retentionService,
-				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class)))
-			), deadline: new DataSubjectDeadline(), logger: $this->createMock(LoggerInterface::class));
+		$this->service = $this->buildService();
 
 	}//end setUp()
 
@@ -433,7 +429,7 @@ class DataSubjectRequestServiceTest extends TestCase {
 			)), retentionGate: new SubjectRetentionGate(
 				retentionService: $this->retentionService,
 				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class)))
-			), deadline: new DataSubjectDeadline(), logger: $this->createMock(LoggerInterface::class));
+			), deadline: new DataSubjectDeadline(), traces: new ErasureTraces(logger: $this->createMock(LoggerInterface::class)));
 	}//end rebuildServiceWithSchemaMapper()
 
 	/**
@@ -545,6 +541,123 @@ class DataSubjectRequestServiceTest extends TestCase {
 		$this->assertArrayNotHasKey('deletedReason', (array)$object->getDeleted());
 
 	}//end testErasePseudonymiseRedactsMatchingFields()
+
+	/**
+	 * The service under test, over this test's mocks.
+	 *
+	 * @param AuditTrailPseudonymiser|null $trail The audit trail pseudonymiser, when the test watches it.
+	 *
+	 * @return DataSubjectRequestService
+	 */
+	private function buildService(?AuditTrailPseudonymiser $trail = null): DataSubjectRequestService {
+		$records = new SubjectRecords(index: new SubjectEntityIndex(db: $this->db, logger: $this->createMock(LoggerInterface::class)), loader: new SubjectObjectLoader(objectMapper: $this->objectMapper, logger: $this->createMock(LoggerInterface::class)), writer: new SubjectObjectWriter(
+				objectService: $this->objectService,
+				dsarService: $this->dsarService,
+				userSession: $this->userSession,
+				logger: $this->createMock(LoggerInterface::class)
+			));
+		$traces  = new ErasureTraces(
+			logger: $this->createMock(LoggerInterface::class),
+			trail: ($trail === null) ? null : new ErasedObjectTrail(pseudonymiser: $trail, records: $records)
+		);
+
+		return new DataSubjectRequestService(records: $records, retentionGate: new SubjectRetentionGate(
+				retentionService: $this->retentionService,
+				archivalGuard: new ArchivalRetentionGuard(new \OCA\OpenRegister\Service\Archival\ArchivalSchemaLookup($this->schemaMapper, $this->createMock(LoggerInterface::class)))
+			), deadline: new DataSubjectDeadline(), traces: $traces);
+	}//end buildService()
+
+	/**
+	 * After the erased object is saved, the subject's values leave its audit trail too, attributed to the actor.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-distinguish-data-subject-from-deleting-actor
+	 */
+	public function testEraseTakesTheSubjectOutOfTheObjectsAuditTrail(): void {
+		$hit = ['id' => 1, 'type' => 'email', 'value' => 'Jane@Example.org', 'category' => 'pii', 'detected_at' => ''];
+		$this->wireIndexJoin([$hit + ['object_id' => 10, 'object_uuid' => 'obj']]);
+		$object = $this->buildObject('obj', ['email' => 'jane@example.org']);
+		$this->objectMapper->method('find')->willReturn($object);
+		$this->retentionService->method('hasActiveLegalHold')->willReturn(false);
+		$this->retentionService->method('validateNotImmutable')->willReturn(null);
+		$this->objectService->method('saveObject')->willReturnArgument(0);
+
+		$trail = $this->createMock(type: AuditTrailPseudonymiser::class);
+		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
+			->with($this->callback(static fn (TrailErasure $e): bool => $e->objectUuid === 'obj' && $e->subject->values === ['burger-123', 'jane@example.org']))
+			->willReturn([7]);
+
+		$summary = $this->buildService(trail: $trail)->erase(
+			new ErasureRequest(subjectId: 'burger-123', eraseMode: DataSubjectRequestService::ERASE_MODE_PSEUDONYMISE)
+		);
+
+		$this->assertCount(expectedCount: 1, haystack: $summary['erased']);
+	}//end testEraseTakesTheSubjectOutOfTheObjectsAuditTrail()
+
+	/**
+	 * A soft-deleted object the caller may read is not saved again, but the subject's values leave its audit trail.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
+	 */
+	public function testEraseReachesTheAuditTrailOfASoftDeletedObject(): void {
+		$hit = ['id' => 1, 'type' => 'email', 'value' => 'jane@example.org', 'category' => 'pii', 'detected_at' => ''];
+		$this->wireIndexJoin([$hit + ['object_id' => 10, 'object_uuid' => 'gone']]);
+		$deleted = $this->buildObject('gone', ['email' => 'jane@example.org']);
+		$deleted->setDeleted(['deleted' => '2026-12-01T00:00:00+00:00', 'deletedBy' => 'medewerker-1']);
+		$this->objectMapper->method('find')->willReturnCallback(
+			static function (string|int $identifier, mixed $register = null, mixed $schema = null, bool $includeDeleted = false) use ($deleted): ObjectEntity {
+				if ($includeDeleted === false) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('soft-deleted');
+				}
+
+				return $deleted;
+			}
+		);
+		$this->objectService->expects(matcher: $this->never())->method(constraint: 'saveObject');
+
+		$trail = $this->createMock(type: AuditTrailPseudonymiser::class);
+		$trail->expects(matcher: $this->once())->method(constraint: 'pseudonymise')
+			->with($this->callback(static fn (TrailErasure $e): bool => $e->objectUuid === 'gone' && $e->subject->values === ['jane@example.org']))
+			->willReturn([3]);
+
+		$summary = $this->buildService(trail: $trail)->erase(new ErasureRequest(subjectId: 'jane@example.org'));
+
+		$this->assertCount(expectedCount: 1, haystack: $summary['erased']);
+		$this->assertTrue(condition: $summary['erased'][0]['auditTrailOnly']);
+		$this->assertSame(expected: [], actual: $summary['failed']);
+	}//end testEraseReachesTheAuditTrailOfASoftDeletedObject()
+
+	/**
+	 * When taking the subject out of a soft-deleted object's trail fails, that object is reported failed and the request goes on.
+	 *
+	 * @return void
+	 */
+	public function testAFailingTrailForASoftDeletedObjectIsReportedFailed(): void {
+		$hit = ['id' => 1, 'type' => 'email', 'value' => 'jane@example.org', 'category' => 'pii', 'detected_at' => ''];
+		$this->wireIndexJoin([$hit + ['object_id' => 10, 'object_uuid' => 'gone']]);
+		$deleted = $this->buildObject('gone', ['email' => 'jane@example.org']);
+		$deleted->setDeleted(['deleted' => '2026-12-01T00:00:00+00:00', 'deletedBy' => 'medewerker-1']);
+		$this->objectMapper->method('find')->willReturnCallback(
+			static function (string|int $identifier, mixed $register = null, mixed $schema = null, bool $includeDeleted = false) use ($deleted): ObjectEntity {
+				if ($includeDeleted === false) {
+					throw new \OCP\AppFramework\Db\DoesNotExistException('soft-deleted');
+				}
+
+				return $deleted;
+			}
+		);
+		$trail = $this->createMock(type: AuditTrailPseudonymiser::class);
+		$trail->method('pseudonymise')->willThrowException(new \RuntimeException('the seal lock is held'));
+
+		$summary = $this->buildService(trail: $trail)->erase(new ErasureRequest(subjectId: 'jane@example.org'));
+
+		$this->assertSame(expected: [], actual: $summary['erased']);
+		$this->assertCount(expectedCount: 1, haystack: $summary['failed']);
+		$this->assertSame(expected: 'the seal lock is held', actual: $summary['failed'][0]['error']);
+	}//end testAFailingTrailForASoftDeletedObjectIsReportedFailed()
 
 	/**
 	 * A dry-run reports matches but mutates nothing.

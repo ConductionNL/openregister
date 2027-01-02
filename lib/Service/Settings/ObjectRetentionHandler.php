@@ -119,11 +119,11 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * Constructor for ObjectRetentionHandler.
 	 *
 	 * @param IAppConfig $appConfig Configuration service.
-	 * @param OwnSettingsChangeRecorder|null $changeRecorder Records every save on the audit trail, and announces it.
+	 * @param RetentionSaveHooks|null $hooks The change recorder and the government retention floor.
 	 */
 	public function __construct(
 		IAppConfig $appConfig,
-		private readonly ?OwnSettingsChangeRecorder $changeRecorder = null,
+		private readonly ?RetentionSaveHooks $hooks = null,
 	) {
 		$this->appConfig = $appConfig;
 	}//end __construct()
@@ -195,7 +195,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
 	public function updateObjectSettingsOnly(array $objectData): array {
-		$beforeChange = $this->changeRecorder?->snapshot(keys: ['objectManagement']);
+		$beforeChange = $this->hooks?->changeRecorder?->snapshot(keys: ['objectManagement']);
 		try {
 			$defaults = $this->objectDefaultsKeepingMode();
 			$objectConfig = $this->overDefaults(defaults: $defaults, values: $objectData);
@@ -277,6 +277,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @return (int|mixed|true)[] Updated Retention configuration
 	 *
 	 * @throws \RuntimeException If Retention settings update fails
+	 * @throws RetentionBelowGovernmentFloorException When objectDeleteRetention is under ten years and a government record exists.
 	 *
 	 * @psalm-return array{objectArchiveRetention: 31536000000|mixed,
 	 *     objectDeleteRetention: 63072000000|mixed,
@@ -289,7 +290,10 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
 	public function updateRetentionSettingsOnly(array $retentionData): array {
-		$beforeChange = $this->changeRecorder?->snapshot(keys: ['retention']);
+		// Check the value that would be stored: a PUT that omits the key stores the default.
+		$stored = $this->overDefaults(defaults: self::RETENTION_DEFAULTS, values: $retentionData);
+		$this->hooks?->governmentFloor?->check(retention: ($stored['objectDeleteRetention'] ?? null));
+		$beforeChange = $this->hooks?->changeRecorder?->snapshot(keys: ['retention']);
 		try {
 			$retentionConfig = $this->overDefaults(defaults: self::RETENTION_DEFAULTS, values: $retentionData);
 			$retentionConfig['searchTrailRecordingMode'] = $this->normaliseRecordingMode(value: $retentionConfig['searchTrailRecordingMode']);
@@ -337,7 +341,7 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @spec openspec/specs/retention-management/spec.md#requirement-retention-settings-must-be-configurable-via-api
 	 */
 	public function updateArchivalSettingsOnly(array $archivalData): array {
-		$beforeChange = $this->changeRecorder?->snapshot(keys: ['archival']);
+		$beforeChange = $this->hooks?->changeRecorder?->snapshot(keys: ['archival']);
 		try {
 			$archivalConfig = $this->overDefaults(defaults: self::ARCHIVAL_DEFAULTS, values: $archivalData);
 			$this->appConfig->setValueString(AppIdentity::APP_ID, 'archival', json_encode($archivalConfig));
@@ -359,11 +363,11 @@ class ObjectRetentionHandler implements ArchivalSettingsInterface, RetentionSett
 	 * @spec openspec/specs/audit-trail-immutable/spec.md
 	 */
 	private function recordSettingsChange(?array $before, array $keys): void {
-		if ($before === null || $this->changeRecorder === null) {
+		if ($before === null || $this->hooks?->changeRecorder === null) {
 			return;
 		}
 
-		$this->changeRecorder->record(before: $before, keys: $keys);
+		$this->hooks->changeRecorder->record(before: $before, keys: $keys);
 	}//end recordSettingsChange()
 
 	/**

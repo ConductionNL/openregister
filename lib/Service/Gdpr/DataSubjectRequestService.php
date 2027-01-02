@@ -54,13 +54,13 @@ use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Gdpr\Erasure\ErasureTraces;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectEntityIndex;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectLoader;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectObjectWriter;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectReadScope;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectWriteLabel;
 use OCA\OpenRegister\Service\Gdpr\Subject\SubjectRetentionGate;
-use Psr\Log\LoggerInterface;
 
 /**
  * Consumable, RBAC + tenant scoped data-subject-request orchestrator.
@@ -99,13 +99,13 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 * @param SubjectRecords $records Discovery, scoped loads and audited writes of a subject's objects.
 	 * @param SubjectRetentionGate $retentionGate Archival / legal-hold / immutability refusals.
 	 * @param DataSubjectDeadline  $deadline      EU art-12 deadline maths.
-	 * @param LoggerInterface      $logger        Logger.
+	 * @param ErasureTraces        $traces        The logger, and the audit-trail side of an erasure.
 	 */
 	public function __construct(
 		private readonly SubjectRecords $records,
 		private readonly SubjectRetentionGate $retentionGate,
 		private readonly DataSubjectDeadline $deadline,
-		private readonly LoggerInterface $logger,
+		private readonly ErasureTraces $traces,
 	) {
 
 	}//end __construct()
@@ -469,7 +469,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	private function eraseEntry(array $entry, ErasureRun $run): void {
 		$object = $this->records->loader->loadEntry(entry: $entry, scope: new SubjectReadScope(rbac: true, multitenancy: true));
 		if ($object === null) {
-			$run->record(bucket: 'failed', row: $this->loadFailure(entry: $entry));
+			$this->eraseDeletedTrail(entry: $entry, run: $run);
 			return;
 		}
 
@@ -481,6 +481,34 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 
 		$this->eraseOne(match: new SubjectMatch(object: $object, matched: $entry['gdprEntities']), run: $run);
 	}//end eraseEntry()
+
+	/**
+	 * An entry whose object is not live: when it is soft-deleted and the caller may read it,
+	 * the subject's values leave its audit trail (its deletion entry included); otherwise the
+	 * entry is reported failed as before.
+	 *
+	 * @param array<string, mixed> $entry Grouped index entry.
+	 * @param ErasureRun           $run   The erasure in progress: request and summary.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/deletion-audit-trail/spec.md#scenario-erasure-request-for-personal-data-referenced-in-deletion-audit-trail
+	 */
+	private function eraseDeletedTrail(array $entry, ErasureRun $run): void {
+		$match = $this->traces->trail?->deletedMatch(entry: $entry);
+		if ($match === null) {
+			$run->record(bucket: 'failed', row: $this->loadFailure(entry: $entry));
+			return;
+		}
+
+		$ref = $this->refOf(entry: [], object: $match->object) + ['auditTrailOnly' => true];
+		try {
+			$this->traces->trail->pseudonymise(match: $match, request: $run->request);
+			$run->record(bucket: 'erased', row: $ref);
+		} catch (\Throwable $e) {
+			$run->record(bucket: 'failed', row: ['object' => $ref, 'error' => $e->getMessage()]);
+		}
+	}//end eraseDeletedTrail()
 
 	/**
 	 * The summary row of an object that could not be loaded.
@@ -536,13 +564,11 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 		$ref = $this->refOf(entry: [], object: $object);
 		try {
 			$this->records->writer->save(object: $object);
+			$this->traces->trail?->pseudonymise(match: $match, request: $run->request);
 			$run->record(bucket: 'erased', row: $ref);
 		} catch (\Throwable $e) {
 			$run->record(bucket: 'failed', row: ['object' => $ref, 'error' => $e->getMessage()]);
-			$this->logger->warning(
-				message: '[DSR] Erase failed',
-				context: ['object' => $ref, 'error' => $e->getMessage()]
-			);
+			$this->traces->logger->warning(message: '[DSR] Erase failed', context: ['object' => $ref, 'error' => $e->getMessage()]);
 		}
 	}//end eraseOne()
 
@@ -594,15 +620,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 	 */
 	private function pseudonymise(SubjectMatch $match, string $subjectId): void {
 		$object = $match->object;
-		$needles = [strtolower($subjectId)];
-		foreach ($match->matched as $hit) {
-			$value = strtolower((string)($hit['value'] ?? ''));
-			if ($value !== '') {
-				$needles[] = $value;
-			}
-		}
-
-		$needles = array_values(array_unique($needles));
+		$needles = $match->valuesFor(subjectId: $subjectId);
 		$payload = $object->getObject();
 		$object->setObject($this->scrub(data: $payload, needles: $needles));
 
@@ -644,7 +662,7 @@ class DataSubjectRequestService implements DataSubjectRequestServiceInterface {
 			return false;
 		}
 
-		$this->logger->warning(
+		$this->traces->logger->warning(
 			message: '[DSR] Rectify refused — object is in an immutable archival status',
 			context: ['object' => $identifier]
 		);

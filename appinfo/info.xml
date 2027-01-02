@@ -207,6 +207,7 @@ Vrij en open source onder de EUPL-licentie.
 		<job>OCA\OpenRegister\Notifications\BackgroundJob\TaskScheduledNotificationJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\ArchivalRetentionTask</job>
 		<job>OCA\OpenRegister\BackgroundJob\ExpiredObjectSweepJob</job>
+		<job>OCA\OpenRegister\BackgroundJob\ExpiredDeletionPurgeJob</job>
 		<job>OCA\OpenRegister\BackgroundJob\FlowRunWorker</job>
 		<job>OCA\OpenRegister\BackgroundJob\FlowScheduleWorker</job>
 		<job>OCA\OpenRegister\BackgroundJob\FlowCalendarWorker</job>
