@@ -2066,8 +2066,8 @@
 			"eager": false,
 			"service": true
 		},
-		"OCA\\OpenRegister\\Service\\LogServiceInterface": {
-			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\LogServiceInterface",
+		"OCA\\OpenRegister\\Service\\NotificationServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface",
 			"eager": false,
 			"service": true
 		},
@@ -2148,6 +2148,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\LogServiceInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\LogServiceInterface",
 			"eager": false,
 			"service": true
 		}

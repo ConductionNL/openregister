@@ -842,10 +842,13 @@ class AddColumnMigrationsTest extends TestCase {
 	/**
 	 * The steps that check their table exists before they read it.
 	 *
-	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: array<string, array{0: list<string>, 1: list<string>}>}>
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>}>
 	 */
 	public static function stepsThatCheckTheirTable(): array {
-		return array_diff_key(self::steps(), array_flip(self::READ_WITHOUT_CHECK));
+		return array_map(
+			static fn (array $step): array => [$step[0]],
+			array_diff_key(self::steps(), array_flip(self::READ_WITHOUT_CHECK))
+		);
 	}//end stepsThatCheckTheirTable()
 
 	/**
