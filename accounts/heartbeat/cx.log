@@ -2271,6 +2271,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T04:26:09Z cx-5 run-end 41m reason:other: time used, review queue worked (4 approvals, 1 conflict changes-request) stories:ConductionNL/openregister#24433,ConductionNL/openregister#24461,ConductionNL/openregister#24448,ConductionNL/openregister#21211
 - 2027-01-02T04:15:02Z cx-8 ci-fix ConductionNL/openregister#24454 head 9fb2e420c: phpcs inline IFs and phpmd complexity/static access fixed by splitting ReportDifference; ratchet red on main too (Organisation events), commented
 2027-01-02T04:10:42Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T05:26:03Z cx-8 ci-fix ConductionNL/openregister#24454 head f338e4d3e: Hydra gates 16 (@spec) and 122 (unit size) fixed
 2027-01-02T04:57:48Z cx-6 progress ConductionNL/openregister#21752 merged main in (ReportParameters takes main's unset rule; register 1.8.0, app beta.27 fixes gate-120), review progress comment posted, claim kept; 4 deleted files left to read
 - 2027-01-02T04:57:48Z cx-6 run-end 60m reason:other: time used (45-minute mark passed while the 21752 analysis ran) stories:ConductionNL/openregister#17190,ConductionNL/openregister#17186
 - 2027-01-02T04:47:42Z cx-7 end ConductionNL/openregister#24465 FIXED (gate-16 @spec on survivorVerdict, 258f277a); ConductionNL/openregister#24473 APPROVE
