@@ -295,6 +295,23 @@ class ClientCredentialsExchange {
 	 * @throws CredentialUpstreamException When the endpoint is unreachable.
 	 */
 	private function send(string $endpoint, #[\SensitiveParameter] array $request): IResponse {
+		try {
+			return $this->clientService->newClient()->post($endpoint, $this->sendOptions(request: $request));
+		} catch (Throwable $failure) {
+			throw new CredentialUpstreamException(message: 'token endpoint unreachable: ' . $failure::class);
+		}
+	}//end send()
+
+	/**
+	 * The HTTP client options for a grant request: the form body, JSON accepted, a
+	 * 20 second timeout, no exception on an error status, and Basic auth when the
+	 * request carries it.
+	 *
+	 * @param array{form: array<string, string>, basic: array{0: string, 1: string}|null} $request The grant request ({@see grantRequest()}).
+	 *
+	 * @return array<string, mixed> The client options.
+	 */
+	private function sendOptions(#[\SensitiveParameter] array $request): array {
 		$options = [
 			'body' => $request['form'],
 			'headers' => ['Accept' => 'application/json'],
@@ -305,12 +322,8 @@ class ClientCredentialsExchange {
 			$options['auth'] = $request['basic'];
 		}
 
-		try {
-			return $this->clientService->newClient()->post($endpoint, $options);
-		} catch (Throwable $failure) {
-			throw new CredentialUpstreamException(message: 'token endpoint unreachable: ' . $failure::class);
-		}
-	}//end send()
+		return $options;
+	}//end sendOptions()
 
 	/**
 	 * Why the endpoint refused the exchange, or null when it did not.

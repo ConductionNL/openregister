@@ -21,6 +21,7 @@ namespace OCA\OpenRegister\Service\Credential;
 
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Http\Client\IClientService;
+use OCP\ICache;
 use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -115,12 +116,25 @@ final class GitHubAppInstallationTokens {
 
 		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId);
 		$ttl = $expires - self::REUSE_MARGIN - $now;
-		if ($ttl > 0) {
-			$cache->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
-		}
+		$this->remember(cache: $cache, entry: ['key' => $cacheKey, 'token' => $token, 'expires' => $expires, 'ttl' => $ttl]);
 
 		return $token;
 	}//end tokenFor()
+
+	/**
+	 * Cache a minted token for as long as it stays reusable; a token that is already past
+	 * the reuse margin is not cached.
+	 *
+	 * @param ICache                                                       $cache The local token cache.
+	 * @param array{key: string, token: string, expires: int, ttl: int} $entry The cache key, the token, its expiry and the seconds it stays reusable.
+	 *
+	 * @return void
+	 */
+	private function remember(ICache $cache, #[\SensitiveParameter] array $entry): void {
+		if ($entry['ttl'] > 0) {
+			$cache->set($entry['key'], ['token' => $entry['token'], 'expires' => $entry['expires']], $entry['ttl']);
+		}
+	}//end remember()
 
 	/**
 	 * Validate the stored document; refuse anything that would mint an un-narrowed token.
@@ -169,16 +183,8 @@ final class GitHubAppInstallationTokens {
 	 * @throws CredentialUpstreamException When GitHub does not issue a token.
 	 */
 	private function mint(array $config, string $credentialId): array {
-		$now = $this->timeFactory->getTime();
-		$jwt = $this->appJwt(config: $config, credentialId: $credentialId);
-		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
-
-		try {
-			$response = $this->clientService->newClient()->post($url, $this->mintOptions(config: $config, jwt: $jwt));
-			$decoded  = json_decode((string)$response->getBody(), true);
-		} catch (Throwable $throwable) {
-			$this->upstreamRefused(throwable: $throwable, credentialId: $credentialId);
-		}
+		$now     = $this->timeFactory->getTime();
+		$decoded = $this->requestToken(config: $config, credentialId: $credentialId);
 
 		[$token, $expires] = $this->tokenFrom(decoded: $decoded, credentialId: $credentialId);
 		if ($expires === false) {
@@ -187,6 +193,28 @@ final class GitHubAppInstallationTokens {
 
 		return [$token, $expires];
 	}//end mint()
+
+	/**
+	 * Sign the App JWT and post it to the installation's access-token endpoint.
+	 *
+	 * @param array<string, mixed> $config       The parsed document (see parse()).
+	 * @param string               $credentialId The credential uuid (log context).
+	 *
+	 * @return mixed GitHub's decoded answer.
+	 *
+	 * @throws CredentialUpstreamException When the call to GitHub fails.
+	 */
+	private function requestToken(array $config, string $credentialId): mixed {
+		$jwt = $this->appJwt(config: $config, credentialId: $credentialId);
+		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
+
+		try {
+			$response = $this->clientService->newClient()->post($url, $this->mintOptions(config: $config, jwt: $jwt));
+			return json_decode((string)$response->getBody(), true);
+		} catch (Throwable $throwable) {
+			$this->upstreamRefused(throwable: $throwable, credentialId: $credentialId);
+		}
+	}//end requestToken()
 
 	/**
 	 * The request options of the mint call: the JWT and the narrowing.
