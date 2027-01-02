@@ -333,19 +333,19 @@ class AccessLinkServiceTest extends TestCase {
 	public function testSwitchingOffALinkSomebodyElseMintedAnswersNothing(): void {
 		$this->mapper->method('findById')->willReturn($this->liveLink());
 
-		$this->assertNull($this->service->disable(id: 1, userId: 'somebody-else'));
+		$this->assertNull($this->service->setDisabled(id: 1, userId: 'somebody-else', disabled: true));
 	}
 
 	public function testSwitchingOffAndBackOnIsReversible(): void {
 		$link = $this->liveLink();
 		$this->mapper->method('findById')->willReturn($link);
 
-		$off = $this->service->disable(id: 1, userId: 'owner');
+		$off = $this->service->setDisabled(id: 1, userId: 'owner', disabled: true);
 		$this->assertIsArray($off);
 		$this->assertTrue($off['disabled']);
 		$this->assertFalse($link->isLive());
 
-		$on = $this->service->enable(id: 1, userId: 'owner');
+		$on = $this->service->setDisabled(id: 1, userId: 'owner', disabled: false);
 		$this->assertIsArray($on);
 		$this->assertFalse($on['disabled']);
 		$this->assertTrue($link->isLive());

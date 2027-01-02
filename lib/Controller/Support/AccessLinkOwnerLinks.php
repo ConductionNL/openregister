@@ -76,11 +76,11 @@ final class AccessLinkOwnerLinks {
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
 	public function switched(int $id, string $userId): ?array {
-		if ((bool)$this->request->getParam('disabled', false) === true) {
-			return $this->domain->links->disable(id: $id, userId: $userId);
-		}
-
-		return $this->domain->links->enable(id: $id, userId: $userId);
+		return $this->domain->links->setDisabled(
+			id: $id,
+			userId: $userId,
+			disabled: (bool)$this->request->getParam('disabled', false)
+		);
 	}//end switched()
 
 	/**

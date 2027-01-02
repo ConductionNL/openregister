@@ -61,26 +61,15 @@ interface AccessLinkManagementInterface {
 	public function revoke(int $id, string $userId): bool;
 
 	/**
-	 * Switch a link off without revoking it; a switched-off link answers the same 404 as a revoked one.
+	 * Switch a link the caller minted off, or back on, without revoking it; a switched-off link answers the same 404 as a revoked one.
 	 *
-	 * @param int    $id     The link row id.
-	 * @param string $userId The principal asking.
-	 *
-	 * @return array<string, mixed>|null The updated link, or null when there is none.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
-	 */
-	public function disable(int $id, string $userId): ?array;
-
-	/**
-	 * Switch a link the caller minted back on.
-	 *
-	 * @param int    $id     The link row id.
-	 * @param string $userId The principal asking.
+	 * @param int    $id       The link row id.
+	 * @param string $userId   The principal asking.
+	 * @param bool   $disabled True to switch the link off, false to switch it back on.
 	 *
 	 * @return array<string, mixed>|null The updated link, or null when there is none.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
-	public function enable(int $id, string $userId): ?array;
+	public function setDisabled(int $id, string $userId, bool $disabled): ?array;
 }//end interface

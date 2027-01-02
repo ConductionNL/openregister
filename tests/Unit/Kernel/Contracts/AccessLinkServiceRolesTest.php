@@ -59,8 +59,8 @@ final class AccessLinkServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(10, $declared);
+		$this->assertCount(9, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(10, (new ReflectionClass(AccessLinkServiceInterface::class))->getMethods());
+		$this->assertCount(9, (new ReflectionClass(AccessLinkServiceInterface::class))->getMethods());
 	}
 }

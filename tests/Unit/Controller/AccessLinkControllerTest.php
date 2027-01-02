@@ -468,7 +468,7 @@ class AccessLinkControllerTest extends TestCase {
 
 	public function testSwitchingOffALinkSomebodyElseMintedAnswers404(): void {
 		$this->signIn(uid: 'somebody-else');
-		$this->links->method('enable')->willReturn(null);
+		$this->links->method('setDisabled')->willReturn(null);
 
 		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller->update(id: 1)->getStatus());
 	}
@@ -477,8 +477,8 @@ class AccessLinkControllerTest extends TestCase {
 		$this->signIn();
 		$this->params['disabled'] = true;
 		$this->links->expects($this->once())
-			->method('disable')
-			->with(1, 'owner')
+			->method('setDisabled')
+			->with(1, 'owner', true)
 			->willReturn(['id' => 1, 'disabled' => true]);
 
 		$response = $this->controller->update(id: 1);

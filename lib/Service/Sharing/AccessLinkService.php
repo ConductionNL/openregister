@@ -278,65 +278,31 @@ class AccessLinkService implements AccessLinkServiceInterface {
 	}//end revoke()
 
 	/**
-	 * Switch a link off without revoking it.
+	 * Switch a link the caller minted off, or back on, without revoking it.
 	 *
 	 * Switching off is the reversible half of revocation, and it is what the
 	 * spec means by a link that grants nothing while it is off. A switched-off
 	 * link answers the same 404 as a revoked one. A link somebody else minted
 	 * is, to this caller, a link that does not exist.
 	 *
-	 * @param int    $id     The link row id.
-	 * @param string $userId The principal asking.
-	 *
-	 * @return array<string, mixed>|null The updated link, or null when there is none.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
-	 */
-	#[\Override]
-	public function disable(int $id, string $userId): ?array {
-		$link = $this->ownedLink(id: $id, userId: $userId);
-		$link?->setDisabled(true);
-
-		return $this->storedOrNull(link: $link);
-	}//end disable()
-
-	/**
-	 * Switch a link the caller minted back on.
-	 *
-	 * @param int    $id     The link row id.
-	 * @param string $userId The principal asking.
-	 *
-	 * @return array<string, mixed>|null The updated link, or null when there is none.
-	 *
-	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
-	 */
-	#[\Override]
-	public function enable(int $id, string $userId): ?array {
-		$link = $this->ownedLink(id: $id, userId: $userId);
-		$link?->setDisabled(false);
-
-		return $this->storedOrNull(link: $link);
-	}//end enable()
-
-	/**
-	 * Switch a link off, or back on, without revoking it.
-	 *
-	 * Kept for callers in other apps that look this method up by name.
+	 * The management role names this one method for both directions, so the
+	 * endpoint passes the request's `disabled` flag straight through. Other apps
+	 * look this method up by name.
 	 *
 	 * @param int    $id       The link row id.
 	 * @param string $userId   The principal asking.
-	 * @param bool   $disabled True to switch the link off.
+	 * @param bool   $disabled True to switch the link off, false to switch it back on.
 	 *
 	 * @return array<string, mixed>|null The updated link, or null when there is none.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md#requirement-a-revoked-or-expired-link-answers-404-and-every-use-is-recorded-req-abl-003
 	 */
+	#[\Override]
 	public function setDisabled(int $id, string $userId, bool $disabled): ?array {
-		if ($disabled === true) {
-			return $this->disable(id: $id, userId: $userId);
-		}
+		$link = $this->ownedLink(id: $id, userId: $userId);
+		$link?->setDisabled($disabled);
 
-		return $this->enable(id: $id, userId: $userId);
+		return $this->storedOrNull(link: $link);
 	}//end setDisabled()
 
 	/**

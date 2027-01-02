@@ -98,11 +98,11 @@ class AccessLinkOwnerLinksTest extends TestCase {
 	 */
 	public function testDisabledSwitchesOff(): void {
 		$off = $this->owner(params: ['disabled' => '1']);
-		$this->links->expects($this->once())->method('disable')->with(3, 'alice')->willReturn(['id' => 3]);
+		$this->links->expects($this->once())->method('setDisabled')->with(3, 'alice', true)->willReturn(['id' => 3]);
 		$this->assertSame(['id' => 3], $off->switched(id: 3, userId: 'alice'));
 
 		$on = $this->owner(params: []);
-		$this->links->expects($this->once())->method('enable')->with(3, 'alice')->willReturn(null);
+		$this->links->expects($this->once())->method('setDisabled')->with(3, 'alice', false)->willReturn(null);
 		$this->assertNull($on->switched(id: 3, userId: 'alice'));
 	}//end testDisabledSwitchesOff()
 
