@@ -35,15 +35,13 @@ final class IdentifierMatchReveal {
 	/**
 	 * Name the match.
 	 *
-	 * @param string       $userId       Who asked ('' for a call without a user).
-	 * @param string       $callingApp   The app that asked ('' when it did not say).
-	 * @param string       $identifier   The identifier kind (bsn, kvk, phone).
-	 * @param string       $property     The matched property.
-	 * @param list<string> $matchedUuids The rows that matched; empty for no match.
+	 * @param IdentifierMatchCaller $caller       Who asked, through which app.
+	 * @param string                $identifier   The identifier kind (bsn, kvk, phone).
+	 * @param string                $property     The matched property.
+	 * @param list<string>          $matchedUuids The rows that matched; empty for no match.
 	 */
 	public function __construct(
-		public readonly string $userId,
-		public readonly string $callingApp,
+		public readonly IdentifierMatchCaller $caller,
 		public readonly string $identifier,
 		public readonly string $property,
 		public readonly array $matchedUuids = [],
