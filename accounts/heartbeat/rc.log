@@ -2837,3 +2837,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T06:51:25Z rc-8 note: the run-end line above at 06:44Z was written early after a misread clock; the run continued on shillinq#4287. This line and the next replace it.
 2027-01-02T06:51:25Z rc-8 end ConductionNL/shillinq#4287 cash flow category stamped on GLLine (unclassified, depreciation), template sections on the line field with unclassified, depreciation and difference, metric sections as expressions, shape test; head 528c9270, claim kept, parity test next
 - 2027-01-02T06:51:25Z rc-8 run-end 34m reason:other: run time used stories:ConductionNL/shillinq#4287,ConductionNL/planninq#2078
+2027-01-02T06:52:35Z rc-8 note: the end and run-end lines at 06:51Z were also early (misread clock); the run went on. These last two lines are the run's real end.
+2027-01-02T06:52:35Z rc-8 end ConductionNL/shillinq#4287 parity test passes (template equals CashFlowCalculator on the design seed), head 46146f36, claim kept; next: year-closing case
+- 2027-01-02T06:52:35Z rc-8 run-end 35m reason:other: context and time used after two early end lines stories:ConductionNL/shillinq#4287,ConductionNL/planninq#2078
