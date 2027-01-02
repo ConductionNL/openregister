@@ -3071,3 +3071,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T13:05:13Z jc-5 run-end 28m reason:other: review queue held only promotions that pool-body refuses, one story built, budget not reached but context of the run spent; shillinq#5543 red waits on .github#1515 schema vendor (reran gates) stories:ConductionNL/decidiq#3570
 2027-01-02T13:02:56Z jc-6 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:09:53Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:15:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
