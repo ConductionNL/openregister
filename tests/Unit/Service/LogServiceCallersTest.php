@@ -33,12 +33,11 @@ final class LogServiceCallersTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../lib';
 
 	/**
-	 * The lib files allowed to import or type the concrete class: its binding.
+	 * The lib files allowed to import or type the concrete class: none.
 	 *
 	 * @var list<string>
 	 */
 	private const ALLOWED = [
-		'Service/ComplianceServiceBindings.php',
 	];
 
 	/**
@@ -53,7 +52,7 @@ final class LogServiceCallersTest extends TestCase {
 
 		$implemented = class_implements(object_or_class: LogService::class);
 		$this->assertContains(needle: LogServiceInterface::class, haystack: $implemented);
-		$this->assertSame(expected: LogService::class, actual: ComplianceServiceBindings::BINDINGS[LogServiceInterface::class]);
+		$this->assertSame(expected: LogService::class, actual: ComplianceServiceBindings::bindings()[LogServiceInterface::class]);
 	}//end testTheInterfaceCarriesWhatTheCallersUse()
 
 	/**
