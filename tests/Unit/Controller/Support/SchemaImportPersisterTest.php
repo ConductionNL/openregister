@@ -230,7 +230,7 @@ final class SchemaImportPersisterTest extends TestCase {
 	public function testAssociateAppendsOnlyAMissingSchema(): void {
 		$register = new Register();
 		$register->setSchemas([1, 2]);
-		$this->registers->method('find')->with(7)->willReturn($register);
+		$this->registers->method('find')->with(7, false)->willReturn($register);
 		$this->registers->expects($this->once())->method('update')->with($register);
 
 		$persister = $this->persister();

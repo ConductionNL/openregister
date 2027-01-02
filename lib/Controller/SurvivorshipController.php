@@ -411,7 +411,8 @@ class SurvivorshipController extends Controller {
 		}
 
 		try {
-			return $this->schemaMapper->find($ref, _multitenancy: false);
+			// Plumbing read: the object's schema drives its survivorship, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find(id: $ref, _rbac: false, _multitenancy: false);
 		} catch (Throwable) {
 			return null;
 		}

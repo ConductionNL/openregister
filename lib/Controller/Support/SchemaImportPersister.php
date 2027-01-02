@@ -139,7 +139,8 @@ final class SchemaImportPersister {
 	 */
 	public function associateWithRegister(int $registerId, int $schemaId): void {
 		try {
-			$register = $this->registerMapper->find($registerId);
+			// Plumbing read: the register is loaded to attach the imported schema; update() checks its own permission (register-schema-read-rbac).
+			$register = $this->registerMapper->find(id: $registerId, _rbac: false);
 			if (in_array($schemaId, $register->getSchemas(), false) === false) {
 				$register->setSchemas([...$register->getSchemas(), $schemaId]);
 				$this->registerMapper->update($register);

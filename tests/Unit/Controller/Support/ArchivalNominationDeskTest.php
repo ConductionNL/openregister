@@ -96,7 +96,7 @@ final class ArchivalNominationDeskTest extends ArchivalSupportTestCase {
 	 */
 	private function recordExists(): void {
 		$this->objectMapper->method('find')->with('rec-1', null, null, false, false, false)->willReturn($this->record);
-		$this->schemaMapper->method('find')->with('12')->willReturn($this->schema);
+		$this->schemaMapper->method('find')->with('12', $this->anything(), false)->willReturn($this->schema);
 	}//end recordExists()
 
 	/**

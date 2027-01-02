@@ -121,7 +121,8 @@ final class BulkSchemaGate {
 		}
 
 		try {
-			$schema = $this->services->store->schemaMapper->find($schemaId);
+			// Plumbing read: the schema is loaded to evaluate its own write authorization, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->services->store->schemaMapper->find(id: $schemaId, _rbac: false);
 		} catch (\Throwable $e) {
 			return new JSONResponse(data: ['error' => 'Schema not found'], statusCode: Http::STATUS_NOT_FOUND);
 		}

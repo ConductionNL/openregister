@@ -213,7 +213,8 @@ final class DestructionListReview {
 	 */
 	private function schemaRequiresDualApproval(mixed $schemaId): bool {
 		try {
-			$archive = $this->schemaMapper->find((int)$schemaId)->getArchive();
+			// System read: dual approval must be read whoever reviews, or a reviewer without schema read skips it (register-schema-read-rbac).
+			$archive = $this->schemaMapper->find(id: (int)$schemaId, _rbac: false)->getArchive();
 		} catch (Exception $e) {
 			return false;
 		}

@@ -117,7 +117,8 @@ final class ObjectIntegrationGuard {
 	public function isObjectSourced(string $register, string $schema): bool {
 		try {
 			$this->lookup->scope(register: $register, schema: $schema);
-			$resolved = $this->schemaMapper->find($this->objectService->getSchema());
+			// Plumbing read: only the schema's object source is read for an object operation, not returned to the reader (register-schema-read-rbac).
+			$resolved = $this->schemaMapper->find(id: $this->objectService->getSchema(), _rbac: false);
 		} catch (\Throwable) {
 			return false;
 		}

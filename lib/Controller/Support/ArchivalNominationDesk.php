@@ -226,7 +226,8 @@ final class ArchivalNominationDesk {
 	private function nominationSubject(string $id): ArchivalNominationSubject|null {
 		try {
 			$object = $this->mappers->objectMapper->find($id, null, null, false, false, false);
-			$schema = $this->mappers->schemaMapper->find(id: (string)$object->getSchema());
+			// System read: the recompute reads the record's schema without RBAC, like the record itself (register-schema-read-rbac).
+			$schema = $this->mappers->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false);
 		} catch (Throwable $e) {
 			return null;
 		}

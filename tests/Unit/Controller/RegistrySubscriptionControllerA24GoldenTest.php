@@ -104,7 +104,7 @@ class RegistrySubscriptionControllerA24GoldenTest extends TestCase {
 		$this->objects = $this->createMock(ObjectService::class);
 		$this->objects->method('find')->with(...FindCallShape::findArgs('o-1', [], false, 'reg', 'sch', true, true, false))->willReturn($this->object);
 		$this->schemas = $this->createMock(SchemaMapper::class);
-		$this->schemas->method('find')->with('5')->willReturn($this->schema);
+		$this->schemas->method('find')->with('5', $this->anything(), false)->willReturn($this->schema);
 		$this->permissions = $this->createMock(PermissionHandler::class);
 		$this->subscriptions = $this->createMock(RegistrySubscriptionService::class);
 	}//end setUp()

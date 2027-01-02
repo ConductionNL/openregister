@@ -161,7 +161,7 @@ class SurvivorshipControllerA24GoldenTest extends TestCase {
 	private function schemaConfig(?array $config): void {
 		$this->schemas->method('find')->willReturnCallback(
 			function (string|int $id, ?array $_extend = [], bool $_rbac = true, bool $_multitenancy = true) use ($config): Schema {
-				$this->assertSame(['sch', true, false], [$id, $_rbac, $_multitenancy]);
+				$this->assertSame(['sch', false, false], [$id, $_rbac, $_multitenancy]);
 				if ($config === null) {
 					throw new RuntimeException('no schema');
 				}

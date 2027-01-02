@@ -177,7 +177,8 @@ class RegistrySubscriptionController extends Controller {
 			id: $ref->id,
 			options: new ObjectFindOptions(register: $ref->register, schema: $ref->schema, render: false)
 		));
-		$resolvedSchema = $this->services->domain->schemaMapper->find(id: (string)$object->getSchema());
+		// Plumbing read: the schema is loaded to evaluate its own authorization for the update, not returned to the reader (register-schema-read-rbac).
+		$resolvedSchema = $this->services->domain->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false);
 
 		$ask = (new PermissionAsk(schema: $resolvedSchema, action: 'update'))
 			->askedBy(userId: $this->services->platform->userSession->getUser()?->getUID(), objectOwner: $object->getOwner())
