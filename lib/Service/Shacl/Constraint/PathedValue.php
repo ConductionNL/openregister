@@ -1,9 +1,9 @@
 <?php
 
 /**
- * OpenRegister ValueNodes
+ * OpenRegister PathedValue
  *
- * The focus node of one shape and the value nodes its path reaches.
+ * A failing value node with its own result path.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -28,21 +28,24 @@ use EasyRdf\Literal;
 use EasyRdf\Resource;
 
 /**
- * The focus node and its value nodes, as a constraint component sees them.
+ * A value node a component reports under a path of its own instead of the
+ * shape's path: sh:closed names the predicate that is not allowed.
  *
- * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
+ * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
  */
-final class ValueNodes {
+final class PathedValue {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param Resource|Literal             $focus  The focus node.
-	 * @param array<int, Resource|Literal> $values The value nodes.
+	 * @param array<string, mixed> $path  The result path in compiled form, for example ['predicate' => iri].
+	 * @param Resource|Literal     $value The value node.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.4
 	 */
 	public function __construct(
-		public readonly Resource|Literal $focus,
-		public readonly array $values
+		public readonly array $path,
+		public readonly Resource|Literal $value,
 	) {
 	}//end __construct()
 }//end class

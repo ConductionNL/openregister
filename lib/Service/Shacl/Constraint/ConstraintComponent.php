@@ -31,7 +31,8 @@ use EasyRdf\Resource;
  * One SHACL constraint component: its IRI, its parameters, and the check.
  *
  * `validate()` returns one entry per result: the offending value node, or
- * null for a result without `sh:value` (as a cardinality result has).
+ * null for a result without `sh:value` (as a cardinality result has), or a
+ * PathedValue when the result names a path of its own (as sh:closed does).
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
  */
@@ -42,7 +43,7 @@ interface ConstraintComponent {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function iri(): string;
 
@@ -51,19 +52,18 @@ interface ConstraintComponent {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function parameters(): array;
 
 	/**
 	 * The results for one focus node.
 	 *
-	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values as RDF/PHP terms, by parameter IRI.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
-	 * @return array<int, Resource|Literal|null>
+	 * @return array<int, Resource|Literal|PathedValue|null>
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
-	public function validate(ConstraintInput $input, array $parameters): array;
+	public function validate(ConstraintInput $input): array;
 }//end interface

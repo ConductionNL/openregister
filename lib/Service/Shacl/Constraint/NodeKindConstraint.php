@@ -62,16 +62,15 @@ final class NodeKindConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(ConstraintInput $input, array $parameters): array {
-		$kind    = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
+	public function validate(ConstraintInput $input): array {
+		$kind    = (string)($input->parameters()[$this->parameters()[0]][0]['value'] ?? '');
 		$allowed = self::KINDS[str_replace('http://www.w3.org/ns/shacl#', '', $kind)] ?? [];
 
 		return array_values(

@@ -73,19 +73,18 @@ final class PatternConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(ConstraintInput $input, array $parameters): array {
-		$pcre = ($parameters[self::COMPILED][0]['value'] ?? null);
+	public function validate(ConstraintInput $input): array {
+		$pcre = ($input->parameters()[self::COMPILED][0]['value'] ?? null);
 		if (is_string($pcre) === false) {
-			$pattern = (string)($parameters[$this->parameters()[0]][0]['value'] ?? '');
-			$flags   = (string)($parameters[$this->parameters()[1]][0]['value'] ?? '');
+			$pattern = (string)($input->parameters()[$this->parameters()[0]][0]['value'] ?? '');
+			$flags   = (string)($input->parameters()[$this->parameters()[1]][0]['value'] ?? '');
 			try {
 				$pcre = (new PatternTranslator())->translate(pattern: $pattern, flags: $flags);
 			} catch (UnsupportedPatternException) {

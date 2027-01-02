@@ -55,6 +55,8 @@ final class ConstraintRegistry {
 	 * Constructor.
 	 *
 	 * @param array<int, ConstraintComponent>|null $components The components; null for the shipped set.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(?array $components=null) {
 		foreach ($components ?? (new ShippedConstraints())->all() as $component) {
@@ -67,7 +69,7 @@ final class ConstraintRegistry {
 	 *
 	 * @return array<string, array<int, string>>
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function table(): array {
 		return array_map(static fn (ConstraintComponent $component): array => $component->parameters(), $this->components);
@@ -82,7 +84,7 @@ final class ConstraintRegistry {
 	 *
 	 * @throws InvalidArgumentException When the engine does not know it.
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function component(string $iri): ConstraintComponent {
 		if (isset($this->components[$iri]) === false) {
@@ -93,25 +95,29 @@ final class ConstraintRegistry {
 	}//end component()
 
 	/**
-	 * The components a shape uses, each with its parameter values.
+	 * The components a shape uses, each with its parameter values: one entry per
+	 * value of the component's first parameter, so each value is a constraint of
+	 * its own, as the recommendation reads it.
 	 *
 	 * @param Graph    $shapes The shapes graph.
 	 * @param Resource $shape  The shape.
 	 *
 	 * @return array<int, array{0: string, 1: array<string, array<int, array<string, string>>>}>
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function declaredBy(Graph $shapes, Resource $shape): array {
 		$uses = [];
 		foreach ($this->components as $iri => $component) {
+			$names      = $component->parameters();
 			$parameters = [];
-			foreach ($component->parameters() as $parameter) {
+			foreach (array_slice($names, 1) as $parameter) {
 				$parameters[$parameter] = $this->terms(shapes: $shapes, values: $shapes->all($shape->getUri(), '<'.$parameter.'>'));
 			}
 
-			if ($parameters[$component->parameters()[0]] !== []) {
-				$uses[] = [$iri, $parameters];
+			// Each value of the first parameter is a constraint of its own: two sh:or lists are two disjunctions.
+			foreach ($shapes->all($shape->getUri(), '<'.$names[0].'>') as $value) {
+				$uses[] = [$iri, array_merge([$names[0] => $this->terms(shapes: $shapes, values: [$value])], $parameters)];
 			}
 		}
 
@@ -120,31 +126,49 @@ final class ConstraintRegistry {
 
 	/**
 	 * Parameter values as RDF/PHP terms; an RDF list (sh:in, sh:languageIn)
-	 * gives its members.
+	 * gives its members, and the empty list rdf:nil gives none.
 	 *
 	 * @param Graph                        $shapes The shapes graph.
 	 * @param array<int, Resource|Literal> $values The parameter's objects.
 	 *
 	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function terms(Graph $shapes, array $values): array {
 		$terms = [];
 		foreach ($values as $value) {
-			$first = null;
-			if ($value instanceof Resource) {
-				$first = $shapes->get($value->getUri(), '<'.self::RDF.'first>');
-			}
-
-			if ($first === null) {
-				$terms[] = $value->toRdfPhp();
-				continue;
-			}
-
-			$terms = array_merge($terms, $this->listMembers(shapes: $shapes, head: $value));
+			$terms = array_merge($terms, $this->termsOf(shapes: $shapes, value: $value));
 		}
 
 		return $terms;
 	}//end terms()
+
+	/**
+	 * The terms one parameter object stands for: itself, an RDF list's members, or none for rdf:nil.
+	 *
+	 * @param Graph            $shapes The shapes graph.
+	 * @param Resource|Literal $value  The parameter object.
+	 *
+	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function termsOf(Graph $shapes, Resource|Literal $value): array {
+		if ($value instanceof Literal) {
+			return [$value->toRdfPhp()];
+		}
+
+		if ($value->getUri() === self::RDF.'nil') {
+			return [];
+		}
+
+		if ($shapes->get($value->getUri(), '<'.self::RDF.'first>') === null) {
+			return [$value->toRdfPhp()];
+		}
+
+		return $this->listMembers(shapes: $shapes, head: $value);
+	}//end termsOf()
 
 	/**
 	 * The members of an RDF list, at most 1,000.
@@ -153,6 +177,8 @@ final class ConstraintRegistry {
 	 * @param Resource $head   The first cell.
 	 *
 	 * @return array<int, array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function listMembers(Graph $shapes, Resource $head): array {
 		$members = [];

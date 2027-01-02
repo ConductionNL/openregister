@@ -26,6 +26,8 @@ use EasyRdf\Graph;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Shacl\Constraint\MaxCountConstraint;
 use OCA\OpenRegister\Service\Shacl\Constraint\MinCountConstraint;
+use OCA\OpenRegister\Service\Shacl\Constraint\NodeValueConstraints;
+use OCA\OpenRegister\Service\Shacl\Constraint\OtherConstraints;
 use OCA\OpenRegister\Service\Shacl\Constraint\ShippedConstraints;
 use OCA\OpenRegister\Service\Shacl\ConstraintRegistry;
 use OCA\OpenRegister\Service\Shacl\PathCompiler;
@@ -50,6 +52,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShapeEvaluator::class)]
 #[CoversClass(ConstraintRegistry::class)]
 #[CoversClass(ShippedConstraints::class)]
+#[CoversClass(NodeValueConstraints::class)]
+#[CoversClass(OtherConstraints::class)]
 #[CoversClass(ShaclReport::class)]
 #[CoversClass(ShaclResult::class)]
 #[CoversClass(MinCountConstraint::class)]
@@ -181,6 +185,28 @@ TTL;
 				'http://www.w3.org/ns/shacl#PatternConstraintComponent'    => ['http://www.w3.org/ns/shacl#pattern', 'http://www.w3.org/ns/shacl#flags'],
 				'http://www.w3.org/ns/shacl#LanguageInConstraintComponent' => ['http://www.w3.org/ns/shacl#languageIn'],
 				'http://www.w3.org/ns/shacl#UniqueLangConstraintComponent' => ['http://www.w3.org/ns/shacl#uniqueLang'],
+				'http://www.w3.org/ns/shacl#EqualsConstraintComponent' => ['http://www.w3.org/ns/shacl#equals'],
+				'http://www.w3.org/ns/shacl#DisjointConstraintComponent' => ['http://www.w3.org/ns/shacl#disjoint'],
+				'http://www.w3.org/ns/shacl#LessThanConstraintComponent' => ['http://www.w3.org/ns/shacl#lessThan'],
+				'http://www.w3.org/ns/shacl#LessThanOrEqualsConstraintComponent' => ['http://www.w3.org/ns/shacl#lessThanOrEquals'],
+				'http://www.w3.org/ns/shacl#HasValueConstraintComponent' => ['http://www.w3.org/ns/shacl#hasValue'],
+				'http://www.w3.org/ns/shacl#InConstraintComponent' => ['http://www.w3.org/ns/shacl#in'],
+				'http://www.w3.org/ns/shacl#ClosedConstraintComponent' => ['http://www.w3.org/ns/shacl#closed', 'http://www.w3.org/ns/shacl#ignoredProperties'],
+				'http://www.w3.org/ns/shacl#NotConstraintComponent' => ['http://www.w3.org/ns/shacl#not'],
+				'http://www.w3.org/ns/shacl#AndConstraintComponent' => ['http://www.w3.org/ns/shacl#and'],
+				'http://www.w3.org/ns/shacl#OrConstraintComponent' => ['http://www.w3.org/ns/shacl#or'],
+				'http://www.w3.org/ns/shacl#XoneConstraintComponent' => ['http://www.w3.org/ns/shacl#xone'],
+				'http://www.w3.org/ns/shacl#NodeConstraintComponent' => ['http://www.w3.org/ns/shacl#node'],
+				'http://www.w3.org/ns/shacl#QualifiedMinCountConstraintComponent' => [
+					'http://www.w3.org/ns/shacl#qualifiedMinCount',
+					'http://www.w3.org/ns/shacl#qualifiedValueShape',
+					'http://www.w3.org/ns/shacl#qualifiedValueShapesDisjoint',
+				],
+				'http://www.w3.org/ns/shacl#QualifiedMaxCountConstraintComponent' => [
+					'http://www.w3.org/ns/shacl#qualifiedMaxCount',
+					'http://www.w3.org/ns/shacl#qualifiedValueShape',
+					'http://www.w3.org/ns/shacl#qualifiedValueShapesDisjoint',
+				],
 			],
 			$registry->table()
 		);

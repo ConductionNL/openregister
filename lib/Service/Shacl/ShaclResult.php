@@ -60,12 +60,16 @@ final class ShaclResult {
 	 * @param string                     $component The source constraint component IRI.
 	 * @param array<string, mixed>       $shape     The compiled source shape: its `id`, `targets.severity` and `path` are read.
 	 * @param array<string, string>|null $value     The offending value node, when there is one.
+	 * @param list<array<string, string>> $messages  The shape's sh:message literals, before substitution.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(
 		public readonly array $focusNode,
 		public readonly string $component,
 		array $shape,
 		public readonly ?array $value=null,
+		public readonly array $messages=[],
 	) {
 		$this->shape    = $shape['id'];
 		$this->severity = $shape['targets']['severity'];

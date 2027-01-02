@@ -72,20 +72,19 @@ final class ClassConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(ConstraintInput $input, array $parameters): array {
+	public function validate(ConstraintInput $input): array {
 		$results = [];
-		foreach ($parameters[$this->parameters()[0]] ?? [] as $class) {
-			$accepted = $this->withSubclasses(data: $input->data(), class: (string)$class['value']);
+		foreach ($input->parameters()[$this->parameters()[0]] ?? [] as $class) {
+			$accepted = $this->withSubclasses(data: $input->data, class: (string)$class['value']);
 			foreach ($input->values() as $value) {
-				if (array_intersect_key($this->typesOf(data: $input->data(), node: $value), $accepted) === []) {
+				if (array_intersect_key($this->typesOf(data: $input->data, node: $value), $accepted) === []) {
 					$results[] = $value;
 				}
 			}

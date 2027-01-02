@@ -26,7 +26,6 @@ use EasyRdf\Graph;
 use EasyRdf\Literal;
 use OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput;
 use OCA\OpenRegister\Service\Shacl\Constraint\NodeKindConstraint;
-use OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -88,8 +87,7 @@ final class NodeKindConstraintTest extends TestCase {
 		$parameters = [self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.$kind]]];
 
 		$result = (new NodeKindConstraint())->validate(
-			new ConstraintInput($graph, new ValueNodes($nodes['iri'], array_values($nodes))),
-			$parameters
+			(new ConstraintInput(data: $graph))->at(focus: $nodes['iri'], values: array_values($nodes))->withParameters(parameters: $parameters)
 		);
 
 		$expected = array_map(static fn (string $name) => $nodes[$name], $refused);
@@ -106,8 +104,7 @@ final class NodeKindConstraintTest extends TestCase {
 		$values = [new Literal('text'), $graph->resource('http://example.org/a')];
 
 		$result = (new NodeKindConstraint())->validate(
-			new ConstraintInput($graph, new ValueNodes($values[1], $values)),
-			[self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.'Nonsense']]]
+			(new ConstraintInput(data: $graph))->at(focus: $values[1], values: $values)->withParameters(parameters: [self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.'Nonsense']]])
 		);
 
 		$this->assertSame($values, $result);
@@ -122,8 +119,7 @@ final class NodeKindConstraintTest extends TestCase {
 		$graph = new Graph();
 
 		$result = (new NodeKindConstraint())->validate(
-			new ConstraintInput($graph, new ValueNodes($graph->resource('http://example.org/a'), [])),
-			[self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.'IRI']]]
+			(new ConstraintInput(data: $graph))->at(focus: $graph->resource('http://example.org/a'), values: [])->withParameters(parameters: [self::SH.'nodeKind' => [['type' => 'uri', 'value' => self::SH.'IRI']]])
 		);
 
 		$this->assertSame([], $result);

@@ -32,8 +32,8 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Conformance with the W3C data-shapes Core suite for the components of lane
- * L2 (task 2.6).
+ * Conformance with the W3C data-shapes Core suite for the components of lanes
+ * L2 and L3 (tasks 2.6 and 3.7).
  *
  * The suite is not shipped. Point SHACL_TEST_SUITE at the `tests/core`
  * directory of a checkout of w3c/data-shapes at the pinned commit below; CI
@@ -56,14 +56,9 @@ final class W3cConformanceTest extends TestCase {
 	public const PINNED_COMMIT = '81ce3541fe862689146945a6b65abb50f60f2b00';
 
 	/**
-	 * Manifests this lane does not pass yet, each with its reason.
+	 * Manifests the engine does not pass yet, each with its reason.
 	 */
-	private const SKIPPED = [
-		'targets/multipleTargets-001.ttl'     => 'expects sh:in, a component of lane L3',
-		'targets/targetClassImplicit-001.ttl' => 'expects sh:in, a component of lane L3',
-		'path/path-complex-001.ttl'           => 'expects sh:hasValue, a component of lane L3',
-		'property/datatype-003.ttl'           => 'expects sh:or, a component of lane L3',
-	];
+	private const SKIPPED = [];
 
 	private const MF = 'http://www.w3.org/2001/sw/DataAccess/tests/test-manifest#';
 
@@ -289,4 +284,24 @@ final class W3cConformanceTest extends TestCase {
 	public function testTargetsPathsAndMisc(): void {
 		$this->runManifests(patterns: ['targets/*.ttl', 'path/*.ttl', 'misc/severity-*.ttl', 'misc/deactivated-*.ttl']);
 	}//end testTargetsPathsAndMisc()
+
+	/**
+	 * The pair, logical, shape-based and other components of lane L3, and the node and misc manifests (task 3.7).
+	 *
+	 * @return void
+	 */
+	public function testPairLogicalAndShapeManifests(): void {
+		$components = [
+			'equals', 'disjoint', 'lessThan', 'lessThanOrEquals', 'not', 'and', 'or', 'xone', 'node', 'property',
+			'qualified', 'closed', 'hasValue', 'in',
+		];
+		$patterns   = ['node/*.ttl', 'misc/*.ttl'];
+		foreach ($components as $component) {
+			$patterns[] = 'property/'.$component.'-*.ttl';
+		}
+
+		$patterns[] = 'property/qualified*.ttl';
+
+		$this->runManifests(patterns: $patterns);
+	}//end testPairLogicalAndShapeManifests()
 }//end class

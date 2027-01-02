@@ -24,7 +24,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
+use EasyRdf\Literal;
 use EasyRdf\Resource;
+use OCA\OpenRegister\Service\Shacl\Constraint\ShapeBasedComponent;
 use OCA\OpenRegister\Service\Shacl\Constraint\PatternConstraint;
 
 /**
@@ -52,6 +54,8 @@ final class ShapeCompiler {
 	 * @param TargetResolver     $targets  The target compiler.
 	 * @param PropertyPath       $paths    The path compiler.
 	 * @param PatternTranslator  $patterns The sh:pattern translator.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly ConstraintRegistry $registry=new ConstraintRegistry(),
@@ -70,7 +74,7 @@ final class ShapeCompiler {
 	 *
 	 * @throws UnsupportedPatternException When an sh:pattern has no PCRE form.
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function compile(Graph $shapes): array {
 		$compiled = [];
@@ -81,38 +85,123 @@ final class ShapeCompiler {
 				continue;
 			}
 
-			$compiled[$shape->getUri()] = $this->shape(shapes: $shapes, shape: $shape);
-			$pending = array_merge($pending, $this->propertyShapes(shapes: $shapes, shape: $shape));
+			[$compiled[$shape->getUri()], $next] = $this->compileOne(shapes: $shapes, shape: $shape);
+			$pending = array_merge($pending, $next);
 		}
 
-		return ['shapes' => $compiled];
+		return ['shapes' => (new CompiledShapeLinks())->link(compiled: $compiled)];
 	}//end compile()
 
 	/**
-	 * One shape as an array.
+	 * One shape compiled, with the shapes it leads to: its property shapes and the shapes its components name.
 	 *
 	 * @param Graph    $shapes The shapes graph.
 	 * @param Resource $shape  The shape.
 	 *
-	 * @return array<string, mixed>
+	 * @return array{0: array<string, mixed>, 1: list<Resource>}
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
-	private function shape(Graph $shapes, Resource $shape): array {
-		$path     = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
-		$compiled = null;
-		if ($path instanceof Resource) {
-			$compiled = $this->paths->compile(shapes: $shapes, node: $path);
+	private function compileOne(Graph $shapes, Resource $shape): array {
+		$properties = $shapes->all($shape->getUri(), '<'.self::SH.'property>');
+		$compiled   = $this->shape(shapes: $shapes, shape: $shape, properties: $properties);
+		$next       = array_merge(
+			array_values(array_filter($properties, static fn ($node): bool => $node instanceof Resource)),
+			$this->referencedShapes(shapes: $shapes, constraints: $compiled['constraints'])
+		);
+
+		return [$compiled, $next];
+	}//end compileOne()
+
+	/**
+	 * The shapes a shape-based component of these constraints names (logical, sh:node, sh:qualifiedValueShape).
+	 *
+	 * @param Graph                                                         $shapes      The shapes graph.
+	 * @param list<array{0: string, 1: array<string, list<array<string, string>>>}> $constraints The shape's constraints.
+	 *
+	 * @return list<Resource>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function referencedShapes(Graph $shapes, array $constraints): array {
+		$found = [];
+		foreach ($constraints as [$iri, $parameters]) {
+			foreach ($this->shapeTerms(iri: $iri, parameters: $parameters) as $term) {
+				$found[] = $shapes->resource((string)$term['value']);
+			}
 		}
 
-		$nested = $this->propertyShapes(shapes: $shapes, shape: $shape);
+		return $found;
+	}//end referencedShapes()
+
+	/**
+	 * The shape terms (IRIs and blank nodes) one constraint names, when its component is shape-based.
+	 *
+	 * @param string                                     $iri        The component IRI.
+	 * @param array<string, list<array<string, string>>> $parameters The parameter values per parameter IRI.
+	 *
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function shapeTerms(string $iri, array $parameters): array {
+		$component = $this->registry->component(iri: $iri);
+		if (($component instanceof ShapeBasedComponent) === false) {
+			return [];
+		}
+
+		$terms = [];
+		foreach ($component->shapeParameters() as $parameter) {
+			$terms = array_merge($terms, ($parameters[$parameter] ?? []));
+		}
+
+		return array_values(array_filter($terms, static fn (array $term): bool => in_array(($term['type'] ?? ''), ['uri', 'bnode'], true) === true));
+	}//end shapeTerms()
+
+	/**
+	 * One shape as an array.
+	 *
+	 * @param Graph             $shapes     The shapes graph.
+	 * @param Resource          $shape      The shape.
+	 * @param array<int, mixed> $properties Its sh:property objects.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function shape(Graph $shapes, Resource $shape, array $properties): array {
+		$nested = array_filter($properties, static fn ($node): bool => $node instanceof Resource);
 
 		return [
 			'id'          => $shape->getUri(),
 			'targets'     => $this->targets->targets(shapes: $shapes, shape: $shape),
-			'path'        => $compiled,
+			'path'        => $this->path(shapes: $shapes, shape: $shape),
 			'constraints' => $this->withCompiledPatterns(constraints: $this->registry->declaredBy(shapes: $shapes, shape: $shape)),
 			'properties'  => array_values(array_map(static fn (Resource $node): string => $node->getUri(), $nested)),
+			'messages'    => $this->messages(shapes: $shapes, shape: $shape),
 		];
 	}//end shape()
+
+	/**
+	 * The shape's compiled sh:path, or null for a node shape.
+	 *
+	 * @param Graph    $shapes The shapes graph.
+	 * @param Resource $shape  The shape.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @throws \InvalidArgumentException When the sh:path is not a well-formed path.
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
+	 */
+	private function path(Graph $shapes, Resource $shape): ?array {
+		$path = $shapes->get($shape->getUri(), '<'.self::SH.'path>');
+		if (($path instanceof Resource) === false) {
+			return null;
+		}
+
+		return $this->paths->compile(shapes: $shapes, node: $path);
+	}//end path()
 
 	/**
 	 * Translate each sh:pattern once and keep the PCRE with its parameters.
@@ -158,19 +247,19 @@ final class ShapeCompiler {
 	}//end compiledPattern()
 
 	/**
-	 * The `sh:property` objects of a shape that are nodes.
+	 * The shape's sh:message literals as RDF/PHP terms.
 	 *
 	 * @param Graph    $shapes The shapes graph.
 	 * @param Resource $shape  The shape.
 	 *
-	 * @return array<int, Resource>
+	 * @return list<array<string, string>>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-3.5
 	 */
-	private function propertyShapes(Graph $shapes, Resource $shape): array {
-		return array_filter(
-			$shapes->all($shape->getUri(), '<'.self::SH.'property>'),
-			static fn ($node): bool => $node instanceof Resource
-		);
-	}//end propertyShapes()
+	private function messages(Graph $shapes, Resource $shape): array {
+		$literals = array_filter($shapes->all($shape->getUri(), '<'.self::SH.'message>'), static fn ($node): bool => $node instanceof Literal);
+		return array_values(array_map(static fn (Literal $message): array => $message->toRdfPhp(), $literals));
+	}//end messages()
 
 	/**
 	 * The shapes the graph declares by type, target or path.
@@ -178,6 +267,8 @@ final class ShapeCompiler {
 	 * @param Graph $shapes The shapes graph.
 	 *
 	 * @return array<int, Resource>
+	 *
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	private function declaredShapes(Graph $shapes): array {
 		$found = array_merge($shapes->allOfType(self::SH.'NodeShape'), $shapes->allOfType(self::SH.'PropertyShape'));

@@ -65,16 +65,15 @@ final class LanguageInConstraint implements ConstraintComponent {
 	/**
 	 * {@inheritDoc}
 	 *
-	 * @param ConstraintInput                                  $input      The data graph, the focus node and its value nodes.
-	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values, the list's members.
+	 * @param ConstraintInput $input The data graph, focus node, value nodes and parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
-	public function validate(ConstraintInput $input, array $parameters): array {
-		$ranges = array_map(static fn (array $term): string => strtolower((string)$term['value']), ($parameters[$this->parameters()[0]] ?? []));
+	public function validate(ConstraintInput $input): array {
+		$ranges = array_map(static fn (array $term): string => strtolower((string)$term['value']), ($input->parameters()[$this->parameters()[0]] ?? []));
 
 		return array_values(array_filter($input->values(), fn (Resource|Literal $value): bool => $this->matches(value: $value, ranges: $ranges) === false));
 	}//end validate()

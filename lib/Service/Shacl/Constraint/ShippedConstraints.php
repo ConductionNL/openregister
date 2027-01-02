@@ -25,8 +25,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Shacl\Constraint;
 
 /**
- * The SHACL Core components lane L2 implements, for ConstraintRegistry's
- * default table. A component added here is evaluated for every shape that
+ * The SHACL Core components OpenRegister evaluates, in registry order, for
+ * ConstraintRegistry's default table. A component added here is evaluated for every shape that
  * declares its first parameter.
  *
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
@@ -38,59 +38,9 @@ final class ShippedConstraints {
 	 *
 	 * @return array<int, ConstraintComponent>
 	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
+	 * @spec openspec/changes/shacl-validation/tasks.md#task-2.1
 	 */
 	public function all(): array {
-		return [...self::valueTypes(), ...self::valueRanges(), ...self::stringBased()];
+		return array_merge((new NodeValueConstraints())->all(), (new OtherConstraints())->all());
 	}//end all()
-
-	/**
-	 * The cardinality and value type components.
-	 *
-	 * @return array<int, ConstraintComponent>
-	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
-	 */
-	private static function valueTypes(): array {
-		return [
-			new MinCountConstraint(),
-			new MaxCountConstraint(),
-			new ClassConstraint(),
-			new DatatypeConstraint(),
-			new NodeKindConstraint(),
-		];
-	}//end valueTypes()
-
-	/**
-	 * The value range components, one per bound.
-	 *
-	 * @return array<int, ConstraintComponent>
-	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
-	 */
-	private static function valueRanges(): array {
-		return [
-			new ValueRangeConstraint(parameter: 'minExclusive'),
-			new ValueRangeConstraint(parameter: 'minInclusive'),
-			new ValueRangeConstraint(parameter: 'maxExclusive'),
-			new ValueRangeConstraint(parameter: 'maxInclusive'),
-		];
-	}//end valueRanges()
-
-	/**
-	 * The string-based components.
-	 *
-	 * @return array<int, ConstraintComponent>
-	 *
-	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
-	 */
-	private static function stringBased(): array {
-		return [
-			new MinLengthConstraint(),
-			new MaxLengthConstraint(),
-			new PatternConstraint(),
-			new LanguageInConstraint(),
-			new UniqueLangConstraint(),
-		];
-	}//end stringBased()
 }//end class
