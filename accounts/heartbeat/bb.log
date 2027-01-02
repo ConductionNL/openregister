@@ -3701,3 +3701,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T00:25:39Z bb-3 end reviews dossiq#11381 dossiq#11380 openregister#24408 openregister#24407 stackiq#3750 stackiq#3749 (all APPROVE)
 - 2027-01-02T00:25:39Z bb-3 run-end 33m reason:other: review queue emptied, no story built (story claim on thematiq#3758 released unused; own red PR shillinq#5076 waits on .github re-vendor) stories:none
 2027-01-02T00:20:12Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:27:18Z bb-6 run-end 25m reason:other: review queue held only my own account's PRs; slice PR opened, budget/time used stories:ConductionNL/thematiq#3758,ConductionNL/filinq#3546
+2027-01-02T00:26:15Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:32:48Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
