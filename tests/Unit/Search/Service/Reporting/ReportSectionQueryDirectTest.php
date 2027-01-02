@@ -117,6 +117,42 @@ final class ReportSectionQueryDirectTest extends TestCase {
 		$this->assertSame([1, 3], array_column($data['groups'], 'value'));
 	}//end testAGroupedSectionMayCountDistinctValuesPerGroup()
 
+	public function testAGroupedCountHidesSmallGroupsWhenTheSectionSetsAMinimum(): void {
+		$data = $this->query(['groups' => [['key' => 'a', 'value' => 3], ['key' => 'b', 'value' => 40], ['key' => 'c', 'value' => 9]]])->data(
+			self::source(),
+			['groupBy' => 'kanaal', 'minGroupSize' => 5],
+			self::period()
+		);
+
+		$this->assertSame(['< 5', 40, '< 5'], array_column($data['groups'], 'value'));
+		$this->assertSame([true, null, true], array_map(static fn (array $group): ?bool => $group['suppressed'] ?? null, $data['groups']));
+	}//end testAGroupedCountHidesSmallGroupsWhenTheSectionSetsAMinimum()
+
+	public function testAMinimumGroupSizeIsRefusedBeforeASectionThatCannotHideSmallGroupsRuns(): void {
+		$sections = [
+			'series' => [self::source(), ['type' => 'series', 'interval' => 'month', 'minGroupSize' => 5]],
+			'total' => [self::source(), ['type' => 'total', 'minGroupSize' => 5]],
+			'metric' => [self::source(), ['type' => 'metric', 'expression' => 'COUNT(*)', 'minGroupSize' => 5]],
+			'pivot' => [self::source(), ['groupBy' => 'kanaal', 'columnBy' => 'status', 'minGroupSize' => 5]],
+			'sum' => [self::source(), ['groupBy' => 'kanaal', 'metric' => 'sum', 'field' => 'bedrag', 'minGroupSize' => 5]],
+			'status history' => [
+				new ReportSectionSource(['dataSource' => ['register' => 'zaken', 'schema' => 'case', 'statusHistory' => 'status'], 'dateField' => 'ingediend'], []),
+				['groupBy' => 'kanaal', 'minGroupSize' => 5],
+			],
+		];
+
+		foreach ($sections as $kind => [$source, $section]) {
+			try {
+				$this->query([])->data($source, $section, self::period());
+				$this->fail('A ' . $kind . ' section with minGroupSize must be refused');
+			} catch (InvalidArgumentException $e) {
+				$this->assertStringContainsString('minGroupSize', $e->getMessage(), $kind);
+			}
+
+			$this->assertSame([], $this->sent, 'Nothing runs for a refused ' . $kind . ' section');
+		}
+	}//end testAMinimumGroupSizeIsRefusedBeforeASectionThatCannotHideSmallGroupsRuns()
+
 	public function testATotalMayCountDistinctValuesAndNeedsAField(): void {
 		$data = $this->query(['value' => 4])->data(self::source(), ['type' => 'total', 'metric' => 'count_distinct', 'field' => 'userId'], self::period());
 		$this->assertSame(4, $data['groups'][0]['value']);

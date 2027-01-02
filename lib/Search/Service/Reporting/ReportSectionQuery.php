@@ -86,6 +86,8 @@ class ReportSectionQuery {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function data(ReportSectionSource $source, array $section, ReportPeriod $period, array $sets=[]): array {
+		(new ReportSectionRows())->refuseUnsupportedMinGroupSize(section: $section, statusField: $source->statusField);
+
 		(new ReportInstanceRoute())->runner(instance: $this->readers?->instance, source: $source)?->assertCountable(source: $source, section: $section);
 		$this->assertConditionFields(source: $source, section: $section);
 		$answered = $this->answeredByReader(source: $source, call: ['section' => $section, 'period' => $period]);

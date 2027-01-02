@@ -98,7 +98,9 @@ final class ReportSectionRows {
 	public function shaped(array $groups, array $section): array {
 		$groups = (new ReportGroupShares())->apply(groups: $groups, section: $section);
 
-		return $this->ranked(groups: $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
+		$ranked = $this->ranked(groups: $this->withListedRows(groups: $groups, rows: ($section['rows'] ?? [])), section: $section);
+
+		return $this->withSmallGroupsHidden(groups: $ranked, section: $section);
 	}//end shaped()
 
 	/**
@@ -145,6 +147,40 @@ final class ReportSectionRows {
 	public function assertRanking(array $section, int|string $index): void {
 		(new ReportGroupRanking())->assertSection(section: $section, index: $index);
 	}//end assertRanking()
+
+	/**
+	 * Refuse `minGroupSize` on a section whose kind cannot hide small groups, before it runs.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param string|null          $statusField The status-history field when the section reads one.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the option is malformed or the section kind cannot honour it.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function refuseUnsupportedMinGroupSize(array $section, ?string $statusField): void {
+		(new ReportGroupSuppression())->threshold(section: $section, statusField: $statusField);
+	}//end refuseUnsupportedMinGroupSize()
+
+	/**
+	 * The groups with the figures of small groups hidden, when the section sets `minGroupSize`.
+	 *
+	 * @param array<int, array<string, mixed>> $groups  The groups, listed rows included.
+	 * @param array<string, mixed>             $section The section.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws \InvalidArgumentException When `minGroupSize` is malformed or the section does not count.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function withSmallGroupsHidden(array $groups, array $section): array {
+		$suppression = new ReportGroupSuppression();
+
+		return $suppression->apply(groups: $groups, min: $suppression->threshold(section: $section));
+	}//end withSmallGroupsHidden()
 
 	/**
 	 * A grouped section with a second field, as a cross table (see ReportPivotSection).
