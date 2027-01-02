@@ -1,4 +1,2 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-01T23:56:29Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/launchpad#5403	33601e10e04cb3bc9526c2e04e004a4a10a6a264	-	2027-01-01	feature/test-coverage<-feature/5379/cov-initial-state-contract	docs(kvk): the last two uncovered scenarios of #5379 name what covers them (slic	review
-ConductionNL/pipelinq#7118	603b6acfbf05f91478635dd94d43b160edd2ba9c	-	2027-01-01	feature/test-coverage<-feature/5604/cov-pos-nl-btw-invoice-split	test(pos): the invoice split of a confirmed sale is proven per rate	review
-ConductionNL/pipelinq#7119	aa0d48eaf6e87835aa56c9fa20913579da490efd	-	2027-01-01	feature/test-coverage<-feature/5604/cov-pos-refund-reason-rows	test(pos): the refund detail shows each line's own reason	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T00:53:27Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/opencatalogi#4242	08eae2733b3a3c5144b37b915bfa9290952850fc	-	2027-01-02	feature/test-coverage<-feature/4222/cov-woo-transparency	test(woo): three woo-transparency scenarios name the tests that cover them	review
