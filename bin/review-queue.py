@@ -50,8 +50,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ST = os.environ.get("STATE_DIR") or os.path.dirname(HERE)
 REPOS = ("openregister opencatalogi integriq filinq thematiq launchpad stackiq larpinq dossiq pipelinq shillinq learniq "
          "portaliq decidiq buildiq keepiq hermiq humaniq versioniq planninq hydra design-system workspace-demo "
-         "nextcloud-vue").split()
+         "nextcloud-vue tables").split()
 NEVER = {"zaakafhandelapp", "softwarecatalogus", "Softwarecatalogus", ".github"}
+# The Nextcloud Tables prototype (ConductionNL/tables) lands its work on proto/integration, from fix/, feature/ and proto/
+# branches; it had 15 review-fix PRs waiting with no reviewer because the queue only knew main and the streams (Ruben,
+# 2 Jan 2027: "the nextcloud tables session is urgently waiting on reviews").
+PROTO_BASES = ("proto/integration",)
+PROTO_HEAD = re.compile(r"^(fix|feature|proto)/")
+
+
+def accepted(r, b, h):
+    """Is a PR from head h into base b in repo r one the pool reviews and merges?"""
+    live = "development" if r == "nextcloud-vue" else "main"
+    if r == "tables":
+        return b in PROTO_BASES and bool(PROTO_HEAD.match(h))
+    return (b == live and INTO_MAIN.match(h) is not None) or STREAMS.match(b) is not None
 STREAMS = re.compile(r"^feature/(test-coverage|performance|refactoring)$")
 INTO_MAIN = re.compile(r"^(feature|hotfix|dependabot)/|^release/v")
 HEAD_LINE = re.compile(r"^Head:\s*([0-9a-f]{7,40})\b", re.M | re.I)
@@ -405,7 +418,7 @@ def candidates(repos):
             if any(l["name"] in ("hold", "status:needs-ruben") for l in pr["labels"]):
                 continue
             b, h = pr["base"]["ref"], pr["head"]["ref"]
-            if (b == live and INTO_MAIN.match(h)) or STREAMS.match(b):
+            if accepted(r, b, h):
                 yield r, pr
 
 
@@ -416,7 +429,7 @@ def searched(repos, seed=""):
     trusted = authors()
     items = []
     # One search per base: an org-wide search returns the oldest PRs of repos outside the fleet first.
-    for base in ("feature/test-coverage", "feature/refactoring", "feature/performance", "main", "development"):
+    for base in ("feature/test-coverage", "feature/refactoring", "feature/performance", "main", "development") + PROTO_BASES:
         # Newest first: the oldest unreviewed PRs into main are repos outside the fleet and pre-pool lane PRs, so two
         # pages oldest-first left nothing after filtering while 578 fleet PRs into main waited (28 Dec 2026).
         for page in (1, 2, 3):
@@ -432,7 +445,7 @@ def searched(repos, seed=""):
     # queue, and the review:none search above never finds an approved one, so they sat forever (29 Dec 2026: 2,977 open
     # PRs approved, most of them into main conflicting after the refactoring promotions). Offered as kind conflict.
     approved = []
-    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance", "development"):
+    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance", "development") + PROTO_BASES:
         try:
             res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:approved+base:{base}"
                      f"&sort=created&order=asc&per_page=100")
@@ -443,7 +456,7 @@ def searched(repos, seed=""):
     items += approved
     # Change requests nobody answers (their author account is out of tokens): offered as kind changes, oldest first.
     changes = []
-    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance", "development"):
+    for base in ("main", "feature/refactoring", "feature/test-coverage", "feature/performance", "development") + PROTO_BASES:
         try:
             res = gh(f"search/issues?q=org:{ORG}+is:pr+is:open+draft:false+review:changes_requested+base:{base}"
                      f"&sort=updated&order=asc&per_page=100")
@@ -487,7 +500,7 @@ def searched(repos, seed=""):
             pr["_kind"] = "conflict"
         elif (r, n) in changes_numbers:
             pr["_kind"] = "changes"
-        if pr["state"] == "open" and not pr["draft"] and ((b == live and INTO_MAIN.match(h)) or STREAMS.match(b)):
+        if pr["state"] == "open" and not pr["draft"] and accepted(r, b, h):
             yield r, pr
 
 
