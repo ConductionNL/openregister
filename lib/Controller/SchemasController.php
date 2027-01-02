@@ -91,7 +91,7 @@ use OCA\OpenRegister\Service\Schemas\ReferenceFilterException;
 use OCA\OpenRegister\Service\Schemas\ReferenceFilterOperandGuard;
 use OCA\OpenRegister\Service\Schemas\SchemaCacheHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SemanticRoleHandlerInterface;
-use OCA\OpenRegister\Service\SemanticTypeResolverInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\LastAdministratorGuard;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCP\AppFramework\Controller;

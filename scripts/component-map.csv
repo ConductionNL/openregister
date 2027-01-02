@@ -5309,7 +5309,6 @@ Service/SearchTrailServiceInterface.php,,Service,,,,,Compliance
 Service/SearchTrailStatistics.php,,Service,,,,,Compliance
 Service/SearchTrailUserAgentParser.php,,Service,,,,,Compliance
 Service/SemanticTypeQuery.php,,Service,,,,,Core
-Service/SemanticTypeResolverInterface.php,,Service,,,,,Core
 Service/SequenceScope.php,,Service,,,,,Processes
 Service/SequenceServiceInterface.php,,Service,,,,,Processes
 Service/ServiceBootstrap.php,,Service,,,,,Core

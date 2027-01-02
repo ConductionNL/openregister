@@ -714,7 +714,6 @@ final class CoreServiceBindings {
 		UniqueConstraintEvaluatorInterface::class => UniqueConstraintEvaluator::class,
 		ObjectSearchResultFormatterInterface::class => ObjectSearchResultFormatter::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface::class => ObjectSearchResultFormatter::class,
-		SemanticTypeResolverInterface::class => SemanticTypeResolver::class,
 		CoreSemanticTypeResolverInterface::class => SemanticTypeResolver::class,
 		RegisterSerializerInterface::class => RegisterSerializer::class,
 		SharedMasterDataServiceInterface::class => SharedMasterDataService::class,

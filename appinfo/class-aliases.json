@@ -2081,6 +2081,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\SemanticTypeResolverInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticTypeResolverInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\SchemaApplicationMigratorInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaApplicationMigratorInterface",
 			"eager": false,
