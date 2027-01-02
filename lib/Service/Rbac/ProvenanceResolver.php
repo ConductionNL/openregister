@@ -316,13 +316,27 @@ class ProvenanceResolver {
 			return ['action' => $action, 'granted' => true, 'source' => self::SOURCE_ROLE] + $viaRole + ['declaredAt' => $level];
 		}
 
+		return $this->slotGrantInLevel(level: $level, block: $block, action: $action, options: $options);
+	}//end grantInLevel()
+
+	/**
+	 * The grant half of the record when a level grants the verb through a slot the caller holds.
+	 *
+	 * @param string               $level   The level's name.
+	 * @param array<string, mixed> $block   The level's rule block.
+	 * @param string               $action  The verb.
+	 * @param ProvenanceOptions    $options What the resolver was given: the role definitions and the held slots.
+	 *
+	 * @return array<string, mixed>|null The grant half of the record, or null when no held slot grants it.
+	 */
+	private function slotGrantInLevel(string $level, array $block, string $action, ProvenanceOptions $options): ?array {
 		$viaSlot = $this->slotGrantIn(entries: ($block[$action] ?? null), heldSlots: self::slotsReadAt(level: $level, heldSlots: $options->heldSlots));
-		if ($viaSlot !== null) {
-			return ['action' => $action, 'granted' => true, 'source' => self::SOURCE_SLOT] + $viaSlot + ['role' => null, 'declaredAt' => $level];
+		if ($viaSlot === null) {
+			return null;
 		}
 
-		return null;
-	}//end grantInLevel()
+		return ['action' => $action, 'granted' => true, 'source' => self::SOURCE_SLOT] + $viaSlot + ['role' => null, 'declaredAt' => $level];
+	}//end slotGrantInLevel()
 
 	/**
 	 * The names of the roles whose definition carries the action.

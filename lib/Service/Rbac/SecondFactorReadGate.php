@@ -233,12 +233,7 @@ final class SecondFactorReadGate {
 	 */
 	private function registerScope(Schema $schema): string {
 		try {
-			foreach ($this->registers->getAllRegisterIdsWithSchema(schemaId: (int)$schema->getId()) as $registerId) {
-				$register = $this->registers->find(id: $registerId, _rbac: false, _multitenancy: false);
-				if (self::declares(configuration: $register->getConfiguration()) === true) {
-					return sprintf("register '%s'", (string)$register->getTitle());
-				}
-			}
+			return $this->declaringRegisterScope(schema: $schema);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[SecondFactorReadGate] The registers of a schema could not be read; requiring a second factor (fail-closed)',
@@ -246,7 +241,25 @@ final class SecondFactorReadGate {
 			);
 			return sprintf("schema '%s'", (string)$schema->getTitle());
 		}
+	}//end registerScope()
+
+	/**
+	 * The first register holding the schema that declares the requirement.
+	 *
+	 * @param Schema $schema The schema, with an id.
+	 *
+	 * @return string `register '<title>'`, or '' when no register holding the schema declares it.
+	 *
+	 * @throws Throwable When the registers cannot be read.
+	 */
+	private function declaringRegisterScope(Schema $schema): string {
+		foreach ($this->registers->getAllRegisterIdsWithSchema(schemaId: (int)$schema->getId()) as $registerId) {
+			$register = $this->registers->find(id: $registerId, _rbac: false, _multitenancy: false);
+			if (self::declares(configuration: $register->getConfiguration()) === true) {
+				return sprintf("register '%s'", (string)$register->getTitle());
+			}
+		}
 
 		return '';
-	}//end registerScope()
+	}//end declaringRegisterScope()
 }//end class
