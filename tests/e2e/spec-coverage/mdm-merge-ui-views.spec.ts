@@ -27,6 +27,7 @@ const SCHEMA = { id: 9302, title: 'E2E client' }
 const OTHER_SCHEMA = { id: 9402, title: 'E2E supplier' }
 
 const PAIR = {
+	id: 'client-survivor:client-duplicate',
 	objectA: 'client-survivor',
 	objectB: 'client-duplicate',
 	score: 0.95,
@@ -179,7 +180,7 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 					: {
 							items: [
 								PAIR,
-								{ ...PAIR, objectA: 'other-a', objectB: 'other-b' },
+								{ ...PAIR, id: 'other-a:other-b', objectA: 'other-a', objectB: 'other-b' },
 							],
 							total: 2,
 							limit: 20,
@@ -195,11 +196,11 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 		})
 		await open(page, `/duplicates${scoped}`)
 
-		const rows = page.getByTestId('mdm-duplicate-row')
+		const rows = page.getByTestId('cn-object-row')
 		await expect(rows).toHaveCount(2, { timeout: 15_000 })
-		await expect(rows.nth(0).getByTestId('mdm-merge-launch')).toHaveText('Merge')
-		await expect(rows.nth(1).getByTestId('mdm-merge-launch')).toHaveText('Merge')
-		await rows.nth(0).getByTestId('mdm-merge-launch').click()
+		await expect(rows.nth(0).getByRole('button', { name: 'Merge' })).toHaveText('Merge')
+		await expect(rows.nth(1).getByRole('button', { name: 'Merge' })).toHaveText('Merge')
+		await rows.nth(0).getByRole('button', { name: 'Merge' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Merge objects' })
 		await expect(dialog).toBeVisible()
@@ -247,7 +248,7 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 			},
 		})
 		// The list is read again and no longer holds the merged pair.
-		await expect(page.getByText('No duplicate candidates found')).toBeVisible()
+		await expect(page.getByText('No candidate pairs were detected for this register and schema')).toBeVisible()
 	})
 
 	/**
@@ -264,7 +265,7 @@ test.describe('mdm-merge-ui — merge wizard and merge operations', () => {
 			},
 		})
 		await open(page, `/duplicates${scoped}`)
-		await page.getByTestId('mdm-merge-launch').click()
+		await page.getByRole('button', { name: 'Merge' }).click()
 
 		const dialog = page.getByRole('dialog', { name: 'Merge objects' })
 		await expect(

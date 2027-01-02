@@ -23,7 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\MigrationPackDefinitionsInterface;
-use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializerInterface;
 
