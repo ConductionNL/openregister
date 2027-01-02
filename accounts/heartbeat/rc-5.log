@@ -293,3 +293,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T22:30:18Z rc-5 run-end 35m reason:other: review queue empty after resolving the pipelinq promotion conflict; GitHub search hit a secondary rate limit twice and repeated next returned my own claimed story, so I picked coverage stories by hand; auto mode bounced combined commit/push calls so I split them stories:ConductionNL/dossiq#11364,ConductionNL/filinq#3522,ConductionNL/filinq#3524,ConductionNL/filinq#3520,ConductionNL/opencatalogi#4223
 2027-01-01T22:32:52Z rc-5 end review ConductionNL/filinq#3576 APPROVE posted (small test-coverage PR)
 2027-01-01T23:57:02Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:03:13Z rc-5 end review ConductionNL/thematiq#4723 APPROVE posted (re-review of fixed head)
