@@ -73,6 +73,13 @@ final class ObjectNotePosting {
 	private readonly ObjectNoteRetirement $retirement;
 
 	/**
+	 * Finds a note a step names by its own id.
+	 *
+	 * @var ObjectNoteById
+	 */
+	private readonly ObjectNoteById $byId;
+
+	/**
 	 * Reads the notes an object already has.
 	 *
 	 * @var ObjectNotePresenceReader
@@ -90,6 +97,7 @@ final class ObjectNotePosting {
 		private readonly string $mode=self::WRITE,
 	) {
 		$this->retirement = new ObjectNoteRetirement(notes: $notes, simulate: $mode === self::SIMULATE);
+		$this->byId       = new ObjectNoteById();
 		$this->reader     = new ObjectNotePresenceReader(notes: $notes, retirement: $this->retirement);
 	}//end __construct()
 
@@ -115,13 +123,32 @@ final class ObjectNotePosting {
 
 		$writer = $author();
 		$saved  = $this->created(draft: $this->draftOf(note: $note, author: $writer), author: $writer);
+		$noteId = (int)($saved['id'] ?? 0);
+		$this->claimed(note: $note, noteId: $noteId);
 
-		if ($note['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
-			$this->present[$note['uuid']]['ids'][$note['externalId']] = (int)($saved['id'] ?? 0);
+		return ['outcome' => 'created', 'noteId' => $noteId];
+	}//end post()
+
+	/**
+	 * Record a created note under its id, and in `noteId` mode mark it with its own id first.
+	 *
+	 * @param array $note   The note as the step gave it.
+	 * @param int   $noteId The created note.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/object-note-by-note-id/specs/flow-object-notes-and-follows/spec.md
+	 */
+	private function claimed(array $note, int $noteId): void {
+		$owned = $this->byId->owned(note: $note, noteId: $noteId);
+		if ($owned['externalId'] !== $note['externalId']) {
+			$this->linked(noteId: $noteId, source: $owned['source']);
 		}
 
-		return ['outcome' => 'created', 'noteId' => (int)($saved['id'] ?? 0)];
-	}//end post()
+		if ($owned['externalId'] !== null && isset($this->present[$note['uuid']]) === true) {
+			$this->present[$note['uuid']]['ids'][$owned['externalId']] = $noteId;
+		}
+	}//end claimed()
 
 	/**
 	 * The outcome for a note the step does not write: a comment the source deleted
@@ -136,10 +163,10 @@ final class ObjectNotePosting {
 	 */
 	private function known(array $note, Closure $author): ?array {
 		if (($note['deleted'] ?? false) === true) {
-			return $this->retirement->retire(note: $note, ids: $this->presentOn(uuid: $note['uuid'])['ids']);
+			return $this->retirement->retire(note: $note, ids: $this->byId->ids(note: $note, present: $this->presentOn(uuid: $note['uuid'])));
 		}
 
-		if ($note['dedupe'] !== 'none' && $this->consume(note: $note, dedupe: $note['dedupe']) === true) {
+		if ($note['dedupe'] !== 'none' && $this->consume(note: $note) === true) {
 			return $this->presentOrSynced(note: $note);
 		}
 
@@ -156,9 +183,9 @@ final class ObjectNotePosting {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-brings-a-synced-notes-text-in-line-with-its-source-req-syn-007
 	 */
 	private function presentOrSynced(array $note): array {
-		$noteId = ($this->present[$note['uuid']]['ids'][$note['externalId'] ?? ''] ?? null);
+		$noteId = ($this->byId->ids(note: $note, present: $this->presentOn(uuid: $note['uuid']))[$note['externalId'] ?? ''] ?? null);
 		if (($note['sync'] ?? false) !== true || is_int($noteId) === false || $noteId <= 0) {
-			return ['outcome' => 'present', 'noteId' => null];
+			return ['outcome' => 'present', 'noteId' => $this->byId->named(note: $note, present: $this->presentOn(uuid: $note['uuid']))];
 		}
 
 		$synced = $this->synced(noteId: $noteId, note: $note);
@@ -190,7 +217,7 @@ final class ObjectNotePosting {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md
 	 */
 	private function adopted(array $note, Closure $author): ?array {
-		if (in_array(($note['adopt'] ?? false), [true, 'only'], true) === false || $note['externalId'] === null) {
+		if (in_array(($note['adopt'] ?? false), [true, 'only'], true) === false || $this->byId->linkable(note: $note) === false) {
 			return null;
 		}
 
@@ -239,10 +266,13 @@ final class ObjectNotePosting {
 	 * @spec openspec/changes/synced-notes/specs/flow-object-notes-and-follows/spec.md#requirement-a-sync-adopts-a-cut-off-note-as-the-first-part-of-a-long-comment-req-syn-015
 	 */
 	private function adopt(array $note, int $noteId): array {
-		$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
-		$this->linked(noteId: $noteId, source: $source);
 		unset($this->present[$note['uuid']]['unlinked'][$noteId]);
-		$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
+		$note = $this->byId->owned(note: $note, noteId: $noteId);
+		if ($note['externalId'] !== null) {
+			$source = (($note['source'] ?? null) ?? NoteSource::fromArray(raw: ['externalId' => $note['externalId']]));
+			$this->linked(noteId: $noteId, source: $source);
+			$this->present[$note['uuid']]['ids'][$note['externalId']] = $noteId;
+		}
 		if ((new ObjectNoteAdoption())->sameReading(one: ($this->present[$note['uuid']]['texts'][$noteId] ?? ''), other: $note['message']) === false) {
 			$this->synced(noteId: $noteId, note: $note);
 		}
@@ -325,15 +355,15 @@ final class ObjectNotePosting {
 	/**
 	 * Whether the object already has the note; a message match is used up by the check.
 	 *
-	 * @param array{uuid: string, message: string, externalId: ?string} $note   The note.
-	 * @param string                                                    $dedupe `externalId` or `message`.
+	 * @param array{uuid: string, message: string, externalId: ?string, dedupe: string} $note The note, with the step's dedupe mode.
 	 *
 	 * @return bool True when the object has it.
 	 */
-	private function consume(array $note, string $dedupe): bool {
+	private function consume(array $note): bool {
 		$present = $this->presentOn(uuid: $note['uuid']);
-		if ($dedupe === 'externalId') {
-			return $note['externalId'] !== null && isset($present['ids'][$note['externalId']]) === true;
+		$known   = $this->byId->known(note: $note, present: $present);
+		if ($known !== null) {
+			return $known;
 		}
 
 		if (($present['messages'][$note['message']] ?? 0) > 0) {
@@ -377,7 +407,9 @@ final class ObjectNotePosting {
 			return ['synced' => ($this->present[$note['uuid']]['texts'][$noteId] ?? null) !== $note['message']];
 		}
 
-		return $this->notes->syncNote(noteId: $noteId, draft: $this->linkedDraft(note: $note));
+		$draft = $this->linkedDraft(note: $this->byId->owned(note: $note, noteId: $noteId));
+
+		return $this->notes->syncNote(noteId: $noteId, draft: $draft);
 	}//end synced()
 
 	/**

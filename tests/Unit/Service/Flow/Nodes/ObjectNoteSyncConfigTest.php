@@ -61,9 +61,9 @@ class ObjectNoteSyncConfigTest extends TestCase {
 			'map entry' => [['visibilityMap' => ['a' => 'secret']], 'Each "visibilityMap" entry is one of: internal, public.'],
 			'map entry object' => [['visibilityMap' => ['a' => ['visibility' => 'secret']]], 'Each "visibilityMap" entry is one of: internal, public.'],
 			'adopt mode' => [['adopt' => 'maybe'], '"adopt" is true, false or "only".'],
-			'adopt without dedupe' => [['adopt' => true], 'A note step that adopts existing notes skips by source id: set "dedupe" to "externalId".'],
+			'adopt without dedupe' => [['adopt' => true], 'A note step that adopts existing notes skips by source id: set "dedupe" to "externalId" or "noteId".'],
 			'sync not bool' => [['sync' => 'yes'], '"sync" is true or false.'],
-			'sync without dedupe' => [['sync' => true], 'A note step that syncs notes skips by source id: set "dedupe" to "externalId".'],
+			'sync without dedupe' => [['sync' => true], 'A note step that syncs notes skips by source id: set "dedupe" to "externalId" or "noteId".'],
 			'metadata not map' => [['metadata' => 'x'], '"metadata" is a map of names to templates.'],
 		];
 	}

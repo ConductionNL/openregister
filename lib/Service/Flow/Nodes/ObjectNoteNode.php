@@ -83,7 +83,7 @@ class ObjectNoteNode implements
 	 *
 	 * @var array<int, string>
 	 */
-	public const DEDUPE = ['none', 'externalId', 'message'];
+	public const DEDUPE = ['none', 'externalId', 'message', 'noteId'];
 
 	/**
 	 * The note visibilities a step may ask for.
@@ -205,7 +205,7 @@ class ObjectNoteNode implements
 		return [
 			'uuid', 'message', 'visibility', 'externalId', 'dedupe', 'author',
 			'authorName', 'unknownAuthor', 'sourceSystem', 'sourceUrl', 'sourceVersion', 'metadata', 'createdAt', 'failFast',
-			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'adoptText', 'sync', 'deleted',
+			'sourceVisibility', 'visibilityMap', 'adopt', 'adoptAuthor', 'adoptText', 'sync', 'deleted', 'noteId',
 		];
 	}//end configKeys()
 
