@@ -207,3 +207,4 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2027-01-02T11:09:45Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T11:23:59Z rn-6 end reviews: decidiq#3802, pipelinq#7250, pipelinq#7249, portaliq#6397, dossiq#11564 approved; dossiq#11549 accepted
 - 2027-01-02T11:23:59Z rn-6 run-end 14m reason:other: context growing after 6 reviews; promotion PR portaliq#6396 refused by pool-body (its head branch is not recognised as a promotion, Hydra Gates still queued) and unclaimed stories:none
+2027-01-02T12:09:47Z rn-6 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
