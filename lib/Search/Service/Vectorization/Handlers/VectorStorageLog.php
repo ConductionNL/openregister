@@ -29,6 +29,8 @@ use Psr\Log\LoggerInterface;
 
 /**
  * Writes the debug, info and error lines of storing a vector.
+ *
+ * @spec openspec/specs/vector-embeddings/spec.md
  */
 class VectorStorageLog {
 	/**
@@ -47,6 +49,8 @@ class VectorStorageLog {
 	 * @param StoredVector $vector The vector.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function storing(StoredVector $vector): void {
 		$this->logger->debug(
@@ -68,6 +72,8 @@ class VectorStorageLog {
 	 * @param int          $vectorId The ID of the inserted row.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function stored(StoredVector $vector, int $vectorId): void {
 		$this->logger->info(
@@ -88,6 +94,8 @@ class VectorStorageLog {
 	 * @param Exception    $error  The failure.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/vector-embeddings/spec.md
 	 */
 	public function storeFailure(StoredVector $vector, Exception $error): void {
 		$this->logger->error(
