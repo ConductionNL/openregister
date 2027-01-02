@@ -2336,3 +2336,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T06:40:23Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T06:47:20Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:56:48Z cx-1 end ConductionNL/openregister#23648 last 2 ObjectService units within 15 lines, PR #24541
+2027-01-02T06:54:46Z cx-8 end ConductionNL/openregister#23682 all 8 units within size on feature/23682/size-rbac (1a98fcdd63), 2 new helpers still over the interfacing bound, claim kept (the run-end line above at 33m was written early by mistake; this one replaces it)
+- 2027-01-02T06:54:46Z cx-8 run-end 40m reason:other: time used; reviews openregister#24515 CHANGES, #24513 #24507 #24502 APPROVE; #24395 conflict noted and released stories:ConductionNL/openregister#23682
+2027-01-02T06:53:28Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:54:19Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
