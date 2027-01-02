@@ -50,7 +50,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EmlParser;
 use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionHandler;
 use OCA\OpenRegister\Files\Service\TextExtraction\PdfExtractor;
 use OCA\OpenRegister\Files\Service\TextExtraction\SpreadsheetExtractor;
-use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionReaders;
+use OCA\OpenRegister\Files\Service\TextExtraction\TextExtractionSources;
 use OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor;
 use OCA\OpenRegister\Files\Service\TextExtractionService;
 use OCA\OpenRegister\Service\File\ArchiveBounds;
@@ -274,8 +274,8 @@ class ArchiveMemberExtractionTest extends TestCase {
 			new PdfExtractor($logger),
 			new WordExtractor($logger)
 		);
-		$readers = $args[3];
-		$args[3] = new TextExtractionReaders($readers->emlParser, $readers->spreadsheetExtractor, $readers->pdfExtractor, $readers->wordExtractor, $this->extractor());
+		$sources = $args[0];
+		$args[0] = new TextExtractionSources($sources->storage, $sources->objects, archives: $this->extractor());
 
 		(new TextExtractionService(...$args))->extractFile(77);
 	}//end extract()

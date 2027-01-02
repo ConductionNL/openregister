@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
@@ -115,9 +116,16 @@ class AccessLinkReaderDraftEdgesTest extends TestCase {
 				users: $this->createMock(IUserManager::class),
 				drafts: $this->drafts
 			),
-			filters: new AccessLinkReaderFilters(schemas: $schemas, properties: $properties, timeline: $timeline),
-			logger: new NullLogger(),
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			filters: new AccessLinkReaderFilters(
+				schemas: $schemas,
+				properties: $properties,
+				timeline: $timeline,
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			),
+			fileFinder: new AccessLinkFileFinder(
+				logger: new NullLogger()
+			),
+			logger: new NullLogger()
 		);
 	}//end setUp()
 

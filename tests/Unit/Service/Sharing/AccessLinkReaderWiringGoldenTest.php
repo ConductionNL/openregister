@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Service\Sharing\AccessLinkReaderFilters;
@@ -110,16 +111,19 @@ class AccessLinkReaderWiringGoldenTest extends TestCase {
 			sources: new AccessLinkReaderSources(
 				objects: $objects,
 				subjects: new AccessLinkSubject(),
-				restrictions: $restrictions,
 				users: $this->minters()
 			),
 			filters: new AccessLinkReaderFilters(
 				schemas: $schemas,
 				properties: $this->properties,
-				timeline: $this->timeline
+				timeline: $this->timeline,
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
-			logger: $this->createMock(LoggerInterface::class),
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			fileFinder: new AccessLinkFileFinder(
+				logger: $this->createMock(LoggerInterface::class),
+				restrictions: $restrictions
+			),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
 

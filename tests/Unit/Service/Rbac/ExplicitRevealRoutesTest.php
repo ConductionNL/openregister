@@ -204,11 +204,11 @@ class ExplicitRevealRoutesTest extends TestCase {
 		$rbac->method('filterReadableProperties')->willReturnArgument(1);
 		$schemas = $this->createMock(SchemaMapper::class);
 		$schemas->method('find')->willReturn($this->schema());
-		$filters = new AccessLinkReaderFilters(schemas: $schemas, properties: $rbac, timeline: $this->createMock(ObjectTimelineInterface::class));
+		$filters = new AccessLinkReaderFilters(schemas: $schemas, properties: $rbac, timeline: $this->createMock(ObjectTimelineInterface::class), masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks());
 		$objects = $this->createMock(ObjectService::class);
 		$objects->method('runAsAnonymous')->willReturnCallback(static fn (callable $operation): mixed => $operation());
 		$sources = new AccessLinkReaderSources(objects: $objects, subjects: new AccessLinkSubject());
-		$reader = new AccessLinkProjector(sources: $sources, filters: $filters, logger: $this->createMock(LoggerInterface::class), masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks());
+		$reader = new AccessLinkProjector(sources: $sources, filters: $filters, logger: $this->createMock(LoggerInterface::class));
 		$object = new ObjectEntity();
 		$object->setSchema('7');
 		$object->setObject(['citizenServiceNumber' => self::BSN]);

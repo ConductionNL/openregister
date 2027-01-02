@@ -56,10 +56,8 @@ final readonly class OpenAnonymiserTransport {
 	 */
 	public function analyzeCall(array $requestBody, ?TextDisclosureSource $source): AnalyzeCall {
 		return new AnalyzeCall(
-			url: $this->endpoint.'/api/v1/analyze',
+			endpoint: new AnalyzeEndpoint(url: $this->endpoint.'/api/v1/analyze', serviceName: 'OpenAnonymiser', extraHeaders: $this->authHeaders),
 			requestBody: $requestBody,
-			serviceName: 'OpenAnonymiser',
-			extraHeaders: $this->authHeaders,
 			source: $source
 		);
 	}//end analyzeCall()
