@@ -97,15 +97,10 @@ final class CompiledShapes {
 			return $this->request[$key];
 		}
 
-		$cached = $this->cache->get($key);
-		if (is_array($cached) === true && is_array($cached['shapes'] ?? null) === true) {
-			// The cache holds only what compile() wrote under this key.
-			// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
-			/** @var array{shapes: array<string, array<string, mixed>>} $compiled */
-			$compiled             = ['shapes' => $cached['shapes']];
-			$this->request[$key] = $compiled;
-
-			return $compiled;
+		$cached = $this->cached(key: $key);
+		if ($cached !== null) {
+			$this->request[$key] = $cached;
+			return $cached;
 		}
 
 		$compiled = $this->compiler->compile(shapes: ShapeGraph::fromSlices(slices: $slices)->graph);
@@ -114,4 +109,25 @@ final class CompiledShapes {
 
 		return $compiled;
 	}//end for()
+
+	/**
+	 * The compiled shapes the distributed cache holds under a key.
+	 *
+	 * @param string $key The cache key.
+	 *
+	 * @return array{shapes: array<string, array<string, mixed>>}|null The compiled shapes, or null when the cache holds none.
+	 */
+	private function cached(string $key): ?array {
+		$cached = $this->cache->get($key);
+		if (is_array($cached) === false || is_array($cached['shapes'] ?? null) === false) {
+			return null;
+		}
+
+		// The cache holds only what compile() wrote under this key.
+		// phpcs:ignore Squiz.Commenting.InlineComment.DocBlock -- Psalm only reads @var from a /** */ block.
+		/** @var array{shapes: array<string, array<string, mixed>>} $compiled */
+		$compiled = ['shapes' => $cached['shapes']];
+
+		return $compiled;
+	}//end cached()
 }//end class
