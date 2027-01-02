@@ -40,6 +40,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\GroupRecipients::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\WatcherRecipients::class)]
 final class NotificationRecipientResolverExpressionTest extends TestCase {
@@ -124,7 +125,7 @@ final class NotificationRecipientResolverExpressionTest extends TestCase {
 	private function resolve(NotificationRecipientResolver $resolver, string $tag, ?ObjectEntity $object): array {
 		return $resolver->resolveFromSource(
 			recipientsSpec: [['kind' => 'expression', 'resolver' => $tag]],
-			source: new RecipientSource(data: [], object: $object, context: ['trigger' => 'created'], roleGroups: [])
+			source: new RecipientSource(data: [], object: $object, context: ['trigger' => 'created'])
 		);
 	}//end resolve()
 

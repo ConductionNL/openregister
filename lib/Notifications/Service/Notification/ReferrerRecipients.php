@@ -143,7 +143,7 @@ class ReferrerRecipients {
 	private static function against(array $entry, RecipientSource $source, Closure $nested): Closure {
 		return static fn (ObjectEntity $referrer): array => $nested(
 			(array)($entry['recipients'] ?? []),
-			new RecipientSource(data: ($referrer->getObject() ?? []), object: $referrer, context: $source->context, roleGroups: [])
+			new RecipientSource(data: ($referrer->getObject() ?? []), object: $referrer, context: $source->context)
 		);
 	}//end against()
 

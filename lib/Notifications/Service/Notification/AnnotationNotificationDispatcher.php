@@ -801,8 +801,10 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			data: $firing->data,
 			object: $firing->object,
 			context: $firing->context,
-			roleGroups: $this->roleGroupsFor(schema: $firing->schema),
-			actorUid: $this->actorUid()
+			scope: new RecipientScope(
+				roleGroups: $this->roleGroupsFor(schema: $firing->schema),
+				actorUid: $this->actorUid()
+			)
 		);
 	}//end recipientSourceOf()
 

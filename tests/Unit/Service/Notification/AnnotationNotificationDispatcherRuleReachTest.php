@@ -107,6 +107,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(NotificationRunTally::class)]
 #[UsesClass(RecipientDelivery::class)]
 #[UsesClass(RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 #[CoversClass(RuleReachRecorder::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]

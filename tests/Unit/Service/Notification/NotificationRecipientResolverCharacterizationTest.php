@@ -140,7 +140,7 @@ class NotificationRecipientResolverCharacterizationTest extends TestCase {
 					data: ['assignee' => 'anna', 'ghost' => 'nobody', 'empty' => '', 'num' => 5, 'rel' => ['bram', 'nobody'], 'relOne' => 'chris'],
 					object: $object,
 					context: ['trigger' => 'created'],
-					roleGroups: ($case['roleGroups'] ?? [])
+					scope: new \OCA\OpenRegister\Notifications\Service\Notification\RecipientScope(roleGroups: ($case['roleGroups'] ?? []))
 				)
 			);
 		} catch (\Throwable $e) {

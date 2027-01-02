@@ -50,6 +50,7 @@ use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 #[UsesClass(ReadableRecipients::class)]
 #[UsesClass(ReadTarget::class)]
 #[UsesClass(RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(Register::class)]
@@ -156,7 +157,7 @@ class NotificationRecipientResolverReferrersTest extends TestCase {
 	}
 
 	private function source(ObjectEntity $object): RecipientSource {
-		return new RecipientSource(data: ($object->getObject() ?? []), object: $object, context: [], roleGroups: []);
+		return new RecipientSource(data: ($object->getObject() ?? []), object: $object, context: []);
 	}
 
 	public function testTheObjectsReferringToTheTriggeringOneAreReached(): void {

@@ -89,6 +89,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientDelivery::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleAudience::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleMessageRenderer::class)]
