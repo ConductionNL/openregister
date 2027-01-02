@@ -32,22 +32,42 @@ namespace OCA\OpenRegister\Service;
 final class IdentifierSchemeMigrationRequest {
 
 	/**
+	 * The register of the objects.
+	 *
+	 * @var integer
+	 */
+	public readonly int $registerId;
+
+	/**
+	 * The schema whose property's format changed.
+	 *
+	 * @var integer
+	 */
+	public readonly int $schemaId;
+
+	/**
+	 * The generated identifier property.
+	 *
+	 * @var string
+	 */
+	public readonly string $property;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param int         $registerId     The register of the objects.
-	 * @param int         $schemaId       The schema whose property's format changed.
-	 * @param string      $property       The generated identifier property.
-	 * @param string      $previousFormat The format the identifiers were issued in.
-	 * @param string|null $startedBy      Who starts it.
+	 * @param IdentifierSchemeProperty $target         The register, schema and identifier property to rewrite.
+	 * @param string                   $previousFormat The format the identifiers were issued in.
+	 * @param string|null              $startedBy      Who starts it.
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-second-human-identifier-reserved-values-and-a-scheme-change-as-a-migration-req-gid-006
 	 */
 	public function __construct(
-		public readonly int $registerId,
-		public readonly int $schemaId,
-		public readonly string $property,
+		IdentifierSchemeProperty $target,
 		public readonly string $previousFormat,
 		public readonly ?string $startedBy=null,
 	) {
+		$this->registerId = $target->registerId;
+		$this->schemaId   = $target->schemaId;
+		$this->property   = $target->property;
 	}//end __construct()
 }//end class
