@@ -129,3 +129,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T09:59:42Z bb-1 end ConductionNL/.github#1628 reviewed tables#194, APPROVE 0/1/3
 2027-01-02T10:01:24Z bb-1 end ConductionNL/stackiq#3731 released not-buildable, opened openregister#24590
 2027-01-02T10:04:14Z bb-1 end ConductionNL/integriq#6272 progress comment, opened nextcloud-vue#4047
+2027-01-02T10:09:18Z bb-1 end ConductionNL/learniq#4675 reviewed Dependabot psalm bump, CHANGES (psalm and PHPUnit still red)
+2027-01-02T10:11:18Z bb-1 run-end 36m reason:other: GitHub secondary rate limit on story search after 4 stories; remaining work needed a running stack or waits on other stories stories:ConductionNL/.github#1625,ConductionNL/.github#1628,ConductionNL/stackiq#3731,ConductionNL/integriq#6272,ConductionNL/dossiq#11299
