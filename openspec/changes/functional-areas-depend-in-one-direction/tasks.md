@@ -55,12 +55,14 @@
 - [ ] 5.1 Contract set per area in `lib/Kernel/Contracts/<Area>/`, callers outside the area typed against it, starting with Core and Processes
   - 27 Dec (bb-7): Application reaches the Processes listener list through `Listener/ListenerBootstrap.php`, now a small Processes entry; the presence push and notify_push batch aliases moved to the Platform area's `PlatformListenerBindings`. `ListenerRegistrar` (287 lines) leaves the exposed list; exposed code on main 36,298 -> 36,047 lines. `Files/FilesRegistrar.php` (37 lines) already is its area's small entry, so it stays.
 - [ ] 5.2 Entities that cross an area passed as ids or Kernel value objects
-- [ ] 5.3 Milestone: exposed code at most 4.1% (independence 4.0)
+- [x] 5.3 Milestone: exposed code at most 4.1% (independence 4.0)
+  - 2 Jan 2027: main 4df82bda exposes 18,544 of 639,334 lines (2.9%), measured with `tools/sig/modularity_check.py`
 - [ ] 5.4 Milestone: exposed code at most 2.75% (independence 4.5), modularity at least 4.5
 
 ## 6. Documentation and fleet
 - [ ] 6.1 `docs/sig/component-analysis.md` updated with the numbers after each milestone
   - 7 Dec: milestone 4.3 recorded (section 'Mijlpalen van de migratie', main 549b888c); stays open for 5.3 and 5.4
+  - 2 Jan 2027: milestone 5.3 recorded (main 4df82bda, 2.9%); stays open for 5.4
 - [ ] 6.2 The scripts and the deptrac recipe in the hydra-gates package (ConductionNL/.github)
 - [x] 6.3 Handover note for the fleet in `~/memcap-work/sig/`
 
