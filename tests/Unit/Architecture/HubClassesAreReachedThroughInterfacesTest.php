@@ -148,7 +148,7 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	public function testEveryInterfaceIsImplementedAndBound(): void {
 		foreach (self::HUBS as $class => $interface) {
 			$this->assertTrue(is_subclass_of($class, $interface), $class . ' implements ' . $interface);
-			$bound = (ContractBindings::bindings() + IntegrationWiring::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::BINDINGS + DbBindingMaps::all() + FilesRegistrar::bindings() + NotificationsWiring::bindings())[$interface] ?? null;
+			$bound = (ContractBindings::bindings() + IntegrationWiring::bindings() + CoreServiceBindings::BINDINGS + ComplianceServiceBindings::BINDINGS + ProcessesServiceBindings::bindings() + DbBindingMaps::all() + FilesRegistrar::bindings() + NotificationsWiring::bindings())[$interface] ?? null;
 			$this->assertSame($class, $bound, $interface . ' is bound');
 		}
 	}//end testEveryInterfaceIsImplementedAndBound()

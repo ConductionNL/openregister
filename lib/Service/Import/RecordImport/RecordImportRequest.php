@@ -33,22 +33,50 @@ use OCA\OpenRegister\Db\Schema;
 final class RecordImportRequest {
 
 	/**
+	 * The record file.
+	 *
+	 * @var string
+	 */
+	public readonly string $path;
+
+	/**
+	 * One of the RecordFileReader format constants.
+	 *
+	 * @var string
+	 */
+	public readonly string $format;
+
+	/**
+	 * The register.
+	 *
+	 * @var Register
+	 */
+	public readonly Register $register;
+
+	/**
+	 * The schema.
+	 *
+	 * @var Schema
+	 */
+	public readonly Schema $schema;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string           $path        The record file.
-	 * @param string           $format      One of the RecordFileReader format constants.
-	 * @param Register         $register    The register.
-	 * @param Schema           $schema      The schema.
-	 * @param ConfirmedMapping $mapping     The confirmed column mapping.
-	 * @param string|null      $progressKey The ImportProgress key to report the rows read under, or null for none.
+	 * @param RecordFile         $file        The record file and its format.
+	 * @param RecordImportTarget $target      The register and schema the records go into.
+	 * @param ConfirmedMapping   $mapping     The confirmed column mapping.
+	 * @param string|null        $progressKey The ImportProgress key to report the rows read under, or null for none.
 	 */
 	public function __construct(
-		public readonly string $path,
-		public readonly string $format,
-		public readonly Register $register,
-		public readonly Schema $schema,
+		RecordFile $file,
+		RecordImportTarget $target,
 		public readonly ConfirmedMapping $mapping,
 		public readonly ?string $progressKey = null,
 	) {
+		$this->path     = $file->path;
+		$this->format   = $file->format;
+		$this->register = $target->register;
+		$this->schema   = $target->schema;
 	}//end __construct()
 }//end class

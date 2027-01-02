@@ -98,10 +98,11 @@ class BaseImportExecution {
 		return new BaseImportPass(
 			set: $set,
 			proposal: $proposal,
-			registerId: $registerId,
-			schemaIds: $schemaIds,
-			policy: (string) ($parameters['policy'] ?? ConflictPolicyNames::UPSERT),
-			user: $staged->user
+			target: new BaseImportTarget(registerId: $registerId, schemaIds: $schemaIds),
+			mode: new BaseImportWriteMode(
+				policy: (string) ($parameters['policy'] ?? ConflictPolicyNames::UPSERT),
+				user: $staged->user
+			)
 		);
 	}//end newPass()
 

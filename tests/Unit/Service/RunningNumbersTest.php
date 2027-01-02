@@ -46,7 +46,7 @@ class RunningNumbersTest extends TestCase {
 	 * @return void
 	 */
 	public function testProcessesBindsThePortInItsOwnMapAndNoOtherMapDoes(): void {
-		$this->assertSame(expected: RunningNumbers::class, actual: ProcessesServiceBindings::BINDINGS[RunningNumbersInterface::class] ?? null);
+		$this->assertSame(expected: RunningNumbers::class, actual: ProcessesServiceBindings::bindings()[RunningNumbersInterface::class] ?? null);
 		$this->assertArrayNotHasKey(key: RunningNumbersInterface::class, array: ContractBindings::bindings());
 	}//end testProcessesBindsThePortInItsOwnMapAndNoOtherMapDoes()
 

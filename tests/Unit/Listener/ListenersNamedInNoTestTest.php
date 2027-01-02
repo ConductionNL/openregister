@@ -131,7 +131,7 @@ final class ListenersNamedInNoTestTest extends TestCase {
 		);
 		$this->assertSame(
 			expected: RegisterFlowWriteThroughListener::class,
-			actual: ProcessesServiceBindings::BINDINGS[RegisterFlowWriteThroughInterface::class]
+			actual: ProcessesServiceBindings::bindings()[RegisterFlowWriteThroughInterface::class]
 		);
 		$this->assertTrue(is_subclass_of(NotifyPushListener::class, ObjectWritePushInterface::class));
 		$this->assertTrue(is_subclass_of(RegisterFlowWriteThroughListener::class, RegisterFlowWriteThroughInterface::class));

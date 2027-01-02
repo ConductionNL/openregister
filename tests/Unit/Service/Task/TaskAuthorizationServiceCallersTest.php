@@ -33,13 +33,12 @@ final class TaskAuthorizationServiceCallersTest extends TestCase {
 	private const LIB = __DIR__ . '/../../../../lib';
 
 	/**
-	 * The lib files allowed to import or type the concrete class: its binding.
+	 * The lib files allowed to import or type the concrete class: none, its
+	 * binding lives in Service/processes-service-bindings.json.
 	 *
 	 * @var list<string>
 	 */
-	private const ALLOWED = [
-		'Service/ProcessesServiceBindings.php',
-	];
+	private const ALLOWED = [];
 
 	/**
 	 * The interface carries every method the callers use, and the binding points at the class.
@@ -53,7 +52,7 @@ final class TaskAuthorizationServiceCallersTest extends TestCase {
 
 		$implemented = class_implements(object_or_class: TaskAuthorizationService::class);
 		$this->assertContains(needle: TaskAuthorizationServiceInterface::class, haystack: $implemented);
-		$this->assertSame(expected: TaskAuthorizationService::class, actual: ProcessesServiceBindings::BINDINGS[TaskAuthorizationServiceInterface::class]);
+		$this->assertSame(expected: TaskAuthorizationService::class, actual: ProcessesServiceBindings::bindings()[TaskAuthorizationServiceInterface::class]);
 	}//end testTheInterfaceCarriesWhatTheCallersUse()
 
 	/**

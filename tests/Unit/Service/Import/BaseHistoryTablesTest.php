@@ -26,6 +26,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Import\BaseColumn;
+use OCA\OpenRegister\Service\Import\BaseColumnLink;
 use OCA\OpenRegister\Service\Import\BaseHistoryTables;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
@@ -35,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(BaseHistoryTables::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
+#[UsesClass(BaseColumnLink::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseHistoryTablesTest extends TestCase {
@@ -67,8 +69,8 @@ final class BaseHistoryTablesTest extends TestCase {
 				new BaseTable(
 					name: 'Statushistorie',
 					columns: [
-						new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, linkTable: 'Meldingen'),
-						new BaseColumn(name: 'Door', type: BaseColumn::TYPE_LINK, linkTable: 'Medewerkers'),
+						new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Meldingen')),
+						new BaseColumn(name: 'Door', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Medewerkers')),
 					],
 					rows: []
 				),
@@ -83,7 +85,7 @@ final class BaseHistoryTablesTest extends TestCase {
 		$set = new BaseSet(
 			name: 'b',
 			source: 'baserow',
-			tables: [new BaseTable(name: 'Historie', columns: [new BaseColumn(name: 'Vorige', type: BaseColumn::TYPE_LINK, linkTable: 'Historie')], rows: [])]
+			tables: [new BaseTable(name: 'Historie', columns: [new BaseColumn(name: 'Vorige', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Historie'))], rows: [])]
 		);
 
 		$this->assertSame([], BaseHistoryTables::detect(set: $set));
@@ -116,7 +118,7 @@ final class BaseHistoryTablesTest extends TestCase {
 	private function base(string $historyName, bool $reverseLink=false): BaseSet {
 		$meldingen = [new BaseColumn(name: 'Titel', type: BaseColumn::TYPE_STRING)];
 		if ($reverseLink === true) {
-			$meldingen[] = new BaseColumn(name: $historyName, type: BaseColumn::TYPE_LINK, linkTable: $historyName);
+			$meldingen[] = new BaseColumn(name: $historyName, type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: $historyName));
 		}
 
 		return new BaseSet(
@@ -128,7 +130,7 @@ final class BaseHistoryTablesTest extends TestCase {
 					name: $historyName,
 					columns: [
 						new BaseColumn(name: 'Status', type: BaseColumn::TYPE_STRING),
-						new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, linkTable: 'Meldingen'),
+						new BaseColumn(name: 'Melding', type: BaseColumn::TYPE_LINK, link: new BaseColumnLink(table: 'Meldingen')),
 					],
 					rows: [
 						'1' => ['Status' => 'Ontvangen', 'Melding' => ['1']],
