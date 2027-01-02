@@ -53,32 +53,32 @@ use Throwable;
  */
 class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
-	 * The index table, unprefixed.
+	 * The index table, unprefixed. Kept for callers outside this app; new code reads ObjectIndexNames.
 	 *
 	 * @var string
 	 */
-	public const TABLE = 'openregister_object_index';
+	public const TABLE = ObjectIndexNames::TABLE;
 
 	/**
 	 * App config key: '1' once every magic table is in the index.
 	 *
 	 * @var string
 	 */
-	public const COMPLETE_KEY = 'object_index_complete';
+	public const COMPLETE_KEY = ObjectIndexNames::COMPLETE_KEY;
 
 	/**
 	 * App config key: '0' makes reads ignore the index (operator switch).
 	 *
 	 * @var string
 	 */
-	public const READS_KEY = 'object_index_reads';
+	public const READS_KEY = ObjectIndexNames::READS_KEY;
 
 	/**
 	 * App config key: the last magic table the running backfill finished.
 	 *
 	 * @var string
 	 */
-	public const CURSOR_KEY = 'object_index_backfill_cursor';
+	public const CURSOR_KEY = ObjectIndexNames::CURSOR_KEY;
 
 	/**
 	 * Writes the index rows.
@@ -140,11 +140,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @return array{0: int, 1: int}|null The register id and the schema id.
 	 */
 	public static function tableIds(string $tableName): ?array {
-		if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName, $matches) !== 1) {
-			return null;
-		}
-
-		return [(int)$matches[1], (int)$matches[2]];
+		return ObjectIndexNames::tableIds(tableName: $tableName);
 	}//end tableIds()
 
 	/**

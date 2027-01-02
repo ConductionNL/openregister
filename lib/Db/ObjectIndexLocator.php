@@ -69,8 +69,8 @@ class ObjectIndexLocator {
 	 */
 	public function isReadable(): bool {
 		try {
-			return $this->appConfig->getValueString('openregister', ObjectIndexMapper::COMPLETE_KEY, '0') === '1'
-				&& $this->appConfig->getValueString('openregister', ObjectIndexMapper::READS_KEY, '1') !== '0';
+			return $this->appConfig->getValueString('openregister', ObjectIndexNames::COMPLETE_KEY, '0') === '1'
+				&& $this->appConfig->getValueString('openregister', ObjectIndexNames::READS_KEY, '1') !== '0';
 		} catch (Throwable $e) {
 			return false;
 		}
@@ -125,7 +125,7 @@ class ObjectIndexLocator {
 		$byTable = [];
 		foreach (array_chunk(array_values(array_unique($uuids)), self::IN_CHUNK) as $chunk) {
 			$qb = $this->db->getQueryBuilder();
-			$qb->select('uuid', 'register_id', 'schema_id')->from(ObjectIndexMapper::TABLE)
+			$qb->select('uuid', 'register_id', 'schema_id')->from(ObjectIndexNames::TABLE)
 				->where($qb->expr()->in('uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
 			$this->queries->live(qb: $qb, includeDeleted: $includeDeleted);
 			$this->queries->register(qb: $qb, registerIdScope: $registerIdScope);
@@ -149,7 +149,7 @@ class ObjectIndexLocator {
 	private function locateIn(ObjectIndexProbe $probe, array $columns): array {
 		$qb = $this->db->getQueryBuilder();
 		$match = array_map(fn (string $column) => $qb->expr()->eq($column, $qb->createNamedParameter($probe->identifier)), $columns);
-		$qb->select('register_id', 'schema_id')->from(ObjectIndexMapper::TABLE)->where($qb->expr()->orX(...$match));
+		$qb->select('register_id', 'schema_id')->from(ObjectIndexNames::TABLE)->where($qb->expr()->orX(...$match));
 		$this->queries->live(qb: $qb, includeDeleted: $probe->includeDeleted);
 		$this->queries->register(qb: $qb, registerIdScope: $probe->registerIdScope);
 		$qb->orderBy('register_id')->addOrderBy('schema_id')->setMaxResults(50);

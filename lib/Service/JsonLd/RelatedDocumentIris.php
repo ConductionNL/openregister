@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\JsonLd;
 
 use OCA\OpenRegister\Db\ObjectIndexLocator;
-use OCA\OpenRegister\Db\ObjectIndexMapper;
+use OCA\OpenRegister\Db\ObjectIndexNames;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -122,10 +122,10 @@ class RelatedDocumentIris {
 	 *
 	 * @return array{0: string, 1: string}|null The register slug and the schema slug.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectIndexMapper::tableIds parses a name; there is nothing to inject.
+	 * @SuppressWarnings(PHPMD.StaticAccess) ObjectIndexNames::tableIds parses a name; there is nothing to inject.
 	 */
 	private function routePlace(string $table): ?array {
-		$ids = ObjectIndexMapper::tableIds(tableName: $table);
+		$ids = ObjectIndexNames::tableIds(tableName: $table);
 		if ($ids === null) {
 			return null;
 		}
