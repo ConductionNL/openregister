@@ -75,11 +75,7 @@ class NominationDerivation {
 		// row 48). The same resolver decides it at creation, so a record is
 		// created and nominated under one category.
 		$archive = $run->archive;
-		$declaration = new CategoryDeclaration(archive: $archive);
-		$classification = (new ClassificationOverride())->effectiveForRecord(
-			declaration: $declaration,
-			record: $run->object
-		);
+		$classification = self::effectiveClassification(run: $run);
 		$run->classification = $classification;
 
 		$found = $this->fromSelectionList(classification: $classification);
@@ -95,6 +91,20 @@ class NominationDerivation {
 
 		return $this->dated(run: $run, found: $found);
 	}//end derive()
+
+	/**
+	 * The record's effective category: its own when it names one, else its schema's.
+	 *
+	 * @param NominationRun $run The record, its schema and its archiving declaration.
+	 *
+	 * @return string|null The effective category, or null when neither names one.
+	 */
+	private static function effectiveClassification(NominationRun $run): ?string {
+		return (new ClassificationOverride())->effectiveForRecord(
+			declaration: new CategoryDeclaration(archive: $run->archive),
+			record: $run->object
+		);
+	}//end effectiveClassification()
 
 	/**
 	 * What the selectielijst row for this category decides, if there is one.

@@ -296,11 +296,7 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 		$kept = 0;
 		foreach ($batch as $index => $entry) {
 			$consumed++;
-			$row = $readable->row(index: $index);
-			if ($this->matches(run: $run, row: $row) === true && $this->shows(run: $run, entry: $entry) === true) {
-				$run->results[] = $row;
-				$kept++;
-			}
+			$kept += $this->keep(run: $run, candidate: [$readable->row(index: $index), $entry]);
 
 			if ($kept >= $room) {
 				break;
@@ -309,6 +305,24 @@ class ReadableAuditTrailLister implements ReadableAuditTrailListerInterface {
 
 		return $consumed;
 	}//end takeReadable()
+
+	/**
+	 * Put one candidate on the page when it matches the filters and may be shown.
+	 *
+	 * @param ReadableTrailRun                           $run       The walk, whose page is appended to.
+	 * @param array{0: array<string, mixed>|null, 1: AuditTrail} $candidate The readable row (null when unreadable) and its stored entry.
+	 *
+	 * @return int 1 when the row was kept, else 0.
+	 */
+	private function keep(ReadableTrailRun $run, array $candidate): int {
+		[$row, $entry] = $candidate;
+		if ($this->matches(run: $run, row: $row) === false || $this->shows(run: $run, entry: $entry) === false) {
+			return 0;
+		}
+
+		$run->results[] = $row;
+		return 1;
+	}//end keep()
 
 	/**
 	 * Whether a readable entry goes on the page: a read entry only for a caller who may see read entries.

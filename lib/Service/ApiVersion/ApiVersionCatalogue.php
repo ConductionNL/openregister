@@ -406,11 +406,22 @@ class ApiVersionCatalogue implements ApiVersionCatalogueInterface {
 			$versions[$version->id] = $version;
 		}
 
+		return self::inIdentifierOrder(versions: $versions);
+
+	}//end buildVersions()
+
+	/**
+	 * The versions ordered by their numeric identifier.
+	 *
+	 * @param array<string, ApiVersion> $versions Versions keyed by identifier.
+	 *
+	 * @return array<string, ApiVersion> The same versions, lowest identifier first.
+	 */
+	private static function inIdentifierOrder(array $versions): array {
 		uksort($versions, static fn (string $left, string $right): int => ((int)$left <=> (int)$right));
 
 		return $versions;
-
-	}//end buildVersions()
+	}//end inIdentifierOrder()
 
 	/**
 	 * One declaration as a version, or null after recording why it was refused.
