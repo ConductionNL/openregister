@@ -14,13 +14,17 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 
 use OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties;
+use OCA\OpenRegister\Service\Shacl\PropertyShapeInput;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
+use OCA\OpenRegister\Service\Shacl\ShapeTermSet;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(PropertyShapeTerms::class)]
+#[CoversClass(PropertyShapeInput::class)]
+#[CoversClass(ShapeTermSet::class)]
 #[UsesClass(JsonLdRelationProperties::class)]
 final class PropertyShapeTermsTest extends TestCase {
 	private const SH = 'http://www.w3.org/ns/shacl#';
@@ -33,7 +37,9 @@ final class PropertyShapeTermsTest extends TestCase {
 	 * @return array{constraints: array<string, list<mixed>>, notExpressed: list<string>}
 	 */
 	private static function terms(array $property, bool $required=false, ?string $relationClass=null): array {
-		return (new PropertyShapeTerms())->of(property: $property, required: $required, relationClass: $relationClass);
+		return (new PropertyShapeTerms())->of(
+			input: new PropertyShapeInput(property: $property, required: $required, relationClass: $relationClass)
+		);
 	}//end terms()
 
 	public function testARequiredBoundedStringIsOneStringOfAtMostHundredCharacters(): void {
@@ -189,4 +195,35 @@ final class PropertyShapeTermsTest extends TestCase {
 			actual: $constraints
 		);
 	}//end testATranslatablePropertyHoldsOneLangStringPerLanguage()
+	public function testTheInputReadsAnArraysItemsAsTheValueDefinition(): void {
+		$items = new PropertyShapeInput(property: ['type' => 'array', 'items' => ['type' => 'string', 'translatable' => true]]);
+		self::assertTrue($items->isArray());
+		self::assertSame(['type' => 'string', 'translatable' => true], $items->value());
+		self::assertTrue($items->isTranslatable());
+
+		$bare = new PropertyShapeInput(property: ['type' => 'array', 'translatable' => true]);
+		self::assertSame([], $bare->value());
+		self::assertTrue($bare->isTranslatable());
+
+		$scalar = new PropertyShapeInput(property: ['type' => 'integer'], required: true);
+		self::assertFalse($scalar->isArray());
+		self::assertSame(['type' => 'integer'], $scalar->value());
+		self::assertFalse($scalar->isTranslatable());
+		self::assertTrue($scalar->required);
+		self::assertNull($scalar->relationClass);
+	}//end testTheInputReadsAnArraysItemsAsTheValueDefinition()
+
+	public function testTheTermSetReplacesRemovesAndNotes(): void {
+		$terms = new ShapeTermSet();
+		$terms->set(predicate: self::SH.'maxCount', values: [1]);
+		$terms->set(predicate: self::SH.'maxCount', values: [3]);
+		$terms->set(predicate: self::SH.'minCount', values: [1]);
+		$terms->remove(predicate: self::SH.'minCount');
+		$terms->note(reason: 'format: x (no SHACL datatype)');
+
+		self::assertSame(
+			['constraints' => [self::SH.'maxCount' => [3]], 'notExpressed' => ['format: x (no SHACL datatype)']],
+			$terms->toArray()
+		);
+	}//end testTheTermSetReplacesRemovesAndNotes()
 }//end class

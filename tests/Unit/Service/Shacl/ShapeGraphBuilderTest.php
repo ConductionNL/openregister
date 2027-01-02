@@ -17,8 +17,13 @@ use EasyRdf\Graph;
 use EasyRdf\Resource;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties;
+use OCA\OpenRegister\Service\Shacl\PropertyShapeInput;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
+use OCA\OpenRegister\Service\Shacl\ShapeTermSet;
 use OCA\OpenRegister\Service\Shacl\ShapeGraphBuilder;
+use OCA\OpenRegister\Service\Shacl\ShapeNode;
+use OCA\OpenRegister\Service\Shacl\ShapeProperty;
+use OCA\OpenRegister\Service\Shacl\ShapeSubject;
 use OCA\OpenRegister\Service\Shacl\ShapePropertyScope;
 use OCA\OpenRegister\Service\Shacl\ContextTermIri;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -27,6 +32,11 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ShapeGraphBuilder::class)]
 #[UsesClass(PropertyShapeTerms::class)]
+#[UsesClass(PropertyShapeInput::class)]
+#[UsesClass(ShapeTermSet::class)]
+#[UsesClass(ShapeNode::class)]
+#[UsesClass(ShapeProperty::class)]
+#[UsesClass(ShapeSubject::class)]
 #[UsesClass(JsonLdRelationProperties::class)]
 #[UsesClass(ShapePropertyScope::class)]
 #[UsesClass(ContextTermIri::class)]
@@ -79,7 +89,9 @@ final class ShapeGraphBuilderTest extends TestCase {
 	}//end context()
 
 	private static function build(Schema $schema): Graph {
-		return (new ShapeGraphBuilder())->build(schema: $schema, context: self::context(), classIri: self::CLASS_IRI, shapeUrl: self::URL);
+		return (new ShapeGraphBuilder())->build(
+			subject: new ShapeSubject(schema: $schema, context: self::context(), classIri: self::CLASS_IRI, shapeUrl: self::URL)
+		);
 	}//end build()
 
 	private static function propertyShape(Graph $graph, string $path): Resource {
@@ -162,11 +174,13 @@ final class ShapeGraphBuilderTest extends TestCase {
 		$schema = self::persoon();
 		$schema->setProperties(['address' => ['type' => 'string', 'format' => 'uuid', '$ref' => 'adres']]);
 		$graph = (new ShapeGraphBuilder())->build(
-			schema: $schema,
-			context: ['address' => 'https://data.example/def/address'],
-			classIri: self::CLASS_IRI,
-			shapeUrl: self::URL,
-			relationClasses: ['address' => 'https://data.example/def/Adres']
+			subject: new ShapeSubject(
+				schema: $schema,
+				context: ['address' => 'https://data.example/def/address'],
+				classIri: self::CLASS_IRI,
+				shapeUrl: self::URL,
+				relationClasses: ['address' => 'https://data.example/def/Adres']
+			)
 		);
 
 		$address = self::propertyShape(graph: $graph, path: 'https://data.example/def/address');

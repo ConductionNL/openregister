@@ -20,9 +20,14 @@ use OCA\OpenRegister\Service\JsonLd\JsonLdRelationProperties;
 use OCA\OpenRegister\Service\JsonLd\JsonLdRouteSlug;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\Shacl\ContextTermIri;
+use OCA\OpenRegister\Service\Shacl\PropertyShapeInput;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
+use OCA\OpenRegister\Service\Shacl\ShapeTermSet;
 use OCA\OpenRegister\Service\Shacl\ShapeGenerator;
 use OCA\OpenRegister\Service\Shacl\ShapeGraphBuilder;
+use OCA\OpenRegister\Service\Shacl\ShapeNode;
+use OCA\OpenRegister\Service\Shacl\ShapeProperty;
+use OCA\OpenRegister\Service\Shacl\ShapeSubject;
 use OCA\OpenRegister\Service\Shacl\ShapePropertyScope;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -33,6 +38,11 @@ use RuntimeException;
 #[CoversClass(ContextTermIri::class)]
 #[UsesClass(ShapeGraphBuilder::class)]
 #[UsesClass(PropertyShapeTerms::class)]
+#[UsesClass(PropertyShapeInput::class)]
+#[UsesClass(ShapeTermSet::class)]
+#[UsesClass(ShapeNode::class)]
+#[UsesClass(ShapeProperty::class)]
+#[UsesClass(ShapeSubject::class)]
 #[UsesClass(JsonLdRelationProperties::class)]
 #[UsesClass(JsonLdRouteSlug::class)]
 #[UsesClass(ShapePropertyScope::class)]

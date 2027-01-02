@@ -16,8 +16,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Shacl;
 use EasyRdf\Graph;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Shacl\ContextTermIri;
+use OCA\OpenRegister\Service\Shacl\PropertyShapeInput;
 use OCA\OpenRegister\Service\Shacl\PropertyShapeTerms;
+use OCA\OpenRegister\Service\Shacl\ShapeTermSet;
 use OCA\OpenRegister\Service\Shacl\ShapeGraphBuilder;
+use OCA\OpenRegister\Service\Shacl\ShapeNode;
+use OCA\OpenRegister\Service\Shacl\ShapeProperty;
+use OCA\OpenRegister\Service\Shacl\ShapeSubject;
 use OCA\OpenRegister\Service\Shacl\ShapeUnion;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -26,6 +31,11 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ShapeUnion::class)]
 #[UsesClass(ShapeGraphBuilder::class)]
 #[UsesClass(PropertyShapeTerms::class)]
+#[UsesClass(PropertyShapeInput::class)]
+#[UsesClass(ShapeTermSet::class)]
+#[UsesClass(ShapeNode::class)]
+#[UsesClass(ShapeProperty::class)]
+#[UsesClass(ShapeSubject::class)]
 #[UsesClass(ContextTermIri::class)]
 final class ShapeUnionTest extends TestCase {
 	private const SH = 'http://www.w3.org/ns/shacl#';
@@ -55,10 +65,12 @@ TTL;
 
 	private static function serve(Schema $schema): Graph {
 		$generated = (new ShapeGraphBuilder())->build(
-			schema: $schema,
-			context: ['postcode' => self::POSTCODE, 'huisnummer' => 'https://data.example/def/huisnummer'],
-			classIri: 'https://data.example/def/Adres',
-			shapeUrl: self::URL
+			subject: new ShapeSubject(
+				schema: $schema,
+				context: ['postcode' => self::POSTCODE, 'huisnummer' => 'https://data.example/def/huisnummer'],
+				classIri: 'https://data.example/def/Adres',
+				shapeUrl: self::URL
+			)
 		);
 
 		return (new ShapeUnion())->serve(generated: $generated, schema: $schema);

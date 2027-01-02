@@ -73,11 +73,13 @@ class ShapeGenerator {
 		$context = $this->contexts->buildSchemaContext(register: $register, schema: $schema);
 
 		return $this->builder->build(
-			schema: $schema,
-			context: $context,
-			classIri: ($this->classIri(schema: $schema, context: $context) ?? $shapeUrl.'#'.JsonLdRouteSlug::of(entity: $schema)),
-			shapeUrl: $shapeUrl,
-			relationClasses: $this->relationClasses(schema: $schema, register: $register)
+			subject: new ShapeSubject(
+				schema: $schema,
+				context: $context,
+				classIri: ($this->classIri(schema: $schema, context: $context) ?? $shapeUrl.'#'.JsonLdRouteSlug::of(entity: $schema)),
+				shapeUrl: $shapeUrl,
+				relationClasses: $this->relationClasses(schema: $schema, register: $register)
+			)
 		);
 	}//end forSchema()
 

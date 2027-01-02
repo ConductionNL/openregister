@@ -28,7 +28,6 @@ namespace OCA\OpenRegister\Service\Shacl;
 
 use EasyRdf\Graph;
 use EasyRdf\RdfNamespace;
-use EasyRdf\Resource;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -83,11 +82,7 @@ final class ShapeGraphBuilder {
 	/**
 	 * The schema's generated shape.
 	 *
-	 * @param Schema               $schema   The schema.
-	 * @param array<string, mixed> $context  The schema's derived JSON-LD context.
-	 * @param string               $classIri The class IRI its objects carry.
-	 * @param string               $shapeUrl The shape document's URL, `/api/shapes/{register}/{schema}`.
-	 * @param array<string, string> $relationClasses The target schema's class IRI per relation property, where known.
+	 * @param ShapeSubject $subject The schema, its context, its class IRI, the shape URL and the relation classes.
 	 *
 	 * @return Graph The graph with one node shape, `{shapeUrl}#Shape`.
 	 *
@@ -95,21 +90,16 @@ final class ShapeGraphBuilder {
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public function build(Schema $schema, array $context, string $classIri, string $shapeUrl, array $relationClasses=[]): Graph {
+	public function build(ShapeSubject $subject): Graph {
 		RdfNamespace::set(prefix: 'sh', long: PropertyShapeTerms::SH);
 		RdfNamespace::set(prefix: 'or', long: self::OR);
-		$graph = new Graph(uri: $shapeUrl);
-		$shape = $graph->resource(uri: $shapeUrl.'#Shape', types: PropertyShapeTerms::SH.'NodeShape');
-		$shape->addResource(property: PropertyShapeTerms::SH.'targetClass', resource2: $classIri);
-		self::addText(node: $shape, property: self::RDFS.'label', text: $schema->getTitle());
-		self::addText(node: $shape, property: self::RDFS.'comment', text: $schema->getDescription());
-		self::closed(schema: $schema, graph: $graph, shape: $shape);
-
-		$this->addPropertyShapes(
-			shape: $shape,
-			properties: $schema->getProperties(),
-			scope: new ShapePropertyScope(required: $schema->getRequired(), context: $context, relationClasses: $relationClasses)
-		);
+		$graph = new Graph(uri: $subject->shapeUrl);
+		$shape = new ShapeNode(resource: $graph->resource(uri: $subject->shapeUrl.'#Shape', types: PropertyShapeTerms::SH.'NodeShape'));
+		$shape->resource->addResource(property: PropertyShapeTerms::SH.'targetClass', resource2: $subject->classIri);
+		$shape->text(property: self::RDFS.'label', text: $subject->schema->getTitle());
+		$shape->text(property: self::RDFS.'comment', text: $subject->schema->getDescription());
+		self::closed(schema: $subject->schema, shape: $shape);
+		$this->addPropertyShapes(shape: $shape, scope: $subject->scope());
 
 		return $graph;
 	}//end build()
@@ -117,30 +107,26 @@ final class ShapeGraphBuilder {
 	/**
 	 * One `sh:property` on the shape per property whose name has a term in the context.
 	 *
-	 * @param Resource           $shape      The node shape.
-	 * @param array<mixed>       $properties The JSON Schema properties.
-	 * @param ShapePropertyScope $scope      The required names, the context and the relation classes.
+	 * @param ShapeNode          $shape The node shape.
+	 * @param ShapePropertyScope $scope The properties, the required names, the context and the relation classes.
 	 *
 	 * @return array<int, string> The names left out because the context has no term for them.
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) ContextTermIri is a stateless reader of a context.
 	 */
-	private function addPropertyShapes(Resource $shape, array $properties, ShapePropertyScope $scope): array {
+	private function addPropertyShapes(ShapeNode $shape, ShapePropertyScope $scope): array {
 		$leftOut = [];
-		foreach ($properties as $name => $property) {
+		foreach ($scope->definitions() as $name => $property) {
 			$path = ContextTermIri::of(name: $name, context: $scope->context);
-			if (is_array($property) === false) {
-				continue;
-			}
-
 			if ($path === null) {
 				$leftOut[] = (string) $name;
 				continue;
 			}
 
-			$node = $shape->getGraph()->newBNode();
-			$shape->addResource(property: PropertyShapeTerms::SH.'property', resource2: $node);
-			$this->propertyShape(node: $node, path: $path, property: $property, name: (string) $name, scope: $scope);
+			$this->propertyShape(
+				node: $shape->child(property: PropertyShapeTerms::SH.'property'),
+				property: new ShapeProperty(name: (string) $name, path: $path, property: $property, scope: $scope)
+			);
 		}
 
 		return $leftOut;
@@ -152,65 +138,42 @@ final class ShapeGraphBuilder {
 	 * Its properties take their paths from the same context; one without a term there
 	 * is listed under `or:notExpressed` on the property shape rather than guessed.
 	 *
-	 * @param Resource             $node     The property shape.
-	 * @param array<string, mixed> $property The nested object property.
-	 * @param ShapePropertyScope   $scope    The parent's context.
+	 * @param ShapeNode     $node     The property shape.
+	 * @param ShapeProperty $property The nested object property.
 	 *
 	 * @return void
 	 */
-	private function nested(Resource $node, array $property, ShapePropertyScope $scope): void {
-		$nested = $node->getGraph()->newBNode(types: PropertyShapeTerms::SH.'NodeShape');
-		$node->addResource(property: PropertyShapeTerms::SH.'node', resource2: $nested);
-		$required = ($property['required'] ?? []);
-		if (is_array($required) === false) {
-			$required = [];
-		}
-
-		$leftOut = $this->addPropertyShapes(
-			shape: $nested,
-			properties: $property['properties'],
-			scope: new ShapePropertyScope(required: $required, context: $scope->context)
-		);
+	private function nested(ShapeNode $node, ShapeProperty $property): void {
+		$nested  = $node->child(property: PropertyShapeTerms::SH.'node', type: PropertyShapeTerms::SH.'NodeShape');
+		$leftOut = $this->addPropertyShapes(shape: $nested, scope: $property->scope->nested(property: $property->property));
 		foreach ($leftOut as $name) {
-			$node->addLiteral(property: self::OR.'notExpressed', values: 'nested property '.$name.' (no term in the context)');
+			$node->resource->addLiteral(property: self::OR.'notExpressed', values: 'nested property '.$name.' (no term in the context)');
 		}
 	}//end nested()
 
 	/**
 	 * Fill one property shape.
 	 *
-	 * @param Resource             $node     The property shape's node.
-	 * @param string               $path     The property's term IRI.
-	 * @param array<string, mixed> $property The JSON Schema property.
-	 * @param string               $name     The property name.
-	 * @param ShapePropertyScope   $scope    The required names, the context and the relation classes.
+	 * @param ShapeNode     $node     The property shape's node.
+	 * @param ShapeProperty $property The property, its path and its level.
 	 *
 	 * @return void
 	 */
-	private function propertyShape(Resource $node, string $path, array $property, string $name, ShapePropertyScope $scope): void {
-		$node->addResource(property: PropertyShapeTerms::SH.'path', resource2: $path);
-		self::addText(node: $node, property: PropertyShapeTerms::SH.'name', text: ($property['title'] ?? null));
-		self::addText(node: $node, property: PropertyShapeTerms::SH.'description', text: ($property['description'] ?? null));
+	private function propertyShape(ShapeNode $node, ShapeProperty $property): void {
+		$node->resource->addResource(property: PropertyShapeTerms::SH.'path', resource2: $property->path);
+		$node->text(property: PropertyShapeTerms::SH.'name', text: ($property->property['title'] ?? null));
+		$node->text(property: PropertyShapeTerms::SH.'description', text: ($property->property['description'] ?? null));
 
-		$terms = $this->terms->of(
-			property: $property,
-			required: in_array($name, $scope->required, true),
-			relationClass: ($scope->relationClasses[$name] ?? null)
-		);
-		foreach ($terms['constraints'] as $predicate => $values) {
-			foreach ($values as $value) {
-				self::addValue(node: $node, predicate: $predicate, value: $value);
-			}
-		}
+		$terms = $this->terms->of(input: $property->input());
+		$node->values(constraints: $terms['constraints']);
 
-		self::messages(node: $node, declared: ($property['x-error-messages'] ?? null));
-		$isRelation = isset($terms['constraints'][PropertyShapeTerms::SH.'nodeKind']);
-		if (($property['type'] ?? null) === 'object' && is_array($property['properties'] ?? null) === true && $isRelation === false) {
-			$this->nested(node: $node, property: $property, scope: $scope);
+		self::messages(node: $node, declared: ($property->property['x-error-messages'] ?? null));
+		if ($property->isNestedObject() === true && isset($terms['constraints'][PropertyShapeTerms::SH.'nodeKind']) === false) {
+			$this->nested(node: $node, property: $property);
 		}
 
 		foreach ($terms['notExpressed'] as $reason) {
-			$node->addLiteral(property: self::OR.'notExpressed', values: $reason);
+			$node->resource->addLiteral(property: self::OR.'notExpressed', values: $reason);
 		}
 	}//end propertyShape()
 
@@ -219,39 +182,52 @@ final class ShapeGraphBuilder {
 	 *
 	 * A message is a string, written without a language, or a map from a BCP 47 tag to a string.
 	 *
-	 * @param Resource $node     The property shape.
-	 * @param mixed    $declared The `x-error-messages` map, keyword to message.
+	 * @param ShapeNode $node     The property shape.
+	 * @param mixed     $declared The `x-error-messages` map, keyword to message.
 	 *
 	 * @return void
 	 */
-	private static function messages(Resource $node, mixed $declared): void {
+	private static function messages(ShapeNode $node, mixed $declared): void {
 		if (is_array($declared) === false) {
 			return;
 		}
 
 		foreach ($declared as $message) {
-			if (is_string($message) === true && $message !== '') {
-				$node->addLiteral(property: PropertyShapeTerms::SH.'message', values: $message);
-			}
-
-			if (is_array($message) === true) {
-				self::languageMessages(node: $node, message: $message);
-			}
+			self::message(node: $node, message: $message);
 		}
 	}//end messages()
 
 	/**
-	 * One `sh:message` per language of a message map.
+	 * One declared message: a plain string, or one `sh:message` per language of a map.
 	 *
-	 * @param Resource             $node    The property shape.
-	 * @param array<mixed, mixed>  $message The BCP 47 tag to text map.
+	 * @param ShapeNode $node    The property shape.
+	 * @param mixed     $message The message.
 	 *
 	 * @return void
 	 */
-	private static function languageMessages(Resource $node, array $message): void {
+	private static function message(ShapeNode $node, mixed $message): void {
+		if (is_string($message) === true && $message !== '') {
+			$node->resource->addLiteral(property: PropertyShapeTerms::SH.'message', values: $message);
+			return;
+		}
+
+		if (is_array($message) === true) {
+			self::languageMessages(node: $node, message: $message);
+		}
+	}//end message()
+
+	/**
+	 * One `sh:message` per language of a message map.
+	 *
+	 * @param ShapeNode           $node    The property shape.
+	 * @param array<mixed, mixed> $message The BCP 47 tag to text map.
+	 *
+	 * @return void
+	 */
+	private static function languageMessages(ShapeNode $node, array $message): void {
 		foreach ($message as $language => $text) {
 			if (is_string($language) === true && is_string($text) === true && $text !== '') {
-				$node->addLiteral(property: PropertyShapeTerms::SH.'message', values: $text, lang: $language);
+				$node->resource->addLiteral(property: PropertyShapeTerms::SH.'message', values: $text, lang: $language);
 			}
 		}
 	}//end languageMessages()
@@ -259,87 +235,18 @@ final class ShapeGraphBuilder {
 	/**
 	 * `sh:closed true` and its ignored properties, only when the schema opts in.
 	 *
-	 * @param Schema   $schema The schema.
-	 * @param Graph    $graph  The graph.
-	 * @param Resource $shape  The node shape.
+	 * @param Schema    $schema The schema.
+	 * @param ShapeNode $shape  The node shape.
 	 *
 	 * @return void
 	 */
-	private static function closed(Schema $schema, Graph $graph, Resource $shape): void {
+	private static function closed(Schema $schema, ShapeNode $shape): void {
 		$shacl = (($schema->getConfiguration() ?? [])['shacl'] ?? []);
 		if (is_array($shacl) === false || ($shacl['closedShape'] ?? false) !== true) {
 			return;
 		}
 
-		$shape->addLiteral(property: PropertyShapeTerms::SH.'closed', values: true);
-		$ignored = self::rdfList(graph: $graph, items: self::IGNORED, iris: true);
-		$shape->addResource(property: PropertyShapeTerms::SH.'ignoredProperties', resource2: $ignored);
+		$shape->resource->addLiteral(property: PropertyShapeTerms::SH.'closed', values: true);
+		$shape->iriList(property: PropertyShapeTerms::SH.'ignoredProperties', items: self::IGNORED);
 	}//end closed()
-
-	/**
-	 * One constraint value: an IRI for node kinds and datatypes, a list for `sh:in`, else a literal.
-	 *
-	 * @param Resource $node      The property shape.
-	 * @param string   $predicate The full predicate IRI.
-	 * @param mixed    $value     The value.
-	 *
-	 * @return void
-	 */
-	private static function addValue(Resource $node, string $predicate, mixed $value): void {
-		if (is_array($value) === true) {
-			$node->addResource(property: $predicate, resource2: self::rdfList(graph: $node->getGraph(), items: $value, iris: false));
-			return;
-		}
-
-		$iriValued = [PropertyShapeTerms::SH.'datatype', PropertyShapeTerms::SH.'nodeKind', PropertyShapeTerms::SH.'class'];
-		if (in_array($predicate, $iriValued, true) === true) {
-			$node->addResource(property: $predicate, resource2: (string) $value);
-			return;
-		}
-
-		$node->addLiteral(property: $predicate, values: $value);
-	}//end addValue()
-
-	/**
-	 * An RDF list of the items.
-	 *
-	 * @param Graph             $graph The graph.
-	 * @param array<int, mixed> $items The items.
-	 * @param bool              $iris  Whether the items are IRIs rather than literals.
-	 *
-	 * @return Resource|string The list's head, `rdf:nil` when empty.
-	 */
-	private static function rdfList(Graph $graph, array $items, bool $iris): Resource|string {
-		$head = self::RDF.'nil';
-		foreach (array_reverse(array_values($items)) as $item) {
-			$cell = $graph->newBNode();
-			if ($iris === true) {
-				$cell->addResource(property: self::RDF.'first', resource2: (string) $item);
-			}
-
-			if ($iris === false) {
-				$cell->addLiteral(property: self::RDF.'first', values: $item);
-			}
-
-			$cell->addResource(property: self::RDF.'rest', resource2: $head);
-			$head = $cell;
-		}
-
-		return $head;
-	}//end rdfList()
-
-	/**
-	 * A text literal, when there is text.
-	 *
-	 * @param Resource $node     The node.
-	 * @param string   $property The predicate IRI.
-	 * @param mixed    $text     The text.
-	 *
-	 * @return void
-	 */
-	private static function addText(Resource $node, string $property, mixed $text): void {
-		if (is_string($text) === true && trim($text) !== '') {
-			$node->addLiteral(property: $property, values: $text);
-		}
-	}//end addText()
 }//end class
