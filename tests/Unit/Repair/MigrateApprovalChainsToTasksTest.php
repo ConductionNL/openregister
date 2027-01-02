@@ -59,6 +59,9 @@ use OCA\OpenRegister\Repair\Support\ApprovalTaskStores;
 #[UsesClass(\OCA\OpenRegister\Repair\Support\ChainMigrationRun::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\RepairPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\SequenceMigrationRun::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalChainTemplates::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalMigrationVerifier::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ApprovalTaskAuditTrail::class)]
 class MigrateApprovalChainsToTasksTest extends TestCase {
 
 	/**
