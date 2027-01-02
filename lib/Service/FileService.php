@@ -348,9 +348,9 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	private function adoptPlatform(FileServicePlatform $platform): void {
 		$this->logger = $platform->logger;
 		$this->rootFolder = $platform->rootFolder;
-		$this->shareUrls = $platform->shareUrls;
+		$this->shareUrls = $platform->sharing->shareUrls;
 		$this->userSession = $platform->userSession;
-		$this->reviewGate = $platform->reviewGate;
+		$this->reviewGate = $platform->sharing->reviewGate;
 	}//end adoptPlatform()
 
 	/**

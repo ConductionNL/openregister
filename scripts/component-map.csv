@@ -6325,6 +6325,7 @@ Service/File/FileMetadataChange.php,,Service,,,,,Files
 Service/File/FileNodeHandlers.php,,Service,,,,,Files
 Service/File/FileRename.php,,Service,,,,,Files
 Service/File/FileServicePlatform.php,,Service,,,,,Files
+Service/File/FileServiceSharing.php,,Service,,,,,Files
 Service/File/FileSession.php,,Service,,,,,Files
 Service/File/FileStorageHandlers.php,,Service,,,,,Files
 Service/File/FileTransfer.php,,Service,,,,,Files
