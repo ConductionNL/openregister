@@ -2832,3 +2832,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T06:44:01Z rc-8 end ConductionNL/shillinq#4287 approach for the unclassified section settled in the proposal (head d1b812f5), claim kept; reviews: shillinq#5590 APPROVE, filinq#3613 APPROVE, nextcloud-vue#4041 APPROVE, planninq#2076 conflict resolved and FIXED; .github#1515 HOLD (red required check) with fleet-wide schema measurement; new story planninq#2078
 - 2027-01-02T06:44:01Z rc-8 run-end 27m reason:other: 45 minutes used stories:ConductionNL/shillinq#4287,ConductionNL/planninq#2078
 2027-01-02T06:36:40Z rc-2 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T06:51:25Z rc-8 note: the run-end line above at 06:44Z was written early after a misread clock; the run continued on shillinq#4287. This line and the next replace it.
+2027-01-02T06:51:25Z rc-8 end ConductionNL/shillinq#4287 cash flow category stamped on GLLine (unclassified, depreciation), template sections on the line field with unclassified, depreciation and difference, metric sections as expressions, shape test; head 528c9270, claim kept, parity test next
+- 2027-01-02T06:51:25Z rc-8 run-end 34m reason:other: run time used stories:ConductionNL/shillinq#4287,ConductionNL/planninq#2078
