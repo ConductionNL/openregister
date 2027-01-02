@@ -351,6 +351,10 @@
 		"External images and content are blocked to protect your privacy.": "REGISTER: formal jūsu -> tavu (#14269 slipped; lv prose is informal)",
 		"Choose a flow export file. You see what the import does before anything is written.": "Formal jūs/-iet form in an informal (tu) locale; rewritten to the tu form to match the measured register.",
 		"Example sets are complete stories that span several apps. Check a set first to see what it would write. Leave them off on a production install.": "Formal jūs/-iet form in an informal (tu) locale; rewritten to the tu form to match the measured register.",
-		"New draft version {version}. The published version keeps running until you publish the draft.": "Formal jūs/-iet form in an informal (tu) locale; rewritten to the tu form to match the measured register."
+		"New draft version {version}. The published version keeps running until you publish the draft.": "Formal jūs/-iet form in an informal (tu) locale; rewritten to the tu form to match the measured register.",
+		"Answer requests to act on your behalf and withdraw the grants you gave": "Register slip: the value used the formal jūs while the lv bundle is measured informal (tu); corrected to the informal register. or-17195 29 Dec 2026.",
+		"No request waits for your answer": "Register slip: the value used the formal jūs while the lv bundle is measured informal (tu); corrected to the informal register. or-17195 29 Dec 2026.",
+		"Nobody may act on your behalf": "Register slip: the value used the formal jūs while the lv bundle is measured informal (tu); corrected to the informal register. or-17195 29 Dec 2026.",
+		"You do not act on behalf of anyone": "Register slip: the value used the formal jūs while the lv bundle is measured informal (tu); corrected to the informal register. or-17195 29 Dec 2026."
 	}
 }
