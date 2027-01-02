@@ -25,33 +25,37 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use InvalidArgumentException;
-use OCA\OpenRegister\Db\Schema\AuthorizationCheckState;
-use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
-use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
-use OCA\OpenRegister\Db\Schema\InlineComposition;
 use JsonSerializable;
-use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
-use OCA\OpenRegister\Db\Schema\SchemaJson;
-use OCA\OpenRegister\Db\Schema\SchemaPropertyFlags;
-use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
-use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
-use OCP\AppFramework\Db\Entity;
-use OCP\DB\Types;
-use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
+use OCA\OpenRegister\Db\Schema\AuthorizationCheckState;
 use OCA\OpenRegister\Db\Schema\EnabledAnnotation;
+use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
+use OCA\OpenRegister\Db\Schema\InlineComposition;
+use OCA\OpenRegister\Db\Schema\InversedByNormaliser;
 use OCA\OpenRegister\Db\Schema\JsonColumnValue;
+use OCA\OpenRegister\Db\Schema\NotSuppliedReasons;
 use OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration;
 use OCA\OpenRegister\Db\Schema\PresentationAnnotations;
-use OCA\OpenRegister\Db\Schema\FacetBlockStamp;
 use OCA\OpenRegister\Db\Schema\PropertyFacetBlock;
+use OCA\OpenRegister\Db\Schema\SchemaAccessFields;
+use OCA\OpenRegister\Db\Schema\SchemaAnnotationKeys;
+use OCA\OpenRegister\Db\Schema\SchemaDocumentFields;
+use OCA\OpenRegister\Db\Schema\SchemaDocumentMemo;
+use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
+use OCA\OpenRegister\Db\Schema\SchemaHydrateInput;
+use OCA\OpenRegister\Db\Schema\SchemaIdentityFields;
+use OCA\OpenRegister\Db\Schema\SchemaJson;
+use OCA\OpenRegister\Db\Schema\SchemaPropertyDocument;
+use OCA\OpenRegister\Db\Schema\SchemaPropertyFlags;
+use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
+use OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold;
+use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
+use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
+use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
+use OCP\AppFramework\Db\Entity;
+use OCP\DB\Types;
 use OCP\IURLGenerator;
 use ReflectionProperty;
 use stdClass;
-use OCA\OpenRegister\Db\Schema\SchemaFieldTypes;
-use OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold;
-use OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold;
-use OCA\OpenRegister\Db\Schema\SchemaHydrateInput;
-use OCA\OpenRegister\Db\Schema\SchemaDocumentMemo;
 
 /**
  * Class Schema
@@ -136,81 +140,15 @@ use OCA\OpenRegister\Db\Schema\SchemaDocumentMemo;
  * @SuppressWarnings(PHPMD.NPathComplexity)
  */
 class Schema extends Entity implements JsonSerializable, SchemaInterface {
+	use SchemaAnnotationKeys;
+	use SchemaAccessFields;
+	use SchemaDocumentFields;
+	use SchemaIdentityFields;
 	use JsonFieldsTrait;
 	use ManagedByConfigurationTrait;
 	use LinkedItemsTrait;
 
 
-
-	/**
-	 * Unique identifier for the schema
-	 *
-	 * @var string|null Unique identifier for the schema
-	 */
-	protected ?string $uuid = null;
-
-	/**
-	 * URI of the schema
-	 *
-	 * @var string|null URI of the schema
-	 */
-	protected ?string $uri = null;
-
-	/**
-	 * Slug of the schema
-	 *
-	 * @var string|null Slug of the schema
-	 */
-	protected ?string $slug = null;
-
-	/**
-	 * Title of the schema
-	 *
-	 * @var string|null Title of the schema
-	 */
-	protected ?string $title = null;
-
-	/**
-	 * Description of the schema
-	 *
-	 * @var string|null Description of the schema
-	 */
-	protected ?string $description = null;
-
-	/**
-	 * Version of the schema
-	 *
-	 * @var string|null Version of the schema
-	 */
-	protected ?string $version = null;
-
-	/**
-	 * Summary of the schema
-	 *
-	 * @var string|null Summary of the schema
-	 */
-	protected ?string $summary = null;
-
-	/**
-	 * Required fields of the schema
-	 *
-	 * @var array|null Required fields of the schema
-	 */
-	protected ?array $required = [];
-
-	/**
-	 * Properties of the schema
-	 *
-	 * @var array|null Properties of the schema
-	 */
-	protected ?array $properties = [];
-
-	/**
-	 * Archive data of the schema
-	 *
-	 * @var array|null Archive data of the schema
-	 */
-	protected ?array $archive = [];
 
 	/**
 	 * Pre-computed facet configuration based on schema properties
@@ -223,117 +161,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 */
 
 	/**
-	 * Facets configuration for the schema
-	 *
-	 * @var array|string|null
-	 */
-	protected $facets = null;
-
-	/**
-	 * Source of the schema
-	 *
-	 * @var string|null Source of the schema
-	 */
-	protected ?string $source = null;
-
-	/**
-	 * Whether hard validation is enabled
-	 *
-	 * @var boolean Whether hard validation is enabled
-	 */
-	protected bool $hardValidation = true;
-
-	/**
-	 * Last update timestamp
-	 *
-	 * @var DateTime|null Last update timestamp
-	 */
-	protected ?DateTime $updated = null;
-
-	/**
-	 * Creation timestamp
-	 *
-	 * @var DateTime|null Creation timestamp
-	 */
-	protected ?DateTime $created = null;
-
-	/**
-	 * Maximum depth of the schema
-	 *
-	 * @var integer Maximum depth of the schema
-	 */
-	protected int $maxDepth = 0;
-
-	/**
-	 * The Nextcloud user that owns this schema
-	 *
-	 * @var string|null The Nextcloud user that owns this schema
-	 */
-	protected ?string $owner = null;
-
-	/**
-	 * The application name
-	 *
-	 * @var string|null The application name
-	 */
-	protected ?string $application = null;
-
-	/**
-	 * Organisation UUID this schema belongs to (for multi-tenancy)
-	 *
-	 * @var string|null Organisation UUID this schema belongs to
-	 */
-	protected ?string $organisation = null;
-
-	/**
-	 * The data classification of this record type: open, internal,
-	 * confidential or strictly-confidential. Descriptive only: it never
-	 * changes who may read the schema or its objects.
-	 *
-	 * @var string|null The classification, or null when unset
-	 */
-	protected ?string $classification = null;
-
-	/**
-	 * Data catalogue metadata: maintainer, contact, sourceSystem,
-	 * updateFrequency, documentationUrl and labels.
-	 *
-	 * @var array|null The catalogue block, or null when unset
-	 */
-	protected ?array $catalogue = null;
-
-	/**
-	 * JSON object describing authorizations
-	 *
-	 * @var array|null JSON object describing authorizations
-	 */
-	protected ?array $authorization = [];
-
-	/**
-	 * The organisations that may READ this schema as shared master data.
-	 *
-	 * The `organisation` column is the HOLDER; this list is who else may read
-	 * it. A case type and a party are the two the corpus asks for at this
-	 * grain: every entity in the samenwerkingsverband reads one definition of
-	 * "vergunningaanvraag" rather than keeping a copy that drifts.
-	 *
-	 * NULL or an empty list means nothing is shared, which is what every row
-	 * written before this column existed says.
-	 *
-	 * @var array|null List of consumer organisation UUIDs
-	 *
-	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-a-register-or-schema-may-be-shared-master-data-across-organisations-req-sle-001
-	 */
-	protected ?array $sharedWith = null;
-
-	/**
-	 * Deletion timestamp
-	 *
-	 * @var DateTime|null Deletion timestamp
-	 */
-	protected ?DateTime $deleted = null;
-
-	/**
 	 * Configuration of the schema.
 	 *
 	 * This array can hold various configuration options for the schema.
@@ -344,147 +171,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 	 * @phpstan-var array<string, mixed>|null
 	 * @psalm-var   array<string, mixed>|null
 	 */
-
-	/**
-	 * Configuration data for the schema
-	 *
-	 * @var array|string|null
-	 */
-	protected $configuration = null;
-
-	/**
-	 * The icon for the schema from Material Design Icons
-	 *
-	 * @var string|null The icon reference from https://pictogrammers.com/library/mdi/
-	 */
-	protected ?string $icon = null;
-
-	/**
-	 * Whether this schema is immutable (cannot be changed after creation)
-	 *
-	 * @var boolean
-	 */
-	protected bool $immutable = false;
-
-	/**
-	 * Whether objects of this schema are append-only (INSERT allowed; UPDATE and DELETE rejected)
-	 *
-	 * When true, new objects can be created but existing objects cannot be mutated or removed.
-	 * This is used for append-only audit logs (e.g. xAPI statements, compliance attestations)
-	 * where immutability of past records is a business or legal requirement.
-	 *
-	 * @var boolean
-	 */
-	protected bool $appendOnly = false;
-
-	/**
-	 * Whether objects of this schema are included in search
-	 *
-	 * When set to false, objects of this schema are excluded from search,
-	 * making them unsearchable through the search functionality but still accessible
-	 * through direct API calls.
-	 *
-	 * @var boolean Whether this schema should be searchable (default: true)
-	 */
-	protected bool $searchable = true;
-
-	/**
-	 * Whether this schema opts in to its own Smart Picker entry
-	 *
-	 * Gates functionality only for a schema-scoped Smart Picker provider
-	 * (`AbstractSchemaReferenceProvider`/`AbstractSchemaSearchProvider`
-	 * subclass registered by a consuming app): when `false`, that provider's
-	 * `matchReference()`/`resolveReference()`/`search()` are all functionally
-	 * inert for this schema. It does NOT remove the provider's entry from
-	 * the Smart Picker's "Select provider" list — that list is populated
-	 * once at app boot from static class registration, which never consults
-	 * this runtime flag. Default `false`: opt-in, unlike `searchable`'s
-	 * opt-out default, because exposing a schema as its own picker entry is
-	 * a more visible, deliberate choice than being included in generic
-	 * search.
-	 *
-	 * @var boolean Whether this schema opts in to its own Smart Picker entry (default: false)
-	 *
-	 * @spec openspec/specs/schema-scoped-reference-providers/spec.md
-	 */
-	protected bool $smartPickerEnabled = false;
-
-	/**
-	 * An array defining group-based permissions for CRUD actions.
-	 * The keys are the CRUD actions ('create', 'read', 'update', 'delete'),
-	 * and the values are arrays of group IDs that are permitted to perform that action.
-	 * If an action is not present as a key, or its value is an empty array,
-	 * it is assumed that all users have permission for that action.
-	 *
-	 * Example:
-	 * [
-	 *   'create' => ['group-admin', 'group-editors'],
-	 *   'read'   => ['group-viewers'],
-	 *   'update' => ['group-editors'],
-	 *   'delete' => ['group-admin']
-	 * ]
-	 *
-	 * @var array<string, array<string>>|null
-	 */
-	protected ?array $groups = [];
-
-	/**
-	 * Array of schema references that this schema must validate against (all schemas).
-	 * Implements JSON Schema 'allOf' for multiple inheritance/composition.
-	 * The instance must validate against ALL schemas in the array.
-	 * Only additional constraints are allowed (Liskov Substitution Principle).
-	 * Metadata (title, description, order) can be overridden.
-	 *
-	 * @var array|null Array of schema IDs, UUIDs, or slugs
-	 */
-	protected ?array $allOf = null;
-
-	/**
-	 * Array of schema references where instance must validate against exactly one.
-	 * Implements JSON Schema 'oneOf' for mutually exclusive options.
-	 * The instance must validate against EXACTLY ONE schema in the array.
-	 *
-	 * @var array|null Array of schema IDs, UUIDs, or slugs
-	 */
-	protected ?array $oneOf = null;
-
-	/**
-	 * Array of schema references where instance must validate against at least one.
-	 * Implements JSON Schema 'anyOf' for flexible composition.
-	 * The instance must validate against AT LEAST ONE schema in the array.
-	 *
-	 * @var array|null Array of schema IDs, UUIDs, or slugs
-	 */
-	protected ?array $anyOf = null;
-
-	/**
-	 * Hooks configuration for the schema
-	 *
-	 * @var array|null Hooks configuration
-	 */
-	protected ?array $hooks = null;
-
-	/**
-	 * A pending edit of this schema's definition, held beside the published one.
-	 *
-	 * Validation never reads it; publishing applies it through the normal update.
-	 * Only SchemasController's draft routes write it, never hydrate().
-	 *
-	 * @var array|null The draft body, or null when there is none
-	 */
-	protected ?array $draft = null;
-
-	/**
-	 * The slugs this schema answered to before it was renamed, oldest first.
-	 *
-	 * Only the `renameSchema` migration writes it, never hydrate(): a former slug
-	 * keeps an old API path and an app re-import pointing at this schema.
-	 *
-	 * @var array|null The former slugs, or null when the schema was never renamed
-	 *
-	 * @spec openspec/specs/schema-migration/spec.md
-	 */
-	protected ?array $formerSlugs = null;
 
 	/**
 	 * Constructor for the Schema class
@@ -626,275 +312,6 @@ class Schema extends Entity implements JsonSerializable, SchemaInterface {
 		return (new SchemaPropertyFlags())->named(properties: $this->properties, flag: SchemaPropertyFlags::WRITE_ONLY);
 	}//end getWriteOnlyProperties()
 
-	/**
-	 * The schema-level annotation declaring nested write-only dot-paths.
-	 *
-	 * `writeOnly: true` is a JSON Schema keyword and can therefore only be
-	 * attached to a property the schema actually DECLARES. A secret nested
-	 * inside an untyped `object` property (the canonical case: a Source's
-	 * `configuration.authentication.client_secret`, a Rule's
-	 * `configuration.authentication.keys`) has no declaration to hang it on —
-	 * `configuration` is `type: object` with no `properties` — and marking the
-	 * whole `configuration` object writeOnly breaks the editors that
-	 * legitimately read the rest of it back. This annotation is the missing
-	 * declaration surface: it names individual nested paths as write-only
-	 * without touching their untyped parent.
-	 *
-	 * @var string
-	 */
-	public const WRITEONLY_PATHS_ANNOTATION = 'x-openregister-writeonly-paths';
-
-	/**
-	 * A configuration set directly: a refused one throws and the earlier one stays.
-	 */
-	public const CONFIGURATION_CHECK_STRICT = 'strict';
-
-	/**
-	 * A configuration hydrated from a schema document: a refused one becomes null.
-	 */
-	public const CONFIGURATION_CHECK_LENIENT = 'lenient';
-
-
-	/**
-	 * The annotation by which a schema opts its objects into archiving.
-	 *
-	 * Shape: `{"enabled": true}`. Read through
-	 * {@see self::isArchivingEnabled()}, which is the single definition of
-	 * "does this schema offer archiving" — no caller should re-read the key.
-	 *
-	 * @var string
-	 */
-	public const ARCHIVE_ANNOTATION = 'x-openregister-archive';
-
-	/**
-	 * Annotation that declares this schema offers the preservation (statisch) state.
-	 *
-	 * @var string
-	 */
-	public const PRESERVE_ANNOTATION = 'x-openregister-preserve';
-
-	/**
-	 * The property-level keyword that makes a value immutable once set.
-	 *
-	 * A property carrying `"immutable": true` accepts its first value and
-	 * refuses every later change, whatever the object's state and whoever the
-	 * actor is. That is a rule about the property, not about the object: a
-	 * vastgesteld besluit keeps its date while the rest of the object is still
-	 * open for editing.
-	 *
-	 * @var string
-	 */
-	public const IMMUTABLE_PROPERTY_KEYWORD = 'immutable';
-
-	/**
-	 * The property-level keyword that makes a list a repeating group.
-	 *
-	 * A property carrying `"repeatingGroup": true` is a group of fields that
-	 * repeats: meerdere gemachtigden, meerdere percelen, meerdere zienswijzen.
-	 * The members are the `items.properties` of the list and the count is
-	 * bounded by `minItems` and `maxItems`, so the shape stays an ordinary
-	 * array of objects. What the keyword adds is the declaration that an
-	 * editor may author rows against, and the promise that a refusal names
-	 * the row it refused.
-	 *
-	 * @var string
-	 */
-	public const REPEATING_GROUP_PROPERTY_KEYWORD = 'repeatingGroup';
-
-	/**
-	 * The property-level keyword that says the order of the rows is meaningful.
-	 *
-	 * Declared on a repeating group. `true` means the stored order is the
-	 * authored order and a reader may rely on it. It carries no enforcement of
-	 * its own: it tells the editor whether to offer a handle to drag a row.
-	 *
-	 * @var string
-	 */
-	public const GROUP_ORDERED_PROPERTY_KEYWORD = 'groupOrdered';
-
-	/**
-	 * The property-level keyword naming the member that labels a row.
-	 *
-	 * Declared on a repeating group, holding the name of one member property.
-	 * A row collapsed in a form shows that member's value, so a list of six
-	 * gemachtigden reads as six names instead of six copies of the word row.
-	 *
-	 * @var string
-	 */
-	public const GROUP_LABEL_PROPERTY_KEYWORD = 'groupLabel';
-
-	/**
-	 * The reserved body key that records which properties were not supplied.
-	 *
-	 * Shape: `{"<property>": "<reason code>"}`, sitting beside `@self` at the
-	 * top of the object body. A property named here was left out on purpose,
-	 * with a reason from the administered list, which is a different fact from
-	 * an empty field. It is stripped before the object meets the validator and
-	 * stored with the object, so it reads back with it.
-	 *
-	 * @var string
-	 */
-	public const NOT_SUPPLIED_KEY = '@notSupplied';
-
-	/**
-	 * The annotation holding the reasons a value may be recorded as not supplied.
-	 *
-	 * Shape: `{"<code>": "<label>"}`. A schema that administers no reasons
-	 * offers no not-supplied state, which is deliberate: "not supplied" without
-	 * a reason is the same empty field it replaces. The list lives on the
-	 * schema rather than in instance settings because the honest reasons for a
-	 * bouwvergunning are not the honest reasons for a personeelsdossier
-	 * (ADR-031).
-	 *
-	 * @var string
-	 */
-	public const NOT_SUPPLIED_REASONS_ANNOTATION = 'x-openregister-not-supplied-reasons';
-
-	/**
-	 * The authorization key that assigns each role name its groups.
-	 *
-	 * A role is the schema's own vocabulary, and the map says which Nextcloud
-	 * groups hold it. It is not an action rule set: nothing is granted by
-	 * declaring a role. The notification dispatcher reads this map to turn
-	 * `{"kind": "role", "role": "behandelaar"}` into the people to tell, and a
-	 * lifecycle transition reads the same map, so the assignment changes in one
-	 * place rather than in every rule that names the role.
-	 *
-	 * @var string
-	 */
-	public const ROLES_KEY = 'roles';
-
-	/**
-	 * The lens annotation: properties that read a referenced record's field live.
-	 *
-	 * Keyed by the property name the lens renders as, each entry naming the
-	 * reference property to look through and the property to read there. A lens
-	 * holds the path, never the value, so two records can never disagree about
-	 * the same date.
-	 *
-	 * @var string
-	 */
-	public const LENS_ANNOTATION = 'x-openregister-lenses';
-
-	/**
-	 * The operators an authorization `match` may use (openregister#4089).
-	 *
-	 * Exactly the set OperatorEvaluator and MagicRbacHandler both evaluate; a
-	 * schema naming any other `$` operator in a match is refused at save.
-	 * `$memberOf` is resolved by ConditionMatcher into a `$in` over the caller's
-	 * membership set before either evaluates it (access-follows-membership).
-	 *
-	 * @var string[]
-	 */
-	public const MATCH_OPERATORS = ['$eq', '$ne', '$in', '$nin', '$contains', '$exists', '$gt', '$gte', '$lt', '$lte', '$memberOf'];
-
-	/**
-	 * The list-surface annotation: declared columns and search fields.
-	 *
-	 * A list page written per object type is a list page that drifts per object
-	 * type. The schema declares what to show and what to search; the generic
-	 * surface renders it.
-	 *
-	 * @var string
-	 */
-	public const LIST_ANNOTATION = 'x-openregister-list';
-
-	/**
-	 * The composite-index annotation: lists of properties indexed together.
-	 *
-	 * `[["postcode", "huisnummer"]]` gives the magic table one index over both
-	 * columns, so an exact filter on the pair is one indexed query.
-	 *
-	 * @var string
-	 */
-	public const INDEXES_ANNOTATION = 'x-openregister-indexes';
-
-	/**
-	 * The read-audit annotation: `false` stops the audit trail recording reads of this schema's objects.
-	 *
-	 * @var string
-	 */
-	public const AUDIT_READS_ANNOTATION = 'x-openregister-audit-reads';
-
-	/**
-	 * The geographic-inheritance annotation: which references carry map features.
-	 *
-	 * A record may show the point its address holds. Every inherited feature
-	 * names the relation it arrived through, and a feature the record holds
-	 * itself outranks an inherited one.
-	 *
-	 * @var string
-	 */
-	public const GEO_INHERITANCE_ANNOTATION = 'x-openregister-geo-inheritance';
-
-	/**
-	 * The hierarchy annotation: the parent edge grants travel along.
-	 *
-	 * @var string
-	 */
-	public const HIERARCHY_ANNOTATION = 'x-openregister-hierarchy';
-
-	/**
-	 * The classification annotation: the scale an object's classification is read on.
-	 *
-	 * @var string
-	 */
-	public const CLASSIFICATION_ANNOTATION = 'x-openregister-classification';
-
-	/**
-	 * The confidentiality annotation: a per-object tier, legal ground and timed release.
-	 *
-	 * @var string
-	 */
-	public const CONFIDENTIALITY_ANNOTATION = 'x-openregister-confidentiality';
-
-	/**
-	 * The break-glass annotation: whether emergency self-granted access is offered, and on what terms.
-	 *
-	 * @var string
-	 */
-	public const BREAK_GLASS_ANNOTATION = 'x-openregister-break-glass';
-
-	/**
-	 * The relationship-grants annotation: the verbs a party relationship grants on the other party's records.
-	 *
-	 * @var string
-	 */
-	public const RELATIONSHIP_GRANTS_ANNOTATION = 'x-openregister-relationship-grants';
-
-	/**
-	 * The second-factor annotation: reading this schema's objects requires a verified second factor (REQ-IHC-003).
-	 *
-	 * @var string
-	 */
-	public const SECOND_FACTOR_ANNOTATION = 'x-openregister-second-factor';
-
-	/**
-	 * The property keys whose falsy value is a real one.
-	 *
-	 * An empty value is dropped by getSchemaObject(), because an empty `title`
-	 * says nothing; these carry a value instead, so `false`, `0` and a zero
-	 * bound survive. The four numeric ones are the draft-2020-12 keywords, all
-	 * declared `number` in PropertyValidatorHandler's table -- not the form's
-	 * `exclusiveMin`/`exclusiveMax`, which are booleans meaning "read the bound
-	 * as exclusive" and whose `false` really is unset.
-	 *
-	 * Not the full set of value-carrying keywords. `multipleOf: 0` would be an
-	 * invalid schema, and the length and item bounds have no falsy writer:
-	 * the property form normalises them through `parseFloat(...) || null`, and
-	 * nothing generates one at 0 the way TablesColumnMapper::numberProperty()
-	 * generates `minimum: 0`. Add a key when something starts writing one.
-	 *
-	 * @var array<int, string>
-	 */
-	public const VALUE_CARRYING_PROPERTY_KEYS = [
-		'default',
-		'const',
-		'minimum',
-		'maximum',
-		'exclusiveMinimum',
-		'exclusiveMaximum',
-	];
 
 	/**
 	 * Whether the schema declares any nested write-only dot-paths.
