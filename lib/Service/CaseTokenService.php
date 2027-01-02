@@ -46,6 +46,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\CaseToken;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
@@ -311,7 +312,7 @@ class CaseTokenService implements CaseTokenServiceInterface {
 			return null;
 		}
 
-		$rendered = $read['objectService']->renderEntity(entity: $entity, _rbac: true, _multitenancy: true);
+		$rendered = $read['objectService']->renderEntity(entity: $entity, access: ObjectAccess::Scoped);
 
 		return [
 			'token' => $row->getToken(),
