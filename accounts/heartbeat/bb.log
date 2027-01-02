@@ -3822,3 +3822,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T08:46:05Z bb-8 end ConductionNL/learniq#4635 PR learniq#4705 opened (timeline page is a learner detail page with a timeline widget, view deleted, library dev.106); reviews: versioniq#1636 APPROVE, portaliq#6304 and shillinq#5583 HOLD (required Hydra Gates red on head, no run on main head); learniq#4675 changes row left (PHPUnit failures look like main, needs a run against main)
 - 2027-01-02T08:46:05Z bb-8 run-end 46m reason:story-done-next-taken stories:ConductionNL/learniq#4635
 - 2027-01-02T08:50:25Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T09:05:58Z bb-7 end ConductionNL/nextcloud-vue#4043 built in PR #4044 (visibleWhen not, schema 2.297.0)
+- 2027-01-02T09:05:58Z bb-7 end ConductionNL/openregister#22628 part 2 opened as PR #24569, claim kept for part 3
+- 2027-01-02T09:05:58Z bb-7 run-end 41m reason:other: reviewed dossiq#11505 (approved); shillinq#5559 and openregister#24395 held (red or missing required checks, gate 53 vendored-schema lag on shillinq); two PRs opened; next item would not fit stories:ConductionNL/nextcloud-vue#4043,ConductionNL/openregister#22628
