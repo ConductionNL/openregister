@@ -2071,6 +2071,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\SchemaApplicationMigratorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaApplicationMigratorInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Rbac\\RevealFlusherInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RevealFlusherInterface",
 			"eager": false,
@@ -2133,6 +2138,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
 			"eager": false,
 			"service": true
 		}

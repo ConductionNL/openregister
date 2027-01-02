@@ -86,6 +86,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Dmn {
+	interface DecisionTableValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\DecisionTableValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -188,6 +193,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface SchemaApplicationMigratorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface {
 	}
 }
 

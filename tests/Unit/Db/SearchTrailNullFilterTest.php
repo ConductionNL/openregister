@@ -105,6 +105,6 @@ final class SearchTrailNullFilterTest extends TestCase {
 
 		$where = array_values(array_filter($this->queryLog, fn (string $line): bool => str_contains($line, 'andWhere(')));
 		$this->assertCount(1, $where);
-		$this->assertStringContainsString('lt(expires, NOW()', $where[0]);
+		$this->assertStringContainsString('lt(expires, CURRENT_TIMESTAMP', $where[0]);
 	}//end testABeforeNowBoundComparesWithTheDatabaseClock()
 }//end class

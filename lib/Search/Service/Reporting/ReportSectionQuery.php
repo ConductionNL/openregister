@@ -48,6 +48,7 @@ class ReportSectionQuery {
 		ReportMetricExpression::DATEDIFF,
 		ReportMetricExpression::SUMPRODUCT,
 		ReportMetricExpression::SUMEXPR,
+		ReportMetricExpression::LOOKUP,
 		ReportMetricExpression::PERCENTILE,
 	];
 
@@ -185,9 +186,31 @@ class ReportSectionQuery {
 
 		return new ReportGroupedSection(
 			run: fn (AggregationQuery $query): array => $this->run(source: $source, query: $query),
-			products: $products
+			products: $products,
+			lookups: self::keyedSums(source: $source, objects: $objects)
 		);
 	}//end groupedSection()
+
+	/**
+	 * The keyed sum of a declared lookup per group, through the per-object reader; null without one.
+	 *
+	 * @param ReportSectionSource      $source  Where the section counts.
+	 * @param ReportObjectMetrics|null $objects The per-object reader.
+	 *
+	 * @return \Closure|null `fn(array $lookup, array $filter, string $groupBy): array<string, float>`
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private static function keyedSums(ReportSectionSource $source, ?ReportObjectMetrics $objects): ?\Closure {
+		if ($objects === null) {
+			return null;
+		}
+
+		return static fn (array $lookup, array $filter, string $groupBy): array => $objects->keyedByGroup(
+			source: $source,
+			call: ['filter' => $filter, 'groupBy' => $groupBy, 'lookup' => $lookup]
+		);
+	}//end keyedSums()
 
 	/**
 	 * A pivot section: through the relation reader when its rows group by a relation path, else through the runner.
