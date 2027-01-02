@@ -38,6 +38,7 @@ use OCA\OpenRegister\Service\Object\ObjectSaveRun;
 use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -313,7 +314,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 		$this->stored->setObject(['title' => 'Oud']);
 		$run = $this->checkedRun();
 
-		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], $run->uuid, $run->stored]);
+		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], new WriteTarget(uuid: $run->uuid, stored: $run->stored)]);
 		$existing = $this->call(method: 'storedInContextOrNull', arguments: [$run->uuid, $run->stored]);
 
 		$this->assertSame(expected: 'Oud', actual: $baseline['title']);
@@ -330,7 +331,7 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	public function testTheWriteRulesLookTheRowUpWithoutOne(): void {
 		$this->stored->setObject(['title' => 'Oud']);
 
-		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], $this->stored->getUuid(), null]);
+		$baseline = $this->call(method: 'storedDataForWriteRules', arguments: [['title' => 'Nieuw'], new WriteTarget(uuid: $this->stored->getUuid())]);
 
 		$this->assertSame(expected: 'Oud', actual: $baseline['title']);
 		$this->assertSame(expected: 1, actual: $this->finds);

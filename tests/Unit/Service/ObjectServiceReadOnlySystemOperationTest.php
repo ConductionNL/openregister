@@ -29,6 +29,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use OCA\OpenRegister\Service\Object\ValidateObject;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -94,7 +95,7 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 	 */
 	private function enforce(ObjectService $service): void {
 		$method = (new ReflectionClass(ObjectService::class))->getMethod(name: 'enforceReadOnlyOnUpdate');
-		$method->invoke($service, ['title' => 'Case 1', 'paymentState' => 'paid'], 'case-1');
+		$method->invoke($service, ['title' => 'Case 1', 'paymentState' => 'paid'], new WriteTarget(uuid: 'case-1'));
 	}//end enforce()
 
 	/**
@@ -136,7 +137,7 @@ class ObjectServiceReadOnlySystemOperationTest extends TestCase {
 		}
 
 		$reflection->getMethod(name: 'enforceReadOnlyOnUpdate')
-			->invoke($service, ['title' => 'Case 2', '@self' => ['owner' => 'someone']], 'case-1');
+			->invoke($service, ['title' => 'Case 2', '@self' => ['owner' => 'someone']], new WriteTarget(uuid: 'case-1'));
 	}//end testTheRulesNeverSeeTheSelfBlock()
 
 	/**

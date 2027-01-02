@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Object\Collaborators\ObjectRemovalServices;
 use OCA\OpenRegister\Service\Object\NotSuppliedHandler;
 use OCA\OpenRegister\Service\Object\RepeatingGroupValidator;
 use OCA\OpenRegister\Service\ObjectService;
+use OCA\OpenRegister\Service\Object\WriteTarget;
 use OCA\OpenRegister\Service\Search\ContentSnippetFinder;
 use OCP\AppFramework\IAppContainer;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -171,7 +172,7 @@ final class ObjectServiceSmallPathsTest extends TestCase {
 
 		$service = $this->service(['currentSchema' => $schema, 'objectMapper' => $mapper]);
 
-		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], 'u-1']));
+		$this->assertSame(['bsn' => '*****6789'], $this->call($service, 'restoreMaskedReveals', [['bsn' => '*****6789'], new WriteTarget(uuid: 'u-1')]));
 	}//end testAnUnreadableStoredRowKeepsTheIncomingData()
 
 	/**
