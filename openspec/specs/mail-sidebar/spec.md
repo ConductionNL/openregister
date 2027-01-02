@@ -571,6 +571,36 @@ A schema MAY declare `configuration.mailBlocks`, a list of blocks the panel show
 
 ---
 
+### REQ-001d: A file-link block connects a mail to an item of another app
+
+A `mailBlocks` entry with `type: "fileLink"` connects the open mail to an item of another app through files, configured and not coded per app. It names a `search` (url, query parameter, extra parameters), a `link` (method, url and a body in which `{id}` is the item's id and `{files}` the saved files), an optional `unlink` (a `list` url and a `remove` url with `{field}` tokens, and the path of a link's file id), a `folder` template (default `Mail/{title}`) and which fields of a result a card shows (`show`). Connecting saves the mail as `.eml` and each attachment into the item's folder in the user's Files, links those files to the item through `link`, and keeps a record of every saved file and link in a JSON file per mail in the user's hidden `.mail-links` folder. Tokens filled into a url MUST be URL-encoded. A card's link MUST open only an http(s) address or a path on the same server, in a new tab without an opener.
+
+#### Scenario: Connect a mail to an item
+- **GIVEN** a file-link block for work packages and an open mail with one attachment
+- **WHEN** the user searches, picks work package 38 and connects it
+- **THEN** the mail's `.eml` and the attachment MUST be saved in the folder the block names for that item
+- **AND** both files MUST be linked to work package 38 through the block's `link` endpoint
+- **AND** the mail's record MUST list the connection with both files
+
+#### Scenario: Drop an attachment on a connected item
+- **GIVEN** a mail connected to work package 38
+- **WHEN** the user drops another attachment of the mail on that item's card
+- **THEN** the attachment MUST be saved in the item's folder, linked to the item, and added to the connection's files in the record
+
+#### Scenario: Disconnect an item
+- **GIVEN** a mail connected to work package 38 through a block with `unlink`
+- **WHEN** the user disconnects the item
+- **THEN** the links whose file is one of the connection's files MUST be removed through `unlink`, those files MUST be deleted from Files, and the connection MUST leave the record
+- **AND** when the block is no longer configured, the links cannot be removed, so the files MUST stay and only the connection MUST leave the record
+
+#### Scenario: The connection survives a reload
+- **GIVEN** a mail connected to work package 38
+- **WHEN** the panel opens on that mail again
+- **THEN** it MUST show the connection from the mail's record
+- **AND** a mail without a record MUST show no connection, while any other error reading the record MUST NOT be taken as an empty record
+
+---
+
 ### REQ-002: Path-based Mail-app URL routing (Mail 5.x+)
 
 The URL observer SHALL parse both legacy hash-based Mail-app URLs (`#/accounts/{accountId}/folders/{folder}/messages/{messageId}`) and path-based Mail 5.x URLs (`/apps/mail/box/{boxId}/thread/{threadId}` and `/apps/mail/box/{boxId}`). For path-based URLs the `boxId` segment MAY be numeric (mailbox id) or alphabetic (e.g. `priority`, `starred`). The observer SHALL extract `accountId`, `messageId`, and an `isMessageView` flag and SHALL trigger a debounced refresh on change.
