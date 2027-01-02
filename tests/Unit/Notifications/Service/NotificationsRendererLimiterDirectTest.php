@@ -158,7 +158,7 @@ class NotificationsRendererLimiterDirectTest extends TestCase
         $object = new ObjectEntity();
         $object->setObject(['number' => 'Z-1']);
 
-        return new MessageTarget(new RuleFiring('rule-1', $spec, $object, new Schema(), [], 'object_created'), $locale);
+        return new MessageTarget(new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', $spec, new Schema(), 'object_created'), $object, []), $locale);
     }//end target()
 
     /**

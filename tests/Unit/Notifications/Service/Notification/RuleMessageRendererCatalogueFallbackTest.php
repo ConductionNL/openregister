@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\PlaceholderValues::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -88,7 +89,7 @@ final class RuleMessageRendererCatalogueFallbackTest extends TestCase {
 	private function firing(array $spec, array $data = []): RuleFiring {
 		$object = new ObjectEntity();
 		$object->setObject($data);
-		$firing = new RuleFiring('rule-1', $spec, $object, new Schema(), [], 'object_created');
+		$firing = new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', $spec, new Schema(), 'object_created'), $object, []);
 		$firing->originApp = 'decidiq';
 
 		return $firing;

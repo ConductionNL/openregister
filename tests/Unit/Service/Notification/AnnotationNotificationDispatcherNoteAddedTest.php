@@ -89,6 +89,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(MessageRendering::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources::class)]
 #[UsesClass(RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(RuleMessageRenderer::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating::class)]
 #[UsesClass(MessageTarget::class)]

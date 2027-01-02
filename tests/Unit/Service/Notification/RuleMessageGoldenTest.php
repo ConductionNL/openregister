@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
@@ -115,7 +116,7 @@ final class RuleMessageGoldenTest extends TestCase {
 	private function firing(mixed $template, bool $hasActions): RuleFiring {
 		$object = new ObjectEntity();
 		$object->setObject(self::DATA);
-		$firing = new RuleFiring('rule-name', ['subject' => $template, 'message' => $template], $object, new Schema(), [], 'object_created');
+		$firing = new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-name', ['subject' => $template, 'message' => $template], new Schema(), 'object_created'), $object, []);
 		$firing->originApp = 'openregister';
 		if ($hasActions === true) {
 			$firing->actions = [['url' => 'x']];

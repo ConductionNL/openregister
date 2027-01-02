@@ -672,7 +672,7 @@ class AnnotationNotificationDispatcherCharacterizationTest extends TestCase {
 		$resolver = $this->createMock(NotificationRecipientResolver::class);
 		$resolver->method('resolveFromSource')->willReturnCallback(
 			function (array $recipientsSpec, RecipientSource $source) use ($case): array {
-				$this->record(what: 'resolver.resolveFromSource', args: [$recipientsSpec, $source->data, $source->object, $source->context, $source->roleGroups]);
+				$this->record(what: 'resolver.resolveFromSource', args: [$recipientsSpec, $source->data, $source->object, $source->context, $source->scope->roleGroups]);
 				return ['uids' => ($case['uids'] ?? []), 'unresolved' => ($case['unresolved'] ?? [])];
 			}
 		);

@@ -167,12 +167,9 @@ class TranslatablePlaceholderTest extends TestCase {
 		$object->setObject(['subject' => ['en' => 'Call client', 'nl' => 'Bel klant']]);
 		$languages = (new ReflectionMethod(AnnotationNotificationDispatcher::class, 'resolveRegisterLanguages'))->invoke($dispatcher, $object);
 		$firing = new RuleFiring(
-			'task',
-			['subject' => ['en' => 'Task changed: {{subject}}', 'nl' => 'Taak gewijzigd: {{subject}}']],
+			new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('task', ['subject' => ['en' => 'Task changed: {{subject}}', 'nl' => 'Taak gewijzigd: {{subject}}']], new Schema(), 'object_updated'),
 			$object,
-			new Schema(),
-			[],
-			'object_updated'
+			[]
 		);
 		$renderer = new RuleMessageRenderer(new LocalisedTemplating($this->templating(), $languages), null, $this->createMock(LoggerInterface::class));
 		$subject = $renderer->subject(new MessageTarget($firing, 'fr'));

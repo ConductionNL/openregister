@@ -135,7 +135,7 @@ class AnnotationNotificationDispatcherHelperBranchesTest extends TestCase {
 	 * @param array<string, mixed> $spec The rule.
 	 */
 	private function firing(array $spec, ObjectEntity $object, Schema $schema): RuleFiring {
-		return new RuleFiring('rule-1', $spec, $object, $schema, [], 'object_created');
+		return new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', $spec, $schema, 'object_created'), $object, []);
 	}
 
 	/**

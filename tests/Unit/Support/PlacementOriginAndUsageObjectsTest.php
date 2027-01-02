@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkOwnership::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\ChunkSource::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\Aggregation\MetricEntrySite::class)]
 #[UsesClass(\OCA\OpenRegister\Db\GdprEntity::class)]
 final class PlacementOriginAndUsageObjectsTest extends TestCase {
@@ -88,12 +89,9 @@ final class PlacementOriginAndUsageObjectsTest extends TestCase {
 	public function testDeliveryOriginOfFiringCopiesRuleObjectAndEvent(): void {
 		$object = new ObjectEntity();
 		$firing = new RuleFiring(
-			ruleId: 'rule-1',
-			spec: [],
+			rule: new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule(ruleId: 'rule-1', spec: [], schema: new Schema(), subjectKey: 'subject'),
 			object: $object,
-			schema: new Schema(),
-			context: [],
-			subjectKey: 'subject'
+			context: []
 		);
 		$firing->eventId = 'event-9';
 
