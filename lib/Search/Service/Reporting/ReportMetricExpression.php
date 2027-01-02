@@ -15,6 +15,7 @@
  *             | DATEDIFF "(" field "," field ["," unit] ")"
  *             | SUMPRODUCT "(" field "," field ")"
  *             | SUMEXPR "(" object-expression ")"
+ *             | DATEDIFF_WORKDAYS "(" field "," field ["," calendar] ")"
  *             | ANNUALISE "(" expr ["," period] ")"
  *             | (MEDIAN | P<n>) "(" field | DATEDIFF(...) ")"
  *             | (WITHIN | GROUPS) "(" section key ")"
@@ -48,6 +49,12 @@
  * is the sum, over the source's objects, of an arithmetic expression over each
  * object's own fields (see ReportObjectExpression). An object whose value is
  * empty adds nothing.
+ *
+ * `DATEDIFF_WORKDAYS(closedAt, startedAt)` counts the working days after the
+ * second date up to and including the first, on the instance's working
+ * calendar (weekends and the holidays an administrator configured), or on
+ * the calendar whose slug is the quoted third argument. Friday to the next
+ * Tuesday with Monday a holiday is 1.
  *
  * `ANNUALISE(SUM(monthlyAmount))` is a recurring amount per year: the inner
  * value times 12 for a `'month'` (the default), 4 for a `'quarter'` and 52
@@ -135,6 +142,11 @@ final class ReportMetricExpression {
 	 * @var array<string, int>
 	 */
 	public const DATEDIFF_UNITS = ['seconds' => 1, 'minutes' => 60, 'hours' => 3600, 'days' => 86400, 'weeks' => 604800];
+
+	/**
+	 * The DATEDIFF unit of DATEDIFF_WORKDAYS: whole working days on a working calendar.
+	 */
+	public const WORKDAYS = 'workdays';
 
 	/**
 	 * The periods ANNUALISE scales from, by how many fit in a year.
@@ -446,7 +458,7 @@ final class ReportMetricExpression {
 	}//end parseCall()
 
 	/**
-	 * Parse a call that is not an aggregate: DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, WITHIN, GROUPS, MEDIAN or P<n>.
+	 * Parse a call that is not an aggregate: DATEDIFF, DATEDIFF_WORKDAYS, SUMPRODUCT, SUMEXPR, ANNUALISE, WITHIN, GROUPS, MEDIAN or P<n>.
 	 *
 	 * @param string $name The function name.
 	 *
@@ -457,6 +469,7 @@ final class ReportMetricExpression {
 	private function parseNamedCall(string $name): ?array {
 		return match (strtoupper($name)) {
 			'DATEDIFF' => $this->parseDateDiff(),
+			'DATEDIFF_WORKDAYS' => $this->parseWorkdays(),
 			'SUMPRODUCT' => $this->parseSumProduct(),
 			'SUMEXPR' => $this->parseSumExpression(),
 			'ANNUALISE' => $this->parseAnnualise(),
@@ -505,7 +518,8 @@ final class ReportMetricExpression {
 	private static function aggregateOf(string $name): string {
 		return self::AGGREGATES[strtoupper($name)] ?? throw new InvalidArgumentException(
 			sprintf(
-				'Unknown function "%s" in the metric expression; use one of %s, DATEDIFF, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
+				'Unknown function "%s" in the metric expression; use one of %s, '
+				.'DATEDIFF, DATEDIFF_WORKDAYS, SUMPRODUCT, SUMEXPR, ANNUALISE, MEDIAN, P<n>, WITHIN, GROUPS',
 				$name,
 				implode(', ', array_keys(self::AGGREGATES))
 			)
@@ -575,6 +589,44 @@ final class ReportMetricExpression {
 			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => $unit],
 		];
 	}//end parseDateDiff()
+
+	/**
+	 * The arguments of DATEDIFF_WORKDAYS: two date fields and an optional quoted calendar slug.
+	 *
+	 * @return array<string, mixed> The DATEDIFF node, its dates carrying the `workdays` unit and the calendar slug or null.
+	 *
+	 * @throws InvalidArgumentException When an argument is missing or the calendar is bare.
+	 */
+	private function parseWorkdays(): array {
+		$this->expect(operator: '(');
+		$later = $this->take(kinds: ['name'], message: 'DATEDIFF_WORKDAYS needs two date fields');
+		$this->expect(operator: ',');
+		$earlier = $this->take(kinds: ['name'], message: 'DATEDIFF_WORKDAYS needs two date fields');
+		$calendar = $this->parseCalendar();
+		$this->expect(operator: ')');
+
+		return [
+			'metric' => self::DATEDIFF,
+			'field' => null,
+			'filter' => [],
+			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => self::WORKDAYS, 'calendar' => $calendar],
+		];
+	}//end parseWorkdays()
+
+	/**
+	 * The optional quoted calendar slug of DATEDIFF_WORKDAYS, null when none is given.
+	 *
+	 * @return string|null
+	 *
+	 * @throws InvalidArgumentException When the slug is bare.
+	 */
+	private function parseCalendar(): ?string {
+		if ($this->accept(operator: ',') === false) {
+			return null;
+		}
+
+		return $this->take(kinds: ['string'], message: 'DATEDIFF_WORKDAYS takes its calendar quoted, as \'nl\'');
+	}//end parseCalendar()
 
 	/**
 	 * The arguments of SUMPRODUCT: two number fields.

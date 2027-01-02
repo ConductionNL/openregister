@@ -23,6 +23,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Search\Service\Reporting;
 
+use InvalidArgumentException;
+
 /**
  * A value object: the per-object values of one section, a percentile or a histogram.
  *
@@ -134,6 +136,31 @@ final class ReportValueSpan {
 
 		return $unit;
 	}//end unit()
+
+	/**
+	 * Whether the dates are counted in working days, through a calendar, rather than in a unit of time.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function inWorkdays(): bool {
+		return ($this->unit() === ReportMetricExpression::WORKDAYS);
+	}//end inWorkdays()
+
+	/**
+	 * Seconds in the dates' unit, which one date difference is divided by.
+	 *
+	 * @return float
+	 *
+	 * @throws InvalidArgumentException When the unit is unknown.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function seconds(): float {
+		$unit = $this->unit();
+		return (float)(ReportMetricExpression::DATEDIFF_UNITS[$unit] ?? throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$unit.'"'));
+	}//end seconds()
 
 	/**
 	 * The properties the read guard checks: the field, or both dates but `TODAY`.

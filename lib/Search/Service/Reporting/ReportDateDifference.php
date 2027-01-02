@@ -32,6 +32,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeInterface;
 use InvalidArgumentException;
+use OCA\OpenRegister\Kernel\Contracts\ReportWorkdaysInterface;
 
 /**
  * Averages a per-object date difference with the caller's rights.
@@ -54,12 +55,14 @@ class ReportDateDifference {
 	/**
 	 * Constructor.
 	 *
-	 * @param ReportRowReader          $reader Reads the section's objects with the caller's rights.
-	 * @param ReportRelationPaths|null $paths  Fills a date read through a relation (`<relation>.<field>`); without it such a date is refused.
+	 * @param ReportRowReader              $reader   Reads the section's objects with the caller's rights.
+	 * @param ReportRelationPaths|null     $paths    Fills a date read through a relation (`<relation>.<field>`); without it such a date is refused.
+	 * @param ReportWorkdaysInterface|null $workdays Counts working days, for DATEDIFF_WORKDAYS.
 	 */
 	public function __construct(
 		private readonly ReportRowReader $reader,
 		private readonly ?ReportRelationPaths $paths = null,
+		private readonly ?ReportWorkdaysInterface $workdays = null,
 	) {
 	}//end __construct()
 
@@ -67,7 +70,8 @@ class ReportDateDifference {
 	 * The average of `later - earlier` over the section's objects, in the unit; null when no object has both.
 	 *
 	 * The call carries the section filter narrowed to the period (`filter`) and the
-	 * DATEDIFF arguments (`args`): the two date fields and the unit.
+	 * DATEDIFF arguments (`args`): the two date fields and the unit; for `workdays`,
+	 * also the `calendar` slug or null.
 	 *
 	 * @param ReportSectionSource                                                                     $source Where the section counts.
 	 * @param array{filter: array<string, mixed>, args: array{later: string, earlier: string, unit: string}} $call   The filter and the arguments.
@@ -79,13 +83,64 @@ class ReportDateDifference {
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
 	public function average(ReportSectionSource $source, array $call): float|null {
-		$values = $this->values(span: new ReportValueSpan(source: $source, read: ['filter' => $call['filter'], 'value' => ['dates' => $call['args']]]));
+		$dates = $call['args'];
+		$span  = new ReportValueSpan(source: $source, read: ['filter' => $call['filter'], 'value' => ['dates' => $dates]]);
+		if ($span->inWorkdays() === true) {
+			return self::mean(values: $this->workdayValues(span: $span, calendar: ($dates['calendar'] ?? null)));
+		}
+
+		return self::mean(values: $this->values(span: $span));
+	}//end average()
+
+	/**
+	 * The working days from `earlier` to `later` on every object of the span that has both dates.
+	 *
+	 * The calendar is resolved at every render, so a holiday an administrator
+	 * adds counts from the next report on. `TODAY` is the read's moment, as in values().
+	 *
+	 * @param ReportValueSpan $span     The source, filter and the two date fields.
+	 * @param string|null     $calendar The calendar's slug, or null for the default one.
+	 *
+	 * @return array<int, float> The counts, in the objects' order.
+	 *
+	 * @throws InvalidArgumentException When no working calendar is available here.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	private function workdayValues(ReportValueSpan $span, string|null $calendar): array {
+		if ($this->workdays === null) {
+			throw new InvalidArgumentException('DATEDIFF_WORKDAYS needs a working calendar, which is not available here');
+		}
+
+		$between = $this->workdays->counter(calendar: $calendar);
+
+		$this->moment = $this->now();
+		$values       = [];
+		foreach ($this->objectRows(span: $span) as $row) {
+			$later   = $this->dateInRead(row: $row, field: $span->later());
+			$earlier = $this->dateInRead(row: $row, field: $span->earlier());
+			if ($later !== null && $earlier !== null) {
+				$values[] = (float) $between($later, $earlier);
+			}
+		}
+
+		return $values;
+	}//end workdayValues()
+
+	/**
+	 * The mean of the values, null when there are none.
+	 *
+	 * @param array<int, float> $values The values.
+	 *
+	 * @return float|null
+	 */
+	private static function mean(array $values): ?float {
 		if ($values === []) {
 			return null;
 		}
 
 		return (array_sum($values) / (float) count($values));
-	}//end average()
+	}//end mean()
 
 	/**
 	 * One value per object of the span: a numeric field's value, or `later - earlier` in the unit.
@@ -105,10 +160,9 @@ class ReportDateDifference {
 	public function values(ReportValueSpan $span): array {
 		$divisor = self::divisor(span: $span);
 		$this->moment = $this->now();
-		$objects = new ReportRelationSource(...$this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema));
 
 		$values = [];
-		foreach ($this->rows(source: $objects, read: ['filter' => $span->filter, 'fields' => $span->readFields()]) as $row) {
+		foreach ($this->objectRows(span: $span) as $row) {
 			$value = $this->valueOf(span: $span, row: $row);
 			if ($value !== null) {
 				$values[] = ($value / $divisor);
@@ -117,6 +171,18 @@ class ReportDateDifference {
 
 		return $values;
 	}//end values()
+
+	/**
+	 * The span's objects with the fields it reads, read with the caller's rights.
+	 *
+	 * @param ReportValueSpan $span The source, filter and the fields to read.
+	 *
+	 * @return iterable<int, array<string, mixed>>
+	 */
+	private function objectRows(ReportValueSpan $span): iterable {
+		$objects = new ReportRelationSource(...$this->reader->pair(registerRef: $span->source->register, schemaRef: $span->source->schema));
+		return $this->rows(source: $objects, read: ['filter' => $span->filter, 'fields' => $span->readFields()]);
+	}//end objectRows()
 
 	/**
 	 * The `rank`th percentile of a field or a date difference over the section's objects.
@@ -194,8 +260,7 @@ class ReportDateDifference {
 			return 1.0;
 		}
 
-		$unit = $span->unit();
-		return (float)(ReportMetricExpression::DATEDIFF_UNITS[$unit] ?? throw new InvalidArgumentException('Unknown DATEDIFF unit "'.$unit.'"'));
+		return $span->seconds();
 	}//end divisor()
 
 	/**
