@@ -50,7 +50,6 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
-use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 use InvalidArgumentException;
 use OCP\Files\File;
 use Psr\Log\LoggerInterface;
@@ -95,19 +94,19 @@ class AccessLinkReader implements AccessLinkReaderInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param AccessLinkReaderSources $sources The object read path, the subject parser and the optional file restriction store.
-	 * @param AccessLinkReaderFilters $filters Schema mapper, property RBAC handler and public timeline.
-	 * @param LoggerInterface         $logger  PSR logger.
-	 * @param ExplicitRevealMaskerInterface $masks Masks the explicit-reveal values a link never reveals.
+	 * @param AccessLinkReaderSources $sources    The object read path, the subject parser, the minting accounts and the drafts.
+	 * @param AccessLinkReaderFilters $filters    Schema mapper, property RBAC handler, public timeline and explicit-reveal masker.
+	 * @param AccessLinkFileFinder    $fileFinder Finds the file a link names among the files its object carries.
+	 * @param LoggerInterface         $logger     PSR logger.
 	 */
 	public function __construct(
 		private readonly AccessLinkReaderSources $sources,
 		private readonly AccessLinkReaderFilters $filters,
+		AccessLinkFileFinder $fileFinder,
 		private readonly LoggerInterface $logger,
-		ExplicitRevealMaskerInterface $masks,
 	) {
-		$this->projector  = new AccessLinkProjector(sources: $sources, filters: $filters, logger: $logger, masks: $masks);
-		$this->fileFinder = new AccessLinkFileFinder(sources: $sources, logger: $logger);
+		$this->projector  = new AccessLinkProjector(sources: $sources, filters: $filters, logger: $logger);
+		$this->fileFinder = $fileFinder;
 		$this->views      = new AccessLinkViewReader(sources: $sources, projector: $this->projector, logger: $logger);
 	}//end __construct()
 

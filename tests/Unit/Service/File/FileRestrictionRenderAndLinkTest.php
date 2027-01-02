@@ -41,9 +41,6 @@ use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\TranslationHandler;
 use OCA\OpenRegister\Service\PropertyRbacHandler;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
-use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\AccessLinkSubjectInterface;
 use OCA\OpenRegister\Service\TranslationStatusService;
 use OCA\OpenRegister\Service\UrnService;
 use OCP\SystemTag\ISystemTagManager;
@@ -259,12 +256,8 @@ class FileRestrictionRenderAndLinkTest extends TestCase {
 		$store = $this->createMock(FileRestrictionStore::class);
 		$store->method('find')->willReturnCallback(static fn (int $id): ?array => $id === self::RESTRICTED ? ['fileId' => $id] : null);
 		$finder = new AccessLinkFileFinder(
-			sources: new AccessLinkReaderSources(
-				objects: $this->createMock(ObjectOperationsInterface::class),
-				subjects: $this->createMock(AccessLinkSubjectInterface::class),
-				restrictions: $store
-			),
-			logger: new NullLogger()
+			logger: new NullLogger(),
+			restrictions: $store
 		);
 
 		$object = new ObjectEntity();
