@@ -137,12 +137,25 @@ class RetentionService implements RetentionServiceInterface {
 	private readonly RetentionArchivalChecks $archival;
 
 	/**
+	 * Current user session.
+	 *
+	 * @var IUserSession
+	 */
+	private readonly IUserSession $userSession;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RetentionStores $stores The object, schema, register and audit trail mappers.
 	 * @param RetentionRules $rules Archival settings, row scanner, action date calculator and selectielijst resolver.
-	 * @param IUserSession $userSession Current user session
-	 * @param LoggerInterface $logger Logger
+	 * @param RetentionRuntime $runtime The user session and the logger.
 	 * @param RetentionArchivalChecks|null $archival The inherited appraisal and the destruction-list link conflicts, each optional.
 	 *
 	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) A DI constructor for an aggregate service.
@@ -153,10 +166,11 @@ class RetentionService implements RetentionServiceInterface {
 	public function __construct(
 		private readonly RetentionStores $stores,
 		private readonly RetentionRules $rules,
-		private readonly IUserSession $userSession,
-		private readonly LoggerInterface $logger,
+		RetentionRuntime $runtime,
 		?RetentionArchivalChecks $archival=null,
 	) {
+		$this->userSession  = $runtime->userSession;
+		$this->logger       = $runtime->logger;
 		$this->archival     = ($archival ?? new RetentionArchivalChecks());
 		$this->pendingLists = new PendingDestructionLists(stores: $stores, rules: $rules);
 		$this->draft        = new DestructionListDraft();

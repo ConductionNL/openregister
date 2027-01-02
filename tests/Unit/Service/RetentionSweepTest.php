@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Archival\ArchiveActionDateCalculator;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\DB\IResult;
@@ -132,8 +133,7 @@ class RetentionSweepTest extends TestCase {
 				new ArchiveActionDateCalculator($this->objectMapper, $this->logger),
 				$this->createMock(SelectielijstResolver::class)
 			),
-			$this->createMock(IUserSession::class),
-			$this->logger,
+			new RetentionRuntime($this->createMock(IUserSession::class), $this->logger),
 		);
 	}//end setUp()
 

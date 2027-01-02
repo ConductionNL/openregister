@@ -48,6 +48,7 @@ use OCA\OpenRegister\Service\Archival\DestructionService;
 use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\BackgroundJob\IJobList;
@@ -115,8 +116,7 @@ class DestructionCertificateContentTest extends TestCase {
 				$this->createMock(ArchiveActionDateCalculator::class),
 				$this->createMock(SelectielijstResolver::class)
 			),
-			$userSession,
-			$this->createMock(LoggerInterface::class)
+			new RetentionRuntime($userSession, $this->createMock(LoggerInterface::class))
 		);
 	}
 

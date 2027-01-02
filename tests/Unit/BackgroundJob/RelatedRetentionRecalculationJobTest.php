@@ -46,6 +46,7 @@ use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCA\OpenRegister\Service\SystemOperationContext;
@@ -146,8 +147,7 @@ class RelatedRetentionRecalculationJobTest extends TestCase {
 				$calculator,
 				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->schemaMapper, tables: $this->objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $logger)
 			),
-			$this->createMock(IUserSession::class),
-			$logger
+			new RetentionRuntime($this->createMock(IUserSession::class), $logger)
 		);
 
 		$this->job = new RelatedRetentionRecalculationJob(

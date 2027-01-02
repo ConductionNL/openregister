@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Archival\SelectielijstStorage;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\IUserSession;
@@ -71,8 +72,7 @@ final class RetentionFollowSourceDateTest extends TestCase {
 					$logger
 				)
 			),
-			$this->createMock(IUserSession::class),
-			$logger,
+			new RetentionRuntime($this->createMock(IUserSession::class), $logger),
 		);
 	}
 
