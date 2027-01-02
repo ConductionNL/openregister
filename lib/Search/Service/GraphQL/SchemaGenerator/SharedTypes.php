@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The GraphQL types that describe an ad-hoc aggregation.
+ * The GraphQL types every schema shares: connection, PageInfo, audit trail, sort and self filter.
  *
  * @category Service
  * @package  OCA\OpenRegister\Search\Service\GraphQL\SchemaGenerator

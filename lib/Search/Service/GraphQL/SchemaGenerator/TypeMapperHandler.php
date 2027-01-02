@@ -79,12 +79,6 @@ class TypeMapperHandler {
 	 */
 	private array $inputTypes = [];
 
-
-
-
-
-
-
 	/**
 	 * The five shared aggregation types, built once each.
 	 *
@@ -105,7 +99,6 @@ class TypeMapperHandler {
 	 * @var callable(string): ?ObjectType
 	 */
 	private $refTypeResolver;
-
 
 	/**
 	 * Constructor.

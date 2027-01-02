@@ -67,8 +67,8 @@ use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
  * (a mention, an assignment, the deprecated star), four are read by the render layer
  * (the marker, its notify switch, the count, and who may see the count), two are the
  * notification dispatcher's (resolve the audience, drop a watcher who lost read), one is
- * the deletion cleanup and one is the caller's uid. Splitting them would put the three permission
- * postures in more than one class, which is the drift this class exists to prevent.
+ * the deletion cleanup and one is the caller's uid. WatcherAccessGuard owns the three permission
+ * postures; this class keeps the public surface of the two interfaces it implements.
  */
 class WatcherService implements WatcherServiceInterface, ObjectWatchMarkersInterface {
 
