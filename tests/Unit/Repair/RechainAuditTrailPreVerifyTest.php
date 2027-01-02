@@ -52,6 +52,7 @@ use RuntimeException;
  * @spec openspec/changes/archive/2026-11-30-flow-object-attribution/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\V1ChainVerifier::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\V1ChainVerificationRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AuditCanonicalV1::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]

@@ -5094,6 +5094,7 @@ Repair/ReportUnpublishedSchedules.php,,Repair,,,,,Processes
 Repair/SchemaListing.php,,Repair,,,,,Core
 Repair/TaskSubjectLocationBackfill.php,,Repair,,,,,Processes
 Repair/V1ChainVerificationRun.php,,Repair,,,,,Compliance
+Repair/V1ChainVerifier.php,,Repair,,,,,Compliance
 Repair/VirtualRegisterSeed.php,,Repair,,,,,Platform
 Service/ActivityFilter.php,,Service,,,,,Integrations
 Service/ActivityFilterServiceInterface.php,,Service,,,,,Integrations
