@@ -9,6 +9,7 @@
  * @category Service
  * @package  OCA\OpenRegister\Service\Schemas
  * @author   Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license  EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link     https://www.OpenRegister.nl
  */
@@ -44,22 +45,38 @@ final class RequiredWhenRefusals implements RequiredWhenRefusalsInterface {
 	public function refusalsFor(array $properties, array $data): array {
 		$refusals = [];
 		foreach ($properties as $name => $property) {
-			if (is_array($property) === false) {
-				continue;
-			}
-
-			$declaration = self::holdingDeclaration(property: $property, name: (string)$name, data: $data);
-			if ($declaration === null) {
-				continue;
-			}
-
-			if (RequiredWhenDeclaration::isEmpty(value: ($data[$name] ?? null)) === true) {
-				$refusals[] = ['property' => (string)$name, 'message' => $declaration->describe()];
+			$refusal = self::refusalFor(name: (string)$name, subject: ['property' => $property, 'data' => $data]);
+			if ($refusal !== null) {
+				$refusals[] = $refusal;
 			}
 		}
 
 		return $refusals;
 	}//end refusalsFor()
+
+	/**
+	 * The refusal of one property, or null when it is not required by the data or is filled.
+	 *
+	 * @param string                                          $name    The property name.
+	 * @param array{property: mixed, data: array<string, mixed>} $subject The property's schema, and the object data.
+	 *
+	 * @return array{property: string, message: string}|null The refusal, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `isEmpty()` is a check on a value object.
+	 */
+	private static function refusalFor(string $name, array $subject): ?array {
+		['property' => $property, 'data' => $data] = $subject;
+		if (is_array($property) === false) {
+			return null;
+		}
+
+		$declaration = self::holdingDeclaration(property: $property, name: $name, data: $data);
+		if ($declaration === null || RequiredWhenDeclaration::isEmpty(value: ($data[$name] ?? null)) === false) {
+			return null;
+		}
+
+		return ['property' => $name, 'message' => $declaration->describe()];
+	}//end refusalFor()
 
 	/**
 	 * The property's required-when declaration when its condition holds for the data, else null.
