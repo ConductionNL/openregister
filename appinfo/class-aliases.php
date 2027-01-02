@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 82820,
+	'jsonSize' => 83033,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -430,6 +430,7 @@ return [
 		'OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionNegotiationInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionNegotiationInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\TranslationProjectionServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationProjectionServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\AuditRetentionResolverInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\AuditRetentionResolverInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\NotificationServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ConditionMatcherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConditionMatcherInterface', 'eager' => false, 'service' => true],

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\ConditionMatcherInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DerivedTranslationsInterface;
