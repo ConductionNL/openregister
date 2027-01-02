@@ -61,15 +61,14 @@ class ShapeGenerator {
 	/**
 	 * The generated shape of a schema.
 	 *
-	 * @param Schema   $schema   The schema.
-	 * @param Register $register The register it is served in.
-	 * @param string   $shapeUrl The shape document's URL, `/api/shapes/{register}/{schema}`.
+	 * @param ShapeTarget $target The schema, the register it is served in and the shape document's URL.
 	 *
 	 * @return Graph The graph with one node shape, `{shapeUrl}#Shape`.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public function forSchema(Schema $schema, Register $register, string $shapeUrl): Graph {
+	public function forSchema(ShapeTarget $target): Graph {
+		[$schema, $register, $shapeUrl] = [$target->schema, $target->register, $target->shapeUrl];
 		$context = $this->contexts->buildSchemaContext(register: $register, schema: $schema);
 
 		return $this->builder->build(

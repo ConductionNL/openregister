@@ -32,6 +32,8 @@ use OCA\OpenRegister\Controller\Support\ShapesControllerServices;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
+use OCA\OpenRegister\Service\Shacl\ShapeTarget;
+use OCA\OpenRegister\Service\Shacl\SliceRequest;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -77,11 +79,7 @@ class ShapesController extends Controller {
 		private readonly ShapesControllerServices $services,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->access = new SchemaDocumentAccess(
-			catalog: $services->catalog,
-			userSession: $services->userSession,
-			permissions: $services->permissions
-		);
+		$this->access = $services->documentAccess();
 	}//end __construct()
 
 	/**
@@ -108,23 +106,50 @@ class ShapesController extends Controller {
 			return $found;
 		}
 
-		[$registerEntity, $schemaEntity] = $found;
-		$mediaType    = $this->mediaType();
-		$cacheControl = $this->access->cacheControl();
-		$etag         = $this->access->etag(register: $registerEntity, schemas: [$schemaEntity], variant: $mediaType);
-		if ($this->access->matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $etag) === true) {
-			$notModified = $this->access->notModified(etag: $etag, cacheControl: $cacheControl);
-			$notModified->addHeader('Vary', 'Accept');
-			return $notModified;
+		$mediaType = $this->mediaType();
+		$headers   = $this->cacheHeaders(found: $found, mediaType: $mediaType);
+		if ($this->access->matches(ifNoneMatch: $this->request->getHeader('If-None-Match'), etag: $headers['ETag']) === true) {
+			return $this->notModified(headers: $headers);
 		}
 
-		$document = $this->shapesDocument(register: $registerEntity, schema: $schemaEntity, urlRefs: [$register, $schema]);
-		$headers  = ['ETag' => $etag, 'Cache-Control' => $cacheControl, 'Access-Control-Allow-Origin' => '*'];
-
+		$document = $this->shapesDocument(found: $found, urlRefs: [$register, $schema]);
 		$body     = (string) $document->serialise(format: self::formatOf(mediaType: $mediaType));
 
-		return self::rdfResponse(body: $body, mediaType: $mediaType, headers: $headers);
+		return self::rdfResponse(body: $body, headers: (['Content-Type' => $mediaType] + $headers));
 	}//end show()
+
+	/**
+	 * The caching headers of a shapes document: its ETag per media type, the cache policy and open CORS.
+	 *
+	 * @param array{0: Register, 1: Schema} $found     The register and the schema.
+	 * @param string                        $mediaType The media type served.
+	 *
+	 * @return array{ETag: string, Cache-Control: string, Access-Control-Allow-Origin: string} The headers.
+	 */
+	private function cacheHeaders(array $found, string $mediaType): array {
+		return [
+			'ETag'                        => $this->access->variantEtag(
+				etag: $this->access->etag(register: $found[0], schemas: [$found[1]]),
+				variant: $mediaType
+			),
+			'Cache-Control'               => $this->access->cacheControl(),
+			'Access-Control-Allow-Origin' => '*',
+		];
+	}//end cacheHeaders()
+
+	/**
+	 * The 304 for an unchanged shapes document.
+	 *
+	 * @param array{ETag: string, Cache-Control: string} $headers The document's caching headers.
+	 *
+	 * @return Response The not-modified response, varying on `Accept`.
+	 */
+	private function notModified(array $headers): Response {
+		$notModified = $this->access->notModified(etag: $headers['ETag'], cacheControl: $headers['Cache-Control']);
+		$notModified->addHeader('Vary', 'Accept');
+
+		return $notModified;
+	}//end notModified()
 
 	/**
 	 * The register and the schema it holds that the caller may see, or the 404 to answer instead.
@@ -151,18 +176,18 @@ class ShapesController extends Controller {
 	/**
 	 * The generated shape unioned with the attached slices.
 	 *
-	 * @param Register             $register The register.
-	 * @param Schema               $schema   The schema.
-	 * @param array{string,string} $urlRefs  The register and schema as named in the URL.
+	 * @param array{0: Register, 1: Schema} $found   The register and the schema.
+	 * @param array{string,string}          $urlRefs The register and schema as named in the URL.
 	 *
 	 * @return \EasyRdf\Graph The document.
 	 */
-	private function shapesDocument(Register $register, Schema $schema, array $urlRefs): \EasyRdf\Graph {
+	private function shapesDocument(array $found, array $urlRefs): \EasyRdf\Graph {
+		[$register, $schema] = $found;
 		$shapeUrl = $this->services->urlGenerator->linkToRouteAbsolute(
 			'openregister.shapes.show',
 			['register' => $urlRefs[0], 'schema' => $urlRefs[1]]
 		);
-		$generated = $this->services->generator->forSchema(schema: $schema, register: $register, shapeUrl: $shapeUrl);
+		$generated = $this->services->generator->forSchema(target: new ShapeTarget(schema: $schema, register: $register, shapeUrl: $shapeUrl));
 
 		return $this->services->union->serve(generated: $generated, schema: $schema);
 	}//end shapesDocument()
@@ -186,48 +211,88 @@ class ShapesController extends Controller {
 	 */
 	#[UserRateLimit(limit: 600, period: 60)]
 	public function slice(int|string $id, string $shape): Response {
-		try {
-			$schema = $this->services->catalog->schemas()->find($id);
-		} catch (\Exception $e) {
+		$schema = $this->findSchema(id: $id);
+		if ($schema === null) {
 			return new DataResponse(['error' => 'Schema not found'], Http::STATUS_NOT_FOUND);
 		}
 
 		$mediaType = $this->mediaType();
-		$body      = null;
-		if ($this->access->mayRead(schema: $schema) === true) {
-			$body = $this->services->slices->bodyOf(schema: $schema, uuid: $shape, format: self::formatOf(mediaType: $mediaType));
-		}
-
+		$body      = $this->readableSliceBody(schema: $schema, shape: $shape);
 		if ($body === null) {
 			return new DataResponse(['error' => 'Shape not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		$response = self::rdfResponse(body: $body, mediaType: $mediaType, headers: ['Cache-Control' => 'private, max-age=0']);
+		$response = self::rdfResponse(body: $body, headers: ['Content-Type' => $mediaType, 'Cache-Control' => 'private, max-age=0']);
 		// DataDisplayResponse sets an inline disposition of its own after the given headers.
-		$extension = 'ttl';
-		if ($mediaType === self::JSON_LD) {
-			$extension = 'jsonld';
-		}
-
-		$response->addHeader('Content-Disposition', 'attachment; filename="'.rawurlencode($shape).'.'.$extension.'"');
+		$response->addHeader('Content-Disposition', 'attachment; filename="'.self::filename(shape: $shape, mediaType: $mediaType).'"');
 
 		return $response;
 	}//end slice()
 
 	/**
-	 * An RDF document response with its media type and `Vary: Accept`.
+	 * The schema with this id, uuid or slug, or null when there is none.
 	 *
-	 * @param string                $body      The serialised document.
-	 * @param string                $mediaType The media type.
-	 * @param array<string, string> $headers   Further headers.
+	 * @param int|string $id The schema id, uuid or slug.
+	 *
+	 * @return Schema|null The schema.
+	 */
+	private function findSchema(int|string $id): ?Schema {
+		try {
+			return $this->services->catalog->schemas()->find($id);
+		} catch (\Exception) {
+			return null;
+		}
+	}//end findSchema()
+
+	/**
+	 * The slice's body in the requested format, when the caller may read the schema.
+	 *
+	 * @param Schema $schema The schema.
+	 * @param string $shape  The slice's uuid.
+	 *
+	 * @return string|null The body, or null when it is not readable or not there.
+	 */
+	private function readableSliceBody(Schema $schema, string $shape): ?string {
+		if ($this->access->mayRead(schema: $schema) === false) {
+			return null;
+		}
+
+		return $this->services->slices->bodyOf(
+			schema: $schema,
+			request: new SliceRequest(uuid: $shape, format: self::formatOf(mediaType: $this->mediaType()))
+		);
+	}//end readableSliceBody()
+
+	/**
+	 * The download file name of a slice in a media type.
+	 *
+	 * @param string $shape     The slice's uuid.
+	 * @param string $mediaType The media type.
+	 *
+	 * @return string The URL-encoded name with its extension.
+	 */
+	private static function filename(string $shape, string $mediaType): string {
+		$extension = 'ttl';
+		if ($mediaType === self::JSON_LD) {
+			$extension = 'jsonld';
+		}
+
+		return rawurlencode($shape).'.'.$extension;
+	}//end filename()
+
+	/**
+	 * An RDF document response with `Vary: Accept`.
+	 *
+	 * @param string                $body    The serialised document.
+	 * @param array<string, string> $headers The headers, `Content-Type` included.
 	 *
 	 * @return DataDisplayResponse The response.
 	 */
-	private static function rdfResponse(string $body, string $mediaType, array $headers): DataDisplayResponse {
+	private static function rdfResponse(string $body, array $headers): DataDisplayResponse {
 		return new DataDisplayResponse(
 			data: $body,
 			statusCode: Http::STATUS_OK,
-			headers: (['Content-Type' => $mediaType, 'Vary' => 'Accept'] + $headers)
+			headers: (['Vary' => 'Accept'] + $headers)
 		);
 	}//end rdfResponse()
 

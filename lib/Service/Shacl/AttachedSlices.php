@@ -35,21 +35,20 @@ final class AttachedSlices {
 	/**
 	 * The body of the attached slice with this uuid in the requested format, or null when there is none.
 	 *
-	 * @param Schema $schema The schema.
-	 * @param string $uuid   The slice's uuid.
-	 * @param string $format `turtle` or `jsonld`.
+	 * @param Schema       $schema  The schema.
+	 * @param SliceRequest $request The slice's uuid and the format asked for.
 	 *
 	 * @return string|null The body; null also when the slice must be rewritten and does not parse.
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public function bodyOf(Schema $schema, string $uuid, string $format): ?string {
-		$slice = self::sliceOf(schema: $schema, uuid: $uuid);
+	public function bodyOf(Schema $schema, SliceRequest $request): ?string {
+		$slice = self::sliceOf(schema: $schema, uuid: $request->uuid);
 		if ($slice === null) {
 			return null;
 		}
 
-		if ($slice['format'] === $format) {
+		if ($slice['format'] === $request->format) {
 			return $slice['body'];
 		}
 
@@ -60,7 +59,7 @@ final class AttachedSlices {
 			return null;
 		}
 
-		return (string) $graph->serialise(format: $format);
+		return (string) $graph->serialise(format: $request->format);
 	}//end bodyOf()
 
 	/**
@@ -78,18 +77,40 @@ final class AttachedSlices {
 		}
 
 		foreach ($shapes as $slice) {
-			if (is_array($slice) === false || ($slice['uuid'] ?? null) !== $uuid || is_string($slice['body'] ?? null) === false) {
-				continue;
+			if (self::isSliceWithBody(slice: $slice, uuid: $uuid) === true) {
+				return ['body' => $slice['body'], 'format' => self::formatOf(slice: $slice)];
 			}
-
-			$format = ($slice['format'] ?? 'turtle');
-			if ($format !== 'jsonld') {
-				$format = 'turtle';
-			}
-
-			return ['body' => $slice['body'], 'format' => $format];
 		}
 
 		return null;
 	}//end sliceOf()
+
+	/**
+	 * Whether a stored entry is the slice with this uuid and has a body.
+	 *
+	 * @param mixed  $slice The stored entry.
+	 * @param string $uuid  The slice's uuid.
+	 *
+	 * @return bool True for a match with a string body.
+	 *
+	 * @psalm-assert-if-true array{body: string} $slice
+	 */
+	private static function isSliceWithBody(mixed $slice, string $uuid): bool {
+		return is_array($slice) === true && ($slice['uuid'] ?? null) === $uuid && is_string($slice['body'] ?? null) === true;
+	}//end isSliceWithBody()
+
+	/**
+	 * A stored slice's format: JSON-LD when it says so, else Turtle.
+	 *
+	 * @param array<string, mixed> $slice The stored slice.
+	 *
+	 * @return string `jsonld` or `turtle`.
+	 */
+	private static function formatOf(array $slice): string {
+		if (($slice['format'] ?? null) === 'jsonld') {
+			return 'jsonld';
+		}
+
+		return 'turtle';
+	}//end formatOf()
 }//end class

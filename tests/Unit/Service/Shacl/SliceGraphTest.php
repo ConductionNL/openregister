@@ -17,6 +17,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\InlineJsonLdLoader;
 use OCA\OpenRegister\Service\SchemaImport\Rdf\RdfDocumentParser;
 use OCA\OpenRegister\Service\Shacl\AttachedSlices;
+use OCA\OpenRegister\Service\Shacl\SliceRequest;
 use OCA\OpenRegister\Service\Shacl\SliceGraph;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -25,6 +26,7 @@ use Throwable;
 
 #[CoversClass(SliceGraph::class)]
 #[UsesClass(AttachedSlices::class)]
+#[UsesClass(SliceRequest::class)]
 #[UsesClass(RdfDocumentParser::class)]
 #[UsesClass(InlineJsonLdLoader::class)]
 final class SliceGraphTest extends TestCase {
@@ -84,6 +86,6 @@ final class SliceGraphTest extends TestCase {
 		$schema = new Schema();
 		$schema->setConfiguration(['shacl' => ['shapes' => [['uuid' => 'a', 'format' => 'jsonld', 'body' => $this->sliceWithRemoteContext()]]]]);
 
-		self::assertNull(actual: (new AttachedSlices())->bodyOf(schema: $schema, uuid: 'a', format: 'turtle'));
+		self::assertNull(actual: (new AttachedSlices())->bodyOf(schema: $schema, request: new SliceRequest(uuid: 'a', format: 'turtle')));
 	}//end testAnAttachedSliceNamingARemoteContextHasNoOtherFormat()
 }//end class

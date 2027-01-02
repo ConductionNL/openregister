@@ -7587,6 +7587,8 @@ Service/Shacl/ShapeNode.php,,Service,,,,,Core
 Service/Shacl/ShapeProperty.php,,Service,,,,,Core
 Service/Shacl/ShapeSubject.php,,Service,,,,,Core
 Service/Shacl/ShapeTermSet.php,,Service,,,,,Core
+Service/Shacl/ShapeTarget.php,,Service,,,,,Core
+Service/Shacl/SliceRequest.php,,Service,,,,,Core
 Service/Shacl/SliceGraph.php,,Service,,,,,Core
 Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
 Controller/SupportLogController.php,,Controller,,,,,Platform

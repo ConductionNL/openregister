@@ -164,13 +164,12 @@ final class SchemaDocumentAccess {
 	 *
 	 * @param Register      $register The register.
 	 * @param array<mixed>  $schemas  The schemas covered by the document; anything else is skipped.
-	 * @param string        $variant  What else the document depends on (a format), empty for none.
 	 *
 	 * @return string The ETag value (quoted).
 	 *
 	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
 	 */
-	public function etag(Register $register, array $schemas, string $variant=''): string {
+	public function etag(Register $register, array $schemas): string {
 		$parts = [self::updatedStamp(updated: $register->getUpdated())];
 		foreach ($schemas as $schema) {
 			if (($schema instanceof Schema) === false) {
@@ -180,12 +179,22 @@ final class SchemaDocumentAccess {
 			$parts[] = ((string) $schema->getId()).'-'.self::updatedStamp(updated: $schema->getUpdated());
 		}
 
-		if ($variant !== '') {
-			$parts[] = $variant;
-		}
-
 		return '"'.hash(algo: 'xxh128', data: implode(':', $parts)).'"';
 	}//end etag()
+
+	/**
+	 * The ETag of one variant of a document, such as one format of it.
+	 *
+	 * @param string $etag    The document's ETag (quoted).
+	 * @param string $variant What else the variant depends on, such as a media type.
+	 *
+	 * @return string The variant's ETag value (quoted).
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	public function variantEtag(string $etag, string $variant): string {
+		return '"'.hash(algo: 'xxh128', data: trim($etag, '"').':'.$variant).'"';
+	}//end variantEtag()
 
 	/**
 	 * The Cache-Control of a schema document: public for an anonymous caller,

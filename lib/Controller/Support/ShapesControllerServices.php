@@ -59,4 +59,15 @@ final class ShapesControllerServices {
 		public readonly AttachedSlices $slices=new AttachedSlices(),
 	) {
 	}//end __construct()
+
+	/**
+	 * Who may read which schema document, and how it is cached.
+	 *
+	 * @return SchemaDocumentAccess The access rules over these collaborators.
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-shapes-export/spec.md
+	 */
+	public function documentAccess(): SchemaDocumentAccess {
+		return new SchemaDocumentAccess(catalog: $this->catalog, userSession: $this->userSession, permissions: $this->permissions);
+	}//end documentAccess()
 }//end class

@@ -19,7 +19,9 @@ use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Middleware\ShapesGraphLinkMiddleware;
 use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 use OCA\OpenRegister\Service\Shacl\ShapeGenerator;
+use OCA\OpenRegister\Service\Shacl\ShapeTarget;
 use OCA\OpenRegister\Service\Shacl\ShapeUnion;
+use OCA\OpenRegister\Service\Shacl\SliceRequest;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\DataResponse;
@@ -43,6 +45,8 @@ use ReflectionProperty;
 #[CoversClass(SchemaDocumentAccess::class)]
 #[UsesClass(ShapesControllerServices::class)]
 #[UsesClass(ShapeUnion::class)]
+#[UsesClass(ShapeTarget::class)]
+#[UsesClass(SliceRequest::class)]
 #[UsesClass(ShapesGraphLinkMiddleware::class)]
 final class ShapesControllerTest extends TestCase {
 	private const URL = 'https://nc.test/apps/openregister/api/shapes/personen/persoon';
@@ -69,9 +73,9 @@ final class ShapesControllerTest extends TestCase {
 		$this->userSession    = $this->createMock(type: IUserSession::class);
 		$this->permissions    = $this->createMock(type: PermissionCheckInterface::class);
 		$this->generator      = $this->createMock(type: ShapeGenerator::class);
-		$this->generator->method('forSchema')->willReturnCallback(static function (Schema $schema, Register $register, string $shapeUrl): Graph {
-			$graph = new Graph(uri: $shapeUrl);
-			$graph->addResource($shapeUrl.'#Shape', 'rdf:type', 'http://www.w3.org/ns/shacl#NodeShape');
+		$this->generator->method('forSchema')->willReturnCallback(static function (ShapeTarget $target): Graph {
+			$graph = new Graph(uri: $target->shapeUrl);
+			$graph->addResource($target->shapeUrl.'#Shape', 'rdf:type', 'http://www.w3.org/ns/shacl#NodeShape');
 			return $graph;
 		});
 

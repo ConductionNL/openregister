@@ -28,6 +28,7 @@ use OCA\OpenRegister\Service\Shacl\ShapeGraphBuilder;
 use OCA\OpenRegister\Service\Shacl\ShapeNode;
 use OCA\OpenRegister\Service\Shacl\ShapeProperty;
 use OCA\OpenRegister\Service\Shacl\ShapeSubject;
+use OCA\OpenRegister\Service\Shacl\ShapeTarget;
 use OCA\OpenRegister\Service\Shacl\ShapePropertyScope;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -43,6 +44,7 @@ use RuntimeException;
 #[UsesClass(ShapeNode::class)]
 #[UsesClass(ShapeProperty::class)]
 #[UsesClass(ShapeSubject::class)]
+#[UsesClass(ShapeTarget::class)]
 #[UsesClass(JsonLdRelationProperties::class)]
 #[UsesClass(JsonLdRouteSlug::class)]
 #[UsesClass(ShapePropertyScope::class)]
@@ -98,7 +100,7 @@ final class ShapeGeneratorTest extends TestCase {
 			]
 		);
 		$graph = $this->generator(targets: ['adres' => self::schema(slug: 'adres', properties: [])])
-			->forSchema(schema: $persoon, register: new Register(), shapeUrl: self::URL);
+			->forSchema(target: new ShapeTarget(schema: $persoon, register: new Register(), shapeUrl: self::URL));
 
 		$shape = $graph->resource(uri: self::URL.'#Shape');
 		self::assertSame(expected: 'https://schema.org/Person', actual: $shape->getResource(property: '<'.self::SH.'targetClass'.'>')->getUri());
@@ -121,9 +123,7 @@ final class ShapeGeneratorTest extends TestCase {
 
 	public function testASchemaWithoutAClassTermTargetsItsFragmentClass(): void {
 		$graph = $this->generator(targets: [])->forSchema(
-			schema: self::schema(slug: 'onbekend', properties: []),
-			register: new Register(),
-			shapeUrl: self::URL
+			target: new ShapeTarget(schema: self::schema(slug: 'onbekend', properties: []), register: new Register(), shapeUrl: self::URL)
 		);
 
 		self::assertSame(
@@ -151,7 +151,7 @@ final class ShapeGeneratorTest extends TestCase {
 		$persoon->setRequired(['givenName']);
 
 		$turtle = $this->generator(targets: ['adres' => self::schema(slug: 'adres', properties: [])])
-			->forSchema(schema: $persoon, register: new Register(), shapeUrl: self::URL)
+			->forSchema(target: new ShapeTarget(schema: $persoon, register: new Register(), shapeUrl: self::URL))
 			->serialise(format: 'turtle');
 
 		$fixture = __DIR__.'/fixtures/persoon-shape.ttl';

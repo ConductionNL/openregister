@@ -109,20 +109,28 @@ final class ShapeUnion {
 			return [];
 		}
 
-		$slices = [];
-		foreach ($shapes as $slice) {
-			if (is_array($slice) === true && is_string($slice['body'] ?? null) === true && trim($slice['body']) !== '') {
-				$format = ($slice['format'] ?? 'turtle');
-				if ($format !== 'jsonld') {
-					$format = 'turtle';
-				}
+		return array_values(array_filter(array_map([self::class, 'slice'], $shapes)));
+	}//end slices()
 
-				$slices[] = ['body' => $slice['body'], 'format' => $format];
-			}
+	/**
+	 * One attached slice with a body, its format read as Turtle unless it is JSON-LD.
+	 *
+	 * @param mixed $slice The stored slice.
+	 *
+	 * @return array{body: string, format: string}|null The slice, or null when it has no body.
+	 */
+	private static function slice(mixed $slice): ?array {
+		if (is_array($slice) === false || is_string($slice['body'] ?? null) === false || trim($slice['body']) === '') {
+			return null;
 		}
 
-		return $slices;
-	}//end slices()
+		$format = 'turtle';
+		if (($slice['format'] ?? null) === 'jsonld') {
+			$format = 'jsonld';
+		}
+
+		return ['body' => $slice['body'], 'format' => $format];
+	}//end slice()
 
 	/**
 	 * The constraint predicates stated per `sh:path` in a graph.
