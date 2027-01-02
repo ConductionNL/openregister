@@ -2337,3 +2337,7 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T06:47:20Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:53:28Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T06:54:19Z cx-5 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:29:21Z cx-5 end ConductionNL/openregister#23693 PR #24544 (two event constructors to three parameters; four published-contract units left with reasons)
+2027-01-02T07:29:21Z cx-5 end ConductionNL/openregister#23659 PR #24545 (all eight units within 15 lines, continuing cx-1's branch)
+2027-01-02T07:29:21Z cx-5 end ConductionNL/openregister#23697 2 of 6 units pushed on feature/23697/p5-service, claim kept
+- 2027-01-02T07:29:21Z cx-5 run-end 37m reason:other: stopped before a security-sensitive AuthorizationService constructor change that would not fit the time left; review queue offered only conflicts my account already reviewed on unchanged heads (openregister#21211, #21370) or medium PRs too large for the time left stories:ConductionNL/openregister#23693,ConductionNL/openregister#23659,ConductionNL/openregister#23697
