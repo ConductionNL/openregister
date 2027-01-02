@@ -25,7 +25,6 @@
 
 namespace OCA\OpenRegister\Service;
 
-use DateTime;
 use Exception;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
@@ -44,6 +43,7 @@ use OCA\OpenRegister\Service\Configuration\ConfigurationServicePlatform;
 use OCA\OpenRegister\Service\Configuration\ConfigurationTransferHandlers;
 use OCA\OpenRegister\Service\Configuration\ExportHandler;
 use OCA\OpenRegister\Service\Configuration\FetchHandler;
+use OCA\OpenRegister\Service\Configuration\RemoteVersionCheck;
 use OCA\OpenRegister\Service\Configuration\GitHubHandler;
 use OCA\OpenRegister\Service\Configuration\GitLabHandler;
 use OCA\OpenRegister\Service\Configuration\ImportHandler;
@@ -78,16 +78,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
 class ConfigurationService implements ConfigurationServiceInterface {
 
 	/**
-	 * The comparison message when the remote version is no update, by version_compare(remote, local).
-	 *
-	 * @var array<int, string>
-	 */
-	private const NO_UPDATE_MESSAGES = [
-		0 => 'Local version is up to date',
-		-1 => 'Local version is newer than remote version',
-	];
-
-	/**
 	 * Configuration mapper instance for handling configuration operations.
 	 *
 	 * @var ConfigurationMapperInterface The configuration mapper instance.
@@ -111,6 +101,13 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 * @var ContainerInterface Container instance
 	 */
 	private readonly ContainerInterface $container;
+
+	/**
+	 * The remote version check and comparison of a configuration.
+	 *
+	 * @var RemoteVersionCheck
+	 */
+	private readonly RemoteVersionCheck $remoteVersions;
 
 	/**
 	 * App config for storing configuration metadata
@@ -203,6 +200,11 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		$this->configurationMapper = $configurationMapper;
 		$this->takePlatform(platform: $platform);
 		$this->takeHandlers(gitHosts: $gitHosts, transfer: $transfer);
+		$this->remoteVersions = new RemoteVersionCheck(
+			configurationMapper: $configurationMapper,
+			logger: $this->logger,
+			container: $this->container
+		);
 
 		// NOTE: PreviewHandler wiring removed to prevent circular dependency during construction.
 		// PreviewHandler should use lazy loading or dependency injection if it needs ConfigurationService.
@@ -708,37 +710,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	#[\Override]
 	public function checkRemoteVersion(Configuration $configuration): ?string {
-		$sourceUrl = $this->remoteSourceUrl(configuration: $configuration);
-		if ($sourceUrl === null) {
-			return null;
-		}
-
-		return $this->checkVersionAt(configuration: $configuration, sourceUrl: $sourceUrl);
+		return $this->remoteVersions->check(configuration: $configuration);
 	}//end checkRemoteVersion()
 
-	/**
-	 * Record the remote version found at a source URL; a failed request is logged and rethrown, anything else logged.
-	 *
-	 * @param Configuration $configuration The configuration to update.
-	 * @param string        $sourceUrl     The configuration's source URL.
-	 *
-	 * @return string|null The remote version, or null when there is none or the check failed.
-	 *
-	 * @throws GuzzleException If the HTTP request fails.
-	 */
-	private function checkVersionAt(Configuration $configuration, string $sourceUrl): ?string {
-		try {
-			return $this->recordRemoteVersion(configuration: $configuration, sourceUrl: $sourceUrl);
-		} catch (GuzzleException $e) {
-			$message = "[ConfigurationService] Failed to check remote version for configuration {$configuration->getId()}: {$e->getMessage()}";
-			$this->logger->error(message: $message, context: $this->logContext());
-			throw $e;
-		} catch (Exception $e) {
-			$message = '[ConfigurationService] Unexpected error checking remote version: '.$e->getMessage();
-			$this->logger->error(message: $message, context: $this->logContext());
-			return null;
-		}//end try
-	}//end checkVersionAt()
 
 	/**
 	 * The context every log line of this service carries: this file and line, then the given values.
@@ -751,111 +725,10 @@ class ConfigurationService implements ConfigurationServiceInterface {
 		return (['file' => __FILE__, 'line' => __LINE__] + $extra);
 	}//end logContext()
 
-	/**
-	 * Fetch a configuration's remote version and record it, with the time it was checked.
-	 *
-	 * @param Configuration $configuration The configuration to update.
-	 * @param string        $sourceUrl     The configuration's source URL.
-	 *
-	 * @return string|null The remote version, or null when the remote has none.
-	 *
-	 * @throws GuzzleException If the HTTP request fails.
-	 * @throws Exception       If saving the configuration fails.
-	 */
-	private function recordRemoteVersion(Configuration $configuration, string $sourceUrl): ?string {
-		$remoteVersion = $this->fetchRemoteVersion(sourceUrl: $sourceUrl);
-		if ($remoteVersion === null) {
-			return null;
-		}
 
-		$configuration->setRemoteVersion($remoteVersion);
-		$configuration->setLastChecked(new DateTime());
-		$this->configurationMapper->update($configuration);
 
-		$configId = $configuration->getId();
-		$this->logger->info(
-			message: "[ConfigurationService] Checked remote version for configuration {$configId}: {$remoteVersion}",
-			context: ['file' => __FILE__, 'line' => __LINE__]
-		);
 
-		return $remoteVersion;
-	}//end recordRemoteVersion()
 
-	/**
-	 * The source URL of a remote configuration, or null (logged) when it has none to check.
-	 *
-	 * @param Configuration $configuration The configuration.
-	 *
-	 * @return string|null The source URL.
-	 */
-	private function remoteSourceUrl(Configuration $configuration): ?string {
-		if ($configuration->isRemoteSource() === false) {
-			$message = '[ConfigurationService] Configuration is not from a remote source, skipping version check';
-			$this->logger->info(message: $message, context: $this->logContext());
-			return null;
-		}
-
-		$sourceUrl = $configuration->getSourceUrl();
-		if (empty($sourceUrl) === true) {
-			$message = '[ConfigurationService] Configuration has no source URL, cannot check remote version';
-			$this->logger->warning(message: $message, context: $this->logContext());
-			return null;
-		}
-
-		return $sourceUrl;
-	}//end remoteSourceUrl()
-
-	/**
-	 * Fetch a remote configuration and read its version: `version`, else `info.version`.
-	 *
-	 * @param string $sourceUrl The configuration's URL.
-	 *
-	 * @return mixed The version, or null (logged) when the fetch failed or there is none.
-	 */
-	private function fetchRemoteVersion(string $sourceUrl): mixed {
-		$remoteData = $this->fetchRemoteData(sourceUrl: $sourceUrl);
-		if ($remoteData === null) {
-			return null;
-		}
-
-		$remoteVersion = $this->versionOf(document: $remoteData);
-		if ($remoteVersion === null) {
-			$this->logger->warning(message: '[ConfigurationService] Remote configuration does not contain a version field', context: $this->logContext());
-		}
-
-		return $remoteVersion;
-	}//end fetchRemoteVersion()
-
-	/**
-	 * Fetch a remote configuration document, or null (logged) when the fetch failed.
-	 *
-	 * @param string $sourceUrl The configuration's URL.
-	 *
-	 * @return array|null The document.
-	 */
-	private function fetchRemoteData(string $sourceUrl): ?array {
-		$remoteData = $this->getJSONfromURL(url: $sourceUrl);
-		if ($remoteData instanceof JSONResponse) {
-			$this->logger->error(
-				message: '[ConfigurationService] Failed to fetch remote configuration',
-				context: $this->logContext(extra: ['error' => $remoteData->getData()])
-			);
-			return null;
-		}
-
-		return $remoteData;
-	}//end fetchRemoteData()
-
-	/**
-	 * A configuration document's version: `version`, else `info.version`, else null.
-	 *
-	 * @param array $document The configuration document.
-	 *
-	 * @return mixed The version.
-	 */
-	private function versionOf(array $document): mixed {
-		return $document['version'] ?? $document['info']['version'] ?? null;
-	}//end versionOf()
 
 	/**
 	 * Compare versions and get update status
@@ -879,46 +752,9 @@ class ConfigurationService implements ConfigurationServiceInterface {
 	 */
 	#[\Override]
 	public function compareVersions(Configuration $configuration): array {
-		$localVersion = $configuration->getLocalVersion();
-		$remoteVersion = $configuration->getRemoteVersion();
-		$lastCheckedFormatted = $configuration->getLastChecked()?->format('c');
-
-		// The verdict overwrites hasUpdate and message in place, so the key order stays.
-		$result = [
-			'hasUpdate' => false,
-			'localVersion' => $localVersion,
-			'remoteVersion' => $remoteVersion,
-			'lastChecked' => $lastCheckedFormatted,
-			'message' => '',
-		];
-
-		return array_merge($result, $this->versionVerdict(localVersion: $localVersion, remoteVersion: $remoteVersion));
+		return $this->remoteVersions->compare(configuration: $configuration);
 	}//end compareVersions()
 
-	/**
-	 * Whether a remote version is an update over a local one, and the message saying so.
-	 *
-	 * @param string|null $localVersion  The installed version, null when unknown.
-	 * @param string|null $remoteVersion The remote version, null when not checked yet.
-	 *
-	 * @return array{hasUpdate: bool, message: string} The verdict.
-	 */
-	private function versionVerdict(string|null $localVersion, string|null $remoteVersion): array {
-		if ($localVersion === null) {
-			return ['hasUpdate' => false, 'message' => 'No local version information available'];
-		}
-
-		if ($remoteVersion === null) {
-			return ['hasUpdate' => false, 'message' => 'No remote version information available. Check remote version first.'];
-		}
-
-		$comparison = version_compare($remoteVersion, $localVersion);
-		if ($comparison > 0) {
-			return ['hasUpdate' => true, 'message' => "Update available: {$localVersion} → {$remoteVersion}"];
-		}
-
-		return ['hasUpdate' => false, 'message' => self::NO_UPDATE_MESSAGES[$comparison]];
-	}//end versionVerdict()
 
 	/**
 	 * Fetch remote configuration data.

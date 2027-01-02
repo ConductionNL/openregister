@@ -2571,6 +2571,7 @@ Service/Configuration/ExportHandlerScoping.php,,Service,Configuration,Configurat
 Service/Configuration/ExportHandlerLinked.php,,Service,Configuration,Configuration/Service/Configuration/ExportHandlerLinked.php,0,,Configuration
 Service/Configuration/ExportSlugMaps.php,29,Service,Configuration,Configuration/Service/Configuration/ExportSlugMaps.php,0,,Configuration
 Service/Configuration/FetchHandler.php,132,Service,Configuration,Configuration/Service/Configuration/FetchHandler.php,0,,Configuration
+Service/Configuration/RemoteVersionCheck.php,,Service,,,,,Configuration
 Service/Configuration/GitHubGuards.php,74,Service,Configuration,Configuration/Service/Configuration/GitHubGuards.php,0,,Configuration
 Service/Configuration/GitHubHandler.php,1068,Service,Configuration,Configuration/Service/Configuration/GitHubHandler.php,0,,Configuration
 Service/Configuration/GitHubConfigDetails.php,,Service,,,,,Configuration
