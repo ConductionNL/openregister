@@ -3790,3 +3790,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T06:19:36Z bb-5 end ConductionNL/dossiq#11297 2 slices (PR #11453 BounceAction::bounce, #11456 CaseTypeChangeRecords::write) into feature/refactoring
 - 2027-01-02T06:19:36Z bb-5 run-end 30m reason:other: review queue empty, built 2 refactoring slices; run stopped after them stories:ConductionNL/dossiq#11297
 2027-01-02T06:29:02Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T07:05:38Z bb-7 end ConductionNL/openregister#22628 part 1 PR #24538 (plan + 20 system callers on _rbac:false), part 2 branch pushed (imports + object plane); reviewed dossiq#11444 and #11443 (APPROVE); decidiq#3515 moved to in-review (built by #3795)
+- 2027-01-02T07:05:38Z bb-7 run-end 39m reason:other: 45-minute window nearly used, story continues next run stories:ConductionNL/openregister#22628,ConductionNL/decidiq#3515
