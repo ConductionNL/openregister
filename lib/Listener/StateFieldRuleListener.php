@@ -445,7 +445,8 @@ class StateFieldRuleListener implements IEventListener {
 		}
 
 		try {
-			return $this->platform->schemaMapper->find($schemaRef, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->platform->schemaMapper->find($schemaRef, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			$this->platform->logger->warning(
 				sprintf('State field rule listener could not load schema "%s": %s', (string)$schemaRef, $e->getMessage())

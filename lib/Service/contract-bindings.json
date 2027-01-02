@@ -75,7 +75,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\BuiltinMigrationPacksInterface": "OCA\\OpenRegister\\Service\\MigrationPackService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MigrationPackDefinitionsInterface": "OCA\\OpenRegister\\Service\\MigrationPack\\MigrationPackDefinitions",
     "OCA\\OpenRegister\\Service\\MigrationServiceInterface": "OCA\\OpenRegister\\Service\\MigrationService",
-    "OCA\\OpenRegister\\Service\\NotificationServiceInterface": "OCA\\OpenRegister\\Service\\NotificationService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface": "OCA\\OpenRegister\\Service\\NotificationService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\NotificationTemplatesInterface": "OCA\\OpenRegister\\Service\\Notification\\NotificationTemplateRegistry",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectExporterInterface": "OCA\\OpenRegister\\Service\\ExportService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\ExportTemplateBuilderInterface": "OCA\\OpenRegister\\Service\\ExportService",

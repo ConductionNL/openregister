@@ -202,7 +202,7 @@ class NotificationQueueFlushJobCharacterisationTest extends TestCase
         $schema = new Schema();
         $schema->setConfiguration($configuration);
         $this->queued->method('findAll')->willReturn([$this->row(1, 9, 'a', 'u1')]);
-        $this->schemas->expects($this->once())->method('find')->with(9, [], true, false)->willReturn($schema);
+        $this->schemas->expects($this->once())->method('find')->with(9, [], false, false)->willReturn($schema);
         $this->recordBatches();
 
         $this->flush();
