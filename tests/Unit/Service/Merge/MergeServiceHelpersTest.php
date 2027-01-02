@@ -26,6 +26,7 @@ use OCA\OpenRegister\Kernel\Contracts\MergeInstruction;
 use OCA\OpenRegister\Service\Merge\MergePair;
 use OCA\OpenRegister\Service\Merge\MergeReportingServices;
 use OCA\OpenRegister\Service\Merge\MergeRun;
+use OCA\OpenRegister\Service\Merge\MergeFieldDecisions;
 use OCA\OpenRegister\Service\Merge\MergeReverser;
 use OCA\OpenRegister\Service\Merge\MergeService;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
@@ -240,7 +241,7 @@ final class MergeServiceHelpersTest extends TestCase {
 
 		$this->assertSame(
 			['name' => ['from' => 'A', 'into' => 'B', 'proposed' => 'Resolved', 'proposedFrom' => 'resolver']],
-			$this->call('fieldChoices', ['pair' => $pair, 'goldenRecord' => ['name' => 'Resolved']])
+			(new MergeFieldDecisions())->fieldChoices(pair: $pair, goldenRecord: ['name' => 'Resolved'], survivorshipConfig: [])
 		);
 	}//end testTheResolversValueIsProposedOverTheSurvivors()
 
@@ -320,10 +321,10 @@ final class MergeServiceHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testOfferableAndNamedProperties(): void {
-		$this->assertTrue($this->call('isOfferable', ['property' => 'name', 'excluded' => ['status']]));
-		$this->assertFalse($this->call('isOfferable', ['property' => 'status', 'excluded' => ['status']]));
-		$this->assertFalse($this->call('isOfferable', ['property' => '', 'excluded' => []]));
-		$this->assertFalse($this->call('isOfferable', ['property' => 3, 'excluded' => []]));
+		$this->assertTrue(MergeFieldDecisions::isOfferable(property: 'name', excluded: ['status']));
+		$this->assertFalse(MergeFieldDecisions::isOfferable(property: 'status', excluded: ['status']));
+		$this->assertFalse(MergeFieldDecisions::isOfferable(property: '', excluded: []));
+		$this->assertFalse(MergeFieldDecisions::isOfferable(property: 3, excluded: []));
 		$this->assertSame(['a', 'b'], $this->call('namedProperties', ['data' => ['a' => 1, 0 => 2, '' => 3, 'b' => 4]]));
 	}//end testOfferableAndNamedProperties()
 
