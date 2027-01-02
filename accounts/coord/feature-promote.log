@@ -2094,3 +2094,6 @@
 2027-01-02T00:29:36Z portaliq feature/refactoring #6249 held: new red: PHP Quality (phpcs);
 2027-01-02T00:29:40Z portaliq story portaliq#6250 not linked under epic #5080
 2027-01-02T00:29:40Z portaliq feature/refactoring #6249 red told on portaliq#5080 (story #6250)
+2027-01-02T01:15:11Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T01:15:45Z humaniq feature/test-coverage #2297 held: needs-review: fixed by rc-8; a second worker reviews the fix (promotion)
+2027-01-02T01:16:11Z keepiq feature/refactoring #3294 held: changes: changes requested by ag-5 on head cba76fe8
