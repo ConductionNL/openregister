@@ -55,6 +55,7 @@ use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderFile;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
 use OCA\OpenRegister\Controller\Support\AccessLinkMintTerms;
+use OCA\OpenRegister\Controller\Support\AccessLinkOwnerLinks;
 use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
@@ -157,6 +158,13 @@ class AccessLinkController extends Controller {
 	private readonly AccessLinkMintTerms $mintTerms;
 
 	/**
+	 * The owner's side: listing, switching and revoking links.
+	 *
+	 * @var AccessLinkOwnerLinks
+	 */
+	private readonly AccessLinkOwnerLinks $ownerLinks;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Current request.
@@ -171,6 +179,7 @@ class AccessLinkController extends Controller {
 		$this->rejections = self::rejectionCounter(platform: $services->platform);
 		$this->answers = new AccessLinkAnswers();
 		$this->holderRequest = new AccessLinkHolderRequest(request: $request);
+		$this->ownerLinks = new AccessLinkOwnerLinks(request: $request, holderRequest: $this->holderRequest, domain: $services->domain);
 		$this->mintTerms = new AccessLinkMintTerms(holderRequest: $this->holderRequest, journeys: $services->domain->publishing->journeys);
 	}//end __construct()
 
@@ -499,31 +508,13 @@ class AccessLinkController extends Controller {
 			return new JSONResponse(['results' => []]);
 		}
 
-		$rows = $this->listedFor(userId: $user->getUID());
+		$rows = $this->ownerLinks->listedFor(userId: $user->getUID());
 		if ($rows === null) {
 			return $this->answers->notFound();
 		}
 
 		return new JSONResponse(['results' => $rows]);
 	}//end index()
-
-	/**
-	 * The links the caller minted, or, with `subjectType` and `subjectId`, every link on that
-	 * subject when the caller may publish it.
-	 *
-	 * @param string $userId The calling principal.
-	 *
-	 * @return array<int, mixed>|null The links, or null when the caller may not see the subject's links.
-	 */
-	private function listedFor(string $userId): ?array {
-		$subjectType = $this->holderRequest->stringParam(name: 'subjectType');
-		$subjectId = $this->holderRequest->stringParam(name: 'subjectId');
-		if ($subjectType === null || $subjectId === null) {
-			return $this->domain->links->listForUser(userId: $userId);
-		}
-
-		return $this->domain->publishing->subjectLinks->listOn(subjectType: $subjectType, subjectId: $subjectId, userId: $userId);
-	}//end listedFor()
 
 	/**
 	 * PUT /api/access-links/{id}
@@ -543,7 +534,7 @@ class AccessLinkController extends Controller {
 			return $this->answers->notFound();
 		}
 
-		$updated = $this->switched(id: $id, userId: $user->getUID());
+		$updated = $this->ownerLinks->switched(id: $id, userId: $user->getUID());
 
 		if ($updated === null) {
 			return $this->answers->notFound();
@@ -551,22 +542,6 @@ class AccessLinkController extends Controller {
 
 		return new JSONResponse($updated, Http::STATUS_OK);
 	}//end update()
-
-	/**
-	 * Switch one of the caller's own links off or back on, as the request's `disabled` asks.
-	 *
-	 * @param int    $id     The link row id.
-	 * @param string $userId The calling principal.
-	 *
-	 * @return array<string, mixed>|null The updated link, or null when the caller has no such link.
-	 */
-	private function switched(int $id, string $userId): ?array {
-		if ((bool)$this->request->getParam('disabled', false) === true) {
-			return $this->domain->links->disable(id: $id, userId: $userId);
-		}
-
-		return $this->domain->links->enable(id: $id, userId: $userId);
-	}//end switched()
 
 	/**
 	 * DELETE /api/access-links/{id}
@@ -590,28 +565,12 @@ class AccessLinkController extends Controller {
 			return $this->answers->notFound();
 		}
 
-		if ($this->domain->links->revoke(id: $id, userId: $user->getUID()) === true || $this->revokedOnSubject(id: $id) === true) {
+		if ($this->domain->links->revoke(id: $id, userId: $user->getUID()) === true || $this->ownerLinks->revokedOnSubject(id: $id) === true) {
 			return new JSONResponse([], Http::STATUS_OK);
 		}
 
 		return $this->answers->notFound();
 	}//end revoke()
-
-	/**
-	 * Revoke a link on the subject the request names in `subjectType` and `subjectId`,
-	 * when the caller may publish that subject.
-	 *
-	 * @param int $id The link row id.
-	 *
-	 * @return bool Whether the link was revoked.
-	 */
-	private function revokedOnSubject(int $id): bool {
-		return $this->domain->publishing->subjectLinks->revokeOn(
-			id: $id,
-			subjectType: (string)$this->holderRequest->stringParam(name: 'subjectType'),
-			subjectId: (string)$this->holderRequest->stringParam(name: 'subjectId')
-		);
-	}//end revokedOnSubject()
 
 	/**
 	 * Admit a holder to one act, or the refusal to send instead.
