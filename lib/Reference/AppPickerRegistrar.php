@@ -25,7 +25,6 @@ namespace OCA\OpenRegister\Reference;
 use OCA\OpenRegister\Search\AppPickerSearchProvider;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppPickerCatalog;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppPickerDeclaration;
-use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteIndexes;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\ICacheFactory;
@@ -80,6 +79,8 @@ final class AppPickerRegistrar {
 	 *
 	 * @return self|null
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPickerCatalog::over() is the catalog's named constructor.
+	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
 	 */
 	public static function forContainer(?ContainerInterface $container): ?self {
@@ -95,8 +96,7 @@ final class AppPickerRegistrar {
 			return null;
 		}
 
-		$indexes = new AppRouteIndexes(appManager: $apps, cacheFactory: $caches, logger: $logger);
-		return new self(catalog: new AppPickerCatalog(indexes: $indexes, appManager: $apps, cacheFactory: $caches), logger: $logger);
+		return new self(catalog: AppPickerCatalog::over(appManager: $apps, cacheFactory: $caches, logger: $logger), logger: $logger);
 	}//end forContainer()
 
 	/**

@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Reference\AppRoute;
 
 use OCP\App\IAppManager;
 use OCP\ICacheFactory;
+use Psr\Log\LoggerInterface;
 
 /**
  * Lists the enabled apps whose manifest declares `references.picker`, with their names and icons.
@@ -67,6 +68,23 @@ final class AppPickerCatalog {
 		private readonly ?ICacheFactory $cacheFactory=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The catalog over the app manager, cache and logger, with its own route index loader.
+	 *
+	 * @param IAppManager     $appManager   The enabled apps, their names and icons.
+	 * @param ICacheFactory   $cacheFactory Keeps the indexes and the list between requests.
+	 * @param LoggerInterface $logger       Receives the reasons a manifest is skipped.
+	 *
+	 * @return self
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
+	 */
+	public static function over(IAppManager $appManager, ICacheFactory $cacheFactory, LoggerInterface $logger): self {
+		$indexes = new AppRouteIndexes(appManager: $appManager, cacheFactory: $cacheFactory, logger: $logger);
+
+		return new self(indexes: $indexes, appManager: $appManager, cacheFactory: $cacheFactory);
+	}//end over()
 
 	/**
 	 * The picker declaration of every enabled app that has one, by app id.
