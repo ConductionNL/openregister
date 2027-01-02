@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 82042,
+	'jsonSize' => 82231,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -444,6 +444,7 @@ return [
 		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesSchemaReconcilerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesSchemaReconcilerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Aggregation\\AggregationRunnerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AggregationRunnerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\TranslationStatusServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationStatusServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Support\\RegisterSlugAliasesInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\RegisterSlugAliasesInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\SettingsServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SettingsServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface', 'eager' => false, 'service' => true],

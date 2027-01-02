@@ -291,6 +291,11 @@ namespace OCA\OpenRegister\Service\Vectorization\Strategies {
 	}
 }
 
+namespace OCA\OpenRegister\Support {
+	interface RegisterSlugAliasesInterface extends \OCA\OpenRegister\Kernel\Contracts\RegisterSlugAliasesInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Tool {
 	interface ToolInterface extends \OCA\OpenRegister\Mcp\Tool\ToolInterface {
 	}

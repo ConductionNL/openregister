@@ -35,7 +35,7 @@ namespace OCA\OpenRegister\Service;
 use OCA\OpenRegister\Contract\RegisterSlugResolution;
 use OCA\OpenRegister\Contract\RegisterSlugResolverInterface;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
-use OCA\OpenRegister\Support\RegisterSlugAliasesInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSlugAliasesInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 

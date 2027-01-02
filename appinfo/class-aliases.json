@@ -2146,6 +2146,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Support\\RegisterSlugAliasesInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\RegisterSlugAliasesInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\SettingsServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SettingsServiceInterface",
 			"eager": false,

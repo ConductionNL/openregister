@@ -28,7 +28,7 @@ use OCA\OpenRegister\Listener\FlowEngineRegistrationListener;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatus;
 use OCA\OpenRegister\Service\Sync\SyncRecordStatusInterface;
 use OCA\OpenRegister\Support\RegisterSlugAliases;
-use OCA\OpenRegister\Support\RegisterSlugAliasesInterface;
+use OCA\OpenRegister\Kernel\Contracts\RegisterSlugAliasesInterface;
 use OCA\OpenRegister\WorkflowEngine\RegisterObjectEntity;
 use OCA\OpenRegister\WorkflowEngine\RegisterObjectEntityInterface;
 use OCP\WorkflowEngine\Events\RegisterEntitiesEvent;
