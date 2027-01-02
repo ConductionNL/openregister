@@ -1596,6 +1596,7 @@ Kernel/Contracts/FacetWeekRelabelInterface.php,10,Kernel,Kernel,Kernel/Contracts
 Kernel/Contracts/FlowTimerInterface.php,10,Kernel,Kernel,Kernel/Contracts/FlowTimerInterface.php,0,,Kernel
 Kernel/Contracts/GitHubClientInterface.php,41,Kernel,Kernel,Kernel/Contracts/GitHubClientInterface.php,0,,Kernel
 Kernel/Contracts/McpCatalogueInterface.php,8,Kernel,Kernel,Kernel/Contracts/McpCatalogueInterface.php,0,,Kernel
+Kernel/Contracts/MaintenanceModeHoldInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/MetricsRetentionInterface.php,7,Kernel,Kernel,Kernel/Contracts/MetricsRetentionInterface.php,0,,Kernel
 Kernel/Contracts/NotificationPreferencesInterface.php,32,Kernel,Kernel,Kernel/Contracts/NotificationPreferencesInterface.php,0,,Kernel
 Kernel/Contracts/NotificationTemplatesInterface.php,12,Kernel,Kernel,Kernel/Contracts/NotificationTemplatesInterface.php,0,,Kernel
