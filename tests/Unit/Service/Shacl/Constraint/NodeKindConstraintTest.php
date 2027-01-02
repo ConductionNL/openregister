@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/shacl-validation/tasks.md#task-2.4
  */
 #[CoversClass(NodeKindConstraint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Shacl\Constraint\ConstraintInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Shacl\Constraint\ValueNodes::class)]
 final class NodeKindConstraintTest extends TestCase {
 
 	private const SH = 'http://www.w3.org/ns/shacl#';

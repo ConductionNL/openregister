@@ -63,6 +63,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(Register::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ObjectReadChecks::class)]
 final class GetObjectSourceReadsTest extends TestCase
 {
 

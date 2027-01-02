@@ -41,6 +41,10 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(UntypedProperty::class)]
 #[CoversClass(MagicIndexDeclarations::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicBulkPropertyColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SchemaTypeConverter::class)]
 class UntypedPropertyEdgesTest extends TestCase {
 	private const OPTIONAL = ['title' => 'LTS'];
 
