@@ -31,6 +31,7 @@ use Exception;
 use OCA\OpenRegister\Controller\Support\BulkControllerServices;
 use OCA\OpenRegister\Controller\Support\BulkBatchWriter;
 use OCA\OpenRegister\Controller\Support\BulkRefusals;
+use OCA\OpenRegister\Controller\Support\BulkTableRefusals;
 use OCA\OpenRegister\Controller\Support\BulkSaveResponses;
 use OCA\OpenRegister\Controller\Support\BulkSaveBatch;
 use OCA\OpenRegister\Controller\Support\BulkSchemaGate;
@@ -582,7 +583,7 @@ class BulkController extends Controller {
 	 */
 	private function validateSchemaObjects(string $schema): JSONResponse {
 		if (is_numeric($schema) === false) {
-			return BulkRefusals::invalidId(what: 'schema');
+			return BulkTableRefusals::invalidId(what: 'schema');
 		}
 
 		return new JSONResponse(data: $this->objectService->validateObjectsBySchema((int)$schema));
