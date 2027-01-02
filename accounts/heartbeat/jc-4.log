@@ -597,3 +597,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T05:51:18Z jc-4 run-end 25m reason:other: investigated only (shillinq#5082 red is gate infra, planninq#2068 needs a 3,300-line split); no story built, no review posted stories:none
 2027-01-02T05:56:53Z jc-4 end ConductionNL/pipelinq#7011 PR #7163 opened: persons param, PartySlotDuration, tests green
 - 2027-01-02T05:56:53Z jc-4 run-end 16m reason:other: GitHub secondary rate limit on search blocked picking the next story; pipelinq#7011 built and PR #7163 open stories:ConductionNL/pipelinq#7011
+2027-01-02T06:47:11Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
