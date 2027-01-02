@@ -7764,3 +7764,4 @@ Db/SchemaMapperWiring.php,,Db,,,,,Core
 AppHost/ObservabilityControllerWiring.php,,AppHost,,,,,Integrations
 AppHost/ObservabilityEngineWiring.php,,AppHost,,,,,Integrations
 AppHost/ObservabilitySourceWiring.php,,AppHost,,,,,Integrations
+Service/Rbac/ProvenanceParty.php,,Service,,,,,Core
