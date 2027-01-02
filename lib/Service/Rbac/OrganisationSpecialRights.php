@@ -730,13 +730,8 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 			return [];
 		}
 
-		try {
-			$entity = $load($id);
-		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[OrganisationSpecialRights] Could not load the register or schema of a record; a narrowed entry admits nobody',
-				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
-			);
+		$entity = $this->loadedOrNull(id: $id, load: $load);
+		if ($entity === null) {
 			return [];
 		}
 
@@ -747,4 +742,25 @@ class OrganisationSpecialRights implements OrganisationSpecialRightsInterface {
 			)
 		);
 	}//end namesOf()
+
+	/**
+	 * The register or schema a record names, or null (logged) when it cannot be loaded.
+	 *
+	 * @param string                              $id   The id the record carries.
+	 * @param callable(string): (Register|Schema) $load Loads it, without the caller's own rules.
+	 *
+	 * @return Register|Schema|null The entity.
+	 */
+	private function loadedOrNull(string $id, callable $load): Register|Schema|null {
+		try {
+			return $load($id);
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				message: '[OrganisationSpecialRights] Could not load the register or schema of a record; a narrowed entry admits nobody',
+				context: ['file' => __FILE__, 'line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
+			);
+
+			return null;
+		}
+	}//end loadedOrNull()
 }//end class
