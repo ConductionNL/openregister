@@ -2151,6 +2151,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Quality\\UniqueHintAnnotationValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueHintAnnotationValidatorInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\LogServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\LogServiceInterface",
 			"eager": false,
