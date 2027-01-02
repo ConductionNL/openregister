@@ -62,4 +62,14 @@ interface SearchTrailLogInterface {
 	 * @return int Number of matching search trails
 	 */
 	public function count(?SearchTrailCriteria $criteria = null): int;
+
+	/**
+	 * Count the search trails per value of a column, largest first, in one grouped query.
+	 *
+	 * @param string                   $column   The column to group by: `register`, `schema` or `user`.
+	 * @param SearchTrailCriteria|null $criteria Filters, search term and created window; null for all.
+	 *
+	 * @return array<string, int> The count per value; an entry without a value is keyed by an empty string.
+	 */
+	public function countGrouped(string $column, ?SearchTrailCriteria $criteria = null): array;
 }//end interface

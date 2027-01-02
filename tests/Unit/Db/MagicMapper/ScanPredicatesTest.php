@@ -114,6 +114,36 @@ final class ScanPredicatesTest extends TestCase {
 	}
 
 	/**
+	 * An empty organisation list matches no row instead of rendering the invalid `IN ()`.
+	 *
+	 * @return void
+	 */
+	public function testScopeInWithNoOrganisationsMatchesNoRow(): void {
+		$predicate = ScanOrganisationPredicate::forScope(
+			scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => []],
+			column: self::COLUMN
+		);
+
+		$this->assertSame('1 = 0', $predicate?->sql);
+		$this->assertSame([], $predicate->bindings);
+	}
+
+	/**
+	 * With no organisations the org-less rows of a cascade grant still read.
+	 *
+	 * @return void
+	 */
+	public function testScopeInOrNullWithNoOrganisationsReadsOnlyOrganisationlessRows(): void {
+		$predicate = ScanOrganisationPredicate::forScope(
+			scope: ['mode' => OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL, 'uuids' => []],
+			column: self::COLUMN
+		);
+
+		$this->assertSame('(1 = 0 OR "_organisation" IS NULL)', $predicate?->sql);
+		$this->assertSame([], $predicate->bindings);
+	}
+
+	/**
 	 * A mode the SQL does not know is refused, so the caller falls back rather than reading unbounded.
 	 *
 	 * @return void
