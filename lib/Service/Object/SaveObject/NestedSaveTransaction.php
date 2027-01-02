@@ -94,22 +94,38 @@ final class NestedSaveTransaction {
 		}
 
 		$this->open(db: $this->db, heal: $heal);
+		$result = $this->saveInside(db: $this->db, save: $save);
+
+		// Outside the try: work queued for after the commit runs only now, and its failure must not roll back a committed write.
+		(new AfterCommitQueue())->commit();
+		return $result;
+	}//end run()
+
+	/**
+	 * Run the save one level deeper in the open transaction: commit it, or roll it back with its after-commit work and rethrow.
+	 *
+	 * @param IDBConnection $db   The connection.
+	 * @param callable      $save The save.
+	 *
+	 * @return mixed The save's result.
+	 *
+	 * @throws Throwable Whatever the save or the commit threw, after the rollback.
+	 */
+	private function saveInside(IDBConnection $db, callable $save): mixed {
 		$this->depth++;
 		try {
 			$result = $save();
-			$this->db->commit();
+			$db->commit();
 		} catch (Throwable $e) {
-			$this->db->rollBack();
+			$db->rollBack();
 			(new AfterCommitQueue())->rollBack();
 			throw $e;
 		} finally {
 			$this->depth--;
 		}
 
-		// Outside the try: work queued for after the commit runs only now, and its failure must not roll back a committed write.
-		(new AfterCommitQueue())->commit();
 		return $result;
-	}//end run()
+	}//end saveInside()
 
 	/**
 	 * Open this save's transaction, or its savepoint when one is already open.

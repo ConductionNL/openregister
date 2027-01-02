@@ -136,6 +136,19 @@ final class CorrectionAuditing {
 		$auditId = (int)$object->getLastLog()['id'];
 		$entry->setAction(self::ACTION);
 		$entry->setChanged(array_merge($entry->getChanged(), $context));
+
+		return $this->storeAmendedEntry(entry: $entry, auditId: $auditId);
+	}//end amendLastEntry()
+
+	/**
+	 * Store the relabelled entry; null, logged, when the store fails.
+	 *
+	 * @param AuditTrail $entry   The entry relabelled as a correction.
+	 * @param int        $auditId Its id, for the log line.
+	 *
+	 * @return AuditTrail|null The stored entry, or null.
+	 */
+	private function storeAmendedEntry(AuditTrail $entry, int $auditId): ?AuditTrail {
 		try {
 			return $this->auditTrailMapper->update($entry);
 		} catch (Throwable $e) {
@@ -145,7 +158,7 @@ final class CorrectionAuditing {
 			);
 			return null;
 		}
-	}//end amendLastEntry()
+	}//end storeAmendedEntry()
 
 	/**
 	 * The entry the save just wrote, when it can be found and is not sealed.

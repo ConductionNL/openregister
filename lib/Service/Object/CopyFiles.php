@@ -132,20 +132,33 @@ class CopyFiles implements ObjectFileCopierInterface {
 		try {
 			$this->files->copyFile(sourceObject: $pair->source, fileId: (int) $file->getId(), targetObject: $pair->copy);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[CopyFiles] A file was not copied onto the copy',
-				context: [
-					'file'      => __FILE__,
-					'line'      => __LINE__,
-					'source'    => $pair->source->getUuid(),
-					'copy'      => $pair->copy->getUuid(),
-					'fileId'    => $id,
-					'exception' => $e->getMessage(),
-				]
-			);
+			$this->logNotCopied(pair: $pair, fileId: $id, error: $e);
 			return ['id' => $id, 'title' => $title, 'outcome' => self::FAILED, 'reason' => 'The file could not be copied.'];
 		}
 
 		return ['id' => $id, 'title' => $title, 'outcome' => self::COPIED, 'reason' => null];
 	}//end copyOne()
+
+	/**
+	 * Log that one file of the source was not copied onto the copy.
+	 *
+	 * @param ObjectCopyPair $pair   The source and its copy.
+	 * @param string         $fileId The file's id.
+	 * @param Throwable      $error  Why the copy failed.
+	 *
+	 * @return void
+	 */
+	private function logNotCopied(ObjectCopyPair $pair, string $fileId, Throwable $error): void {
+		$this->logger->warning(
+			message: '[CopyFiles] A file was not copied onto the copy',
+			context: [
+				'file'      => __FILE__,
+				'line'      => __LINE__,
+				'source'    => $pair->source->getUuid(),
+				'copy'      => $pair->copy->getUuid(),
+				'fileId'    => $fileId,
+				'exception' => $error->getMessage(),
+			]
+		);
+	}//end logNotCopied()
 }//end class

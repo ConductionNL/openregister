@@ -229,22 +229,35 @@ class DraftPromoter {
 	 * @return array<string, mixed>
 	 */
 	private static function auditContext(DraftVersion $draft, array $live, array $conflicts): array {
-		$fields   = array_map('strval', array_keys(($draft->getDelta() ?? [])));
-		$previous = [];
-		foreach ($fields as $field) {
-			$previous[$field] = ($live[$field] ?? null);
-		}
+		$fields = array_map('strval', array_keys(($draft->getDelta() ?? [])));
 
 		return [
 			'draft'       => (string)$draft->getDraftKey(),
 			'name'        => (string)$draft->getName(),
 			'baseVersion' => $draft->getBaseVersion(),
 			'fields'      => $fields,
-			'previous'    => $previous,
+			'previous'    => self::previousValues(fields: $fields, live: $live),
 			'forced'      => ($conflicts !== []),
 			'overwritten' => array_column($conflicts, 'field'),
 		];
 	}//end auditContext()
+
+	/**
+	 * The live value of each promoted field before the promotion, null for a field the live object lacks.
+	 *
+	 * @param list<string>         $fields The promoted fields.
+	 * @param array<string, mixed> $live   The live object's data.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function previousValues(array $fields, array $live): array {
+		$previous = [];
+		foreach ($fields as $field) {
+			$previous[$field] = ($live[$field] ?? null);
+		}
+
+		return $previous;
+	}//end previousValues()
 
 	/**
 	 * An object's own data, without metadata.
