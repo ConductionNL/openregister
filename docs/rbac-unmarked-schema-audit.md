@@ -810,26 +810,50 @@ was never meant to reach them.
 | `template` | authenticated |
 | `templateVersion` | authenticated |
 
-### openregister — 16 unmarked
+### openregister — 30 unmarked (re-read 2 Jan 2027, `main`)
+
+Every unmarked schema of `lib/Settings/*register*.json` is listed by name, and
+`tests/Unit/Settings/UnmarkedSchemaAuditTest.php` fails when this table and the register
+files disagree. `notification`, `schedule`, `trigger`, `webhook` and `workflow` carry a rule
+now and are gone from the table. `form` and `journey` are named by a `#[PublicPage]` endpoint
+but are read with `_rbac: false` behind the form's own `access` field, so the schema rule
+stays authenticated. No schema here is intended public: the public-space schemas (`tree`,
+`street-light`, `play-equipment`, `market-pitch`, `road-section`) and the three external
+registers (`bag-adres`, `brk-perceel`, `woz-waarde`) become public only by adding an explicit
+`public` read rule and changing their row.
 
 | schema | proposed intent |
 | --- | --- |
 | `activiteit` | authenticated |
+| `bag-adres` | authenticated |
+| `brk-perceel` | authenticated |
 | `brokeredcredential` | restricted |
+| `credentialproviderapproval` | restricted |
 | `dataSubjectRequest` | authenticated |
+| `decision-table` | authenticated |
+| `detectionPattern` | authenticated |
+| `dismissedPair` | authenticated |
 | `dsarPolicyPack` | authenticated |
 | `edepotTransfer` | authenticated |
 | `edepotTransferProof` | authenticated |
+| `form` | authenticated |
+| `journey` | authenticated |
 | `locatie` | authenticated |
+| `market-pitch` | authenticated |
 | `mergeOperation` | authenticated |
-| `notification` | restricted |
 | `omgevingsdocument` | authenticated |
-| `schedule` | authenticated |
-| `trigger` | authenticated |
+| `play-equipment` | authenticated |
+| `redactionProfile` | authenticated |
+| `road-section` | authenticated |
+| `street-light` | authenticated |
+| `survey` | authenticated |
+| `surveyInvitation` | restricted |
+| `surveyQuestion` | authenticated |
+| `termRule` | authenticated |
+| `tree` | authenticated |
 | `trustConfiguration` | authenticated |
 | `vergunningaanvraag` | authenticated |
-| `webhook` | authenticated |
-| `workflow` | authenticated |
+| `woz-waarde` | authenticated |
 
 ### larpingapp — 9 unmarked
 

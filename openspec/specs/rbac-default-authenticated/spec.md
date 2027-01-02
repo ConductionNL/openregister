@@ -87,3 +87,4 @@ whether it is intended to be public. The audit SHALL be recorded in the repo.
   `public` rule BEFORE the default changes
 - **AND** the record is a list of schema names, not a count — a count cannot
   be reviewed, and the review is the point
+- @e2e exclude a documentation record with no screen; asserted by phpunit:Settings\UnmarkedSchemaAuditTest::testTheAuditTableListsEveryUnmarkedSchemaByName
