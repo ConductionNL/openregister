@@ -24,7 +24,6 @@
 namespace OCA\OpenRegister\Search\Service;
 
 use Exception;
-use OCA\OpenRegister\Db\AuditTrail\AuditStatisticsScope;
 use OCA\OpenRegister\Db\MagicMapper\StatisticsScope;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -72,6 +71,13 @@ class DashboardService {
 	private bool $buildingAnswer = false;
 
 	/**
+	 * The audit totals per register/schema pair, held for one answer.
+	 *
+	 * @var DashboardAuditPairs
+	 */
+	private readonly DashboardAuditPairs $auditPairs;
+
+	/**
 	 * The webhook log totals of the answer being built, once read.
 	 *
 	 * Every entry carries the same instance-wide count, which was read once per entry.
@@ -79,22 +85,6 @@ class DashboardService {
 	 * @var array<string, int>|null
 	 */
 	private ?array $webhookLogTotalsMemo = null;
-
-	/**
-	 * The audit totals of the answer being built, by stored register then schema
-	 * value; null outside an answer or when the grouped read failed.
-	 *
-	 * @var array<int|string, array<int|string, array{total: int, size: int}>>|null
-	 */
-	private ?array $auditPairTotals = null;
-
-	/**
-	 * Whether the audit pair memo holds every stored pair (one read over the
-	 * whole table), so the instance totals and the orphans come from it too.
-	 *
-	 * @var boolean
-	 */
-	private bool $auditPairsCoverAll = false;
 
 
 	/**
@@ -113,6 +103,7 @@ class DashboardService {
 		private readonly DashboardSizes $sizes,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->auditPairs = new DashboardAuditPairs(auditTrailMapper: $mappers->auditTrailMapper, logger: $logger);
 	}//end __construct()
 
 	/**
@@ -128,10 +119,9 @@ class DashboardService {
 	private function getStats(?int $registerId = null, ?int $schemaId = null): array {
 		try {
 			$scope = new StatisticsScope(registerId: $registerId, schemaId: $schemaId);
-			$logScope = new AuditStatisticsScope(registerId: $registerId, schemaId: $schemaId);
 			return [
 				'objects' => $this->objectTotals(stats: $this->mappers->catalog->tables()->getStatistics(scope: $scope)),
-				'logs' => $this->auditTotals(scope: $logScope),
+				'logs' => $this->auditPairs->totalsOf(registerId: $registerId, schemaId: $schemaId),
 				'webhookLogs' => $this->webhookLogTotals(),
 				'files' => self::ZERO_TOTALS,
 			];
@@ -140,117 +130,6 @@ class DashboardService {
 			return ['objects' => self::ZERO_OBJECTS, 'logs' => self::ZERO_TOTALS, 'webhookLogs' => self::ZERO_TOTALS, 'files' => self::ZERO_TOTALS];
 		}
 	}//end getStats()
-
-	/**
-	 * The audit trail totals of a scope. While an answer is built, a register's
-	 * and a register/schema pair's totals come from the one grouped read made for
-	 * the answer (sum over the register's schemas, or the pair's entry), instead
-	 * of one COUNT query per entry; elsewhere, and for the instance totals, the
-	 * scope is counted on its own.
-	 *
-	 * @param AuditStatisticsScope $scope The register and schema to count.
-	 *
-	 * @return array{total: int, size: int}
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 */
-	private function auditTotals(AuditStatisticsScope $scope): array {
-		if ($this->coversEveryAuditPair(scope: $scope) === true) {
-			return $this->sumAuditPairs(keep: static fn (): bool => true);
-		}
-
-		if ($this->auditPairTotals === null || $scope->registerId === null) {
-			return $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $scope));
-		}
-
-		return $this->memoisedRegisterTotals(pairTotals: $this->auditPairTotals, scope: $scope);
-	}//end auditTotals()
-
-	/**
-	 * Whether the memoised pair totals cover every register and the scope asks for all of them.
-	 *
-	 * @param AuditStatisticsScope $scope The register and schema to count.
-	 *
-	 * @return bool
-	 */
-	private function coversEveryAuditPair(AuditStatisticsScope $scope): bool {
-		return $this->auditPairTotals !== null
-			&& $this->auditPairsCoverAll === true
-			&& $scope->registerId === null
-			&& $scope->schemaId === null;
-	}//end coversEveryAuditPair()
-
-	/**
-	 * The audit totals of one register, or of one of its schemas, from the memoised pair totals.
-	 *
-	 * @param array<array-key, mixed> $pairTotals The memoised totals, by register and schema.
-	 * @param AuditStatisticsScope    $scope      The scope, with a register id.
-	 *
-	 * @return array{total: int, size: int}
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 */
-	private function memoisedRegisterTotals(array $pairTotals, AuditStatisticsScope $scope): array {
-		$perSchema = ($pairTotals[(string) $scope->registerId] ?? []);
-		if ($scope->schemaId !== null) {
-			return ($perSchema[(string) $scope->schemaId] ?? self::ZERO_TOTALS);
-		}
-
-		$totals = self::ZERO_TOTALS;
-		foreach ($perSchema as $pair) {
-			$totals['total'] += $pair['total'];
-			$totals['size'] += $pair['size'];
-		}
-
-		return $totals;
-	}//end memoisedRegisterTotals()
-
-	/**
-	 * Read the audit totals of every stored pair in one grouped query, which then
-	 * also answers the instance totals and the orphans; when that read is not
-	 * available, the totals of the answer's registers in one grouped query.
-	 *
-	 * A failed read leaves the memo unset, so each entry counts its own scope as before.
-	 *
-	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers of the answer.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/built-in-dashboards/spec.md#requirement-dashboardservice-must-assemble-or-canned-statistics-and-chart-payloads-with-fail-soft-semantics
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
-	 */
-	private function readAuditPairTotals(array $registers): void {
-		$every = $this->mappers->auditTrailMapper->statisticsTotalsOfEveryPair();
-		if ($every !== null) {
-			$this->auditPairTotals = $every;
-			$this->auditPairsCoverAll = true;
-			return;
-		}
-
-		$this->readRegisterPairTotals(registers: $registers);
-	}//end readAuditPairTotals()
-
-	/**
-	 * Read the audit totals of the answer's registers in one grouped query; a failed read leaves the memo unset.
-	 *
-	 * @param array<int, \OCA\OpenRegister\Db\Register> $registers The registers of the answer.
-	 *
-	 * @return void
-	 */
-	private function readRegisterPairTotals(array $registers): void {
-		$ids = array_values(array_map(static fn ($register): int => (int) $register->getId(), $registers));
-
-		try {
-			$this->auditPairTotals = $this->mappers->auditTrailMapper->statisticsTotalsPerPair(registerIds: $ids);
-		} catch (Throwable $e) {
-			// Not a failure of the answer: each entry counts its own scope instead.
-			$this->auditPairTotals = null;
-			$this->logger->debug(
-				message: '[DashboardService] Audit totals per register and schema unavailable, counting per entry: ' . $e->getMessage(),
-				context: ['file' => __FILE__, 'line' => __LINE__]
-			);
-		}
-	}//end readRegisterPairTotals()
 
 	/**
 	 * The webhook log count across all webhooks; webhook log size is not tracked.
@@ -283,7 +162,7 @@ class DashboardService {
 			$valid = $this->validCombinations();
 			return [
 				'objects' => $this->objectTotals(stats: $this->mappers->catalog->tables()->getStatistics(scope: new StatisticsScope(exclude: $valid))),
-				'logs' => $this->orphanedAuditTotals(valid: $valid),
+				'logs' => $this->auditPairs->orphanedTotals(valid: $valid),
 				'files' => self::ZERO_TOTALS,
 			];
 		} catch (Throwable $e) {
@@ -291,59 +170,6 @@ class DashboardService {
 			return ['objects' => self::ZERO_OBJECTS, 'logs' => self::ZERO_TOTALS, 'files' => self::ZERO_TOTALS];
 		}
 	}//end getOrphanedStats()
-
-	/**
-	 * The audit totals of the rows outside every valid combination: from the
-	 * every-pair memo when it is held (a row is valid only when both its stored
-	 * register and schema equal a combination's ids, as the exclusion query
-	 * compares them), else one count with an exclusion per combination.
-	 *
-	 * @param array<int, array{register: int, schema: int}> $valid The valid combinations.
-	 *
-	 * @return array{total: int, size: int}
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
-	 */
-	private function orphanedAuditTotals(array $valid): array {
-		if ($this->auditPairTotals !== null && $this->auditPairsCoverAll === true) {
-			$isValid = [];
-			foreach ($valid as $combination) {
-				$isValid[(string) $combination['register']][(string) $combination['schema']] = true;
-			}
-
-			return $this->sumAuditPairs(
-				keep: static fn (string $register, string $schema): bool => isset($isValid[$register][$schema]) === false
-			);
-		}
-
-		$logScope = new AuditStatisticsScope();
-		$logScope->exclude = $valid;
-
-		return $this->sizeTotals(stats: $this->mappers->auditTrailMapper->statisticsTotals(scope: $logScope));
-	}//end orphanedAuditTotals()
-
-	/**
-	 * The sum of the memoised audit pair totals that a filter keeps.
-	 *
-	 * @param callable(string, string): bool $keep Whether a stored register/schema pair counts.
-	 *
-	 * @return array{total: int, size: int}
-	 *
-	 * @spec openspec/changes/archive/2026-11-30-dashboard-audit-totals-one-read/tasks.md#task-2
-	 */
-	private function sumAuditPairs(callable $keep): array {
-		$totals = self::ZERO_TOTALS;
-		foreach (($this->auditPairTotals ?? []) as $register => $perSchema) {
-			foreach ($perSchema as $schema => $pair) {
-				if ($keep((string) $register, (string) $schema) === true) {
-					$totals['total'] += $pair['total'];
-					$totals['size'] += $pair['size'];
-				}
-			}
-		}
-
-		return $totals;
-	}//end sumAuditPairs()
 
 	/**
 	 * Every register/schema combination that exists.
@@ -471,8 +297,7 @@ class DashboardService {
 		} finally {
 			$this->buildingAnswer = false;
 			$this->webhookLogTotalsMemo = null;
-			$this->auditPairTotals = null;
-			$this->auditPairsCoverAll = false;
+			$this->auditPairs->forget();
 		}
 	}//end answer()
 
@@ -522,7 +347,7 @@ class DashboardService {
 	private function dashboardEntries(DashboardScope $scope, DashboardListing $listing): array {
 		$registers = $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters());
 
-		$this->readAuditPairTotals(registers: $registers);
+		$this->auditPairs->read(registers: $registers);
 
 		$result = [$this->totalsEntry(scope: $scope)];
 		foreach ($registers as $register) {
@@ -547,7 +372,7 @@ class DashboardService {
 	 * @spec openspec/changes/archive/2026-11-30-dashboard-totals-only-read/tasks.md#task-1.1
 	 */
 	private function totalsEntries(DashboardScope $scope): array {
-		$this->readAuditPairTotals(registers: $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters()));
+		$this->auditPairs->read(registers: $this->mappers->catalog->registers()->findAll(filters: $scope->registerFilters()));
 
 		return [$this->totalsEntry(scope: $scope), $this->orphanedEntry()];
 	}//end totalsEntries()
@@ -727,20 +552,6 @@ class DashboardService {
 			'locked' => $stats['locked'],
 		];
 	}//end objectTotals()
-
-	/**
-	 * The count and size of a mapper statistics row.
-	 *
-	 * @param array<string, mixed> $stats Row with total and size.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function sizeTotals(array $stats): array {
-		return [
-			'total' => $stats['total'],
-			'size' => $stats['size'],
-		];
-	}//end sizeTotals()
 
 	/**
 	 * Log that one dashboard read failed.

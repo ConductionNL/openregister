@@ -2209,6 +2209,7 @@ Search/Service/DashboardErrorLog.php,11,Search,Search,Search/Service/DashboardEr
 Search/Service/DashboardPeriod.php,12,Search,Search,Search/Service/DashboardPeriod.php,0,,Search
 Search/Service/DashboardScope.php,37,Search,Search,Search/Service/DashboardScope.php,0,,Search
 Search/Service/DashboardService.php,192,Search,Search,Search/Service/DashboardService.php,0,,Search
+Search/Service/DashboardAuditPairs.php,,Search,,,,,Search
 Search/Service/DashboardSizes.php,145,Search,Search,Search/Service/DashboardSizes.php,0,,Search
 Search/Service/ExampleSet/ExampleSetViews.php,177,Search,Search,Search/Service/ExampleSet/ExampleSetViews.php,0,152,Configuration
 Search/Service/Geo/GeoFeatureCollectionBuilder.php,157,Search,Search,Search/Service/Geo/GeoFeatureCollectionBuilder.php,0,171,Search
@@ -4528,6 +4529,7 @@ Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
 Middleware/,,Middleware,,,,,Platform
 Middleware/MatchedErrorTemplate.php,,Middleware,,,,,Platform
+Middleware/ErrorMessageTranslator.php,,Middleware,,,,,Platform
 Notification/,,Notification,,,,,Notifications
 Notifications/,,Notifications,,,,,Notifications
 Push/,,Push,,,,,Notifications
