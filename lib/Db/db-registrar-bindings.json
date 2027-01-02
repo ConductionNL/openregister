@@ -5,6 +5,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\MapperTenancyInterface": "OCA\\OpenRegister\\Db\\Tenancy\\MapperTenancy",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AuditHistoryInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\AuditRecorderInterface": "OCA\\OpenRegister\\Db\\AuditRecording\\AuditTrailRecorder",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ImportedHistoryWriterInterface": "OCA\\OpenRegister\\Db\\AuditRecording\\ImportedHistoryWriter",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RetainedAuditRowInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectAuditRecorderInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ToolCallAuditInterface": "OCA\\OpenRegister\\Db\\AuditTrailMapperInterface",

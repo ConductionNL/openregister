@@ -24,11 +24,12 @@ namespace OCA\OpenRegister\Service\Import;
 
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AuditRecorderInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ImportedHistoryWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 
 /**
- * The schema lookup, the object writer, the audit trail and the validator of an import.
+ * The schema lookup, the object writer, the audit trail, the validator and the imported-history writer of an import.
  *
  * The admin check (the group manager) is not in here: it stays a direct
  * constructor parameter of ImportService.
@@ -44,12 +45,14 @@ final class ImportServiceStores {
 	 * @param ObjectOperationsInterface $objectService    Saves and deletes the imported objects.
 	 * @param AuditRecorderInterface    $auditTrailMapper Tags and finds the rows of one import job.
 	 * @param ObjectWriterInterface     $validator        Validates rows on a side-effect-free dry run.
+	 * @param ImportedHistoryWriterInterface $importedHistory Writes and rolls back the history a historic import carries.
 	 */
 	public function __construct(
 		public readonly SchemaMapperInterface $schemaMapper,
 		public readonly ObjectOperationsInterface $objectService,
 		public readonly AuditRecorderInterface $auditTrailMapper,
 		public readonly ObjectWriterInterface $validator,
+		public readonly ImportedHistoryWriterInterface $importedHistory,
 	) {
 	}//end __construct()
 }//end class

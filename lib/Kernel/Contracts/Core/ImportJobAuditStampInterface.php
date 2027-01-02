@@ -70,5 +70,4 @@ interface ImportJobAuditStampInterface {
 	 * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
 	 */
 	public function objectUuidsOfImportJob(string $importJobId, ?string $action='create'): array;
-
 }//end interface

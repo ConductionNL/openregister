@@ -7341,6 +7341,9 @@ Controller/Support/SetupControllerServices.php,,Controller,,,,,Configuration
 Listener/Support/NotifyPushPlatform.php,,Listener,,,,,Platform
 Listener/Support/PushSlugResolver.php,,Listener,,,,,Platform
 Db/SchemaMapper/DepartmentMatrixSaveCheck.php,,Db,,,,,Core
+Db/AuditRecording/ImportedHistoryWriter.php,,Db,,,,,Core
+Service/Import/ImportFileHistoryProbe.php,,Service,,,,,Core
+Service/Import/ImportedRowHistory.php,,Service,,,,,Core
 Service/Rbac/RecordOwnerAssignment.php,29,Service,Access,Access/Service/Rbac/RecordOwnerAssignment.php,0,,Core
 Kernel/Contracts/Core/RecordOwnerAssignmentInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/OwnerTarget.php,,Kernel,,,,,Core

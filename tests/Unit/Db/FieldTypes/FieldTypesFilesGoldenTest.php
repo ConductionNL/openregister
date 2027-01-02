@@ -40,7 +40,7 @@ final class FieldTypesFilesGoldenTest extends TestCase {
 	private const GOLDEN = [
 		'Db\\AccessLink\\AccessLinkFieldTypes' => '063960848d7177f8722395873bb85fbe',
 		'Db\\Application\\ApplicationFieldTypes' => 'f133a55a4ff495e35000b766b73cb7d0',
-		'Db\\AuditTrail\\AuditTrailFieldTypes' => 'c221181cc8b7d8e58d3bcaa8990f6e1b',
+		'Db\\AuditTrail\\AuditTrailFieldTypes' => '0f67a4634dbdb812bc1d695ce2d39078', // Since the historic import added occurredAt.
 		'Db\\BulkJob\\BulkJobFieldTypes' => '3915c56ba1aa927ebc594130006a338e',
 		'Db\\CaseItem\\CaseItemFieldTypes' => '6869150d71fb0164ea052457172445ab',
 		'Db\\Configuration\\ConfigurationFieldTypes' => '796d0088beee605829f0c912b39490a8',

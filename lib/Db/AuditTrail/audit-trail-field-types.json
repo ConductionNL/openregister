@@ -41,5 +41,6 @@
     "triggerObject": "string",
     "ruleDigest": "string",
     "ruleVersion": "string",
-    "category": "string"
+    "category": "string",
+    "occurredAt": "datetime"
 }

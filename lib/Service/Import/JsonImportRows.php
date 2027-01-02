@@ -126,7 +126,11 @@ final class JsonImportRows {
 		$uuid = self::uuidOf(value: ($body['id'] ?? null));
 		unset($body['id']);
 
-		return ['row' => ['uuid' => $uuid, 'body' => $body, 'name' => ($raw['name'] ?? $uuid)], 'errors' => [], 'warning' => null];
+		return [
+			'row' => self::withHistory(row: ['uuid' => $uuid, 'body' => $body, 'name' => ($raw['name'] ?? $uuid)], raw: $raw),
+			'errors' => [],
+			'warning' => null,
+		];
 	}//end mappedRow()
 
 	/**
@@ -145,11 +149,32 @@ final class JsonImportRows {
 		}
 
 		return [
-			'row' => ['uuid' => $uuid, 'body' => $body, 'name' => ($raw['name'] ?? $uuid)],
+			'row' => self::withHistory(row: ['uuid' => $uuid, 'body' => $body, 'name' => ($raw['name'] ?? $uuid)], raw: $raw),
 			'errors' => [],
 			'warning' => self::droppedWarning(dropped: $this->droppedKeys(raw: $raw), rowNumber: $rowNumber),
 		];
 	}//end plainRow()
+
+	/**
+	 * A resolved row with the source row's `@self.history` when it carries one.
+	 *
+	 * @param array<string, mixed> $row The resolved row.
+	 * @param array<string, mixed> $raw The source row.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ImportedRowHistory is a pure reader of the source row.
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-a-historic-import-carries-each-rows-own-past-changes-into-its-audit-trail
+	 */
+	private static function withHistory(array $row, array $raw): array {
+		$history = ImportedRowHistory::of(raw: $raw);
+		if ($history !== null) {
+			$row['history'] = $history;
+		}
+
+		return $row;
+	}//end withHistory()
 
 	/**
 	 * A row's uuid as text.

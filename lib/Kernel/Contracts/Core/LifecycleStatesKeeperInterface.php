@@ -38,4 +38,13 @@ interface LifecycleStatesKeeperInterface {
 	 * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
 	 */
 	public function keepingStates(callable $operation): mixed;
+
+	/**
+	 * Whether a keepingStates() operation is running now.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/historic-audit-trail-import/specs/object-lifecycle/spec.md#requirement-only-a-historic-import-may-carry-a-history
+	 */
+	public function isKeepingStates(): bool;
 }//end interface

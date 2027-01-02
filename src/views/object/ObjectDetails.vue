@@ -626,7 +626,10 @@
 										.auditTrails?.results"
 									:key="key"
 									:name="
-										new Date(auditTrail.created).toLocaleString()
+										new Date(
+											auditTrail.occurredAt
+												|| auditTrail.created,
+										).toLocaleString()
 									"
 									:bold="false"
 									:details="auditTrail.action"
@@ -641,6 +644,9 @@
 									</template>
 									<template #subname>
 										{{ auditTrail.userName }}
+										<template v-if="auditTrail.occurredAt">
+											· {{ t('openregister', 'Imported') }}
+										</template>
 									</template>
 									<template #actions>
 										<NcActionButton
