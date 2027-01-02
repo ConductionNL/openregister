@@ -2134,3 +2134,5 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T07:11:07Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:23:12Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:38:05Z ag-3 start pat-check ag as=algorithm-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T08:02:00Z ag-3 end ConductionNL/portaliq#6189 five duplication slices up as portaliq#6307 #6308 #6310 #6312 #6314; reviewed portaliq#6281 #6286 integriq#6290 (approved)
+- 2027-01-02T08:02:00Z ag-3 run-end 32m reason:other: review queue empty and slices done; stories:ConductionNL/portaliq#6189
