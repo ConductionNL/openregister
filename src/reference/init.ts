@@ -16,3 +16,9 @@ registerWidget('openregister-object', async () => {
 		await import('./ObjectReferenceWidget.vue')
 	return ObjectReferenceWidget
 })
+
+registerWidget('conduction-no-access', async () => {
+	const { default: NoAccessReferenceWidget } =
+		await import('./NoAccessReferenceWidget.vue')
+	return NoAccessReferenceWidget
+})
