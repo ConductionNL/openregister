@@ -25,7 +25,6 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
-namespace OCA\OpenRegister\Service\Shacl;
 
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;

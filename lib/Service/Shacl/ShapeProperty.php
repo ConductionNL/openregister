@@ -25,7 +25,6 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
-namespace OCA\OpenRegister\Service\Shacl;
 
 /**
  * One JSON Schema property that has a term in the context: its name, its path

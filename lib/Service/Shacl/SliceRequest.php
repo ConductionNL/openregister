@@ -25,7 +25,6 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Shacl;
-namespace OCA\OpenRegister\Service\Shacl;
 
 /**
  * The uuid of an attached slice and the format (`turtle` or `jsonld`) it is asked in.
