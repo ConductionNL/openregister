@@ -1,0 +1,66 @@
+{
+    "setFileService": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\StoredFileWriterInterface",
+        "label": "FileService"
+    },
+    "setRegisterFolderProvisioner": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\Files\\RegisterFolderProvisioningInterface",
+        "label": "RegisterFolderProvisioner"
+    },
+    "setNoteService": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\NoteServiceInterface",
+        "label": "NoteService"
+    },
+    "setTaskService": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\ObjectCalendarTasksInterface",
+        "label": "TaskService"
+    },
+    "setUserSession": {
+        "service": "OCP\\IUserSession",
+        "label": "IUserSession"
+    },
+    "setGroupManager": {
+        "service": "OCP\\IGroupManager",
+        "label": "IGroupManager"
+    },
+    "setUserManager": {
+        "service": "OCP\\IUserManager",
+        "label": "IUserManager"
+    },
+    "setGroupProvisioner": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupProvisionerInterface",
+        "label": "GroupProvisioner"
+    },
+    "setGroupCollector": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DeclaredGroupCollectorInterface",
+        "label": "RbacGroupCollector"
+    },
+    "setGroupReconciler": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupsReconcileInterface",
+        "label": "GroupReconciler"
+    },
+    "setDeclaredGroupRights": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\DeclaredGroupRightsInterface",
+        "label": "DeclaredGroupRights"
+    },
+    "setSchemaVersioning": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaEvolutionInterface",
+        "label": "SchemaEvolution"
+    },
+    "setSelectionListSeeder": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\SelectionListSeedingInterface",
+        "label": "SelectionListSeeder"
+    },
+    "setProcessingCatalogueSeeder": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\ProcessingCatalogueSeederInterface",
+        "label": "ProcessingCatalogueSeeder"
+    },
+    "setSlugHandler": {
+        "service": "OCA\\OpenRegister\\Service\\Object\\SaveObject\\ObjectSlugSeedInterface",
+        "label": "ObjectSlugHandler"
+    },
+    "setFlowTransfer": {
+        "service": "OCA\\OpenRegister\\Kernel\\Contracts\\ConfigurationFlowTransferInterface",
+        "label": "ConfigurationFlowTransfer"
+    }
+}

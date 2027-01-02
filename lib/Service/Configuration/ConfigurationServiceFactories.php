@@ -24,17 +24,10 @@ use Closure;
 use GuzzleHttp\Client;
 use OCA\OpenRegister\Db\ConfigurationBindingMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDeploymentMapperInterface;
-use OCA\OpenRegister\Db\ConfigurationDraftMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationDraftSetMapperInterface;
 use OCA\OpenRegister\Db\ConfigurationValueMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface;
-use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaEditHistoryInterface;
 use OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationBundleService;
@@ -96,70 +89,6 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.TooManyMethods) One small factory per service; the registrar held the same 29 before them.
  */
 final class ConfigurationServiceFactories {
-	/**
-	 * The import services that are allowed to be missing.
-	 *
-	 * Setter => [service id, the name the log line used before this list existed].
-	 *
-	 * @var array<string, array{0: string, 1: string}>
-	 */
-	private const OPTIONAL_IMPORT_SERVICES = [
-		'setFileService' => [\OCA\OpenRegister\Kernel\Contracts\Core\StoredFileWriterInterface::class, 'FileService'],
-		'setRegisterFolderProvisioner' => [
-			\OCA\OpenRegister\Kernel\Contracts\Files\RegisterFolderProvisioningInterface::class,
-			'RegisterFolderProvisioner',
-		],
-		'setNoteService' => [\OCA\OpenRegister\Kernel\Contracts\NoteServiceInterface::class, 'NoteService'],
-		'setTaskService' => [\OCA\OpenRegister\Kernel\Contracts\ObjectCalendarTasksInterface::class, 'TaskService'],
-		'setUserSession' => ['OCP\IUserSession', 'IUserSession'],
-		'setGroupManager' => ['OCP\IGroupManager', 'IGroupManager'],
-		'setUserManager' => ['OCP\IUserManager', 'IUserManager'],
-		'setGroupProvisioner' => [
-			\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupProvisionerInterface::class,
-			'GroupProvisioner',
-		],
-		'setGroupCollector' => [
-			\OCA\OpenRegister\Kernel\Contracts\Core\DeclaredGroupCollectorInterface::class,
-			'RbacGroupCollector',
-		],
-		// Restores product-owned groups' rights at the end of every import (REQ-RAH-003).
-		'setGroupReconciler' => [
-			\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupsReconcileInterface::class,
-			'GroupReconciler',
-		],
-		// Reads the rights an app gives its declared groups, recorded so the reconciler restores them (REQ-RAH-003).
-		'setDeclaredGroupRights' => [
-			\OCA\OpenRegister\Kernel\Contracts\DeclaredGroupRightsInterface::class,
-			'DeclaredGroupRights',
-		],
-		// Classifies, versions and logs the schema changes an import makes (#4102).
-		'setSchemaVersioning' => [
-			\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class,
-			'SchemaEvolution',
-		],
-		// Writes the selectielijst categories an app ships (`components.selectionLists`).
-		'setSelectionListSeeder' => [
-			\OCA\OpenRegister\Kernel\Contracts\Compliance\SelectionListSeedingInterface::class,
-			'SelectionListSeeder',
-		],
-		// Writes the processing activities a configuration declares as drafts (REQ-PCS-001).
-		'setProcessingCatalogueSeeder' => [
-			\OCA\OpenRegister\Kernel\Contracts\ProcessingCatalogueSeederInterface::class,
-			'ProcessingCatalogueSeeder',
-		],
-		// Decides the slug of a seed object, so a seed cannot take a slug another
-		// live object holds (#4037); without it a seed slug is set as before.
-		'setSlugHandler' => [
-			\OCA\OpenRegister\Service\Object\SaveObject\ObjectSlugSeedInterface::class,
-			'ObjectSlugHandler',
-		],
-		// Imports `components.flows` through the flow engine's port; without it
-		// flows are not imported at all.
-		'setFlowTransfer' => [
-			\OCA\OpenRegister\Kernel\Contracts\ConfigurationFlowTransferInterface::class,
-			'ConfigurationFlowTransfer',
-		],
-	];
 
 	/**
 	 * Every configuration, settings and deployment service, as [service id, factory], in registration order.
@@ -399,12 +328,12 @@ final class ConfigurationServiceFactories {
 		$importJobRecorder = self::resolveImportJobRecorder(run: $run);
 		$schemaInstaller   = self::resolveSchemaInstaller(run: $run);
 
-		$catalog = $run->container->get(RegisterSchemaCatalogInterface::class);
+		$catalog = $run->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface::class);
 
 		$services = new ImportHandlerServices(
 			records: new ConfigurationImportRecords(
 				configurations: $run->container->get('OCA\OpenRegister\Db\ConfigurationMapper'),
-				mappings: $run->container->get(MappingImportStoreInterface::class),
+				mappings: $run->container->get(\OCA\OpenRegister\Kernel\Contracts\Integrations\MappingImportStoreInterface::class),
 				appConfig: $run->container->get('OCP\IAppConfig'),
 				importJobs: $importJobRecorder
 			),
@@ -417,7 +346,7 @@ final class ConfigurationServiceFactories {
 				installer: $schemaInstaller,
 				configurationCheck: $run->container->get(SchemaConfigurationCheckInterface::class)
 			),
-			objectService: $run->container->get(ObjectOperationsInterface::class),
+			objectService: $run->container->get(\OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface::class),
 			appDataPath: $run->appDataPath,
 			logger: $run->logger
 		);
@@ -511,13 +440,12 @@ final class ConfigurationServiceFactories {
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
 	private static function attachOptionalImportServices(ConfigurationImportHandler $importHandler, ImportHandlerBuildRun $run): void {
-		foreach (self::OPTIONAL_IMPORT_SERVICES as $setter => $service) {
-			[$id, $label] = $service;
-
+		$services = json_decode((string)file_get_contents(__DIR__ . '/optional-import-services.json'), true, 512, JSON_THROW_ON_ERROR);
+		foreach ($services as $setter => $service) {
 			try {
-				$importHandler->{$setter}($run->container->get($id));
+				$importHandler->{$setter}($run->container->get($service['service']));
 			} catch (\Throwable $e) {
-				$run->logger->debug('[Application] ' . $label . ' unavailable for ImportHandler: ' . $e->getMessage());
+				$run->logger->debug('[Application] ' . $service['label'] . ' unavailable for ImportHandler: ' . $e->getMessage());
 			}
 		}
 	}//end attachOptionalImportServices()
@@ -535,8 +463,8 @@ final class ConfigurationServiceFactories {
 		$exportHandler = new ConfigurationExportHandler(
 			mappers: new ExportHandlerMappers(
 				schemas: $container->get(SchemaMapperInterface::class),
-				registers: $container->get(RegisterMapperInterface::class),
-				objects: $container->get(ObjectReaderInterface::class),
+				registers: $container->get(\OCA\OpenRegister\Db\RegisterMapperInterface::class),
+				objects: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface::class),
 				configurations: $container->get('OCA\OpenRegister\Db\ConfigurationMapper')
 			),
 			linked: new ExportHandlerLinked(
@@ -696,7 +624,7 @@ final class ConfigurationServiceFactories {
 				decision: $container->get(ShippedAuthorizationDecision::class)
 			),
 			trail: new ShippedAuditTrail(
-				audit: $container->get(RowStoreInterface::class),
+				audit: $container->get(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\RowStoreInterface::class),
 				session: $container->get('OCP\IUserSession'),
 				logger: $container->get('Psr\Log\LoggerInterface')
 			),
@@ -732,7 +660,7 @@ final class ConfigurationServiceFactories {
 	private static function buildConfigurationDraftService(ContainerInterface $container): ConfigurationDraftService {
 		return new ConfigurationDraftService(
 			sets: $container->get(ConfigurationDraftSetMapperInterface::class),
-			drafts: $container->get(ConfigurationDraftMapperInterface::class),
+			drafts: $container->get(\OCA\OpenRegister\Db\ConfigurationDraftMapperInterface::class),
 			store: $container->get(ConfigurationValueStore::class),
 			session: $container->get('OCP\IUserSession')
 		);
