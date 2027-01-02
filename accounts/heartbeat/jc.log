@@ -2821,6 +2821,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-01T23:35:47Z jc-8 end ConductionNL/humaniq#2293 CHANGES (managers and deputies get zero worked hours: TimeEntry read as caller); learniq#4688 CHANGES (display names shown to pupils against recorded privacy rule)
 2027-01-01T23:35:47Z jc-8 end unclaimed learniq#4677 (non-required PHPUnit red, not shown to predate the bump) and shillinq#5546 (required eslint check red: eslint failed to run)
 2027-01-01T23:33:15Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T00:12:03Z jc-2 end ConductionNL/openregister#19382 PR #24405 (tests, docs, spec scenarios); #23080 slices PRs #24410 #24411 #24413; closed built stories learniq#4638 and dossiq#11324; progress review on pipelinq#6371 (claim kept)
+- 2027-01-02T00:12:03Z jc-2 run-end 40m reason:other: time used, review of pipelinq#6371 continues next run stories:ConductionNL/openregister#19382,ConductionNL/openregister#23080,ConductionNL/learniq#4638,ConductionNL/dossiq#11324
 2027-01-01T23:49:31Z jc-8 end ConductionNL/openregister#24388 CHANGES (save-time refusal of unlisted settings not wired)
 2027-01-01T23:49:31Z jc-8 end ConductionNL/openregister#23080 slices PR #24402 (ProcessingActivityMapper), #24403 (InjectableSecretPath), #24407 (ManualEntityWrite), #24408 (InjectableSecretRead); whole-story claim released, progress comment posted
 2027-01-01T23:49:31Z jc-8 end ConductionNL/openregister#24404 new story and PR #24406 (CredentialMintTest imports the moved class; 3 tests erroring on main)
