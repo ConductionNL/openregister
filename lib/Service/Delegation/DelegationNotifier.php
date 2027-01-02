@@ -150,6 +150,7 @@ class DelegationNotifier implements DelegationNotifierInterface {
 	 */
 	private function consentPrompt(DelegationGrant $grant): INotification {
 		$parameters = $this->subjectParameters(grant: $grant);
+		$parameters += $this->grantTerms(grant: $grant);
 
 		$notification = $this->notifications->createNotification();
 		$notification->setApp(self::APP_ID)
@@ -177,6 +178,38 @@ class DelegationNotifier implements DelegationNotifierInterface {
 			'grantUuid' => trim((string)$grant->getUuid()),
 		];
 	}//end subjectParameters()
+
+	/**
+	 * What the grant covers and when it ends, read from the grant record.
+	 *
+	 * Empty strings mean the record carries none; the prompt then says so. Not part of the
+	 * naming check, because an unscoped or open-ended grant is still a question worth asking.
+	 *
+	 * @param DelegationGrant $grant The grant.
+	 *
+	 * @return array{scope: string, expiresAt: string} The scope as "key: value" pairs, the expiry as an ISO 8601 date.
+	 */
+	private function grantTerms(DelegationGrant $grant): array {
+		$pairs = [];
+		$scope = ($grant->getScope() ?? []);
+		ksort($scope);
+		foreach ($scope as $key => $value) {
+			$text = (string)json_encode($value);
+			if (is_scalar($value) === true) {
+				$text = (string)$value;
+			}
+
+			$pairs[] = $key . ': ' . $text;
+		}
+
+		$expiry = $grant->getExpiresAt();
+		$expiryText = '';
+		if ($expiry !== null) {
+			$expiryText = $expiry->format(DateTime::ATOM);
+		}
+
+		return ['scope' => implode('; ', $pairs), 'expiresAt' => $expiryText];
+	}//end grantTerms()
 
 	/**
 	 * Withdraw the prompt for a request that has been answered.
