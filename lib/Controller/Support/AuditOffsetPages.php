@@ -52,17 +52,17 @@ final class AuditOffsetPages {
 	/**
 	 * Reads the list parameters from the request.
 	 *
-	 * @var AuditListParams
+	 * @var AuditListParamsInterface
 	 */
-	private readonly AuditListParams $listParams;
+	private readonly AuditListParamsInterface $listParams;
 
 	/**
 	 * Constructor.
 	 *
 	 * @param AuditTrailControllerServices $services   The audit-trail controller services.
-	 * @param AuditListParams              $listParams The list parameter reader.
+	 * @param AuditListParamsInterface     $listParams The list parameter reader.
 	 */
-	public function __construct(AuditTrailControllerServices $services, AuditListParams $listParams) {
+	public function __construct(AuditTrailControllerServices $services, AuditListParamsInterface $listParams) {
 		$this->logService = $services->log->logService;
 		$this->revealMasker = $services->readers->revealMasker;
 		$this->listParams = $listParams;

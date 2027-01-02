@@ -44,17 +44,17 @@ class ArchivalAccessInterfaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheImplementationCarriesEveryMethodOfTheContract(): void {
-		$this->assertTrue(is_subclass_of(ArchivalAccess::class, ArchivalAccessInterface::class));
+		$class = new ReflectionClass(objectOrClass: ArchivalAccess::class);
+		$this->assertTrue(condition: $class->implementsInterface(interface: ArchivalAccessInterface::class));
 
-		$contract = array_map(
-			static fn (\ReflectionMethod $method): string => $method->getName(),
-			(new ReflectionClass(ArchivalAccessInterface::class))->getMethods()
-		);
-		sort($contract);
+		$contract = [];
+		foreach ((new ReflectionClass(objectOrClass: ArchivalAccessInterface::class))->getMethods() as $method) {
+			$contract[] = $method->getName();
+		}
 
-		$this->assertSame(
-			['checkArchivistRole', 'currentUserId', 'logError', 'recordAssignment', 'recordAudit', 'requireArchivistWithReason', 'unreadableList'],
-			$contract
+		$this->assertEqualsCanonicalizing(
+			expected: ['checkArchivistRole', 'currentUserId', 'logError', 'recordAssignment', 'recordAudit', 'requireArchivistWithReason', 'unreadableList'],
+			actual: $contract
 		);
 	}//end testTheImplementationCarriesEveryMethodOfTheContract()
 
@@ -82,11 +82,11 @@ class ArchivalAccessInterfaceTest extends TestCase {
 				}
 			}
 
-			$this->assertInstanceOf(ReflectionNamedType::class, $type, $desk . ' takes an access parameter');
-			$this->assertSame(ArchivalAccessInterface::class, $type->getName(), $desk);
+			$this->assertInstanceOf(expected: ReflectionNamedType::class, actual: $type, message: $desk . ' takes an access parameter');
+			$this->assertSame(expected: ArchivalAccessInterface::class, actual: $type->getName(), message: $desk);
 		}
 
 		$property = (new ReflectionClass(ArchivalDesks::class))->getProperty('access')->getType();
-		$this->assertSame(ArchivalAccessInterface::class, $property->getName());
+		$this->assertSame(expected: ArchivalAccessInterface::class, actual: $property->getName());
 	}//end testNoDeskIsTypedAgainstTheImplementation()
 }//end class

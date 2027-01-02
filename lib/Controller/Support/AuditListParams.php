@@ -34,7 +34,7 @@ use OCP\IRequest;
  *
  * @spec openspec/specs/audit-trail-immutable/spec.md
  */
-final class AuditListParams {
+final class AuditListParams implements AuditListParamsInterface {
 
 	/**
 	 * Request parameters that steer paging, sorting, routing or the export and
