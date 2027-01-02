@@ -187,6 +187,11 @@ namespace OCA\OpenRegister\Service\ObjectSource {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface OrganisationUsageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
 	}
 }
@@ -221,6 +226,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Registers {
+	interface RegisterCacheHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Retention {
 	interface ExpiredObjectStoreInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExpiredObjectStoreInterface {
 	}
@@ -242,12 +252,22 @@ namespace OCA\OpenRegister\Service\Schemas {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface SemanticTypeResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface SettingsServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface {
 	}
 }
 
 namespace OCA\OpenRegister\Service {
 	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface TenantLogRedactorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantLogRedactorInterface {
 	}
 }
 
