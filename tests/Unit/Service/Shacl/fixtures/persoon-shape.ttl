@@ -1,0 +1,36 @@
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix or: <https://openregister.app/ns#> .
+
+<https://nc.example/apps/openregister/api/shapes/personen/persoon#Shape>
+  a sh:NodeShape ;
+  sh:targetClass <https://schema.org/Person> ;
+  rdfs:label "Persoon" ;
+  sh:property [
+    sh:path <https://schema.org/givenName> ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:maxLength 100
+  ], [
+    sh:path <https://schema.org/birthDate> ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:date
+  ], [
+    sh:path <https://schema.org/email> ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:string ;
+    sh:pattern "^[^@\\s]+@[^@\\s]+$" ;
+    or:notExpressed "format: email (no SHACL datatype)"
+  ], [
+    sh:path <https://data.example/def/address> ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:class <https://data.example/def/Adres>
+  ], [
+    sh:path <https://data.example/def/tags> ;
+    sh:maxCount 5 ;
+    sh:datatype xsd:string
+  ] .
+

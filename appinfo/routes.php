@@ -566,6 +566,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         // @context documents referenced by JSON-LD object serializations.
         ['name' => 'contexts#register', 'url' => '/api/contexts/{register}',          'verb' => 'GET'],
         ['name' => 'contexts#schema',   'url' => '/api/contexts/{register}/{schema}', 'verb' => 'GET'],
+        ['name' => 'shapes#show',       'url' => '/api/shapes/{register}/{schema}',   'verb' => 'GET'],
         // RBAC scope discovery endpoint — clients query effective (register,
         // schema, action) scopes for the authenticated user without probing
         // every endpoint individually.
@@ -2003,6 +2004,7 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
             'requirements' => ['id' => '[^/]+'],
         ],
         ['name' => 'schemas#stats', 'url' => '/api/schemas/{id}/stats', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
+        ['name' => 'shapes#slice', 'url' => '/api/schemas/{id}/shacl/shapes/{shape}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schemas#indexes', 'url' => '/api/schemas/{id}/indexes', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schemas#explore', 'url' => '/api/schemas/{id}/explore', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'schemas#updateFromExploration', 'url' => '/api/schemas/{id}/update-from-exploration', 'verb' => 'POST', 'requirements' => ['id' => '[^/]+']],

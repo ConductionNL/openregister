@@ -171,6 +171,7 @@ BulkAction/LegacyBulkActionInterface.php,,BulkAction,,,,,Processes
 Command/RegisterFilesShareCommand.php,119,Command,Service,Service/Command/RegisterFilesShareCommand.php,0,,Core
 Command/RotateFieldEncryptionKeyCommand.php,,Command,,,,,Core
 Controller/ExampleSetController.php,170,Controller,Configuration,Configuration/Controller/ExampleSetController.php,0,,Configuration
+Controller/ShapesController.php,,Controller,,,,,Core
 Controller/Support/ApplicationsControllerServices.php,,Controller,,,,,Configuration
 Controller/Support/ConnectionReporting.php,,Controller,,,,,Configuration
 Controller/Support/RegisterDescriptorControllerServices.php,,Controller,,,,,Configuration
@@ -400,6 +401,8 @@ Controller/Support/FormerSlugSignal.php,,Controller,,,,,Core
 Controller/ObjectsController.php,3385,Controller,Service,Service/Controller/ObjectsController.php,0,,Core
 Controller/ObjectsSharedWithMeController.php,,Controller,,,,,Core
 Controller/Support/ObjectsSharedWithMeServices.php,20,Controller,,,,,Core
+Controller/Support/SchemaDocumentAccess.php,,Controller,,,,,Core
+Controller/Support/ShapesControllerServices.php,,Controller,,,,,Core
 Controller/Support/SharedWithMeReading.php,11,Controller,,,,,Core
 Controller/Support/SharedWithMeCaller.php,12,Controller,,,,,Core
 Controller/OpenProjectLinksController.php,111,Controller,Integrations,Integrations/Controller/OpenProjectLinksController.php,0,,Integrations
@@ -4218,6 +4221,7 @@ Service/SettingsObjectLifecycleInterface.php,0,Service,Service,Service/SettingsO
 Service/SettingsRbacOrganisationInterface.php,0,Service,Service,Service/SettingsRbacOrganisationInterface.php,0,,Core
 Service/SettingsSystemInfoInterface.php,0,Service,Service,Service/SettingsSystemInfoInterface.php,0,,Core
 Service/SettingsValidationInterface.php,0,Service,Service,Service/SettingsValidationInterface.php,0,,Core
+Service/Shacl/AttachedSlices.php,,Service,,,,,Core
 Service/ShareDraft.php,63,Service,Integrations,Integrations/Service/ShareDraft.php,0,,Integrations
 Service/ShareLinkService.php,323,Service,Integrations,Integrations/Service/ShareLinkService.php,0,,Integrations
 Service/SharedMasterDataService.php,178,Service,Access,Access/Service/SharedMasterDataService.php,0,140,Core
@@ -7584,6 +7588,20 @@ BackgroundJob/PhotoGpsSweepJob.php,,BackgroundJob,,,,,Integrations
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
 Controller/Support/SupportDiagnosticsControllerServices.php,,Controller,,,,,Platform
 Controller/Support/SupportLogControllerServices.php,,Controller,,,,,Platform
+Service/Shacl/PropertyShapeTerms.php,,Service,,,,,Core
+Service/Shacl/ShapeGraphBuilder.php,,Service,,,,,Core
+Service/Shacl/ContextTermIri.php,,Service,,,,,Core
+Service/Shacl/ShapeGenerator.php,,Service,,,,,Core
+Service/Shacl/ShapeUnion.php,,Service,,,,,Core
+Service/Shacl/ShapePropertyScope.php,,Service,,,,,Core
+Service/Shacl/PropertyShapeInput.php,,Service,,,,,Core
+Service/Shacl/ShapeNode.php,,Service,,,,,Core
+Service/Shacl/ShapeProperty.php,,Service,,,,,Core
+Service/Shacl/ShapeSubject.php,,Service,,,,,Core
+Service/Shacl/ShapeTermSet.php,,Service,,,,,Core
+Service/Shacl/ShapeTarget.php,,Service,,,,,Core
+Service/Shacl/SliceRequest.php,,Service,,,,,Core
+Service/Shacl/SliceGraph.php,,Service,,,,,Core
 Controller/SupportDiagnosticsController.php,,Controller,,,,,Platform
 Controller/SupportLogController.php,,Controller,,,,,Platform
 Db/AuditTrail/OwnAuditActivity.php,,Db,,,,,Compliance
