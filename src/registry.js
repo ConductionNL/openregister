@@ -135,7 +135,8 @@ export default {
 		() => import('./views/roadmap/FeaturesRoadmapIndex.vue'),
 	),
 	QualityIndex: page(() => import('./views/quality/QualityIndex.vue')),
-	DuplicatesIndex: page(() => import('./views/quality/DuplicatesIndex.vue')),
+	// The duplicates index opens the merge wizard for a row's pair (open-modal row action).
+	MdmMergeWizardModal: { kind: 'modal', component: defineAsyncComponent(() => import('./modals/mdm/MdmMergeWizardModal.vue')) },
 	MasterEntitiesIndex: page(
 		() => import('./views/quality/MasterEntitiesIndex.vue'),
 	),

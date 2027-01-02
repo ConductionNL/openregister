@@ -76,6 +76,11 @@ namespace OCA\OpenRegister\Service\ApiVersion {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface AuditRetentionResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}
@@ -132,7 +137,17 @@ namespace OCA\OpenRegister\Service {
 }
 
 namespace OCA\OpenRegister\Service {
+	interface LogServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
 	interface MdiIconSvgInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\MdiIconSvgInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface MigrationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface {
 	}
 }
 
