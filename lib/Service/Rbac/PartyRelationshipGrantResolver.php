@@ -256,7 +256,7 @@ class PartyRelationshipGrantResolver {
 		$current     = [];
 		foreach ($this->recordsNamingParty(party: $party, entry: $entry) as $uuid => $data) {
 			$relationship = PartyRelationship::fromData(record: ['uuid' => (string)$uuid, 'data' => $data], declaration: $declaration);
-			if ($this->isCurrentGrant(relationship: $relationship, grant: $grant, now: $now) === true) {
+			if (self::isGrantingTo(relationship: $relationship, grant: $grant) === true && $relationship->isCurrentOn(now: $now) === true) {
 				$current[] = $relationship;
 			}
 		}
@@ -279,19 +279,6 @@ class PartyRelationshipGrantResolver {
 			partyUuid: $party
 		);
 	}//end recordsNamingParty()
-
-	/**
-	 * Whether a relationship grants to the party and is current on the given day.
-	 *
-	 * @param PartyRelationship|null                  $relationship The relationship, null when the record is malformed.
-	 * @param array{0: string, 1: array<int, string>} $grant        The party and the relationship types granting the verb.
-	 * @param DateTimeInterface                       $now          The day to check.
-	 *
-	 * @return bool True when it grants and is current.
-	 */
-	private function isCurrentGrant(?PartyRelationship $relationship, array $grant, DateTimeInterface $now): bool {
-		return self::isGrantingTo(relationship: $relationship, grant: $grant) === true && $relationship->isCurrentOn(now: $now) === true;
-	}//end isCurrentGrant()
 
 	/**
 	 * Whether a relationship record reads, names the party at its `to` end and is of a granting type.

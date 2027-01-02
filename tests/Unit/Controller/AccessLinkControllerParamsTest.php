@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Controller\AccessLinkController;
+use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Service\Sharing\AccessLinkActs;
 use OCA\OpenRegister\Service\Sharing\AccessLinkMintGuard;
@@ -38,7 +39,6 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 #[CoversClass(\OCA\OpenRegister\Controller\AccessLinkController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkControllerServices::class)]
@@ -110,7 +110,7 @@ class AccessLinkControllerParamsTest extends TestCase {
 		$this->request->method('getHeader')->with('X-OpenRegister-Link-Password')->willReturn('  geheim ');
 		$this->request->expects($this->never())->method('getParam');
 
-		$this->assertSame('geheim', (new ReflectionMethod(AccessLinkController::class, 'password'))->invoke($this->controller()));
+		$this->assertSame('geheim', (new AccessLinkHolderRequest(request: $this->request))->password());
 	}//end testAHeaderPasswordWins()
 
 	/**
@@ -121,6 +121,6 @@ class AccessLinkControllerParamsTest extends TestCase {
 	public function testCapabilitiesThatAreNoListAreNone(): void {
 		$this->request->method('getParam')->with('capabilities', [])->willReturn(42);
 
-		$this->assertSame([], (new ReflectionMethod(AccessLinkController::class, 'capabilitiesParam'))->invoke($this->controller()));
+		$this->assertSame([], (new AccessLinkHolderRequest(request: $this->request))->capabilitiesParam());
 	}//end testCapabilitiesThatAreNoListAreNone()
 }//end class

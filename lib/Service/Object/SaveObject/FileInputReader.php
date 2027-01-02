@@ -53,6 +53,8 @@ final class FileInputReader {
 	 * @return array<string, mixed>
 	 *
 	 * @throws Exception If an upload cannot be read.
+	 *
+	 * @spec openspec/specs/content-versioning/spec.md
 	 */
 	public function injectUploads(array $uploadedFiles, array $data): array {
 		foreach ($uploadedFiles as $fieldName => $fileInfo) {

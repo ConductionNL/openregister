@@ -26,16 +26,16 @@
 namespace OCA\OpenRegister\Controller;
 
 use DateTime;
-use OCA\OpenRegister\Controller\Support\AdministratorOnlyGate;
 use OCA\OpenRegister\Controller\Support\ResultWindow;
 use OCA\OpenRegister\Db\SearchTrail;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCA\OpenRegister\Controller\Support\SearchTrailControllerServices;
-use OCA\OpenRegister\Controller\Support\SearchTrailExportFile;
 use OCA\OpenRegister\Controller\Support\SearchTrailQueryParams;
+use OCA\OpenRegister\Controller\Support\SearchTrailAdminActions;
+use OCA\OpenRegister\Controller\Support\SearchTrailResponder;
+use OCA\OpenRegister\Controller\Support\SearchTrailStatsPages;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 
 /**
@@ -48,11 +48,6 @@ use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
  * @SuppressWarnings(PHPMD.ExcessiveClassComplexity)
  */
 class SearchTrailController extends Controller {
-	/**
-	 * Request keys that shape the export file, never a column filter.
-	 */
-	private const EXPORT_KEYS = ['format', 'includeMetadata'];
-
 	/**
 	 * The search trail service, the mapper the admin clear-all path deletes through, and the gates on
 	 * administrators and the auditor group (#2001).
@@ -69,6 +64,27 @@ class SearchTrailController extends Controller {
 	private readonly SearchTrailQueryParams $queryParams;
 
 	/**
+	 * Turns a builder into the endpoint's JSON response.
+	 *
+	 * @var SearchTrailResponder
+	 */
+	private readonly SearchTrailResponder $responder;
+
+	/**
+	 * Builds the paged statistics lists.
+	 *
+	 * @var SearchTrailStatsPages
+	 */
+	private readonly SearchTrailStatsPages $pages;
+
+	/**
+	 * Exports and deletes search trails for an administrator.
+	 *
+	 * @var SearchTrailAdminActions
+	 */
+	private readonly SearchTrailAdminActions $adminActions;
+
+	/**
 	 * Constructor for SearchTrailController
 	 *
 	 * @param IRequest $request The request object
@@ -81,19 +97,10 @@ class SearchTrailController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->services = $services;
 		$this->queryParams = new SearchTrailQueryParams(request: $request);
+		$this->responder   = new SearchTrailResponder();
+		$this->pages       = new SearchTrailStatsPages(service: $services->searchTrailService, queryParams: $this->queryParams);
+		$this->adminActions = new SearchTrailAdminActions(service: $services->searchTrailService, rows: $services->searchTrailMapper);
 	}//end __construct()
-
-	/**
-	 * An error response.
-	 *
-	 * @param string $message The error message.
-	 * @param int    $status  The HTTP status.
-	 *
-	 * @return JSONResponse The error response.
-	 */
-	private function failure(string $message, int $status = 500): JSONResponse {
-		return new JSONResponse(data: ['error' => $message], statusCode: $status);
-	}//end failure()
 
 	/**
 	 * Gate sensitive search-trail read operations on admin membership.
@@ -110,9 +117,7 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse|null 401/403 response when blocked, null when allowed.
 	 */
 	private function requireAdmin(): ?JSONResponse {
-		$gate = new AdministratorOnlyGate(userSession: $this->services->userSession, groupManager: $this->services->groupManager);
-
-		return $gate->refusal(forbidden: 'Forbidden: this search-trail operation is admin-only');
+		return $this->services->adminGate()->refusal(forbidden: 'Forbidden: this search-trail operation is admin-only');
 	}//end requireAdmin()
 
 	/**
@@ -130,56 +135,6 @@ class SearchTrailController extends Controller {
 	private function requireAuditorOrAdmin(): ?JSONResponse {
 		return $this->services->auditorGate()->refusal(forbidden: 'Forbidden: this search-trail read is for administrators and the auditor group');
 	}//end requireAuditorOrAdmin()
-
-	/**
-	 * The response with the data a builder returns, or the error response when it throws.
-	 *
-	 * @param callable $build   Builds the response data.
-	 * @param string   $failure The error message prefix, followed by the exception message.
-	 *
-	 * @return JSONResponse The response.
-	 */
-	private function respond(callable $build, string $failure): JSONResponse {
-		try {
-			return new JSONResponse(data: $build());
-		} catch (\Exception $e) {
-			return $this->failure(message: $failure . $e->getMessage());
-		}
-	}//end respond()
-
-	/**
-	 * The response with the data a builder returns, 404 when it hits a missing search trail, or the error response.
-	 *
-	 * @param callable $build   Builds the response data.
-	 * @param string   $failure The error message prefix, followed by the exception message.
-	 *
-	 * @return JSONResponse The response.
-	 */
-	private function respondOrNotFound(callable $build, string $failure): JSONResponse {
-		try {
-			return new JSONResponse(data: $build());
-		} catch (DoesNotExistException $e) {
-			return $this->failure(message: 'Search trail not found', status: 404);
-		} catch (\Exception $e) {
-			return $this->failure(message: $failure . $e->getMessage());
-		}
-	}//end respondOrNotFound()
-
-	/**
-	 * The response with the data a builder returns, or an unsuccessful error response when it throws.
-	 *
-	 * @param callable $build   Builds the response data.
-	 * @param string   $failure The error message prefix, followed by the exception message.
-	 *
-	 * @return JSONResponse The response, with `success: false` before the error when the builder throws.
-	 */
-	private function respondUnsuccessful(callable $build, string $failure): JSONResponse {
-		try {
-			return new JSONResponse(data: $build());
-		} catch (\Exception $e) {
-			return new JSONResponse(data: ['success' => false, 'error' => $failure . $e->getMessage()], statusCode: 500);
-		}
-	}//end respondUnsuccessful()
 
 	/**
 	 * Extract pagination, filter, and search parameters from request
@@ -250,41 +205,8 @@ class SearchTrailController extends Controller {
 	 *              retrofit-2026-05-25-bw2-ctrl-1/tasks.md#task-3.
 	 */
 	private function paginate(array $results, ResultWindow $window): array {
-		$envelope = $window->over(results: $results);
-
-		return $envelope + $this->queryParams->pageLinks()->around(page: $envelope['page'], pages: $envelope['pages']);
+		return $this->pages->paginate(results: $results, window: $window);
 	}//end paginate()
-
-	/**
-	 * The paging window of a statistics list: its total with the page size and position of its query.
-	 *
-	 * @param mixed                $total The total number of entries.
-	 * @param array<string, mixed> $query The statistics query.
-	 *
-	 * @return ResultWindow The paging window.
-	 */
-	private function statsWindow(mixed $total, array $query): ResultWindow {
-		return new ResultWindow(
-			total: $total,
-			limit: $query['statsLimit'],
-			offset: $query['offset'] ?? 0,
-			page: $query['page'] ?? 1
-		);
-	}//end statsWindow()
-
-	/**
-	 * A paged statistics list with the search count and period of the service result.
-	 *
-	 * @param array<string, mixed> $envelope      The paging envelope.
-	 * @param array<string, mixed> $serviceResult The service result; a missing count is 0, a missing period null.
-	 *
-	 * @return array<string, mixed> The envelope with total_searches and period.
-	 */
-	private function withSearchMeta(array $envelope, array $serviceResult): array {
-		$envelope['total_searches'] = $serviceResult['total_searches'] ?? 0;
-		$envelope['period'] = $serviceResult['period'] ?? null;
-		return $envelope;
-	}//end withSearchMeta()
 
 	/**
 	 * Get all search trail logs
@@ -307,7 +229,7 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respond(build: fn (): array => $this->indexPage(), failure: 'Failed to retrieve search trails: ');
+		return $this->responder->respond(build: fn (): array => $this->indexPage(), failure: 'Failed to retrieve search trails: ');
 	}//end index()
 
 	/**
@@ -358,7 +280,7 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respondOrNotFound(
+		return $this->responder->respondOrNotFound(
 			build: fn (): SearchTrail => $this->services->searchTrailService->getSearchTrail($id),
 			failure: 'Failed to retrieve search trail: '
 		);
@@ -382,7 +304,7 @@ class SearchTrailController extends Controller {
 	 * @return JSONResponse `{panel: {status, data}}` per panel, or 403 for a non-admin.
 	 *
 	 * @spec openspec/specs/audit-trail-immutable/spec.md#requirement-an-administrator-can-name-one-auditor-group-that-reads-the-instance-wide-trails
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-and-audit-api
 	 */
 	public function panels(): JSONResponse {
 		$denial = $this->requireAuditorOrAdmin();
@@ -404,7 +326,7 @@ class SearchTrailController extends Controller {
 	 *
 	 * @return array<string, \Closure(): JSONResponse>
 	 *
-	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-dashboard
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-search-trail-analytics-and-audit-api
 	 */
 	private function panelReads(): array {
 		return [
@@ -433,7 +355,7 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respond(
+		return $this->responder->respond(
 			build: fn (): array => $this->services->searchTrailService->getSearchStatistics(...$this->period()),
 			failure: 'Failed to get search statistics: '
 		);
@@ -456,33 +378,11 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respond(
-			build: fn (): array => $this->popularTermsPage(query: $this->statsQuery(defaultLimit: 10)),
+		return $this->responder->respond(
+			build: fn (): array => $this->pages->popularTermsPage(query: $this->statsQuery(defaultLimit: 10)),
 			failure: 'Failed to get popular search terms: '
 		);
 	}//end popularTerms()
-
-	/**
-	 * The popular search terms, paged, with the search count and period.
-	 *
-	 * @param array<string, mixed> $query The statistics query.
-	 *
-	 * @return array<string, mixed> The paged terms.
-	 */
-	private function popularTermsPage(array $query): array {
-		$serviceResult = $this->services->searchTrailService->getPopularSearchTerms(
-			period: $this->queryParams->period(),
-			limit: (int)$query['statsLimit']
-		);
-
-		return $this->withSearchMeta(
-			envelope: $this->paginate(
-				results: $serviceResult['terms'] ?? [],
-				window: $this->statsWindow(total: $serviceResult['total_unique_terms'] ?? 0, query: $query)
-			),
-			serviceResult: $serviceResult
-		);
-	}//end popularTermsPage()
 
 	/**
 	 * Get search activity by time period
@@ -501,7 +401,7 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respond(build: fn (): array => $this->activityResult(), failure: 'Failed to get search activity: ');
+		return $this->responder->respond(build: fn (): array => $this->activityResult(), failure: 'Failed to get search activity: ');
 	}//end activity()
 
 	/**
@@ -532,30 +432,11 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respond(
-			build: fn (): array => $this->registerSchemaPage(query: $this->statsQuery(defaultLimit: 20)),
+		return $this->responder->respond(
+			build: fn (): array => $this->pages->registerSchemaPage(query: $this->statsQuery(defaultLimit: 20)),
 			failure: 'Failed to get register/schema statistics: '
 		);
 	}//end registerSchemaStats()
-
-	/**
-	 * The register/schema statistics, paged, with the search count and period.
-	 *
-	 * @param array<string, mixed> $query The statistics query.
-	 *
-	 * @return array<string, mixed> The paged statistics.
-	 */
-	private function registerSchemaPage(array $query): array {
-		$serviceResult = $this->services->searchTrailService->getRegisterSchemaStatistics(from: $query['from'], to: $query['to']);
-
-		return $this->withSearchMeta(
-			envelope: $this->paginate(
-				results: $serviceResult['statistics'] ?? [],
-				window: $this->statsWindow(total: $serviceResult['total_combinations'] ?? 0, query: $query)
-			),
-			serviceResult: $serviceResult
-		);
-	}//end registerSchemaPage()
 
 	/**
 	 * Get user agent statistics
@@ -574,74 +455,11 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respond(
-			build: fn (): array => $this->userAgentPage(query: $this->statsQuery(defaultLimit: 10)),
+		return $this->responder->respond(
+			build: fn (): array => $this->pages->userAgentPage(query: $this->statsQuery(defaultLimit: 10)),
 			failure: 'Failed to get user agent statistics: '
 		);
 	}//end userAgentStats()
-
-	/**
-	 * The user agents, paged; a structured service result also carries its period and browser breakdown.
-	 *
-	 * @param array<string, mixed> $query The statistics query.
-	 *
-	 * @return array<string, mixed> The paged user agents.
-	 */
-	private function userAgentPage(array $query): array {
-		$serviceResult = $this->services->searchTrailService->getUserAgentStatistics(
-			period: $this->queryParams->period(),
-			limit: (int)$query['statsLimit']
-		);
-		if (($serviceResult['user_agents'] ?? null) !== null) {
-			return $this->structuredUserAgentPage(serviceResult: $serviceResult, query: $query);
-		}
-
-		// A simple array is the user agents list itself, possibly associative.
-		$userAgents = array_values($serviceResult);
-		return $this->paginate(results: $userAgents, window: $this->statsWindow(total: count($userAgents), query: $query));
-	}//end userAgentPage()
-
-	/**
-	 * The user agents of a structured service result (user_agents, browser_distribution, total_user_agents, period).
-	 *
-	 * @param array<string, mixed> $serviceResult The service result.
-	 * @param array<string, mixed> $query         The statistics query.
-	 *
-	 * @return array<string, mixed> The paged user agents with period and, when known, the browser breakdown.
-	 */
-	private function structuredUserAgentPage(array $serviceResult, array $query): array {
-		$userAgents = [];
-		if (is_array($serviceResult['user_agents']) === true) {
-			$userAgents = array_values($serviceResult['user_agents']);
-		}
-
-		// The service does not return a search count.
-		$envelope = $this->withSearchMeta(
-			envelope: $this->paginate(
-				results: $userAgents,
-				window: $this->statsWindow(total: $serviceResult['total_user_agents'] ?? 0, query: $query)
-			),
-			serviceResult: ['period' => $serviceResult['period'] ?? null]
-		);
-
-		return $this->withBrowserBreakdown(envelope: $envelope, browserStats: $serviceResult['browser_distribution'] ?? null);
-	}//end structuredUserAgentPage()
-
-	/**
-	 * The paged user agents with the browser breakdown, when the service returned a non-empty one.
-	 *
-	 * @param array<string, mixed> $envelope     The paged user agents.
-	 * @param mixed                $browserStats The browser distribution of the service result.
-	 *
-	 * @return array<string, mixed> The envelope.
-	 */
-	private function withBrowserBreakdown(array $envelope, mixed $browserStats): array {
-		if ($browserStats !== null && empty($browserStats) === false) {
-			$envelope['browser_breakdown'] = $browserStats;
-		}
-
-		return $envelope;
-	}//end withBrowserBreakdown()
 
 	/**
 	 * Clean up old search trail logs
@@ -675,10 +493,13 @@ class SearchTrailController extends Controller {
 		try {
 			$beforeDate = $this->queryParams->optionalDate(value: $this->request->getParam(key: 'before'));
 		} catch (\Exception $e) {
-			return $this->failure(message: 'Invalid date format for before parameter', status: 400);
+			return $this->responder->failure(message: 'Invalid date format for before parameter', status: 400);
 		}
 
-		return $this->respond(build: fn (): array => $this->services->searchTrailService->cleanupSearchTrails($beforeDate), failure: 'Cleanup failed: ');
+		return $this->responder->respond(
+			build: fn (): array => $this->services->searchTrailService->cleanupSearchTrails($beforeDate),
+			failure: 'Cleanup failed: '
+		);
 	}//end cleanup()
 
 	/**
@@ -701,44 +522,15 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respond(build: fn (): array => $this->exportPayload(), failure: 'Export failed: ');
+		return $this->responder->respond(
+			build: fn (): array => $this->adminActions->exportPayload(
+				params: $this->extractRequestParameters(),
+				format: $this->request->getParam(key: 'format', default: 'csv'),
+				includeMetadata: $this->request->getParam(key: 'includeMetadata', default: false)
+			),
+			failure: 'Export failed: '
+		);
 	}//end export()
-
-	/**
-	 * The export of the filtered search trails in the requested format (CSV by default).
-	 *
-	 * @return array<string, mixed> The success flag and the export file.
-	 */
-	private function exportPayload(): array {
-		$params = $this->extractRequestParameters();
-		$format = $this->request->getParam(key: 'format', default: 'csv');
-		$includeMetadata = $this->request->getParam(key: 'includeMetadata', default: false);
-		$includeMetadata = filter_var($includeMetadata, FILTER_VALIDATE_BOOLEAN);
-
-		$searchTrails = $this->services->searchTrailService->getSearchTrails(config: $this->exportQuery(params: $params));
-		$file       = new SearchTrailExportFile();
-		$exportData = $file->rows(trails: $searchTrails['results'], includeMetadata: $includeMetadata);
-
-		return ['success' => true, 'data' => $file->of(exportData: $exportData, format: $format)];
-	}//end exportPayload()
-
-	/**
-	 * The search-trail query of an export: the filters, search and period of the request, unpaged.
-	 *
-	 * @param array<string, mixed> $params The request parameters.
-	 *
-	 * @return array<string, mixed> The service configuration.
-	 */
-	private function exportQuery(array $params): array {
-		return [
-			'filters' => array_diff_key($params['filters'], array_flip(self::EXPORT_KEYS)),
-			'search' => $params['search'],
-			'from' => $params['from'],
-			'to' => $params['to'],
-			'limit' => null,
-			'offset' => null,
-		];
-	}//end exportQuery()
 
 	/**
 	 * Delete a single search trail log
@@ -758,26 +550,11 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respondOrNotFound(
-			build: fn (): array => $this->deletionOutcome(id: $id),
+		return $this->responder->respondOrNotFound(
+			build: fn (): array => $this->adminActions->deletionOutcome(id: $id),
 			failure: 'Deletion failed: '
 		);
 	}//end destroy()
-
-	/**
-	 * Delete the search trail.
-	 *
-	 * @param int $id The search trail ID.
-	 *
-	 * @return array<string, mixed> The deletion outcome.
-	 *
-	 * @throws DoesNotExistException When the search trail does not exist.
-	 */
-	private function deletionOutcome(int $id): array {
-		$this->services->searchTrailMapper->delete($this->services->searchTrailMapper->find($id));
-
-		return ['success' => true, 'message' => 'Search trail deleted'];
-	}//end deletionOutcome()
 
 	/**
 	 * Delete multiple search trail logs based on filters or specific IDs
@@ -797,11 +574,11 @@ class SearchTrailController extends Controller {
 
 		$ids = $this->requestedIds();
 		if (is_array($ids) === false || $ids === []) {
-			return $this->failure(message: 'Name the search trails to delete in ids', status: 400);
+			return $this->responder->failure(message: 'Name the search trails to delete in ids', status: 400);
 		}
 
-		return $this->respond(
-			build: fn (): array => $this->multipleDeletionOutcome(ids: $ids),
+		return $this->responder->respond(
+			build: fn (): array => $this->adminActions->multipleDeletionOutcome(ids: $ids),
 			failure: 'Mass deletion failed: '
 		);
 	}//end destroyMultiple()
@@ -821,49 +598,6 @@ class SearchTrailController extends Controller {
 	}//end requestedIds()
 
 	/**
-	 * Delete each named search trail; one that does not exist counts as failed.
-	 *
-	 * @param array<mixed> $ids The search trail IDs.
-	 *
-	 * @return array<string, mixed> The deletion outcome.
-	 */
-	private function multipleDeletionOutcome(array $ids): array {
-		$deleted = 0;
-		$failed  = 0;
-		foreach ($ids as $id) {
-			if ($this->deletedOne(id: $id) === true) {
-				$deleted++;
-				continue;
-			}
-
-			$failed++;
-		}
-
-		$message = sprintf('%d search trail(s) deleted, %d failed', $deleted, $failed);
-		return ['success' => true, 'results' => ['deleted' => $deleted, 'failed' => $failed, 'message' => $message], 'message' => $message];
-	}//end multipleDeletionOutcome()
-
-	/**
-	 * Delete one named search trail.
-	 *
-	 * @param mixed $id The search trail ID as sent.
-	 *
-	 * @return bool False when the ID is not numeric or names no search trail.
-	 */
-	private function deletedOne(mixed $id): bool {
-		if (is_numeric($id) === false) {
-			return false;
-		}
-
-		try {
-			$this->services->searchTrailMapper->delete($this->services->searchTrailMapper->find((int)$id));
-			return true;
-		} catch (DoesNotExistException $e) {
-			return false;
-		}
-	}//end deletedOne()
-
-	/**
 	 * Clear all search trail logs
 	 *
 	 * @return JSONResponse A JSON response indicating success or failure
@@ -879,28 +613,10 @@ class SearchTrailController extends Controller {
 			return $denial;
 		}
 
-		return $this->respondUnsuccessful(
-			build: fn (): array => $this->clearAllOutcome(cleared: $this->services->searchTrailMapper->clearAllLogs() === true),
+		return $this->responder->respondUnsuccessful(
+			build: fn (): array => $this->adminActions->clearAllOutcome(cleared: $this->services->searchTrailMapper->clearAllLogs() === true),
 			failure: 'Failed to clear search trails: '
 		);
 	}//end clearAll()
 
-	/**
-	 * The clear-all outcome.
-	 *
-	 * @param bool $cleared Whether the mapper cleared any search trails.
-	 *
-	 * @return array<string, mixed> The outcome.
-	 */
-	private function clearAllOutcome(bool $cleared): array {
-		if ($cleared === true) {
-			return [
-				'success' => true,
-				'message' => 'All search trails cleared successfully',
-				'deleted' => 'All expired search trails have been deleted',
-			];
-		}
-
-		return ['success' => true, 'message' => 'No expired search trails found to clear', 'deleted' => 0];
-	}//end clearAllOutcome()
 }//end class

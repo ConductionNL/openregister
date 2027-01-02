@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\CrossTableTargets;
 use OCA\OpenRegister\Controller\Support\MalformedJsonBody;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
@@ -4646,8 +4647,7 @@ class ObjectsController extends Controller implements
 		return $this->objectService->renderEntity(
 			entity: $entity,
 			selection: new RenderSelection(extend: $extend, filter: $read->filter, fields: $read->fields, unset: $read->unset),
-			_rbac: $read->scoped,
-			_multitenancy: $read->scoped
+			access: ObjectAccess::fromFlags(rbac: $read->scoped, multitenancy: $read->scoped)
 		);
 	}//end renderedEntity()
 
