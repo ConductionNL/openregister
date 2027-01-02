@@ -373,6 +373,60 @@ class ReportTemplateReadersTest extends TestCase {
 	}//end testTemplatesWithoutAnOwnerKeepWorking()
 
 	/**
+	 * A signed-in user who is not an administrator cannot update an ownerless
+	 * template, so they cannot claim it by setting `owner` to themselves or hide
+	 * it with `shared: private`, and it stays readable for everyone who read it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-template-owner-readers/specs/rapportage-bi-export/spec.md#scenario-a-user-cannot-claim-an-ownerless-template
+	 */
+	public function testAUserCannotClaimAnOwnerlessTemplate(): void {
+		foreach (['mia', 'olga', 'kees'] as $uid) {
+			$this->assertNotContains('woo-bundled', $this->admitted(uid: $uid, action: 'update'), $uid . ' does not update the ownerless template');
+			$this->assertNotContains('board-only', $this->admitted(uid: $uid, action: 'update'), $uid . ' does not update it with an audience');
+		}
+
+		$this->assertContains('woo-bundled', $this->admitted(uid: 'mia'), 'the template stays readable');
+		$this->assertContains('woo-bundled', $this->listed(uid: 'mia'), 'the template stays listed');
+	}//end testAUserCannotClaimAnOwnerlessTemplate()
+
+	/**
+	 * A signed-in user who is not an administrator cannot delete an ownerless template.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-template-owner-readers/specs/rapportage-bi-export/spec.md#scenario-a-user-cannot-delete-an-ownerless-template
+	 */
+	public function testAUserCannotDeleteAnOwnerlessTemplate(): void {
+		foreach (['mia', 'olga', 'kees'] as $uid) {
+			$this->assertNotContains('woo-bundled', $this->admitted(uid: $uid, action: 'delete'), $uid . ' does not delete the ownerless template');
+			$this->assertNotContains('board-only', $this->admitted(uid: $uid, action: 'delete'), $uid . ' does not delete it with an audience');
+		}
+	}//end testAUserCannotDeleteAnOwnerlessTemplate()
+
+	/**
+	 * An administrator updates and deletes bundled templates, and an owner
+	 * updates and deletes their own templates and nobody else's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/report-template-owner-readers/specs/rapportage-bi-export/spec.md#scenario-an-administrator-still-maintains-bundled-templates
+	 * @spec openspec/changes/report-template-owner-readers/specs/rapportage-bi-export/spec.md#scenario-owners-keep-editing-their-own-templates
+	 */
+	public function testAdministratorsAndOwnersKeepEditing(): void {
+		$everything = ['board-only', 'olga-private', 'olga-shared', 'woo-bundled'];
+		$this->assertSame($everything, $this->admitted(uid: 'root', action: 'update'), 'an administrator updates every template');
+		$this->assertSame($everything, $this->admitted(uid: 'root', action: 'delete'), 'an administrator deletes every template');
+
+		$own = ['olga-private', 'olga-shared'];
+		$this->assertSame($own, $this->admitted(uid: 'olga', action: 'update'), 'olga updates her own templates only');
+		$this->assertSame($own, $this->admitted(uid: 'olga', action: 'delete'), 'olga deletes her own templates only');
+		$this->assertSame([], $this->admitted(uid: 'bert', action: 'update'), 'a reader updates no template');
+		$this->assertSame([], $this->admitted(uid: 'bert', action: 'delete'), 'a reader deletes no template');
+	}//end testAdministratorsAndOwnersKeepEditing()
+
+	/**
 	 * The four sharing properties are declared, and the schema does not close
 	 * itself to properties it does not name (a section's `x-planninq-display`,
 	 * a list under `dataSource.filters`).

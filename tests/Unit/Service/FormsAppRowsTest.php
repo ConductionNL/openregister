@@ -46,7 +46,7 @@ class FormsAppRowsTest extends TestCase {
 	}
 
 	#[DataProvider('statuses')]
-	public function testStatus(int $state, int $expires, string $expected): void {
+	public function testTheStatusFollowsTheStateAndTheExpiry(int $state, int $expires, string $expected): void {
 		$rows = new FormsAppRows(db: $this->createMock(type: IDBConnection::class));
 
 		$this->assertSame(expected: $expected, actual: $rows->status($state, $expires));

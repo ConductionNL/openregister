@@ -60,7 +60,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ObjectCheck::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Object\PlannedAccountsCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SaveActor::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\SavePolicy::class)]
@@ -97,7 +97,7 @@ class ExampleSetStoreTest extends TestCase {
 		$validator = $this->createMock(ObjectValidatorInterface::class);
 		$validator->expects($this->once())
 			->method('validateWithPlannedAccounts')
-			->with(['assignee' => 'daan.verbeek'], new \OCA\OpenRegister\Service\Object\PlannedAccountsCheck(schema: 42, plannedUsers: ['daan.verbeek']))
+			->with(['assignee' => 'daan.verbeek'], new \OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck(schema: 42, plannedUsers: ['daan.verbeek']))
 			->willReturn(new ValidationResult(null));
 		$validator->expects($this->never())->method('validateObject');
 

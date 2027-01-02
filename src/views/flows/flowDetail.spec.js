@@ -257,6 +257,18 @@ describe('the derivations', () => {
 		expect(runStepTime(parent)).toBe(4800)
 	})
 
+	it('measures a finished run to its stored end time, not to the last update of its row', () => {
+		const run = {
+			status: 'completed',
+			created: '2026-12-30T11:45:09+00:00',
+			finishedAt: '2026-12-30T11:49:17+00:00',
+			updated: '2026-12-30T12:49:17+00:00',
+			log: [],
+		}
+		expect(runDuration(run)).toBe(248000)
+		expect(runDuration({ ...run, finishedAt: null })).toBe(3848000)
+	})
+
 	it('falls back to the step time for a run that has not finished', () => {
 		const running = {
 			status: 'running',
