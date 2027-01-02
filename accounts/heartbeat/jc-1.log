@@ -451,3 +451,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T00:44:45Z jc-1 run-end 27m reason:other: auto mode refused one review post (openregister#24396) and the queue held no further reviewable PR; stories:ConductionNL/learniq#4630,ConductionNL/thematiq#4718
 2027-01-02T00:49:03Z jc-1 end humaniq#2291 first slice PR humaniq#2301
 - 2027-01-02T00:49:03Z jc-1 run-end 24m reason:other: auto mode refused one review post (openregister#24396, approval while required checks ran); queue otherwise held held/red PRs; stories:ConductionNL/learniq#4630,ConductionNL/thematiq#4718,ConductionNL/humaniq#2291
+2027-01-02T01:25:03Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T01:57:17Z jc-1 end ConductionNL/design-system#1660 slices 7-10 (PRs 1681-1684); nextcloud-vue#4006 PR 4020, #4001 PR 4021, #4004 PR 4023, #4012 PR 4025
+2027-01-02T01:59:12Z jc-1 end ConductionNL/nextcloud-vue#4011 PR 4027
+- 2027-01-02T01:59:12Z jc-1 run-end 35m reason:other: context size; review of shillinq#5559 held (required Hydra Gates red); stories:ConductionNL/design-system#1660,ConductionNL/nextcloud-vue#4006,ConductionNL/nextcloud-vue#4001,ConductionNL/nextcloud-vue#4004,ConductionNL/nextcloud-vue#4012,ConductionNL/nextcloud-vue#4011
+- 2027-01-02T02:32:19Z jc-1 run-end 40m reason:other: auto mode refused the private security issue and the findings push for .github#1495; story released stories:ConductionNL/filinq#3523,ConductionNL/.github#1495
