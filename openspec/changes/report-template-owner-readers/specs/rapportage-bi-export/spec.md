@@ -22,6 +22,30 @@ The `report-templates` schema MUST declare `owner`, `shared` (`private` or `read
 - WHEN a user of its organisation who is in its audience lists templates
 - THEN it is returned as before, and only an administrator may update or delete it
 
+#### Scenario: A user cannot claim an ownerless template
+
+- GIVEN a bundled `report-templates` object without `owner`
+- WHEN a signed-in user who is not an administrator updates it, setting `owner` to themselves or `shared` to `private`
+- THEN the update is refused, and the template stays readable by every signed-in user who read it
+
+#### Scenario: A user cannot delete an ownerless template
+
+- GIVEN the same template
+- WHEN a signed-in user who is not an administrator deletes it
+- THEN the delete is refused
+
+#### Scenario: An administrator still maintains bundled templates
+
+- GIVEN the same template
+- WHEN an administrator updates or deletes it
+- THEN the change is applied
+
+#### Scenario: Owners keep editing their own templates
+
+- GIVEN a template with `owner` set to `olga`
+- WHEN `olga` updates or deletes it
+- THEN the change is applied, and nobody else but an administrator may
+
 #### Scenario: Unnamed properties survive a save
 
 - GIVEN a template saved with `owner`, `shared`, `readers`, `readerGroups` and a section carrying `x-planninq-display`
