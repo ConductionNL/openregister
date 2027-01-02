@@ -54,6 +54,7 @@ use OCA\OpenRegister\Controller\Support\AccessLinkAnswers;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderFile;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
+use OCA\OpenRegister\Controller\Support\AccessLinkMintTerms;
 use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
@@ -66,7 +67,6 @@ use OCA\OpenRegister\Kernel\Contracts\UploadRefusalInterface;
 use OCA\OpenRegister\Service\Sharing\LinkAct;
 use OCA\OpenRegister\Service\Sharing\LinkFile;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
-use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\AppFramework\Controller;
@@ -150,6 +150,13 @@ class AccessLinkController extends Controller {
 	private readonly AccessLinkHolderRequest $holderRequest;
 
 	/**
+	 * The terms a mint request asks for, and its journey check.
+	 *
+	 * @var AccessLinkMintTerms
+	 */
+	private readonly AccessLinkMintTerms $mintTerms;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Current request.
@@ -164,6 +171,7 @@ class AccessLinkController extends Controller {
 		$this->rejections = self::rejectionCounter(platform: $services->platform);
 		$this->answers = new AccessLinkAnswers();
 		$this->holderRequest = new AccessLinkHolderRequest(request: $request);
+		$this->mintTerms = new AccessLinkMintTerms(holderRequest: $this->holderRequest, journeys: $services->domain->publishing->journeys);
 	}//end __construct()
 
 	/**
@@ -424,7 +432,7 @@ class AccessLinkController extends Controller {
 			return $this->answers->notFound();
 		}
 
-		$refusal = $this->journeyRefusal(mintRequest: $mintRequest);
+		$refusal = $this->mintTerms->journeyRefusal(mintRequest: $mintRequest);
 		if ($refusal !== null) {
 			return $this->answers->badRequest(message: $refusal);
 		}
@@ -450,51 +458,9 @@ class AccessLinkController extends Controller {
 			minter: $user->getUID(),
 			subjectType: $subjectType,
 			subjectId: $subjectId,
-			terms: $this->requestedTerms()
+			terms: $this->mintTerms->requested()
 		);
 	}//end mintRequestFor()
-
-	/**
-	 * Why an `edit` link over this object may not open the requested journey, or null.
-	 *
-	 * Asked only when the request names both `edit` and a journey on an object
-	 * link; any other combination is refused by the link service's own rules.
-	 *
-	 * @param LinkMintRequest $mintRequest What to mint
-	 *
-	 * @return string|null The refusal, or null
-	 *
-	 * @spec openspec/specs/form-and-journey-registry/spec.md
-	 */
-	private function journeyRefusal(LinkMintRequest $mintRequest): string|null {
-		$journey = trim((string)$mintRequest->terms->journey);
-		$names = array_map(static fn (string $name): string => strtolower(trim($name)), $mintRequest->terms->capabilities);
-		$edits = in_array(AccessLink::CAP_EDIT, $names, true);
-		if ($journey === '' || $edits === false || $mintRequest->subjectType !== AccessLink::SUBJECT_OBJECT) {
-			return null;
-		}
-
-		if ($this->domain->publishing->journeys === null) {
-			return 'Links that change a record are not available.';
-		}
-
-		return $this->domain->publishing->journeys->mintRefusal(objectUuid: trim($mintRequest->subjectId), journeyId: $journey);
-	}//end journeyRefusal()
-
-	/**
-	 * The terms the caller asks the new link to carry.
-	 *
-	 * @return AccessLinkTerms Capabilities, expiry, password and label
-	 */
-	private function requestedTerms(): AccessLinkTerms {
-		return new AccessLinkTerms(
-			capabilities: $this->holderRequest->capabilitiesParam(),
-			expiresAt: $this->holderRequest->stringParam(name: 'expiresAt'),
-			password: $this->holderRequest->stringParam(name: 'password'),
-			label: $this->holderRequest->stringParam(name: 'label'),
-			journey: $this->holderRequest->stringParam(name: 'journey')
-		);
-	}//end requestedTerms()
 
 	/**
 	 * Mint the link and answer it.
