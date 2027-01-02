@@ -1886,6 +1886,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\TenantLogRedactorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantLogRedactorInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\ObjectRelationCleanupServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectRelationCleanupServiceInterface",
 			"eager": false,
@@ -2078,6 +2083,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\NotificationServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\ConditionMatcherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConditionMatcherInterface",
 			"eager": false,
 			"service": true
 		},

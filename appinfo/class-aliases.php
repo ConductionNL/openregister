@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 82434,
+	'jsonSize' => 82814,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -392,6 +392,7 @@ return [
 		'OCA\\OpenRegister\\Service\\ObjectSource\\TablesCatalogueInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TablesCatalogueInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\RunObjectLockMapperInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RunObjectLockMapperInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\DemoDataServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\DemoDataServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\TenantLogRedactorInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantLogRedactorInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ObjectRelationCleanupServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectRelationCleanupServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\LanguageServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\LanguageServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\Verwerkingsactiviteit' => ['class' => 'OCA\\OpenRegister\\Db\\ProcessingActivity', 'eager' => true, 'service' => true],
@@ -431,6 +432,7 @@ return [
 		'OCA\\OpenRegister\\Service\\FlowLinkServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\FlowLinkServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\AuditRetentionResolverInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Compliance\\AuditRetentionResolverInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\NotificationServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\ConditionMatcherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConditionMatcherInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\TenantStatusInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantStatusInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\UrnServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\SemanticTypeResolverInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SemanticTypeResolverInterface', 'eager' => false, 'service' => true],
