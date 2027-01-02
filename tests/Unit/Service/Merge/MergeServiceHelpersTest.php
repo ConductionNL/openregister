@@ -27,8 +27,10 @@ use OCA\OpenRegister\Service\Merge\MergePair;
 use OCA\OpenRegister\Service\Merge\MergeReportingServices;
 use OCA\OpenRegister\Service\Merge\MergeRun;
 use OCA\OpenRegister\Service\Merge\MergeFieldDecisions;
+use OCA\OpenRegister\Service\Merge\MergeReadabilityGuard;
 use OCA\OpenRegister\Service\Merge\MergeReverser;
 use OCA\OpenRegister\Service\Merge\MergeService;
+use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
 use OCA\OpenRegister\Service\Merge\ReferenceRelinkPlan;
 use OCA\OpenRegister\Service\ObjectService;
@@ -123,6 +125,35 @@ final class MergeServiceHelpersTest extends TestCase {
 	}//end call()
 
 	/**
+	 * Invoke a private method of the service's readability guard.
+	 *
+	 * @param string $method The method name
+	 * @param array  $args   Named arguments
+	 *
+	 * @return mixed The return value.
+	 */
+	private function callGuard(string $method, array $args) {
+		$guard = (new \ReflectionProperty(MergeService::class, 'readabilityGuard'))->getValue($this->service);
+
+		return (new ReflectionMethod(MergeReadabilityGuard::class, $method))->invokeArgs($guard, $args);
+	}//end callGuard()
+
+	/**
+	 * Invoke a private method of the guard's unreadable-property finder.
+	 *
+	 * @param string $method The method name
+	 * @param array  $args   Named arguments
+	 *
+	 * @return mixed The return value.
+	 */
+	private function callFinder(string $method, array $args) {
+		$guard  = (new \ReflectionProperty(MergeService::class, 'readabilityGuard'))->getValue($this->service);
+		$finder = (new \ReflectionProperty(MergeReadabilityGuard::class, 'unreadable'))->getValue($guard);
+
+		return (new ReflectionMethod(MergeUnreadableProperties::class, $method))->invokeArgs($finder, $args);
+	}//end callFinder()
+
+	/**
 	 * An object with a uuid and payload.
 	 *
 	 * @param string               $uuid The uuid
@@ -175,7 +206,7 @@ final class MergeServiceHelpersTest extends TestCase {
 		$this->objectService->method('find')->willReturn(null);
 		$this->propertyRbac->expects($this->never())->method('canReadProperty');
 
-		$this->assertSame([], $this->call('unreadablePropertiesOf', ['object' => $this->object('a', ['x' => 1]), 'schema' => new Schema()]));
+		$this->assertSame([], $this->callFinder('unreadablePropertiesOf', ['object' => $this->object('a', ['x' => 1]), 'schema' => new Schema()]));
 	}//end testAnObjectThatCannotBeReadUnrenderedHasNoUnreadableProperties()
 
 	/**
@@ -186,7 +217,7 @@ final class MergeServiceHelpersTest extends TestCase {
 	public function testAFailingUnrenderedReadIsLoggedAndReturnsNull(): void {
 		$this->objectService->method('find')->willThrowException(new RuntimeException('db down'));
 
-		$this->assertNull($this->call('loadUnrendered', ['uuid' => 'a']));
+		$this->assertNull($this->callFinder('loadUnrendered', ['uuid' => 'a']));
 		$this->assertSame(['[MergeService] unrendered read failed: db down'], $this->warnings);
 	}//end testAFailingUnrenderedReadIsLoggedAndReturnsNull()
 
@@ -207,7 +238,7 @@ final class MergeServiceHelpersTest extends TestCase {
 
 		$this->assertSame(
 			['secret'],
-			$this->call('unreadablePropertiesOf', ['object' => $this->object('a', []), 'schema' => new Schema()])
+			$this->callFinder('unreadablePropertiesOf', ['object' => $this->object('a', []), 'schema' => new Schema()])
 		);
 		$this->assertNotContains(0, $asked, 'a list key is never asked about');
 		$this->assertContains('open', $asked);
@@ -223,7 +254,7 @@ final class MergeServiceHelpersTest extends TestCase {
 			->willThrowException(new RuntimeException('audit down'));
 		$pair = new MergePair($this->object('a', []), $this->object('b', []), null, []);
 
-		$this->call('auditAttemptedMerge', ['pair' => $pair, 'properties' => ['secret']]);
+		$this->callGuard('auditAttemptedMerge', ['pair' => $pair, 'properties' => ['secret']]);
 
 		$this->assertSame(
 			['[MergeService] attempted-merge audit failed: audit down', '[MergeService] attempted-merge audit failed: audit down'],
@@ -325,7 +356,7 @@ final class MergeServiceHelpersTest extends TestCase {
 		$this->assertFalse(MergeFieldDecisions::isOfferable(property: 'status', excluded: ['status']));
 		$this->assertFalse(MergeFieldDecisions::isOfferable(property: '', excluded: []));
 		$this->assertFalse(MergeFieldDecisions::isOfferable(property: 3, excluded: []));
-		$this->assertSame(['a', 'b'], $this->call('namedProperties', ['data' => ['a' => 1, 0 => 2, '' => 3, 'b' => 4]]));
+		$this->assertSame(['a', 'b'], $this->callFinder('namedProperties', ['data' => ['a' => 1, 0 => 2, '' => 3, 'b' => 4]]));
 	}//end testOfferableAndNamedProperties()
 
 	/**
