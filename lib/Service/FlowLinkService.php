@@ -49,6 +49,7 @@ namespace OCA\OpenRegister\Service;
 use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\FlowLink;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\FlowLinkServiceInterface;
 use OCP\App\IAppManager;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IGroupManager;
