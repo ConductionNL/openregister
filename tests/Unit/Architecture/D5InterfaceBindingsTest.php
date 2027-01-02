@@ -61,7 +61,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 			ContractBindings::class,
 		],
 		'OCA\OpenRegister\Service\SearchTrailService' => ['OCA\OpenRegister\Service\SearchTrailServiceInterface', ComplianceServiceBindings::class],
-		'OCA\OpenRegister\Service\SemanticTypeResolver' => ['OCA\OpenRegister\Service\SemanticTypeResolverInterface', CoreServiceBindings::class],
+		'OCA\OpenRegister\Service\SemanticTypeResolver' => ['OCA\OpenRegister\Kernel\Contracts\Core\SemanticTypeResolverInterface', CoreServiceBindings::class],
 		'OCA\OpenRegister\Service\SequenceService' => ['OCA\OpenRegister\Kernel\Contracts\Processes\SequenceServiceInterface', FlowWiring::class],
 		'OCA\OpenRegister\Service\SharedSchemaDedupeService' => [
 			'OCA\OpenRegister\Service\SharedSchemaDedupeServiceInterface',
@@ -70,7 +70,7 @@ final class D5InterfaceBindingsTest extends TestCase {
 		'OCA\OpenRegister\Service\TalkLinkService' => ['OCA\OpenRegister\Service\TalkLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\TimeTrackerLinkService' => ['OCA\OpenRegister\Service\TimeTrackerLinkServiceInterface', IntegrationWiring::class],
 		'OCA\OpenRegister\Service\TranslationProjectionService' => [
-			'OCA\OpenRegister\Service\TranslationProjectionServiceInterface',
+			'OCA\OpenRegister\Kernel\Contracts\Core\TranslationProjectionServiceInterface',
 			CoreServiceBindings::class,
 		],
 		'OCA\OpenRegister\Service\TranslationStatusService' => [

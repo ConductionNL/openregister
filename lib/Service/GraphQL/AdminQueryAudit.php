@@ -96,31 +96,50 @@ class AdminQueryAudit {
 	 *
 	 * @return void
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) `Uuid::v4()` is the standard Symfony UID pattern used across this codebase.
-	 *
 	 * @spec openspec/specs/admin-query-console/spec.md
 	 */
 	public function record(string $action, AdminQueryRequest $request, array $outcome): void {
-		$user = $this->userSession->getUser();
-
 		$this->auditEntries->writeAuditEntries(
-			[
-				new AuditEntry(
-					uuid: (string) Uuid::v4(),
-					change: new AuditChange(
-						action: $action,
-						changed: $this->changed(request: $request, outcome: $outcome),
-						created: new DateTimeImmutable(),
-					),
-					actor: new AuditActor(
-						user: (string) $user?->getUID(),
-						userName: (string) $user?->getDisplayName(),
-						organisationId: $this->activeOrganisationId(),
-					),
-				),
-			]
+			[$this->entryFor(action: $action, changed: $this->changed(request: $request, outcome: $outcome))]
 		);
 	}//end record()
+
+	/**
+	 * The audit entry of one run or download, by the signed-in user and their active organisation.
+	 *
+	 * @param string               $action  `query.run` or `query.export`.
+	 * @param array<string, mixed> $changed The query, its operation and variable names, and the run's outcome.
+	 *
+	 * @return AuditEntry The entry to write.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) `Uuid::v4()` is the standard Symfony UID pattern used across this codebase.
+	 */
+	private function entryFor(string $action, array $changed): AuditEntry {
+		return new AuditEntry(
+			uuid: (string) Uuid::v4(),
+			change: new AuditChange(
+				action: $action,
+				changed: $changed,
+				created: new DateTimeImmutable(),
+			),
+			actor: $this->currentActor(),
+		);
+	}//end entryFor()
+
+	/**
+	 * The signed-in user and their active organisation.
+	 *
+	 * @return AuditActor The actor.
+	 */
+	private function currentActor(): AuditActor {
+		$user = $this->userSession->getUser();
+
+		return new AuditActor(
+			user: (string) $user?->getUID(),
+			userName: (string) $user?->getDisplayName(),
+			organisationId: $this->activeOrganisationId(),
+		);
+	}//end currentActor()
 
 	/**
 	 * The `changed` payload: the query and its hash, the operation, the

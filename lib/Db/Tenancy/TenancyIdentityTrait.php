@@ -22,7 +22,7 @@ namespace OCA\OpenRegister\Db\Tenancy;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
 use OCA\OpenRegister\Service\TenancyCollaborators;
-use OCA\OpenRegister\Service\TenantLogRedactorInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\TenantLogRedactorInterface;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IUser;

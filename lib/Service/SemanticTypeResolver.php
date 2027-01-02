@@ -66,7 +66,7 @@ use Psr\Log\LoggerInterface;
  *
  * @spec openspec/specs/semantic-schema-references/spec.md
  */
-final class SemanticTypeResolver implements SemanticTypeResolverInterface, CoreSemanticTypeResolverInterface {
+final class SemanticTypeResolver implements CoreSemanticTypeResolverInterface {
 
 	/**
 	 * Request-scoped cache of resolved schemas, keyed by

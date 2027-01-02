@@ -31,7 +31,7 @@ return [
 		Service\AuditRetentionResolver::class => \OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface::class,
 		Service\FieldEncryptionHandler::class => Service\FieldEncryptionHandlerInterface::class,
 		Service\SharedMasterDataService::class => \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface::class,
-		Service\TenantLogRedactor::class => Service\TenantLogRedactorInterface::class,
+		Service\TenantLogRedactor::class => \OCA\OpenRegister\Kernel\Contracts\Core\TenantLogRedactorInterface::class,
 	],
 	'kept' => [],
 ];
