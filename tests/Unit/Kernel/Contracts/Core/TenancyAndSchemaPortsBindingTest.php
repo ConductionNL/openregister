@@ -25,7 +25,11 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts\Core;
 
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMoveInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaMigrationRunsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaLookupInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TenancyInterface;
 use OCA\OpenRegister\Service\CoreServiceBindings;
@@ -35,7 +39,10 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolver;
 use OCA\OpenRegister\Service\RegisterScopedSchemaResolverInterface;
-use OCA\OpenRegister\Service\Schema\SchemaEvolution;
+use OCA\OpenRegister\Service\Schema\SchemaApplicationMove;
+use OCA\OpenRegister\Service\Schema\SchemaMigrationService;
+use OCA\OpenRegister\Service\Schema\SchemaMigrationServiceInterface;
+use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -62,7 +69,11 @@ final class TenancyAndSchemaPortsBindingTest extends TestCase {
 		return [
 			'tenancy'          => [TenancyInterface::class, OrganisationService::class, OrganisationServiceInterface::class],
 			'schema lookup'    => [SchemaLookupInterface::class, RegisterScopedSchemaResolver::class, RegisterScopedSchemaResolverInterface::class],
-			'schema evolution' => [SchemaEvolutionInterface::class, SchemaEvolution::class, null],
+			'schema classifier'       => [SchemaChangeClassifierInterface::class, SchemaVersioningService::class, null],
+			'schema changelog'        => [SchemaChangelogInterface::class, SchemaVersioningService::class, null],
+			'schema versioning'       => [SchemaVersioningInterface::class, SchemaVersioningService::class, null],
+			'schema migration runs'   => [SchemaMigrationRunsInterface::class, SchemaMigrationService::class, SchemaMigrationServiceInterface::class],
+			'schema application move' => [SchemaApplicationMoveInterface::class, SchemaApplicationMove::class, null],
 		];
 	}
 

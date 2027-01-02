@@ -24,12 +24,14 @@ namespace OCA\OpenRegister\Service\Schema;
 
 use OCA\OpenRegister\Db\SchemaRun;
 use OCA\OpenRegister\Exception\SchemaRunConcurrencyException;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaMigrationRunsInterface;
 
 /**
  * The methods of SchemaMigrationService that callers outside its component use.
- * Callers depend on this interface, not on the class.
+ * Callers depend on this interface, not on the class. It extends the Kernel migration-runs role,
+ * so the service is bound to that role too.
  */
-interface SchemaMigrationServiceInterface {
+interface SchemaMigrationServiceInterface extends SchemaMigrationRunsInterface {
 
 	/**
 	 * Default preview sample size.

@@ -31,7 +31,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Command;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMoveInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -45,11 +45,11 @@ class MigrateSchemaApplicationCommand extends Command {
 	/**
 	 * Constructor.
 	 *
-	 * @param SchemaEvolutionInterface $migrator Moves the schemas and registers to another application id.
+	 * @param SchemaApplicationMoveInterface $migrator Moves the schemas and registers to another application id.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
-	public function __construct(private readonly SchemaEvolutionInterface $migrator) {
+	public function __construct(private readonly SchemaApplicationMoveInterface $migrator) {
 		parent::__construct();
 
 	}//end __construct()

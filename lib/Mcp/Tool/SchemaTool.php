@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Mcp\Tool;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
@@ -53,12 +53,12 @@ class SchemaTool extends AbstractTool {
 	 *
 	 * @param ToolCallTrail                 $trail            The session that names the caller and the log of each call.
 	 * @param SchemaMapperInterface         $schemaMapper     Schema mapper
-	 * @param SchemaEvolutionInterface|null $schemaVersioning Classifies, versions and logs a definition change (#4102)
+	 * @param SchemaVersioningInterface|null $schemaVersioning Classifies, versions and logs a definition change (#4102)
 	 */
 	public function __construct(
 		ToolCallTrail $trail,
 		private readonly SchemaMapperInterface $schemaMapper,
-		private readonly ?SchemaEvolutionInterface $schemaVersioning = null,
+		private readonly ?SchemaVersioningInterface $schemaVersioning = null,
 	) {
 		parent::__construct(trail: $trail);
 	}//end __construct()

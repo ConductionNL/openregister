@@ -28,7 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaMigrationRunsInterface;
-use OCA\OpenRegister\Service\Schema\SchemaEvolution;
+use OCA\OpenRegister\Service\CoreServiceBindings;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
@@ -44,13 +44,15 @@ final class SchemaEvolutionRolesTest extends TestCase {
 		SchemaApplicationMoveInterface::class,
 	];
 
-	public function testThePortExtendsEveryRoleAndTheFacadeStillImplementsIt(): void {
+	public function testThePortExtendsEveryRoleAndEachRoleIsBoundToAClassThatImplementsIt(): void {
 		foreach (self::ROLES as $role) {
 			$this->assertContains($role, class_implements(SchemaEvolutionInterface::class));
-			$this->assertContains($role, class_implements(SchemaEvolution::class));
+			$bound = CoreServiceBindings::BINDINGS[$role] ?? null;
+			$this->assertNotNull($bound, $role . ' is bound');
+			$this->assertContains($role, class_implements($bound));
 		}
 
-		$this->assertContains(SchemaEvolutionInterface::class, class_implements(SchemaEvolution::class));
+		$this->assertArrayNotHasKey(SchemaEvolutionInterface::class, CoreServiceBindings::BINDINGS);
 	}
 
 	public function testEveryMethodLivesInExactlyOneRole(): void {

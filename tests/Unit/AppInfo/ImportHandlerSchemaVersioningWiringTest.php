@@ -34,7 +34,7 @@ use OCA\OpenRegister\Service\Configuration\ImportHandler;
 use OCA\OpenRegister\Service\Configuration\ImportHandlerBuildRun;
 use OCA\OpenRegister\Service\Configuration\UploadHandler;
 use OCA\OpenRegister\Service\ObjectService;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -73,11 +73,11 @@ class ImportHandlerSchemaVersioningWiringTest extends TestCase {
 			)
 		);
 
-		$versioning = $this->createMock(SchemaEvolutionInterface::class);
+		$versioning = $this->createMock(SchemaVersioningInterface::class);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($versioning): object {
-				if ($id === SchemaEvolutionInterface::class) {
+				if ($id === SchemaVersioningInterface::class) {
 					return $versioning;
 				}
 

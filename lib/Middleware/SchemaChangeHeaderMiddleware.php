@@ -26,7 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogEntryInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeReportingControllerInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
 use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Middleware;
 use OCP\IRequest;
@@ -75,14 +75,14 @@ class SchemaChangeHeaderMiddleware extends Middleware {
 	 *
 	 * @param IRequest                 $request   The request, for its schema parameter.
 	 * @param SchemaMapperInterface    $schemas   Resolves the schema parameter.
-	 * @param SchemaEvolutionInterface $changelog The schema changelog.
+	 * @param SchemaChangelogInterface $changelog The schema changelog.
 	 *
 	 * @spec openspec/specs/schema-migration/spec.md#requirement-clients-see-a-breaking-change-on-the-schemas-responses
 	 */
 	public function __construct(
 		private readonly IRequest $request,
 		private readonly SchemaMapperInterface $schemas,
-		private readonly SchemaEvolutionInterface $changelog,
+		private readonly SchemaChangelogInterface $changelog,
 	) {
 	}//end __construct()
 

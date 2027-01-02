@@ -25,8 +25,9 @@ namespace OCA\OpenRegister\Kernel\Contracts\Core;
  *
  * Callers depend on this interface or on the thinnest role that covers their use.
  *
- * Implemented by Service/Schema/SchemaEvolution, which delegates to SchemaVersioningService
- * and SchemaMigrationService.
+ * Not bound in the container: each role is bound to the class that does the work
+ * (SchemaVersioningService, SchemaMigrationService, SchemaApplicationMove). Type against a role,
+ * or SchemaVersioningInterface for classify-and-record.
  *
  * @spec openspec/changes/functional-areas-depend-in-one-direction/specs/backend-modularity/spec.md#requirement-a-contract-is-called-and-implemented-by-the-right-ranks
  */
