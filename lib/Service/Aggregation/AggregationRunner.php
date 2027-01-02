@@ -231,8 +231,7 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	/**
 	 * Constructor.
 	 *
-	 * @param AggregationSources      $sources      The schema catalogue, native SQL connection and DBAL provider.
-	 * @param AggregationCacheInterface $cache      60s aggregation result cache.
+	 * @param AggregationReads        $reads        The sources an aggregation reads and the 60s result cache in front of them.
 	 * @param AggregationAccess       $access       Schema RBAC, the organisation boundary, property RBAC and explicit reveal.
 	 * @param AggregationCaller       $caller       The session, the active organisation and the placeholder resolver.
 	 * @param AggregationPresentation $presentation Group-key translation, language negotiation and the logger.
@@ -242,17 +241,17 @@ class AggregationRunner implements AggregationRunnerInterface, AdhocAggregationI
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-18
 	 */
 	public function __construct(
-		AggregationSources $sources,
-		AggregationCacheInterface $cache,
+		AggregationReads $reads,
 		AggregationAccess $access,
 		AggregationCaller $caller,
 		AggregationPresentation $presentation,
 	) {
+		$sources = $reads->sources;
 		$catalog = $sources->catalog;
 		$this->access = $access;
 		$this->caller = $caller;
 		$this->db = $sources->db;
-		$this->cache = $cache;
+		$this->cache = $reads->cache;
 		$this->translationHandler = $presentation->translationHandler;
 		$this->languageService = $presentation->languageService;
 		$this->logger = $presentation->logger;

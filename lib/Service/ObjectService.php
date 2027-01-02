@@ -149,6 +149,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
@@ -6567,8 +6568,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schemaSlug: $slug,
             registerId: $register->getId(),
             registerSlug: $register->getSlug(),
-            candidatesElsewhere: $this->schemaMapper->countBySlug(slug: $slug),
-            registerSchemaCount: count($schemaIds)
+            counts: new SchemaSlugCounts(
+                candidatesElsewhere: $this->schemaMapper->countBySlug(slug: $slug),
+                registerSchemaCount: count($schemaIds)
+            )
         );
     }//end schemaWithinRegister()
 

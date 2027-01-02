@@ -45,6 +45,27 @@ final class ProcessesServiceBindingsTest extends TestCase {
 	private const ROOT = __DIR__ . '/../../..';
 
 	/**
+	 * The map is read from the JSON file beside the class, one pair per interface.
+	 *
+	 * A JSON object keeps only the last of two equal keys, so a duplicated
+	 * interface would drop a binding without an error; the raw file is counted.
+	 *
+	 * @return void
+	 */
+	public function testTheMapIsReadFromItsJsonFile(): void {
+		$raw     = (string) file_get_contents(filename: ProcessesServiceBindings::MAP_FILE);
+		$decoded = json_decode(json: $raw, associative: true, depth: 2, flags: JSON_THROW_ON_ERROR);
+
+		$this->assertSame(expected: $decoded, actual: ProcessesServiceBindings::bindings());
+		$this->assertSame(expected: ProcessesServiceBindings::bindings(), actual: ProcessesServiceBindings::bindings());
+		$this->assertSame(expected: count(value: $decoded), actual: preg_match_all(pattern: '/^\s*"[^"]+":\s*"/m', subject: $raw));
+		foreach ($decoded as $interface => $class) {
+			$this->assertTrue(condition: interface_exists(interface: $interface) || class_exists(class: $interface), message: $interface . ' exists');
+			$this->assertTrue(condition: class_exists(class: $class), message: $class . ' exists');
+		}
+	}//end testTheMapIsReadFromItsJsonFile()
+
+	/**
 	 * ProcessesServiceRegistrar aliases every entry of the Processes map.
 	 *
 	 * @return void
@@ -54,8 +75,8 @@ final class ProcessesServiceBindingsTest extends TestCase {
 		ProcessesServiceRegistrar::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertNotSame([], ProcessesServiceBindings::BINDINGS);
-		$this->assertSame(ProcessesServiceBindings::BINDINGS, array_intersect_key($aliases, ProcessesServiceBindings::BINDINGS));
+		$this->assertNotSame([], ProcessesServiceBindings::bindings());
+		$this->assertSame(ProcessesServiceBindings::bindings(), array_intersect_key($aliases, ProcessesServiceBindings::bindings()));
 	}//end testProcessesServiceRegistrarAliasesEveryEntry()
 
 	/**
@@ -67,7 +88,7 @@ final class ProcessesServiceBindingsTest extends TestCase {
 		foreach ((new ReflectionClass(\OCA\OpenRegister\Service\Flow\FlowServiceInterface::class))->getInterfaceNames() as $role) {
 			$this->assertSame(
 				expected: \OCA\OpenRegister\Service\Flow\FlowService::class,
-				actual: ProcessesServiceBindings::BINDINGS[$role] ?? null,
+				actual: ProcessesServiceBindings::bindings()[$role] ?? null,
 				message: $role . ' is not bound, so the container cannot resolve it.'
 			);
 		}
@@ -79,7 +100,7 @@ final class ProcessesServiceBindingsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryInterfaceIsImplementedByItsClass(): void {
-		foreach (ProcessesServiceBindings::BINDINGS as $interface => $class) {
+		foreach (ProcessesServiceBindings::bindings() as $interface => $class) {
 			$this->assertTrue((new ReflectionClass($class))->implementsInterface($interface), $class . ' implements ' . $interface);
 		}
 	}//end testEveryInterfaceIsImplementedByItsClass()
@@ -93,7 +114,7 @@ final class ProcessesServiceBindingsTest extends TestCase {
 		$context = new RecordingRegistrationContext();
 		(new ReflectionClass(Application::class))->newInstanceWithoutConstructor()->register($context);
 
-		foreach (ProcessesServiceBindings::BINDINGS as $interface => $class) {
+		foreach (ProcessesServiceBindings::bindings() as $interface => $class) {
 			$targets = array_column(array_filter($context->aliases, static fn (array $alias): bool => $alias['alias'] === $interface), 'target');
 			$this->assertSame([$class], $targets, $interface . ' is aliased once, to ' . $class);
 			$this->assertNotContains($interface, $context->services, $interface . ' has no factory of its own');
@@ -110,7 +131,7 @@ final class ProcessesServiceBindingsTest extends TestCase {
 		ContractBindings::register(context: $context);
 		$aliases = array_column($context->aliases, 'target', 'alias');
 
-		$this->assertSame([], array_intersect_key($aliases, ProcessesServiceBindings::BINDINGS));
+		$this->assertSame([], array_intersect_key($aliases, ProcessesServiceBindings::bindings()));
 	}//end testContractBindingsDoesNotRegisterThemAgain()
 
 	/**
@@ -121,7 +142,7 @@ final class ProcessesServiceBindingsTest extends TestCase {
 	public function testEveryClassCountsToProcesses(): void {
 		[$files, $dirs] = $this->csvRows();
 		$elsewhere      = [];
-		foreach (ProcessesServiceBindings::BINDINGS as $class) {
+		foreach (ProcessesServiceBindings::bindings() as $class) {
 			$path = 'lib/' . str_replace('\\', '/', substr($class, strlen('OCA\\OpenRegister\\'))) . '.php';
 			$area = $files[$path] ?? $this->directoryArea(path: $path, dirs: $dirs);
 			if ($area !== 'Processes') {
@@ -140,7 +161,7 @@ final class ProcessesServiceBindingsTest extends TestCase {
 	public function testNoOtherServiceMapListsAProcessesId(): void {
 		$others = (ContractBindings::bindings() + CoreServiceBindings::bindings() + ComplianceServiceBindings::BINDINGS);
 
-		$this->assertSame([], array_intersect_key(ProcessesServiceBindings::BINDINGS, $others));
+		$this->assertSame([], array_intersect_key(ProcessesServiceBindings::bindings(), $others));
 	}//end testNoOtherServiceMapListsAProcessesId()
 
 	/**

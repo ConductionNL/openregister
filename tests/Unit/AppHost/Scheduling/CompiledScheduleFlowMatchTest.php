@@ -43,8 +43,7 @@ final class CompiledScheduleFlowMatchTest extends TestCase {
 			release: new ScheduleRelease(application: $application, manifest: [], publisher: 'anna'),
 			scheduleId: 'nightly',
 			enabled: $enabled,
-			cron: '0 2 * * *',
-			node: ['type' => 'openregister.call-action', 'config' => ['action' => 'sync']]
+			step: new \OCA\OpenRegister\AppHost\Scheduling\ScheduleStep(cron: '0 2 * * *', node: ['type' => 'openregister.call-action', 'config' => ['action' => 'sync']])
 		);
 	}//end compiled()
 

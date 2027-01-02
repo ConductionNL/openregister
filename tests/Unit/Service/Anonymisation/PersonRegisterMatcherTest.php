@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterMatcher;
+use OCA\OpenRegister\Service\Anonymisation\PersonRegisterNames;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSettings;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
@@ -37,6 +38,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[CoversClass(PersonRegisterMatcher::class)]
 #[CoversClass(PersonRegisterRun::class)]
+#[CoversClass(PersonRegisterNames::class)]
 #[CoversClass(RegisterNameReader::class)]
 #[UsesClass(PersonRegisterSource::class)]
 #[UsesClass(PersonRegisterSettings::class)]

@@ -37,9 +37,8 @@ class ObjectChangeListenerGapTest extends TestCase {
 		$this->listener = new ObjectChangeListener(
 			$this->textExtractSvc,
 			$this->settingsService,
-			$this->jobList,
 			$this->logger,
-			$this->inlineDeferral(),
+			new \OCA\OpenRegister\Listener\Support\ObjectExtractionQueue($this->jobList, $this->inlineDeferral()),
 		);
 	}
 

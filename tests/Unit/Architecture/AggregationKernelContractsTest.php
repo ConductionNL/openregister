@@ -28,7 +28,7 @@ use OCA\OpenRegister\Listener\AggregationCacheInvalidationListener;
 use OCA\OpenRegister\Search\SearchWiring;
 use OCA\OpenRegister\Search\Service\Aggregation\AggregationCache;
 use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\GraphQL\ListAggregations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -76,7 +76,7 @@ final class AggregationKernelContractsTest extends TestCase {
 	 */
 	public static function callers(): array {
 		return [
-			'aggregation runner' => [AggregationRunner::class, 'cache', AggregationCacheInterface::class],
+			'aggregation runner reads' => [AggregationReads::class, 'cache', AggregationCacheInterface::class],
 			'cache invalidation listener' => [AggregationCacheInvalidationListener::class, 'cache', AggregationCacheInterface::class],
 			'GraphQL aggregations' => [ListAggregations::class, 'validator', TimeseriesRequestValidatorInterface::class],
 		];

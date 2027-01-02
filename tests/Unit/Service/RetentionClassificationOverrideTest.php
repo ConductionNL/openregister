@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Archival\RetentionRowScanner;
 use OCA\OpenRegister\Service\Archival\SelectielijstResolver;
 use OCA\OpenRegister\Service\RetentionRules;
 use OCA\OpenRegister\Service\RetentionService;
+use OCA\OpenRegister\Service\RetentionRuntime;
 use OCA\OpenRegister\Service\RetentionStores;
 use OCA\OpenRegister\Service\Settings\ObjectRetentionHandler;
 use OCP\IAppConfig;
@@ -103,8 +104,7 @@ class RetentionClassificationOverrideTest extends TestCase {
 				new ArchiveActionDateCalculator($objectMapper, $logger),
 				new SelectielijstResolver(new SelectielijstStorage(settings: $settings, catalog: new SchemaCatalog(registers: $this->createMock(RegisterMapper::class), schemas: $this->createMock(SchemaMapper::class), tables: $objectMapper), writer: $this->createMock(ObjectWriterInterface::class)), $logger)
 			),
-			$this->createMock(IUserSession::class),
-			$logger
+			new RetentionRuntime($this->createMock(IUserSession::class), $logger)
 		);
 	}//end setUp()
 

@@ -108,7 +108,7 @@ class ObjectExportControllerTest extends TestCase {
 			$refusal = new \OCA\OpenRegister\Service\Export\ExportRefusedException(
 				'export-right-missing',
 				'no export for you',
-				403
+				new \OCA\OpenRegister\Exception\RefusalAnswer(statusCode: 403)
 			);
 		}
 
@@ -851,7 +851,11 @@ class ObjectExportControllerTest extends TestCase {
 		$service = $this->createMock(\OCA\OpenRegister\Service\Export\PublicExportService::class);
 		$service->method('export')->willReturn(
 			\OCA\OpenRegister\Service\Export\PublicExportResult::refused(
-				refusal: new \OCA\OpenRegister\Service\Export\ExportRefusedException(rule: 'format-not-open', reason: 'open formats only', statusCode: 406)
+				refusal: new \OCA\OpenRegister\Service\Export\ExportRefusedException(
+					rule: 'format-not-open',
+					reason: 'open formats only',
+					answer: new \OCA\OpenRegister\Exception\RefusalAnswer(statusCode: 406)
+				)
 			)
 		);
 		$this->arrangeAnonymousExport(params: ['format' => 'pdf'], service: $service);

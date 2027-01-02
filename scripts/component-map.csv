@@ -1377,6 +1377,7 @@ Exception/SanitizationException.php,26,Exception,Exception,Exception/Sanitizatio
 Exception/SchemaImportException.php,31,Exception,Exception,Exception/SchemaImportException.php,0,,Kernel
 Exception/SchemaNotFoundException.php,9,Exception,Exception,Exception/SchemaNotFoundException.php,4,,Core
 Exception/SchemaNotInRegisterException.php,70,Exception,Exception,Exception/SchemaNotInRegisterException.php,0,,Kernel
+Exception/SchemaSlugCounts.php,12,Exception,Exception,Exception/SchemaSlugCounts.php,0,,Kernel
 Exception/SchemaRunConcurrencyException.php,6,Exception,Exception,Exception/SchemaRunConcurrencyException.php,0,,Core
 Exception/SearchTermSyntaxException.php,22,Exception,Exception,Exception/SearchTermSyntaxException.php,0,,Core
 Exception/SharedMasterDataWriteException.php,42,Exception,Exception,Exception/SharedMasterDataWriteException.php,0,,Core
@@ -2298,6 +2299,7 @@ Service/AnalyticsSeriesService.php,111,Service,Integrations,Integrations/Service
 Service/Anonymisation/AnonymisationBackendService.php,226,Service,Compliance,Compliance/Service/Anonymisation/AnonymisationBackendService.php,4,55,Compliance
 Service/Anonymisation/OpenAnonymiserConnectionReport.php,0,Service,Compliance,Compliance/Service/Anonymisation/OpenAnonymiserConnectionReport.php,4,55,Compliance
 Service/Anonymisation/BackendInfo.php,23,Service,Compliance,Compliance/Service/Anonymisation/BackendInfo.php,2,,Compliance
+Service/Anonymisation/BackendDisclosure.php,,Service,,,,,Compliance
 Service/Anonymisation/BackendState.php,38,Service,Compliance,Compliance/Service/Anonymisation/BackendState.php,13,415,Compliance
 Kernel/Contracts/DetectorRecordInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/TextEntityDetectorInterface.php,,Kernel,,,,,Kernel
@@ -2924,6 +2926,7 @@ Service/File/AntivirusScan.php,54,Service,Service,Service/File/AntivirusScan.php
 Service/File/AntivirusScannerAdapter.php,167,Service,Service,Service/File/AntivirusScannerAdapter.php,0,,Files
 Service/File/AntivirusScannerInterface.php,43,Service,Service,Service/File/AntivirusScannerInterface.php,0,,Files
 Service/File/ArchiveMemberReader.php,127,Service,Service,Service/File/ArchiveMemberReader.php,0,,Files
+Service/File/ArchiveMembers.php,,Service,,,,,Files
 Service/File/ArchiveMemberVisit.php,,Service,,,,,Files
 Service/File/CreateFileHandler.php,146,Service,Service,Service/File/CreateFileHandler.php,0,189,Files
 Service/File/DeleteFileHandler.php,71,Service,Service,Service/File/DeleteFileHandler.php,0,329,Files
@@ -3146,6 +3149,7 @@ Service/Flow/Nodes/LockObjectNode.php,280,Service,Flows,Flows/Service/Flow/Nodes
 Service/Flow/Nodes/LoopNode.php,74,Service,Flows,Flows/Service/Flow/Nodes/LoopNode.php,0,,Processes
 Service/Flow/Nodes/MapNode.php,111,Service,Flows,Flows/Service/Flow/Nodes/MapNode.php,0,,Processes
 Service/Flow/Nodes/MergeNode.php,110,Service,Flows,Flows/Service/Flow/Nodes/MergeNode.php,0,,Processes
+Service/Flow/Nodes/ObjectReadCheck.php,,Service,,,,,Processes
 Service/Flow/Nodes/ObjectReadNode.php,235,Service,Flows,Flows/Service/Flow/Nodes/ObjectReadNode.php,0,,Processes
 Service/Flow/Nodes/ObjectWriteItem.php,16,Service,Flows,Flows/Service/Flow/Nodes/ObjectWriteItem.php,0,,Processes
 Service/Flow/Nodes/ObjectWriteItemOwner.php,,Service,,,,,Processes
@@ -4493,6 +4497,7 @@ Listener/FlowNodes/,,Listener,,,,,Processes
 Listener/Registrar/,,Listener,,,,,Processes
 Listener/Support/,,Listener,,,,,Processes
 Listener/Support/ConflictVeto.php,10,Listener,,,0,,Core
+Listener/Support/ObjectExtractionQueue.php,20,Listener,,,0,,Processes
 Listener/Support/SurvivorshipResolvers.php,14,Listener,,,0,,Core
 Listener/Support/HandlesObjectDeletion.php,,Listener,,,0,,Kernel
 Mcp/,,Mcp,,,,,Integrations
@@ -5023,6 +5028,7 @@ Exception/DatabaseConstraintMessages.php,,Exception,,,,,Kernel
 Exception/ObjectLookupFailedException.php,,Exception,,,,,Core
 Exception/ObjectStateMarker.php,,Exception,,,,,Kernel
 Exception/ReferenceCycle.php,,Exception,,,,,Core
+Exception/RefusalAnswer.php,12,Exception,Exception,Exception/RefusalAnswer.php,0,,Kernel
 Exception/RuleRefusedException.php,,Exception,,,,,Kernel
 Calendar/CalendarDateValues.php,,Calendar,,,,,Integrations
 Listener/ChainGateRun.php,,Listener,,,,,Processes
@@ -5292,11 +5298,15 @@ Service/RegisterServiceStorage.php,,Service,,,,,Core
 Service/RegisterSlugProbe.php,,Service,,,,,Core
 Service/RetentionClock.php,,Service,,,,,Compliance
 Service/RetentionRules.php,,Service,,,,,Compliance
+Service/RetentionRuntime.php,,Service,,,,,Compliance
 Service/RetentionArchivalChecks.php,,Service,,,,,Compliance
 Service/RetentionStores.php,,Service,,,,,Compliance
 Service/ScheduledReportDelivery.php,,Service,,,,,Configuration
 Service/ScheduledReportExportQuery.php,,Service,,,,,Configuration
 Service/ScheduledReportExporters.php,,Service,,,,,Configuration
+Service/ScheduledReportKinds.php,,Service,,,,,Configuration
+Service/ScheduledReportMail.php,,Service,,,,,Configuration
+Service/SettingsPlatform.php,,Service,,,,,Configuration
 Service/ScheduledReportNotice.php,,Service,,,,,Configuration
 Service/ScheduledReportOwnerServices.php,,Service,,,,,Configuration
 Service/ScheduledReportStores.php,,Service,,,,,Configuration
@@ -5596,9 +5606,11 @@ Service/File/IImageRegionDetector.php,,Service,,,,,Files
 Service/File/ImageBurner.php,,Service,,,,,Files
 Service/File/ImageDetection.php,,Service,,,,,Files
 Service/File/ImageRedactionRecords.php,,Service,,,,,Files
+Service/File/ImageRedactionBookkeeping.php,,Service,,,,,Files
 Service/File/ImageRedactionService.php,,Service,,,,,Files
 Service/File/ImageRedactionTools.php,,Service,,,,,Files
 Service/File/ImageRegion.php,,Service,,,,,Kernel
+Service/File/RegionFinding.php,,Service,,,,,Files
 Service/File/ImageRegionDetectorRegistry.php,,Service,,,,,Files
 Service/File/ImageRegionNotBurnableException.php,,Service,,,,,Files
 Service/File/OcrWordLocator.php,,Service,,,,,Files
@@ -5758,6 +5770,7 @@ Service/Flow/Nodes/TriggerWebhookNode.php,171,Service,Flows,Flows/Service/Flow/N
 Service/Flow/Nodes/WebhookAuthentication.php,62,Service,Flows,Flows/Service/Flow/Nodes/WebhookAuthentication.php,0,,Processes
 Service/Flow/Nodes/TriggerWebhookNodeInterface.php,33,Service,Flows,Flows/Service/Flow/Nodes/TriggerWebhookNodeInterface.php,0,,Processes
 Controller/Support/CodedOptionPage.php,,Controller,,,,,Core
+Service/OwnedWebhookOwners.php,12,Service,Service,Service/OwnedWebhookOwners.php,0,,Integrations
 Service/OwnedWebhookView.php,288,Service,Service,Service/OwnedWebhookView.php,0,,Integrations
 Listener/SourceFetcherRegistrationListener.php,,Listener,,,,,Integrations
 Service/Http/,,Service,,,,,Integrations
@@ -5792,6 +5805,7 @@ Service/File/DocumentMoveOutcome.php,143,Service,Service,Service/File/DocumentMo
 Service/File/DocumentStoreMoveOptions.php,60,Service,Service,Service/File/DocumentStoreMoveOptions.php,0,,Core
 Service/File/DocumentMoveTarget.php,51,Service,Service,Service/File/DocumentMoveTarget.php,0,,Core
 Service/File/DocumentRegisterMove.php,10,Service,Service,Service/File/DocumentRegisterMove.php,0,,Core
+Service/File/DocumentShareTagAccess.php,,Service,,,,,Core
 Service/File/DocumentStoreMovePlatform.php,57,Service,Service,Service/File/DocumentStoreMovePlatform.php,0,,Core
 Service/File/DocumentStoreMoveRecords.php,52,Service,Service,Service/File/DocumentStoreMoveRecords.php,0,,Core
 Service/File/DocumentStoreMoveContent.php,47,Service,Service,Service/File/DocumentStoreMoveContent.php,0,,Core
@@ -5844,6 +5858,7 @@ Files/Service/File/Pdf/PdfInfoText.php,,Files,,,,,Files
 Db/OriginalCustody.php,,Db,,,,,Files
 Db/OriginalCustodyMapper.php,,Db,,,,,Files
 Service/Anonymisation/OriginalCustodyService.php,,Service,,,,,Files
+Service/Anonymisation/OriginalCustodyFiles.php,,Service,,,,,Files
 Service/Anonymisation/AnonymisedCopyName.php,,Service,,,,,Files
 Service/Anonymisation/BackendMethodRule.php,27,Service,Compliance,Compliance/Service/Anonymisation/BackendMethodRule.php,0,,Compliance
 Controller/RedactionCustodyController.php,,Controller,,,,,Files
@@ -5995,6 +6010,7 @@ Service/Anonymisation/RegisterNameReader.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterMatcher.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterRun.php,,Service,,,,,Files
 Service/Anonymisation/PersonRegisterSettings.php,,Service,,,,,Files
+Service/Anonymisation/PersonRegisterNames.php,,Service,,,,,Files
 Migration/Version1Date20261114230000.php,,Migration,,,,,Platform
 Service/Rules/NamedConditionScope.php,,Service,,,,,Processes
 Service/Rules/RelativeTimeEvaluation.php,,Service,,,,,Processes
@@ -6138,6 +6154,7 @@ AppHost/Scheduling/ScheduleAuditTrail.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowStore.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowStoreInterface.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowSync.php,,AppHost,,,,,Processes
+AppHost/Scheduling/ScheduleFlowWrites.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ApplicationRegister.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleRefusalReportInterface.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleRefusals.php,,AppHost,,,,,Processes
@@ -6325,6 +6342,7 @@ Service/File/FileMetadataChange.php,,Service,,,,,Files
 Service/File/FileNodeHandlers.php,,Service,,,,,Files
 Service/File/FileRename.php,,Service,,,,,Files
 Service/File/FileServicePlatform.php,,Service,,,,,Files
+Service/File/FileServiceSharing.php,,Service,,,,,Files
 Service/File/FileSession.php,,Service,,,,,Files
 Service/File/FileStorageHandlers.php,,Service,,,,,Files
 Service/File/FileTransfer.php,,Service,,,,,Files
@@ -6516,6 +6534,7 @@ Kernel/Contracts/AdministratorCheck.php,63,Kernel,Kernel,Kernel/Contracts/Admini
 Migration/Version1Date20261125013000.php,,Migration,,,,,Platform
 Migration/Version1Date20261126090000.php,,Migration,,,,,Platform
 Collaboration/ObjectMembership.php,,Collaboration,,,,,Platform
+Collaboration/MembershipChecks.php,,Collaboration,,,,,Platform
 Controller/ObjectTransferController.php,,Controller,,,,,Core
 Controller/Support/ObjectTransferInput.php,,Controller,,,,,Core
 Service/Organisation/ObjectGraphTransfer.php,,Service,,,,,Core
@@ -6637,7 +6656,9 @@ Controller/RedactionPolicyLayersController.php,,Controller,,,,,Configuration
 Db/AfterCommitQueue.php,,Db,,,,,Kernel
 Db/ObjectIndexBackfill.php,,Db,,,,,Core
 Db/ObjectIndexEntry.php,,Db,,,,,Core
+Db/ObjectIndexLocator.php,,Db,,,,,Core
 Db/ObjectIndexMapper.php,,Db,,,,,Core
+Db/ObjectIndexNames.php,,Db,,,,,Core
 Db/ObjectIndexProbe.php,,Db,,,,,Core
 Db/ObjectIndexQueries.php,,Db,,,,,Core
 Db/ObjectIndexRowSet.php,,Db,,,,,Core
@@ -7190,6 +7211,7 @@ AppHost/Scheduling/ScheduleCall.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleCadence.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/IntervalCron.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleManifestReader.php,,AppHost,,,,,Integrations
+AppHost/Scheduling/ScheduleStep.php,,AppHost,,,,,Processes
 Service/Delegation/DelegationRequest.php,,Service,,,,,Kernel
 Service/Object/TransitionGate.php,,Service,,,,,Kernel
 Db/MagicMapper/TableQuery.php,,Db,,,,,Core
@@ -7454,6 +7476,7 @@ Controller/Support/RecordPdfRefusals.php,,Controller,,,,,Configuration
 Notifications/Service/Notification/NoteReach.php,,Notifications,,,,,Notifications
 Service/File/FilePublicShares.php,,Service,,,,,Files
 Service/File/FilePublicationGuard.php,,Service,,,,,Files
+Service/File/FilePublishingBasics.php,,Service,,,,,Files
 Service/File/FilePublishingParts.php,,Service,,,,,Files
 Service/File/RedactedCopyCustody.php,,Service,,,,,Files
 Db/Schema/JsonColumnValue.php,,Db,,,,,Kernel
@@ -7660,6 +7683,7 @@ Controller/Support/ContextsControllerServices.php,,Controller,,,,,Core
 Search/BackgroundJob/Support/ReportRenderSources.php,,Search,,,,,Search
 Search/Service/Quality/DedupScoringSources.php,,Search,,,,,Search
 Service/Aggregation/AggregationSources.php,,Service,,,,,Core
+Service/Aggregation/AggregationReads.php,,Service,,,,,Core
 Service/Archival/ArchivalRegisterMappers.php,,Service,,,,,Compliance
 Service/Archival/RetentionScanStores.php,,Service,,,,,Compliance
 Service/Archival/SelectielijstStorage.php,,Service,,,,,Compliance
@@ -7699,6 +7723,7 @@ Service/Query/QueriedSchema.php,,Service,,,,,Core
 Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/ConfidentialityReading.php,,Service,,,,,Core
 Command/Support/CommandOptions.php,,Command,,,,,Kernel
+Controller/Support/IntegrationEntityCall.php,,Controller,,,,,Integrations
 Service/Credential/CredentialProviderGuard.php,,Service,,,,,Integrations
 Service/Credential/BrokerCallPath.php,,Service,,,,,Integrations
 Service/Credential/InjectableAdmission.php,,Service,,,,,Integrations
@@ -7726,3 +7751,11 @@ Files/Service/File/PresentationHiddenCounts.php,,Files,,,,,Files
 Files/Service/ProvidedText.php,,Files,,,,,Files
 Files/Service/File/AnonymisedEmlContent.php,,Files,,,,,Files
 Files/Service/File/SanitizationRemovedContent.php,,Files,,,,,Files
+Service/Rbac/PersonalTokenSession.php,,Service,Access,Access/Service/Rbac/PersonalTokenSession.php,0,,Core
+Service/Import/RecordImport/RecordFile.php,,Service,,,,,Core
+Service/Import/RecordImport/RecordImportTarget.php,,Service,,,,,Core
+Service/Import/InstanceSetConfigurationPorts.php,,Service,,,,,Configuration
+Service/Import/ImportSavedMappings.php,,Service,,,,,Configuration
+Service/Import/BaseImportTarget.php,,Service,,,,,Configuration
+Service/Import/BaseImportWriteMode.php,,Service,,,,,Configuration
+Service/Import/BaseColumnLink.php,,Service,,,,,Configuration

@@ -47,6 +47,24 @@ class ArchiveMemberReader {
 	}//end __construct()
 
 	/**
+	 * A local copy of an archive, for its members to be listed and read.
+	 *
+	 * @param string $bytes The archive.
+	 *
+	 * @return string|null The path of the copy, or null when no copy could be made.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-each-archive-member-is-scanned-on-its-own-req-ums-002
+	 */
+	public function copyOf(string $bytes): ?string {
+		$path = $this->temp->getTemporaryFile('.zip');
+		if ($path === false || file_put_contents($path, $bytes) === false) {
+			return null;
+		}
+
+		return $path;
+	}//end copyOf()
+
+	/**
 	 * Visit every listed member with its bytes, nested archives and their members alike.
 	 *
 	 * @param string                         $path    The archive's local path.

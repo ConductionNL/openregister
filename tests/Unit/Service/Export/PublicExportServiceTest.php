@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 use OCA\OpenRegister\Service\Export\ExportCompletion;
 use OCA\OpenRegister\Service\Export\ExportRefusal;
 use OCA\OpenRegister\Service\Export\ExportScope;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 #[CoversClass(PublicExportService::class)]
 #[CoversClass(PublicExportResult::class)]
@@ -113,7 +114,11 @@ final class PublicExportServiceTest extends TestCase {
 	 */
 	public function testAPrivateSchemaIsRefusedAndRecorded(): void {
 		$this->rights->method('refusalForAnonymous')->willReturn(
-			new ExportRefusedException(rule: 'not-public', reason: 'Exporting this schema requires an account.', statusCode: 401)
+			new ExportRefusedException(
+				rule: 'not-public',
+				reason: 'Exporting this schema requires an account.',
+				answer: new RefusalAnswer(statusCode: 401)
+			)
 		);
 		$this->exports->expects($this->never())->method('csvFor');
 		$this->audit->expects($this->once())->method('recordRefusal')->with(
@@ -136,7 +141,11 @@ final class PublicExportServiceTest extends TestCase {
 	 */
 	public function testThePrivateRefusalComesBeforeTheFormatRefusal(): void {
 		$this->rights->method('refusalForAnonymous')->willReturn(
-			new ExportRefusedException(rule: 'not-public', reason: 'Exporting this schema requires an account.', statusCode: 401)
+			new ExportRefusedException(
+				rule: 'not-public',
+				reason: 'Exporting this schema requires an account.',
+				answer: new RefusalAnswer(statusCode: 401)
+			)
 		);
 
 		$this->assertSame(401, $this->service()->export(request: $this->request(), format: 'pdf')->statusCode());

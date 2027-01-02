@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use Symfony\Component\Uid\Uuid;
 use Throwable;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Creates, validates and runs export profiles.
@@ -189,7 +190,7 @@ class ExportProfileService implements ExportProfileServiceInterface {
 		throw new ExportRefusedException(
 			rule: 'profile-not-yours',
 			reason: 'This export profile belongs to another user.',
-			statusCode: 403
+			answer: new RefusalAnswer(statusCode: 403)
 		);
 	}//end assertOwnerOrAdmin()
 

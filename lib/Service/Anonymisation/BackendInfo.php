@@ -56,26 +56,46 @@ final class BackendInfo implements JsonSerializable {
 	public readonly ?int $latencyMs;
 
 	/**
+	 * What the backend is built from, when reported.
+	 *
+	 * @var DetectorVersion|null
+	 */
+	public readonly ?DetectorVersion $detector;
+
+	/**
+	 * What the backend does with the text: training use and retention.
+	 *
+	 * @var BackendStatement|null
+	 */
+	public readonly ?BackendStatement $statement;
+
+	/**
+	 * The latest measured figures against the current detector, when measured.
+	 *
+	 * @var array<string, mixed>|null
+	 */
+	public readonly ?array $evaluation;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string      $name       The method enum (regex/presidio/openanonymiser/llm/hybrid).
-	 * @param bool        $configured Whether the backend has usable configuration.
-	 * @param ProbeResult $probe      The latest probe: reachability, when, and its latency.
-	 * @param DetectorVersion|null $detector What the backend is built from, when reported.
-	 * @param BackendStatement|null $statement What the backend does with the text: training use and retention.
-	 * @param array<string, mixed>|null $evaluation The latest measured figures against the current detector, when measured.
+	 * @param string                 $name       The method enum (regex/presidio/openanonymiser/llm/hybrid).
+	 * @param bool                   $configured Whether the backend has usable configuration.
+	 * @param ProbeResult            $probe      The latest probe: reachability, when, and its latency.
+	 * @param BackendDisclosure|null $disclosure The backend's detector, statement and evaluation, when known.
 	 */
 	public function __construct(
 		public readonly string $name,
 		public readonly bool $configured,
 		ProbeResult $probe,
-		public readonly ?DetectorVersion $detector=null,
-		public readonly ?BackendStatement $statement=null,
-		public readonly ?array $evaluation=null,
+		?BackendDisclosure $disclosure=null,
 	) {
-		$this->available = $probe->reachable;
+		$this->available    = $probe->reachable;
 		$this->lastProbedAt = $probe->probedAt;
-		$this->latencyMs = $probe->latencyMs;
+		$this->latencyMs    = $probe->latencyMs;
+		$this->detector     = $disclosure?->detector;
+		$this->statement    = $disclosure?->statement;
+		$this->evaluation   = $disclosure?->evaluation;
 	}//end __construct()
 
 	/**

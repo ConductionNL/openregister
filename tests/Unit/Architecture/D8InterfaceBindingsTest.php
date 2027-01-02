@@ -113,7 +113,7 @@ final class D8InterfaceBindingsTest extends TestCase {
 	#[DataProvider('classes')]
 	public function testInterfaceIsBound(string $class): void {
 		$interface = $this->interfaceOf(class: $class);
-		$this->assertSame($class, (ContractBindings::bindings() + IntegrationWiring::bindings() + CoreServiceBindings::bindings() + ProcessesServiceBindings::BINDINGS)[$interface] ?? null, $interface . ' is bound in its area map');
+		$this->assertSame($class, (ContractBindings::bindings() + IntegrationWiring::bindings() + CoreServiceBindings::bindings() + ProcessesServiceBindings::bindings())[$interface] ?? null, $interface . ' is bound in its area map');
 	}//end testInterfaceIsBound()
 
 	/**

@@ -25,15 +25,12 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
-use OCA\OpenRegister\Kernel\Contracts\Core\ActionCheckInterface;
 use OCA\OpenRegister\Db\Webhook;
-use OCA\OpenRegister\Db\WebhookMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Service\Webhook\OwnedObjectReader;
 use OCP\IUser;
-use OCP\IUserManager;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -83,16 +80,12 @@ class OwnedWebhookView {
 	/**
 	 * Constructor.
 	 *
-	 * @param IUserManager           $users      Looks the owner up.
-	 * @param ActionCheckInterface   $actionAuth The action-rights matrix.
-	 * @param WebhookMapperInterface $webhooks   Disables a webhook whose owner may no longer own it.
-	 * @param ContainerInterface     $container  Resolves the object operations lazily, out of WebhookService's construction.
-	 * @param LoggerInterface        $logger     Logger.
+	 * @param OwnedWebhookOwners $owners    The owner lookup, the action-rights matrix and the webhook store.
+	 * @param ContainerInterface $container Resolves the object operations lazily, out of WebhookService's construction.
+	 * @param LoggerInterface    $logger    Logger.
 	 */
 	public function __construct(
-		private readonly IUserManager $users,
-		private readonly ActionCheckInterface $actionAuth,
-		private readonly WebhookMapperInterface $webhooks,
+		private readonly OwnedWebhookOwners $owners,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -108,7 +101,7 @@ class OwnedWebhookView {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-a-person-with-the-right-may-own-webhook-subscriptions
 	 */
 	public function holdsTheRight(IUser $user): bool {
-		return $this->actionAuth->can(user: $user, action: self::RIGHT);
+		return $this->owners->actionAuth->can(user: $user, action: self::RIGHT);
 	}//end holdsTheRight()
 
 	/**
@@ -186,7 +179,7 @@ class OwnedWebhookView {
 	 * @return IUser|null The owner, or null.
 	 */
 	private function ownerWhoMayOwn(Webhook $webhook, string $ownerId): ?IUser {
-		$owner = $this->users->get($ownerId);
+		$owner = $this->owners->users->get($ownerId);
 		$why   = $this->whyMayNotOwn(owner: $owner);
 		if ($why === '') {
 			return $owner;
@@ -229,7 +222,7 @@ class OwnedWebhookView {
 	 */
 	private function mayOwn(IUser $owner): bool {
 		try {
-			return $this->actionAuth->can(user: $owner, action: self::RIGHT);
+			return $this->owners->actionAuth->can(user: $owner, action: self::RIGHT);
 		} catch (Throwable $e) {
 			$this->logger->warning(message: '[OwnedWebhookView] The action rights could not be read; not delivering', context: ['error' => $e->getMessage()]);
 			return false;
@@ -321,7 +314,7 @@ class OwnedWebhookView {
 	private function disable(Webhook $webhook, string $reason): void {
 		$this->logger->warning(message: '[OwnedWebhookView] Webhook disabled: ' . $reason, context: ['webhook_id' => $webhook->getId()]);
 		try {
-			$this->webhooks->updateFromArray((int)$webhook->getId(), ['enabled' => false]);
+			$this->owners->webhooks->updateFromArray((int)$webhook->getId(), ['enabled' => false]);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				message: '[OwnedWebhookView] The webhook could not be disabled',

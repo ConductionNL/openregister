@@ -30,6 +30,7 @@ use OCA\OpenRegister\Exception\ReferenceCycle;
 use OCA\OpenRegister\Exception\ReferenceValidationException;
 use OCA\OpenRegister\Exception\SanitizationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Exception\ValidationException;
 use PHPUnit\Framework\TestCase;
@@ -217,8 +218,7 @@ final class DomainExceptionShapeCharacterisationTwoTest extends TestCase {
 			schemaSlug: 'person',
 			registerId: 7,
 			registerSlug: 'crm',
-			candidatesElsewhere: 2,
-			registerSchemaCount: 0
+			counts: new SchemaSlugCounts(candidatesElsewhere: 2, registerSchemaCount: 0)
 		);
 		self::assertSame(
 			'Schema slug "person" cannot resolve because register "crm" (id 7) carries no schemas at all. '
@@ -233,7 +233,7 @@ final class DomainExceptionShapeCharacterisationTwoTest extends TestCase {
 		self::assertSame(2, $empty->getCandidatesElsewhere());
 		self::assertSame(0, $empty->getRegisterSchemaCount());
 
-		$unnamed = new SchemaNotInRegisterException(schemaSlug: 'x', registerSchemaCount: 14);
+		$unnamed = new SchemaNotInRegisterException(schemaSlug: 'x', counts: new SchemaSlugCounts(registerSchemaCount: 14));
 		self::assertSame(
 			'Schema slug "x" is not carried by the named register, which carries 14 schema(s). 0 schema(s) elsewhere '
 			. 'on this instance carry this slug; none of them is served here, because naming a register '

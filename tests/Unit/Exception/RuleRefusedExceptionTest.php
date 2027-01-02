@@ -19,6 +19,7 @@ use OCA\OpenRegister\Service\Deletion\DestructionRefusedException;
 use OCA\OpenRegister\Service\Export\ExportRefusedException;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class RuleRefusedExceptionTest extends TestCase {
 	public function testExportRefusalPublishesVerbRuleMessageThenContext(): void {
@@ -26,8 +27,7 @@ final class RuleRefusedExceptionTest extends TestCase {
 		$refusal = new ExportRefusedException(
 			rule: 'export-right-missing',
 			reason: 'You may not export this register.',
-			statusCode: 409,
-			context: ['evaluated' => 'read', 'rule' => 'overridden'],
+			answer: new RefusalAnswer(statusCode: 409, context: ['evaluated' => 'read', 'rule' => 'overridden']),
 			previous: $previous
 		);
 

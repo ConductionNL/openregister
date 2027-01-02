@@ -112,6 +112,7 @@ use ZipArchive;
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\OoxmlPackage::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Service\TextExtraction\WordExtractor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Anonymisation\PersonRegisterNames::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource::class)]
 #[UsesClass(\OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends::class)]
 #[UsesClass(\OCA\OpenRegister\Db\EntityRelation::class)]

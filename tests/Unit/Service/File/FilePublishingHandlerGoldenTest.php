@@ -23,6 +23,7 @@ use Exception;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\FileService;
@@ -211,7 +212,10 @@ class FilePublishingHandlerGoldenTest extends TestCase {
 			return ['deleted_shares' => $share['deleted'], 'file_id' => $fileId];
 		});
 
-		$handler = new FilePublishingHandler($this->createMock(MagicMapper::class), $fileMapper, $logger, $container, $this->passThroughDigests());
+		$handler = new FilePublishingHandler(
+			new FilePublishingBasics($this->createMock(MagicMapper::class), $fileMapper, $logger, $container),
+			$this->passThroughDigests()
+		);
 		$handler->setFileService($this->fileService(folderKind: $folderKind));
 		return $handler;
 	}//end handler()

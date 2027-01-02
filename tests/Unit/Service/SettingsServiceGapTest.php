@@ -34,6 +34,7 @@ use OCA\OpenRegister\Service\Settings\SearchBackendHandler;
 use OCA\OpenRegister\Service\Settings\SettingsOperationHandlers;
 use OCA\OpenRegister\Service\Settings\SettingsStoreHandlers;
 use OCA\OpenRegister\Service\SettingsService;
+use OCA\OpenRegister\Service\SettingsPlatform;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\ICacheFactory;
 use OCP\IConfig;
@@ -101,9 +102,7 @@ class SettingsServiceGapTest extends TestCase {
 		$this->configurationSettingsHandler = $this->createMock(ConfigurationSettingsHandler::class);
 
 		$this->service = new SettingsService(
-			config: $this->config,
-			logger: $this->logger,
-			db: $db,
+			platform: new SettingsPlatform(config: $this->config, logger: $this->logger, db: $db),
 			container: null,
 			stores: new SettingsStoreHandlers(
 				llm: $this->llmSettingsHandler,

@@ -23,10 +23,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Flow\Nodes;
 
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectNoteAsRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectReadRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectUpdateRightsInterface;
 use OCA\OpenRegister\Service\WriteCause;
 use OCP\IUser;
@@ -48,15 +46,13 @@ class ObjectStepRights {
 	 *
 	 * @param ObjectOperationsInterface   $objects    Scopes work to an identity and loads objects.
 	 * @param ObjectUpdateRightsInterface $update     Answers whether an account may update an object.
-	 * @param ObjectReadRightsInterface   $read       Answers whether an account may read an object.
-	 * @param SchemaMapperInterface       $schemas    Loads an object's schema for the read check.
+	 * @param ObjectReadCheck             $read       Answers whether an account may read an object, under its schema.
 	 * @param ObjectNoteAsRightsInterface|null $noteAs Answers whether an account may file a note under another account.
 	 */
 	public function __construct(
 		private readonly ObjectOperationsInterface $objects,
 		private readonly ObjectUpdateRightsInterface $update,
-		private readonly ObjectReadRightsInterface $read,
-		private readonly SchemaMapperInterface $schemas,
+		private readonly ObjectReadCheck $read,
 		private readonly ?ObjectNoteAsRightsInterface $noteAs = null,
 	) {
 	}//end __construct()
@@ -140,8 +136,7 @@ class ObjectStepRights {
 				return null;
 			}
 
-			$schema = $this->schemas->find((string)$object->getSchema());
-			if ($this->read->mayRead(userId: $reader->getUID(), object: $object, schema: $schema) === false) {
+			if ($this->read->mayRead(reader: $reader, object: $object) === false) {
 				return null;
 			}
 		} catch (Throwable $e) {

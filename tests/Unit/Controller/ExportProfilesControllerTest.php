@@ -44,6 +44,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ExportProfilesControllerTest extends TestCase {
 	private ExportProfileService&MockObject $service;
@@ -119,7 +120,7 @@ final class ExportProfilesControllerTest extends TestCase {
 	public function testReadingSomebodyElsesProfileIsRefused(): void {
 		$this->service->method('find')->willReturn($this->profile());
 		$this->service->method('assertOwnerOrAdmin')->willThrowException(
-			new ExportRefusedException('profile-not-yours', 'This export profile belongs to another user.', 403)
+			new ExportRefusedException('profile-not-yours', 'This export profile belongs to another user.', new RefusalAnswer(statusCode: 403))
 		);
 
 		$response = $this->controller('andere-gebruiker')->show(1);
@@ -185,7 +186,7 @@ final class ExportProfilesControllerTest extends TestCase {
 	public function testSomebodyElsesProfileIsRefusedOnEveryOwnedEndpoint(): void {
 		$this->service->method('find')->willReturn($this->profile());
 		$this->service->method('assertOwnerOrAdmin')->willThrowException(
-			new ExportRefusedException('profile-not-yours', 'This export profile belongs to another user.', 403)
+			new ExportRefusedException('profile-not-yours', 'This export profile belongs to another user.', new RefusalAnswer(statusCode: 403))
 		);
 		$this->service->expects(self::never())->method('update');
 		$this->service->expects(self::never())->method('delete');
@@ -229,8 +230,7 @@ final class ExportProfilesControllerTest extends TestCase {
 			new ExportRefusedException(
 				'export-right-missing',
 				'User behandelaar-1 does not hold the export right on schema zaken.',
-				403,
-				['evaluated' => 'export']
+				new RefusalAnswer(statusCode: 403, context: ['evaluated' => 'export'])
 			)
 		);
 

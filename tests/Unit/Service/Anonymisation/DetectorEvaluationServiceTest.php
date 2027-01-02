@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Anonymisation;
 
+use OCA\OpenRegister\Service\Anonymisation\BackendDisclosure;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluationStore;
@@ -143,7 +144,7 @@ final class DetectorEvaluationServiceTest extends TestCase {
 		$probe = new ProbeResult(reachable: true, latencyMs: 3, error: null, probedAt: '2026-11-14T09:00:00+00:00');
 		$report = ['corpus' => 'tiny', 'current' => false];
 
-		$this->assertSame($report, (new BackendInfo(name: 'regex', configured: true, probe: $probe, evaluation: $report))->jsonSerialize()['evaluation']);
+		$this->assertSame($report, (new BackendInfo(name: 'regex', configured: true, probe: $probe, disclosure: new BackendDisclosure(evaluation: $report)))->jsonSerialize()['evaluation']);
 		$this->assertArrayNotHasKey('evaluation', (new BackendInfo(name: 'regex', configured: true, probe: $probe))->jsonSerialize());
 	}
 }

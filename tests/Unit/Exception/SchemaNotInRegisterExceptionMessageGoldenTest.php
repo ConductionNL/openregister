@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Exception;
 
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -36,7 +37,7 @@ final class SchemaNotInRegisterExceptionMessageGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testEmptyNamedRegister(): void {
-		$exception = new SchemaNotInRegisterException('anonymizationLink', 6, 'document', 9, 0);
+		$exception = new SchemaNotInRegisterException('anonymizationLink', 6, 'document', new SchemaSlugCounts(9, 0));
 
 		$this->assertInstanceOf(DoesNotExistException::class, $exception);
 		$this->assertSame(
@@ -54,7 +55,7 @@ final class SchemaNotInRegisterExceptionMessageGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegisterLackingTheSlugNamedByIdAlone(): void {
-		$exception = new SchemaNotInRegisterException('ghost', 7, null, 3, 14);
+		$exception = new SchemaNotInRegisterException('ghost', 7, null, new SchemaSlugCounts(3, 14));
 
 		$this->assertSame(
 			'Schema slug "ghost" is not carried by register "?" (id 7), which carries 14 schema(s). 3 schema(s) elsewhere '
@@ -72,7 +73,7 @@ final class SchemaNotInRegisterExceptionMessageGoldenTest extends TestCase {
 	 */
 	public function testUnnamedRegister(): void {
 		$empty = new SchemaNotInRegisterException('s');
-		$lacking = new SchemaNotInRegisterException('s', null, 'ignored', 1, 2);
+		$lacking = new SchemaNotInRegisterException('s', null, 'ignored', new SchemaSlugCounts(1, 2));
 
 		$this->assertSame(
 			'Schema slug "s" cannot resolve because the named register carries no schemas at all. '
@@ -96,7 +97,7 @@ final class SchemaNotInRegisterExceptionMessageGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAccessors(): void {
-		$exception = new SchemaNotInRegisterException('slug', 4, 'reg', 5, 6);
+		$exception = new SchemaNotInRegisterException('slug', 4, 'reg', new SchemaSlugCounts(5, 6));
 
 		$this->assertSame('slug', $exception->getSchemaSlug());
 		$this->assertSame(4, $exception->getRegisterId());
