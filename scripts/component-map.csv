@@ -3479,6 +3479,7 @@ Service/ManifestCalculations.php,,Service,Configuration,Configuration/Service/Ma
 Service/ManifestService.php,241,Service,Configuration,Configuration/Service/ManifestService.php,0,,Configuration
 Service/MapLinkService.php,198,Service,Integrations,Integrations/Service/MapLinkService.php,0,,Integrations
 Service/MappingService.php,428,Service,Integrations,Integrations/Service/MappingService.php,5,50,Integrations
+Service/MappingExpressionTokens.php,,Service,,,,,Integrations
 Service/MappingNativeValue.php,,Service,,,,,Integrations
 Service/MappingRuleShape.php,,Service,,,,,Integrations
 Service/MassValidationRun.php,300,Service,Configuration,Configuration/Service/MassValidationRun.php,0,,Configuration
