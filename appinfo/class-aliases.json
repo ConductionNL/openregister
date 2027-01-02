@@ -2076,6 +2076,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\TenantStatusInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantStatusInterface",
+			"eager": false,
+			"service": false
+		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
 			"eager": false,
