@@ -51,46 +51,9 @@ use Throwable;
  *
  * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
  */
-class PublishedDigestService {
+class PublishedDigestService implements PublishedDigestInterface {
 
-	/**
-	 * The audit action of a publication.
-	 *
-	 * @var string
-	 */
-	public const ACTION = 'file.published';
-
-	/**
-	 * The files metadata key carrying the digest of the open publication.
-	 *
-	 * This is the file-metadata form of `published.sha256`. It is namespaced
-	 * like the app's other files metadata key (`openregister-risk-level`)
-	 * because the files metadata keys are shared by every app on the instance.
-	 *
-	 * @var string
-	 */
-	public const METADATA_KEY = 'openregister-published-sha256';
-
-	/**
-	 * The audit action of a published file whose bytes no longer match its digest.
-	 *
-	 * @var string
-	 */
-	public const MISMATCH_ACTION = 'file.digest-mismatch';
-
-	/**
-	 * The verdict when the file still has the published bytes.
-	 *
-	 * @var string
-	 */
-	public const IDENTICAL = 'identical';
-
-	/**
-	 * The verdict when the file's bytes changed since publication.
-	 *
-	 * @var string
-	 */
-	public const CHANGED = 'changed';
+	// The audit actions, the metadata key and the verdicts are declared on PublishedDigestInterface.
 
 	/**
 	 * How many bytes one read of the file hashes.
@@ -134,6 +97,7 @@ class PublishedDigestService {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
+	#[\Override]
 	public function publishSealed(ObjectEntity $object, File $file, Closure $makePublic): FileDigest {
 		$record = $this->newRecord(object: $object, file: $file);
 		$record->setAuditTrailUuid($this->trail->newSealUuid());
@@ -183,6 +147,7 @@ class PublishedDigestService {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
+	#[\Override]
 	public function closePublication(int $fileId): void {
 		try {
 			$this->digests->closeOpenForFile(fileId: $fileId, moment: new DateTime());
@@ -206,6 +171,7 @@ class PublishedDigestService {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-files-digest-is-recorded-and-sealed-when-it-becomes-public-req-pfd-001
 	 */
+	#[\Override]
 	public function digestOf(File $file): array {
 		$handle = self::readHandle(file: $file);
 		try {
@@ -260,6 +226,7 @@ class PublishedDigestService {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
+	#[\Override]
 	public function verify(FileDigest $record, File $file): array {
 		$recorded = (string)$record->getSha256();
 		if ((string)$record->getEtag() !== '' && $file->getEtag() === $record->getEtag() && $file->getSize() === $record->getSize()) {
@@ -284,6 +251,7 @@ class PublishedDigestService {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
+	#[\Override]
 	public function sealOf(FileDigest $record): array {
 		return $this->trail->sealOf(record: $record);
 	}//end sealOf()
@@ -301,6 +269,7 @@ class PublishedDigestService {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
+	#[\Override]
 	public function flagMismatch(FileDigest $record, string $current): void {
 		$found = new FileDigest();
 		$found->setId((int)$record->getId());
@@ -320,6 +289,7 @@ class PublishedDigestService {
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
+	#[\Override]
 	public function recordMismatch(ObjectEntity $object, array $mismatch): void {
 		$this->trail->recordMismatch(object: $object, record: $mismatch['record'], current: $mismatch['current']);
 	}//end recordMismatch()

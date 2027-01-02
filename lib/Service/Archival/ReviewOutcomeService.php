@@ -41,7 +41,7 @@ use DateTimeImmutable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
-use OCA\OpenRegister\Service\Edepot\TransferListService;
+use OCA\OpenRegister\Service\Edepot\TransferListRunInterface;
 use RuntimeException;
 use Throwable;
 
@@ -55,14 +55,14 @@ class ReviewOutcomeService implements ReviewOutcomeServiceInterface {
 	/**
 	 * Constructor.
 	 *
-	 * @param ObjectReaderInterface $objectReader        Reads the record the decision is about.
-	 * @param ObjectWriterInterface $objectWriter        Writes the record back.
-	 * @param TransferListService   $transferListService The e-Depot transfer path a transfer hands to.
+	 * @param ObjectReaderInterface    $objectReader        Reads the record the decision is about.
+	 * @param ObjectWriterInterface    $objectWriter        Writes the record back.
+	 * @param TransferListRunInterface $transferListService The e-Depot transfer path a transfer hands to.
 	 */
 	public function __construct(
 		private readonly ObjectReaderInterface $objectReader,
 		private readonly ObjectWriterInterface $objectWriter,
-		private readonly TransferListService $transferListService,
+		private readonly TransferListRunInterface $transferListService,
 	) {
 	}//end __construct()
 

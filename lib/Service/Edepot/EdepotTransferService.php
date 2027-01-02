@@ -200,7 +200,7 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 	 */
 	private function begin(TransferAttempt $run): void {
 		$this->logAttempt(run: $run);
-		$run->transferList['status'] = TransferListService::STATUS_IN_PROGRESS;
+		$run->transferList['status'] = TransferListServiceInterface::STATUS_IN_PROGRESS;
 		if ($run->number === 1) {
 			$this->pipeline->auditLog->initiated(transferList: $run->transferList, transport: $run->transportName());
 		}
@@ -272,13 +272,13 @@ class EdepotTransferService implements EdepotTransferServiceInterface, EdepotTra
 			message: '[EdepotTransferService] SIP package build failed: '.$error->getMessage(),
 			context: ['file' => __FILE__, 'line' => __LINE__]
 		);
-		$run->transferList['status']         = TransferListService::STATUS_FAILED;
+		$run->transferList['status']         = TransferListServiceInterface::STATUS_FAILED;
 		$run->transferList['transferResult'] = ['error' => $message, 'timestamp' => (new DateTime())->format('c')];
 		$this->pipeline->auditLog->failed(
 			transferList: $run->transferList,
 			failure: new TransferFailure(error: $error->getMessage(), transport: $run->transportName())
 		);
 
-		return $run->recordOutcome(outcome: TransferListService::STATUS_FAILED, error: $message);
+		return $run->recordOutcome(outcome: TransferListServiceInterface::STATUS_FAILED, error: $message);
 	}//end buildFailed()
 }//end class

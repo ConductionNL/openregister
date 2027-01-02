@@ -63,14 +63,14 @@ class FilePublishingHandler {
 	 * @param FileMapperInterface $fileMapper File mapper for share operations.
 	 * @param LoggerInterface $logger Logger for logging operations.
 	 * @param IServerContainer $container Container, for the checks resolved at the act and the ZIP builder.
-	 * @param PublishedDigestService $publishedDigests Records and seals the digest of a file made public.
+	 * @param PublishedDigestInterface $publishedDigests Records and seals the digest of a file made public.
 	 */
 	public function __construct(
 		private readonly MagicObjectFinderInterface $objectEntityMapper,
 		private readonly FileMapperInterface $fileMapper,
 		private readonly LoggerInterface $logger,
 		private readonly IServerContainer $container,
-		private readonly PublishedDigestService $publishedDigests,
+		private readonly PublishedDigestInterface $publishedDigests,
 	) {
 	}//end __construct()
 

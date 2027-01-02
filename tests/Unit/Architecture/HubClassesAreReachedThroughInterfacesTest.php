@@ -98,6 +98,8 @@ final class HubClassesAreReachedThroughInterfacesTest extends TestCase {
 	 */
 	private const HUBS = [
 		AuditTrailMapper::class => AuditTrailMapperInterface::class,
+		\OCA\OpenRegister\Service\Edepot\TransferListService::class => \OCA\OpenRegister\Service\Edepot\TransferListServiceInterface::class,
+		\OCA\OpenRegister\Service\File\PublishedDigestService::class => \OCA\OpenRegister\Service\File\PublishedDigestInterface::class,
 		CalculationEvaluator::class => CalculationEvaluatorInterface::class,
 		ConditionMatcher::class => ConditionMatcherInterface::class,
 		ConfigurationService::class => ConfigurationServiceInterface::class,

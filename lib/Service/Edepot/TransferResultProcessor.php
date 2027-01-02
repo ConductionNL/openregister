@@ -74,7 +74,7 @@ final class TransferResultProcessor {
 		$merged = self::mergedResults(results: $delivery->results, objectsWithFiles: $delivery->objectsWithFiles);
 
 		$transferList['status'] = $this->applyOutcomes(delivery: $delivery, merged: $merged);
-		if ($transferList['status'] === TransferListService::STATUS_FAILED) {
+		if ($transferList['status'] === TransferListServiceInterface::STATUS_FAILED) {
 			$failure = new TransferFailure(error: implode('; ', self::errorsOf(results: $delivery->results)), transport: '');
 			$this->auditLog->failed(transferList: $transferList, failure: $failure);
 		}
@@ -135,9 +135,9 @@ final class TransferResultProcessor {
 	 */
 	private static function statusOf(bool $allSuccess, bool $anySuccess): string {
 		return match (true) {
-			$allSuccess === true => TransferListService::STATUS_COMPLETED,
-			$anySuccess === true => TransferListService::STATUS_PARTIALLY_FAILED,
-			default => TransferListService::STATUS_FAILED,
+			$allSuccess === true => TransferListServiceInterface::STATUS_COMPLETED,
+			$anySuccess === true => TransferListServiceInterface::STATUS_PARTIALLY_FAILED,
+			default => TransferListServiceInterface::STATUS_FAILED,
 		};
 	}//end statusOf()
 

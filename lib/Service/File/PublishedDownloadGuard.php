@@ -37,7 +37,7 @@ use Throwable;
  *
  * A file with an open digest record is the published file, so before it is
  * served its bytes are compared with the record: an unchanged etag and size
- * skip the recompute ({@see PublishedDigestService::verify()}). When they
+ * skip the recompute ({@see PublishedDigestInterface::verify()}). When they
  * match the caller gets the `Repr-Digest` value to send (RFC 9530). When they
  * do not, the mismatch is logged as an error for operations, written to the
  * audit trail as `file.digest-mismatch`, and the download is refused: a
@@ -52,15 +52,15 @@ class PublishedDownloadGuard {
 	/**
 	 * Constructor.
 	 *
-	 * @param FileDigestMapper       $digests The digest records.
-	 * @param PublishedDigestService $service Compares a file with its record and writes the mismatch row.
-	 * @param LoggerInterface        $logger  Where operations reads the alert.
+	 * @param FileDigestMapper         $digests The digest records.
+	 * @param PublishedDigestInterface $service Compares a file with its record and writes the mismatch row.
+	 * @param LoggerInterface          $logger  Where operations reads the alert.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function __construct(
 		private readonly FileDigestMapper $digests,
-		private readonly PublishedDigestService $service,
+		private readonly PublishedDigestInterface $service,
 		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
@@ -85,7 +85,7 @@ class PublishedDownloadGuard {
 		}
 
 		$result = $this->service->verify(record: $record, file: $file);
-		if ($result['verdict'] === PublishedDigestService::IDENTICAL) {
+		if ($result['verdict'] === PublishedDigestInterface::IDENTICAL) {
 			return self::reprDigest(sha256: $result['recorded']);
 		}
 
