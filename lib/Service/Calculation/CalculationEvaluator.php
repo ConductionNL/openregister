@@ -337,14 +337,32 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 			'now' => $this->now(),
 			'diffDays' => $this->diffDays(object: $object, args: $args),
 			'formatDate' => $this->formatDate(object: $object, args: $args),
-			'dateDiff' => $this->dateDiff(object: $object, args: $args),
-			'dateAdd' => $this->dateAdd(object: $object, args: $args),
+			'dateDiff', 'dateAdd', 'periodEnd' => $this->dateArithmetic(object: $object, expression: $expression),
 			'year' => $this->yearOf(object: $object, args: $args),
 			'monthsElapsed' => $this->monthsElapsed(object: $object, args: $args),
 			'sequence' => $this->sequence(object: $object, args: $args),
 			default => throw new EvaluationException(sprintf('Unknown operator "%s".', $op)),
 		};//end match
 	}//end evaluateDateOperator()
+
+	/**
+	 * Dispatch of the operators that compute a date or a span from dates and periods.
+	 *
+	 * @param array<string, mixed> $object     The object's stored data.
+	 * @param array<mixed, mixed>  $expression The single-key node of a date arithmetic operator.
+	 *
+	 * @return mixed The computed value.
+	 */
+	private function dateArithmetic(array $object, array $expression): mixed {
+		$name = (string)array_key_first($expression);
+		$args = $expression[$name];
+
+		return match ($name) {
+			'dateDiff' => $this->dateDiff(object: $object, args: $args),
+			'dateAdd' => $this->dateAdd(object: $object, args: $args),
+			default => $this->periodEnd(object: $object, args: $args),
+		};//end match
+	}//end dateArithmetic()
 
 	/**
 	 * Resolve a property reference against the object payload.
@@ -1018,6 +1036,58 @@ class CalculationEvaluator implements CalculationEvaluatorInterface {
 
 		return $date->add($interval)->format($this->dateAddFormat(raw: $raw));
 	}//end dateAdd()
+
+	/**
+	 * PeriodEnd(period): the last day of a period such as "2026-Q3", "2026-07" or "2026".
+	 *
+	 * @param array<string, mixed> $object The object's stored data.
+	 * @param mixed $args The period operand, bare or as a one-element list.
+	 *
+	 * @return string|null The last day as `Y-m-d`, or null when the value is not a period.
+	 */
+	private function periodEnd(array $object, mixed $args): ?string {
+		$raw = $this->evaluateNode(object: $object, expression: $this->firstOperand(args: $args));
+		if (is_string($raw) === false) {
+			return null;
+		}
+
+		return $this->periodEndOf(period: trim($raw));
+	}//end periodEnd()
+
+	/**
+	 * The last day of a period string, or null when it is no quarter, month or year.
+	 *
+	 * @param string $period The period, such as "2026-Q3", "2026-07" or "2026".
+	 *
+	 * @return string|null The last day as `Y-m-d`.
+	 */
+	private function periodEndOf(string $period): ?string {
+		if (preg_match('/^(\d{4})$/', $period, $parts) === 1) {
+			return $parts[1] . '-12-31';
+		}
+
+		if (preg_match('/^(\d{4})-Q([1-4])$/i', $period, $parts) === 1) {
+			return $this->lastDayOfMonth(year: (int)$parts[1], month: ((int)$parts[2] * 3));
+		}
+
+		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $parts) === 1) {
+			return $this->lastDayOfMonth(year: (int)$parts[1], month: (int)$parts[2]);
+		}
+
+		return null;
+	}//end periodEndOf()
+
+	/**
+	 * The last day of a calendar month.
+	 *
+	 * @param int $year  The four-digit year.
+	 * @param int $month The month, 1 to 12.
+	 *
+	 * @return string The last day as `Y-m-d`.
+	 */
+	private function lastDayOfMonth(int $year, int $month): string {
+		return (new DateTimeImmutable(sprintf('%04d-%02d-01', $year, $month)))->modify('last day of this month')->format('Y-m-d');
+	}//end lastDayOfMonth()
 
 	/**
 	 * Refuse dateAdd arguments without a date, or without (amount + unit) or duration.
