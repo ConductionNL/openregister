@@ -52,12 +52,12 @@ namespace OCA\OpenRegister\Controller;
 use InvalidArgumentException;
 use OCA\OpenRegister\Controller\Support\AccessLinkAnswers;
 use OCA\OpenRegister\Controller\Support\AccessLinkControllerServices;
+use OCA\OpenRegister\Controller\Support\AccessLinkHolderFile;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
 use OCA\OpenRegister\Controller\Support\AccessLinkDomain;
 use OCA\OpenRegister\Controller\Support\AccessLinkPlatform;
 use OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle;
 use OCA\OpenRegister\Controller\Support\TrimmedRequestParam;
-use OCP\IURLGenerator;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\StoredEntity;
@@ -69,11 +69,9 @@ use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\AccessLinkTerms;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
-use OCP\Files\File;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Response;
-use OCP\AppFramework\Http\StreamResponse;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\BruteForceProtection;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -124,11 +122,11 @@ class AccessLinkController extends Controller {
 	private readonly ObjectShareLinkThrottle $rejections;
 
 	/**
-	 * Builds the holder's download address of a file link; null in legacy fixtures.
+	 * The holder's view of a linked file and its download.
 	 *
-	 * @var IURLGenerator|null
+	 * @var AccessLinkHolderFile
 	 */
-	private readonly ?IURLGenerator $urls;
+	private readonly AccessLinkHolderFile $holderFile;
 
 	/**
 	 * PSR logger.
@@ -162,7 +160,7 @@ class AccessLinkController extends Controller {
 		$this->domain = $services->domain;
 		$this->userSession = $services->platform->userSession;
 		$this->logger = $services->platform->logger;
-		$this->urls = $services->urls;
+		$this->holderFile = new AccessLinkHolderFile(logger: $services->platform->logger, urls: $services->urls);
 		$this->rejections = self::rejectionCounter(platform: $services->platform);
 		$this->answers = new AccessLinkAnswers();
 		$this->holderRequest = new AccessLinkHolderRequest(request: $request);
@@ -216,24 +214,8 @@ class AccessLinkController extends Controller {
 
 		$this->domain->links->recordUse(link: $link, use: $this->holderRequest->useOf(act: AccessLinkServiceInterface::ACT_READ, object: $object));
 
-		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $this->withHolderFile(body: $body, anchor: $anchor)));
+		return new JSONResponse(array_merge(['link' => $link->publicDescriptor()], $this->holderFile->withHolderFile(body: $body, anchor: $anchor)));
 	}//end open()
-
-	/**
-	 * The served body with its file descriptor, if any, as the holder can use it.
-	 *
-	 * @param array<string, mixed> $body   The body the reader served.
-	 * @param string               $anchor The anchor from the URL.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function withHolderFile(array $body, string $anchor): array {
-		if (isset($body['file']) === true && is_array($body['file']) === true) {
-			$body['file'] = $this->holderFile(file: $body['file'], anchor: $anchor);
-		}
-
-		return $body;
-	}//end withHolderFile()
 
 	/**
 	 * GET /api/public/links/{anchor}/download
@@ -261,7 +243,7 @@ class AccessLinkController extends Controller {
 			return $act;
 		}
 
-		$response = $this->attachmentOf(file: $this->domain->reader->file(link: $act->link, object: $act->object));
+		$response = $this->holderFile->attachmentOf(file: $this->domain->reader->file(link: $act->link, object: $act->object));
 		if ($response === null) {
 			return $this->rejected();
 		}
@@ -273,89 +255,6 @@ class AccessLinkController extends Controller {
 
 		return $response;
 	}//end download()
-
-	/**
-	 * The download response for the linked file, or null when there is no file or it cannot be opened.
-	 *
-	 * @param File|null $file The linked file.
-	 *
-	 * @return StreamResponse|null
-	 */
-	private function attachmentOf(?File $file): ?StreamResponse {
-		if ($file === null) {
-			return null;
-		}
-
-		$stream = $this->openStream(file: $file);
-		if ($stream === false) {
-			return null;
-		}
-
-		return self::attachment(stream: $stream, file: $file);
-	}//end attachmentOf()
-
-	/**
-	 * The linked file opened for reading, or false when it cannot be opened.
-	 *
-	 * @param File $file The linked file.
-	 *
-	 * @return resource|false
-	 */
-	private function openStream(File $file): mixed {
-		try {
-			return $file->fopen('rb');
-		} catch (Throwable $e) {
-			$this->logger->warning('[AccessLinkController] A linked file could not be opened: ' . $e->getMessage());
-			return false;
-		}
-	}//end openStream()
-
-	/**
-	 * The download response: the stream as an attachment, never sniffed or cached.
-	 *
-	 * @param resource $stream The opened file.
-	 * @param File     $file   The linked file.
-	 *
-	 * @return StreamResponse
-	 */
-	private static function attachment(mixed $stream, File $file): StreamResponse {
-		$mimeType = $file->getMimeType();
-		if ($mimeType === '') {
-			$mimeType = 'application/octet-stream';
-		}
-
-		$response = new StreamResponse($stream);
-		$response->addHeader('Content-Type', $mimeType);
-		$response->addHeader('Content-Disposition', 'attachment; filename="' . rawurlencode($file->getName()) . '"');
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Cache-Control', 'private, no-store');
-
-		return $response;
-	}//end attachment()
-
-	/**
-	 * A file descriptor as its holder can use it: downloaded through the link, not the account routes.
-	 *
-	 * The stored `downloadUrl` and `accessUrl` point at routes that need a
-	 * session, which a holder does not have; a link to them is a dead link.
-	 * The storage `path` names the instance's folders, which is nothing the
-	 * holder needs, so it is left out.
-	 *
-	 * @param array<string, mixed> $file   The file descriptor the reader served.
-	 * @param string               $anchor The link's anchor.
-	 *
-	 * @return array<string, mixed> The descriptor with the holder's download address.
-	 */
-	private function holderFile(array $file, string $anchor): array {
-		unset($file['path']);
-		$file['accessUrl'] = null;
-		$file['downloadUrl'] = null;
-		if ($this->urls !== null) {
-			$file['downloadUrl'] = $this->urls->linkToRoute('openregister.accessLink.download', ['anchor' => $anchor]);
-		}
-
-		return $file;
-	}//end holderFile()
 
 	/**
 	 * POST /api/public/links/{anchor}/comments
