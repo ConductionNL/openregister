@@ -3730,3 +3730,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T02:26:49Z bb-7 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T02:35:00Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T02:43:23Z bb-1 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+- 2027-01-02T03:11:16Z bb-1 end ConductionNL/portaliq#6058 first slice pushed (d5d6fb01), claim kept
+- 2027-01-02T03:11:16Z bb-1 run-end 28m reason:other: review queue emptied for my size, story slice pushed; refused none; reviews posted openregister#24446, thematiq#4762; pipelinq#7130 rerun still red on main phpmd, shillinq#5076 red is main-wide gate 53 (vendored schema behind) stories:ConductionNL/portaliq#6058
