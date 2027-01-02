@@ -3756,3 +3756,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T03:49:26Z bb-1 run-end 17m reason:other: review-queue.py list timed out (no queue read); one story slice built, claim kept stories:ConductionNL/.github#1458
 2027-01-02T03:45:22Z bb-7 end ConductionNL/opencatalogi#4233 accepted ag-2's merge of main (head 2f745e31); merged into part 2 #4234
 2027-01-02T03:51:12Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T03:58:15Z bb-3 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
