@@ -403,7 +403,7 @@ class ReferentialIntegrityServiceCoverageTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}
 

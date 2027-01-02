@@ -79,8 +79,7 @@ class MergeServiceTest extends TestCase {
 		$this->propertyRbac->method('canReadProperty')->willReturn(true);
 
 		$this->service = new MergeService(
-			$this->objectService,
-			$this->propertyRbac,
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($this->objectService, $this->propertyRbac),
 			new MergeSurvivorshipServices($this->schemaMapper, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($this->objectService, $this->schemaMapper, $this->logger)),
 			new MergeReportingServices($this->eventDispatcher, $this->createMock(AuditTrailMapper::class), $this->logger)
 		);

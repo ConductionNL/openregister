@@ -242,7 +242,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 
 		$result = $this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: 'parent-slug', organisationId: 'org-1')
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'parent-uuid', schemaSlug: 'parent-slug'), organisationId: 'org-1')
 		);
 
 		// The ordinary child went.
@@ -290,7 +290,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 
 		$result = $this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'parent-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		$this->assertCount(2, $result['retained']);
@@ -325,7 +325,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 
 		$result = $this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'parent-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		$this->assertCount(1, $result['retained']);
@@ -354,7 +354,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 
 		$result = $this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'parent-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		$this->assertArrayHasKey('retained', $result);
@@ -385,7 +385,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			new DeletionAnalysis(deletable: true, effects: new DeletionEffects(cascadeTargets: [$this->target('child-ordinary', self::SCHEMA_ORDINARY)])),
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'parent-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		$this->assertSame(['cause' => 'cascade', 'run' => 'parent-uuid'], $seen);
@@ -421,7 +421,7 @@ class ReferentialIntegrityArchivalCascadeTest extends TestCase {
 
 		$result = $this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'parent-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'parent-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		$this->assertCount(expectedCount: 1, haystack: $result['retained']);

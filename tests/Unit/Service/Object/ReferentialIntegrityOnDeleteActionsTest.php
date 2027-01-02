@@ -982,7 +982,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-1', triggerSchemaSlug: 'person', organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'person-1', schemaSlug: 'person'), organisationId: null)
 		);
 
 		$this->assertEqualsCanonicalizing(['order-1', 'line-1', 'line-2'], array_map(static fn (IntegrityAuditEntry $e): string => $e->objectUuid, $entries));
@@ -1247,7 +1247,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-1', triggerSchemaSlug: 'person', organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'person-1', schemaSlug: 'person'), organisationId: null)
 		);
 
 		$this->assertCount(1, $changes);
@@ -1324,7 +1324,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-uuid', triggerSchemaSlug: 'person', organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'person-uuid', schemaSlug: 'person'), organisationId: null)
 		);
 
 		$this->assertSame(['order-uuid'], $touched, 'the task keeps its now-broken reference');
@@ -1381,7 +1381,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		// No exception means success.
@@ -1469,7 +1469,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		// SET_NULL first, SET_DEFAULT second, CASCADE third.
@@ -1514,7 +1514,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: new DeletionAnalysis(deletable: true, effects: new DeletionEffects(cascadeTargets: [], nullifyTargets: $tasks, defaultTargets: [$contract])),
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-1', triggerSchemaSlug: 'person', organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'person-1', schemaSlug: 'person'), organisationId: null)
 		);
 
 		$this->assertCount(3, $entries);
@@ -1601,7 +1601,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 					defaultTargets: []
 				)
 			),
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'person-2', triggerSchemaSlug: 'person', organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'person-2', schemaSlug: 'person'), organisationId: null)
 		);
 
 		$this->assertSame(['person-1', 'person-3'], $team->getObject()['members']);
@@ -1749,7 +1749,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		$this->assertContains('cascade-uuid', $deletedUuids);
@@ -1796,7 +1796,7 @@ class ReferentialIntegrityOnDeleteActionsTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			analysis: $analysis,
-			origin: new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			origin: new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		$this->assertNotEmpty($updatedObjects);

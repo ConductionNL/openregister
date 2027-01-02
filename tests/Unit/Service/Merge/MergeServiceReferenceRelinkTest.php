@@ -204,8 +204,7 @@ class MergeServiceReferenceRelinkTest extends TestCase {
 		};
 
 		return new MergeService(
-			$this->objectService,
-			$propertyRbac,
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($this->objectService, $propertyRbac),
 			new MergeSurvivorshipServices($schemaMapper, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($this->objectService, $schemaMapper, $logger)),
 			new MergeReportingServices($this->createMock(IEventDispatcher::class), $this->createMock(AuditTrailMapper::class), $logger),
 			new ReferenceRelinker($finder, new SavePathReferenceWriter($this->objectService, $logger), $logger, $cap)
@@ -314,8 +313,7 @@ class MergeServiceReferenceRelinkTest extends TestCase {
 		$propertyRbac = $this->createMock(PropertyRbacHandler::class);
 		$propertyRbac->method('canReadProperty')->willReturn(true);
 		$service = new MergeService(
-			$this->objectService,
-			$propertyRbac,
+			new \OCA\OpenRegister\Service\Merge\MergeAccess($this->objectService, $propertyRbac),
 			new MergeSurvivorshipServices($schemaMapper, new SurvivorshipResolver(), new TrustTierResolver(), new SourceRecordResolver($this->objectService, $schemaMapper, $logger)),
 			new MergeReportingServices($this->createMock(IEventDispatcher::class), $this->createMock(AuditTrailMapper::class), $logger)
 		);

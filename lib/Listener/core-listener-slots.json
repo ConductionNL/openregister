@@ -1,0 +1,247 @@
+{
+    "identityClaims": {
+        "why": "Access derived from what an identity provider asserted, once per sign-in.",
+        "lines": [
+            [
+                "OCP\\User\\Events\\UserLoggedInEvent",
+                "OCA\\OpenRegister\\Listener\\IdentityClaimsLoginListener"
+            ]
+        ]
+    },
+    "personalTokenGrantRevoked": {
+        "why": "A revoked personal token takes its grant with it (scoped-api-tokens 1.1c).",
+        "lines": [
+            [
+                "OCP\\Authentication\\Events\\TokenInvalidatedEvent",
+                "OCA\\OpenRegister\\Listener\\PersonalTokenGrantRevokedListener"
+            ]
+        ]
+    },
+    "serviceAccountLogin": {
+        "why": "A service account signs in with its tokens only: any other sign-in is cancelled (REQ-SAT-004). PostLoginEvent is the one event every sign-in path dispatches, with whether a token was used.",
+        "lines": [
+            [
+                "OCP\\User\\Events\\PostLoginEvent",
+                "OCA\\OpenRegister\\Listener\\ServiceAccountLoginListener"
+            ]
+        ]
+    },
+    "platformShareRouting": {
+        "why": "A share made from the platform's own sharing surface on an object's folder passes the schema's opt-in and the permission mapping; a share of an OpenRegister folder by another user never carries re-share.",
+        "lines": [
+            [
+                "OCP\\Share\\Events\\BeforeShareCreatedEvent",
+                "OCA\\OpenRegister\\Listener\\PlatformShareRoutingListener"
+            ],
+            [
+                "OCP\\Share\\Events\\BeforeShareCreatedEvent",
+                "OCA\\OpenRegister\\Listener\\ObjectFolderReshareGuard"
+            ]
+        ]
+    },
+    "slotOccupants": {
+        "why": "A grant to a slot follows whoever holds the role, so the change of occupant, not the grant, is what goes on the trail (REQ-GSR-001).",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\PersonLinkedEvent",
+                "OCA\\OpenRegister\\Listener\\SlotOccupantAuditListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\PersonLinkUpdatedEvent",
+                "OCA\\OpenRegister\\Listener\\SlotOccupantAuditListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\PersonUnlinkedEvent",
+                "OCA\\OpenRegister\\Listener\\SlotOccupantAuditListener"
+            ]
+        ]
+    },
+    "generatedIdentifier": {
+        "why": "The generated identifier: issued on create, frozen on update.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+                "OCA\\OpenRegister\\Listener\\GeneratedIdentifierListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+                "OCA\\OpenRegister\\Listener\\GeneratedIdentifierListener"
+            ]
+        ]
+    },
+    "survivorship": {
+        "why": "The survivorship annotation: a declared golden record and its provenance, before persistence.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+                "OCA\\OpenRegister\\Listener\\SurvivorshipRecomputeListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+                "OCA\\OpenRegister\\Listener\\SurvivorshipRecomputeListener"
+            ]
+        ]
+    },
+    "codedValueValidation": {
+        "why": "Code-list lifecycle: validity window, leaf-only and exclusive groups, refused at write time.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+                "OCA\\OpenRegister\\Listener\\CodedValueValidationListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+                "OCA\\OpenRegister\\Listener\\CodedValueValidationListener"
+            ]
+        ]
+    },
+    "conceptDeleteGuard": {
+        "why": "A code-list value the product defines, or one objects still hold, refuses its delete.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
+                "OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener"
+            ]
+        ]
+    },
+    "objectStateDeleteGuard": {
+        "why": "An object in a state that forbids it refuses its delete.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
+                "OCA\\OpenRegister\\Listener\\ObjectStateDeleteGuardListener"
+            ]
+        ]
+    },
+    "stateDeleteGuard": {
+        "why": "An object in a lifecycle state that declares `refusesDelete: true` refuses its delete.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectDeletingEvent",
+                "OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
+            ]
+        ]
+    },
+    "stateLeavingGuard": {
+        "why": "A move takes the row away without a delete: a state that refuses delete refuses it there as well.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
+                "OCA\\OpenRegister\\Listener\\StateDeleteGuardListener"
+            ]
+        ]
+    },
+    "conceptLeavingGuard": {
+        "why": "A move takes the row away without a delete: a code-list value others hold is refused there as well.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectLeavingEvent",
+                "OCA\\OpenRegister\\Listener\\ConceptDeleteGuardListener"
+            ]
+        ]
+    },
+    "uniqueConstraints": {
+        "why": "Named uniqueness constraints: a `refuse` constraint stops the write, a `report` one records the breach. The listener's interface is bound in uniqueConstraints(), so only Core names the listener class.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectCreatingEvent",
+                "OCA\\OpenRegister\\Listener\\UniqueConstraintListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+                "OCA\\OpenRegister\\Listener\\UniqueConstraintListener"
+            ]
+        ]
+    },
+    "registerFilesShare": {
+        "why": "A register's share into Files follows its filesShare switch at once, not only at the daily reconcile.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\RegisterUpdatedEvent",
+                "OCA\\OpenRegister\\Listener\\RegisterFilesShareListener"
+            ]
+        ]
+    },
+    "identityGuard": {
+        "why": "A schema's identity values do not change once an object exists.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatingEvent",
+                "OCA\\OpenRegister\\Listener\\IdentityGuardListener"
+            ]
+        ]
+    },
+    "grantableRights": {
+        "why": "The cached menu of grantable rights is dropped on any schema write.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\SchemaCreatedEvent",
+                "OCA\\OpenRegister\\Listener\\GrantableRightsInvalidationListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\SchemaUpdatedEvent",
+                "OCA\\OpenRegister\\Listener\\GrantableRightsInvalidationListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\SchemaDeletedEvent",
+                "OCA\\OpenRegister\\Listener\\GrantableRightsInvalidationListener"
+            ]
+        ]
+    },
+    "facetCache": {
+        "why": "Facet freshness on every object write (openregister#3560).",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+                "OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+                "OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
+                "OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
+                "OCA\\OpenRegister\\Listener\\FacetCacheInvalidationListener"
+            ]
+        ]
+    },
+    "searchIndex": {
+        "why": "Keep the unified search index current on every object write (unified-search-index-table 1.2).",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectCreatedEvent",
+                "OCA\\OpenRegister\\Listener\\SearchIndexListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectUpdatedEvent",
+                "OCA\\OpenRegister\\Listener\\SearchIndexListener"
+            ],
+            [
+                "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
+                "OCA\\OpenRegister\\Listener\\SearchIndexListener"
+            ]
+        ]
+    },
+    "stateHistory": {
+        "why": "A transition becomes an interval a history filter can join.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectTransitionedEvent",
+                "OCA\\OpenRegister\\Listener\\StateHistoryProjectionListener"
+            ]
+        ]
+    },
+    "objectCleanup": {
+        "why": "The notes and tasks of a deleted object are cleaned up.",
+        "lines": [
+            [
+                "OCA\\OpenRegister\\Event\\ObjectDeletedEvent",
+                "OCA\\OpenRegister\\Listener\\ObjectCleanupListener"
+            ]
+        ]
+    }
+}

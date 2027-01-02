@@ -81,6 +81,8 @@ use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
+use OCA\OpenRegister\Service\Object\DeletionCaller;
+use OCA\OpenRegister\Service\Object\DeletionLookup;
 use OCA\OpenRegister\Service\Object\DeletionOptions;
 use OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards;
 use OCA\OpenRegister\Service\Object\DeletionRequest;
@@ -5317,11 +5319,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schema: $this->currentSchema,
             uuid: $request->uuid,
             options: new DeletionOptions(
-                scoped: $request->scoped,
-                preResolved: $row,
+                lookup: new DeletionLookup(scoped: $request->scoped, preResolved: $row),
                 permanent: $permanent,
-                actingUserId: $request->actingUserId(),
-                reach: $request->reach
+                caller: new DeletionCaller(actingUserId: $request->actingUserId(), reach: $request->reach)
             )
         );
     }//end deletionRequest()
@@ -5855,7 +5855,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 register: $this->currentRegister,
                 schema: $schema,
                 uuid: $request->uuid,
-                options: new DeletionOptions(scoped: $request->scoped)
+                options: new DeletionOptions(lookup: new DeletionLookup(scoped: $request->scoped))
             ),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
@@ -8807,7 +8807,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
                 register: $scope['register'],
                 schema: $scope['schema'],
                 uuid: $scope['uuid'],
-                options: new DeletionOptions(preResolved: $scope['preResolved'], permanent: $scope['draft'])
+                options: new DeletionOptions(lookup: new DeletionLookup(preResolved: $scope['preResolved']), permanent: $scope['draft'])
             ),
             _rbac: $run['_rbac'],
             _multitenancy: $run['_multitenancy']

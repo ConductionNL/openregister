@@ -214,7 +214,7 @@ class ReferentialIntegrityServiceBranchTest extends TestCase {
 
 		$result = $this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: 'my-schema', organisationId: 'org-1')
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: 'my-schema'), organisationId: 'org-1')
 		);
 
 		$this->assertSame(['retained' => []], $result);

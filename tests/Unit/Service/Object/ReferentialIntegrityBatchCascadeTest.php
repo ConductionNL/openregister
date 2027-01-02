@@ -268,7 +268,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: 'root-slug', organisationId: 'org-1')
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: 'root-slug'), organisationId: 'org-1')
 		);
 
 		// Deletion attribution metadata shape (deletedBy/deletedAt/objectId/organisation).
@@ -339,7 +339,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$this->analysisWithCascade([$this->target('uuid-1', 'refA'), $this->target('uuid-2', 'refB')]),
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: 'root-slug', organisationId: 'org-1')
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: 'root-slug'), organisationId: 'org-1')
 		);
 
 		$this->assertEqualsCanonicalizing(['uuid-1', 'uuid-2'], $softDeleted);
@@ -390,7 +390,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 
 		// Reversed target order: refB first.
@@ -460,7 +460,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: 'root-slug', organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: 'root-slug'), organisationId: null)
 		);
 	}//end testBatchMissFallsBackPerObjectForThatTargetOnly()
 
@@ -495,7 +495,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testResolveFailureFallsBackEntirely()
 
@@ -523,7 +523,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$this->analysisWithCascade([$this->target('uuid-1'), $this->target('uuid-2')]),
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testARefusedTargetStopsTheBatchedCascade()
 
@@ -545,7 +545,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		try {
 			$this->service->applyDeletionActions(
 				analysis: $this->analysisWithCascade(targets: [$this->target(uuid: 'uuid-1')]),
-				origin: new CascadeDeleteOrigin(userId: 'bob', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+				origin: new CascadeDeleteOrigin(userId: 'bob', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 			);
 			$this->fail('The cascade should be refused.');
 		} catch (HookStoppedException $refusal) {
@@ -575,7 +575,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$this->analysisWithCascade([$this->target('uuid-1')]),
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testARefusalInThePerObjectFallbackIsNotSwallowed()
 
@@ -626,7 +626,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: 'root-slug', organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: 'root-slug'), organisationId: null)
 		);
 
 		$this->assertSame([[['uuid-d'], false], [['uuid-b'], false], [['uuid-c', 'uuid-a'], false]], $deletes);
@@ -687,7 +687,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testBatchWriteFailureFallsBackEntirely()
 
@@ -730,7 +730,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testHookSkippedTargetIsNotRetriedPerObject()
 
@@ -766,7 +766,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		// Should not throw.
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testAuditInsertFailureIsFailSoft()
 
@@ -814,7 +814,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 		// Should not throw.
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testRowBuildFailureSkipsOnlyThatRow()
 
@@ -863,7 +863,7 @@ class ReferentialIntegrityBatchCascadeTest extends TestCase {
 
 		$this->service->applyDeletionActions(
 			$analysis,
-			new CascadeDeleteOrigin(userId: 'admin', cascadeSource: 'root-uuid', triggerSchemaSlug: null, organisationId: null)
+			new CascadeDeleteOrigin(userId: 'admin', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: null), organisationId: null)
 		);
 	}//end testSetNullDoesNotUseBatchedCascadeMachinery()
 	/**

@@ -140,56 +140,6 @@ class FileSettingsHandler implements
 	public const REQUIRE_REVIEW_KEY = AnonymisationSettingsForm::REQUIRE_REVIEW_KEY;
 
 	/**
-	 * The file settings returned when none are stored, and the default of every key on update.
-	 *
-	 * The enabled file types are LLPhant-friendly: native PHP support plus common
-	 * library-based formats. extractionScope is none, all, folders or objects;
-	 * textExtractor llphant or dolphin; extractionMode background, immediate or
-	 * manual. openAnonymiserSource is internal (the AppAPI ExApp) or external (an
-	 * operator URL); an empty openAnonymiserUsername sends no credentials.
-	 * entityRecognitionMethod is regex, presidio, openanonymiser, llm or hybrid,
-	 * or auto: an internal "not yet configured" marker resolved at state-query
-	 * time to the recommended backend, never shown as a UI option.
-	 * openAnonymiserPasswordSet is filled in on every read, and the archive
-	 * bounds by fileDefaults(): their defaults are Files' rule.
-	 *
-	 * @var array<string, mixed>
-	 */
-	private const FILE_DEFAULTS = [
-		'vectorizationEnabled' => false,
-		'provider' => null,
-		'chunkingStrategy' => 'RECURSIVE_CHARACTER',
-		'chunkSize' => 1000,
-		'chunkOverlap' => 200,
-		'enabledFileTypes' => ['txt', 'md', 'html', 'json', 'xml', 'csv', 'pdf', 'docx', 'doc', 'xlsx', 'xls'],
-		'ocrEnabled' => false,
-		self::TEXT_EXTRACTION_KEY => ['maxBytes' => ExtractionCeiling::DEFAULT_BYTES],
-		'extractionScope' => 'objects',
-		'textExtractor' => 'llphant',
-		'extractionMode' => 'background',
-		'batchSize' => 10,
-		'dolphinApiEndpoint' => '',
-		'dolphinApiKey' => '',
-		'presidioApiEndpoint' => '',
-		'openAnonymiserApiEndpoint' => '',
-		'openAnonymiserSource' => 'internal',
-		'openAnonymiserUsername' => '',
-		'openAnonymiserPasswordSet' => false,
-		'entityRecognitionEnabled' => false,
-		'entityRecognitionMethod' => 'auto',
-		self::ANONYMISATION_KEY => [
-			'confidenceThreshold' => self::DEFAULT_CONFIDENCE_THRESHOLD,
-			'capacityPolicy' => CapacityPolicy::DEFAULT,
-			'officialsSource' => null,
-			'personRegister' => null,
-			'personRegisterBoost' => PersonRegisterSource::DEFAULT_BOOST,
-			'placeRegister' => null,
-		],
-		self::ARCHIVE_KEY => null,
-		self::UPLOAD_KEY => ['partSizeBytes' => self::DEFAULT_PART_SIZE, 'sessionTtl' => self::DEFAULT_SESSION_TTL],
-	];
-
-	/**
 	 * Constructor for FileSettingsHandler
 	 *
 	 * The app id comes from AppIdentity::APP_ID (ADR-011 Rule 4).
@@ -231,14 +181,57 @@ class FileSettingsHandler implements
 	/**
 	 * The file settings returned when none are stored, and the default of every key on update.
 	 *
-	 * @return array<string, mixed> FILE_DEFAULTS with the archive bounds' defaults.
+	 * The plain values are read from file-settings-defaults.json beside this class; the blocks whose
+	 * defaults other classes own (text extraction ceiling, anonymisation, upload, archive bounds) are
+	 * filled in here, in the file's key order.
+	 *
+	 * The enabled file types are LLPhant-friendly: native PHP support plus common
+	 * library-based formats. extractionScope is none, all, folders or objects;
+	 * textExtractor llphant or dolphin; extractionMode background, immediate or
+	 * manual. openAnonymiserSource is internal (the AppAPI ExApp) or external (an
+	 * operator URL); an empty openAnonymiserUsername sends no credentials.
+	 * entityRecognitionMethod is regex, presidio, openanonymiser, llm or hybrid,
+	 * or auto: an internal "not yet configured" marker resolved at state-query
+	 * time to the recommended backend, never shown as a UI option.
+	 * openAnonymiserPasswordSet is filled in on every read, and the archive
+	 * bounds by fileDefaults(): their defaults are Files' rule.
+	 *
+	 * @return array<string, mixed> The defaults, with the archive bounds' defaults.
+	 *
+	 * @spec exclude handler plumbing: the defaults moved into JSON, not a capability of its own
 	 */
 	private function fileDefaults(): array {
-		$defaults = self::FILE_DEFAULTS;
-		$defaults[self::ARCHIVE_KEY] = $this->rules()->archiveDefaults();
+		static $plain = null;
+		$plain ??= json_decode((string) file_get_contents(__DIR__ . '/file-settings-defaults.json'), true, 4, JSON_THROW_ON_ERROR);
 
-		return $defaults;
+		return array_replace(
+			$plain,
+			[
+				self::TEXT_EXTRACTION_KEY => ['maxBytes' => ExtractionCeiling::DEFAULT_BYTES],
+				self::ANONYMISATION_KEY => self::anonymisationDefaults(),
+				self::ARCHIVE_KEY => $this->rules()->archiveDefaults(),
+				self::UPLOAD_KEY => ['partSizeBytes' => self::DEFAULT_PART_SIZE, 'sessionTtl' => self::DEFAULT_SESSION_TTL],
+			]
+		);
 	}//end fileDefaults()
+
+	/**
+	 * The anonymisation block's defaults.
+	 *
+	 * @return array<string, mixed> Confidence threshold, capacity policy and the register sources.
+	 *
+	 * @spec exclude handler plumbing: the defaults moved into JSON, not a capability of its own
+	 */
+	private static function anonymisationDefaults(): array {
+		return [
+			'confidenceThreshold' => self::DEFAULT_CONFIDENCE_THRESHOLD,
+			'capacityPolicy' => CapacityPolicy::DEFAULT,
+			'officialsSource' => null,
+			'personRegister' => null,
+			'personRegisterBoost' => PersonRegisterSource::DEFAULT_BOOST,
+			'placeRegister' => null,
+		];
+	}//end anonymisationDefaults()
 
 	/**
 	 * Get File Management settings only.
