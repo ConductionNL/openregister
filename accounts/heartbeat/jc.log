@@ -3073,3 +3073,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T13:09:53Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:15:43Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:29:22Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:33:02Z jc-1 end ConductionNL/openregister#23809 first slice in PR #24652 (refs); tables#165 found empty diff, commented
+- 2027-01-02T13:33:02Z jc-1 run-end 45m reason:other: context/time used on one review (empty diff) and the first slice of openregister#23809 stories:ConductionNL/openregister#23809
