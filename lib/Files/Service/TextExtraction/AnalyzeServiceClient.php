@@ -310,7 +310,7 @@ class AnalyzeServiceClient {
 			return null;
 		}
 
-		$call = new AnalyzeCall(url: $url, requestBody: [], serviceName: 'OpenAnonymiser', extraHeaders: $extraHeaders);
+		$call = new AnalyzeCall(endpoint: new AnalyzeEndpoint(url: $url, serviceName: 'OpenAnonymiser', extraHeaders: $extraHeaders), requestBody: []);
 		try {
 			$response = $clientService->newClient()->get($url, $this->analyzeGetOptions(call: $call));
 		} catch (Exception $e) {

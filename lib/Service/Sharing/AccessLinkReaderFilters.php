@@ -25,9 +25,10 @@ namespace OCA\OpenRegister\Service\Sharing;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\PropertyAccessInterface;
 use OCA\OpenRegister\Kernel\Contracts\Notifications\ObjectTimelineInterface;
+use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 
 /**
- * The rules an access link reader applies: schema resolution, property RBAC and the public timeline.
+ * The rules an access link reader applies: schema resolution, property RBAC, the public timeline and explicit-reveal masking.
  *
  * @spec openspec/specs/public-access-links/spec.md
  */
@@ -35,9 +36,10 @@ final class AccessLinkReaderFilters {
 	/**
 	 * Bundle the collaborators.
 	 *
-	 * @param SchemaMapperInterface   $schemas    Resolves the schema whose rules apply.
-	 * @param PropertyAccessInterface $properties Strips the properties the reader may not see.
-	 * @param ObjectTimelineInterface $timeline   Reads and projects the public half of the timeline.
+	 * @param SchemaMapperInterface         $schemas    Resolves the schema whose rules apply.
+	 * @param PropertyAccessInterface       $properties Strips the properties the reader may not see.
+	 * @param ObjectTimelineInterface       $timeline   Reads and projects the public half of the timeline.
+	 * @param ExplicitRevealMaskerInterface $masks      Masks the explicit-reveal values a link never reveals.
 	 *
 	 * @spec openspec/specs/public-access-links/spec.md
 	 */
@@ -45,6 +47,7 @@ final class AccessLinkReaderFilters {
 		public readonly SchemaMapperInterface $schemas,
 		public readonly PropertyAccessInterface $properties,
 		public readonly ObjectTimelineInterface $timeline,
+		public readonly ExplicitRevealMaskerInterface $masks,
 	) {
 	}//end __construct()
 }//end class

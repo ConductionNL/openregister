@@ -39,11 +39,13 @@ use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterParser;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
@@ -269,8 +271,8 @@ class RelatedRowQueryGoldenTest extends TestCase {
 	#[DataProvider('clauses')]
 	public function testTheClauseRendersTheExactSql(string $engine, string $storage, string $direction, string $sql): void {
 		$rendered = (new RelatedRowExistsClause())->render(
-			filter: new RelatedRowFilter('cp', 'caseRef', $this->goldenConditions(storage: $storage), $direction),
-			subquery: new RelatedRowSubquery(target: new RelatedRowSqlTarget(engine: $engine, table: 'tbl', outerAlias: 't', storage: $storage),
+			filter: new RelatedRowFilter('cp', 'caseRef', $this->goldenConditions(storage: $storage), new RelatedRowLink($direction)),
+			subquery: new RelatedRowSubquery(target: new RelatedRowSqlTarget(engine: $engine, table: 'tbl', outerAlias: 't', layout: new RelatedRowStorage(shape: $storage)),
 			inner: new RelatedRowInnerRow(alias: 'r0', accessPredicate: 'r0.o = 1', parameterPrefix: 'p0'))
 		);
 
@@ -319,7 +321,7 @@ class RelatedRowQueryGoldenTest extends TestCase {
 			],
 			'blank predicate wins over unknown storage' => [
 				new RelatedRowFilter('cp', 'k', []),
-				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 't', storage: 'weird'),
+				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 't', layout: new RelatedRowStorage(shape: 'weird')),
 				'',
 				'A related-row subquery needs the access predicate for the related schema. '
 				. 'Without it the existence of rows the caller may not read decides which objects they see.',
@@ -332,7 +334,7 @@ class RelatedRowQueryGoldenTest extends TestCase {
 			],
 			'unknown storage' => [
 				new RelatedRowFilter('cp', 'k', []),
-				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 't', storage: 'weird'),
+				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 't', layout: new RelatedRowStorage(shape: 'weird')),
 				'x',
 				"No related-row SQL for storage 'weird'.",
 			],
@@ -344,7 +346,7 @@ class RelatedRowQueryGoldenTest extends TestCase {
 			],
 			'unknown operator on columns' => [
 				new RelatedRowFilter('cp', 'k', $like),
-				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 't', storage: 'columns'),
+				new RelatedRowSqlTarget(engine: 'pgsql', table: 'tbl', outerAlias: 't', layout: new RelatedRowStorage(shape: 'columns')),
 				'x',
 				"No SQL for operator 'like'.",
 			],
@@ -389,7 +391,7 @@ class RelatedRowQueryGoldenTest extends TestCase {
 	public function testAColumnComparisonIsQuotedPerEngine(): void {
 		$render = static fn (string $engine): string => (new RelatedRowExistsClause())->render(
 			filter: new RelatedRowFilter('cp', 'k', [['field' => 'v', 'operator' => 'gte', 'value' => '1']]),
-			subquery: new RelatedRowSubquery(target: new RelatedRowSqlTarget(engine: $engine, table: 'tbl', outerAlias: 't', storage: 'columns'),
+			subquery: new RelatedRowSubquery(target: new RelatedRowSqlTarget(engine: $engine, table: 'tbl', outerAlias: 't', layout: new RelatedRowStorage(shape: 'columns')),
 			inner: new RelatedRowInnerRow(alias: 'r0', accessPredicate: 'x', parameterPrefix: 'p'))
 		)['sql'];
 

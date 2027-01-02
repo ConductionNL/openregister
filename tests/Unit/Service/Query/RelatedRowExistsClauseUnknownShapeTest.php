@@ -24,11 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowBoundCondition;
+use OCA\OpenRegister\Service\Query\RelatedRowComparison;
 use OCA\OpenRegister\Service\Query\RelatedRowColumnSql;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowField;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -71,7 +73,7 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 	public function testANumericComparisonOnAnUnknownEngineIsRefused(): void {
 		$this->assertRefused(
 			'numericComparison',
-			['engine' => 'sqlite', 'bound' => new RelatedRowBoundCondition('r.age', 'p0', 'gt', 3)],
+			['engine' => 'sqlite', 'bound' => new RelatedRowBoundCondition('r.age', 'p0', new RelatedRowComparison('gt', 3))],
 			"No related-row SQL for engine 'sqlite'."
 		);
 	}//end testANumericComparisonOnAnUnknownEngineIsRefused()
@@ -82,7 +84,7 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownStorageIsRefused(): void {
-		$target = new RelatedRowSqlTarget(RelatedRowExistsClause::ENGINE_POSTGRES, 'oc_t', 'o', 'blob');
+		$target = new RelatedRowSqlTarget(RelatedRowExistsClause::ENGINE_POSTGRES, 'oc_t', 'o', new RelatedRowStorage('blob'));
 		$field = new RelatedRowField('r', 'name');
 
 		$this->assertRefused('field', ['target' => $target, 'field' => $field], "No related-row SQL for storage 'blob'.", RelatedRowColumnSql::class);
@@ -95,7 +97,7 @@ final class RelatedRowExistsClauseUnknownShapeTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownEngineIsRefusedForListsAndJsonFields(): void {
-		$target = new RelatedRowSqlTarget('sqlite', 'oc_t', 'o', RelatedRowExistsClause::STORAGE_JSON);
+		$target = new RelatedRowSqlTarget('sqlite', 'oc_t', 'o', new RelatedRowStorage(RelatedRowExistsClause::STORAGE_JSON));
 		$field = new RelatedRowField('r', 'tags');
 
 		$inner = new RelatedRowInnerRow(alias: 'i', accessPredicate: '1 = 1', parameterPrefix: 'rr0');

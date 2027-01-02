@@ -270,8 +270,7 @@ final class RelatedRowExistsClause {
 		return new RelatedRowBoundCondition(
 			left: $this->columnSql()->field(target: $subquery->target, field: $subquery->innerField(name: $condition['field'])),
 			placeholder: (string) $condition['placeholder'],
-			operator: $condition['operator'],
-			value: $condition['value'],
+			comparison: new RelatedRowComparison(operator: $condition['operator'], value: $condition['value']),
 			field: (string) $condition['field']
 		);
 	}//end boundCondition()

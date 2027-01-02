@@ -59,11 +59,11 @@ use Psr\Log\LoggerInterface;
 class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 
 	/**
-	 * Runs the pushed-down aggregations once the source and connection are resolved.
+	 * Computes the pushed-down aggregation metrics.
 	 *
-	 * @var DbalAggregator
+	 * @var DbalMetricReader
 	 */
-	private readonly DbalAggregator $aggregator;
+	private readonly DbalMetricReader $metrics;
 
 	/**
 	 * Resolves a schema's configured database source and its scalar columns.
@@ -149,9 +149,15 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 		$this->sourceConfig = new DbalSourceConfig();
 		$this->connector    = new DbalSourceConnector(connectionFactory: $connectionFactory, breakers: $guards->breakers);
 		$this->resolver     = new DbalSourceResolver(sources: $sources, config: $this->sourceConfig, logger: $logger);
-		$this->aggregator   = new DbalAggregator(logger: $logger);
 		$this->initWrites();
 		$this->initReads(guards: $guards, logger: $logger);
+		$this->metrics = new DbalMetricReader(
+			resolver: $this->resolver,
+			connector: $this->connector,
+			selects: $this->selects,
+			reader: $this->reader,
+			aggregator: new DbalAggregator(logger: $logger)
+		);
 	}//end __construct()
 
 	/**
@@ -495,73 +501,8 @@ class DbalObjectSourceProvider implements WritableObjectSourceProvider {
 	 * @spec openspec/specs/dbal-virtual-registers/spec.md
 	 */
 	public function aggregateMetric(DbalObjectRef $ref, DbalMetricRequest $request): ?array {
-		$context = $this->aggregationContext(ref: $ref, request: $request);
-		if ($context === null) {
-			return null;
-		}
-
-		$aggregation = new DbalAggregation(metric: $request->metric, field: $request->field, filter: $request->filter, columns: $context[1]);
-		$connection  = $this->aggregationConnection(source: $context[0], aggregation: $aggregation);
-		if ($connection === null) {
-			return null;
-		}
-
-		$target = new DbalTarget(connection: $connection, ref: $ref, columns: $context[1]);
-		$query  = $this->aggregationQuery(target: $target, aggregation: $aggregation);
-
-		return $this->reader->readThrough(target: $target, read: fn (): ?array => $this->aggregator->run(query: $query, shape: $request->shape));
+		return $this->metrics->read(ref: $ref, request: $request);
 	}//end aggregateMetric()
-
-	/**
-	 * The source and columns an aggregation reads, or null for an unsupported metric or an unresolvable source.
-	 *
-	 * @param DbalObjectRef     $ref     The register, schema and dbal-source configuration.
-	 * @param DbalMetricRequest $request The metric, field, filter and result shape.
-	 *
-	 * @return array{0: SourceInterface, 1: array<int, string>}|null [source, columns] or null.
-	 */
-	private function aggregationContext(DbalObjectRef $ref, DbalMetricRequest $request): ?array {
-		if (in_array($request->metric, ['count', 'sum', 'avg', 'min', 'max'], true) === false) {
-			return null;
-		}
-
-		return $this->resolver->resolveContext(config: $ref->config, schema: $ref->schema);
-	}//end aggregationContext()
-
-	/**
-	 * The aggregation query on an opened table.
-	 *
-	 * @param DbalTarget      $target      The opened table.
-	 * @param DbalAggregation $aggregation The metric, field, filter and columns.
-	 *
-	 * @return DbalAggregationQuery The aggregator's query.
-	 */
-	private function aggregationQuery(DbalTarget $target, DbalAggregation $aggregation): DbalAggregationQuery {
-		$table = $this->selects->fromExpression(connection: $target->connection, config: $target->ref->config);
-
-		return $this->aggregator->query(from: new DbalFromClause(connection: $target->connection, table: $table), aggregation: $aggregation);
-	}//end aggregationQuery()
-
-	/**
-	 * The connection an aggregation runs on, once its value field is known to be a column.
-	 *
-	 * The value field is checked before connecting, so a misconfigured field
-	 * answers null without touching the external database.
-	 *
-	 * @param SourceInterface $source      The backing database source.
-	 * @param DbalAggregation $aggregation The metric, field, filter and columns.
-	 *
-	 * @return Connection|null Null when the field is not a column or the driver is missing.
-	 *
-	 * @throws DbalObjectSourceException When the external database is unreachable.
-	 */
-	private function aggregationConnection(SourceInterface $source, DbalAggregation $aggregation): ?Connection {
-		if ($aggregation->lacksValueField() === true) {
-			return null;
-		}
-
-		return $this->connector->connectUnlessDriverMissing(source: $source);
-	}//end aggregationConnection()
 
 	/**
 	 * Map a fetched row onto a non-persisted virtual ObjectEntity.

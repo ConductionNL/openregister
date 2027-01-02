@@ -44,14 +44,10 @@ use OCA\OpenRegister\Repair\Support\DoriathRegistrationServices;
 use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\Credential\DoriathCredentialKeys;
 use OCA\OpenRegister\Support\FleetAppId;
-use OCP\App\IAppManager;
-use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
-use OCP\Security\ICredentialsManager;
 use OCP\Server;
 use OpenSSLAsymmetricKey;
-use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
 
@@ -99,47 +95,15 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 	private const APPLICATION_NAME = 'openregister';
 
 	/**
-	 * Probes whether the doriath app is enabled.
-	 *
-	 * @var IAppManager
-	 */
-	private readonly IAppManager $appManager;
-
-	/**
-	 * Persists the application UUID + public key PEM.
-	 *
-	 * @var IAppConfig
-	 */
-	private readonly IAppConfig $appConfig;
-
-	/**
-	 * Holds OR's private key (system-scoped).
-	 *
-	 * @var ICredentialsManager
-	 */
-	private readonly ICredentialsManager $credentialsManager;
-
-	/**
-	 * Secret-free diagnostics.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param DoriathRegistrationServices $services The app manager and the credentials store.
 	 * @param RepairRuntime               $runtime  The app config holding the application UUID and public key, and the logger.
 	 */
 	public function __construct(
-		DoriathRegistrationServices $services,
-		RepairRuntime $runtime,
+		private readonly DoriathRegistrationServices $services,
+		private readonly RepairRuntime $runtime,
 	) {
-		$this->appManager = $services->appManager;
-		$this->appConfig = $runtime->config;
-		$this->credentialsManager = $services->credentialsManager;
-		$this->logger = $runtime->logger;
 	}//end __construct()
 
 	/**
@@ -172,7 +136,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 
 			$this->register(output: $output);
 		} catch (Throwable $e) {
-			$this->logger->warning('[RegisterOpenRegisterWithDoriath] self-registration failed: ' . $e->getMessage());
+			$this->runtime->logger->warning('[RegisterOpenRegisterWithDoriath] self-registration failed: ' . $e->getMessage());
 			$output->warning('Doriath self-registration skipped: ' . $e->getMessage());
 		}
 	}//end run()
@@ -220,7 +184,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 		// on beta/main. `isEnabledForUser('doriath')` on a keepiq instance
 		// returns FALSE rather than erroring, so this gate silently reported
 		// "no credential app" on every migrated instance.
-		if (FleetAppId::isEnabledForUser($this->appManager, self::CREDENTIAL_APP) === false) {
+		if (FleetAppId::isEnabledForUser($this->services->appManager, self::CREDENTIAL_APP) === false) {
 			return false;
 		}
 
@@ -239,7 +203,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function isRegistrationLive(): bool {
-		$applicationId = $this->appConfig->getValueString(
+		$applicationId = $this->runtime->config->getValueString(
 			'openregister',
 			DoriathCredentialKeys::APP_CONFIG_APPLICATION_ID,
 			''
@@ -272,7 +236,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 			$applicationService->get($applicationId, '', true);
 			return true;
 		} catch (Throwable $e) {
-			$this->logger->info(
+			$this->runtime->logger->info(
 				'[RegisterOpenRegisterWithDoriath] persisted application UUID is stale — re-registering',
 				['error' => $e->getMessage()]
 			);
@@ -296,7 +260,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 
 		// SYSTEM scope (userId = '') — the CredentialAppTokenService idiom. The
 		// private key exists ONLY here; IAppConfig gets public material only.
-		$this->credentialsManager->store('', DoriathCredentialKeys::PRIVATE_KEY_ID, $privatePem);
+		$this->services->credentialsManager->store('', DoriathCredentialKeys::PRIVATE_KEY_ID, $privatePem);
 
 		$csrPem = $this->generateCsr(keyResource: $keyResource);
 
@@ -350,12 +314,12 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 	 * @spec openspec/specs/credential-broker/spec.md
 	 */
 	private function persistRegistration(string $applicationId, string $publicPem): void {
-		$this->appConfig->setValueString(
+		$this->runtime->config->setValueString(
 			'openregister',
 			DoriathCredentialKeys::APP_CONFIG_APPLICATION_ID,
 			$applicationId
 		);
-		$this->appConfig->setValueString(
+		$this->runtime->config->setValueString(
 			'openregister',
 			DoriathCredentialKeys::APP_CONFIG_PUBLIC_KEY_PEM,
 			$publicPem
@@ -480,7 +444,7 @@ class RegisterOpenRegisterWithDoriath implements IRepairStep {
 		try {
 			return Server::get($className);
 		} catch (Throwable $e) {
-			$this->logger->warning(
+			$this->runtime->logger->warning(
 				'[RegisterOpenRegisterWithDoriath] failed to resolve Doriath ApplicationService',
 				['error' => $e->getMessage()]
 			);

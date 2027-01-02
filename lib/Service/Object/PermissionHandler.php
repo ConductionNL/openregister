@@ -90,6 +90,7 @@ use OCA\OpenRegister\Service\Rbac\BreakGlassDeclaration;
 use OCA\OpenRegister\Service\Rbac\BreakGlassService;
 use OCA\OpenRegister\Service\Rbac\PartyRelationshipGrantResolver;
 use OCA\OpenRegister\Service\Rbac\ProvenanceOptions;
+use OCA\OpenRegister\Service\Rbac\ProvenanceParty;
 use OCA\OpenRegister\Service\Rbac\ProvenanceResolver;
 use OCA\OpenRegister\Service\Rbac\StagedDenial;
 use OCA\OpenRegister\Service\Rbac\RoleBlockExpander;
@@ -2412,8 +2413,10 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			blocks: $this->provenanceBlocks(schema: $request->schema, object: $request->object),
 			denials: $this->provenanceDenials(request: $request, cascaded: $cascaded),
 			enforced: $this->denyEnforcementMode()->enforces(),
-			heldSlots: $this->provenanceHeldSlots(request: $request, userId: $userId),
-			relationships: $this->provenanceRelationships(request: $request, userId: $userId)
+			party: new ProvenanceParty(
+				heldSlots: $this->provenanceHeldSlots(request: $request, userId: $userId),
+				relationships: $this->provenanceRelationships(request: $request, userId: $userId)
+			)
 		);
 	}//end provenanceOptions()
 

@@ -38,6 +38,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicOrganizationHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicRbacHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerOptions;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
@@ -264,7 +265,7 @@ class MagicMetadataColumnHealerTest extends TestCase {
 			sql: new MagicTableSql(db: $this->db, config: $this->createMock(IConfig::class), logger: $this->logger),
 			appConfig: $this->createMock(IAppConfig::class),
 			magicMapper: $this->magicMapper,
-			metadataColumns: $healer
+			options: new MagicTableHandlerOptions(metadataColumns: $healer)
 		);
 	}//end tableHandler()
 

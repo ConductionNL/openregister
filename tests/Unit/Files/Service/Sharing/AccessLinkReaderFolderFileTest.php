@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Db\StoredEntity;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionStore;
+use OCA\OpenRegister\Files\Service\Sharing\AccessLinkFileFinder;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReader;
 use OCA\OpenRegister\Files\Service\Sharing\AccessLinkReaderSources;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
@@ -122,13 +123,20 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 		return new AccessLinkReader(
 			sources: new AccessLinkReaderSources(
 				objects: $this->objects,
-				subjects: new AccessLinkSubject(),
-				restrictions: $this->restrictions,
-				files: $files
+				subjects: new AccessLinkSubject()
 			),
-			filters: new AccessLinkReaderFilters(schemas: $schemas, properties: $properties, timeline: $timeline),
-			logger: new NullLogger(),
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			filters: new AccessLinkReaderFilters(
+				schemas: $schemas,
+				properties: $properties,
+				timeline: $timeline,
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			),
+			fileFinder: new AccessLinkFileFinder(
+				logger: new NullLogger(),
+				files: $files,
+				restrictions: $this->restrictions
+			),
+			logger: new NullLogger()
 		);
 	}//end reader()
 
@@ -236,16 +244,19 @@ class AccessLinkReaderFolderFileTest extends TestCase {
 		$reader = new AccessLinkReader(
 			sources: new AccessLinkReaderSources(
 				objects: $this->objects,
-				subjects: new AccessLinkSubject(),
-				files: $this->files
+				subjects: new AccessLinkSubject()
 			),
 			filters: new AccessLinkReaderFilters(
 				schemas: $this->createMock(SchemaMapper::class),
 				properties: $this->createMock(PropertyRbacHandler::class),
-				timeline: $this->createMock(ObjectTimelineInterface::class)
+				timeline: $this->createMock(ObjectTimelineInterface::class),
+				masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
 			),
-			logger: new NullLogger(),
-			masks: new \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks()
+			fileFinder: new AccessLinkFileFinder(
+				logger: new NullLogger(),
+				files: $this->files
+			),
+			logger: new NullLogger()
 		);
 		$this->files->method('getFiles')->willThrowException(new RuntimeException('no folder'));
 

@@ -9,6 +9,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -208,7 +209,7 @@ class MagicTableHandlerTest extends TestCase {
 			sql: new MagicTableSql(db: $this->db, config: $this->createMock(IConfig::class), logger: $this->logger),
 			appConfig: $this->appConfig,
 			magicMapper: $this->magicMapper,
-			catalogue: $catalogue
+			options: new MagicTableHandlerOptions(catalogue: $catalogue)
 		);
 	}//end handlerWith()
 
@@ -245,8 +246,7 @@ class MagicTableHandlerTest extends TestCase {
 				'sql' => new MagicTableSql(db: $this->db, config: $this->createMock(IConfig::class), logger: $this->logger),
 				'appConfig' => $this->appConfig,
 				'magicMapper' => $this->magicMapper,
-				'metadataColumns' => null,
-				'catalogue' => $catalogue,
+				'options' => new MagicTableHandlerOptions(catalogue: $catalogue),
 			])
 			->onlyMethods(['syncTableForRegisterSchema'])
 			->getMock();

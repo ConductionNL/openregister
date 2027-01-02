@@ -151,18 +151,11 @@ final class ReportMetricExpression {
 	private array $tree;
 
 	/**
-	 * The tokens while parsing.
+	 * The parser's place in the tokens, while parsing.
 	 *
-	 * @var array<int, array{0: string, 1: string}>
+	 * @var ReportMetricCursor
 	 */
-	private array $tokens = [];
-
-	/**
-	 * The parser's position in the tokens.
-	 *
-	 * @var int
-	 */
-	private int $position = 0;
+	private ReportMetricCursor $cursor;
 
 	/**
 	 * Parse an expression, refusing anything outside the grammar.
@@ -176,12 +169,9 @@ final class ReportMetricExpression {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ReportMetricTokens is a stateless tokenizer over its argument; there is nothing to inject.
 	 */
 	public function __construct(string $expression) {
-		$this->tokens = ReportMetricTokens::of(expression: $expression);
-		$this->position = 0;
-		$this->tree = $this->parseExpression();
-		if ($this->position !== count($this->tokens)) {
-			throw new InvalidArgumentException(sprintf('Unexpected "%s" in the metric expression', $this->tokens[$this->position][1]));
-		}
+		$this->cursor = new ReportMetricCursor(tokens: ReportMetricTokens::of(expression: $expression));
+		$this->tree   = $this->parseExpression();
+		$this->cursor->assertEnd();
 	}//end __construct()
 
 	/**
@@ -221,77 +211,6 @@ final class ReportMetricExpression {
 	}//end groupedValues()
 
 	/**
-	 * The next token, or null at the end.
-	 *
-	 * @return array{0: string, 1: string}|null
-	 */
-	private function peek(): ?array {
-		return ($this->tokens[$this->position] ?? null);
-	}//end peek()
-
-	/**
-	 * Take the next token when it is this operator.
-	 *
-	 * @param string $operator The operator.
-	 *
-	 * @return bool Whether it was taken.
-	 */
-	private function accept(string $operator): bool {
-		if ($this->peek() !== ['op', $operator]) {
-			return false;
-		}
-
-		$this->position++;
-		return true;
-	}//end accept()
-
-	/**
-	 * Take the next token when it is of one of these kinds.
-	 *
-	 * @param array<int, string> $kinds The kinds.
-	 *
-	 * @return string|null The token's text, or null when it was not taken.
-	 */
-	private function acceptKind(array $kinds): ?string {
-		$next = $this->peek();
-		if (in_array(($next[0] ?? null), $kinds, true) === false) {
-			return null;
-		}
-
-		$this->position++;
-		return $next[1];
-	}//end acceptKind()
-
-	/**
-	 * Take the next token, which must be of one of these kinds.
-	 *
-	 * @param array<int, string> $kinds   The kinds.
-	 * @param string             $message The refusal when it is something else.
-	 *
-	 * @return string The token's text.
-	 *
-	 * @throws InvalidArgumentException When it is something else.
-	 */
-	private function take(array $kinds, string $message): string {
-		return $this->acceptKind(kinds: $kinds) ?? throw new InvalidArgumentException($message);
-	}//end take()
-
-	/**
-	 * Take the next token, which must be this operator.
-	 *
-	 * @param string $operator The operator.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When it is something else.
-	 */
-	private function expect(string $operator): void {
-		if ($this->accept(operator: $operator) === false) {
-			throw new InvalidArgumentException(sprintf('The metric expression expects "%s"', $operator));
-		}
-	}//end expect()
-
-	/**
 	 * Parse `term (("+" | "-") term)*`.
 	 *
 	 * @return array<string, mixed>
@@ -299,12 +218,12 @@ final class ReportMetricExpression {
 	private function parseExpression(): array {
 		$node = $this->parseTerm();
 		while (true) {
-			if ($this->accept(operator: '+') === true) {
+			if ($this->cursor->accept(operator: '+') === true) {
 				$node = ['op' => '+', 'left' => $node, 'right' => $this->parseTerm()];
 				continue;
 			}
 
-			if ($this->accept(operator: '-') === true) {
+			if ($this->cursor->accept(operator: '-') === true) {
 				$node = ['op' => '-', 'left' => $node, 'right' => $this->parseTerm()];
 				continue;
 			}
@@ -321,12 +240,12 @@ final class ReportMetricExpression {
 	private function parseTerm(): array {
 		$node = $this->parseFactor();
 		while (true) {
-			if ($this->accept(operator: '*') === true) {
+			if ($this->cursor->accept(operator: '*') === true) {
 				$node = ['op' => '*', 'left' => $node, 'right' => $this->parseFactor()];
 				continue;
 			}
 
-			if ($this->accept(operator: '/') === true) {
+			if ($this->cursor->accept(operator: '/') === true) {
 				$node = ['op' => '/', 'left' => $node, 'right' => $this->parseFactor()];
 				continue;
 			}
@@ -348,12 +267,12 @@ final class ReportMetricExpression {
 			return $node;
 		}
 
-		$number = $this->acceptKind(kinds: ['number']);
+		$number = $this->cursor->acceptKind(kinds: ['number']);
 		if ($number !== null) {
 			return ['number' => (float)$number];
 		}
 
-		$name = $this->take(kinds: ['name'], message: 'The metric expression ends where a value was expected');
+		$name = $this->cursor->take(kinds: ['name'], message: 'The metric expression ends where a value was expected');
 
 		return $this->parseCall(name: $name);
 	}//end parseFactor()
@@ -366,13 +285,13 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When the bracketed expression does not parse.
 	 */
 	private function parsePrefixed(): ?array {
-		if ($this->accept(operator: '(') === true) {
+		if ($this->cursor->accept(operator: '(') === true) {
 			$node = $this->parseExpression();
-			$this->expect(operator: ')');
+			$this->cursor->expect(operator: ')');
 			return $node;
 		}
 
-		if ($this->accept(operator: '-') === true) {
+		if ($this->cursor->accept(operator: '-') === true) {
 			return ['op' => '-', 'left' => ['number' => 0.0], 'right' => $this->parseFactor()];
 		}
 
@@ -402,14 +321,11 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException For bad arguments.
 	 */
 	private function parseNamedCall(string $name): ?array {
-		return match (strtoupper($name)) {
-			'DATEDIFF' => $this->parseDateDiff(),
-			'SUMPRODUCT' => $this->parseSumProduct(),
-			'SUMEXPR' => $this->parseSumExpression(),
-			'ANNUALISE' => $this->parseAnnualise(),
-			'WITHIN', 'GROUPS' => $this->parseSectionCall(name: $name),
-			default => $this->parsePercentile(name: $name),
-		};
+		if (strtoupper($name) === 'ANNUALISE') {
+			return $this->parseAnnualise();
+		}
+
+		return (new ReportMetricCalls(cursor: $this->cursor))->parse(name: $name);
 	}//end parseNamedCall()
 
 	/**
@@ -423,19 +339,19 @@ final class ReportMetricExpression {
 	 */
 	private function parseAggregateCall(string $name): array {
 		$metric = self::aggregateOf(name: $name);
-		$this->expect(operator: '(');
+		$this->cursor->expect(operator: '(');
 		if ($metric === 'count') {
 			return $this->parseCountArguments();
 		}
 
-		$field = $this->take(kinds: ['name'], message: sprintf('%s needs a field', strtoupper($name)));
+		$field = $this->cursor->take(kinds: ['name'], message: sprintf('%s needs a field', strtoupper($name)));
 		$filter = [];
-		if ($this->accept(operator: ',') === true) {
+		if ($this->cursor->accept(operator: ',') === true) {
 			// The condition, like COUNT's: `SUM(total, status!='refunded')`.
 			$filter = $this->parseFilterCondition(function: $name);
 		}
 
-		$this->expect(operator: ')');
+		$this->cursor->expect(operator: ')');
 
 		return ['metric' => $metric, 'field' => $field, 'filter' => $filter];
 	}//end parseAggregateCall()
@@ -467,120 +383,15 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When neither follows.
 	 */
 	private function parseCountArguments(): array {
-		if ($this->accept(operator: '*') === true) {
-			$this->expect(operator: ')');
+		if ($this->cursor->accept(operator: '*') === true) {
+			$this->cursor->expect(operator: ')');
 			return ['metric' => 'count', 'field' => null, 'filter' => []];
 		}
 
-		$field = $this->take(kinds: ['name'], message: 'COUNT needs a field');
+		$field = $this->cursor->take(kinds: ['name'], message: 'COUNT needs a field');
 
 		return $this->parseCountCondition(field: $field);
 	}//end parseCountArguments()
-
-	/**
-	 * A WITHIN or GROUPS call: the key of another section of the template.
-	 *
-	 * @param string $name The function name.
-	 *
-	 * @return array{metric: string, field: string, filter: array<string, mixed>}
-	 *
-	 * @throws InvalidArgumentException When the key is missing.
-	 *
-	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-report-section-may-be-limited-to-the-members-of-another-section
-	 */
-	private function parseSectionCall(string $name): array {
-		$this->expect(operator: '(');
-		$key = $this->take(kinds: ['name'], message: sprintf('%s needs the key of a section', strtoupper($name)));
-		$this->expect(operator: ')');
-
-		$metric = self::GROUPS;
-		if (strtoupper($name) === 'WITHIN') {
-			$metric = self::WITHIN;
-		}
-		return ['metric' => $metric, 'field' => $key, 'filter' => []];
-	}//end parseSectionCall()
-
-	/**
-	 * The arguments of DATEDIFF: two date fields and an optional unit.
-	 *
-	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{later: string, earlier: string, unit: string}}
-	 *
-	 * @throws InvalidArgumentException When an argument is missing or the unit is unknown.
-	 */
-	private function parseDateDiff(): array {
-		$this->expect(operator: '(');
-		$later = $this->take(kinds: ['name'], message: 'DATEDIFF needs two date fields');
-		$this->expect(operator: ',');
-		$earlier = $this->take(kinds: ['name'], message: 'DATEDIFF needs two date fields');
-		$unit    = $this->parseDateDiffUnit();
-		$this->expect(operator: ')');
-
-		return [
-			'metric' => self::DATEDIFF,
-			'field' => null,
-			'filter' => [],
-			'dates' => ['later' => $later, 'earlier' => $earlier, 'unit' => $unit],
-		];
-	}//end parseDateDiff()
-
-	/**
-	 * The arguments of SUMPRODUCT: two number fields.
-	 *
-	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{factors: array{0: string, 1: string}}}
-	 *
-	 * @throws InvalidArgumentException When a field is missing or not a field.
-	 */
-	private function parseSumProduct(): array {
-		$this->expect(operator: '(');
-		$first = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
-		$this->expect(operator: ',');
-		$second = $this->take(kinds: ['name'], message: 'SUMPRODUCT needs two number fields');
-		$this->expect(operator: ')');
-
-		return ['metric' => self::SUMPRODUCT, 'field' => null, 'filter' => [], 'dates' => ['factors' => [$first, $second]]];
-	}//end parseSumProduct()
-
-	/**
-	 * The argument of SUMEXPR: a per-object expression up to its matching bracket.
-	 *
-	 * @return array{metric: string, field: null, filter: array<never, never>, dates: array{expression: ReportObjectExpression}}
-	 *
-	 * @throws InvalidArgumentException When the bracket is not closed or the expression does not parse.
-	 */
-	private function parseSumExpression(): array {
-		$this->expect(operator: '(');
-		$start = $this->position;
-		$depth = 0;
-		while (($next = $this->peek()) !== null && ($next !== ['op', ')'] || $depth > 0)) {
-			$depth += (int) ($next === ['op', '(']) - (int) ($next === ['op', ')']);
-			$this->position++;
-		}
-
-		$inner = array_slice($this->tokens, $start, ($this->position - $start));
-		$this->expect(operator: ')');
-
-		return ['metric' => self::SUMEXPR, 'field' => null, 'filter' => [], 'dates' => ['expression' => new ReportObjectExpression(tokens: $inner)]];
-	}//end parseSumExpression()
-
-	/**
-	 * The optional quoted unit of DATEDIFF, `days` when none is given.
-	 *
-	 * @return string The unit, a key of DATEDIFF_UNITS.
-	 *
-	 * @throws InvalidArgumentException When the unit is bare or unknown.
-	 */
-	private function parseDateDiffUnit(): string {
-		$unit = 'days';
-		if ($this->accept(operator: ',') === true) {
-			$unit = strtolower($this->take(kinds: ['string'], message: 'DATEDIFF takes its unit quoted, as \'days\''));
-		}
-
-		self::DATEDIFF_UNITS[$unit] ?? throw new InvalidArgumentException(
-			sprintf('DATEDIFF counts in %s, not "%s"', implode(', ', array_keys(self::DATEDIFF_UNITS)), $unit)
-		);
-
-		return $unit;
-	}//end parseDateDiffUnit()
 
 	/**
 	 * The arguments of ANNUALISE: an expression and an optional quoted period.
@@ -590,47 +401,20 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When the period is bare or unknown.
 	 */
 	private function parseAnnualise(): array {
-		$this->expect(operator: '(');
+		$this->cursor->expect(operator: '(');
 		$inner = $this->parseExpression();
 		$period = 'month';
-		if ($this->accept(operator: ',') === true) {
-			$period = strtolower($this->take(kinds: ['string'], message: 'ANNUALISE takes its period quoted, as \'month\''));
+		if ($this->cursor->accept(operator: ',') === true) {
+			$period = strtolower($this->cursor->take(kinds: ['string'], message: 'ANNUALISE takes its period quoted, as \'month\''));
 		}
 
-		$this->expect(operator: ')');
+		$this->cursor->expect(operator: ')');
 		$factor = self::ANNUALISE_PERIODS[$period] ?? throw new InvalidArgumentException(
 			sprintf('ANNUALISE scales from %s, not "%s"', implode(', ', array_keys(self::ANNUALISE_PERIODS)), $period)
 		);
 
 		return ['op' => '*', 'left' => $inner, 'right' => ['number' => (float)$factor]];
 	}//end parseAnnualise()
-
-	/**
-	 * The argument of MEDIAN or P<n>: a field, or a DATEDIFF; null for any other name.
-	 *
-	 * @param string $name The function name.
-	 *
-	 * @return array<string, mixed>|null Null when the name is not MEDIAN or P<n>.
-	 *
-	 * @throws InvalidArgumentException When neither follows.
-	 */
-	private function parsePercentile(string $name): ?array {
-		$rank = (new ReportDistribution())->rankOf(name: $name);
-		if ($rank === null) {
-			return null;
-		}
-
-		$this->expect(operator: '(');
-		$argument = $this->take(kinds: ['name'], message: 'A percentile needs a field or a DATEDIFF');
-		$node = ['metric' => self::PERCENTILE, 'field' => $argument, 'filter' => [], 'dates' => [], 'rank' => $rank];
-		if (strtoupper($argument) === 'DATEDIFF') {
-			$node = ['field' => null, 'dates' => $this->parseDateDiff()['dates']] + $node;
-		}
-
-		$this->expect(operator: ')');
-
-		return $node;
-	}//end parsePercentile()
 
 	/**
 	 * Parse the `= 'value'` or `!= 'value'` of a COUNT condition and its closing bracket.
@@ -642,13 +426,13 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When the condition is not one.
 	 */
 	private function parseCountCondition(string $field): array {
-		$negated = $this->accept(operator: '!=');
+		$negated = $this->cursor->accept(operator: '!=');
 		if ($negated === false) {
-			$this->expect(operator: '=');
+			$this->cursor->expect(operator: '=');
 		}
 
-		$value = $this->take(kinds: ['string', 'number'], message: 'COUNT needs a quoted value after = or !=');
-		$this->expect(operator: ')');
+		$value = $this->cursor->take(kinds: ['string', 'number'], message: 'COUNT needs a quoted value after = or !=');
+		$this->cursor->expect(operator: ')');
 
 		$filterValue = $value;
 		if ($negated === true) {
@@ -668,13 +452,13 @@ final class ReportMetricExpression {
 	 * @throws InvalidArgumentException When the condition is not one.
 	 */
 	private function parseFilterCondition(string $function): array {
-		$field = $this->take(kinds: ['name'], message: sprintf('%s needs a field to filter on after the comma', strtoupper($function)));
-		$negated = $this->accept(operator: '!=');
+		$field = $this->cursor->take(kinds: ['name'], message: sprintf('%s needs a field to filter on after the comma', strtoupper($function)));
+		$negated = $this->cursor->accept(operator: '!=');
 		if ($negated === false) {
-			$this->expect(operator: '=');
+			$this->cursor->expect(operator: '=');
 		}
 
-		$value = $this->take(kinds: ['string', 'number'], message: sprintf('%s needs a quoted value after = or !=', strtoupper($function)));
+		$value = $this->cursor->take(kinds: ['string', 'number'], message: sprintf('%s needs a quoted value after = or !=', strtoupper($function)));
 
 		$filterValue = $value;
 		if ($negated === true) {
