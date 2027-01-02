@@ -3743,3 +3743,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T03:04:58Z bb-7 run-end 40m reason:story-done-next-taken stories:ConductionNL/.github#1496,ConductionNL/dossiq#11270 reviews:nextcloud-vue#4020,#4026,#4027,#4025,#4028(approve then FIXED schema version),pipelinq#7103(FIXED link base),opencatalogi#4232(FIXED findList),openregister#24434,design-system#1685,#1686 new-story:opencatalogi#4245
 2027-01-02T03:11:56Z bb-4 end ConductionNL/stackiq#3712 PR #3759 opened
 - 2027-01-02T03:11:56Z bb-4 run-end 30m reason:other: context and tool budget; one story built, more time was not used stories:ConductionNL/stackiq#3712
+2027-01-02T03:20:21Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
