@@ -1504,6 +1504,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $_schema and $_register are kept for the published contract.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-openregister/tasks.md#task-29
+	 *
+	 * @deprecated Since this release; removed in the next major. Call addFile() with a FileTarget and a FileUpload instead; the separate object, file name, content, share and tags arguments go.
 	 */
 	#[\Override]
 	public function addFile(
@@ -1659,6 +1661,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#file-creation-and-upsert-run-a-fixed-validate-write-own-tag-pipeline
 	 *   (creates/writes a file into an object's folder with optional tags and share toggle)
+	 *
+	 * @deprecated Since this release; removed in the next major. Call saveFile() with a FileUpload instead; the separate file name, content, share and tags arguments go.
 	 */
 	#[\Override]
 	public function saveFile(
@@ -2065,6 +2069,8 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 * @return Node The anonymized file node.
 	 *
 	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.3
+	 *
+	 * @deprecated Since this release; removed in the next major. Pass a DocumentAnonymization as the second argument instead of the separate scope, file key, structure and entities arguments.
 	 */
 	#[\Override]
 	public function anonymizeDocument(
