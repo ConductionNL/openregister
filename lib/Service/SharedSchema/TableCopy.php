@@ -45,4 +45,25 @@ final readonly class TableCopy {
 		public array $columns,
 	) {
 	}//end __construct()
+
+	/**
+	 * Describe this copy, once done, for the operator log.
+	 *
+	 * @param array{rows: int, unmapped: string[], backup: string|null} $result The outcome of the move.
+	 *
+	 * @return string The log message.
+	 *
+	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
+	 */
+	public function summary(array $result): string {
+		return sprintf(
+			'[SharedSchemaDedupe] Moved %d row(s) from %s to %s; source kept as %s; %d unmapped column(s): %s.',
+			$result['rows'],
+			$this->sourceTable,
+			$this->targetTable,
+			$result['backup'],
+			count($result['unmapped']),
+			implode(', ', $result['unmapped'])
+		);
+	}//end summary()
 }//end class

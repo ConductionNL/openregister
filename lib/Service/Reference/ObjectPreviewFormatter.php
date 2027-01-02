@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  * Builds and recognises OpenRegister object references for the Smart Picker.
  *
  * Owns the single source of truth for OpenRegister's canonical object
- * reference URL shapes (see {@see self::shapes()}) and the rich-preview
+ * reference URL shapes (see {@see ObjectUrlShapes}) and the rich-preview
  * shape resolved from an object. `parseReference()` (recognising) and
  * `buildCanonicalUrls()` (building, for cache invalidation) both iterate
  * the same pattern list, so they cannot drift out of sync — see
@@ -59,24 +59,6 @@ use Psr\Log\LoggerInterface;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
 final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, RegisterSchemaLabelsInterface, ObjectPreviewCacheInterface {
-
-	/**
-	 * The UUID sub-pattern of every reference shape (standard v4 format).
-	 *
-	 * @var string
-	 */
-	private const UUID_PATTERN = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
-
-	/**
-	 * The canonical object-reference URL shapes, read once from object-url-shapes.json
-	 * beside this class: the single source of truth `parseReference()` and
-	 * `buildCanonicalUrls()` both iterate. `pathTemplate` builds a URL (via `strtr()`);
-	 * `pathPattern` is a `sprintf()` template for the recognising regex, with `%s`
-	 * standing in for the UUID sub-pattern.
-	 *
-	 * @var array<int, array{name: string, pathTemplate: string, pathPattern: string}>|null
-	 */
-	private static ?array $shapes = null;
 
 	/**
 	 * Constructor for ObjectPreviewFormatter.
@@ -101,8 +83,8 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	/**
 	 * Parse a reference URL into its component parts.
 	 *
-	 * Iterates {@see self::shapes()} — the single source of truth for the
-	 * three URL shapes OpenRegister recognises as an object reference.
+	 * Delegates to {@see ObjectUrlShapes} — the single source of truth for the
+	 * URL shapes OpenRegister recognises as an object reference.
 	 *
 	 * @param string $referenceText The URL to parse
 	 *
@@ -112,42 +94,13 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 */
 	#[\Override]
 	public function parseReference(string $referenceText): ?array {
-		$escapedBase = preg_quote($this->baseUrl(), '/');
-		foreach (self::shapes() as $pattern) {
-			$regex  = sprintf('/^%s(?:\/index\.php)?%s$/i', $escapedBase, sprintf($pattern['pathPattern'], self::UUID_PATTERN));
-			$parsed = self::matchReference(regex: $regex, referenceText: $referenceText);
-			if ($parsed !== null) {
-				return $parsed;
-			}
-		}
-
-		return null;
+		return (new ObjectUrlShapes())->parse(baseUrl: $this->baseUrl(), referenceText: $referenceText);
 	}//end parseReference()
-
-	/**
-	 * The parts of a reference URL one shape's regex matches, or null.
-	 *
-	 * @param string $regex         The full regex of one reference shape.
-	 * @param string $referenceText The URL to parse.
-	 *
-	 * @return array{registerId: int, schemaId: int, uuid: string}|null Parsed parts or null
-	 */
-	private static function matchReference(string $regex, string $referenceText): ?array {
-		if (preg_match($regex, $referenceText, $matches) !== 1) {
-			return null;
-		}
-
-		return [
-			'registerId' => (int)$matches[1],
-			'schemaId' => (int)$matches[2],
-			'uuid' => $matches[3],
-		];
-	}//end matchReference()
 
 	/**
 	 * Forward-build every canonical URL for one object.
 	 *
-	 * Iterates the same {@see self::shapes()} array `parseReference()` uses,
+	 * Uses the same {@see ObjectUrlShapes} list `parseReference()` uses,
 	 * so a pattern this class can recognise is always a pattern it can also
 	 * build — there is no separately maintained "build" list to drift out of
 	 * sync. Used by the cache-invalidation hook (design.md D4) to invalidate
@@ -161,28 +114,11 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	 */
 	#[\Override]
 	public function buildCanonicalUrls(ObjectRef $ref): array {
-		return $this->canonicalUrls(
+		return (new ObjectUrlShapes())->urls(
+			baseUrl: $this->baseUrl(),
 			placeholders: ['{registerId}' => (string)$ref->register, '{schemaId}' => (string)$ref->schema, '{uuid}' => $ref->id]
 		);
 	}//end buildCanonicalUrls()
-
-	/**
-	 * Every canonical URL shape with its placeholders filled in.
-	 *
-	 * @param array<string, string> $placeholders The register id, schema id and uuid, keyed by placeholder.
-	 *
-	 * @return array<int, string>
-	 */
-	private function canonicalUrls(array $placeholders): array {
-		$baseUrl = $this->baseUrl();
-
-		$urls = [];
-		foreach (self::shapes() as $pattern) {
-			$urls[] = $baseUrl . strtr($pattern['pathTemplate'], $placeholders);
-		}
-
-		return $urls;
-	}//end canonicalUrls()
 
 	/**
 	 * Resolve the cache prefix for a reference URL: parse-and-collapse, or
@@ -638,20 +574,4 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	private function baseUrl(): string {
 		return rtrim($this->urlGenerator->getAbsoluteURL('/'), '/');
 	}//end baseUrl()
-
-	/**
-	 * The canonical object-reference URL shapes.
-	 *
-	 * @return array<int, array{name: string, pathTemplate: string, pathPattern: string}>
-	 *
-	 * @spec exclude reader of the URL shapes moved out of this class, no capability of its own
-	 */
-	private static function shapes(): array {
-		if (self::$shapes === null) {
-			$json = (string)file_get_contents(__DIR__ . '/object-url-shapes.json');
-			self::$shapes = json_decode($json, true, 4, JSON_THROW_ON_ERROR)['shapes'];
-		}
-
-		return self::$shapes;
-	}//end shapes()
 }//end class

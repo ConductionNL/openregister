@@ -7784,3 +7784,4 @@ AppHost/ObservabilitySourceWiring.php,,AppHost,,,,,Integrations
 Service/Rbac/ProvenanceParty.php,,Service,,,,,Core
 Service/Rbac/BreakGlassRecipients.php,,Service,,,,,Core
 Service/Rbac/GrantMoments.php,,Service,,,,,Core
+Service/Reference/ObjectUrlShapes.php,,Service,,,,,Configuration

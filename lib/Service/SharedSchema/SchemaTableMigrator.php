@@ -358,7 +358,7 @@ class SchemaTableMigrator {
 		$result     = ['rows' => $rows, 'unmapped' => $mapping['unmapped'], 'backup' => $this->setAside(source: $copy->sourceTable)];
 
 		$this->logger->warning(
-			message: self::moveSummary(copy: $copy, result: $result),
+			message: $copy->summary(result: $result),
 			context: ['file' => __FILE__, 'line' => __LINE__, 'register' => $restamp->registerId, 'schema' => $restamp->oldId]
 		);
 
@@ -428,26 +428,6 @@ class SchemaTableMigrator {
 	}//end setAside()
 
 	/**
-	 * Describe a completed move for the operator log.
-	 *
-	 * @param TableCopy                                                   $copy   The tables the rows moved between.
-	 * @param array{rows: int, unmapped: string[], backup: string|null} $result The outcome of the move.
-	 *
-	 * @return string The log message.
-	 */
-	private static function moveSummary(TableCopy $copy, array $result): string {
-		return sprintf(
-			'[SharedSchemaDedupe] Moved %d row(s) from %s to %s; source kept as %s; %d unmapped column(s): %s.',
-			$result['rows'],
-			$copy->sourceTable,
-			$copy->targetTable,
-			$result['backup'],
-			count($result['unmapped']),
-			implode(', ', $result['unmapped'])
-		);
-	}//end moveSummary()
-
-	/**
 	 * Repoint the copied rows' denormalised schema references at the new id.
 	 *
 	 * The table name is not the only place the pairing is recorded. Every row also
@@ -494,7 +474,7 @@ class SchemaTableMigrator {
 		try {
 			$this->db->executeStatement(
 				sprintf('UPDATE %s SET _uri = REPLACE(_uri, :old, :new) WHERE _uri LIKE :match', $quoted),
-				self::uriRewriteParameters(restamp: $restamp)
+				$restamp->uriRewriteParameters()
 			);
 		} catch (Throwable $e) {
 			// A stale `_uri` is a cosmetic link, not a correctness boundary: the
@@ -506,21 +486,6 @@ class SchemaTableMigrator {
 			);
 		}
 	}//end rewriteUris()
-
-	/**
-	 * The bound parameters of the `_uri` rewrite.
-	 *
-	 * @param RowRestamp $restamp The register id and the old and new schema ids.
-	 *
-	 * @return array{old: string, new: string, match: string} The parameters.
-	 */
-	private static function uriRewriteParameters(RowRestamp $restamp): array {
-		return [
-			'old'   => sprintf('/%d/%d/', $restamp->registerId, $restamp->oldId),
-			'new'   => sprintf('/%d/%d/', $restamp->registerId, $restamp->newId),
-			'match' => sprintf('%%/%d/%d/%%', $restamp->registerId, $restamp->oldId),
-		];
-	}//end uriRewriteParameters()
 
 	/**
 	 * Check whether a fully qualified table exists.

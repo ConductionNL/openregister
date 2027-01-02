@@ -45,4 +45,20 @@ final readonly class RowRestamp {
 		public int $newId,
 	) {
 	}//end __construct()
+
+	/**
+	 * The bound parameters of the register-bounded `_uri` rewrite: the old and new
+	 * `/<register>/<schema>/` segments and the LIKE pattern that finds the old one.
+	 *
+	 * @return array{old: string, new: string, match: string} The parameters.
+	 *
+	 * @spec openspec/changes/archive/2026-10-30-dedupe-shared-schemas/proposal.md
+	 */
+	public function uriRewriteParameters(): array {
+		return [
+			'old'   => sprintf('/%d/%d/', $this->registerId, $this->oldId),
+			'new'   => sprintf('/%d/%d/', $this->registerId, $this->newId),
+			'match' => sprintf('%%/%d/%d/%%', $this->registerId, $this->oldId),
+		];
+	}//end uriRewriteParameters()
 }//end class

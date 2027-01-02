@@ -1,7 +1,7 @@
 <?php
 
 /**
- * The object URL shapes ObjectPreviewFormatter reads from object-url-shapes.json.
+ * The object URL shapes ObjectUrlShapes reads from object-url-shapes.json.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
-use OCA\OpenRegister\Service\Reference\ObjectPreviewFormatter;
+use OCA\OpenRegister\Service\Reference\ObjectUrlShapes;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
@@ -32,12 +32,12 @@ use ReflectionMethod;
  */
 final class ObjectUrlShapesFileTest extends TestCase {
 	/**
-	 * The shapes as the formatter reads them.
+	 * The shapes as ObjectUrlShapes reads them.
 	 *
 	 * @return array<int, array{name: string, pathTemplate: string, pathPattern: string}>
 	 */
 	private static function shapes(): array {
-		return (new ReflectionMethod(ObjectPreviewFormatter::class, 'shapes'))->invoke(null);
+		return (new ReflectionMethod(ObjectUrlShapes::class, 'shapes'))->invoke(new ObjectUrlShapes());
 	}
 
 	public function testTheFileHoldsTheShapesTheFormatterUsedToDeclare(): void {
