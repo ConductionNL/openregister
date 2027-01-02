@@ -793,6 +793,7 @@ A new `occ openregister:retention:dry-run` command (none exists today) and the d
 - **GIVEN** a hotspot subject with three publications past their date
 - **WHEN** the archivist opens the destruction list review
 - **THEN** the three publications appear under "held back" with the subject named
+- @e2e exclude {the review's held-back table is manifest config over an endpoint; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Controller\ArchivalHeldBackControllerTest::testThreePublicationsUnderAHotspotAreListedWithTheSubjectNamed (three publications under one hotspot subject come back from GET /api/archival/held-back with the subject named as heldBy) and vitest:src/tests/archival-overview-page.spec.js "reads every list and fact card from the overview endpoint" (the held-back widget on the destruction-lists tab reads that endpoint)}
 
 ## Current Implementation Status
 - **Phase 1 IMPLEMENTED (2026-03-25):**

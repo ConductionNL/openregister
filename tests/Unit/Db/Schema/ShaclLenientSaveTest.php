@@ -50,7 +50,6 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\ShaclValuePath::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ShaclLenientSaveTest extends TestCase
 {
 
