@@ -349,7 +349,7 @@ final class ReportGroupedSection {
 	/**
 	 * The keyed sum of a lookup the section declares under `lookups`, per group; null when no reader is wired.
 	 *
-	 * The section's filter narrows the counted objects; the lookup's own `filter` narrows the objects it sums.
+	 * The section's filter narrows the counted objects; the lookup's own `filters` narrows the objects it sums.
 	 *
 	 * @param array<string, mixed> $request `{section, filter}`: the section and the period-narrowed source filter.
 	 *

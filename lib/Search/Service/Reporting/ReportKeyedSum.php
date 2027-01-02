@@ -56,7 +56,7 @@ class ReportKeyedSum {
 	 *
 	 * `lookup` holds `schema` (and optionally `register`, else the section's), `key` (the field on the
 	 * counted object), `foreignKey` (the field on the other schema's object), `field` (the number summed),
-	 * and optionally `weight` (a number field on the counted object), `divisor` (default 1) and `filter`.
+	 * and optionally `weight` (a number field on the counted object), `divisor` (default 1) and `filters`.
 	 *
 	 * @param ReportSectionSource  $source Where the section counts.
 	 * @param array<string, mixed> $call   `{filter, groupBy, lookup}`.
@@ -99,7 +99,7 @@ class ReportKeyedSum {
 		[$register, $schema] = $this->reader->pair(registerRef: $registerRef, schemaRef: (string) $lookup['schema']);
 		$fields = [$lookup['foreignKey'], $lookup['field']];
 		$totals = [];
-		foreach ($this->reader->rows(register: $register, schema: $schema, filter: ($lookup['filter'] ?? []), fields: $fields) as $row) {
+		foreach ($this->reader->rows(register: $register, schema: $schema, filter: ($lookup['filters'] ?? []), fields: $fields) as $row) {
 			$key   = ReportRowFields::valueOf(row: $row, field: $lookup['foreignKey']);
 			$value = ReportRowFields::valueOf(row: $row, field: $lookup['field']);
 			if ($key !== null && is_numeric($value) === true) {

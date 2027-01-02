@@ -45,7 +45,7 @@ final class ReportGroupedLookupTest extends TestCase {
 		'field'      => 'amount',
 		'weight'     => 'allocationPercentage',
 		'divisor'    => 100,
-		'filter'     => ['administration' => 'a-1'],
+		'filters'    => ['administration' => 'a-1'],
 	];
 
 	/** @var list<array{lookup: array<string, mixed>, filter: array<string, mixed>, groupBy: string}> */

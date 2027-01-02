@@ -114,7 +114,7 @@ final class ReportKeyedSumTest extends TestCase {
 			['glAccountNumber' => '4000', 'allocationPercentage' => 100, 'programmeCode' => 'P1'],
 			['glAccountNumber' => '4100', 'allocationPercentage' => 100, 'programmeCode' => 'P1'],
 		];
-		$lookup = (self::LOOKUP + ['filter' => ['administration' => 'a-1']]);
+		$lookup = (self::LOOKUP + ['filters' => ['administration' => 'a-1']]);
 
 		(new ReportKeyedSum(reader: $this->reader))->sumByGroup(
 			source: $this->source(),

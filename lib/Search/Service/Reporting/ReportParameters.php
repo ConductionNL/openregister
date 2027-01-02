@@ -314,8 +314,32 @@ final class ReportParameters {
 			$entry['rollUp']['filters'] = $this->replace(node: $entry['rollUp']['filters'], scope: $scope);
 		}
 
-		return $entry;
+		return $this->withLookupFilters(entry: $entry, scope: $scope);
 	}//end withFilters()
+
+	/**
+	 * The entry with the markers in each declared lookup's own `filters` replaced.
+	 *
+	 * @param mixed                $entry The section.
+	 * @param array<string, mixed> $scope The typed values, the unset optional parameters and the expression binder.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function withLookupFilters(mixed $entry, array $scope): mixed {
+		if (is_array($entry) === false || is_array($entry['lookups'] ?? null) === false) {
+			return $entry;
+		}
+
+		foreach ($entry['lookups'] as $name => $lookup) {
+			if (is_array($lookup['filters'] ?? null) === true) {
+				$entry['lookups'][$name]['filters'] = $this->replace(node: $lookup['filters'], scope: $scope);
+			}
+		}
+
+		return $entry;
+	}//end withLookupFilters()
 
 	/**
 	 * Replace every marker in a filter tree.
