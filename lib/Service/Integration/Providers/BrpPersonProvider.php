@@ -440,10 +440,25 @@ class BrpPersonProvider extends AbstractIntegrationProvider implements BrpPerson
 			return $this->envelope->degraded(cause: $this->failureCause(e: $e, method: 'lookupFamily'));
 		}
 
-		$scope = new BrpResidentScope(bsn: $bsn, address: $calls['address'], sameAddressOnly: $sameAddressOnly);
+		return $this->familyAnswer(bsn: $bsn, calls: $calls, sameAddressOnly: $sameAddressOnly);
+	}//end lookupFamily()
+
+	/**
+	 * The family answer from the fetched calls: the relatives, minimised, in the envelope.
+	 *
+	 * @param string              $bsn             The resident's BSN.
+	 * @param array<string,mixed> $calls           The resident's address and the relatives' records.
+	 * @param bool                $sameAddressOnly Drop relatives on another address.
+	 *
+	 * @return array<string,mixed> `{ results, total, meta, relativesMeta }`.
+	 *
+	 * @spec openspec/specs/integration-person-lookup/spec.md
+	 */
+	private function familyAnswer(string $bsn, array $calls, bool $sameAddressOnly): array {
+		$scope   = new BrpResidentScope(bsn: $bsn, address: $calls['address'], sameAddressOnly: $sameAddressOnly);
 		$results = $this->family->results(resident: $scope, calls: $calls, secret: $this->instanceSecret());
 		return $this->envelope->familyAnswer(results: $results, calls: $calls);
-	}//end lookupFamily()
+	}//end familyAnswer()
 
 	/**
 	 * The two calls of a family lookup: the resident, then the selected relatives.

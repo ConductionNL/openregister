@@ -98,19 +98,33 @@ class PromotionIntegrationRows implements IntegrationPromotionRowsInterface {
 				continue;
 			}
 
-			$uuid = null;
-			if (is_string($row['uuid'] ?? null) === true) {
-				$uuid = $row['uuid'];
-			}
-
-			foreach (self::INSTANCE_FIELDS as $field) {
-				unset($row[$field]);
-			}
-
-			$rows[] = ['type' => $type, 'uuid' => $uuid, 'definition' => $row];
+			$rows[] = self::rowOf(type: $type, row: $row);
 		}
 
 		return $rows;
 
 	}//end rows()
+
+	/**
+	 * One row of a kind, with its uuid when it has a string one, without its instance-bound fields.
+	 *
+	 * @param string               $type The kind.
+	 * @param array<string, mixed> $row  The serialised row.
+	 *
+	 * @return array{type: string, uuid: string|null, definition: array<string, mixed>} The row.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-configuration-as-a-deployment/tasks.md#8-promotion-between-environments-row-op-otap
+	 */
+	private static function rowOf(string $type, array $row): array {
+		$uuid = null;
+		if (is_string($row['uuid'] ?? null) === true) {
+			$uuid = $row['uuid'];
+		}
+
+		foreach (self::INSTANCE_FIELDS as $field) {
+			unset($row[$field]);
+		}
+
+		return ['type' => $type, 'uuid' => $uuid, 'definition' => $row];
+	}//end rowOf()
 }//end class

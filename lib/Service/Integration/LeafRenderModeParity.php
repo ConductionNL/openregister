@@ -66,25 +66,42 @@ final class LeafRenderModeParity {
 	public function mismatches(array $jsRenderModes): array {
 		$mismatches = [];
 		foreach ($this->leafRegistry->getDescriptors() as $descriptor) {
-			if ($descriptor->hasKind(kind: LeafDescriptor::KIND_RENDER_SURFACE) === false) {
-				continue;
+			$mismatch = self::mismatchOf(descriptor: $descriptor, jsRenderModes: $jsRenderModes);
+			if ($mismatch !== null) {
+				$mismatches[] = $mismatch;
 			}
-
-			$id = $descriptor->getId();
-			if (array_key_exists($id, $jsRenderModes) === false) {
-				continue;
-			}
-
-			$jsMode = self::jsRenderMode(value: $jsRenderModes[$id]);
-			if ($jsMode === $descriptor->getRenderMode()) {
-				continue;
-			}
-
-			$mismatches[] = ['id' => $id, 'server' => $descriptor->getRenderMode(), 'js' => $jsMode];
 		}
 
 		return $mismatches;
 	}//end mismatches()
+
+	/**
+	 * One leaf's mismatch: a render-surface leaf whose JS registration states another render mode.
+	 *
+	 * @param LeafDescriptor       $descriptor    The server registration.
+	 * @param array<string, mixed> $jsRenderModes The JS registrations' render modes keyed by leaf id.
+	 *
+	 * @return array{id: string, server: string, js: string}|null The mismatch, or null when the leaf has none.
+	 *
+	 * @spec openspec/specs/leaf-mount-render/spec.md
+	 */
+	private static function mismatchOf(LeafDescriptor $descriptor, array $jsRenderModes): ?array {
+		if ($descriptor->hasKind(kind: LeafDescriptor::KIND_RENDER_SURFACE) === false) {
+			return null;
+		}
+
+		$id = $descriptor->getId();
+		if (array_key_exists($id, $jsRenderModes) === false) {
+			return null;
+		}
+
+		$jsMode = self::jsRenderMode(value: $jsRenderModes[$id]);
+		if ($jsMode === $descriptor->getRenderMode()) {
+			return null;
+		}
+
+		return ['id' => $id, 'server' => $descriptor->getRenderMode(), 'js' => $jsMode];
+	}//end mismatchOf()
 
 	/**
 	 * One human-readable violation line per mismatch, for a parity report.
