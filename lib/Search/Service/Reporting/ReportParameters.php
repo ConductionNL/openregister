@@ -332,11 +332,10 @@ final class ReportParameters {
 			return $entry;
 		}
 
-		foreach ($entry['lookups'] as $name => $lookup) {
-			if (is_array($lookup['filters'] ?? null) === true) {
-				$entry['lookups'][$name]['filters'] = $this->replace(node: $lookup['filters'], scope: $scope);
-			}
-		}
+		$entry['lookups'] = array_map(
+			fn (mixed $lookup): mixed => $this->withFilters(entry: $lookup, scope: $scope),
+			$entry['lookups']
+		);
 
 		return $entry;
 	}//end withLookupFilters()
