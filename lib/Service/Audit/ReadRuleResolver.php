@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Service\Audit;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleMatch;
 use OCA\OpenRegister\Kernel\Contracts\ReadRuleResolverInterface;
-use OCA\OpenRegister\Service\ConditionMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConditionMatcherInterface;
 
 /**
  * Names the first entry of the schema's `read` list the caller matched.

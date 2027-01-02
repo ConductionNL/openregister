@@ -31,7 +31,7 @@ use OCA\OpenRegister\Service\Audit\ReadRuleCaller;
 use OCA\OpenRegister\Service\Audit\ReadRuleRequests;
 use OCA\OpenRegister\Service\Audit\ReadRuleSchemaBlocks;
 use OCA\OpenRegister\Service\Audit\RuleDigest;
-use OCA\OpenRegister\Service\ConditionMatcherInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ConditionMatcherInterface;
 use OCA\OpenRegister\Service\Rbac\McpScope;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;

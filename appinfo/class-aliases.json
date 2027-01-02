@@ -2071,6 +2071,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ConditionMatcherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConditionMatcherInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\UrnServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface",
 			"eager": false,
