@@ -147,10 +147,21 @@ class CodedPropertyDeclarationFactory {
 			return $raw;
 		}
 
+		return $this->simpleAnnotation(property: $property);
+	}//end rawAnnotation()
+
+	/**
+	 * The `conceptScheme` simple spelling off a property as an annotation array, or null.
+	 *
+	 * @param mixed $property The schema property definition.
+	 *
+	 * @return array{scheme: string}|null The annotation, or null when absent.
+	 */
+	private function simpleAnnotation(mixed $property): ?array {
 		// THE SIMPLE SPELLING, READ BY THE SAME READER ON PURPOSE.
 		// `conceptScheme` is the published vocabulary modifier (openregister
 		// #3883): a scheme slug and nothing else, which is what a case-type
-		// editor writes and what dossiq forwards. The annotation above is the
+		// editor writes and what dossiq forwards. The `x-openregister-concepts` annotation is the
 		// same binding with the options a hierarchy needs.
 		//
 		// They are ONE declaration here rather than two readers, because two
@@ -167,7 +178,7 @@ class CodedPropertyDeclarationFactory {
 		}
 
 		return null;
-	}//end rawAnnotation()
+	}//end simpleAnnotation()
 
 	/**
 	 * One key off a property, whether it arrived as an array or an object.
