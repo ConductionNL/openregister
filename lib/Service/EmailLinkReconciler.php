@@ -122,20 +122,13 @@ class EmailLinkReconciler {
 		$links = $this->accountLinks->findByMailAccount(mailAccountId: $mailAccountId);
 		$gone  = $this->goneLinks(links: $links, expungedId: $expungedId);
 		$tally = ['kept' => (count($links) - count($gone)), 'repointed' => 0, 'removed' => 0];
-		if ($gone === []) {
-			return $tally;
-		}
+		$copies = ($gone === []) ? [] : $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
 
-		$copies = $this->storedCopies(mailAccountId: $mailAccountId, links: $gone, exceptId: $expungedId);
-		$taken  = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
+		$taken = array_fill_keys(array_map(fn (EmailLink $link): string => $this->linkKey(link: $link), $links), true);
 		foreach ($gone as $link) {
 			$copy = ($copies[(string) $link->getRfcMessageId()] ?? null);
-			if ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true) {
-				$tally['kept']++;
-				continue;
-			}
-
-			$tally[$this->settle(link: $link, copy: $copy, taken: $taken)]++;
+			$stays = ($copy === null && self::staysWithoutCopy(link: $link, expungedId: $expungedId) === true);
+			$tally[($stays === true) ? 'kept' : $this->settle(link: $link, copy: $copy, taken: $taken)]++;
 		}
 
 		return $tally;
