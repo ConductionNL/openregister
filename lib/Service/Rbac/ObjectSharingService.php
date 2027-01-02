@@ -174,7 +174,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 	 * @return array<string, mixed> The block to store.
 	 */
 	private function withScope(ObjectEntity $object, string $scope): array {
-		$valid = [ObjectScopeResolver::SCOPE_ORGANISATION, ObjectScopeResolver::SCOPE_PRIVATE];
+		$valid = [ObjectScopeResolverInterface::SCOPE_ORGANISATION, ObjectScopeResolverInterface::SCOPE_PRIVATE];
 		if (in_array($scope, $valid, true) === false) {
 			throw new InvalidArgumentException(
 				'Scope must be one of: ' . implode(', ', $valid)
@@ -189,7 +189,7 @@ class ObjectSharingService implements ObjectSharingServiceInterface {
 		// contract to fix, not something to paper over at every call site.
 		$block = ($object->getAuthorization() ?? []);
 
-		$block[ObjectScopeResolver::SCOPE_KEY] = $scope;
+		$block[ObjectScopeResolverInterface::SCOPE_KEY] = $scope;
 
 		return $block;
 	}//end withScope()

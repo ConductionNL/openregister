@@ -424,7 +424,7 @@ final class SaveLookups {
 	 * @return string|null The schema id; null for an id, a uuid, no register, or a slug the register lacks.
 	 */
 	private function schemaIdInRegister(string $slug, mixed $register): string|null {
-		$registerKey = self::registerKey(register: $register);
+		$registerKey = (new RegisterContextKey())->keyOf(register: $register);
 		if ($registerKey === null || $slug === '' || (new ReferenceText())->isIdentifier(value: $slug) === true) {
 			return null;
 		}
@@ -468,23 +468,4 @@ final class SaveLookups {
 
 		return (string)$schema->getId();
 	}//end findSchemaIdInRegister()
-
-	/**
-	 * The cache key of a register in context, or null when it names none.
-	 *
-	 * @param mixed $register The register: the entity, its id, uuid or slug.
-	 *
-	 * @return string|null The key.
-	 */
-	private static function registerKey(mixed $register): string|null {
-		if ($register instanceof Register) {
-			return 'id:' . (string)$register->getId();
-		}
-
-		if ((is_int($register) === true || is_string($register) === true) && $register !== '') {
-			return 'ref:' . (string)$register;
-		}
-
-		return null;
-	}//end registerKey()
 }//end class

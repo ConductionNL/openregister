@@ -2962,7 +2962,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return null;
 		}
 
-		if ($this->objectScope()->declaredScope(authorization: $check->authorization) !== ObjectScopeResolver::SCOPE_PRIVATE) {
+		if ($this->objectScope()->declaredScope(authorization: $check->authorization) !== ObjectScopeResolverInterface::SCOPE_PRIVATE) {
 			return null;
 		}
 

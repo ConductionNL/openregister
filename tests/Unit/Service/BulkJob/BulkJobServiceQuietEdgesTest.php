@@ -43,6 +43,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobEnvironment;
 use OCA\OpenRegister\Service\BulkJob\BulkJobExecutor;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
+use OCA\OpenRegister\Service\BulkJob\BulkJobLimits;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCA\OpenRegister\Service\BulkJob\BulkJobStore;
 use OCA\OpenRegister\Service\BulkJob\BulkSelectionResolver;
@@ -227,7 +228,7 @@ final class BulkJobServiceQuietEdgesTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static function (string $app, string $key, int $default = 0) use ($ceiling): int {
-				if ($key === BulkJobService::CEILING_KEY) {
+				if ($key === BulkJobLimits::CEILING_KEY) {
 					return $ceiling;
 				}
 

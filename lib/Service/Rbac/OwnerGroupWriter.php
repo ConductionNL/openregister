@@ -125,11 +125,11 @@ final class OwnerGroupWriter {
 	 */
 	private function withOwnerGroup(array $block, ?string $group): array {
 		if ($this->namesAGroup(group: $group) === false) {
-			unset($block[ObjectScopeResolver::OWNER_GROUP_KEY]);
+			unset($block[ObjectScopeResolverInterface::OWNER_GROUP_KEY]);
 			return $block;
 		}
 
-		$block[ObjectScopeResolver::OWNER_GROUP_KEY] = $group;
+		$block[ObjectScopeResolverInterface::OWNER_GROUP_KEY] = $group;
 		return $block;
 	}//end withOwnerGroup()
 
@@ -143,7 +143,7 @@ final class OwnerGroupWriter {
 	 * @spec openspec/specs/object-ownership/spec.md
 	 */
 	public function current(ObjectEntity $object): ?string {
-		$value = (($object->getAuthorization() ?? [])[ObjectScopeResolver::OWNER_GROUP_KEY] ?? null);
+		$value = (($object->getAuthorization() ?? [])[ObjectScopeResolverInterface::OWNER_GROUP_KEY] ?? null);
 		if (is_string($value) === true && trim($value) !== '') {
 			return trim($value);
 		}

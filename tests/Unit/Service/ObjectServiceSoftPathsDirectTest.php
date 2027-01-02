@@ -45,6 +45,7 @@ use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
 use RuntimeException;
+use OCA\OpenRegister\Service\Object\SaveTarget;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
@@ -178,7 +179,7 @@ final class ObjectServiceSoftPathsDirectTest extends TestCase {
 		$this->expectException(ValidationException::class);
 		$this->expectExceptionMessage('Schema could not be resolved for this object; provide a valid register/schema.');
 
-		$this->call($this->service(), 'validateObjectIfRequired', object: ['name' => 'x'], uuid: null);
+		$this->call($this->service(), 'validateObjectIfRequired', object: ['name' => 'x'], target: new SaveTarget());
 	}//end testValidationWithoutASchemaIsRefused()
 
 	/**

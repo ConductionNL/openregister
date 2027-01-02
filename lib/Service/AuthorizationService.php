@@ -31,6 +31,7 @@ use OCA\OpenRegister\Service\Consumer\ConsumerMapperSource;
 use OCA\OpenRegister\Service\Consumer\ConsumerSource;
 use OCA\OpenRegister\Service\Consumer\CorsOriginReflection;
 use OCA\OpenRegister\Service\Consumer\EndpointAllowList;
+use OCA\OpenRegister\Service\Consumer\JwtReference;
 use OCA\OpenRegister\Service\Consumer\JwtValidator;
 use OCA\OpenRegister\Service\Consumer\ResolvedConsumer;
 use OCP\AppFramework\Http\Response;
@@ -366,7 +367,7 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 		$this->resolvedConsumer = $issuer;
 		$this->actAs(user: $issuerUser);
 
-		$reference = $this->jwtReference(payload: $payload, issuer: $issuer);
+		$reference = (new JwtReference())->of(payload: $payload, issuer: $issuer);
 		$this->claimConsumerToken(consumer: $issuer, credential: ['mechanism' => 'jwt', 'reference' => $reference]);
 
 	}//end authorizeJwt()
@@ -397,27 +398,6 @@ class AuthorizationService implements ConsumerCredentialCheckInterface {
 
 		return [$issuer, $payload];
 	}//end verifiedJwtIssuer()
-
-	/**
-	 * The reference a JWT use is recorded under: its own `jti`, else the issuer's uuid.
-	 *
-	 * The JWT's own id lets a single credential be revoked by name. The token
-	 * itself is never passed on: the audit trail is shipped off the instance and
-	 * retained for years, and a credential in it is a breach waiting for somebody
-	 * to grep for it.
-	 *
-	 * @param array<string, mixed> $payload The verified JWT payload.
-	 * @param ResolvedConsumer     $issuer  The consumer that issued the token.
-	 *
-	 * @return string|null The reference.
-	 */
-	private function jwtReference(array $payload, ResolvedConsumer $issuer): string|null {
-		if (isset($payload['jti']) === true && is_string($payload['jti']) === true && $payload['jti'] !== '') {
-			return $payload['jti'];
-		}
-
-		return $issuer->uuid;
-	}//end jwtReference()
 
 	/**
 	 * Authorize user based on HTTP Basic Auth.

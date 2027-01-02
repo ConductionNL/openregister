@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\CascadingHandler;
 use OCA\OpenRegister\Service\Object\DataManipulationHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
+use OCA\OpenRegister\Service\Object\SaveTarget;
 // BulkOperationsHandler was removed from ObjectService.
 use OCA\OpenRegister\Service\Object\FacetHandler;
 use OCA\OpenRegister\Service\Object\GetObject;
@@ -185,8 +186,8 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->context(null, self::schema(1, appendOnly: true));
 		$this->objectMapper->expects($this->never())->method('find');
 
-		$this->assertFalse($this->call('guardWriteTarget', [null, false]));
-		$this->assertTrue($this->call('guardWriteTarget', [null, true]));
+		$this->assertFalse($this->call('guardWriteTarget', [new SaveTarget(uuid: null), false]));
+		$this->assertTrue($this->call('guardWriteTarget', [new SaveTarget(uuid: null), true]));
 	}//end testACreateOnAnAppendOnlySchemaKeepsTheFlagAndLooksNothingUp()
 
 	public function testAViewBackedSchemaRefusesTheWriteNamingTheOperation(): void {
@@ -194,7 +195,7 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 
 		foreach ([[null, 'create'], ['u-1', 'update']] as [$uuid, $operation]) {
 			try {
-				$this->call('guardWriteTarget', [$uuid, false]);
+				$this->call('guardWriteTarget', [new SaveTarget(uuid: $uuid), false]);
 				$this->fail('A view-backed schema takes no ' . $operation . '.');
 			} catch (ReadOnlyTypeException $refused) {
 				$this->assertStringContainsString($operation, $refused->getMessage());
@@ -206,16 +207,16 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->context(null, self::schema(1));
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('new'));
 
-		$this->assertFalse($this->call('guardWriteTarget', ['u-1', false]));
+		$this->assertFalse($this->call('guardWriteTarget', [new SaveTarget(uuid: 'u-1'), false]));
 		$this->context(null, null);
-		$this->assertTrue($this->call('guardWriteTarget', ['u-1', true]));
+		$this->assertTrue($this->call('guardWriteTarget', [new SaveTarget(uuid: 'u-1'), true]));
 	}//end testAnUpdateOutsideAppendOnlyKeepsTheFlag()
 
 	public function testAnAppendOnlyUpdateOfANewObjectMustNotExist(): void {
 		$this->context(null, self::schema(1, appendOnly: true));
 		$this->objectMapper->method('find')->willThrowException(new DoesNotExistException('new'));
 
-		$this->assertTrue($this->call('guardWriteTarget', ['u-1', false]));
+		$this->assertTrue($this->call('guardWriteTarget', [new SaveTarget(uuid: 'u-1'), false]));
 	}//end testAnAppendOnlyUpdateOfANewObjectMustNotExist()
 
 	public function testAnAppendOnlyUpdateOfAStoredObjectIsRefused(): void {
@@ -223,7 +224,7 @@ class ObjectServiceWriteGuardHelpersTest extends TestCase {
 		$this->objectMapper->method('find')->willReturn(new ObjectEntity());
 
 		$this->expectException(AppendOnlyException::class);
-		$this->call('guardWriteTarget', ['u-1', false]);
+		$this->call('guardWriteTarget', [new SaveTarget(uuid: 'u-1'), false]);
 	}//end testAnAppendOnlyUpdateOfAStoredObjectIsRefused()
 
 	public function testTheUuidComesFromTheArgumentTheEntityOrTheData(): void {
