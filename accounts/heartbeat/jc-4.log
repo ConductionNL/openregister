@@ -615,3 +615,4 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T11:47:12Z jc-4 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T12:12:16Z jc-4 end ConductionNL/dossiq#11270 PR #11572 grant decision moves come from the package-declared kind (PackageKindMoves), Grant DecisionStatusMoves deleted
 - 2027-01-02T12:12:16Z jc-4 run-end 33m reason:other: one slice built and pushed to PR #11572; review queue held only snapshot promotion PRs that pool-body.py refuses (.github#1611, #1638); next slices (Bewijsstuk, Tussenrapportage) need a design pass and did not fit; stories:ConductionNL/dossiq#11270
+- 2027-01-02T13:47:50Z jc-4 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
