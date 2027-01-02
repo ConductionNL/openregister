@@ -27,6 +27,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ScheduledTemplateReport;
 use OCA\OpenRegister\Service\ExportService;
 use OCA\OpenRegister\Service\ScheduledReportDelivery;
 use OCA\OpenRegister\Service\ScheduledReportExporters;
+use OCA\OpenRegister\Service\ScheduledReportKinds;
 use OCA\OpenRegister\Service\ScheduledReportOwnerServices;
 use OCA\OpenRegister\Service\ScheduledReportService;
 use OCA\OpenRegister\Service\ScheduledReportStores;
@@ -96,7 +97,7 @@ final class ScheduledReportTemplateRunTest extends TestCase {
 					tables: $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class)
 				)
 			),
-			new ScheduledReportExporters($this->exportService, null, null, null, $templateReports),
+			new ScheduledReportExporters($this->exportService, null, null, new ScheduledReportKinds(templateReports: $templateReports)),
 			new ScheduledReportDelivery(
 				new ScheduledReportOwnerServices($users, $this->createMock(IUserSession::class), $this->rootFolder, $notifications),
 				$this->createMock(IMailer::class),
