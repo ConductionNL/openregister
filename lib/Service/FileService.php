@@ -1523,7 +1523,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 			$target = self::fileTargetFor(object: $objectEntity ?? $target, registerId: $registerId);
 		}
 
-		$upload = self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
+		$upload = self::uploadFor(
+			upload: $upload,
+			fileName: $fileName,
+			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+		);
 		if ($target === null || $upload === null) {
 			throw new InvalidArgumentException('addFile() needs an object and a file name, or a FileTarget and a FileUpload.');
 		}
@@ -1553,23 +1557,16 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 	 *
 	 * @param FileUpload|string|null $upload   The FileUpload, or the positional file name.
 	 * @param string|null            $fileName The file name passed by name.
-	 * @param mixed                  $content  The content of the published contract.
-	 * @param bool                   $share    The share toggle of the published contract.
-	 * @param array                  $tags     The tags of the published contract.
+	 * @param FileUpload             $unnamed  The content, share toggle and tags of the published contract, without a name.
 	 *
 	 * @return FileUpload|null Null when no file name was given.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The published contract's share flag.
 	 */
-	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, mixed $content, bool $share, array $tags): ?FileUpload {
+	private static function uploadFor(FileUpload|string|null $upload, ?string $fileName, FileUpload $unnamed): ?FileUpload {
 		if ($upload instanceof FileUpload) {
 			return $upload;
 		}
 
-		return self::namedUpload(
-			name: $fileName ?? $upload,
-			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
-		);
+		return self::namedUpload(name: $fileName ?? $upload, unnamed: $unnamed);
 	}//end uploadFor()
 
 	/**
@@ -1624,7 +1621,11 @@ class FileService implements FileServiceInterface, FileHandlerSupportInterface, 
 		array $tags = [],
 		?string $fileName = null,
 	): File {
-		$upload = self::uploadFor(upload: $upload, fileName: $fileName, content: $content, share: $share, tags: $tags);
+		$upload = self::uploadFor(
+			upload: $upload,
+			fileName: $fileName,
+			unnamed: new FileUpload(fileName: '', content: $content, share: $share, tags: $tags)
+		);
 		if ($upload === null) {
 			throw new InvalidArgumentException('saveFile() needs a file name or a FileUpload.');
 		}

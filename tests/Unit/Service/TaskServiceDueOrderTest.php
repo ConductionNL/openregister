@@ -39,7 +39,7 @@ class TaskServiceDueOrderTest extends TestCase {
 			$this->createMock(CalDavBackend::class),
 			$this->createMock(IUserSession::class),
 			$this->createMock(LoggerInterface::class),
-			$this->createMock(IURLGenerator::class)
+			new \OCA\OpenRegister\Service\Task\TaskServiceCollaborators($this->createMock(IURLGenerator::class))
 		);
 		$method = new ReflectionMethod(TaskService::class, 'sortedByDue');
 

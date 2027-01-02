@@ -134,7 +134,7 @@ class TaskServiceReadGoldenTest extends TestCase {
 			$urls->method('linkToRoute')->willReturn($opt['route'] ?? '/index.php/apps/tasks/');
 		}
 
-		return new TaskService($cal, $session, $logger, $urls);
+		return new TaskService($cal, $session, $logger, new \OCA\OpenRegister\Service\Task\TaskServiceCollaborators($urls));
 	}//end service()
 
 	/**
