@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Handoff\HandoffAggregateService;
 use OCA\OpenRegister\Service\Handoff\HandoffMappingEvaluator;
 use OCA\OpenRegister\Service\Handoff\HandoffObjectAccess;
 use OCA\OpenRegister\Service\Handoff\HandoffProviders;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -91,7 +92,15 @@ class HandoffAggregateServiceTest extends TestCase {
 		$register->setId(3);
 
 		$schemas = $this->createMock(type: SchemaMapperInterface::class);
-		$schemas->method('find')->willReturn($source);
+		$schemas->method('find')->willReturnCallback(
+			static function (string $id) use ($source): Schema {
+				if ($id === 'missing') {
+					throw new DoesNotExistException('no such schema');
+				}
+
+				return $source;
+			}
+		);
 		$resolver = $this->createMock(type: SemanticTypeResolverInterface::class);
 		$resolver->method('resolveSchemaByImplements')->willReturn($provider);
 		$resolver->method('findRegisterForSchema')->willReturn($register);
@@ -228,4 +237,18 @@ class HandoffAggregateServiceTest extends TestCase {
 		$this->expectException(exception: HandoffException::class);
 		$this->service()->execute(request: new HandoffAggregateRequest(register: 'hours', schema: 'time-entry', handoffId: 'to-case'));
 	}//end testAnUndeclaredHandoffIsRefused()
+
+	/**
+	 * A schema that does not exist is refused as not declared, so the route answers 404, not 500.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownSchemaIsRefusedAsNotDeclared(): void {
+		try {
+			$this->service()->execute(request: new HandoffAggregateRequest(register: 'hours', schema: 'missing', handoffId: 'time-to-invoice'));
+			self::fail(message: 'An unknown schema must be refused.');
+		} catch (HandoffException $e) {
+			self::assertSame(expected: HandoffException::NOT_DECLARED, actual: $e->getErrorCode());
+		}
+	}//end testAnUnknownSchemaIsRefusedAsNotDeclared()
 }//end class

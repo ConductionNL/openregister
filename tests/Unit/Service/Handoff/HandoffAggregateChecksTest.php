@@ -19,7 +19,6 @@
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Handoff;
-use OCA\OpenRegister\Service\Handoff\HandoffAggregateStatus;
 use OCA\OpenRegister\Service\Handoff\HandoffAggregateChecks;
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationEntry;
 use OCA\OpenRegister\Service\Handoff\HandoffAnnotationValidator;
@@ -129,4 +128,54 @@ class HandoffAggregateChecksTest extends TestCase {
 
 		self::assertContains(needle: 'handoff-bad-aggregate', haystack: $codes);
 	}//end testTheValidatorRunsTheAggregateChecks()
+
+	/**
+	 * The design's Batch entry is accepted: its mapping maps each member, not the Batch contract fields.
+	 *
+	 * @return void
+	 */
+	public function testABatchAggregateEntryIsAccepted(): void {
+		$schema = [
+			'properties'             => self::PROPERTIES + ['minutes' => ['type' => 'integer'], 'date' => ['type' => 'string']],
+			'x-openregister-handoff' => [
+				[
+					'id'                 => 'time-entries-to-invoice',
+					'targetSemanticType' => 'https://openregister.app/ns#Batch',
+					'trigger'            => 'manual',
+					'aggregate'          => [
+						'select'      => ['status' => 'approved', 'billed' => false],
+						'groupBy'     => ['client', 'period'],
+						'statusField' => 'deliveryStatus',
+					],
+					'mapping'            => ['minutes' => ['from' => 'minutes'], 'date' => ['from' => 'date']],
+				],
+			],
+		];
+
+		self::assertSame(expected: [], actual: (new HandoffAnnotationValidator())->validate(schema: $schema));
+	}//end testABatchAggregateEntryIsAccepted()
+
+	/**
+	 * An aggregate entry still gets its expression kinds checked.
+	 *
+	 * @return void
+	 */
+	public function testAnAggregateEntryWithABadExpressionIsRejected(): void {
+		$schema = [
+			'properties'             => self::PROPERTIES,
+			'x-openregister-handoff' => [
+				[
+					'id'                 => 'time-entries-to-invoice',
+					'targetSemanticType' => 'https://openregister.app/ns#Batch',
+					'trigger'            => 'manual',
+					'aggregate'          => ['groupBy' => ['client']],
+					'mapping'            => ['minutes' => ['shell' => 'rm']],
+				],
+			],
+		];
+
+		$codes = array_column(array: (new HandoffAnnotationValidator())->validate(schema: $schema), column_key: 'code');
+
+		self::assertSame(expected: ['handoff-bad-mapping-expression'], actual: $codes);
+	}//end testAnAggregateEntryWithABadExpressionIsRejected()
 }//end class

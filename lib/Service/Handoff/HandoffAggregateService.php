@@ -30,8 +30,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Handoff;
 
 use OCA\OpenRegister\Exception\HandoffException;
+use OCP\AppFramework\Db\DoesNotExistException;
 
-/**
 /**
  * Executes an aggregate handoff against the provider of its target kind.
  *
@@ -91,10 +91,15 @@ class HandoffAggregateService {
 	 *
 	 * @return array<string, mixed> The entry.
 	 *
-	 * @throws HandoffException When the schema declares no such entry.
+	 * @throws HandoffException When the schema does not exist or declares no such entry.
 	 */
 	private function declaredEntry(HandoffAggregateRequest $request): array {
-		$schema     = $this->objects->schemaMapper->find(id: $request->schema);
+		try {
+			$schema = $this->objects->schemaMapper->find(id: $request->schema);
+		} catch (DoesNotExistException) {
+			throw new HandoffException(errorCode: HandoffException::NOT_DECLARED, message: 'Schema not found.');
+		}
+
 		$annotation = (($schema->getConfiguration() ?? [])['x-openregister-handoff'] ?? []);
 		foreach ((array) $annotation as $entry) {
 			if (is_array($entry) === true && ($entry['id'] ?? null) === $request->handoffId) {

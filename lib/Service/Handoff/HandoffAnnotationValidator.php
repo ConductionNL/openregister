@@ -352,9 +352,11 @@ class HandoffAnnotationValidator implements HandoffAnnotationValidatorInterface 
 	 */
 	private function mappingChecksFor(HandoffAnnotationEntry $entry): HandoffMappingChecks {
 		$kindUri = $entry->kindUri();
+		// An aggregate entry's mapping maps each member; the engine fills the kind's contract fields itself.
+		$isAggregate = $entry->field(key: 'aggregate') !== null;
 		$contract = new HandoffKindContract(
 			kindUri: $kindUri,
-			isContractKind: HandoffKindContracts::isContractKind($kindUri),
+			isContractKind: $isAggregate === false && HandoffKindContracts::isContractKind($kindUri),
 			allFields: HandoffKindContracts::allFields($kindUri),
 			mandatoryFields: HandoffKindContracts::mandatoryFields($kindUri)
 		);
