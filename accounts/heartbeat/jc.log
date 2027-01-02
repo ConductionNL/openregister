@@ -3037,3 +3037,5 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 - 2027-01-02T11:01:13Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T11:06:54Z jc-6 end ConductionNL/dossiq#11002 review APPROVE
 2027-01-02T11:08:12Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T11:46:29Z jc-7 end ConductionNL/portaliq#6185 eight refactor slices opened (#6406-#6413); reviews approved on portaliq#6326, pipelinq#7241, pipelinq#7242; portaliq#6182 closed as done
+- 2027-01-02T11:46:29Z jc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/portaliq#6182,ConductionNL/portaliq#6185
