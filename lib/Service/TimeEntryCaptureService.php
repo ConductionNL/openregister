@@ -162,7 +162,7 @@ class TimeEntryCaptureService {
 
 		return $this->rows->insert(
 			row: new TimeManagerNewRow(
-				table: TimeManagerRows::TIMES,
+				table: TimeManagerTables::TIMES,
 				values: [
 					'start' => TimeManagerRows::stamp(moment: $time->start),
 					'end' => TimeManagerRows::stamp(moment: $time->end()),
@@ -187,7 +187,7 @@ class TimeEntryCaptureService {
 			$taskUuid = (string)$link->getTaskId();
 			$owned    = new TimeManagerOwnedRow(uuid: $taskUuid, uid: $uid);
 			$isTask = $link->getEntryType() === 'task' && $taskUuid !== '';
-			if ($isTask === true && $this->rows->isLive(table: TimeManagerRows::TASKS, row: $owned) === true) {
+			if ($isTask === true && $this->rows->isLive(table: TimeManagerTables::TASKS, row: $owned) === true) {
 				return $taskUuid;
 			}
 		}
@@ -231,7 +231,7 @@ class TimeEntryCaptureService {
 	private function insertTask(TimeCapture $capture, string $projectUuid): string {
 		return $this->rows->insert(
 			row: new TimeManagerNewRow(
-				table: TimeManagerRows::TASKS,
+				table: TimeManagerTables::TASKS,
 				values: ['name' => $capture->time->taskName, 'project_uuid' => $projectUuid, 'billable' => true]
 			),
 			owner: $capture->owner
@@ -254,7 +254,7 @@ class TimeEntryCaptureService {
 		return $this->rows->projectNamed(client: new TimeManagerOwnedRow(uuid: $clientUuid, uid: $capture->uid()), name: $name)
 			?? $this->rows->insert(
 				row: new TimeManagerNewRow(
-					table: TimeManagerRows::PROJECTS,
+					table: TimeManagerTables::PROJECTS,
 					values: ['name' => $name, 'client_uuid' => $clientUuid, 'billable' => true]
 				),
 				owner: $capture->owner
@@ -274,7 +274,7 @@ class TimeEntryCaptureService {
 			$clientUuid = (string)$link->getClientId();
 			$owned      = new TimeManagerOwnedRow(uuid: $clientUuid, uid: $uid);
 			$isClient = $link->getEntryType() === 'client' && $clientUuid !== '';
-			if ($isClient === true && $this->rows->isLive(table: TimeManagerRows::CLIENTS, row: $owned) === true) {
+			if ($isClient === true && $this->rows->isLive(table: TimeManagerTables::CLIENTS, row: $owned) === true) {
 				return $clientUuid;
 			}
 		}

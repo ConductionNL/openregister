@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\AuditRecordInterface;
  * The evidence a cascade restore works from.
  *
  * Every row is keyed by the deleted root in the indexed `trigger_object`
- * column; a cascade with more rows than {@see CascadeRestoreService::MAX_ROWS}
+ * column; a cascade with more rows than {@see CascadeRestoreTerms::MAX_ROWS}
  * is refused whole.
  *
  * @spec openspec/specs/deletion-audit-trail/spec.md
@@ -45,9 +45,9 @@ final class CascadeEvidenceReader {
 	 * @var list<string>
 	 */
 	private const CASCADE_ACTIONS = [
-		CascadeRestoreService::ACTION_CASCADE_DELETE,
-		CascadeRestoreService::ACTION_SET_NULL,
-		CascadeRestoreService::ACTION_SET_DEFAULT,
+		CascadeRestoreTerms::ACTION_CASCADE_DELETE,
+		CascadeRestoreTerms::ACTION_SET_NULL,
+		CascadeRestoreTerms::ACTION_SET_DEFAULT,
 	];
 
 	/**
@@ -76,11 +76,11 @@ final class CascadeEvidenceReader {
 			triggerObject: $rootUuid,
 			options: new ActionLookupOptions(
 				actions: self::CASCADE_ACTIONS,
-				limit: (CascadeRestoreService::MAX_ROWS + 1)
+				limit: (CascadeRestoreTerms::MAX_ROWS + 1)
 			)
 		);
-		if (count($rows) > CascadeRestoreService::MAX_ROWS) {
-			throw CascadeRestoreRefusedException::tooLarge(cap: CascadeRestoreService::MAX_ROWS);
+		if (count($rows) > CascadeRestoreTerms::MAX_ROWS) {
+			throw CascadeRestoreRefusedException::tooLarge(cap: CascadeRestoreTerms::MAX_ROWS);
 		}
 
 		return $rows;

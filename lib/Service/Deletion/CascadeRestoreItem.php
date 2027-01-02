@@ -27,7 +27,7 @@ namespace OCA\OpenRegister\Service\Deletion;
 /**
  * One classified entry of a cascade restore plan.
  *
- * The class is one of {@see CascadeRestoreService::CLASSES}. A relink carries
+ * The class is one of {@see CascadeRestoreTerms::CLASSES}. A relink carries
  * the property and the value it would write back; every other class carries
  * only the reason it is in that class.
  *

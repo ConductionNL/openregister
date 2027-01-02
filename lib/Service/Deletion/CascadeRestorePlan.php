@@ -47,7 +47,7 @@ final class CascadeRestorePlan {
 	/**
 	 * The items of one class.
 	 *
-	 * @param string $class One of {@see CascadeRestoreService::CLASSES}.
+	 * @param string $class One of {@see CascadeRestoreTerms::CLASSES}.
 	 *
 	 * @return list<CascadeRestoreItem> The items in that class, in plan order.
 	 *
@@ -67,7 +67,7 @@ final class CascadeRestorePlan {
 	 * @spec openspec/specs/deletion-audit-trail/spec.md
 	 */
 	public function isForbidden(): bool {
-		return $this->ofClass(class: CascadeRestoreService::CLASS_FORBIDDEN) !== [];
+		return $this->ofClass(class: CascadeRestoreTerms::CLASS_FORBIDDEN) !== [];
 	}//end isForbidden()
 
 	/**
@@ -79,7 +79,7 @@ final class CascadeRestorePlan {
 	 */
 	public function forbiddenSummary(): array {
 		$schemas = [];
-		$forbidden = $this->ofClass(class: CascadeRestoreService::CLASS_FORBIDDEN);
+		$forbidden = $this->ofClass(class: CascadeRestoreTerms::CLASS_FORBIDDEN);
 		foreach ($forbidden as $item) {
 			$key = ($item->subject->schema ?? 'unknown');
 			$schemas[$key] = (($schemas[$key] ?? 0) + 1);
@@ -97,7 +97,7 @@ final class CascadeRestorePlan {
 	 */
 	public function skipped(): array {
 		$skipped = [];
-		foreach (CascadeRestoreService::SKIPPED_CLASSES as $class) {
+		foreach (CascadeRestoreTerms::SKIPPED_CLASSES as $class) {
 			$skipped[$class] = $this->publicItems(class: $class);
 		}
 
@@ -107,7 +107,7 @@ final class CascadeRestorePlan {
 	/**
 	 * The items of one class in their public shape.
 	 *
-	 * @param string $class One of {@see CascadeRestoreService::CLASSES}.
+	 * @param string $class One of {@see CascadeRestoreTerms::CLASSES}.
 	 *
 	 * @return list<array<string, mixed>> The items as the responses show them.
 	 *
@@ -128,8 +128,8 @@ final class CascadeRestorePlan {
 		$plan = [
 			'root'         => $this->root,
 			'cascadeKnown' => $this->cascadeKnown,
-			'restore'      => $this->publicItems(class: CascadeRestoreService::CLASS_RESTORE),
-			'relink'       => $this->publicItems(class: CascadeRestoreService::CLASS_RELINK),
+			'restore'      => $this->publicItems(class: CascadeRestoreTerms::CLASS_RESTORE),
+			'relink'       => $this->publicItems(class: CascadeRestoreTerms::CLASS_RELINK),
 		];
 
 		return $plan + $this->skipped() + ['forbidden' => $this->forbiddenSummary()];

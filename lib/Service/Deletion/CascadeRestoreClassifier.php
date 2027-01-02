@@ -88,7 +88,7 @@ final class CascadeRestoreClassifier {
 			return $this->destroyed(row: $row);
 		}
 
-		if ($row->getAction() === CascadeRestoreService::ACTION_CASCADE_DELETE) {
+		if ($row->getAction() === CascadeRestoreTerms::ACTION_CASCADE_DELETE) {
 			return $this->classifyDependant(object: $object, context: $context);
 		}
 
@@ -122,7 +122,7 @@ final class CascadeRestoreClassifier {
 	private function classifySurvivor(AuditRecordInterface $row, ObjectEntity $object): CascadeRestoreItem {
 		$verdict = $this->verdicts->survivorVerdict(row: $row, object: $object);
 		$item    = $this->items->item(object: $object, verdict: $verdict);
-		if ($verdict->class !== CascadeRestoreService::CLASS_RELINK) {
+		if ($verdict->class !== CascadeRestoreTerms::CLASS_RELINK) {
 			return $item;
 		}
 
@@ -140,7 +140,7 @@ final class CascadeRestoreClassifier {
 	private function classifyDependant(ObjectEntity $object, CascadeRestoreContext $context): CascadeRestoreItem {
 		$verdict = $this->dependantVerdict(object: $object, context: $context);
 		$item    = $this->items->item(object: $object, verdict: $verdict);
-		if ($verdict->class !== CascadeRestoreService::CLASS_RESTORE) {
+		if ($verdict->class !== CascadeRestoreTerms::CLASS_RESTORE) {
 			return $item;
 		}
 
@@ -157,17 +157,17 @@ final class CascadeRestoreClassifier {
 	 */
 	private function dependantVerdict(ObjectEntity $object, CascadeRestoreContext $context): CascadeVerdict {
 		if ($object->isSoftDeleted() === false) {
-			return new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'restored or recreated since');
+			return new CascadeVerdict(class: CascadeRestoreTerms::CLASS_ALREADY, reason: 'restored or recreated since');
 		}
 
 		if ($this->timing->deletedWith(object: $object, root: $context->root) === false) {
-			return new CascadeVerdict(class: CascadeRestoreService::CLASS_ALREADY, reason: 'deleted again later, by another act');
+			return new CascadeVerdict(class: CascadeRestoreTerms::CLASS_ALREADY, reason: 'deleted again later, by another act');
 		}
 
 		if ($this->timing->windowPassed(object: $object, now: $context->now) === true) {
-			return new CascadeVerdict(class: CascadeRestoreService::CLASS_GONE, reason: 'its recovery window has passed');
+			return new CascadeVerdict(class: CascadeRestoreTerms::CLASS_GONE, reason: 'its recovery window has passed');
 		}
 
-		return new CascadeVerdict(class: CascadeRestoreService::CLASS_RESTORE, reason: 'deleted with this object');
+		return new CascadeVerdict(class: CascadeRestoreTerms::CLASS_RESTORE, reason: 'deleted with this object');
 	}//end dependantVerdict()
 }//end class

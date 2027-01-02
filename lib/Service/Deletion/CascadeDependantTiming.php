@@ -67,7 +67,7 @@ final class CascadeDependantTiming {
 
 		$offset = ($rootAt->getTimestamp() - $dependantAt->getTimestamp());
 
-		return $offset >= -1 && $offset <= CascadeRestoreService::CASCADE_SPAN_SECONDS;
+		return $offset >= -1 && $offset <= CascadeRestoreTerms::CASCADE_SPAN_SECONDS;
 	}//end deletedWith()
 
 	/**
