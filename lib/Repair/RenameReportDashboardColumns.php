@@ -120,12 +120,7 @@ class RenameReportDashboardColumns implements IRepairStep {
 			return;
 		}
 
-		$outcomes = [];
-		foreach ($tables as $table) {
-			$outcomes = array_merge($outcomes, $this->migrateTable(table: $table));
-		}
-
-		$counts = array_count_values($outcomes);
+		$counts = array_count_values($this->migrateTables(tables: $tables));
 		$output->info(
 			'RenameReportDashboardColumns: ' . ($counts['renamed'] ?? 0) . ' renamed, ' . ($counts['copied'] ?? 0)
 			. ' back-filled, across ' . count($tables) . ' shard table(s).'
@@ -133,34 +128,45 @@ class RenameReportDashboardColumns implements IRepairStep {
 	}//end run()
 
 	/**
-	 * Migrate the mapped columns one shard table carries.
+	 * Migrate the mapped columns of every shard table.
 	 *
-	 * @param string $table The shard table.
+	 * @param array<int, string> $tables The shard tables.
 	 *
 	 * @return array<int, string> One outcome per column moved: 'renamed' or 'copied'.
 	 *
 	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
 	 */
-	private function migrateTable(string $table): array {
-		$columns  = $this->catalogue->columnsOf(table: $table);
+	private function migrateTables(array $tables): array {
 		$outcomes = [];
-		foreach (self::COLUMN_MAP as $old => $new) {
-			if (in_array($old, $columns, true) === false) {
-				continue;
-			}
-
-			$move = new ColumnMove(table: $table, old: $old, new: $new);
-			if (in_array($new, $columns, true) === true) {
-				$done = $this->mover->backfill(move: $move);
-			} else {
-				$done = $this->mover->rename(move: $move);
-			}
-
-			if ($done !== null) {
-				$outcomes[] = $done;
+		foreach ($tables as $table) {
+			$columns = $this->catalogue->columnsOf(table: $table);
+			foreach (self::COLUMN_MAP as $old => $new) {
+				$outcomes[] = $this->moveColumn(move: new ColumnMove(table: $table, old: $old, new: $new), columns: $columns);
 			}
 		}
 
-		return $outcomes;
-	}//end migrateTable()
+		return array_values(array_filter($outcomes));
+	}//end migrateTables()
+
+	/**
+	 * Rename the old column, or copy it into the new one when that already exists.
+	 *
+	 * @param ColumnMove         $move    The table, the Dutch column and the English column.
+	 * @param array<int, string> $columns The table's columns.
+	 *
+	 * @return string|null 'renamed', 'copied', or null when nothing changed.
+	 *
+	 * @spec exclude No canonical spec covers the Dutch-to-English vocabulary migration.
+	 */
+	private function moveColumn(ColumnMove $move, array $columns): ?string {
+		if (in_array($move->old, $columns, true) === false) {
+			return null;
+		}
+
+		if (in_array($move->new, $columns, true) === true) {
+			return $this->mover->backfill(move: $move);
+		}
+
+		return $this->mover->rename(move: $move);
+	}//end moveColumn()
 }//end class
