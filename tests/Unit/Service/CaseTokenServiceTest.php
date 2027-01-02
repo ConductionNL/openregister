@@ -155,8 +155,9 @@ class CaseTokenServiceTest extends TestCase {
 				?object $selection = null,
 				bool $_rbac = true,
 				bool $_multitenancy = true,
+				?\OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess $access = null,
 			): array {
-				$this->renderRbac = $_rbac;
+				$this->renderRbac = ($access?->checksRbac() ?? $_rbac);
 				return ($this->rendered ?? []);
 			}//end renderEntity()
 		};
@@ -713,7 +714,7 @@ class CaseTokenServiceTest extends TestCase {
 				return new \stdClass();
 			}//end find()
 
-			public function renderEntity(object $entity, ?object $selection = null, bool $_rbac = true, bool $_multitenancy = true): array {
+			public function renderEntity(object $entity, ?object $selection = null, bool $_rbac = true, bool $_multitenancy = true, ?\OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess $access = null): array {
 				return ['title' => 'Plain object'];
 			}//end renderEntity()
 		};

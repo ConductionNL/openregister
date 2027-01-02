@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\ObjectDraftControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
@@ -377,7 +378,7 @@ class ObjectDraftController extends Controller {
 	 */
 	private function renderedActivation(ObjectEntity $activated): JSONResponse {
 		try {
-			return new JSONResponse(data: $this->objects->renderEntity(entity: $activated, _rbac: true));
+			return new JSONResponse(data: $this->objects->renderEntity(entity: $activated, access: ObjectAccess::Scoped));
 		} catch (Throwable $exception) {
 			$this->logger->error(
 				message: '[ObjectDraftController] activate: the activated object could not be rendered: ' . $exception->getMessage(),

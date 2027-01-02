@@ -1,0 +1,6 @@
+{
+  "change": "contract-object-access",
+  "tracking_issue": 23807,
+  "feature_branch": "feature/23807/object-access-render",
+  "base": "feature/refactoring"
+}

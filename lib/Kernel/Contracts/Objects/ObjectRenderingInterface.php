@@ -44,13 +44,20 @@ interface ObjectRenderingInterface
      * @param RenderSelection|null $selection     The extend, filter, fields and unset lists; null renders the plain object
      * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
      * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
+     * @param ObjectAccess|null    $access        Which access checks apply; when given it is used instead of the two flags
      *
      * @return array Rendered entity data
      *
      * @spec exclude Facade delegating object rendering to the render handler;
      *   render contract owned by files-render-extension / schema-driven-read-coercion.
      */
-    public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array;
+    public function renderEntity(
+        ObjectEntity $entity,
+        ?RenderSelection $selection=null,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
+    ): array;
 
     /**
      * Get the objects cache containing all extended/related objects indexed by UUID.

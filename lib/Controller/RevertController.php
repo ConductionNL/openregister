@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Controller;
 use DateTime;
 use OCA\OpenRegister\Controller\Support\ObjectLinkRoute;
 use OCA\OpenRegister\Controller\Support\RevertControllerServices;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\HookStoppedException;
 use OCA\OpenRegister\Exception\LockedException;
@@ -198,7 +199,7 @@ class RevertController extends Controller {
 	 */
 	private function answer(ObjectEntity $revertedObject): JSONResponse {
 		if ($this->services->objectService !== null) {
-			return new JSONResponse(data: $this->services->objectService->renderEntity(entity: $revertedObject, _rbac: true));
+			return new JSONResponse(data: $this->services->objectService->renderEntity(entity: $revertedObject, access: ObjectAccess::Scoped));
 		}
 
 		return new JSONResponse(data: $revertedObject->jsonSerialize());

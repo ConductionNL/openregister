@@ -280,7 +280,7 @@ class CaseTokenServiceGoldenTest extends TestCase {
 			}//end find()
 
 			public function renderEntity(mixed ...$args): array {
-				return ['rendered' => true, 'rbac' => $args['_rbac'], 'tenancy' => $args['_multitenancy']];
+				return ['rendered' => true, 'rbac' => $args['access']->checksRbac(), 'tenancy' => $args['access']->scopesTenancy()];
 			}//end renderEntity()
 		};
 		$this->services['OCA\\OpenRegister\\Kernel\\Contracts\\ObjectOperationsInterface'] = $objects;
