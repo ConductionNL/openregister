@@ -2245,3 +2245,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2027-01-02T10:34:41Z rn-1 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T10:39:02Z rn-5 end ConductionNL/dossiq#11328 slices ThresholdShares (PR #11551) and ZgwAuthMiddleware (PR #11553); approved pipelinq#7235 #7234 #7233 #7232 #7230 #7227, portaliq#6366 #6362 #6359 #6357, openregister#24592 #24586, dossiq#11535; shillinq#5520 CHANGES then fixed gate 122 (e44e570)
 - 2027-01-02T10:39:02Z rn-5 run-end 37m reason:other: review queue emptied (only an empty promotion left), remaining slices of dossiq#11328 held by other workers or in open PRs, 5 minutes left stories:ConductionNL/dossiq#11328
+2027-01-02T10:55:14Z rn-4 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T11:03:04Z rn-5 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no

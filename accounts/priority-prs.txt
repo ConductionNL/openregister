@@ -8,4 +8,5 @@ ConductionNL/portaliq#6386  # snapshot promotion (Ruben 30 Dec): review by its p
 ConductionNL/buildiq#2994  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/humaniq#2321  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/decidiq#3773  # MT: agenda item links fixes; hold removed, nc-vue bumped to 2.313.0-dev.96 (contains nc-vue#4007), needs review
+ConductionNL/decidiq#3803  # MT release blocker: MeetingSeriesTab sendSeries uses the shared json helpers so requestTokenOnEveryFetch passes on main (full suite in the release run)
 ConductionNL/openregister#16217  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
