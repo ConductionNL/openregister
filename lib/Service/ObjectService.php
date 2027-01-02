@@ -4948,6 +4948,19 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $this->deleteFromObjectSource(schema: $sourcedSchema, request: $request);
         }
 
+        return $this->deleteStoredRow(request: $request, permanent: $permanent);
+    }//end deleteWithinScope()
+
+    /**
+     * Delete the permitted stored row the request names, for good when it is a draft.
+     *
+     * @param ObjectDeleteRequest $request   The delete request.
+     * @param bool                $permanent Whether the caller asked for a permanent delete.
+     *
+     * @return bool
+     */
+    private function deleteStoredRow(ObjectDeleteRequest $request, bool $permanent): bool
+    {
         $objectToDelete = $this->resolvePermittedDeleteTarget(request: $request);
 
         // A draft is removed for good, with its files: a tombstone of
@@ -4961,17 +4974,30 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         // Only a scoped delete hands its row on: the handler pairs it with the
         // register in context, which an unscoped lookup may not have found it in.
-        $handedRow = null;
-        if ($request->scoped === true) {
-            $handedRow = $objectToDelete;
-        }
-
         return $this->removal->deleteHandler->deleteObject(
-            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $handedRow),
+            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $this->handedRow(request: $request, row: $objectToDelete)),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
-    }//end deleteWithinScope()
+    }//end deleteStoredRow()
+
+    /**
+     * The row a delete hands on to the handler: only a scoped delete does, because the handler pairs it with
+     * the register in context, which an unscoped lookup may not have found it in.
+     *
+     * @param ObjectDeleteRequest $request The delete request.
+     * @param ObjectEntity|null   $row     The resolved row.
+     *
+     * @return ObjectEntity|null
+     */
+    private function handedRow(ObjectDeleteRequest $request, ?ObjectEntity $row): ?ObjectEntity
+    {
+        if ($request->scoped === true) {
+            return $row;
+        }
+
+        return null;
+    }//end handedRow()
 
     /**
      * The current schema when an object source serves it; null otherwise.
