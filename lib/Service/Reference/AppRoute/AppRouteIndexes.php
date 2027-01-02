@@ -89,18 +89,17 @@ final class AppRouteIndexes {
 			return null;
 		}
 
-		$file = $this->pathOf(appId: $appId);
-		if ($file === null || is_readable($file) === false) {
+		$file = $this->manifestFile(appId: $appId);
+		if ($file === null) {
 			return null;
 		}
 
-		$key    = $this->keyOf(appId: $appId, file: $file);
-		$cached = $this->cache()->get($key);
+		$cached = $this->cache()->get($this->keyOf(appId: $appId, file: $file));
 		if (is_array($cached) === true) {
 			return AppRouteIndex::fromArray(data: $cached);
 		}
 
-		return $this->compiled(appId: $appId, file: $file, key: $key);
+		return $this->compiled(appId: $appId, file: $file);
 	}//end forPath()
 
 	/**
@@ -108,11 +107,10 @@ final class AppRouteIndexes {
 	 *
 	 * @param string $appId The app.
 	 * @param string $file  The manifest file.
-	 * @param string $key   The cache key.
 	 *
 	 * @return AppRouteIndex|null The index, or null when the manifest cannot be read or is not a JSON object.
 	 */
-	private function compiled(string $appId, string $file, string $key): ?AppRouteIndex {
+	private function compiled(string $appId, string $file): ?AppRouteIndex {
 		$decoded = json_decode((string)file_get_contents($file), true);
 		if (is_array($decoded) === false) {
 			$this->logger->warning('[AppRouteIndexes] The manifest of '.$appId.' is not a JSON object.');
@@ -120,7 +118,7 @@ final class AppRouteIndexes {
 		}
 
 		$index = (new AppRouteCompiler(appId: $appId, logger: $this->logger))->compile(manifest: $decoded);
-		$this->cache()->set($key, $index->toArray(), self::TTL);
+		$this->cache()->set($this->keyOf(appId: $appId, file: $file), $index->toArray(), self::TTL);
 
 		return $index;
 	}//end compiled()
@@ -140,6 +138,22 @@ final class AppRouteIndexes {
 			return null;
 		}
 	}//end pathOf()
+
+	/**
+	 * The readable manifest file of an app, or null when it has none.
+	 *
+	 * @param string $appId The app.
+	 *
+	 * @return string|null
+	 */
+	private function manifestFile(string $appId): ?string {
+		$file = $this->pathOf(appId: $appId);
+		if ($file === null || is_readable($file) === false) {
+			return null;
+		}
+
+		return $file;
+	}//end manifestFile()
 
 	/**
 	 * The cache key of an app's index: its version and the manifest file's modification time and size.
