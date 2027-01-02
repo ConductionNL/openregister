@@ -90,11 +90,12 @@ final class AppPickerRegistrarTest extends TestCase {
 	/**
 	 * The catalog over the two apps and an in-memory cache.
 	 *
-	 * @param bool $broken Whether listing the enabled apps fails.
+	 * @param bool                 $broken Whether listing the enabled apps fails.
+	 * @param LoggerInterface|null $logger Receives the catalog's warning.
 	 *
 	 * @return AppPickerCatalog
 	 */
-	private function catalog(bool $broken=false): AppPickerCatalog {
+	private function catalog(bool $broken=false, ?LoggerInterface $logger=null): AppPickerCatalog {
 		$apps = $this->createStub(type: IAppManager::class);
 		if ($broken === true) {
 			$apps->method('getEnabledApps')->willThrowException(new RuntimeException('no apps'));
@@ -121,7 +122,7 @@ final class AppPickerRegistrarTest extends TestCase {
 		$factory->method('createDistributed')->willReturn($cache);
 
 		$indexes = new AppRouteIndexes(appManager: $apps, cacheFactory: $factory, logger: $this->createStub(type: LoggerInterface::class));
-		return new AppPickerCatalog(indexes: $indexes, appManager: $apps, cacheFactory: $factory);
+		return new AppPickerCatalog(indexes: $indexes, appManager: $apps, cacheFactory: $factory, logger: $logger);
 	}//end catalog()
 
 	/**
@@ -155,7 +156,7 @@ final class AppPickerRegistrarTest extends TestCase {
 	public function testEachDeclaringAppGetsItsOwnPair(): void {
 		$services  = [];
 		$providers = [];
-		(new AppPickerRegistrar(catalog: $this->catalog(), logger: $this->createStub(type: LoggerInterface::class)))
+		(new AppPickerRegistrar(catalog: $this->catalog()))
 			->register(context: $this->context(services: $services, providers: $providers));
 
 		$this->assertSame(
@@ -176,7 +177,7 @@ final class AppPickerRegistrarTest extends TestCase {
 	public function testTheFactoriesBuildTheAppsProviders(): void {
 		$services  = [];
 		$providers = [];
-		(new AppPickerRegistrar(catalog: $this->catalog(), logger: $this->createStub(type: LoggerInterface::class)))
+		(new AppPickerRegistrar(catalog: $this->catalog()))
 			->register(context: $this->context(services: $services, providers: $providers));
 
 		$container = $this->createStub(type: ContainerInterface::class);
@@ -213,7 +214,7 @@ final class AppPickerRegistrarTest extends TestCase {
 
 		$services  = [];
 		$providers = [];
-		(new AppPickerRegistrar(catalog: $this->catalog(broken: true), logger: $logger))
+		(new AppPickerRegistrar(catalog: $this->catalog(broken: true, logger: $logger)))
 			->register(context: $this->context(services: $services, providers: $providers));
 
 		$this->assertSame([], $providers);

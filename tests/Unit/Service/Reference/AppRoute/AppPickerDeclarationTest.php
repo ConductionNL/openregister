@@ -113,7 +113,9 @@ final class AppPickerDeclarationTest extends TestCase {
 	 */
 	public function testNoEntryWithoutTheDeclaration(): void {
 		foreach ([null, ['pages' => true], ['picker' => false]] as $references) {
-			$index = AppRouteIndex::fromManifest(appId: 'pipelinq', manifest: self::pipelinq(references: $references));
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects($this->never())->method('debug');
+			$index = (new AppRouteCompiler(appId: 'pipelinq', logger: $logger))->compile(manifest: self::pipelinq(references: $references));
 
 			$this->assertNull($index->picker);
 			$this->assertSame(self::UUID, $index->match(path: '/apps/pipelinq/leads/'.self::UUID)?->identifier);

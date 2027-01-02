@@ -65,7 +65,6 @@
   "lib/Controller/Support/TasksPlatform.php",
   "lib/Search/AppPickerSearchProvider.php",
   "lib/Service/Reference/AppRoute/AppPickerCatalog.php",
-  "lib/Service/Reference/AppRoute/AppPickerDeclaration.php",
   "lib/Controller/Trait/AnswersResourceWrites.php",
   "lib/Controller/Trait/HandlesExceptionsTrait.php",
   "lib/Controller/Trait/RequiresJsonBodyTrait.php",

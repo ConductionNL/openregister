@@ -22,6 +22,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Search\AppPickerSearchProvider;
+use OCA\OpenRegister\Search\AppPickerSearchScope;
 use OCA\OpenRegister\Search\ObjectsChunkSearch;
 use OCA\OpenRegister\Search\ObjectsProviderOutput;
 use OCA\OpenRegister\Search\SearchableSchemaIds;
@@ -42,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
  */
 #[CoversClass(AppPickerSearchProvider::class)]
+#[CoversClass(AppPickerSearchScope::class)]
 final class AppPickerSearchProviderTest extends TestCase {
 
 	/**
@@ -105,9 +107,7 @@ final class AppPickerSearchProviderTest extends TestCase {
 		$container->method('get')->willReturn($objects);
 
 		return new AppPickerSearchProvider(
-			appId: 'pipelinq',
-			appName: 'Pipelinq',
-			schemaSlugs: $slugs,
+			scope: new AppPickerSearchScope(appId: 'pipelinq', appName: 'Pipelinq', schemaSlugs: $slugs),
 			schemas: new SearchableSchemaIds(catalog: $catalog, output: $output),
 			chunkSearch: new ObjectsChunkSearch(container: $container, output: $output),
 			output: $output

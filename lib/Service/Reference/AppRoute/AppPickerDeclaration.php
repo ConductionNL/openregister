@@ -22,8 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Reference\AppRoute;
 
-use Psr\Log\LoggerInterface;
-
 /**
  * The register and schema pairs an app's own Smart Picker entry searches.
  *
@@ -51,23 +49,16 @@ final class AppPickerDeclaration {
 	/**
 	 * The picker entry the manifest asks for, or null when it asks for none or the block is invalid.
 	 *
-	 * @param array<string, mixed>  $manifest The decoded src/manifest.json.
-	 * @param array<int, AppRoute>  $routes   The app's compiled routes.
-	 * @param LoggerInterface|null  $logger   Receives one debug line for an invalid block.
+	 * @param array<string, mixed> $manifest The decoded src/manifest.json.
+	 * @param array<int, AppRoute> $routes   The app's compiled routes.
 	 *
 	 * @return self|null
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-apps-adopt-by-declaration
 	 */
-	public static function fromManifest(array $manifest, array $routes, ?LoggerInterface $logger=null): ?self {
-		$picker = self::pickerOf(manifest: $manifest);
-		if ($picker === null || $picker === false) {
-			return null;
-		}
-
-		$schemas = self::schemasOf(picker: $picker);
+	public static function fromManifest(array $manifest, array $routes): ?self {
+		$schemas = self::schemasOf(picker: self::pickerOf(manifest: $manifest));
 		if ($schemas === false) {
-			$logger?->debug('[AppPickerDeclaration] Ignored an invalid references.picker block.');
 			return null;
 		}
 
@@ -78,6 +69,26 @@ final class AppPickerDeclaration {
 
 		return new self(targets: $targets);
 	}//end fromManifest()
+
+	/**
+	 * Whether the manifest asks for a picker entry in a shape that is not allowed.
+	 *
+	 * An absent block and `false` ask for none and are not invalid.
+	 *
+	 * @param array<string, mixed> $manifest The decoded src/manifest.json.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-apps-adopt-by-declaration
+	 */
+	public static function invalidIn(array $manifest): bool {
+		$picker = self::pickerOf(manifest: $manifest);
+		if ($picker === null || $picker === false) {
+			return false;
+		}
+
+		return self::schemasOf(picker: $picker) === false;
+	}//end invalidIn()
 
 	/**
 	 * The schema slugs of the targets.
@@ -136,7 +147,7 @@ final class AppPickerDeclaration {
 	}//end pickerOf()
 
 	/**
-	 * The declared schema slugs: null for every routed schema, false for an invalid block.
+	 * The declared schema slugs: null for every deep-linked schema, false for no entry or an invalid block.
 	 *
 	 * @param mixed $picker The `references.picker` value.
 	 *
@@ -147,7 +158,7 @@ final class AppPickerDeclaration {
 			return null;
 		}
 
-		if (is_array($picker) === false || ($picker !== [] && array_is_list($picker) === true)) {
+		if (self::isPickerObject(picker: $picker) === false) {
 			return false;
 		}
 
@@ -159,6 +170,17 @@ final class AppPickerDeclaration {
 	}//end schemasOf()
 
 	/**
+	 * Whether the value is a JSON object (an empty one included), not a list.
+	 *
+	 * @param mixed $picker The `references.picker` value.
+	 *
+	 * @return bool
+	 */
+	private static function isPickerObject(mixed $picker): bool {
+		return is_array($picker) === true && ($picker === [] || array_is_list($picker) === false);
+	}//end isPickerObject()
+
+	/**
 	 * A non-empty list of non-empty strings, or false.
 	 *
 	 * @param mixed $value The `schemas` value.
@@ -166,18 +188,40 @@ final class AppPickerDeclaration {
 	 * @return list<string>|false
 	 */
 	private static function slugList(mixed $value): array|false {
-		if (is_array($value) === false || $value === [] || array_is_list($value) === false) {
+		if (self::isNonEmptyList(value: $value) === false || self::allSlugs(values: $value) === false) {
 			return false;
 		}
 
-		foreach ($value as $slug) {
+		return $value;
+	}//end slugList()
+
+	/**
+	 * Whether the value is a non-empty list.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isNonEmptyList(mixed $value): bool {
+		return is_array($value) === true && $value !== [] && array_is_list($value) === true;
+	}//end isNonEmptyList()
+
+	/**
+	 * Whether every value is a non-empty string.
+	 *
+	 * @param array<int, mixed> $values The values.
+	 *
+	 * @return bool
+	 */
+	private static function allSlugs(array $values): bool {
+		foreach ($values as $slug) {
 			if (is_string($slug) === false || $slug === '') {
 				return false;
 			}
 		}
 
-		return $value;
-	}//end slugList()
+		return true;
+	}//end allSlugs()
 
 	/**
 	 * The register and schema pairs of the deep-link routes, narrowed to the declared schemas.
@@ -190,17 +234,35 @@ final class AppPickerDeclaration {
 	private static function targetsOf(array $routes, ?array $schemas): array {
 		$targets = [];
 		foreach ($routes as $route) {
-			if ($route->source !== AppRoute::SOURCE_DEEP_LINK || $route->registerSlug === null || $route->schemaSlug === null) {
-				continue;
+			if (self::isSearchable(route: $route) === true && self::isDeclared(route: $route, schemas: $schemas) === true) {
+				$target = ['register' => (string)$route->registerSlug, 'schema' => (string)$route->schemaSlug];
+				$targets[$target['register'].'/'.$target['schema']] = $target;
 			}
-
-			if ($schemas !== null && in_array($route->schemaSlug, $schemas, true) === false) {
-				continue;
-			}
-
-			$targets[$route->registerSlug.'/'.$route->schemaSlug] = ['register' => $route->registerSlug, 'schema' => $route->schemaSlug];
 		}
 
 		return array_values($targets);
 	}//end targetsOf()
+
+	/**
+	 * Whether the route is a deep link with a literal register and schema, so its hits link to the app.
+	 *
+	 * @param AppRoute $route The route.
+	 *
+	 * @return bool
+	 */
+	private static function isSearchable(AppRoute $route): bool {
+		return $route->source === AppRoute::SOURCE_DEEP_LINK && $route->registerSlug !== null && $route->schemaSlug !== null;
+	}//end isSearchable()
+
+	/**
+	 * Whether the route's schema is one the app declared, or the app declared none (every schema).
+	 *
+	 * @param AppRoute          $route   The route.
+	 * @param list<string>|null $schemas The declared schema slugs, or null for all.
+	 *
+	 * @return bool
+	 */
+	private static function isDeclared(AppRoute $route, ?array $schemas): bool {
+		return $schemas === null || in_array($route->schemaSlug, $schemas, true) === true;
+	}//end isDeclared()
 }//end class

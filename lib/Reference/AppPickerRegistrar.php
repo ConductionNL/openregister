@@ -23,14 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Reference;
 
 use OCA\OpenRegister\Search\AppPickerSearchProvider;
+use OCA\OpenRegister\Search\AppPickerSearchScope;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppPickerCatalog;
-use OCA\OpenRegister\Service\Reference\AppRoute\AppPickerDeclaration;
-use OCP\App\IAppManager;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
-use OCP\ICacheFactory;
 use Psr\Container\ContainerInterface;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Registers, at `register()` time, one reference provider and one search provider per declaring app.
@@ -61,12 +57,10 @@ final class AppPickerRegistrar {
 	/**
 	 * Constructor.
 	 *
-	 * @param AppPickerCatalog $catalog The declaring apps.
-	 * @param LoggerInterface  $logger  Receives the reason when the declarations cannot be read.
+	 * @param AppPickerCatalog $catalog The declaring apps, their names and icons.
 	 */
 	public function __construct(
 		private readonly AppPickerCatalog $catalog,
-		private readonly LoggerInterface $logger,
 	) {
 	}//end __construct()
 
@@ -79,28 +73,27 @@ final class AppPickerRegistrar {
 	 *
 	 * @return self|null
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppPickerCatalog::over() is the catalog's named constructor.
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPickerCatalog::fromContainer() is the catalog's named constructor.
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
 	 */
 	public static function forContainer(?ContainerInterface $container): ?self {
-		try {
-			$apps   = $container?->get(IAppManager::class);
-			$caches = $container?->get(ICacheFactory::class);
-			$logger = $container?->get(LoggerInterface::class);
-		} catch (Throwable) {
+		if ($container === null) {
 			return null;
 		}
 
-		if (($apps instanceof IAppManager && $caches instanceof ICacheFactory && $logger instanceof LoggerInterface) === false) {
+		$catalog = AppPickerCatalog::fromContainer(container: $container);
+		if ($catalog === null) {
 			return null;
 		}
 
-		return new self(catalog: AppPickerCatalog::over(appManager: $apps, cacheFactory: $caches, logger: $logger), logger: $logger);
+		return new self(catalog: $catalog);
 	}//end forContainer()
 
 	/**
 	 * Register the reference and search provider of every declaring app.
+	 *
+	 * The catalog answers no apps, with a warning, when it cannot read them, so the boot goes on.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -109,53 +102,69 @@ final class AppPickerRegistrar {
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
 	 */
 	public function register(IRegistrationContext $context): void {
-		try {
-			$declarations = $this->catalog->declarations();
-		} catch (Throwable $exception) {
-			$this->logger->warning('[AppPickerRegistrar] No app picker entries this request: '.$exception->getMessage(), ['exception' => $exception]);
-			return;
-		}
-
-		foreach ($declarations as $appId => $declaration) {
-			$this->registerApp(context: $context, appId: (string)$appId, declaration: $declaration);
+		foreach (array_keys($this->catalog->declarations()) as $appId) {
+			$this->registerEntry(context: $context, appId: (string)$appId);
+			$this->registerSearch(context: $context, appId: (string)$appId);
 		}
 	}//end register()
 
 	/**
-	 * Register one app's reference provider and search provider under their own names.
+	 * Register one app's Smart Picker entry under its own service name.
 	 *
-	 * @param IRegistrationContext $context     The registration context.
-	 * @param string               $appId       The app.
-	 * @param AppPickerDeclaration $declaration The schemas it declared.
+	 * @param IRegistrationContext $context The registration context.
+	 * @param string               $appId   The app.
 	 *
 	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) fromContainer() is the search provider's named constructor.
 	 */
-	private function registerApp(IRegistrationContext $context, string $appId, AppPickerDeclaration $declaration): void {
+	private function registerEntry(IRegistrationContext $context, string $appId): void {
 		$catalog = $this->catalog;
-
-		$reference = self::REFERENCE_SERVICE.$appId;
+		$name    = self::REFERENCE_SERVICE.$appId;
 		$context->registerService(
-			$reference,
+			$name,
 			static fn (): AppPickerReferenceProvider => new AppPickerReferenceProvider(
 				appId: $appId,
 				title: $catalog->appName(appId: $appId),
 				iconUrl: $catalog->appIcon(appId: $appId)
 			)
 		);
-		$context->registerReferenceProvider($reference);
+		$context->registerReferenceProvider($name);
+	}//end registerEntry()
 
-		$search = self::SEARCH_SERVICE.$appId;
+	/**
+	 * Register one app's search provider under its own service name, built when Nextcloud asks for it.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 * @param string               $appId   The app.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromContainer() is the search provider's named constructor.
+	 */
+	private function registerSearch(IRegistrationContext $context, string $appId): void {
+		$scope = fn (): AppPickerSearchScope => $this->scopeOf(appId: $appId);
+		$name  = self::SEARCH_SERVICE.$appId;
 		$context->registerService(
-			$search,
+			$name,
 			static fn (ContainerInterface $container): AppPickerSearchProvider => AppPickerSearchProvider::fromContainer(
 				container: $container,
-				appId: $appId,
-				appName: $catalog->appName(appId: $appId),
-				schemaSlugs: $declaration->schemaSlugs()
+				scope: $scope()
 			)
 		);
-		$context->registerSearchProvider($search);
-	}//end registerApp()
+		$context->registerSearchProvider($name);
+	}//end registerSearch()
+
+	/**
+	 * What one app's picker search covers: the app, its name and the schema slugs it declared.
+	 *
+	 * @param string $appId The app.
+	 *
+	 * @return AppPickerSearchScope
+	 */
+	private function scopeOf(string $appId): AppPickerSearchScope {
+		return new AppPickerSearchScope(
+			appId: $appId,
+			appName: $this->catalog->appName(appId: $appId),
+			schemaSlugs: ($this->catalog->declaration(appId: $appId)?->schemaSlugs() ?? [])
+		);
+	}//end scopeOf()
 }//end class

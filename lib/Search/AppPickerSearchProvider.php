@@ -58,17 +58,13 @@ final class AppPickerSearchProvider implements IProvider {
 	/**
 	 * Constructor.
 	 *
-	 * @param string                $appId       The app the entry is for.
-	 * @param string                $appName     The app's name, the section title.
-	 * @param list<string>          $schemaSlugs The schema slugs the app declared.
+	 * @param AppPickerSearchScope  $scope       The app, its name and the schema slugs it declared.
 	 * @param SearchableSchemaIds   $schemas     Resolves a schema slug to its id.
 	 * @param ObjectsChunkSearch    $chunkSearch The object search pipeline.
 	 * @param ObjectsProviderOutput $output      The result formatter and logger.
 	 */
 	public function __construct(
-		private readonly string $appId,
-		private readonly string $appName,
-		private readonly array $schemaSlugs,
+		private readonly AppPickerSearchScope $scope,
 		private readonly SearchableSchemaIds $schemas,
 		private readonly ObjectsChunkSearch $chunkSearch,
 		private readonly ObjectsProviderOutput $output,
@@ -78,28 +74,20 @@ final class AppPickerSearchProvider implements IProvider {
 	/**
 	 * One app's search provider over the generic provider's pipeline, built from the app container.
 	 *
-	 * @param ContainerInterface   $container   The app container.
-	 * @param string               $appId       The app.
-	 * @param string               $appName     The app's name.
-	 * @param list<string>         $schemaSlugs The schema slugs it declared.
+	 * @param ContainerInterface   $container The app container.
+	 * @param AppPickerSearchScope $scope     The app, its name and the schema slugs it declared.
 	 *
 	 * @return self
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
 	 */
-	public static function fromContainer(
-		ContainerInterface $container,
-		string $appId,
-		string $appName,
-		array $schemaSlugs,
-	): self {
-		$output = $container->get(ObjectsProviderOutput::class);
+	public static function fromContainer(ContainerInterface $container, AppPickerSearchScope $scope): self {
+		$output  = $container->get(ObjectsProviderOutput::class);
+		$schemas = new SearchableSchemaIds(catalog: $container->get(RegisterSchemaCatalogInterface::class), output: $output);
 
 		return new self(
-			appId: $appId,
-			appName: $appName,
-			schemaSlugs: $schemaSlugs,
-			schemas: new SearchableSchemaIds(catalog: $container->get(RegisterSchemaCatalogInterface::class), output: $output),
+			scope: $scope,
+			schemas: $schemas,
 			chunkSearch: new ObjectsChunkSearch(container: $container, output: $output),
 			output: $output
 		);
@@ -114,7 +102,7 @@ final class AppPickerSearchProvider implements IProvider {
 	 */
 	#[\Override]
 	public function getId(): string {
-		return self::PREFIX.$this->appId;
+		return self::PREFIX.$this->scope->appId;
 	}//end getId()
 
 	/**
@@ -126,7 +114,7 @@ final class AppPickerSearchProvider implements IProvider {
 	 */
 	#[\Override]
 	public function getName(): string {
-		return $this->appName;
+		return $this->scope->appName;
 	}//end getName()
 
 	/**
@@ -163,23 +151,49 @@ final class AppPickerSearchProvider implements IProvider {
 	public function search(IUser $user, ISearchQuery $query): SearchResult {
 		$schemaIds = $this->schemaIds();
 		if ($schemaIds === []) {
-			return SearchResult::complete(name: $this->appName, entries: []);
+			return SearchResult::complete(name: $this->scope->appName, entries: []);
 		}
 
 		$page  = $this->pageOf(query: $query);
 		$found = $this->chunkSearch->searchChunks(query: $page, schemaChunks: [$schemaIds]);
 
-		$entries = [];
-		foreach ($found['results'] as $result) {
-			$entries[] = $this->output->resultFormatter->format(result: $result, term: $page->search);
-		}
-
-		if (count($entries) >= $page->limit) {
-			return SearchResult::paginated($this->appName, $entries, (($page->offset ?? 0) + $page->limit));
-		}
-
-		return SearchResult::complete(name: $this->appName, entries: $entries);
+		return $this->resultOf(entries: $this->entriesOf(results: $found['results'], term: $page->search), page: $page);
 	}//end search()
+
+	/**
+	 * The search entries of the hits, each linked the way the generic provider links it (the app's deep link).
+	 *
+	 * @param array<int, mixed> $results The pipeline rows.
+	 * @param string|null       $term    The search term.
+	 *
+	 * @return list<\OCP\Search\SearchResultEntry>
+	 */
+	private function entriesOf(array $results, ?string $term): array {
+		$entries = [];
+		foreach ($results as $result) {
+			$entries[] = $this->output->resultFormatter->format(result: $result, term: $term);
+		}
+
+		return $entries;
+	}//end entriesOf()
+
+	/**
+	 * The result under the app's name, paginated when the page is full.
+	 *
+	 * @param list<\OCP\Search\SearchResultEntry> $entries The entries.
+	 * @param ListQuery                            $page    The page that was asked for.
+	 *
+	 * @return SearchResult
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult's named constructors are Nextcloud's way to build the answer.
+	 */
+	private function resultOf(array $entries, ListQuery $page): SearchResult {
+		if (count($entries) >= $page->limit) {
+			return SearchResult::paginated($this->scope->appName, $entries, (($page->offset ?? 0) + $page->limit));
+		}
+
+		return SearchResult::complete(name: $this->scope->appName, entries: $entries);
+	}//end resultOf()
 
 	/**
 	 * The ids of the declared schemas that exist, resolved once.
@@ -192,7 +206,7 @@ final class AppPickerSearchProvider implements IProvider {
 		}
 
 		$ids = [];
-		foreach ($this->schemaSlugs as $slug) {
+		foreach ($this->scope->schemaSlugs as $slug) {
 			$id = $this->schemas->schemaIdOf(reference: $slug);
 			if ($id !== null) {
 				$ids[] = $id;

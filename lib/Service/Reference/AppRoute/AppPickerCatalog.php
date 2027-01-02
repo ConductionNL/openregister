@@ -23,8 +23,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Reference\AppRoute;
 
 use OCP\App\IAppManager;
+use OCP\ICache;
 use OCP\ICacheFactory;
+use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * Lists the enabled apps whose manifest declares `references.picker`, with their names and icons.
@@ -58,68 +61,122 @@ final class AppPickerCatalog {
 	/**
 	 * Constructor.
 	 *
-	 * @param AppRouteIndexes    $indexes      The cached route index per app.
-	 * @param IAppManager        $appManager   The enabled apps, their names and icons.
-	 * @param ICacheFactory|null $cacheFactory Keeps the list between requests; null keeps it for this request only.
+	 * @param AppRouteIndexes      $indexes      The cached route index per app.
+	 * @param IAppManager          $appManager   The enabled apps, their names and icons.
+	 * @param ICacheFactory|null   $cacheFactory Keeps the list between requests; null keeps it for this request only.
+	 * @param LoggerInterface|null $logger       Receives the reason when the list cannot be read.
 	 */
 	public function __construct(
 		private readonly AppRouteIndexes $indexes,
 		private readonly IAppManager $appManager,
 		private readonly ?ICacheFactory $cacheFactory=null,
+		private readonly ?LoggerInterface $logger=null,
 	) {
 	}//end __construct()
 
 	/**
-	 * The catalog over the app manager, cache and logger, with its own route index loader.
+	 * The catalog over a container's app manager, cache and logger, or null when it cannot give them.
 	 *
-	 * @param IAppManager     $appManager   The enabled apps, their names and icons.
-	 * @param ICacheFactory   $cacheFactory Keeps the indexes and the list between requests.
-	 * @param LoggerInterface $logger       Receives the reasons a manifest is skipped.
+	 * @param ContainerInterface $container The app container.
 	 *
-	 * @return self
+	 * @return self|null
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
 	 */
-	public static function over(IAppManager $appManager, ICacheFactory $cacheFactory, LoggerInterface $logger): self {
-		$indexes = new AppRouteIndexes(appManager: $appManager, cacheFactory: $cacheFactory, logger: $logger);
+	public static function fromContainer(ContainerInterface $container): ?self {
+		try {
+			$apps   = $container->get(IAppManager::class);
+			$caches = $container->get(ICacheFactory::class);
+			$logger = $container->get(LoggerInterface::class);
+		} catch (Throwable) {
+			return null;
+		}
 
-		return new self(indexes: $indexes, appManager: $appManager, cacheFactory: $cacheFactory);
-	}//end over()
+		if (($apps instanceof IAppManager && $caches instanceof ICacheFactory && $logger instanceof LoggerInterface) === false) {
+			return null;
+		}
+
+		$indexes = new AppRouteIndexes(appManager: $apps, cacheFactory: $caches, logger: $logger);
+		return new self(indexes: $indexes, appManager: $apps, cacheFactory: $caches, logger: $logger);
+	}//end fromContainer()
 
 	/**
-	 * The picker declaration of every enabled app that has one, by app id.
+	 * The picker declaration of every enabled app that has one, by app id; none when they cannot be read.
 	 *
 	 * @return array<string, AppPickerDeclaration>
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AppPickerDeclaration::fromArray() is the cached value object's named constructor.
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-an-app-can-ask-for-its-own-smart-picker-entry
 	 */
 	public function declarations(): array {
-		if ($this->declarations !== null) {
-			return $this->declarations;
+		if ($this->declarations === null) {
+			$this->declarations = $this->read();
 		}
 
-		$apps   = array_map('strval', $this->appManager->getEnabledApps());
+		return $this->declarations;
+	}//end declarations()
+
+	/**
+	 * The declarations of the enabled apps, or none (with a warning) when they cannot be read.
+	 *
+	 * @return array<string, AppPickerDeclaration>
+	 */
+	private function read(): array {
+		try {
+			return $this->readFor(apps: array_map('strval', $this->appManager->getEnabledApps()));
+		} catch (Throwable $exception) {
+			$this->logger?->warning('[AppPickerCatalog] No app picker entries this request: '.$exception->getMessage(), ['exception' => $exception]);
+			return [];
+		}
+	}//end read()
+
+	/**
+	 * The declarations of the given apps, from the cache when it holds them for these apps and versions.
+	 *
+	 * @param list<string> $apps The enabled apps.
+	 *
+	 * @return array<string, AppPickerDeclaration>
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AppPickerDeclaration::fromArray() is the cached value object's named constructor.
+	 */
+	private function readFor(array $apps): array {
 		$key    = $this->keyOf(apps: $apps);
-		$cache  = $this->cacheFactory?->createDistributed('openregister-app-pickers');
-		$cached = $cache?->get($key);
+		$cached = $this->cache()?->get($key);
 		if (is_array($cached) === true) {
-			$this->declarations = array_map(static fn (array $data): AppPickerDeclaration => AppPickerDeclaration::fromArray(data: $data), $cached);
-			return $this->declarations;
+			return array_map(static fn (array $data): AppPickerDeclaration => AppPickerDeclaration::fromArray(data: $data), $cached);
 		}
 
-		$this->declarations = [];
+		$declarations = $this->collected(apps: $apps);
+		$this->cache()?->set($key, array_map(static fn (AppPickerDeclaration $picker): array => $picker->toArray(), $declarations), self::TTL);
+		return $declarations;
+	}//end readFor()
+
+	/**
+	 * The declarations read from each app's route index.
+	 *
+	 * @param list<string> $apps The enabled apps.
+	 *
+	 * @return array<string, AppPickerDeclaration>
+	 */
+	private function collected(array $apps): array {
+		$declarations = [];
 		foreach ($apps as $appId) {
 			$picker = $this->pickerOf(appId: $appId);
 			if ($picker !== null) {
-				$this->declarations[$appId] = $picker;
+				$declarations[$appId] = $picker;
 			}
 		}
 
-		$cache?->set($key, array_map(static fn (AppPickerDeclaration $picker): array => $picker->toArray(), $this->declarations), self::TTL);
-		return $this->declarations;
-	}//end declarations()
+		return $declarations;
+	}//end collected()
+
+	/**
+	 * The distributed cache of the list, or null without a cache factory.
+	 *
+	 * @return ICache|null
+	 */
+	private function cache(): ?ICache {
+		return $this->cacheFactory?->createDistributed('openregister-app-pickers');
+	}//end cache()
 
 	/**
 	 * The cache key of the list: the enabled apps and their versions.
