@@ -2546,6 +2546,7 @@ Service/Config/FederatedConfigAccess.php,41,Service,Configuration,Configuration/
 Service/Config/FederatedConfigService.php,318,Service,Integrations,Integrations/Service/Config/FederatedConfigService.php,0,67,Configuration
 Service/Config/GitHubApiCall.php,20,Service,Integrations,Integrations/Service/Config/GitHubApiCall.php,0,,Configuration
 Service/Config/GitHubArchiveExtractor.php,126,Service,Integrations,Integrations/Service/Config/GitHubArchiveExtractor.php,0,,Configuration
+Service/Config/ExtractedTreeRemoval.php,,Service,,,,,Configuration
 Service/Config/GitHubFileBudget.php,,Service,,,,,Configuration
 Service/Config/GitHubFileSelection.php,,Service,,,,,Configuration
 Service/Config/GitHubReadAccess.php,20,Service,Integrations,Integrations/Service/Config/GitHubReadAccess.php,0,,Configuration
@@ -2747,6 +2748,7 @@ Service/DeepLinkRegistryService.php,186,Service,Integrations,Integrations/Servic
 Service/Deferral/DeferredEntryObjectResolver.php,55,Service,Flows,Flows/Service/Deferral/DeferredEntryObjectResolver.php,0,363,Core
 Service/Deferral/DeferredListenerContext.php,50,Service,Flows,Flows/Service/Deferral/DeferredListenerContext.php,73,391,Kernel
 Service/Deferral/ListenerDeferralService.php,206,Service,Flows,Flows/Service/Deferral/ListenerDeferralService.php,98,111,Core
+Service/Deferral/DeferralBuffers.php,,Service,,,,,Core
 Service/Delegation/DelegationConsentService.php,120,Service,Access,Access/Service/Delegation/DelegationConsentService.php,0,,Core
 Service/Delegation/DelegationNotifier.php,69,Service,Access,Access/Service/Delegation/DelegationNotifier.php,0,,Core
 Service/Delegation/DelegationRefused.php,32,Service,Access,Access/Service/Delegation/DelegationRefused.php,0,449,Core
