@@ -6966,6 +6966,9 @@ Service/TimeTracker/EntryRowLookup.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeTrackerEntryInfo.php,,Service,,,,,Integrations
 Service/TimeTracker/NewClient.php,,Service,,,,,Integrations
 Service/TimeTracker/TimeEntry.php,,Service,,,,,Integrations
+Service/TimeTracker/TimeManagerClients.php,,Service,,,,,Integrations
+Service/TimeTracker/EntryRowReader.php,,Service,,,,,Integrations
+Service/TimeTracker/TimeTrackerLinkShapes.php,,Service,,,,,Integrations
 Controller/Support/ManifestControllerServices.php,,Controller,,,,,Configuration
 Kernel/Contracts/Core/SemanticRoleHandlerInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Core/SemanticTypeResolverInterface.php,,Kernel,,,,,Core
