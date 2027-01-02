@@ -1237,6 +1237,7 @@ Event/ObjectUpdatingEvent.php,17,Event,Event,Event/ObjectUpdatingEvent.php,1321,
 Event/ObjectsMergedEvent.php,26,Event,Event,Event/ObjectsMergedEvent.php,12,,Kernel
 Event/OrganisationCreatedEvent.php,15,Event,Event,Event/OrganisationCreatedEvent.php,3,,Kernel
 Event/OrganisationDeletedEvent.php,14,Event,Event,Event/OrganisationDeletedEvent.php,0,,Kernel
+Event/OrganisationDeprovisioningEvent.php,,Event,,,,,Kernel
 Event/OrganisationUpdatedEvent.php,22,Event,Event,Event/OrganisationUpdatedEvent.php,8,,Kernel
 Event/PermissionsDeclaringEvent.php,46,Event,Event,Event/PermissionsDeclaringEvent.php,0,,Core
 Event/PersonLinkUpdatedEvent.php,15,Event,Event,Event/PersonLinkUpdatedEvent.php,8,,Kernel
@@ -6419,7 +6420,6 @@ Service/Dmn/Interchange/DmnElements.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnRoundTripCopy.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnDecisionChoice.php,,Service,,,,,Processes
 Service/Dmn/Interchange/DmnTableWriter.php,,Service,,,,,Processes
-Service/Dmn/DecisionTableValidatorInterface.php,,Service,,,,,Kernel
 Service/Oas/OasRequestValidatorInterface.php,,Service,,,,,Kernel
 Service/Object/PermissionCheckInterface.php,,Service,,,,,Kernel
 Files/Db/FileChunkSearch.php,,Files,,,,,Files
@@ -7131,6 +7131,8 @@ Service/Object/GroupRuleRequest.php,,Service,,,,,Kernel
 Service/Rbac/TokenGrantIssue.php,,Service,,,,,Kernel
 Kernel/Contracts/Core/ViewObjectQueryInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Core/VectorizationStrategyInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/FileVectorizationStrategyInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Core/ObjectVectorizationStrategyInterface.php,,Kernel,,,,,Core
 Db/FlowRunActiveRunsInterface.php,0,Db,Flows,Flows/Db/FlowRunActiveRunsInterface.php,0,,Processes
 Db/FlowRunActivityInterface.php,41,Db,Flows,Flows/Db/FlowRunActivityInterface.php,0,,Processes
 Db/FlowRunLookupInterface.php,0,Db,Flows,Flows/Db/FlowRunLookupInterface.php,0,,Processes
@@ -7220,6 +7222,7 @@ Db/FlowRun/FlowRunConditions.php,,Db,,,,,Processes
 Db/FlowRun/FlowRunSharedValues.php,,Db,,,,,Processes
 Repair/MigrateImportSourceSnapshots.php,,Repair,,,,,Core
 Event/ObjectNoteChangedEvent.php,,Event,,,,,Kernel
+Event/OrganisationSuspendedEvent.php,,Event,,,,,Kernel
 Files/Service/NoteChangeAnnouncing.php,,Files,,,,,Files
 Files/Service/NoteSourceVersions.php,,Files,,,,,Files
 Files/Controller/Support/FileExtractionStatsReader.php,,Files,,,,,Files
@@ -7668,3 +7671,4 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel

@@ -30,6 +30,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionRun;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportTrailSources;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
@@ -58,7 +59,9 @@ final class ReportTrailSourcesTest extends TestCase {
 		$session->method('getUser')->willReturn($user);
 		$groups = $this->createMock(type: IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(true);
-		return new ReportSearchTrailCounts(trail: $trail, guard: new ReportAdministratorGuard(userSession: $session, groups: $groups));
+		$l10n = $this->createMock(type: IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => 'nl:' . $text);
+		return new ReportSearchTrailCounts(trail: $trail, guard: new ReportAdministratorGuard(userSession: $session, groups: $groups), l10n: $l10n);
 	}
 
 	public function testASearchTrailSectionIsCountedByTheSearchTrail(): void {

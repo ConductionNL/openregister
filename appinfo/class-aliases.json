@@ -2096,6 +2096,16 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\FileVectorizationStrategyInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\FileVectorizationStrategyInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Vectorization\\Strategies\\ObjectVectorizationStrategyInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ObjectVectorizationStrategyInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\Schemas\\ExtendingFormDeclarationInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ExtendingFormDeclarationInterface",
 			"eager": false,
@@ -2123,6 +2133,11 @@
 		},
 		"OCA\\OpenRegister\\Service\\Interaction\\ReadStateServiceInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface",
+			"eager": false,
+			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
 			"eager": false,
 			"service": true
 		}
