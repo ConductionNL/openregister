@@ -53,6 +53,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyRepeatItem::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Form\JourneyStepInput::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyWriteShape::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyCommitOutcome::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Form\JourneyItemKey::class)]
 final class JourneyRepeatingCommitTest extends TestCase {
 
 	private FormSubmitServiceInterface&MockObject $submits;
