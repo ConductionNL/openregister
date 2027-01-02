@@ -202,7 +202,7 @@ class ReportRenderService {
 	 * @return string
 	 */
 	private function filenameFor(array $payload, string $format): string {
-		$title = (string)($payload['titel'] ?? $payload['title'] ?? 'dashboard');
+		$title = (string)($payload['title'] ?? 'dashboard');
 		$slug = $this->slugify(value: $title);
 		$stamp = date('Y-m-d_His');
 
