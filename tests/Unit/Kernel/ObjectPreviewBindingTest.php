@@ -51,7 +51,7 @@ final class ObjectPreviewBindingTest extends TestCase {
 		$methods = array_map(static fn (\ReflectionMethod $m): string => $m->getName(), (new \ReflectionClass(ObjectPreviewFormatterInterface::class))->getMethods());
 		sort($methods);
 
-		$this->assertSame(['buildReference', 'getAppIconUrl', 'parseReference', 'resolveCachePrefix', 'resolveMdiIconUrl'], $methods);
+		$this->assertSame(['buildPageReference', 'buildReference', 'getAppIconUrl', 'parseReference', 'resolveCachePrefix', 'resolveMdiIconUrl'], $methods);
 	}
 
 	public function testALeafProviderStillAcceptsTheFormatterInterface(): void {

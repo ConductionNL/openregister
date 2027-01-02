@@ -66,6 +66,19 @@ interface ObjectPreviewInterface {
 	public function buildReference(string $referenceText): ?IReference;
 
 	/**
+	 * The page card of a link into an app's page, or null when the link names no page.
+	 *
+	 * A page the viewer may not open gives the "No access" card.
+	 *
+	 * @param string $referenceText The URL.
+	 *
+	 * @return IReference|null The page card or null
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	public function buildPageReference(string $referenceText): ?IReference;
+
+	/**
 	 * The MDI icon URL of a schema, when its icon is in the curated set.
 	 *
 	 * @param int $schemaId The schema ID

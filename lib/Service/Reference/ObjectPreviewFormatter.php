@@ -264,6 +264,43 @@ final class ObjectPreviewFormatter implements ObjectPreviewFormatterInterface, R
 	}//end buildReference()
 
 	/**
+	 * The page card of a link into an app's page, or null when the link names no page.
+	 *
+	 * @param string $referenceText The URL.
+	 *
+	 * @return IReference|null The page card, the "No access" card for a page the viewer may not open, or null.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	#[\Override]
+	public function buildPageReference(string $referenceText): ?IReference {
+		$base = $this->baseUrl();
+		if (str_starts_with(strtolower($referenceText), strtolower($base.'/')) === false) {
+			return null;
+		}
+
+		$card = $this->sources->appRoutePageCards()?->card(
+			path: substr($referenceText, strlen($base)),
+			user: $this->sources->viewer()
+		);
+		if ($card === null) {
+			return null;
+		}
+
+		if ($card['denied'] === true) {
+			return $this->noAccess(referenceText: $referenceText);
+		}
+
+		$reference = new Reference($referenceText);
+		$reference->setTitle($card['title']);
+		$reference->setDescription($card['description']);
+		$reference->setImageUrl($card['icon']);
+		$reference->setUrl($referenceText);
+
+		return $reference;
+	}//end buildPageReference()
+
+	/**
 	 * The "No access" reference of a link whose target is hidden, missing or unreadable.
 	 *
 	 * @param string $referenceText The matched URL.

@@ -175,7 +175,8 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 */
 	#[\Override]
 	public function matchReference(string $referenceText): bool {
-		return $this->formatter()->parseReference(referenceText: $referenceText) !== null;
+		return $this->formatter()->parseReference(referenceText: $referenceText) !== null
+			|| $this->formatter()->buildPageReference(referenceText: $referenceText) !== null;
 	}//end matchReference()
 
 	/**
@@ -192,7 +193,8 @@ class ObjectReferenceProvider extends ADiscoverableReferenceProvider implements
 	 */
 	#[\Override]
 	public function resolveReference(string $referenceText): ?IReference {
-		return $this->formatter()->buildReference(referenceText: $referenceText);
+		return $this->formatter()->buildReference(referenceText: $referenceText)
+			?? $this->formatter()->buildPageReference(referenceText: $referenceText);
 	}//end resolveReference()
 
 	/**

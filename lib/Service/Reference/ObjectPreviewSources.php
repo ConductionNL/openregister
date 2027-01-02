@@ -27,6 +27,9 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Service\Reference\AppRoute\AppRouteObjects;
+use OCA\OpenRegister\Service\Reference\AppRoute\AppRoutePageCards;
+use OCP\IUser;
+use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
 
 /**
@@ -49,6 +52,13 @@ final class ObjectPreviewSources {
 	 * @var AppRouteObjects|null
 	 */
 	private ?AppRouteObjects $appRouteObjects = null;
+
+	/**
+	 * The page card builder, resolved lazily.
+	 *
+	 * @var AppRoutePageCards|null
+	 */
+	private ?AppRoutePageCards $appRoutePageCards = null;
 
 	/**
 	 * Bundle the collaborators.
@@ -102,4 +112,34 @@ final class ObjectPreviewSources {
 
 		return $this->appRouteObjects;
 	}//end appRouteObjects()
+
+	/**
+	 * Builds the page cards of links into apps' pages, built on first use like the object service.
+	 *
+	 * @return AppRoutePageCards|null The page card builder, or null when the container cannot provide it.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	public function appRoutePageCards(): ?AppRoutePageCards {
+		if ($this->appRoutePageCards === null && $this->container->has(AppRoutePageCards::class) === true) {
+			$this->appRoutePageCards = $this->container->get(AppRoutePageCards::class);
+		}
+
+		return $this->appRoutePageCards;
+	}//end appRoutePageCards()
+
+	/**
+	 * The viewer, or null for an anonymous visitor.
+	 *
+	 * @return IUser|null The signed-in user.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
+	 */
+	public function viewer(): ?IUser {
+		if ($this->container->has(IUserSession::class) === false) {
+			return null;
+		}
+
+		return $this->container->get(IUserSession::class)->getUser();
+	}//end viewer()
 }//end class
