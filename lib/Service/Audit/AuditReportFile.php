@@ -193,12 +193,22 @@ final class AuditReportFile {
 			$rows[] = [(string)$action, $count];
 		}
 
-		$rows[] = [''];
-		$rows[] = ['Object UUID', 'Object name', 'Entries'];
+		return [...$rows, ...self::mostActiveRows(report: $report)];
+	}//end summaryRows()
+
+	/**
+	 * The summary's block of most active objects: a blank row, the header and one row per object.
+	 *
+	 * @param array<string, mixed> $report The report.
+	 *
+	 * @return array<int, array<int, string|int>>
+	 */
+	private static function mostActiveRows(array $report): array {
+		$rows = [[''], ['Object UUID', 'Object name', 'Entries']];
 		foreach ($report['summary']['mostActiveObjects'] as $object) {
 			$rows[] = [$object['objectUuid'], $object['objectName'], $object['count']];
 		}
 
 		return $rows;
-	}//end summaryRows()
+	}//end mostActiveRows()
 }//end class
