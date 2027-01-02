@@ -25,7 +25,6 @@ use OCA\OpenRegister\Search\AppPickerSearchProvider;
 use OCA\OpenRegister\Search\ObjectsChunkSearch;
 use OCA\OpenRegister\Search\ObjectsProviderOutput;
 use OCA\OpenRegister\Search\SearchableSchemaIds;
-use OCA\OpenRegister\Service\Reference\AppRoute\AppPickerDeclaration;
 use OCP\DB\Exception as DbException;
 use OCP\IL10N;
 use OCP\IUser;
@@ -105,12 +104,10 @@ final class AppPickerSearchProviderTest extends TestCase {
 		$container = $this->createStub(type: ContainerInterface::class);
 		$container->method('get')->willReturn($objects);
 
-		$targets = array_map(static fn (string $slug): array => ['register' => 'pipelinq', 'schema' => $slug], $slugs);
-
 		return new AppPickerSearchProvider(
 			appId: 'pipelinq',
 			appName: 'Pipelinq',
-			declaration: new AppPickerDeclaration(targets: $targets),
+			schemaSlugs: $slugs,
 			schemas: new SearchableSchemaIds(catalog: $catalog, output: $output),
 			chunkSearch: new ObjectsChunkSearch(container: $container, output: $output),
 			output: $output

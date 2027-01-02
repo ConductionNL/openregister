@@ -144,16 +144,16 @@ final class AppPickerCatalogTest extends TestCase {
 	}//end testOnlyDeclaringAppsAreListed()
 
 	/**
-	 * No entry without the declaration: larpinq gets no provider.
+	 * No entry without the declaration: larpinq and OpenRegister itself have no declaration.
 	 *
 	 * @return void
 	 */
 	public function testNoEntryWithoutTheDeclaration(): void {
 		$catalog = $this->catalog();
 
-		$this->assertNull($catalog->provider(appId: 'larpinq'));
 		$this->assertNull($catalog->declaration(appId: 'larpinq'));
-		$this->assertNull($catalog->provider(appId: 'openregister'));
+		$this->assertNull($catalog->declaration(appId: 'openregister'));
+		$this->assertNotNull($catalog->declaration(appId: 'pipelinq'));
 	}//end testNoEntryWithoutTheDeclaration()
 
 	/**
@@ -162,9 +162,10 @@ final class AppPickerCatalogTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheEntryIsTheApps(): void {
-		$provider = $this->catalog(icons: ['pipelinq' => '/apps/pipelinq/img/app.svg'])->provider(appId: 'pipelinq');
+		$catalog  = $this->catalog(icons: ['pipelinq' => '/apps/pipelinq/img/app.svg']);
+		$provider = new AppPickerReferenceProvider(appId: 'pipelinq', title: $catalog->appName(appId: 'pipelinq'), iconUrl: $catalog->appIcon(appId: 'pipelinq'));
 
-		$this->assertNotNull($provider);
+		$this->assertSame('', $catalog->appIcon(appId: 'larpinq'));
 		$this->assertSame('openregister-ref-app-pipelinq', $provider->getId());
 		$this->assertSame('Pipelinq', $provider->getTitle());
 		$this->assertSame('/apps/pipelinq/img/app.svg', $provider->getIconUrl());
@@ -196,7 +197,9 @@ final class AppPickerCatalogTest extends TestCase {
 		$this->manifest(appId: 'nameless', manifest: ['deepLinks' => [['registerSlug' => 'n', 'schemaSlug' => 's', 'urlTemplate' => '/apps/nameless/s/{uuid}']], 'references' => ['picker' => true]]);
 
 		try {
-			$this->assertSame('nameless', $this->catalog()->provider(appId: 'nameless')?->getTitle() ?? 'not listed');
+			$catalog = $this->catalog();
+			$this->assertNotNull($catalog->declaration(appId: 'nameless'));
+			$this->assertSame('nameless', $catalog->appName(appId: 'nameless'));
 		} finally {
 			@unlink($this->root.'/nameless/src/manifest.json');
 			@rmdir($this->root.'/nameless/src');
@@ -212,7 +215,7 @@ final class AppPickerCatalogTest extends TestCase {
 	public function testManifestsAreReadOnce(): void {
 		$catalog = $this->catalog();
 		$catalog->declarations();
-		$catalog->provider(appId: 'pipelinq');
+		$catalog->declaration(appId: 'pipelinq');
 		$this->assertSame(3, $this->compiled, 'Two compiled indexes and the list itself.');
 
 		$this->catalog()->declarations();

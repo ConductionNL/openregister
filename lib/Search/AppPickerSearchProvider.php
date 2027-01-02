@@ -24,8 +24,6 @@ namespace OCA\OpenRegister\Search;
 
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Reference\AppPickerReferenceProvider;
-use OCA\OpenRegister\Service\Reference\AppRoute\AppPickerDeclaration;
 use OCP\IUser;
 use OCP\Search\IProvider;
 use OCP\Search\ISearchQuery;
@@ -46,6 +44,11 @@ use Psr\Container\ContainerInterface;
 final class AppPickerSearchProvider implements IProvider {
 
 	/**
+	 * The prefix of the provider id; the app id follows.
+	 */
+	public const PREFIX = 'openregister_objects_app_';
+
+	/**
 	 * The declared schemas' ids, once resolved in this request.
 	 *
 	 * @var list<int>|null
@@ -57,7 +60,7 @@ final class AppPickerSearchProvider implements IProvider {
 	 *
 	 * @param string                $appId       The app the entry is for.
 	 * @param string                $appName     The app's name, the section title.
-	 * @param AppPickerDeclaration  $declaration The schemas the app declared.
+	 * @param list<string>          $schemaSlugs The schema slugs the app declared.
 	 * @param SearchableSchemaIds   $schemas     Resolves a schema slug to its id.
 	 * @param ObjectsChunkSearch    $chunkSearch The object search pipeline.
 	 * @param ObjectsProviderOutput $output      The result formatter and logger.
@@ -65,7 +68,7 @@ final class AppPickerSearchProvider implements IProvider {
 	public function __construct(
 		private readonly string $appId,
 		private readonly string $appName,
-		private readonly AppPickerDeclaration $declaration,
+		private readonly array $schemaSlugs,
 		private readonly SearchableSchemaIds $schemas,
 		private readonly ObjectsChunkSearch $chunkSearch,
 		private readonly ObjectsProviderOutput $output,
@@ -78,7 +81,7 @@ final class AppPickerSearchProvider implements IProvider {
 	 * @param ContainerInterface   $container   The app container.
 	 * @param string               $appId       The app.
 	 * @param string               $appName     The app's name.
-	 * @param AppPickerDeclaration $declaration The schemas it declared.
+	 * @param list<string>         $schemaSlugs The schema slugs it declared.
 	 *
 	 * @return self
 	 *
@@ -88,14 +91,14 @@ final class AppPickerSearchProvider implements IProvider {
 		ContainerInterface $container,
 		string $appId,
 		string $appName,
-		AppPickerDeclaration $declaration,
+		array $schemaSlugs,
 	): self {
 		$output = $container->get(ObjectsProviderOutput::class);
 
 		return new self(
 			appId: $appId,
 			appName: $appName,
-			declaration: $declaration,
+			schemaSlugs: $schemaSlugs,
 			schemas: new SearchableSchemaIds(catalog: $container->get(RegisterSchemaCatalogInterface::class), output: $output),
 			chunkSearch: new ObjectsChunkSearch(container: $container, output: $output),
 			output: $output
@@ -111,7 +114,7 @@ final class AppPickerSearchProvider implements IProvider {
 	 */
 	#[\Override]
 	public function getId(): string {
-		return AppPickerReferenceProvider::SEARCH_PREFIX.$this->appId;
+		return self::PREFIX.$this->appId;
 	}//end getId()
 
 	/**
@@ -189,7 +192,7 @@ final class AppPickerSearchProvider implements IProvider {
 		}
 
 		$ids = [];
-		foreach ($this->declaration->schemaSlugs() as $slug) {
+		foreach ($this->schemaSlugs as $slug) {
 			$id = $this->schemas->schemaIdOf(reference: $slug);
 			if ($id !== null) {
 				$ids[] = $id;

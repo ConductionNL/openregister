@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Reference;
 
+use OCA\OpenRegister\Search\AppPickerSearchProvider;
 use OCP\Collaboration\Reference\ADiscoverableReferenceProvider;
 use OCP\Collaboration\Reference\IReference;
 use OCP\Collaboration\Reference\ISearchableReferenceProvider;
@@ -47,7 +48,7 @@ final class AppPickerReferenceProvider extends ADiscoverableReferenceProvider im
 	/**
 	 * The prefix of the app's search provider id; the app id follows.
 	 */
-	public const SEARCH_PREFIX = 'openregister_objects_app_';
+	public const SEARCH_PREFIX = AppPickerSearchProvider::PREFIX;
 
 	/**
 	 * The entry comes right after the generic "Register objects" entry (order 10).

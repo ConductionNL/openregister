@@ -136,7 +136,14 @@ final class AppPickerRegistrar {
 		$catalog = $this->catalog;
 
 		$reference = self::REFERENCE_SERVICE.$appId;
-		$context->registerService($reference, static fn (): ?AppPickerReferenceProvider => $catalog->provider(appId: $appId));
+		$context->registerService(
+			$reference,
+			static fn (): AppPickerReferenceProvider => new AppPickerReferenceProvider(
+				appId: $appId,
+				title: $catalog->appName(appId: $appId),
+				iconUrl: $catalog->appIcon(appId: $appId)
+			)
+		);
 		$context->registerReferenceProvider($reference);
 
 		$search = self::SEARCH_SERVICE.$appId;
@@ -145,8 +152,8 @@ final class AppPickerRegistrar {
 			static fn (ContainerInterface $container): AppPickerSearchProvider => AppPickerSearchProvider::fromContainer(
 				container: $container,
 				appId: $appId,
-				appName: ($catalog->provider(appId: $appId)?->getTitle() ?? $appId),
-				declaration: $declaration
+				appName: $catalog->appName(appId: $appId),
+				schemaSlugs: $declaration->schemaSlugs()
 			)
 		);
 		$context->registerSearchProvider($search);
