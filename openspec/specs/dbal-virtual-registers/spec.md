@@ -171,7 +171,7 @@ When the external database is unreachable or returns an error during a read, the
 #### Scenario: External database down during a read
 - **WHEN** the external database becomes unreachable while a client lists a `dbal-source` schema
 - **THEN** the system responds with a 503-class error and a logged warning, not a 500
-- @e2e exclude an unreachable external database cannot be staged in the Playwright e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalObjectSourceProviderEdgeTest::testAnUnreachableDatabaseDuringAReadIsA503WithALoggedWarning
+- @e2e exclude an unreachable external database cannot be staged in the Playwright e2e stack; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\ObjectSource\DbalObjectSourceProviderEdgeTest::testAnUnreachableDatabaseDuringAReadIsA503WithALoggedWarning; also asserted at the middleware by phpunit:Middleware\ObjectSourceErrorMiddlewareTest::testAReadOnAnUnreachableDatabaseAnswers503AndLogsAWarning (the provider's 503 becomes a 503 response and one logged warning)
 
 #### Scenario: Driver extension missing degrades gracefully
 - **WHEN** the `pdo_pgsql` extension is not installed and a schema bound to a pgsql source is read

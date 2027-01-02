@@ -321,7 +321,7 @@ The system MUST support optional fuzzy (typo-tolerant) search when the `_fuzzy=t
 - **WHEN** search results are returned
 - **THEN** each result MUST include a `_relevance` field computed as `ROUND(similarity(_name::text, searchTerm) * 100)::integer`
 - **AND** results MUST be sortable by `_relevance DESC` via `?_order={"_relevance":"DESC"}`
-- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchPageWithReferenceOrderAndRecentViews (phpunit; the page selects `ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance`) and tests/Unit/Db/MagicSearchHandlerResultOrderGoldenTest.php::testResultOrderMatchesGolden (phpunit; a `_relevance` order is rendered per platform)
+- @e2e exclude a query-building rule with no screen of its own; covered by tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchPageWithReferenceOrderAndRecentViews (phpunit; the page selects `ROUND(similarity(t._name::text, :p_foo) * 100)::integer AS _relevance`) and tests/Unit/Db/MagicSearchHandlerResultOrderGoldenTest.php::testResultOrderMatchesGolden (phpunit; a `_relevance` order is rendered per platform) and tests/Unit/Db/MagicMapper/MagicSearchHandlerSearchTableTest.php::testFuzzySearchSelectsAndSortsByTheRelevanceScore (phpunit; the score is selected and ordered by)
 
 #### Scenario: Fuzzy search disabled by default
 - **GIVEN** a search request without `_fuzzy=true`
@@ -1797,6 +1797,7 @@ The consistency check SHALL include five index probes: `index-file-missing` (a f
 - **GIVEN** 240 publications of one Woo request selected by the filter `wooVerzoek=2026-118`
 - **WHEN** an administrator starts a reindex of that selection from the operations console
 - **THEN** a run appears with total 240, its processed count rises while it runs, and it ends with processed 240 and the failures named
+- @e2e exclude the run is a background job whose counts are asserted without a screen; covered by tests/Unit/Service/Operations/ReindexSelectionTest.php::testAFilterSelectionOfOneRequestIsQueuedWithItsTotalAndRunsToTheEnd (phpunit)
 
 #### Scenario: a selection too large is refused
 
