@@ -141,6 +141,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface NotificationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\NotificationServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}
@@ -168,6 +173,11 @@ namespace OCA\OpenRegister\Service\ObjectSource {
 
 namespace OCA\OpenRegister\Service {
 	interface PropertyRbacHandlerInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Quality {
+	interface UniqueHintAnnotationValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface {
 	}
 }
 
