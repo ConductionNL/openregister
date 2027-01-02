@@ -147,23 +147,52 @@ class InheritedGrantLister {
 	public function inheritedSharesFor(ObjectEntity $object, bool $complete = false): array {
 		$found = [];
 		foreach ($this->ancestorsOf(object: $object, complete: $complete) as $ancestorUuid) {
-			try {
-				$ancestor = $this->mapper->find(identifier: $ancestorUuid, _rbac: false, _multitenancy: false);
-			} catch (Throwable $e) {
+			$ancestor = $this->ancestorOrNull(uuid: $ancestorUuid);
+			if ($ancestor === null) {
 				continue;
 			}
 
-			$shares = match ($complete) {
-				true => $this->shares->completeSharesOn(object: $ancestor, sharers: [(string)$ancestor->getOwner()]),
-				false => $this->shares->sharesOn(object: $ancestor, sharers: [(string)$ancestor->getOwner()]),
-			};
-			foreach ($shares as $share) {
+			foreach ($this->sharesOnAncestor(ancestor: $ancestor, complete: $complete) as $share) {
 				$found[] = ['ancestor' => $ancestor, 'type' => $share['type'], 'share' => $share['share']];
 			}
 		}
 
 		return $found;
 	}//end inheritedSharesFor()
+
+	/**
+	 * One ancestor, read without RBAC or multitenancy, or null when it cannot be read.
+	 *
+	 * @param string $uuid The ancestor's uuid.
+	 *
+	 * @return ObjectEntity|null The ancestor.
+	 */
+	private function ancestorOrNull(string $uuid): ?ObjectEntity {
+		try {
+			return $this->mapper->find(identifier: $uuid, _rbac: false, _multitenancy: false);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end ancestorOrNull()
+
+	/**
+	 * The shares the ancestor's owner made on it.
+	 *
+	 * @param ObjectEntity $ancestor The ancestor.
+	 * @param bool         $complete Whether a source that cannot be read throws instead of being skipped.
+	 *
+	 * @return array<string, array{type: string, share: IShare}> The shares with their type label.
+	 *
+	 * @throws RuntimeException When `$complete` is set and a source cannot be read.
+	 */
+	private function sharesOnAncestor(ObjectEntity $ancestor, bool $complete): array {
+		$sharers = [(string)$ancestor->getOwner()];
+		if ($complete === true) {
+			return $this->shares->completeSharesOn(object: $ancestor, sharers: $sharers);
+		}
+
+		return $this->shares->sharesOn(object: $ancestor, sharers: $sharers);
+	}//end sharesOnAncestor()
 
 	/**
 	 * The uuids of this object's ancestors.
