@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T03:54:04Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T04:51:17Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/filinq#3608	547cb1ecb08a342c7163975a42f5bc64434c8b69	-	2027-01-02	feature/test-coverage<-feature/3572/spec-drift	docs(spec): settle the five scenarios where spec and code disagree	review
-ConductionNL/launchpad#5417	c260d5f20d1f4b4bbe8a7aa32cf21a2e9e8f1f1b	-	2027-01-02	feature/test-coverage<-feature/5373/cov-demo-data-showcases	test(demo): four demo-data-showcases scenarios say where they are proven	review
+ConductionNL/dossiq#11409	3592b596b6c0011eeebe82178e173633d3bf9e9b	-	2027-01-02	feature/refactoring<-feature/11291/case-number-dating-complexity	refactor(complexity): split dateFor, numberOf and isStartPoint (part 2 of 5, sli	review
+ConductionNL/opencatalogi#4250	efc87f35094eea5d2ddfdb34383df0685ac4cdde	-	2027-01-02	feature/test-coverage<-feature/4218/cov-ooapi-catalog-publication	test: the scholiq course and twelve-draft publish scenarios are proven (slice of	review
