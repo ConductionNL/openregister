@@ -303,8 +303,7 @@ class DocumentStoreMove {
 		return new DocumentCopyRun(
 			registerId: $registerId,
 			rows: $this->ledger->indexRows(registerId: $registerId),
-			keepsVersions: $target->keepsVersions,
-			allowWithoutVersions: $target->options->withoutVersions,
+			target: $target,
 			outcome: $move->outcome,
 		);
 	}//end newCopyRun()
