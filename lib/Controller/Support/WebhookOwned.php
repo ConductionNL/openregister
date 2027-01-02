@@ -81,7 +81,7 @@ final class WebhookOwned {
 	 */
 	public function ownedPage(array $params): array {
 		$listPage = new RequestListPage(params: $params);
-		$owned    = $this->webhookMapper->findOwnedBy(uid: (string)$this->access->caller()?->getUID());
+		$owned    = $this->webhookMapper->findOwnedBy(uid: $this->callerUid());
 		$page     = array_slice($owned, ($listPage->offset() ?? 0), $listPage->limit());
 
 		return [
@@ -103,7 +103,7 @@ final class WebhookOwned {
 	 * @spec openspec/specs/webhook-payload-mapping/spec.md#requirement-an-owned-webhook-is-limited-to-object-events-in-one-scope
 	 */
 	public function createOwned(array $data): JSONResponse {
-		$uid = (string)$this->access->caller()?->getUID();
+		$uid = $this->callerUid();
 		unset($data['owner']);
 		if ($this->ownership === null || $uid === '') {
 			return self::forbiddenResponse();
@@ -194,4 +194,13 @@ final class WebhookOwned {
 
 		return $data;
 	}//end checkedOwnedUpdate()
+
+	/**
+	 * The signed-in user's id, or an empty string without one.
+	 *
+	 * @return string
+	 */
+	private function callerUid(): string {
+		return (string)$this->access->caller()?->getUID();
+	}//end callerUid()
 }//end class
