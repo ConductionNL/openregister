@@ -93,7 +93,7 @@ final class PropertyRbacHandlerOrganisationConditionTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($session),
 			$container,
-			new OperatorEvaluator(logger: new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(logger: new NullLogger())),
 			new NullLogger()
 		);
 

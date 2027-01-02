@@ -32,6 +32,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ComparableInstants::class)]
@@ -71,7 +72,7 @@ final class ConfidentialityReadGateTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$this->createMock(ContainerInterface::class),
-			new OperatorEvaluator(new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(new NullLogger())),
 			new NullLogger()
 		);
 

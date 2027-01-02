@@ -132,6 +132,20 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	];
 
 	/**
+	 * Operator evaluator for comparisons.
+	 *
+	 * @var OperatorEvaluator
+	 */
+	private readonly OperatorEvaluator $operatorEvaluator;
+
+	/**
+	 * The clock `$now` reads, or null for the system time.
+	 *
+	 * @var ITimeFactory|null
+	 */
+	private readonly ?ITimeFactory $clock;
+
+	/**
 	 * Constructor for ConditionMatcher
 	 *
 	 * @param ConditionUserResolvers $users             The session, group manager (optional; without it
@@ -139,17 +153,18 @@ class ConditionMatcher implements ConditionMatcherInterface {
 	 *                                                  memberOf resolver (optional; without it a
 	 *                                                  `$memberOf` rule admits nobody)
 	 * @param ContainerInterface     $container         Container for service injection
-	 * @param OperatorEvaluator      $operatorEvaluator Operator evaluator for comparisons
+	 * @param ConditionComparison    $comparison        The operator evaluator for comparisons, and the
+	 *                                                  clock `$now` reads (optional; without it the system time)
 	 * @param LoggerInterface        $logger            Logger for debugging
-	 * @param ITimeFactory|null      $clock             The clock `$now` reads (optional; without it the system time)
 	 */
 	public function __construct(
 		private readonly ConditionUserResolvers $users,
 		private readonly ContainerInterface $container,
-		private readonly OperatorEvaluator $operatorEvaluator,
+		ConditionComparison $comparison,
 		private readonly LoggerInterface $logger,
-		private readonly ?ITimeFactory $clock = null,
 	) {
+		$this->operatorEvaluator = $comparison->operators;
+		$this->clock = $comparison->clock;
 		$this->metadataConditions = new RecordMetadataConditions(logger: $logger);
 		$this->undeclaredProperties = new UndeclaredPropertyConditions(container: $container, logger: $logger);
 	}//end __construct()

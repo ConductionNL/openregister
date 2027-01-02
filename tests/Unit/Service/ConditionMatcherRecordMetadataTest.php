@@ -59,7 +59,7 @@ class ConditionMatcherRecordMetadataTest extends TestCase {
 		$this->matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$this->createMock(ContainerInterface::class),
-			new OperatorEvaluator($this->createMock(LoggerInterface::class)),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator($this->createMock(LoggerInterface::class))),
 			$this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()

@@ -62,7 +62,7 @@ class ConditionMatcherOrganisationContextTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$container,
-			$this->createMock(OperatorEvaluator::class),
+			new \OCA\OpenRegister\Service\ConditionComparison($this->createMock(OperatorEvaluator::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 
@@ -79,7 +79,7 @@ class ConditionMatcherOrganisationContextTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$this->createMock(ContainerInterface::class),
-			$this->createMock(OperatorEvaluator::class),
+			new \OCA\OpenRegister\Service\ConditionComparison($this->createMock(OperatorEvaluator::class)),
 			$this->createMock(LoggerInterface::class)
 		);
 

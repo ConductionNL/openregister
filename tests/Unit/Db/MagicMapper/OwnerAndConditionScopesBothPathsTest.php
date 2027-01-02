@@ -158,7 +158,7 @@ class OwnerAndConditionScopesBothPathsTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($session, $groups, new MemberOfResolver(new SchemaRegisterLookup($schemas, $registers), $container, $evaluator, new NullLogger())),
 			$container,
-			$evaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($evaluator),
 			new NullLogger()
 		);
 

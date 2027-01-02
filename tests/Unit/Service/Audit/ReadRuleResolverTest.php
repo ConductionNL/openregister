@@ -54,6 +54,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\OpenRegister\Service\Audit\ReadRuleCaller::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Audit\RuleDigest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleRequest::class)]
@@ -113,7 +114,7 @@ class ReadRuleResolverTest extends TestCase {
 		$conditions = new ConditionMatcher(
 			new ConditionUserResolvers($session),
 			$this->createMock(ContainerInterface::class),
-			new OperatorEvaluator(logger: new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(logger: new NullLogger())),
 			new NullLogger()
 		);
 

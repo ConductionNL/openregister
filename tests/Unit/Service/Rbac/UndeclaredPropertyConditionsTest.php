@@ -66,7 +66,7 @@ class UndeclaredPropertyConditionsTest extends TestCase {
 		return new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$container,
-			new OperatorEvaluator(logger: new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(logger: new NullLogger())),
 			new NullLogger()
 		);
 	}//end matcher()

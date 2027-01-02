@@ -119,7 +119,7 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 		return new ConditionMatcher(
 			users: new ConditionUserResolvers(userSession: $session, groupManager: $groups, memberOfResolver: $resolver),
 			container: $container,
-			operatorEvaluator: new OperatorEvaluator(logger: $logger),
+			comparison: new \OCA\OpenRegister\Service\ConditionComparison(operators: new OperatorEvaluator(logger: $logger)),
 			logger: $logger
 		);
 	}//end matcher()

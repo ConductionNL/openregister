@@ -145,6 +145,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ComparableInstants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DateTimeNormalizer::class)]
@@ -326,7 +327,7 @@ final class ObjectAccessContractTest extends TestCase {
 		return new ConditionMatcher(
 			new ConditionUserResolvers($session, $groups),
 			$this->createMock(ContainerInterface::class),
-			$evaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($evaluator),
 			new NullLogger()
 		);
 	}//end matcher()

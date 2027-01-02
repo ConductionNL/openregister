@@ -40,6 +40,7 @@ use Psr\Log\NullLogger;
  */
 #[CoversClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ComparableInstants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RecordMetadataConditions::class)]
@@ -77,7 +78,7 @@ class MatchEnvelopeExpiresTest extends TestCase {
 		return new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$this->createMock(ContainerInterface::class),
-			new OperatorEvaluator(logger: new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(logger: new NullLogger())),
 			new NullLogger()
 		);
 	}//end matcher()

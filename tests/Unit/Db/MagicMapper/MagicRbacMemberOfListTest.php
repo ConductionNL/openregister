@@ -187,7 +187,7 @@ class MagicRbacMemberOfListTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($session, $groups, new MemberOfResolver(new SchemaRegisterLookup($schemas, $registers), $this->containerGiving($objects), $evaluator, new NullLogger())),
 			$this->createMock(ContainerInterface::class),
-			$evaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($evaluator),
 			new NullLogger()
 		);
 

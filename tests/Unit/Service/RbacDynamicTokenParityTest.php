@@ -74,7 +74,7 @@ class RbacDynamicTokenParityTest extends TestCase {
 		$this->matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->userSession, $this->groupManager),
 			$this->createMock(ContainerInterface::class),
-			$this->evaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($this->evaluator),
 			$logger
 		);
 	}//end setUp()

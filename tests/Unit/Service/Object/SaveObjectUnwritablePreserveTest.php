@@ -89,7 +89,7 @@ class SaveObjectUnwritablePreserveTest extends TestCase {
 		$this->rbac = new PropertyRbacHandler(caller: new \OCA\OpenRegister\Service\PropertyRbacCaller($session, $groupManager), rules: new \OCA\OpenRegister\Service\PropertyRbacRules(new ConditionMatcher(
 				new ConditionUserResolvers($session),
 				$this->createMock(ContainerInterface::class),
-				new OperatorEvaluator($this->createMock(LoggerInterface::class)),
+				new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator($this->createMock(LoggerInterface::class))),
 				$this->createMock(LoggerInterface::class)
 			), self::stateFieldRuleResolver($session, $groupManager)), logger: $this->createMock(LoggerInterface::class));
 

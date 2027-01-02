@@ -114,7 +114,7 @@ class ConditionMatcherMemberOfTest extends TestCase {
 		return new ConditionMatcher(
 			new ConditionUserResolvers($session, null, $this->resolver(userId: (string)$userId, set: $set)),
 			$this->createMock(ContainerInterface::class),
-			new OperatorEvaluator(new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(new NullLogger())),
 			new NullLogger()
 		);
 	}//end matcher()
@@ -228,7 +228,7 @@ class ConditionMatcherMemberOfTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($session),
 			$this->createMock(ContainerInterface::class),
-			new OperatorEvaluator(new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(new NullLogger())),
 			new NullLogger()
 		);
 

@@ -95,9 +95,8 @@ final class PlanExecutorPublicationWindowTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$container,
-			$this->createMock(OperatorEvaluator::class),
-			new NullLogger(),
-			$clock
+			new \OCA\OpenRegister\Service\ConditionComparison($this->createMock(OperatorEvaluator::class), $clock),
+			new NullLogger()
 		);
 		$rule    = (new RbacMatchSql($matcher, new RbacSqlDialect($container, new NullLogger())))->matchConditions(
 			['publicatieDatum' => ['$lte' => '$now']]

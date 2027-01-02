@@ -59,7 +59,7 @@ class Wave12ConditionMatcherDotSyntaxTest extends TestCase {
 		$this->matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->userSession, $this->groupManager),
 			$this->container,
-			$this->operatorEvaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($this->operatorEvaluator),
 			$this->logger
 		);
 	}//end setUp()

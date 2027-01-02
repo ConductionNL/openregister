@@ -188,7 +188,7 @@ class UnknownMetadataConditionFailsClosedTest extends TestCase {
 		$this->matcher = new ConditionMatcher(
 			users: new ConditionUserResolvers(userSession: $this->userSession),
 			container: $container,
-			operatorEvaluator: new OperatorEvaluator(logger: new NullLogger()),
+			comparison: new \OCA\OpenRegister\Service\ConditionComparison(operators: new OperatorEvaluator(logger: new NullLogger())),
 			logger: $this->logger
 		);
 	}//end setUp()

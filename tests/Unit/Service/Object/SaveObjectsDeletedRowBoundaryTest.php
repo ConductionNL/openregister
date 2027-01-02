@@ -68,6 +68,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Object\DraftStatusPolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitReveal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
@@ -225,7 +226,7 @@ class SaveObjectsDeletedRowBoundaryTest extends TestCase {
 			$groups,
 			$this->createMock(SchemaMapper::class),
 			$this->createMock(MagicMapper::class),
-			new ConditionMatcher(new ConditionUserResolvers($session), $container, new OperatorEvaluator($logger), $logger),
+			new ConditionMatcher(new ConditionUserResolvers($session), $container, new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator($logger)), $logger),
 			$appConfig,
 			$logger,
 			$container

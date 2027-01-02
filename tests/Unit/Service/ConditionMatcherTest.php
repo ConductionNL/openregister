@@ -45,7 +45,7 @@ class ConditionMatcherTest extends TestCase {
 		$this->matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->userSession),
 			$this->container,
-			$this->operatorEvaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($this->operatorEvaluator),
 			$this->logger
 		);
 	}
@@ -400,7 +400,7 @@ class ConditionMatcherTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->userSession, $groupManager),
 			$this->container,
-			$this->operatorEvaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($this->operatorEvaluator),
 			$this->logger
 		);
 

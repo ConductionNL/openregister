@@ -71,6 +71,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Db\Register::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyEnforcementMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\DenyResolver::class)]
@@ -174,7 +175,7 @@ class ObjectGrantsReportTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$this->createMock(ContainerInterface::class),
-			new OperatorEvaluator(new NullLogger()),
+			new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(new NullLogger())),
 			new NullLogger()
 		);
 

@@ -259,7 +259,7 @@ class ObjectActionSelfAssignTest extends TestCase {
 			$groups,
 			$schemas,
 			$this->createMock(MagicMapper::class),
-			new ConditionMatcher(new ConditionUserResolvers($session), $this->createMock(ContainerInterface::class), new OperatorEvaluator(new NullLogger()), new NullLogger()),
+			new ConditionMatcher(new ConditionUserResolvers($session), $this->createMock(ContainerInterface::class), new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator(new NullLogger())), new NullLogger()),
 			$config,
 			new NullLogger(),
 			$this->createMock(ContainerInterface::class),

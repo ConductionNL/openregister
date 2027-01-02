@@ -119,7 +119,7 @@ class ObjectServiceCreateMatchTest extends TestCase {
 		);
 
 		$logger = new NullLogger();
-		$conditionMatcher = new ConditionMatcher(new ConditionUserResolvers($userSession), $container, new OperatorEvaluator($logger), $logger);
+		$conditionMatcher = new ConditionMatcher(new ConditionUserResolvers($userSession), $container, new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator($logger)), $logger);
 
 		$permissionHandler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(
 			$userSession,

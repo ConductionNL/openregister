@@ -51,6 +51,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
@@ -146,7 +147,7 @@ class PermissionHandlerRecordOrganisationTest extends TestCase {
 			conditionMatcher: new ConditionMatcher(
 				users: new ConditionUserResolvers(userSession: $userSession),
 				container: $container,
-				operatorEvaluator: new OperatorEvaluator(logger: $logger),
+				comparison: new \OCA\OpenRegister\Service\ConditionComparison(operators: new OperatorEvaluator(logger: $logger)),
 				logger: $logger
 			),
 			appConfig: $appConfig,

@@ -100,6 +100,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityReadGate::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DenialQuestion::class)]
@@ -276,7 +277,7 @@ class AssessmentOwnershipTest extends TestCase {
 		$matcher = new ConditionMatcher(
 			new ConditionUserResolvers($session, $groups, new MemberOfResolver(new SchemaRegisterLookup($schemas, $registers), $container, $evaluator, new NullLogger())),
 			$container,
-			$evaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($evaluator),
 			new NullLogger()
 		);
 

@@ -80,6 +80,7 @@ use OCA\OpenRegister\Db\MagicMapper\TableFilterRun;
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
@@ -244,7 +245,7 @@ class OrganisationContextTenancyTest extends TestCase {
 		$conditionMatcher = new ConditionMatcher(
 			new ConditionUserResolvers($userSession, $groupManager),
 			$container,
-			$this->createMock(OperatorEvaluator::class),
+			new \OCA\OpenRegister\Service\ConditionComparison($this->createMock(OperatorEvaluator::class)),
 			$logger
 		);
 		$permissionHandler = \OCA\OpenRegister\Tests\Unit\Service\Object\Support\PermissionHandlerFactory::create(

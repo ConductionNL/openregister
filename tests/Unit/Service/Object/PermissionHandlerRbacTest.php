@@ -698,7 +698,7 @@ class PermissionHandlerRbacTest extends TestCase {
 		$realMatcher = new ConditionMatcher(
 			new ConditionUserResolvers($this->userSession),
 			$this->container,
-			$operatorEvaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($operatorEvaluator),
 			$this->logger
 		);
 		// Key-aware stub — see the rationale in setUp(): a blanket true would

@@ -59,9 +59,8 @@ final class ConditionMatcherClockTest extends TestCase {
 		return new ConditionMatcher(
 			new ConditionUserResolvers($this->createMock(IUserSession::class)),
 			$this->createMock(ContainerInterface::class),
-			$this->createMock(OperatorEvaluator::class),
-			$this->createMock(LoggerInterface::class),
-			$clock
+			new \OCA\OpenRegister\Service\ConditionComparison($this->createMock(OperatorEvaluator::class), $clock),
+			$this->createMock(LoggerInterface::class)
 		);
 	}
 

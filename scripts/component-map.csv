@@ -5355,6 +5355,7 @@ Service/UrnServiceInterface.php,,Service,,,,,Core
 Service/UserDirectory.php,,Service,,,,,Integrations
 Service/AuthorizationTokens.php,,Service,,,,,Integrations
 Service/AuthorizationRequest.php,,Service,,,,,Integrations
+Service/ConditionComparison.php,,Service,,,,,Core
 Service/UserLinkRequest.php,,Service,,,,,Integrations
 Kernel/Contracts/Core/UserTaskListInterface.php,,Kernel,,,,,Core
 Service/ValidationChunkResult.php,,Service,,,,,Configuration

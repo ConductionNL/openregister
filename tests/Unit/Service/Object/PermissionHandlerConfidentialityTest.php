@@ -91,6 +91,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityRule::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Confidentiality\ConfidentialityAnnotationValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionUserResolvers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ComparableInstants::class)]
@@ -154,7 +155,7 @@ class PermissionHandlerConfidentialityTest extends TestCase {
 			$groupManager,
 			$this->createMock(SchemaMapper::class),
 			$this->createMock(MagicMapper::class),
-			new ConditionMatcher(new ConditionUserResolvers($userSession), $this->createMock(ContainerInterface::class), new OperatorEvaluator($logger), $logger),
+			new ConditionMatcher(new ConditionUserResolvers($userSession), $this->createMock(ContainerInterface::class), new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator($logger)), $logger),
 			$appConfig,
 			$logger,
 			$this->container(),

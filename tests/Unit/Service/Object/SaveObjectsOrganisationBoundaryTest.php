@@ -72,6 +72,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\BulkObjectSlugs::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ConditionMatcher::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConditionComparison::class)]
 #[UsesClass(\OCA\OpenRegister\Service\OperatorEvaluator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AnonymousEvaluationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
@@ -229,7 +230,7 @@ class SaveObjectsOrganisationBoundaryTest extends TestCase {
 			$groupManager,
 			$this->createMock(SchemaMapper::class),
 			$this->createMock(MagicMapper::class),
-			new ConditionMatcher(new ConditionUserResolvers($userSession), $container, new OperatorEvaluator($logger), $logger),
+			new ConditionMatcher(new ConditionUserResolvers($userSession), $container, new \OCA\OpenRegister\Service\ConditionComparison(new OperatorEvaluator($logger)), $logger),
 			$appConfig,
 			$logger,
 			$container

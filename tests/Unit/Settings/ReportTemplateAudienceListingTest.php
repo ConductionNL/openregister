@@ -122,7 +122,7 @@ class ReportTemplateAudienceListingTest extends TestCase {
 		$matcher   = new ConditionMatcher(
 			new ConditionUserResolvers($session, $groupManager, new MemberOfResolver(new SchemaRegisterLookup($schemas, $registers), $container, $evaluator, new NullLogger())),
 			$container,
-			$evaluator,
+			new \OCA\OpenRegister\Service\ConditionComparison($evaluator),
 			new NullLogger()
 		);
 
