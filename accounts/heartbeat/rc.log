@@ -2748,3 +2748,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T02:11:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T02:15:54Z rc-5 end ConductionNL/pipelinq#6878 checked dev.97 support, documented the address-seeding and keyed-map gaps, released to triage (not buildable as specified); dossiq#11348 set to in-review (PR #11393)
 - 2027-01-02T02:15:54Z rc-5 run-end 29m reason:other: GitHub secondary rate limit stopped the story picker, no git-only work left stories:ConductionNL/dossiq#11348,ConductionNL/pipelinq#6878
+2027-01-02T02:17:57Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
