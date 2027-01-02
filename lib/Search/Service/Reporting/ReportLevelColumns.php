@@ -48,35 +48,34 @@ class ReportLevelColumns {
 		}
 
 		arsort($positions);
-		$columns = array_values((array) ($table['columns'] ?? []));
-		$rows    = array_values((array) ($table['rows'] ?? []));
 		foreach ($positions as $key => $position) {
-			array_splice($columns, ($position + 1), 0, [sprintf('%s level', (string) ($columns[$position] ?? $key))]);
-			$levels = array_map(static fn (mixed $row): string => (string) (((array) $row)[$key] ?? ''), (array) ($table['levels'] ?? []));
-			$rows   = $this->rowsWithLevel(rows: $rows, column: ['position' => $position, 'levels' => array_values($levels)]);
+			$table = $this->withLevel(table: $table, column: ['key' => (string) $key, 'position' => (int) $position]);
 		}
-
-		$table['columns'] = $columns;
-		$table['rows']    = $rows;
 
 		return $table;
 	}//end widen()
 
 	/**
-	 * The rows with one column's level inserted after its value.
+	 * The table with one column's level inserted after its value, in the header and in every row.
 	 *
-	 * @param array<int, mixed>                                $rows   The rows.
-	 * @param array{position: int, levels: array<int, string>} $column The column's position in a row and its level per row.
+	 * @param array<string, mixed>                $table  The table.
+	 * @param array{key: string, position: int} $column The column's key and its position in a row.
 	 *
-	 * @return array<int, array<int, mixed>>
+	 * @return array<string, mixed>
 	 */
-	private function rowsWithLevel(array $rows, array $column): array {
+	private function withLevel(array $table, array $column): array {
+		$columns = array_values((array) ($table['columns'] ?? []));
+		$at      = ($column['position'] + 1);
+		array_splice($columns, $at, 0, [sprintf('%s level', (string) ($columns[$column['position']] ?? $column['key']))]);
+
+		$levels = array_values((array) ($table['levels'] ?? []));
+		$rows   = array_values((array) ($table['rows'] ?? []));
 		foreach ($rows as $index => $row) {
 			$row = array_values((array) $row);
-			array_splice($row, ($column['position'] + 1), 0, [($column['levels'][$index] ?? '')]);
+			array_splice($row, $at, 0, [(string) (((array) ($levels[$index] ?? []))[$column['key']] ?? '')]);
 			$rows[$index] = $row;
 		}
 
-		return $rows;
-	}//end rowsWithLevel()
+		return array_merge($table, ['columns' => $columns, 'rows' => $rows]);
+	}//end withLevel()
 }//end class
