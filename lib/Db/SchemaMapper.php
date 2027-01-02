@@ -24,55 +24,32 @@
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Db\Tenancy\OrganisationFilterOptions;
-use Closure;
-use DateTime;
 use Exception;
-use InvalidArgumentException;
-use LogicException;
 use OCA\OpenRegister\Db\Schema\AnnotationVocabulary;
 use OCA\OpenRegister\Db\Schema\ConfigurationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\AccessDeclarationChecks;
-use OCA\OpenRegister\Db\SchemaMapper\AdvisoryAnnotationChecks;
 use OCA\OpenRegister\Db\SchemaMapper\AuthorizationBlockCheck;
-use OCA\OpenRegister\Db\SchemaMapper\ConfigurationFields;
-use OCA\OpenRegister\Db\SchemaMapper\DiscardedAnnotations;
 use OCA\OpenRegister\Db\SchemaMapper\ExtendedByReads;
-use OCA\OpenRegister\Db\SchemaMapper\FacetConfiguration;
-use OCA\OpenRegister\Db\SchemaMapper\IdentityDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\PropertyDeclarationRefusals;
-use OCA\OpenRegister\Db\SchemaMapper\RecordAnnotationRefusals;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaListAnswerCache;
-use OCA\OpenRegister\Db\SchemaMapper\ReferenceNormaliser;
-use OCA\OpenRegister\Db\SchemaMapper\RelationDeclarationCheck;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaAnnotation;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaComposition;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationChecksEvent;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationChecksInterface;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationOrder;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaDefaults;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaDeclarationSteps;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaEvents;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaLookup;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperCaches;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaListing\SchemaPage;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaMapperServices;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReadTrace;
+use OCA\OpenRegister\Db\SchemaMapper\ScopedPropertyGate;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaReferenceSearch;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRequestMemo;
 use OCA\OpenRegister\Db\MagicMapper\MagicCatalogueCache;
-use OCA\OpenRegister\Db\SchemaMapper\SchemaRowCache;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaSaveCheckState;
+use OCA\OpenRegister\Db\SchemaMapper\SchemaSavePreparation;
 use OCA\OpenRegister\Db\SchemaListing\SchemaSearchConditions;
 use OCA\OpenRegister\Db\SchemaMapper\SchemaRegisterReads;
-use OCA\OpenRegister\Db\SchemaMapper\SubjectDeclarationRefusals;
 use OCA\OpenRegister\Db\Tenancy\TenancyServices;
-use OCA\OpenRegister\Event\SchemaCreatedEvent;
-use OCA\OpenRegister\Event\SchemaDeletedEvent;
-use OCA\OpenRegister\Event\SchemaUpdatedEvent;
 use OCA\OpenRegister\Exception\ValidationException;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaDeclarationCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
-use OCA\OpenRegister\Service\Schemas\ScopedField;
 use OCA\OpenRegister\Service\Schemas\PropertyValidatorHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\ScopedPropertyDeclaration;
-use OCA\OpenRegister\Service\Schemas\ScopedPropertyException;
 use OCA\OpenRegister\Service\Schemas\ScopedPropertyGovernance;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
@@ -82,7 +59,6 @@ use OCP\DB\Exception as DBException;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
-use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\IUserSession;
@@ -142,16 +118,6 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private const MAX_IN_LIST_SIZE = 1000;
 
 	/**
-	 * The warning recorded per dropped configuration key, by why it was dropped; unknown keys first.
-	 *
-	 * @var array<string, string>
-	 */
-	private const DROPPED_KEY_MESSAGES = [
-		'unknown' => 'The configuration key "%s" is not a declared x-openregister-* key and was dropped.',
-		'refused' => 'The value of configuration key "%s" was invalid, so it was dropped or only partly kept.',
-	];
-
-	/**
 	 * App configuration for multi-tenancy settings
 	 *
 	 * Used by MultiTenancyTrait to check multi-tenancy status.
@@ -189,32 +155,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private ?SchemaSaveCheckState $saveChecks = null;
 
 	/**
-	 * Cross-request cache of stored rows, keyed on id and `updated` stamp.
+	 * The stored-row, list-answer and probe-answer caches, across requests.
 	 *
-	 * @var SchemaRowCache
+	 * @var SchemaMapperCaches
 	 */
-	private SchemaRowCache $rowCache;
-
-	/**
-	 * Probe answers kept across requests, under the shared catalogue generation.
-	 *
-	 * @var MagicCatalogueCache|null
-	 */
-	private ?MagicCatalogueCache $lookups = null;
-
-	/**
-	 * The cache factory the cross-request caches are built from.
-	 *
-	 * @var ICacheFactory|null
-	 */
-	private ?ICacheFactory $cacheFactory;
-
-	/**
-	 * The encoded parameterless list a signed-in reader gets, across requests.
-	 *
-	 * @var SchemaListAnswerCache
-	 */
-	private SchemaListAnswerCache $listAnswers;
+	private SchemaMapperCaches $caches;
 
 	/**
 	 * Event dispatcher for schema events.
@@ -313,9 +258,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			calendarDates: $services->options->checks?->calendarDates(),
 			shapesBodies: $services->options->checks?->shapesBodies()
 		);
-		$this->rowCache           = new SchemaRowCache(cacheFactory: $services->options->cacheFactory);
-		$this->cacheFactory       = $services->options->cacheFactory;
-		$this->listAnswers        = new SchemaListAnswerCache(cacheFactory: $services->options->cacheFactory);
+		$this->caches             = new SchemaMapperCaches(cacheFactory: $services->options->cacheFactory);
 	}//end assignServices()
 
 	/**
@@ -661,7 +604,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function storedRowOf(array $probe): ?array {
-		$cached = $this->rowCache->get(probe: $probe);
+		$cached = $this->caches->rows->get(probe: $probe);
 		if ($cached !== null) {
 			return $cached;
 		}
@@ -671,7 +614,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return null;
 		}
 
-		$this->rowCache->put(row: $row);
+		$this->caches->rows->put(row: $row);
 		return $row;
 	}//end storedRowOf()
 
@@ -1113,7 +1056,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function scopedReadColumns(): array {
-		if ($this->rowCache->isAvailable() === true) {
+		if ($this->caches->rows->isAvailable() === true) {
 			return SchemaRowCache::PROBE_COLUMNS;
 		}
 
@@ -1134,7 +1077,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/changes/object-write-sub-500ms/tasks.md
 	 */
 	private function firstStoredResolved(IQueryBuilder $qb): ?Schema {
-		if ($this->rowCache->isAvailable() === false) {
+		if ($this->caches->rows->isAvailable() === false) {
 			return $this->firstResolved(qb: $qb);
 		}
 
@@ -1207,22 +1150,10 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return MagicCatalogueCache The cache; a disabled one without a cache factory.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) fromFactory() is the named constructor of the cache.
-	 *
 	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	private function lookups(): MagicCatalogueCache {
-		if ($this->lookups !== null) {
-			return $this->lookups;
-		}
-
-		$this->lookups = new MagicCatalogueCache(local: null, shared: null);
-		if ($this->cacheFactory !== null) {
-			$version       = $this->appConfig->getValueString('openregister', 'installed_version', '');
-			$this->lookups = MagicCatalogueCache::fromFactory(factory: $this->cacheFactory, version: $version);
-		}
-
-		return $this->lookups;
+		return $this->caches->lookups(version: fn (): string => $this->appConfig->getValueString('openregister', 'installed_version', ''));
 	}//end lookups()
 
 	/**
@@ -1559,7 +1490,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// load: a changed parent changes each child composed from it.
 		$this->findCache->forget(entityId: $schemaId);
 		$this->forgetRequestLoads();
-		$this->rowCache->forget(schemaId: $schemaId);
+		$this->caches->rows->forget(schemaId: $schemaId);
 		$this->lookups()->bump();
 	}//end clearFindCache()
 
@@ -1578,7 +1509,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function listAnswerKey(string $caller): ?string {
-		if ($this->listAnswers->isAvailable() === false) {
+		if ($this->caches->listAnswers->isAvailable() === false) {
 			return null;
 		}
 
@@ -1589,7 +1520,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$rows    = self::idAndUpdatedRows(qb: $qb);
 		$version = $this->appConfig->getValueString('openregister', 'installed_version');
 
-		return $this->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
+		return $this->caches->listAnswers->key(variant: $caller . ':' . $version, rows: $rows);
 	}//end listAnswerKey()
 
 	/**
@@ -1622,7 +1553,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function cachedListAnswer(string $key): ?string {
-		return $this->listAnswers->get(key: $key);
+		return $this->caches->listAnswers->get(key: $key);
 	}//end cachedListAnswer()
 
 	/**
@@ -1637,7 +1568,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 */
 	#[\Override]
 	public function keepListAnswer(string $key, string $encoded): void {
-		$this->listAnswers->put(key: $key, encoded: $encoded);
+		$this->caches->listAnswers->put(key: $key, encoded: $encoded);
 	}//end keepListAnswer()
 
 	/**
@@ -1650,7 +1581,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function forgetRequestLoads(): void {
 		$this->memo->forgetLoads();
 		$this->findCache->forgetAll();
-		$this->listAnswers->forget();
+		$this->caches->listAnswers->forget();
 	}//end forgetRequestLoads()
 
 	/**
@@ -1860,7 +1791,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return array<int|string, Schema>
 	 */
 	private function schemasWithIds(array $ids): array {
-		if ($this->rowCache->isAvailable() === true) {
+		if ($this->caches->rows->isAvailable() === true) {
 			return $this->cachedSchemasWithIds(ids: $ids);
 		}
 
@@ -1938,13 +1869,13 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$entities = [];
 		$rows     = [];
 		foreach ($probes as $probe) {
-			$entity = $this->rowCache->entity(probe: $probe);
+			$entity = $this->caches->rows->entity(probe: $probe);
 			if ($entity !== null) {
 				$entities[$probe['id']] = $entity;
 				continue;
 			}
 
-			$rows[$probe['id']] = $this->rowCache->get(probe: $probe);
+			$rows[$probe['id']] = $this->caches->rows->get(probe: $probe);
 		}
 
 		return [$entities, $rows];
@@ -1995,7 +1926,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		}
 
 		$schema = Schema::fromRow($rows[$id]);
-		$this->rowCache->keepEntity(row: $rows[$id], entity: $schema);
+		$this->caches->rows->keepEntity(row: $rows[$id], entity: $schema);
 		return $schema;
 	}//end probedSchema()
 
@@ -2032,7 +1963,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$result = $qb->executeQuery();
 		$rows   = [];
 		while (($row = $result->fetch()) !== false) {
-			$this->rowCache->put(row: $row);
+			$this->caches->rows->put(row: $row);
 			$rows[$row['id']] = $row;
 		}
 
@@ -2492,11 +2423,11 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->setOwnerOnCreate(entity: $entity);
 
 		$entity = parent::insert(entity: $entity);
-		$this->listAnswers->forget();
+		$this->caches->listAnswers->forget();
 		$this->lookups()->bump();
 
 		// Dispatch creation event.
-		$this->eventDispatcher->dispatchTyped(new SchemaCreatedEvent(schema: $entity));
+		(new SchemaEvents(dispatcher: $this->eventDispatcher))->created(schema: $entity);
 
 		return $entity;
 	}//end insert()
@@ -2524,7 +2455,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 *
 	 * @return void
 	 *
-	 * @throws ScopedPropertyException When a scope is not the caller's, or is full.
+	 * @throws \OCA\OpenRegister\Service\Schemas\ScopedPropertyException When a scope is not the caller's, or is full.
 	 *
 	 * @spec openspec/specs/runtime-schema-api/spec.md
 	 */
@@ -2533,40 +2464,14 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			return;
 		}
 
-		$governance = new ScopedPropertyGovernance(
-			userSession: $this->userSession,
-			groupManager: $this->groupManager,
-			appConfig: $this->appConfig
-		);
-
-		foreach ($this->scopedProperties(schema: $entity) as $name => $scope) {
-			$governance->assertMayAddAtScope(scope: $scope, path: (string)$name);
-			$governance->assertBelowCeiling(schema: $entity, field: new ScopedField(property: (string)$name, scope: $scope));
-		}
+		(new ScopedPropertyGate(
+			governance: new ScopedPropertyGovernance(
+				userSession: $this->userSession,
+				groupManager: $this->groupManager,
+				appConfig: $this->appConfig
+			)
+		))->assertGoverned(schema: $entity);
 	}//end assertScopedPropertiesAreGoverned()
-
-	/**
-	 * The scope each scoped property declares, trimmed, by property name.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int|string, string>
-	 */
-	private function scopedProperties(Schema $schema): array {
-		$scopes = [];
-		foreach ($schema->getProperties() as $name => $property) {
-			$scope = null;
-			if (is_array($property) === true) {
-				$scope = ($property[ScopedPropertyDeclaration::ANNOTATION] ?? null);
-			}
-
-			if (is_string($scope) === true && trim($scope) !== '') {
-				$scopes[$name] = trim($scope);
-			}
-		}
-
-		return $scopes;
-	}//end scopedProperties()
 
 	/**
 	 * Ensures that a schema object has a UUID and a slug.
@@ -2594,224 +2499,23 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return void
 	 */
 	private function prepareForSave(Schema $schema): void {
-		(new ReferenceNormaliser())->normalise(schema: $schema);
-		$defaults = new SchemaDefaults();
-		$defaults->ensureIdentifiers(schema: $schema);
-		$fields = new ConfigurationFields(schema: $schema);
-		$fields->validate();
-		$defaults->buildRequired(schema: $schema);
-		$fields->populate();
+		SchemaSavePreparation::prepare(schema: $schema);
 	}//end prepareForSave()
 
 	/**
-	 * What objects of this schema do: lifecycle, actions, calculations, relations and rules.
+	 * The save-time declaration checks, built from this mapper's collaborators.
 	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
+	 * @return SchemaDeclarationSteps
 	 */
-	private function checkBehaviourDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->behaviourSteps(schema: $schema), schema: $schema);
-	}//end checkBehaviourDeclarations()
-
-	/**
-	 * What the data of this schema means: quality, dedup, merge, party and retention; Compliance adds the archival check, Search the widgets.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 */
-	private function checkDataDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->dataSteps(schema: $schema), schema: $schema);
-	}//end checkDataDeclarations()
-
-	/**
-	 * How objects leave or enter: registry, links and extending forms; Integrations adds the hand-off and MCP checks.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 */
-	private function checkExchangeDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->exchangeSteps(schema: $schema), schema: $schema);
-	}//end checkExchangeDeclarations()
-
-	/**
-	 * Who reaches what: authorization, hierarchy, matrix, reveal audit, reversibility and review.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return void
-	 */
-	private function checkAccessDeclarations(Schema $schema): void {
-		$this->runSlots(steps: $this->accessSteps(schema: $schema), schema: $schema);
-	}//end checkAccessDeclarations()
-
-	/**
-	 * Run one section's checks and the contributed checks in its slots, in slot order.
-	 *
-	 * The first check that throws refuses the save, so the order of
-	 * SchemaDeclarationOrder decides which fault a schema with several is refused for.
-	 *
-	 * @param array<int, Closure> $steps  This mapper's checks of one section, by slot.
-	 * @param Schema              $schema The schema being saved.
-	 *
-	 * @return void
-	 *
-	 * @throws LogicException When a contributed check claims a slot already taken.
-	 */
-	private function runSlots(array $steps, Schema $schema): void {
-		$steps = $this->withContributedSteps(steps: $steps, schema: $schema);
-		ksort($steps);
-		foreach ($steps as $step) {
-			$step();
-		}
-	}//end runSlots()
-
-	/**
-	 * The section's own steps plus the contributed checks whose slot falls in that section.
-	 *
-	 * @param array<int, callable> $steps  The section's own steps, keyed by slot.
-	 * @param Schema               $schema The schema being saved.
-	 *
-	 * @return array<int, callable> The steps, keyed by slot, not yet in slot order.
-	 *
-	 * @throws LogicException When a contributed check claims a slot that is already taken.
-	 */
-	private function withContributedSteps(array $steps, Schema $schema): array {
-		$section   = SchemaDeclarationOrder::sectionOf(position: (int) array_key_first($steps));
-		$discarded = $this->saveChecks()->discarded ?? new DiscardedAnnotations();
-		foreach ($this->contributedDeclarationChecks() as $check) {
-			$slot = $check->position();
-			if ($slot < $section[0] || $slot > $section[1]) {
-				continue;
-			}
-
-			if (isset($steps[$slot]) === true) {
-				throw new LogicException('Two schema declaration checks claim slot '.$slot);
-			}
-
-			$steps[$slot] = static fn () => $check->check(schema: $schema, discarded: $discarded);
-		}
-
-		return $steps;
-	}//end withContributedSteps()
-
-	/**
-	 * The checks other areas contribute, collected once per mapper.
-	 *
-	 * @return array<int, SchemaDeclarationCheckInterface>
-	 *
-	 * @throws LogicException When a contributed check names a slot outside every section.
-	 */
-	private function contributedDeclarationChecks(): array {
-		$state = $this->saveChecks();
-		if ($state->contributed !== null) {
-			return $state->contributed;
-		}
-
-		$event = new SchemaDeclarationChecksEvent(
-			warnsOnUnlinkable: static fn (): bool => $state->warnUnlinkable,
-			storedSchema: static fn (): ?Schema => $state->stored
+	private function declarationSteps(): SchemaDeclarationSteps {
+		return new SchemaDeclarationSteps(
+			logger: $this->logger,
+			eventDispatcher: $this->eventDispatcher,
+			authorizationCheck: fn (Schema $schema) => $this->validateAuthorizationDeny(schema: $schema),
+			state: $this->saveChecks(),
+			findSchema: fn (string $id): Schema => $this->find(id: $id, _rbac: false, _multitenancy: false)
 		);
-		$this->eventDispatcher->dispatch(SchemaDeclarationChecksInterface::class, $event);
-		self::assertKnownSlots(checks: $event->checks());
-		$state->contributed = $event->checks();
-
-		return $state->contributed;
-	}//end contributedDeclarationChecks()
-
-	/**
-	 * Refuse a contributed check whose slot lies outside every section.
-	 *
-	 * @param array<int, SchemaDeclarationCheckInterface> $checks The contributed checks.
-	 *
-	 * @return void
-	 *
-	 * @throws LogicException When a check names an unknown slot.
-	 */
-	private static function assertKnownSlots(array $checks): void {
-		foreach ($checks as $check) {
-			if (SchemaDeclarationOrder::isSlot(position: $check->position()) === false) {
-				throw new LogicException('Schema declaration check in unknown slot '.$check->position());
-			}
-		}
-	}//end assertKnownSlots()
-
-	/**
-	 * What objects of this schema do: actions, relations and their records.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function behaviourSteps(Schema $schema): array {
-		return [
-			SchemaDeclarationOrder::CONSENT => static fn () => (new SubjectDeclarationRefusals())->checkConsent(schema: $schema),
-			SchemaDeclarationOrder::RELATIONS => fn () => (new RelationDeclarationCheck(
-				findSchema: fn (string $id): Schema => $this->find(id: $id, _rbac: false, _multitenancy: false)
-			))->check(schema: $schema),
-		];
-	}//end behaviourSteps()
-
-	/**
-	 * What the data of this schema means: quality, dedup, merge, party and retention; Compliance adds the archival check, Search the widgets.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function dataSteps(Schema $schema): array {
-		$advisory = new AdvisoryAnnotationChecks(logger: $this->logger, discarded: $this->saveChecks()->discarded);
-		$records = new RecordAnnotationRefusals();
-		return [
-			SchemaDeclarationOrder::QUALITY => static fn () => $advisory->checkQuality(schema: $schema),
-			SchemaDeclarationOrder::DEDUP => static fn () => $advisory->checkDedup(schema: $schema),
-			SchemaDeclarationOrder::IDENTITY => static fn () => (new IdentityDeclarationCheck())->check(schema: $schema),
-			SchemaDeclarationOrder::HINGE => static fn () => $advisory->checkHinge(schema: $schema),
-			SchemaDeclarationOrder::SURVIVORSHIP => static fn () => $advisory->checkSurvivorship(schema: $schema),
-			SchemaDeclarationOrder::MERGE => static fn () => $advisory->checkMerge(schema: $schema),
-			SchemaDeclarationOrder::PROCESSING => static fn () => $records->checkProcessing(schema: $schema),
-			SchemaDeclarationOrder::SEARCH_RESULT => static fn () => $records->checkSearchResult(schema: $schema),
-		];
-	}//end dataSteps()
-
-	/**
-	 * How objects leave or enter: registry, links and extending forms; Integrations adds the hand-off and MCP checks.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function exchangeSteps(Schema $schema): array {
-		return [
-			SchemaDeclarationOrder::REGISTRY => static fn () => (new SubjectDeclarationRefusals())->checkRegistry(schema: $schema),
-			SchemaDeclarationOrder::EXTERNAL_LINKS => fn () => (new RecordAnnotationRefusals())->checkExternalLinks(schema: $schema),
-			SchemaDeclarationOrder::EXTENDING_FORM => static fn () => (new PropertyDeclarationRefusals())->checkExtendingForm(schema: $schema),
-		];
-	}//end exchangeSteps()
-
-	/**
-	 * Who reaches what: authorization, hierarchy, matrix, reveal audit and classification.
-	 *
-	 * @param Schema $schema The schema being saved.
-	 *
-	 * @return array<int, Closure> The checks by slot.
-	 */
-	private function accessSteps(Schema $schema): array {
-		$access = new AccessDeclarationChecks(logger: $this->logger);
-		return [
-			SchemaDeclarationOrder::AUTHORIZATION => fn () => $this->validateAuthorizationDeny(schema: $schema),
-			SchemaDeclarationOrder::HIERARCHY => static fn () => $access->checkHierarchy(schema: $schema),
-			SchemaDeclarationOrder::DEPARTMENT_MATRIX => static fn () => $access->checkDepartmentMatrix(schema: $schema),
-			SchemaDeclarationOrder::REVEAL_AUDIT => static fn () => $access->checkRevealAudit(schema: $schema),
-			SchemaDeclarationOrder::CLASSIFICATION => static fn () => $access->checkClassification(schema: $schema),
-			SchemaDeclarationOrder::BREAK_GLASS => static fn () => $access->checkBreakGlass(schema: $schema),
-			SchemaDeclarationOrder::RELATIONSHIP_GRANTS => static fn () => $access->checkRelationshipGrants(schema: $schema),
-			SchemaDeclarationOrder::CONFIDENTIALITY => static fn () => $access->checkConfidentiality(schema: $schema),
-			SchemaDeclarationOrder::ORGANISATION => static fn () => $access->checkOrganisation(schema: $schema),
-		];
-	}//end accessSteps()
+	}//end declarationSteps()
 
 	/**
 	 * Refuse an authorization block that cannot hold; RegisterMapper has its own of this name.
@@ -2825,6 +2529,55 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	private function validateAuthorizationDeny(Schema $schema): void {
 		(new AuthorizationBlockCheck(db: $this->db, eventDispatcher: $this->eventDispatcher))->check(schema: $schema);
 	}//end validateAuthorizationDeny()
+
+	/**
+	 * What objects of this schema do: lifecycle, actions, calculations, relations and rules.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkBehaviourDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->behaviourSteps(schema: $schema), schema: $schema);
+	}//end checkBehaviourDeclarations()
+
+	/**
+	 * What the data of this schema means: quality, dedup, merge, party and retention; Compliance adds the archival check, Search the widgets.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkDataDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->dataSteps(schema: $schema), schema: $schema);
+	}//end checkDataDeclarations()
+
+	/**
+	 * How objects leave or enter: registry, links and extending forms; Integrations adds the hand-off and MCP checks.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkExchangeDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->exchangeSteps(schema: $schema), schema: $schema);
+	}//end checkExchangeDeclarations()
+
+	/**
+	 * Who reaches what: authorization, hierarchy, matrix, reveal audit, reversibility and review.
+	 *
+	 * @param Schema $schema The schema being saved.
+	 *
+	 * @return void
+	 */
+	private function checkAccessDeclarations(Schema $schema): void {
+		$steps = $this->declarationSteps();
+		$steps->run(steps: $steps->accessSteps(schema: $schema), schema: $schema);
+	}//end checkAccessDeclarations()
+
 
 	/**
 	 * Validate the configuration the schema carries unchecked, before anything else reads it.
@@ -2940,7 +2693,12 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/annotation-validation-surfacing/spec.md#requirement-a-dropped-configuration-key-is-named-in-the-warnings-of-a-save-and-an-import
 	 */
 	private function recordDroppedConfigurationKeys(Schema $schema, array $dropped): void {
-		foreach (self::DROPPED_KEY_MESSAGES as $kind => $template) {
+		// The warning per dropped key, by why it was dropped; unknown keys first.
+		$messages = [
+			'unknown' => 'The configuration key "%s" is not a declared x-openregister-* key and was dropped.',
+			'refused' => 'The value of configuration key "%s" was invalid, so it was dropped or only partly kept.',
+		];
+		foreach ($messages as $kind => $template) {
 			foreach ($dropped[$kind] as $key) {
 				$this->saveChecks()->discarded?->record(
 					family: 'configuration',
@@ -2986,7 +2744,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$schema = $this->extractSchemaDelta(schema: $schema);
 
 		// **PERFORMANCE OPTIMIZATION**: Generate facet configuration from schema properties.
-		(new FacetConfiguration())->generate(schema: $schema);
+		SchemaSavePreparation::finishCreate(schema: $schema);
 
 		$schema = $this->insert(entity: $schema);
 
@@ -3098,7 +2856,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	private function preparedOver(Schema $old, Entity $schema): Schema {
-		if (self::keepsNotifications(old: $old, new: $schema) === false) {
+		if (SchemaSavePreparation::keepsNotifications(old: $old, new: $schema) === false) {
 			return $this->preparedForUpdate(schema: $schema);
 		}
 
@@ -3109,23 +2867,6 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 			$this->saveChecks()->warnUnlinkable = $wasWarning;
 		}
 	}//end preparedOver()
-
-	/**
-	 * Whether a save leaves the notification block exactly as stored.
-	 *
-	 * @param Schema $old The stored row.
-	 * @param Entity $new The schema to save.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/notificatie-engine/spec.md
-	 */
-	private static function keepsNotifications(Schema $old, Entity $new): bool {
-		$key = 'x-openregister-notifications';
-
-		return $new instanceof Schema
-			&& (new SchemaAnnotation(schema: $old, key: $key))->value() === (new SchemaAnnotation(schema: $new, key: $key))->value();
-	}//end keepsNotifications()
 
 	/**
 	 * Make a schema ready to be written over its stored row.
@@ -3149,10 +2890,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		// Circular reference validation is done during SchemaComposition::resolve().
 		$schema = $this->extractSchemaDelta(schema: $schema);
 
-		// Generate facet configuration from schema properties.
-		(new FacetConfiguration())->generate(schema: $schema);
-
-		$schema->setUpdated(new DateTime());
+		// Generate facet configuration from schema properties, and stamp the schema as updated.
+		SchemaSavePreparation::finishUpdate(schema: $schema);
 
 		return $schema;
 	}//end preparedForUpdate()
@@ -3175,7 +2914,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 
 		$schemaId = (int)$new->getId();
 		$this->memo->updateEvents[$schemaId] = (($this->memo->updateEvents[$schemaId] ?? 0) + 1);
-		$this->eventDispatcher->dispatchTyped(new SchemaUpdatedEvent(newSchema: $new, oldSchema: $old));
+		(new SchemaEvents(dispatcher: $this->eventDispatcher))->updated(old: $old, new: $new);
 	}//end announceUpdate()
 
 	/**
@@ -3323,9 +3062,7 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 		$this->forgetStored(schemaId: (int)$entity->getId());
 
 		// Dispatch deletion event.
-		$this->eventDispatcher->dispatchTyped(
-			new SchemaDeletedEvent(schema: $entity)
-		);
+		(new SchemaEvents(dispatcher: $this->eventDispatcher))->deleted(schema: $entity);
 
 		return $result;
 	}//end delete()
@@ -3338,8 +3075,8 @@ class SchemaMapper extends QBMapper implements SchemaMapperInterface {
 	 * @return void
 	 */
 	private function forgetStored(int $schemaId): void {
-		$this->rowCache->forget(schemaId: $schemaId);
-		$this->listAnswers->forget();
+		$this->caches->rows->forget(schemaId: $schemaId);
+		$this->caches->listAnswers->forget();
 		$this->lookups()->bump();
 	}//end forgetStored()
 
