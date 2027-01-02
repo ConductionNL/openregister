@@ -298,49 +298,6 @@ class GitHubArchiveExtractor {
 			unlink($archivePath);
 		}
 
-		self::removeTree(dir: $extractDir);
+		(new ExtractedTreeRemoval())->remove(dir: $extractDir);
 	}//end cleanup()
-
-	/**
-	 * Remove an unpacked tree, deepest entries first; nothing when there is none.
-	 *
-	 * @param string|null $dir The unpack folder.
-	 *
-	 * @return void
-	 */
-	private static function removeTree(?string $dir): void {
-		if ($dir === null || is_dir($dir) === false) {
-			return;
-		}
-
-		$entries = new RecursiveIteratorIterator(
-			new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS),
-			RecursiveIteratorIterator::CHILD_FIRST
-		);
-		foreach ($entries as $info) {
-			self::removeEntry(info: $info);
-		}
-
-		rmdir($dir);
-	}//end removeTree()
-
-	/**
-	 * Remove one entry of an unpacked tree: a real folder with rmdir, anything else with unlink.
-	 *
-	 * @param mixed $info The iterated entry.
-	 *
-	 * @return void
-	 */
-	private static function removeEntry(mixed $info): void {
-		if (($info instanceof SplFileInfo) === false) {
-			return;
-		}
-
-		if ($info->isDir() === true && $info->isLink() === false) {
-			rmdir($info->getPathname());
-			return;
-		}
-
-		unlink($info->getPathname());
-	}//end removeEntry()
 }//end class

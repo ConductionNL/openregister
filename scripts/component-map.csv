@@ -2542,6 +2542,7 @@ Service/Config/FederatedConfigAccess.php,41,Service,Configuration,Configuration/
 Service/Config/FederatedConfigService.php,318,Service,Integrations,Integrations/Service/Config/FederatedConfigService.php,0,67,Configuration
 Service/Config/GitHubApiCall.php,20,Service,Integrations,Integrations/Service/Config/GitHubApiCall.php,0,,Configuration
 Service/Config/GitHubArchiveExtractor.php,126,Service,Integrations,Integrations/Service/Config/GitHubArchiveExtractor.php,0,,Configuration
+Service/Config/ExtractedTreeRemoval.php,,Service,,,,,Configuration
 Service/Config/GitHubFileBudget.php,,Service,,,,,Configuration
 Service/Config/GitHubFileSelection.php,,Service,,,,,Configuration
 Service/Config/GitHubReadAccess.php,20,Service,Integrations,Integrations/Service/Config/GitHubReadAccess.php,0,,Configuration
