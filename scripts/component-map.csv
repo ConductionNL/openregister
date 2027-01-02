@@ -6147,6 +6147,7 @@ Service/CoreApiVersionBindings.php,,Service,,,,,Core
 Service/CoreAuthorizationBindings.php,,Service,,,,,Core
 Service/CoreDbalBindings.php,,Service,,,,,Core
 Service/CoreFederationBindings.php,,Service,,,,,Core
+Service/CoreMergeBindings.php,,Service,,,,,Core
 Service/CoreOrganisationBindings.php,,Service,,,,,Core
 Service/CoreRegisterBindings.php,,Service,,,,,Core
 Service/CoreRelationBindings.php,,Service,,,,,Core

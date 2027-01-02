@@ -29,7 +29,6 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RequestLanguagesInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessBatchInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\TranslationCompletenessInterface;
 use OCA\OpenRegister\Kernel\Contracts\MandateEvidenceInterface;
-use OCA\OpenRegister\Kernel\Contracts\ObjectMergerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaWriteRightsInterface;
 use OCA\OpenRegister\Kernel\Contracts\DocumentStoreRootInterface;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
@@ -88,13 +87,6 @@ use OCA\OpenRegister\Service\JsonLd\JsonLdContextService;
 use OCA\OpenRegister\Service\JsonLd\JsonLdContextServiceInterface;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializer;
 use OCA\OpenRegister\Service\JsonLd\JsonLdSerializerInterface;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeInterface;
-use OCA\OpenRegister\Service\Merge\MasterRecomputeService;
-use OCA\OpenRegister\Service\Merge\MergeService;
-use OCA\OpenRegister\Service\Merge\ReferenceFinderInterface;
-use OCA\OpenRegister\Service\Merge\ReferenceWriterInterface;
-use OCA\OpenRegister\Service\Merge\RelationIndexReferenceFinder;
-use OCA\OpenRegister\Service\Merge\SavePathReferenceWriter;
 use OCA\OpenRegister\Service\Oas\OasETagComputer;
 use OCA\OpenRegister\Service\Oas\OasETagComputerInterface;
 use OCA\OpenRegister\Service\Oas\OasRequestValidator;
@@ -282,14 +274,6 @@ use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatter;
 use OCA\OpenRegister\Service\Search\ObjectSearchResultFormatterInterface;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializer;
 use OCA\OpenRegister\Service\Serializer\RegisterSerializerInterface;
-use OCA\OpenRegister\Service\Survivorship\SourceRecordResolver;
-use OCA\OpenRegister\Service\Survivorship\SourceRecordResolverInterface;
-use OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidator;
-use OCA\OpenRegister\Service\Survivorship\SurvivorshipAnnotationValidatorInterface;
-use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolver;
-use OCA\OpenRegister\Service\Survivorship\SurvivorshipResolverInterface;
-use OCA\OpenRegister\Service\Survivorship\TrustTierResolver;
-use OCA\OpenRegister\Service\Survivorship\TrustTierResolverInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategy;
 use OCA\OpenRegister\Service\Vectorization\Strategies\FileVectorizationStrategyInterface;
 use OCA\OpenRegister\Service\Vectorization\Strategies\ObjectVectorizationStrategy;
@@ -325,6 +309,7 @@ final class CoreServiceBindings {
 	 * @var array<class-string, class-string>
 	 */
 	public const BINDINGS = [
+		...CoreMergeBindings::BINDINGS,
 		...CoreDbalBindings::BINDINGS,
 		...CoreRelationBindings::BINDINGS,
 		...CoreFederationBindings::BINDINGS,
@@ -370,7 +355,6 @@ final class CoreServiceBindings {
 		TranslationCompletenessInterface::class => TranslationStatusService::class,
 		TranslationCompletenessBatchInterface::class => TranslationStatusService::class,
 		\OCA\OpenRegister\Kernel\Contracts\SchemaConfigurationCheckInterface::class => \OCA\OpenRegister\Db\Schema\ConfigurationCheck::class,
-		ObjectMergerInterface::class => MergeService::class,
 		ObjectNameCacheInterface::class => CacheHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\ObjectNamesByUuidInterface::class => \OCA\OpenRegister\Service\Object\ObjectNamesByUuid::class,
 		ObjectOperationsInterface::class => ObjectService::class,
@@ -427,10 +411,7 @@ final class CoreServiceBindings {
 		\OCA\OpenRegister\Kernel\Contracts\Core\AccentFoldingStateInterface::class => \OCA\OpenRegister\Db\MagicMapper\AccentFoldingState::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ObjectSharingEndpointsInterface::class =>
 			\OCA\OpenRegister\Controller\Support\ObjectSharingEndpoints::class,
-		MasterRecomputeInterface::class => MasterRecomputeService::class,
 		// Merge relinking (mdm-merge-relinks-every-reference): the relation index finds each reference, the save path moves it.
-		ReferenceFinderInterface::class => RelationIndexReferenceFinder::class,
-		ReferenceWriterInterface::class => SavePathReferenceWriter::class,
 		OasETagComputerInterface::class => OasETagComputer::class,
 		OasRequestValidatorInterface::class => OasRequestValidator::class,
 		ProblemDetailsBuilderInterface::class => ProblemDetailsBuilder::class,
@@ -570,10 +551,6 @@ final class CoreServiceBindings {
 		RegisterSerializerInterface::class => RegisterSerializer::class,
 		SharedMasterDataServiceInterface::class => SharedMasterDataService::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface::class => \OCA\OpenRegister\Service\Delegation\DelegationService::class,
-		SourceRecordResolverInterface::class => SourceRecordResolver::class,
-		SurvivorshipAnnotationValidatorInterface::class => SurvivorshipAnnotationValidator::class,
-		SurvivorshipResolverInterface::class => SurvivorshipResolver::class,
-		TrustTierResolverInterface::class => TrustTierResolver::class,
 		TenantLifecycleServiceInterface::class => TenantLifecycleService::class,
 		TenantTransitionsInterface::class => TenantLifecycleService::class,
 		TenantLogRedactorInterface::class => TenantLogRedactor::class,
