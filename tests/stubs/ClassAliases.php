@@ -176,6 +176,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Quality {
+	interface UniqueHintAnnotationValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UniqueHintAnnotationValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Rbac {
 	interface RevealFlusherInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\RevealFlusherInterface {
 	}
