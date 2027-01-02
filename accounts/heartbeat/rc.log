@@ -2906,3 +2906,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T10:44:37Z rc-2 run-end 40m reason:other: stories left are controller-signature or stack-dependent; slice of portaliq#6184 built stories:portaliq#6184,thematiq#4652,.github#1584
 2027-01-02T10:48:12Z rc-7 end ConductionNL/dossiq#11298 opened #11552 (4 units), pushed brk-interfacing and requester-notice-interfacing branches, claim kept; approved 9 reviews, 2 held for red checks
 - 2027-01-02T10:48:12Z rc-7 run-end 38m reason:other: no reviewable PR left that fit the time, story slices pushed with progress comments stories:ConductionNL/dossiq#11298
+2027-01-02T10:51:53Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
