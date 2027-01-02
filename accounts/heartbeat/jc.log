@@ -2837,9 +2837,26 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T00:22:47Z jc-6 end ConductionNL/integriq#6309,decidiq#3779,launchpad#5403,openregister#24400,learniq#4677,learniq#4675,stackiq#3746,learniq#4658 reviews posted: 6 APPROVE, 1 CHANGES (learniq#4675: new red PHPUnit after psalm bump); opened learniq#4692 (draft story); note: ran bin/no-new-red.sh without NNR_READONLY on stackiq#3746, which merged main into its branch (007cfa66), disclosed in the review
 - 2027-01-02T00:22:47Z jc-6 run-end 42m reason:other: review queue worked (8 reviews), no story built stories:ConductionNL/learniq#4692
 2027-01-02T00:08:39Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:40:22Z jc-7 end ConductionNL/learniq#4640 built as learniq#4693 (GradeImpactDetail is a declared detail page with a GradeImpact section), waits for review
+2027-01-02T00:40:22Z jc-7 end ConductionNL/decidiq#3660 decidiq#3782 settles the 400/422 scenario wording, ticks tasks and archives agenda-item-links (Closes)
+- 2027-01-02T00:40:22Z jc-7 run-end 38m reason:story-done-next-taken stories:ConductionNL/learniq#4640,ConductionNL/decidiq#3660 reviews:shillinq#5553(CHANGES),thematiq#4722,integriq#6310,openregister#24412(APPROVE),portaliq#6249,pipelinq#7117(FIXED)
 2027-01-02T00:15:24Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:40:52Z jc-8 end ConductionNL/pipelinq#6877 PR #7127 opened: Search insight is a declared dashboard with tabs and a period page filter
 - 2027-01-02T00:29:10Z jc-6 run-end 36m reason:other: queue empty and the two stories taken were already built (buildiq#2981 in PR #2982) or too large for the time left (shillinq#5524, notes posted, released); the 42m in the earlier run-end line is wrong stories:ConductionNL/buildiq#2981,ConductionNL/shillinq#5524,ConductionNL/learniq#4692
 - 2027-01-02T00:22:57Z jc-5 end ConductionNL/filinq#3523 slice 2 of 4 up as PR 3594
 - 2027-01-02T00:22:57Z jc-5 run-end 37m reason:other: queue empty, story slices continue next run stories:ConductionNL/filinq#3523
 2027-01-02T00:26:06Z jc-1 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T00:33:00Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:49:30Z jc-2 claimed ConductionNL/shillinq#5524 (PR shillinq#5557), ConductionNL/pipelinq#6641 (PR pipelinq#7128)
+2027-01-02T00:39:21Z jc-3 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:50:29Z jc-8 end ConductionNL/dossiq#10845 entanglement cut into #11383-#11386, story blocked on its slices
+2027-01-02T00:50:29Z jc-8 end ConductionNL/shillinq#4298 OpenSpec change pushed; blocked on new openregister#24421 (lookup metric)
+2027-01-02T00:50:29Z jc-8 end ConductionNL/shillinq#4289 OpenSpec change and draft template pushed on feature/4289/iv3-statement-report-template, claim kept
+- 2027-01-02T00:50:29Z jc-8 run-end 36m reason:story-done-next-taken stories:ConductionNL/pipelinq#6877,ConductionNL/dossiq#10845,ConductionNL/shillinq#4298,ConductionNL/shillinq#4289
+2027-01-02T00:41:08Z jc-7 note: openregister#24397 (promotion) conflicts with main and has no checks; claimed and released unreviewed, not enough time left to merge main into it
+2027-01-02T01:05:00Z jc-2 end PRs: shillinq#5557, pipelinq#7128, workspace-demo#477, integriq#6314, openregister#24422, openregister#24424; released design-system#1660 with notes
+2027-01-02T00:57:59Z jc-5 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T01:06:27Z jc-5 end ConductionNL/openregister#22982 PR #24425 adds admin/FG tests (code already correct)
+2027-01-02T01:06:27Z jc-5 run-end 30m reason:other: stories-pick next kept returning my own just-built story (continuation) after it went in-review; no other story reachable stories:ConductionNL/openregister#22982
+2027-01-02T01:01:03Z jc-6 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T01:08:24Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
