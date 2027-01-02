@@ -7079,7 +7079,9 @@ Listener/Support/GatedWrite.php,,Listener,,,,,Processes
 Db/RegisterListing.php,,Db,,,,,Kernel
 Service/Confidentiality/ConfidentialityReadAsk.php,,Service,,,,,Core
 Service/File/PdfImageDecoder.php,,Service,,,,,Files
+Service/File/PdfImageDocumentCodec.php,,Service,,,,,Files
 Service/File/PdfImageRasterReader.php,,Service,,,,,Files
+Service/File/PdfImageReplacement.php,,Service,,,,,Files
 Service/File/PdfImageUnreadableException.php,,Service,,,,,Files
 Service/Rbac/PersonalTokenRef.php,,Service,,,,,Core
 Service/Rbac/TokenGrantWrite.php,,Service,,,,,Core
