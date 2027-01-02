@@ -2268,3 +2268,8 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T04:15:02Z cx-8 ci-fix ConductionNL/openregister#24454 head 9fb2e420c: phpcs inline IFs and phpmd complexity/static access fixed by splitting ReportDifference; ratchet red on main too (Organisation events), commented
 2027-01-02T04:10:42Z cx-7 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T04:15:23Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T04:54:49Z cx-8 end ConductionNL/openregister#17614 fitted worst units research/fitted-units-54ca3e272d7.md, gap check posted on hydra#967, new stories #24469 #24470; released
+2027-01-02T04:54:49Z cx-8 end ConductionNL/openregister#23760 PR #24478 (27 exposed lines); rest not reachable by mapping, QUESTION posted, needs-ruben, released
+2027-01-02T04:54:49Z cx-8 end ConductionNL/openregister#23646 all 8 units within 15 lines, PR #24484 into feature/refactoring, in review
+2027-01-02T04:54:49Z cx-8 end ConductionNL/openregister#23648 6 of 8 units on feature/23648/size-objectservice-3 (f5fd629d), claim kept
+- 2027-01-02T04:54:49Z cx-8 run-end 40m reason:other: time used (review queue had only the stale split-request on openregister#16499, left as a split of a conflicted PR) stories:ConductionNL/openregister#17614,ConductionNL/openregister#23760,ConductionNL/openregister#23646,ConductionNL/openregister#23648
