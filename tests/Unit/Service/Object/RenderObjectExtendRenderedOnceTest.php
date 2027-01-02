@@ -304,10 +304,20 @@ class RenderObjectExtendRenderedOnceTest extends TestCase {
 		$this->assertSame($single, $page[1]);
 	}
 
-	public function testAnExtendThatReachesFurtherRendersPerRow(): void {
-		$this->renderer()->renderRows(entities: $this->rows(count: 3), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status', 'status.next']));
+	public function testAnExtendThatReachesFurtherKeepsTheNestedObjectOnTheRows(): void {
+		$rendered = $this->renderer()->renderRows(entities: $this->rows(count: 3), selection: \OCA\OpenRegister\Kernel\Contracts\RenderSelection::fromQuery(query: [], extend: ['status', 'status.next']));
 
-		$this->assertGreaterThanOrEqual(3, $this->statusRenders);
+		$statuses = self::statuses(rendered: $rendered);
+		$this->assertCount(3, $statuses);
+		foreach ($statuses as $status) {
+			$this->assertIsArray($status);
+			$this->assertFalse(array_is_list($status), 'A row keeps its status as one object, not a list of its fields.');
+			$this->assertSame(self::STATUS, $status['id'] ?? null);
+		}
+
+		$this->assertSame('Open', $statuses[0]['name'] ?? null);
+		$this->assertFalse(array_is_list($statuses[0]['next']), 'The nested single reference stays one object.');
+		$this->assertSame(self::STATUS, $statuses[0]['next']['id'] ?? null);
 	}
 
 	public function testTheNextPageRendersAgain(): void {
