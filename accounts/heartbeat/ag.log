@@ -2133,3 +2133,6 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 - 2027-01-02T07:04:59Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:11:07Z ag-8 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T07:23:12Z ag-1 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T07:29:50Z ag-2 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T07:58:48Z ag-2 end ConductionNL/openregister#23736 claimed, suite too large for one run; progress comment posted
+- 2027-01-02T07:58:48Z ag-2 run-end 35m reason:other: 5 reviews approved (pipelinq#7166, dossiq#11461, #11484, portaliq#6296, openregister#24543); story openregister#23736 claimed with progress comment, full unit suite too slow to finish stories:ConductionNL/openregister#23736
