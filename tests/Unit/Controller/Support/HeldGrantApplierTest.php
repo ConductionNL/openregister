@@ -23,7 +23,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Service\AuthorizationAuditService;
 use OCA\OpenRegister\Service\AuthorizationChange;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
-use OCA\OpenRegister\Service\Registers\RegisterCacheHandlerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterCacheHandlerInterface;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;

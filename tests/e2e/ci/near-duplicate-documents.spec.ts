@@ -211,9 +211,9 @@ test.describe('the duplicates review names a pair that matched on the text of it
 			await modal.first().getByRole('button', { name: 'Close' }).click()
 		}
 
-		const row = page.locator('table.duplicatesTable tbody tr').first()
+		const row = page.getByTestId('cn-object-row').first()
 		await expect(row).toBeVisible({ timeout: 20_000 })
-		await expect(page.locator('table.duplicatesTable tbody tr')).toHaveCount(1)
+		await expect(page.getByTestId('cn-object-row')).toHaveCount(1)
 		await expect(row.locator('td').nth(3)).toHaveText('text')
 	})
 })

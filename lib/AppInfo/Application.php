@@ -222,6 +222,8 @@ class Application extends App implements IBootstrap {
 		MapperRegistrar::register(context: $context);
 		ConfigurationServiceRegistrar::register(context: $context);
 		$context->registerReferenceProvider(\OCA\OpenRegister\Reference\ObjectReferenceProvider::class);
+		// One Smart Picker entry per app that declares references.picker (app-route-references D8).
+		\OCA\OpenRegister\Reference\AppPickerRegistrar::forContainer(container: $this->aliasContainer())?->register(context: $context);
 		// A user's saved views and watches leave and arrive with them; objects do not (platform-user-migrator).
 		$context->registerUserMigrator(\OCA\OpenRegister\Service\UserMigration\PersonalStateMigrator::class);
 

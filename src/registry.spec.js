@@ -145,9 +145,9 @@ jest.mock('./views/quality/QualityIndex.vue', () => ({
 	__esModule: true,
 	default: { name: 'QualityIndex' },
 }))
-jest.mock('./views/quality/DuplicatesIndex.vue', () => ({
+jest.mock('./modals/mdm/MdmMergeWizardModal.vue', () => ({
 	__esModule: true,
-	default: { name: 'DuplicatesIndex' },
+	default: { name: 'MdmMergeWizardModal' },
 }))
 jest.mock('./views/quality/MasterEntitiesIndex.vue', () => ({
 	__esModule: true,
@@ -201,7 +201,7 @@ const EXPECTED = [
 	['ReportView', 'ReportView'],
 	['FeaturesRoadmapIndex', 'FeaturesRoadmapIndex'],
 	['QualityIndex', 'QualityIndex'],
-	['DuplicatesIndex', 'DuplicatesIndex'],
+	['MdmMergeWizardModal', 'MdmMergeWizardModal'],
 	['MasterEntitiesIndex', 'MasterEntitiesIndex'],
 	['QueueHealthIndex', 'QueueHealthIndex'],
 	['OperationsConsoleIndex', 'OperationsConsoleIndex'],
@@ -209,14 +209,15 @@ const EXPECTED = [
 ]
 
 /**
- * The entries that are not pages: the widgets and the modal of the declared
- * AVG page (src/manifest.d/avg-page.json). Every other entry is a page.
+ * The entries that are not pages: the widgets and the modals of the declared
+ * AVG page (src/manifest.d/avg-page.json) and the merge wizard the duplicates page opens. Every other entry is a page.
  */
 const KINDS = {
 	AvgDsarWidget: 'widget',
 	AvgCasesWidget: 'widget',
 	EditActivityDialog: 'modal',
 	ArchiveActivityDialog: 'modal',
+	MdmMergeWizardModal: 'modal',
 }
 
 describe('page registry', () => {

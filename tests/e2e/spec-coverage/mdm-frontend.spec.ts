@@ -301,17 +301,17 @@ test.describe('mdm-frontend — Duplicate Candidates', () => {
 		const selected = await gotoScoped(page, '/duplicates')
 		test.skip(!selected, 'No register/schema available — seed data needed')
 
-		const emptyState = page.getByText(/No duplicate candidates found/i)
-		const table = page.locator('.duplicatesTable')
+		const emptyState = page.getByText(/No candidate pairs were detected/i)
+		const table = page.getByTestId('cn-object-list-table')
 		await expect(emptyState.or(table)).toBeVisible({ timeout: 15_000 })
 
 		// With the seeded duplicate pair, at least one candidate row + its
 		// per-pair Merge launch renders.
 		if (seed) {
-			await expect(page.getByTestId('mdm-duplicate-row').first()).toBeVisible({
+			await expect(page.getByTestId('cn-object-row').first()).toBeVisible({
 				timeout: 15_000,
 			})
-			await expect(page.getByTestId('mdm-merge-launch').first()).toBeVisible()
+			await expect(page.getByRole('button', { name: 'Merge' }).first()).toBeVisible()
 		}
 
 		// No delete/write control anywhere on the view beyond the merge launch.

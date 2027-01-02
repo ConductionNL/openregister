@@ -90,17 +90,31 @@ final class WebhookOwnedTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper    = $this->createMock(WebhookMapperInterface::class);
 		$this->validator = $this->createMock(OwnedWebhookValidator::class);
-		$check = function (array $data, string $owner, bool $creating): array {
-			$this->checked[] = ['data' => $data, 'owner' => $owner, 'creating' => $creating];
-			if (isset($data['filters']) === true && is_array($data['filters']) === true) {
-				$data['filters']['_owner_scope'] = $owner;
-			}
-
-			return ['refusal' => $this->refusal, 'data' => $data];
-		};
-		$this->validator->method('checkCreate')->willReturnCallback(fn (array $data, string $owner): array => $check($data, $owner, true));
-		$this->validator->method('checkUpdate')->willReturnCallback(fn (array $data, string $owner): array => $check($data, $owner, false));
+		$this->validator->method('checkCreate')->willReturnCallback(
+			fn (array $data, string $owner): array => $this->check(data: $data, owner: $owner, creating: true)
+		);
+		$this->validator->method('checkUpdate')->willReturnCallback(
+			fn (array $data, string $owner): array => $this->check(data: $data, owner: $owner, creating: false)
+		);
 	}//end setUp()
+
+	/**
+	 * The validator's answer: record what it was asked, scope the filters to the owner, refuse when set.
+	 *
+	 * @param array  $data     The webhook data checked.
+	 * @param string $owner    The owner it is checked for.
+	 * @param bool   $creating Whether this is a create rather than an update.
+	 *
+	 * @return array{refusal: array{field: string, message: string}|null, data: array}
+	 */
+	private function check(array $data, string $owner, bool $creating): array {
+		$this->checked[] = ['data' => $data, 'owner' => $owner, 'creating' => $creating];
+		if (isset($data['filters']) === true && is_array($data['filters']) === true) {
+			$data['filters']['_owner_scope'] = $owner;
+		}
+
+		return ['refusal' => $this->refusal, 'data' => $data];
+	}//end check()
 
 	/**
 	 * The owned-webhook helper for a caller.
