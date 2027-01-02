@@ -34,16 +34,43 @@ use OCA\OpenRegister\Db\ObjectEntity;
 final class DeletionOptions {
 
 	/**
+	 * The register and schema resolve to one magic table and the lookup targets only that table (#1638);
+	 * false uses the legacy cross-table lookup.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $scoped;
+
+	/**
+	 * An already-fetched entity for the uuid; used only when its uuid matches and both scope values are
+	 * concrete entities.
+	 *
+	 * @var ObjectEntity|null
+	 */
+	public readonly ?ObjectEntity $preResolved;
+
+	/**
+	 * The user the delete acts for; null resolves the session user.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $actingUserId;
+
+	/**
+	 * Whether the delete may change an object it reaches, by uuid; null for no limit.
+	 *
+	 * @var \Closure|null
+	 */
+	public readonly ?\Closure $reach;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string|null       $originalObjectId The root object's id when this is a cascade sub-deletion, null for a root deletion.
-	 * @param bool              $scoped           The register and schema resolve to one magic table and the lookup targets only
-	 *                                            that table (#1638); false uses the legacy cross-table lookup.
-	 * @param ObjectEntity|null $preResolved      An already-fetched entity for the uuid; used only when its uuid matches and
-	 *                                            both scope values are concrete entities.
-	 * @param bool              $permanent        Destroy the row instead of tombstoning it (see DeleteObject::deleteObject()).
-	 * @param string|null       $actingUserId     The user the delete acts for; null resolves the session user.
-	 * @param \Closure|null     $reach            Whether the delete may change an object it reaches, by uuid; null for no limit.
+	 * @param string|null         $originalObjectId The root object's id when this is a cascade sub-deletion, null for a root deletion.
+	 * @param DeletionLookup|null $lookup           Whether the lookup targets one magic table, and an already-fetched entity;
+	 *                                              null for the legacy cross-table lookup.
+	 * @param bool                $permanent        Destroy the row instead of tombstoning it (see DeleteObject::deleteObject()).
+	 * @param DeletionCaller|null $caller           The acting user and the reach; null for the session user and no limit.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Named option fields with defaults.
 	 *
@@ -51,12 +78,14 @@ final class DeletionOptions {
 	 */
 	public function __construct(
 		public readonly ?string $originalObjectId=null,
-		public readonly bool $scoped=false,
-		public readonly ?ObjectEntity $preResolved=null,
+		?DeletionLookup $lookup=null,
 		public readonly bool $permanent=false,
-		public readonly ?string $actingUserId=null,
-		public readonly ?\Closure $reach=null,
+		?DeletionCaller $caller=null,
 	) {
+		$this->scoped       = ($lookup?->scoped ?? false);
+		$this->preResolved  = $lookup?->preResolved;
+		$this->actingUserId = $caller?->actingUserId;
+		$this->reach        = $caller?->reach;
 	}//end __construct()
 
 	/**

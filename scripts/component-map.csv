@@ -6694,6 +6694,8 @@ Search/Service/ViewAudience.php,,Search,,,,,Search
 Search/Service/ViewDefinition.php,,Search,,,,,Search
 Search/Service/ViewEdit.php,,Search,,,,,Search
 Service/Schemas/ExtendingFormDeclarationInterface.php,,Service,,,,,Kernel
+Service/Object/DeletionCaller.php,,Service,,,,,Core
+Service/Object/DeletionLookup.php,,Service,,,,,Core
 Service/Object/DeletionOptions.php,,Service,,,,,Core
 Service/Rbac/AppDeclaredVerbs.php,,Service,,,,,Core
 Db/MagicMapper/MagicTableRowReaderInterface.php,,Db,,,,,Kernel

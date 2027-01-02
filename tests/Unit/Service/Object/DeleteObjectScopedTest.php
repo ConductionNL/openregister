@@ -261,7 +261,7 @@ class DeleteObjectScopedTest extends TestCase {
 		$this->expectException(DoesNotExistException::class);
 
 		$this->handler->deleteObject(
-			new DeletionRequest(register: $wrongRegister, schema: $wrongSchema, uuid: 'abc-123', options: new DeletionOptions(scoped: true)), _rbac: true, _multitenancy: true
+			new DeletionRequest(register: $wrongRegister, schema: $wrongSchema, uuid: 'abc-123', options: new DeletionOptions(lookup: new \OCA\OpenRegister\Service\Object\DeletionLookup(scoped: true))), _rbac: true, _multitenancy: true
 		);
 
 	}//end testScopedDeleteRefusesCrossScopeUuid()
@@ -325,7 +325,7 @@ class DeleteObjectScopedTest extends TestCase {
 			->willReturn(['auditTrailsEnabled' => false]);
 
 		$result = $this->handler->deleteObject(
-			new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(scoped: true)), _rbac: true, _multitenancy: true
+			new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(lookup: new \OCA\OpenRegister\Service\Object\DeletionLookup(scoped: true))), _rbac: true, _multitenancy: true
 		);
 
 		$this->assertTrue($result);
@@ -350,7 +350,7 @@ class DeleteObjectScopedTest extends TestCase {
 		$this->settingsService->method('getRetentionSettingsOnly')->willReturn(['auditTrailsEnabled' => false]);
 
 		$result = $this->handler->deleteObject(
-			new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(scoped: true, preResolved: $entity)),
+			new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(lookup: new \OCA\OpenRegister\Service\Object\DeletionLookup(scoped: true, preResolved: $entity))),
 			_rbac: true,
 			_multitenancy: true
 		);
@@ -378,7 +378,7 @@ class DeleteObjectScopedTest extends TestCase {
 
 		try {
 			$this->handler->deleteObject(
-				new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(scoped: true, preResolved: $entity)),
+				new DeletionRequest(register: $register, schema: $schema, uuid: 'abc-123', options: new DeletionOptions(lookup: new \OCA\OpenRegister\Service\Object\DeletionLookup(scoped: true, preResolved: $entity))),
 				_rbac: true,
 				_multitenancy: true
 			);
@@ -465,7 +465,7 @@ class DeleteObjectScopedTest extends TestCase {
 			->willReturn(['auditTrailsEnabled' => false]);
 
 		$result = $this->handler->deleteObject(
-			new DeletionRequest(register: $registerB, schema: $schemaY, uuid: 'dup-uuid', options: new DeletionOptions(scoped: true)), _rbac: true, _multitenancy: true
+			new DeletionRequest(register: $registerB, schema: $schemaY, uuid: 'dup-uuid', options: new DeletionOptions(lookup: new \OCA\OpenRegister\Service\Object\DeletionLookup(scoped: true))), _rbac: true, _multitenancy: true
 		);
 
 		$this->assertTrue($result);
