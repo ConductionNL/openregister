@@ -39,3 +39,5 @@
 - 2026-12-29T09:15:14Z cx-8 budget-stop n/a/99 (USAGE row 09:07Z; week cannot fall before the Jan 2 reset)
 - 2026-12-29T09:15:14Z cx-8 run-end 1m reason:other: budget-stop, week at 99% stories:
 2027-01-02T15:15:39Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T15:57:47Z cx-8 end ConductionNL/openregister#23806 AccessLinkService slice done (d12a1b86); FileSettingsHandler split into RedactionSettingsReader + PersonDetectionSourcesReader with tests updated (f91ade87); next: tests for the two new classes, then the PR
+- 2027-01-02T15:57:47Z cx-8 run-end 44m reason:other: time used; reviews APPROVE openregister#24697,#24695,#24680,#24679,#24678,#24696; HOLD+unclaim #24394 (phpstan red on head, missing on main head); unclaimed #20382 after pool-body refused a summary phrase (not reworded, per WORKER.md); #24691 claimed by another worker; #16499 changes row left (needs a six-way split) stories:ConductionNL/openregister#23806
