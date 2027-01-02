@@ -32,7 +32,7 @@ final class ReportColumnTableTest extends TestCase {
 	}
 
 	public function testHtmlRendersTheColumnsAndEscapesTheCells(): void {
-		$html = (new HtmlReportWriter())->write(['titel' => 'Woo-jaarrapportage 2025', 'widgets' => []], self::widgets());
+		$html = (new HtmlReportWriter())->write(['title' => 'Woo-jaarrapportage 2025', 'widgets' => []], self::widgets());
 
 		$this->assertStringContainsString('<th>Informatiecategorie</th><th>Totaal</th><th>Tijdig (%)</th>', $html);
 		$this->assertStringContainsString('<tr><td>Adviezen &lt;b&gt;</td><td class="num">4</td><td class="num">75</td></tr>', $html);
@@ -40,7 +40,7 @@ final class ReportColumnTableTest extends TestCase {
 	}
 
 	public function testTheSpreadsheetWritesTheHeaderAndTheRows(): void {
-		$bytes = (new SpreadsheetReportWriter())->write(new ReportContent(['titel' => 'Woo', 'widgets' => []], self::widgets()), 'xlsx');
+		$bytes = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'Woo', 'widgets' => []], self::widgets()), 'xlsx');
 		$path = tempnam(sys_get_temp_dir(), 'or-table-').'.xlsx';
 		file_put_contents($path, $bytes);
 		try {

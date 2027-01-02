@@ -26,6 +26,7 @@ use OCA\OpenRegister\Contract\ActingAgentContextInterface;
 use OCA\OpenRegister\Kernel\Contracts\AddressAllowlistsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ArchiveTransferConnectionsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ObjectAuditLineInterface;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\ProcessingReadLogInterface;
@@ -209,7 +210,7 @@ final class ComplianceServiceBindings {
 		ActingAgentContextInterface::class => ActingAgentContext::class,
 		\OCA\OpenRegister\Service\AvgComplianceServiceInterface::class => \OCA\OpenRegister\Service\AvgComplianceService::class,
 		\OCA\OpenRegister\Service\AvgRetentionPassInterface::class => \OCA\OpenRegister\Service\AvgRetentionService::class,
-		\OCA\OpenRegister\Service\LogServiceInterface::class => \OCA\OpenRegister\Service\LogService::class,
+		\OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface::class => \OCA\OpenRegister\Service\LogService::class,
 		\OCA\OpenRegister\Kernel\Contracts\AuditorGroupInterface::class => \OCA\OpenRegister\Service\Audit\AuditorGroup::class,
 		\OCA\OpenRegister\Kernel\Contracts\Search\ObjectAuditChainInterface::class => \OCA\OpenRegister\Service\Audit\ObjectAuditChain::class,
 		AuthRateLimitCeilingInterface::class           => HardeningPolicy::class,

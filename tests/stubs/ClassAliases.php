@@ -76,6 +76,11 @@ namespace OCA\OpenRegister\Service\ApiVersion {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface AuditRetentionResolverInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\AuditRetentionResolverInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}
@@ -128,6 +133,11 @@ namespace OCA\OpenRegister\Service\Interaction {
 
 namespace OCA\OpenRegister\Service {
 	interface LanguageServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\LanguageServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface LogServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Compliance\LogServiceInterface {
 	}
 }
 
@@ -228,6 +238,11 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service {
 	interface SharedMasterDataServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service {
+	interface TenantStatusInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\TenantStatusInterface {
 	}
 }
 

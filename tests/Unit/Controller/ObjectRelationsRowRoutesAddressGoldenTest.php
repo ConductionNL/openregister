@@ -50,7 +50,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGraph::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsGuards::class)]
-#[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsPurposeScope::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]

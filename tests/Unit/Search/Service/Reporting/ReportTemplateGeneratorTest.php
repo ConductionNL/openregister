@@ -134,7 +134,7 @@ class ReportTemplateGeneratorTest extends TestCase {
 		$pdf = $this->createMock(PdfReportWriter::class);
 		$pdf->method('write')->willReturnCallback(
 			static fn (array $dashboard, array $resolvedWidgets): string => json_encode(
-				['title' => $dashboard['titel'], 'organisation' => $dashboard['category'], 'widgets' => $resolvedWidgets]
+				['title' => $dashboard['title'], 'organisation' => $dashboard['category'], 'widgets' => $resolvedWidgets]
 			)
 		);
 		$render = new ReportRenderService(
