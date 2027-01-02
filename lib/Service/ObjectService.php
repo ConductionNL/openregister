@@ -7334,15 +7334,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     {
         $this->openBulkSave(register: $options->defaults->register, schema: $options->defaults->schema);
 
-        $bulkOptions = new BulkSaveOptions(
-            defaults: new BulkBatchDefaults(register: $this->currentRegister, schema: $this->currentSchema),
-            validation: $options->validation,
-            events: $options->events,
-            audit: $options->audit
-        );
-        $bulkResult  = $this->saveObjectsHandler->saveObjects(
+        $bulkResult = $this->saveObjectsHandler->saveObjects(
             objects: $objects,
-            options: $bulkOptions,
+            options: $this->bulkSaveOptions(options: $options),
             _rbac: $access->rbac,
             _multitenancy: $access->multitenancy
         );
@@ -7350,6 +7344,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         $this->invalidateAfterBulkSave(bulkResult: $bulkResult);
         return $bulkResult;
     }//end saveBulkWithinScope()
+
+    /**
+     * The handler's options for one bulk save, on the register and schema openBulkSave() set.
+     *
+     * @param PublishedBulkSaveOptions $options The register, schema, validation, events and audit choices of the call.
+     *
+     * @return BulkSaveOptions The options the SaveObjects handler takes.
+     *
+     * @spec exclude Private step of saveObjects(); write behaviour owned by the SaveObjects handler.
+     */
+    private function bulkSaveOptions(PublishedBulkSaveOptions $options): BulkSaveOptions
+    {
+        return new BulkSaveOptions(
+            defaults: new BulkBatchDefaults(register: $this->currentRegister, schema: $this->currentSchema),
+            validation: $options->validation,
+            events: $options->events,
+            audit: $options->audit
+        );
+    }//end bulkSaveOptions()
 
     /**
      * Sets the context of one bulk save.
@@ -7652,13 +7665,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function prepareRawRow(array $object): array
     {
-        $self = ['uuid' => (string) ($object['uuid'] ?? Uuid::v4()->toRfc4122())];
-
-        foreach (['expires', 'owner', 'organisation'] as $metadataKey) {
-            if (array_key_exists($metadataKey, $object) === true) {
-                $self[$metadataKey] = $object[$metadataKey];
-            }
-        }
+        $self = $this->rawRowMetadata(object: $object);
 
         unset(
             $object['uuid'],
@@ -7671,6 +7678,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return ['@self' => $self] + $object;
     }//end prepareRawRow()
+
+    /**
+     * The `@self` metadata of one raw row: its uuid (a new one when the row has none)
+     * and the expiry, owner and organisation keys the caller passed.
+     *
+     * @param array<string, mixed> $object A plain row as passed to appendObjectsRaw().
+     *
+     * @return array<string, mixed> The metadata for the row's `@self`.
+     *
+     * @spec openspec/specs/data-import-export/spec.md#requirement-raw-append-for-high-volume-writers
+     */
+    private function rawRowMetadata(array $object): array
+    {
+        $self = ['uuid' => (string) ($object['uuid'] ?? Uuid::v4()->toRfc4122())];
+        foreach (['expires', 'owner', 'organisation'] as $metadataKey) {
+            if (array_key_exists($metadataKey, $object) === true) {
+                $self[$metadataKey] = $object[$metadataKey];
+            }
+        }
+
+        return $self;
+    }//end rawRowMetadata()
 
     /**
      * Transform objects from serialized format to database format
@@ -7840,26 +7869,49 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function migratableObjectIds(RegisterSchema $table, array $objectIds): array
     {
-        $readable = $this->objectMapper->filterReadableUuids(
-            registerId: (int) $table->register->getId(),
-            schemaId: (int) $table->schema->getId(),
-            uuids: array_values(array_map('strval', $objectIds))
-        );
-
         $permitted = [];
-        foreach ($this->objectMapper->findMultiple($readable) as $object) {
-            $mayUpdate = $this->permissionHandler->hasPermission(
-                ask: (new PermissionAsk(schema: $table->schema, action: 'update'))
-                    ->askedBy(userId: null, objectOwner: $object->getOwner())
-                    ->about(object: $object, register: null)
-            );
-            if ($mayUpdate === true) {
+        foreach ($this->objectMapper->findMultiple($this->readableObjectIds(table: $table, objectIds: $objectIds)) as $object) {
+            if ($this->mayUpdateObject(schema: $table->schema, object: $object) === true) {
                 $permitted[] = (string) $object->getUuid();
             }
         }
 
         return $permitted;
     }//end migratableObjectIds()
+
+    /**
+     * The requested source objects the caller may read.
+     *
+     * @param RegisterSchema $table     The source register and schema.
+     * @param array          $objectIds The requested object uuids.
+     *
+     * @return array The readable uuids, as the object mapper returns them.
+     */
+    private function readableObjectIds(RegisterSchema $table, array $objectIds): array
+    {
+        return $this->objectMapper->filterReadableUuids(
+            registerId: (int) $table->register->getId(),
+            schemaId: (int) $table->schema->getId(),
+            uuids: array_values(array_map('strval', $objectIds))
+        );
+    }//end readableObjectIds()
+
+    /**
+     * Whether the caller may update one source object of a migration.
+     *
+     * @param Schema       $schema The source schema.
+     * @param ObjectEntity $object The source object.
+     *
+     * @return bool True when the update permission is granted.
+     */
+    private function mayUpdateObject(Schema $schema, ObjectEntity $object): bool
+    {
+        return $this->permissionHandler->hasPermission(
+            ask: (new PermissionAsk(schema: $schema, action: 'update'))
+                ->askedBy(userId: null, objectOwner: $object->getOwner())
+                ->about(object: $object, register: null)
+        ) === true;
+    }//end mayUpdateObject()
 
     /**
      * Add requested objects that were not migrated to a migration report as not found.
@@ -7872,14 +7924,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function reportUnmigratedAsNotFound(array $report, array $objectIds): array
     {
         foreach ($objectIds as $objectId) {
-            $report['details'][] = [
-                'objectId'    => $objectId,
-                'objectTitle' => null,
-                'success'     => false,
-                'error'       => "Object with ID {$objectId} not found",
-            ];
-            $report['statistics']['objectsFailed'] = (($report['statistics']['objectsFailed'] ?? 0) + 1);
-            $report['errors'][] = "Failed to migrate object {$objectId}: Object not found";
+            $report = $this->reportObjectNotFound(report: $report, objectId: $objectId);
         }
 
         $warning = 'Some objects failed to migrate. Check details for specific errors.';
@@ -7889,6 +7934,28 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $report;
     }//end reportUnmigratedAsNotFound()
+
+    /**
+     * Add one requested object that was not migrated to a migration report as not found.
+     *
+     * @param array  $report   The migration report.
+     * @param string $objectId The id to report.
+     *
+     * @return array The report.
+     */
+    private function reportObjectNotFound(array $report, string $objectId): array
+    {
+        $report['details'][] = [
+            'objectId'    => $objectId,
+            'objectTitle' => null,
+            'success'     => false,
+            'error'       => "Object with ID {$objectId} not found",
+        ];
+        $report['statistics']['objectsFailed'] = (($report['statistics']['objectsFailed'] ?? 0) + 1);
+        $report['errors'][] = "Failed to migrate object {$objectId}: Object not found";
+
+        return $report;
+    }//end reportObjectNotFound()
 
     /**
      * Perform bulk delete operations on objects by UUID
@@ -8123,23 +8190,53 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return $this->deleteBulkTarget(uuid: $uuid, run: $run);
         } catch (\OCA\OpenRegister\Exception\ReferentialIntegrityException $e) {
             // RESTRICT blocks should not abort the entire bulk operation.
-            $this->logger->info(
-                message: '[ObjectService] Bulk delete skipped object due to RESTRICT constraint',
-                context: [
-                    'uuid'     => $uuid,
-                    'blockers' => count($e->getAnalysis()->blockers),
-                ]
-            );
-            return ['error' => 'REFERENTIAL_INTEGRITY_RESTRICT', 'message' => $e->getMessage()];
+            return $this->restrictedBulkDelete(uuid: $uuid, error: $e);
         } catch (\Exception $e) {
             // Other failures (transaction rollback, etc.) are logged and skipped.
-            $this->logger->warning(
-                message: '[ObjectService] Bulk delete failed for object',
-                context: ['uuid' => $uuid, 'error' => $e->getMessage()]
-            );
-            return ['error' => 'DELETE_FAILED', 'message' => $e->getMessage()];
-        }//end try
+            return $this->failedBulkDelete(uuid: $uuid, error: $e);
+        }
     }//end bulkDeleteOutcome()
+
+    /**
+     * Logs a bulk-delete row that a RESTRICT constraint blocked and gives its skip reason.
+     *
+     * @param mixed                                                $uuid  The requested identifier, as the caller passed it.
+     * @param \OCA\OpenRegister\Exception\ReferentialIntegrityException $error The RESTRICT refusal.
+     *
+     * @return array The skip reason.
+     *
+     * @spec exclude Private step of deleteObjects(); per-object RESTRICT/CASCADE behavior owned by referential-integrity.
+     */
+    private function restrictedBulkDelete(mixed $uuid, \OCA\OpenRegister\Exception\ReferentialIntegrityException $error): array
+    {
+        $this->logger->info(
+            message: '[ObjectService] Bulk delete skipped object due to RESTRICT constraint',
+            context: [
+                'uuid'     => $uuid,
+                'blockers' => count($error->getAnalysis()->blockers),
+            ]
+        );
+        return ['error' => 'REFERENTIAL_INTEGRITY_RESTRICT', 'message' => $error->getMessage()];
+    }//end restrictedBulkDelete()
+
+    /**
+     * Logs a bulk-delete row whose delete failed and gives its skip reason.
+     *
+     * @param mixed      $uuid  The requested identifier, as the caller passed it.
+     * @param \Exception $error The failure.
+     *
+     * @return array The skip reason.
+     *
+     * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
+     */
+    private function failedBulkDelete(mixed $uuid, \Exception $error): array
+    {
+        $this->logger->warning(
+            message: '[ObjectService] Bulk delete failed for object',
+            context: ['uuid' => $uuid, 'error' => $error->getMessage()]
+        );
+        return ['error' => 'DELETE_FAILED', 'message' => $error->getMessage()];
+    }//end failedBulkDelete()
 
     /**
      * Asks the refusals about one row, then deletes it.
@@ -8168,12 +8265,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             return null;
         }
 
+        return $this->refusedBulkDelete(uuid: $uuid);
+    }//end deleteBulkTarget()
+
+    /**
+     * Logs a bulk-delete row the delete handler declined and gives its skip reason.
+     *
+     * @param mixed $uuid The uuid the handler declined.
+     *
+     * @return array The skip reason.
+     *
+     * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
+     */
+    private function refusedBulkDelete(mixed $uuid): array
+    {
         $this->logger->warning(
             message: '[ObjectService] Bulk delete handler refused object',
             context: ['uuid' => $uuid]
         );
         return ['error' => 'DELETE_REFUSED', 'message' => 'The delete handler did not delete this object.'];
-    }//end deleteBulkTarget()
+    }//end refusedBulkDelete()
 
     /**
      * Hands one row to the delete handler.
@@ -8219,7 +8330,34 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function resolveBulkDeleteScope(mixed $uuid, array &$run): array
     {
-        $scope = [
+        $scope = $this->initialBulkDeleteScope(uuid: $uuid, run: $run);
+        if ($scope['row'] === null) {
+            $scope = $this->findBulkDeleteRow(scope: $scope, run: $run);
+        }
+
+        $scope = self::withRowScopeIds(scope: $scope);
+        if (isset($run['preResolved'][$uuid]) === true) {
+            $scope = $this->anchorBulkDeleteScope(scope: $scope, run: $run);
+        }
+
+        $scope['draft'] = ($scope['row'] !== null && $scope['row']->isDraft() === true);
+        return $scope;
+    }//end resolveBulkDeleteScope()
+
+    /**
+     * The scope of a bulk-delete row before it is resolved: the batch-resolved row, if
+     * any, on the current register and schema.
+     *
+     * @param mixed $uuid The requested identifier, as the caller passed it.
+     * @param array $run  The bulk delete run.
+     *
+     * @return array The scope, with no register or schema id yet.
+     *
+     * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
+     */
+    private function initialBulkDeleteScope(mixed $uuid, array $run): array
+    {
+        return [
             'uuid'        => $uuid,
             'registerId'  => null,
             'schemaId'    => null,
@@ -8228,22 +8366,26 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             'schema'      => $this->currentSchema,
             'preResolved' => null,
         ];
-        if ($scope['row'] === null) {
-            $scope = $this->findBulkDeleteRow(scope: $scope, run: $run);
-        }
+    }//end initialBulkDeleteScope()
 
+    /**
+     * Copies a found row's register and schema ids into its scope.
+     *
+     * @param array $scope The row's scope so far.
+     *
+     * @return array The scope, with the ids when it has a row.
+     *
+     * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
+     */
+    private static function withRowScopeIds(array $scope): array
+    {
         if ($scope['row'] !== null) {
             $scope['registerId'] = $scope['row']->getRegister();
             $scope['schemaId']   = $scope['row']->getSchema();
         }
 
-        if (isset($run['preResolved'][$uuid]) === true) {
-            $scope = $this->anchorBulkDeleteScope(scope: $scope, run: $run);
-        }
-
-        $scope['draft'] = ($scope['row'] !== null && $scope['row']->isDraft() === true);
         return $scope;
-    }//end resolveBulkDeleteScope()
+    }//end withRowScopeIds()
 
     /**
      * Points a pre-resolved row at its own register and schema, when both load.
@@ -8282,14 +8424,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     private function findBulkDeleteRow(array $scope, array $run): array
     {
         try {
-            $scope['row'] = $this->objectMapper->find(
-                identifier: $scope['uuid'],
-                register: $this->currentRegister,
-                schema: $this->currentSchema,
-                includeDeleted: true,
-                _rbac: $run['_rbac'],
-                _multitenancy: $run['_multitenancy']
-            );
+            $scope['row'] = $this->findBulkDeleteEntity(uuid: $scope['uuid'], run: $run);
         } catch (\Throwable $resolveError) {
             $this->logger->warning(
                 message: '[ObjectService] Bulk delete could not resolve register/schema scope for cache invalidation',
@@ -8302,6 +8437,31 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $scope;
     }//end findBulkDeleteRow()
+
+    /**
+     * Reads one bulk-delete row on the current register and schema, soft-deleted rows
+     * included, with the caller's flags.
+     *
+     * @param mixed $uuid The requested identifier, as the caller passed it.
+     * @param array $run  The bulk delete run.
+     *
+     * @return ObjectEntity The row.
+     *
+     * @throws \Throwable When the row cannot be found; findBulkDeleteRow() logs it.
+     *
+     * @spec exclude Private step of deleteObjects(); the delete rules live in the units it calls.
+     */
+    private function findBulkDeleteEntity(mixed $uuid, array $run): ObjectEntity
+    {
+        return $this->objectMapper->find(
+            identifier: $uuid,
+            register: $this->currentRegister,
+            schema: $this->currentSchema,
+            includeDeleted: true,
+            _rbac: $run['_rbac'],
+            _multitenancy: $run['_multitenancy']
+        );
+    }//end findBulkDeleteEntity()
 
     /**
      * Why a bulk-delete row may not be deleted, or null when it may.
