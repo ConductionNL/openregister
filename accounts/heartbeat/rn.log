@@ -2331,3 +2331,5 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2027-01-02T15:16:42Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T15:25:29Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T15:41:56Z rn-2 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T15:50:45Z rn-2 end ConductionNL/openregister#24470 PR #24712 opened for the first file; shillinq#5583 review HOLD (Hydra Gates red on head, green on main)
+- 2027-01-02T15:50:45Z rn-2 run-end 25m reason:other: context and tool budget used; one story slice pushed, review held stories:ConductionNL/openregister#24470,ConductionNL/shillinq#5583

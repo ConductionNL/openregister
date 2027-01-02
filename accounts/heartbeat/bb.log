@@ -3943,3 +3943,4 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T15:45:19Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T15:52:11Z bb-1 end ConductionNL/thematiq#3758 slice PR #4792 (createMenuWalkthrough split)
 - 2027-01-02T15:52:11Z bb-1 run-end 17m reason:other: one slice built; review queue held only promotion PRs too large for the time; stories:ConductionNL/thematiq#3758
+2027-01-02T15:52:05Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
