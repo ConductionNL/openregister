@@ -2724,3 +2724,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T00:53:46Z rc-8 run-end 41m reason:other: remaining reviews (filinq#3558, stackiq#3748) are medium and need 20+ minutes, about 10 left stories:ConductionNL/humaniq#1783,ConductionNL/learniq#4622
 2027-01-02T01:03:45Z rc-6 start pat-check rc as=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
 - 2027-01-02T01:06:45Z rc-1 run-end-correction 38m reason:other: stopped at about 38 minutes with the next story only read, not built; the earlier 14m and context-full lines in this run are wrong, I had not hit a budget or context limit stories:ConductionNL/openregister#23293
+2027-01-02T01:11:53Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T01:18:31Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
