@@ -2140,6 +2140,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ReadStateServiceInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Dmn\\DecisionTableValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
