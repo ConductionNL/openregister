@@ -120,19 +120,34 @@ class ObjectSlugBatch {
 		$stamp = $this->batchStamp(scope: $scope);
 		$plan = [];
 		foreach ($rows as $index => $row) {
-			$candidate = $this->handler->clientCandidate(clientSlug: $row['clientSlug'])
-				?? $this->handler->candidate(objectData: $row['data'], schema: $scope->schema);
-			$plan[$index] = [
-				'uuid' => $this->nonEmpty(uuid: $row['uuid']),
-				'clientSlug' => $row['clientSlug'],
-				'candidate' => $candidate,
-				'suffixed' => $this->suffixedOf(candidate: $candidate, stamp: $stamp),
-				'batchHolder' => ('batch-' . $index),
-			];
+			$plan[$index] = $this->plannedRow(index: $index, row: $row, scope: $scope, stamp: $stamp);
 		}
 
 		return $plan;
 	}//end wanted()
+
+	/**
+	 * One row's uuid, wanted slug and suffixed variant.
+	 *
+	 * @param int|string                                                $index The row's index in the batch.
+	 * @param array{uuid: ?string, clientSlug: ?string, data: array}    $row   The row.
+	 * @param ObjectSlugScope                                           $scope Register and schema.
+	 * @param string|null                                               $stamp The batch's one stamp.
+	 *
+	 * @return array{uuid: ?string, clientSlug: ?string, candidate: ?string, suffixed: ?string, batchHolder: string}
+	 */
+	private function plannedRow(int|string $index, array $row, ObjectSlugScope $scope, string|null $stamp): array {
+		$candidate = $this->handler->clientCandidate(clientSlug: $row['clientSlug'])
+			?? $this->handler->candidate(objectData: $row['data'], schema: $scope->schema);
+
+		return [
+			'uuid' => $this->nonEmpty(uuid: $row['uuid']),
+			'clientSlug' => $row['clientSlug'],
+			'candidate' => $candidate,
+			'suffixed' => $this->suffixedOf(candidate: $candidate, stamp: $stamp),
+			'batchHolder' => ('batch-' . $index),
+		];
+	}//end plannedRow()
 
 	/**
 	 * The stamp of the batch's suffixed slugs, or null when the schema has no suffix.
@@ -198,18 +213,30 @@ class ObjectSlugBatch {
 			return $frozen;
 		}
 
-		$decided = $this->handler->decide(
-			decision: new ObjectSlugDecision(
-				want: new ObjectSlugWant(slug: $row['candidate'], scope: $run->scope, objectUuid: (string)($row['uuid'] ?? '?'), path: 'bulk'),
-				holderOf: static fn (string $slug): string|null => $run->otherHolder(slug: $slug, uuid: $row['uuid']),
-				log: true,
-				suffixed: $row['suffixed']
-			)
-		);
+		$decided = $this->handler->decide(decision: $this->decisionFor(row: $row, run: $run));
 		$run->claim(row: $row, slug: $decided);
 
 		return $decided;
 	}//end decideRow()
+
+	/**
+	 * The slug decision for one planned row with a wanted slug, against the group's holders.
+	 *
+	 * @param array{uuid: ?string, clientSlug: ?string, candidate: string, suffixed: ?string, batchHolder: string} $row The
+	 *        planned row, with a wanted slug.
+	 * @param ObjectSlugBatchRun                                                                                $run The
+	 *        group's holders and stored slugs.
+	 *
+	 * @return ObjectSlugDecision The decision the handler answers.
+	 */
+	private function decisionFor(array $row, ObjectSlugBatchRun $run): ObjectSlugDecision {
+		return new ObjectSlugDecision(
+			want: new ObjectSlugWant(slug: $row['candidate'], scope: $run->scope, objectUuid: (string)($row['uuid'] ?? '?'), path: 'bulk'),
+			holderOf: static fn (string $slug): string|null => $run->otherHolder(slug: $slug, uuid: $row['uuid']),
+			log: true,
+			suffixed: $row['suffixed']
+		);
+	}//end decisionFor()
 
 	/**
 	 * The slug a row's object already holds, logging a different client slug.
