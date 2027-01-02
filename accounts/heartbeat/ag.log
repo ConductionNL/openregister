@@ -2177,3 +2177,4 @@ pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present s
 2027-01-02T08:52:51Z ag-8 note: openregister#24558 ratchet red on c8746ba (main moved); main merged in and baseline rewritten, head 2eeb81ea85, needs a fresh review
 2027-01-02T08:57:57Z ag-5 end ConductionNL/openregister#24454 review APPROVE posted
 2027-01-02T09:04:32Z ag-7 start pat-check ag as=algorithm-conduction expected=algorithm-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T09:04:01Z ag-5 end ConductionNL/dossiq#11290 slices: MessageMomentJob, ExternalInspectionRunController, PriorityRaiseRuleController (#11513), AccrualNoticeController (#11515)

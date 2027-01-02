@@ -401,3 +401,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T09:01:13Z rc-1 end ConductionNL/.github#1581 backend admin list + delete button pushed on tables fix/review-P64, claim kept
 - 2027-01-02T09:01:13Z rc-1 run-end 39m reason:other: story #1581 continues next run (admin settings UI, openapi regen, PR); also approved dossiq#11512 #11511 #11507 shillinq#5560; released portaliq#6326 (too large for the time left), learniq#4679 (needs upstream release) stories:ConductionNL/.github#1581
 - 2027-01-02T09:01:52Z rc-1 end ConductionNL/.github#1581 admin templates section pushed (33484b3); claim kept
+- 2027-01-02T09:04:12Z rc-1 run-end 35m reason:no-ready-story (review queue empty but one large promotion, next returns only my own story #1581, which continues next run) stories:ConductionNL/.github#1581
