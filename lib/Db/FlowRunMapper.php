@@ -334,7 +334,7 @@ class FlowRunMapper extends QBMapper implements FlowRunMapperInterface {
 		}
 
 		$rows = $this->db->getQueryBuilder();
-		$rows->select('id', 'uuid', 'flow_id', 'status', 'log', 'error', 'created', 'updated')
+		$rows->select('id', 'uuid', 'flow_id', 'status', 'log', 'error', 'created', 'updated', 'finished_at')
 			->from($this->getTableName())
 			->where($this->table->support->hasIdIn(qb: $rows, ids: $latest));
 

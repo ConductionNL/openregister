@@ -311,7 +311,8 @@ function wallClock(run) {
 		return null
 	}
 	// NaN when either time is missing, which fails the comparison below.
-	const elapsed = Date.parse(run.updated) - Date.parse(run.created)
+	// A run finished before `finishedAt` existed falls back to its last update.
+	const elapsed = Date.parse(run.finishedAt ?? run.updated) - Date.parse(run.created)
 	return elapsed >= 0 ? elapsed : null
 }
 
