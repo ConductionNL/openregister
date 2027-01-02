@@ -385,3 +385,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T01:39:58Z rc-1 end review thematiq#4749,#4748,#4747,#4745,#4744 approved; shillinq#5517 main merged in to clear red Hydra Gates
 - 2027-01-02T01:39:58Z rc-1 run-end 15m reason:other: auto mode refused the stackiq#3756 review post (released, not retried); review queue still has openregister, stackiq and promotion PRs stories:none
 - 2027-01-02T02:29:22Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+- 2027-01-02T02:49:49Z rc-1 end review openregister#19231 CHANGES (missing test), dossiq#11394 CHANGES (test cannot fail), openregister#24400 approved, thematiq#4735 CHANGES (superseded); held nextcloud-vue#4024 and learniq#4694 (required check red on head)
+- 2027-01-02T03:05:01Z rc-1 end review humaniq#2303 approved, shillinq#5572 CHANGES (signing exemption missing); design-system#1662 slices open as design-system#1685,#1686,#1687,#1688,#1689,#1690 (op-hours-cal done, op-agile about 85 hexes left), claim kept
+- 2027-01-02T03:05:01Z rc-1 run-end 37m reason:other: review queue emptied and the story slices built; nextcloud-vue#4024 and learniq#4694 held (required check red on head, not posted) stories:ConductionNL/design-system#1662
+2027-01-02T04:29:13Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
