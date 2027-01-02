@@ -128,6 +128,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
+import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard, NcSelect } from '@nextcloud/vue'
 import BusyButton from '../../components/shared/BusyButton.vue'
@@ -233,8 +234,8 @@ function mergeFailedText(e) {
  * Pair-agnostic merge wizard: preview the projected post-merge golden
  * record + per-attribute provenance + the references that move onto the
  * survivor (by schema and count) + reversal deadline, capture a reason,
- * then execute. Launched today from `DuplicatesIndex` with a candidate
- * pair's two object ids; written against `{ from, into }` props only so a
+ * then execute. Launched from the duplicates index (a row action) with a candidate
+ * pair (`object`) or two object ids (`{ from, into }`), so a
  * later manual-merge launch (e.g. from `MasterEntitiesIndex`) can reuse it
  * unchanged (design.md D3).
  *
@@ -260,7 +261,7 @@ export default {
 		 */
 		from: {
 			type: [String, Number],
-			required: true,
+			default: null,
 		},
 
 		/**
@@ -268,7 +269,17 @@ export default {
 		 */
 		into: {
 			type: [String, Number],
-			required: true,
+			default: null,
+		},
+
+		/**
+		 * A candidate pair (`{ objectA, objectB }`), as a row action of the
+		 * duplicates index hands it: `objectA` survives (`into`) and
+		 * `objectB` is merged away (`from`). `from` and `into` win.
+		 */
+		object: {
+			type: Object,
+			default: null,
 		},
 	},
 
@@ -286,6 +297,26 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The merged-away object: `from`, else the pair's `objectB`.
+		 *
+		 * @return {string|number|null}
+		 * @spec openspec/specs/mdm-merge-ui/spec.md#scenario-merge-action-is-offered-per-candidate-pair
+		 */
+		fromId() {
+			return this.from ?? this.object?.objectB ?? null
+		},
+
+		/**
+		 * The surviving object: `into`, else the pair's `objectA`.
+		 *
+		 * @return {string|number|null}
+		 * @spec openspec/specs/mdm-merge-ui/spec.md#scenario-merge-action-is-offered-per-candidate-pair
+		 */
+		intoId() {
+			return this.into ?? this.object?.objectA ?? null
+		},
+
 		/**
 		 * Confirm is disabled until the preview has loaded successfully and
 		 * a reason has been chosen.
@@ -340,7 +371,7 @@ export default {
 			this.error = ''
 			this.preview = null
 			try {
-				this.preview = await qualityStore.previewMerge(this.from, this.into)
+				this.preview = await qualityStore.previewMerge(this.fromId, this.intoId)
 			} catch (e) {
 				this.error =
 					e.response?.data?.error
@@ -403,14 +434,17 @@ export default {
 		 * Merge the two objects for the chosen reason, then say so and close.
 		 *
 		 * @return {Promise<void>}
+		 * @spec openspec/specs/mdm-merge-ui/spec.md#scenario-confirming-a-merge-executes-it-and-refreshes-candidates
 		 */
 		async executeMerge() {
 			const result = await qualityStore.executeMerge({
-				from: this.from,
-				into: this.into,
+				from: this.fromId,
+				into: this.intoId,
 				reason: this.reasonModel?.id,
 			})
 			this.$emit('merged', result)
+			// The duplicates index reads its pairs again, so the merged pair leaves the list.
+			emit('cn:page:refresh', {})
 			this.$emit('close')
 		},
 	},

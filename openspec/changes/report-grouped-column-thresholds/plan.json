@@ -1,0 +1,6 @@
+{
+  "change": "report-grouped-column-thresholds",
+  "tracking_issue": 24622,
+  "feature_branch": "feature/24622/report-grouped-column-thresholds",
+  "repo": "ConductionNL/openregister"
+}

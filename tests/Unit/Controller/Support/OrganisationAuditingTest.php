@@ -29,7 +29,7 @@ use OCA\OpenRegister\Controller\Support\OrganisationDomain;
 use OCA\OpenRegister\Service\Organisation\OrganisationEditAuditorInterface;
 use OCA\OpenRegister\Service\Organisation\PromotionServiceInterface;
 use OCA\OpenRegister\Service\OrganisationServiceInterface;
-use OCA\OpenRegister\Service\OrganisationUsageServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface;
 use OCA\OpenRegister\Service\Rbac\GrantChangeAuditorInterface;
 use OCA\OpenRegister\Service\TenantLifecycleServiceInterface;
 use PHPUnit\Framework\Attributes\CoversClass;

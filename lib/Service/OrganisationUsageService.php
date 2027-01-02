@@ -29,6 +29,7 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\SchemaCatalogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\OrganisationUsageServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSizeTotalsInterface;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationObjectCountInterface;
 use Psr\Log\LoggerInterface;
