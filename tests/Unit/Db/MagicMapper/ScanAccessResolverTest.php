@@ -86,10 +86,27 @@ final class ScanAccessResolverTest extends TestCase {
 		$this->assertSame("_owner = 'jan'", $access->rowPredicate);
 	}
 
-	public function testACrossOrganisationBranchThatDoesNotRenderGetsAModeSqlCannotRender(): void {
-		$access = $this->access(boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true, 'organisationBoundaryWaivedByRbac' => true]);
+	public function testACrossOrganisationBranchThatDoesNotRenderFallsBackToThePlainScope(): void {
+		$access = $this->access(boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true]);
 
-		$this->assertSame(ScanAccessResolver::SCOPE_CROSS_ORGANISATION_BRANCH, $access->organisationScope['mode']);
+		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['org-a']], $access->organisationScope);
+		$this->assertNull($access->organisationBranch());
+		$this->assertSame("_owner = 'jan'", $access->rowPredicate);
+	}
+
+	public function testWithoutTheRowRuleTheCrossOrganisationBranchIsStillCarried(): void {
+		$access = $this->access(boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true], rowRbac: false, branch: "(\"tenant\" = 'B')");
+
+		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['org-a']], $access->organisationScope);
+		$this->assertSame("(\"tenant\" = 'B')", $access->organisationBranch());
+		$this->assertNull($access->rowPredicate);
+	}
+
+	public function testWithoutTheRowRuleABranchThatDoesNotRenderFallsBackToThePlainScope(): void {
+		$access = $this->access(boundary: ['organisationBoundaryHasCrossOrganisationBranch' => true], rowRbac: false);
+
+		$this->assertSame(['mode' => OrganisationScopeResolverInterface::SCOPE_IN, 'uuids' => ['org-a']], $access->organisationScope);
+		$this->assertNull($access->organisationBranch());
 	}
 
 	public function testACrossOrganisationBranchThatRendersKeepsTheListScopeAndCarriesTheBranch(): void {
