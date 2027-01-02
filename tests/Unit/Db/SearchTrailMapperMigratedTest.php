@@ -236,4 +236,50 @@ class SearchTrailMapperMigratedTest extends TestCase {
 		$this->expectExceptionMessage('A search trail count groups by one of: register, schema, user');
 		$this->mapper()->countGrouped(column: 'search_term');
 	}//end testCountGroupedRefusesAColumnItMayNotGroupBy()
+
+	/**
+	 * A NULL group and an empty-string group both count under the no-value key, added together.
+	 *
+	 * @spec openspec/changes/report-search-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-search-trail
+	 *
+	 * @return void
+	 */
+	public function testCountGroupedAddsTheNullAndEmptyGroupsTogether(): void {
+		$this->trail(['user' => null]);
+		$this->trail(['user' => null]);
+		$this->trail(['user' => '']);
+		$this->trail(['user' => 'alice']);
+
+		self::assertSame(['' => 3, 'alice' => 1], $this->mapper()->countGrouped(column: 'user'));
+	}//end testCountGroupedAddsTheNullAndEmptyGroupsTogether()
+
+	/**
+	 * A `beforeNow` bound on `expires` counts only the passed entries on SQLite, without an SQL error.
+	 *
+	 * @return void
+	 */
+	public function testAnExpiredBoundCountsOnlyPassedEntriesOnSqlite(): void {
+		$this->trail(['expires' => '2000-01-01 00:00:00']);
+		$this->trail(['expires' => '2000-06-01 00:00:00']);
+		$this->trail(['expires' => '2999-01-01 00:00:00']);
+		$this->trail(['expires' => null]);
+
+		self::assertSame(2, $this->mapper()->count(new SearchTrailCriteria(filters: ['expires' => ['beforeNow' => true]])));
+	}//end testAnExpiredBoundCountsOnlyPassedEntriesOnSqlite()
+
+	/**
+	 * Clearing the logs deletes only the entries whose expiry has passed, on SQLite.
+	 *
+	 * @return void
+	 */
+	public function testClearLogsDeletesOnlyPassedEntriesOnSqlite(): void {
+		$this->trail(['expires' => '2000-01-01 00:00:00']);
+		$this->trail(['expires' => '2999-01-01 00:00:00']);
+		$this->trail(['expires' => null]);
+		$mapper = $this->mapper();
+
+		self::assertTrue($mapper->clearLogs());
+		self::assertSame(2, $mapper->count(new SearchTrailCriteria()));
+		self::assertSame(0, $mapper->count(new SearchTrailCriteria(filters: ['expires' => ['beforeNow' => true]])));
+	}//end testClearLogsDeletesOnlyPassedEntriesOnSqlite()
 }//end class
