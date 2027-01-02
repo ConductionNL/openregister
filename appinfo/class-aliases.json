@@ -2150,6 +2150,11 @@
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\DecisionTableValidatorInterface",
 			"eager": false,
 			"service": true
+		},
+		"OCA\\OpenRegister\\Service\\Quality\\UniqueHintAnnotationValidatorInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueHintAnnotationValidatorInterface",
+			"eager": false,
+			"service": true
 		}
 	}
 }
