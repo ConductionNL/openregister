@@ -3835,3 +3835,5 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T09:09:06Z bb-3 run-end (correction: real length about 20m, the 22m line above was early) reason:stopped-after-three-prs-and-one-review stories:ConductionNL/pipelinq#6910,ConductionNL/portaliq#6180 PRs:pipelinq#7221,portaliq#6334,portaliq#6336
 2027-01-02T09:13:19Z bb-5 start pat-check bb as=bobdebouwer-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T09:19:49Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T09:44:56Z bb-6 end ConductionNL/dossiq#11297 PRs dossiq#11530 and #11532 (interfacing); reviews posted: dossiq#11513,#11515,#11527 portaliq#6331,#6329,#6308,#6349 APPROVE, learniq#4703 CHANGES (split)
+- 2027-01-02T09:44:56Z bb-6 run-end 33m reason:ended-after-9-reviews-and-2-prs stories:ConductionNL/dossiq#11297
