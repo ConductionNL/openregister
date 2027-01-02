@@ -57,6 +57,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ArchivalMappers::class)]
 #[UsesClass(ArchivalNomination::class)]
 #[UsesClass(ControllerSession::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
 final class ArchivalListCreationTest extends TestCase {
 
 	/**

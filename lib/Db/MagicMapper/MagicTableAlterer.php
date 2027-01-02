@@ -102,6 +102,7 @@ final class MagicTableAlterer {
 		$stats['columnsRetyped'] = array_merge(
 			$this->retyper()->orderedJson(sync: $sync),
 			$this->retyper()->text(sync: $sync),
+			$this->retyper()->untypedJson(sync: $sync),
 			$this->widener()->widen(sync: $sync)
 		);
 		$defaults = new MagicColumnDefaults(db: $this->sql->db, ddl: $this->runner(), logger: $this->sql->logger);

@@ -1,0 +1,11 @@
+{
+    "change": "geo-fence-enter-exit-events",
+    "tracking_issue": 17335,
+    "feature_branch": "feature/17335/geo-fence-enter-exit-events",
+    "tasks": [
+        {"id": 1, "title": "Write the OpenSpec change geo-fence-enter-exit-events"},
+        {"id": 2, "title": "Compare the old and new location on the object-updated path against each geo-fence with enter or exit"},
+        {"id": 3, "title": "Fire ObjectEnteredGeoFence and ObjectExitedGeoFence"},
+        {"id": 4, "title": "Unit tests for every scenario"}
+    ]
+}

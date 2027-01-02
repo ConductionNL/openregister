@@ -83,7 +83,6 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 #[UsesClass(\OCA\OpenRegister\Service\Deletion\DestructionServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectWrites::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Contract\ObjectDeletion::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectWriteChecks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectWriteRunState::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]

@@ -30,7 +30,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AnonymisationInterface;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureRecorder;
 use OCA\OpenRegister\Service\Anonymisation\TextDisclosureSource;
-use OCA\OpenRegister\Service\SettingsServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SettingsServiceInterface;
 use OCA\OpenRegister\Service\TextExtraction\EntityRecognitionBackends;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;

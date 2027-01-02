@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Settings\ConfigurationSettingsSupport::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionPeriod::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministrativeRetentionInterval::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\AuditSettings::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Audit\SecuritySettingRegistry::class)]
 class ConfigurationSettingsHandlerSubmittedSectionsTest extends TestCase {
 
 	/**

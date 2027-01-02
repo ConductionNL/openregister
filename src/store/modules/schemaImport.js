@@ -185,7 +185,14 @@ const ERROR_TEXT = new Map([
 export function parseErrorText(error) {
 	const message = error?.detail?.message || error?.message || ''
 	const text = ERROR_TEXT.get(error?.code)
-	return text ? text(error?.detail?.line, message) : message
+	if (text) {
+		return text(error?.detail?.line, message)
+	}
+	// A route that does not exist is a missing function, not a file the reader got wrong.
+	if (error?.status === 404) {
+		return t('openregister', 'Not available')
+	}
+	return message
 }
 
 /** The browse result before any browse. */

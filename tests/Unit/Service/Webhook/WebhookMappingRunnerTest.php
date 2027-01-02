@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(WebhookStores::class)]
 #[UsesClass(WebhookDelivery::class)]
 #[UsesClass(WebhookEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Mapping::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookMappingRunnerTest extends TestCase {
 
 	private MappingMapperInterface&MockObject $mappingMapper;

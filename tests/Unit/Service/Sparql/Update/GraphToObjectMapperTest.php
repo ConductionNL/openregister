@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Sparql\Update;
 use OCA\OpenRegister\Service\Sparql\IriResolver;
 use OCA\OpenRegister\Service\Sparql\ObjectRef;
 use OCA\OpenRegister\Service\Sparql\Parser\QueryParser;
+use OCA\OpenRegister\Service\Sparql\Parser\SparqlSyntaxException;
 use OCA\OpenRegister\Service\Sparql\PropertyShape;
 use OCA\OpenRegister\Service\Sparql\SchemaRef;
 use OCA\OpenRegister\Service\Sparql\Update\GraphToObjectMapper;
@@ -90,11 +91,11 @@ final class GraphToObjectMapperTest extends TestCase {
 	 * @return GraphToObjectMapper
 	 */
 	private function mapper(): GraphToObjectMapper {
-		$urls = $this->createMock(IURLGenerator::class);
+		$urls = $this->createMock(type: IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(
 			static fn (string $route, array $args): string => self::BASE . '/api/objects/' . $args['register'] . '/' . $args['schema'] . '/' . $args['id']
 		);
-		$iris = new IriResolver($urls);
+		$iris = new IriResolver(urlGenerator: $urls);
 
 		$adres = new NodeShape(
 			predicates: [self::GGM . 'straatnaam' => 'straat'],
@@ -153,11 +154,11 @@ final class GraphToObjectMapperTest extends TestCase {
 	private function assertRefused(string $code, string $iri, string $update): void {
 		try {
 			$this->map(update: $update);
-			$this->fail('expected ' . $code);
+			$this->fail(message: 'expected ' . $code);
 		} catch (UpdateRefusal $refusal) {
-			$this->assertSame($code, $refusal->refusal);
-			$this->assertSame($iri, $refusal->iri);
-			$this->assertSame(400, $refusal->status());
+			$this->assertSame(expected: $code, actual: $refusal->refusal);
+			$this->assertSame(expected: $iri, actual: $refusal->iri);
+			$this->assertSame(expected: 400, actual: $refusal->status());
 		}
 	}//end assertRefused()
 
@@ -169,10 +170,10 @@ final class GraphToObjectMapperTest extends TestCase {
 	public function testTypedBlankNodeIsACreateWithAMintedIri(): void {
 		$patches = $this->map(update: 'INSERT DATA { GRAPH <' . self::BASE . '/api/ld/bag> { _:p a ggm:Pand ; ggm:bouwjaar 1950 } }');
 
-		$this->assertCount(1, $patches);
-		$this->assertTrue($patches[0]->create);
-		$this->assertSame('pand', $patches[0]->target->table->schema);
-		$this->assertSame(['bouwjaar' => 1950], $patches[0]->applyTo(data: []));
+		$this->assertCount(expectedCount: 1, haystack: $patches);
+		$this->assertTrue(condition: $patches[0]->create);
+		$this->assertSame(expected: 'pand', actual: $patches[0]->target->table->schema);
+		$this->assertSame(expected: ['bouwjaar' => 1950], actual: $patches[0]->applyTo(data: []));
 	}//end testTypedBlankNodeIsACreateWithAMintedIri()
 
 	/**
@@ -184,8 +185,8 @@ final class GraphToObjectMapperTest extends TestCase {
 		$patches = $this->map(update: 'INSERT DATA { GRAPH <' . self::BASE . '/api/ld/bag> { _:a a ggm:Pand ; ggm:bouwjaar 1 . _:b a ggm:Pand ; ggm:bouwjaar 2 } }');
 
 		$this->assertSame(
-			[self::iri(uuid: '00000000-0000-4000-8000-000000000001'), self::iri(uuid: '00000000-0000-4000-8000-000000000002')],
-			$this->mapper()->createdIris(patches: $patches)
+			expected: [self::iri(uuid: '00000000-0000-4000-8000-000000000001'), self::iri(uuid: '00000000-0000-4000-8000-000000000002')],
+			actual: $this->mapper()->createdIris(patches: $patches)
 		);
 	}//end testTwoBlankNodeSubjectsReportTwoCreatedIris()
 
@@ -198,9 +199,9 @@ final class GraphToObjectMapperTest extends TestCase {
 		$this->existing['bag/pand/' . self::UUID] = true;
 		$patches = $this->map(update: 'INSERT DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <' . self::iri() . '> ggm:bouwjaar 1951 } }');
 
-		$this->assertFalse($patches[0]->create);
-		$this->assertSame(self::UUID, $patches[0]->target->uuid);
-		$this->assertSame(['bouwjaar' => 1951, 'tags' => []], $patches[0]->applyTo(data: ['bouwjaar' => 1950, 'tags' => []]));
+		$this->assertFalse(condition: $patches[0]->create);
+		$this->assertSame(expected: self::UUID, actual: $patches[0]->target->uuid);
+		$this->assertSame(expected: ['bouwjaar' => 1951, 'tags' => []], actual: $patches[0]->applyTo(data: ['bouwjaar' => 1950, 'tags' => []]));
 	}//end testExistingThingIriIsAnUpdate()
 
 	/**
@@ -211,8 +212,8 @@ final class GraphToObjectMapperTest extends TestCase {
 	public function testFreeThingIriIsACreateWithItsUuid(): void {
 		$patches = $this->map(update: 'INSERT DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <' . self::iri() . '> a ggm:Pand ; ggm:bouwjaar 2000 } }');
 
-		$this->assertTrue($patches[0]->create);
-		$this->assertSame(self::UUID, $patches[0]->target->uuid);
+		$this->assertTrue(condition: $patches[0]->create);
+		$this->assertSame(expected: self::UUID, actual: $patches[0]->target->uuid);
 	}//end testFreeThingIriIsACreateWithItsUuid()
 
 	/**
@@ -224,8 +225,8 @@ final class GraphToObjectMapperTest extends TestCase {
 		$this->existing['bag/pand/' . self::UUID] = true;
 		$patches = $this->map(update: 'INSERT DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <' . self::iri() . '> ggm:heeftAdres _:a . _:a ggm:straatnaam "Kerkstraat" } }');
 
-		$this->assertCount(1, $patches);
-		$this->assertSame(['bouwjaar' => 1950, 'adres' => ['straat' => 'Kerkstraat']], $patches[0]->applyTo(data: ['bouwjaar' => 1950]));
+		$this->assertCount(expectedCount: 1, haystack: $patches);
+		$this->assertSame(expected: ['bouwjaar' => 1950, 'adres' => ['straat' => 'Kerkstraat']], actual: $patches[0]->applyTo(data: ['bouwjaar' => 1950]));
 	}//end testBlankNodeOfANestedPropertyFillsTheNestedObject()
 
 	/**
@@ -237,8 +238,8 @@ final class GraphToObjectMapperTest extends TestCase {
 		$this->existing['bag/pand/' . self::UUID] = true;
 		$patches = $this->map(update: 'INSERT DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <' . self::iri() . '#this/adres> ggm:straatnaam "Dorpsweg" . <' . self::iri() . '> ggm:bouwjaar 3 } }');
 
-		$this->assertCount(1, $patches);
-		$this->assertSame(['adres' => ['straat' => 'Dorpsweg'], 'bouwjaar' => 3], $patches[0]->applyTo(data: []));
+		$this->assertCount(expectedCount: 1, haystack: $patches);
+		$this->assertSame(expected: ['adres' => ['straat' => 'Dorpsweg'], 'bouwjaar' => 3], actual: $patches[0]->applyTo(data: []));
 	}//end testSkolemIriAddsToItsParentObject()
 
 	/**
@@ -251,8 +252,8 @@ final class GraphToObjectMapperTest extends TestCase {
 		$delete = $this->map(update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <' . self::iri() . '> ex:tags "a" } }');
 		$insert = $this->map(update: 'INSERT DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <' . self::iri() . '> ex:tags "c" } }');
 
-		$this->assertSame(['tags' => ['b']], $delete[0]->applyTo(data: ['tags' => ['a', 'b']]));
-		$this->assertSame(['tags' => ['a', 'b', 'c']], $insert[0]->applyTo(data: ['tags' => ['a', 'b']]));
+		$this->assertSame(expected: ['tags' => ['b']], actual: $delete[0]->applyTo(data: ['tags' => ['a', 'b']]));
+		$this->assertSame(expected: ['tags' => ['a', 'b', 'c']], actual: $insert[0]->applyTo(data: ['tags' => ['a', 'b']]));
 	}//end testListValuesAreAppendedAndRemoved()
 
 	/**
@@ -264,8 +265,8 @@ final class GraphToObjectMapperTest extends TestCase {
 		$this->existing['bag/pand/' . self::UUID] = true;
 		$patches = $this->map(update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <' . self::iri() . '> ggm:bouwjaar 1950 } }');
 
-		$this->assertSame(['bouwjaar' => null], $patches[0]->applyTo(data: ['bouwjaar' => 1950]));
-		$this->assertSame(['bouwjaar' => 1951], $patches[0]->applyTo(data: ['bouwjaar' => 1951]));
+		$this->assertSame(expected: ['bouwjaar' => null], actual: $patches[0]->applyTo(data: ['bouwjaar' => 1950]));
+		$this->assertSame(expected: ['bouwjaar' => 1951], actual: $patches[0]->applyTo(data: ['bouwjaar' => 1951]));
 	}//end testDeletedScalarIsClearedOnlyWhenItMatches()
 
 	/**
@@ -324,9 +325,20 @@ final class GraphToObjectMapperTest extends TestCase {
 		$this->assertRefused(code: 'cross_graph_subject', iri: self::iri(register: 'brk'), update: $graph . '<' . self::iri(register: 'brk') . '> ggm:bouwjaar 1 } }');
 		$this->assertRefused(code: 'schema_not_in_register', iri: self::iri(schema: 'perceel'), update: $graph . '<' . self::iri(schema: 'perceel') . '> ggm:bouwjaar 1 } }');
 		$this->assertRefused(code: 'type_required', iri: '_:x', update: $graph . '_:x ggm:bouwjaar 1 } }');
-		$this->assertRefused(code: 'foreign_subject', iri: '_:x', update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { _:x ggm:bouwjaar 1 } }');
+		$this->assertRefused(code: 'foreign_subject', iri: 'https://elsewhere.example/x', update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { <https://elsewhere.example/x> ggm:bouwjaar 1 } }');
 		$this->assertRefused(code: 'schema_not_in_register', iri: '_:x', update: $graph . '_:x a ggm:Adres } }');
 	}//end testUnmappableTriplesAreRefused()
+
+	/**
+	 * A blank node in DELETE DATA never reaches the mapper: the parser refuses it, as SPARQL 1.1 does.
+	 *
+	 * @return void
+	 */
+	public function testABlankNodeInDeleteDataIsASyntaxError(): void {
+		$this->expectException(SparqlSyntaxException::class);
+		$this->expectExceptionMessage('no blank node here');
+		$this->map(update: 'DELETE DATA { GRAPH <' . self::BASE . '/api/ld/bag> { _:x ggm:bouwjaar 1 } }');
+	}//end testABlankNodeInDeleteDataIsASyntaxError()
 
 	/**
 	 * Deleting from an object that does not exist is refused.

@@ -121,6 +121,62 @@ class TenantLifecycleServiceTest extends TestCase {
 		$this->assertInstanceOf(DateTime::class, $result->getSuspendedAt());
 	}
 
+	private function serviceDispatching(array &$dispatched): TenantLifecycleService {
+		$this->eventDispatcher->method('dispatchTyped')->willReturnCallback(
+			function ($event) use (&$dispatched): void {
+				$dispatched[] = $event;
+			}
+		);
+		$this->organisationMapper->method('update')->willReturnCallback(static fn ($entity) => $entity);
+
+		return new TenantLifecycleService(
+			$this->organisationMapper,
+			new TenantDirectory($this->groupManager, $this->userManager),
+			$this->logger,
+			null,
+			$this->eventDispatcher
+		);
+	}
+
+	public function testSuspendingDispatchesTheSuspendedEventWithTheSavedOrganisation(): void {
+		$dispatched = [];
+		$org = new Organisation();
+		$org->setStatus('active');
+		$org->setUuid('test-uuid');
+
+		$this->serviceDispatching($dispatched)->suspend($org);
+
+		$this->assertCount(1, $dispatched);
+		$this->assertInstanceOf(\OCA\OpenRegister\Event\OrganisationSuspendedEvent::class, $dispatched[0]);
+		$this->assertSame('suspended', $dispatched[0]->getOrganisation()->getStatus(), 'the event carries the organisation after the save');
+	}
+
+	public function testANonSuspendableOrganisationDispatchesNoEvent(): void {
+		$dispatched = [];
+		$org = new Organisation();
+		$org->setStatus('archived');
+
+		try {
+			$this->serviceDispatching($dispatched)->suspend($org);
+			$this->fail('an archived organisation cannot be suspended');
+		} catch (\Exception) {
+			$this->assertSame([], $dispatched);
+		}
+	}
+
+	public function testDeprovisioningDispatchesTheDeprovisioningEvent(): void {
+		$dispatched = [];
+		$org = new Organisation();
+		$org->setStatus('active');
+		$org->setUuid('test-uuid');
+
+		$this->serviceDispatching($dispatched)->deprovision($org);
+
+		$this->assertCount(1, $dispatched);
+		$this->assertInstanceOf(\OCA\OpenRegister\Event\OrganisationDeprovisioningEvent::class, $dispatched[0]);
+		$this->assertSame('deprovisioning', $dispatched[0]->getOrganisation()->getStatus());
+	}
+
 	public function testReactivateClearsSuspendedAt(): void {
 		$org = new Organisation();
 		$org->setStatus('suspended');

@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Mcp\Tool;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Register;
-use OCA\OpenRegister\Service\RegisterServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\RegisterServiceInterface;
 
 /**
  * Register Tool

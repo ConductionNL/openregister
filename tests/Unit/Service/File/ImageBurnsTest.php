@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use OCA\OpenRegister\Kernel\Contracts\Files\ImageBurnerInterface;
 use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
+use OCA\OpenRegister\Service\File\EmbeddedImageDocument;
 use OCA\OpenRegister\Service\File\ImageBurns;
 use OCA\OpenRegister\Service\File\ImageRedactionTools;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
@@ -36,6 +37,11 @@ use PHPUnit\Framework\TestCase;
 
 final class ImageBurnsTest extends TestCase {
 
+	/**
+	 * The image burner the service burns with.
+	 *
+	 * @var ImageBurnerInterface&MockObject
+	 */
 	private ImageBurnerInterface&MockObject $burner;
 
 	protected function setUp(): void {
@@ -60,13 +66,15 @@ final class ImageBurnsTest extends TestCase {
 	public function testAPdfIsBurnedPageByPage(): void {
 		$this->burner->expects($this->once())->method('burnPdfPages')->with('pdf', [], 'a.pdf')->willReturn('burned');
 
-		$this->assertSame('burned', $this->burns()->burnEmbeddedImages(bytes: 'pdf', mimeType: 'application/pdf', regions: [], fileName: 'a.pdf'));
+		$document = new EmbeddedImageDocument(bytes: 'pdf', mimeType: 'application/pdf', fileName: 'a.pdf');
+
+		$this->assertSame('burned', $this->burns()->burnEmbeddedImages(document: $document, regions: []));
 	}
 
 	public function testATypeWithoutImagesIsRefused(): void {
 		$this->expectException(ImageRegionNotBurnableException::class);
 
-		$this->burns()->burnEmbeddedImages(bytes: 'x', mimeType: 'text/plain', regions: [], fileName: 'a.txt');
+		$this->burns()->burnEmbeddedImages(document: new EmbeddedImageDocument(bytes: 'x', mimeType: 'text/plain', fileName: 'a.txt'), regions: []);
 	}
 
 	public function testAnImageInsideAnUnsupportedFileIsRefused(): void {

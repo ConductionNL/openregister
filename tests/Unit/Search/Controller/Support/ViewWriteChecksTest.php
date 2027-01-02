@@ -38,6 +38,8 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\OpenRegister\Search\Controller\Support\ViewWriteChecks::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewPatch::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewResponses::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ViewerReach::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Db\View::class)]
 class ViewWriteChecksTest extends TestCase {
 
 	/**

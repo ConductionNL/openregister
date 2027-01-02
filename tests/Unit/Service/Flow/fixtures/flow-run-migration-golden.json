@@ -218,10 +218,12 @@
                 [
                     {
                         "filter": {
-                            "flowId": "flow-1",
+                            "flows": {
+                                "flowId": "flow-1",
+                                "flowIds": []
+                            },
                             "status": null,
                             "since": null,
-                            "flowIds": [],
                             "parentRunUuid": null
                         },
                         "limit": 7,
@@ -287,10 +289,12 @@
                 [
                     {
                         "filter": {
-                            "flowId": "flow-1",
+                            "flows": {
+                                "flowId": "flow-1",
+                                "flowIds": []
+                            },
                             "status": null,
                             "since": null,
-                            "flowIds": [],
                             "parentRunUuid": null
                         },
                         "limit": 100,

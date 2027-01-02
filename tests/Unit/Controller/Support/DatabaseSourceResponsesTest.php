@@ -58,6 +58,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesHarvesting::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\SourcesWriting::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Dbal\QueryPreviewException::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dbal\DbalConnectionException::class)]
 class DatabaseSourceResponsesTest extends TestCase {
 
 	/** @var DbalConnectionFactoryInterface&MockObject */

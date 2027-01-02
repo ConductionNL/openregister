@@ -198,8 +198,8 @@ final class BindingsInOneMapTest extends TestCase {
 	 */
 	public function testTheDeepLinkAndCleanupBindingsAreBoundByIntegrations(): void {
 		$moved = [
-			\OCA\OpenRegister\Service\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
-			\OCA\OpenRegister\Service\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\DeepLinkRegistryServiceInterface::class      => \OCA\OpenRegister\Service\DeepLinkRegistryService::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\ObjectRelationCleanupServiceInterface::class => \OCA\OpenRegister\Service\ObjectRelationCleanupService::class,
 		];
 		foreach ($moved as $contract => $service) {
 			$this->assertSame($service, IntegrationWiring::bindings()[$contract]);

@@ -235,7 +235,7 @@ class ReportTemplateAudienceListingTest extends TestCase {
 	}//end testATemplateSwitchedOffForTheOrganisationIsNotOffered()
 
 	/**
-	 * Only an administrator may create, change or delete a template that is not their own.
+	 * Only an administrator may change or delete a template that is not their own; every signed-in user may create one.
 	 *
 	 * @return void
 	 */
@@ -245,6 +245,6 @@ class ReportTemplateAudienceListingTest extends TestCase {
 			$this->assertTrue(condition: $this->allows(groups: ['admin'], audience: null, organisation: 'org-a', action: $action), message: $action);
 		}
 
-		$this->assertSame(expected: ['admin'], actual: self::authorization()['create']);
+		$this->assertSame(expected: ['authenticated'], actual: self::authorization()['create']);
 	}//end testOnlyAnAdministratorMayWriteSomeoneElsesTemplate()
 }//end class

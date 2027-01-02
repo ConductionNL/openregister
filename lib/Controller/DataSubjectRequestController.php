@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Event\DataSubjectErasedEvent;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Gdpr\DataSubjectRequestServiceInterface;
 use OCA\OpenRegister\Service\Gdpr\ErasureRequest;
@@ -37,6 +38,7 @@ use OCA\OpenRegister\Service\Gdpr\SubjectQuery;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IRequest;
 
 /**
@@ -48,10 +50,12 @@ class DataSubjectRequestController extends Controller {
 	 *
 	 * @param IRequest $request The request.
 	 * @param DataSubjectRequestServiceInterface $service The consumable DSR service.
+	 * @param IEventDispatcher $dispatcher Announces a carried-out erasure to leaf apps.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly DataSubjectRequestServiceInterface $service,
+		private readonly IEventDispatcher $dispatcher,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -158,22 +162,49 @@ class DataSubjectRequestController extends Controller {
 	 * @spec openspec/specs/gdpr-data-subject-rights/spec.md
 	 */
 	public function erase(): JSONResponse {
-		$subject = (string)($this->request->getParam(key: 'subject') ?? '');
+		$subject = trim((string)($this->request->getParam(key: 'subject') ?? ''));
 		if ($subject === '') {
 			return $this->missingSubject();
 		}
 
-		$summary = $this->service->erase(
-			request: new ErasureRequest(
-				subjectId: $subject,
-				type: $this->optionalType(),
-				eraseMode: (string)($this->request->getParam(key: 'eraseMode') ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE),
-				dryRun: filter_var($this->request->getParam(key: 'dryRun'), FILTER_VALIDATE_BOOLEAN)
-			)
-		);
+		$erasure = $this->erasureRequest(subject: $subject);
+		$summary = $this->service->erase(request: $erasure);
+		$this->announce(erasure: $erasure, summary: $summary);
 
 		return new JSONResponse(data: $summary);
 	}//end erase()
+
+	/**
+	 * The erasure the request body asks for.
+	 *
+	 * @param string $subject The trimmed, non-empty subject.
+	 *
+	 * @return ErasureRequest The subject, type filter, erase mode and dry-run switch.
+	 */
+	private function erasureRequest(string $subject): ErasureRequest {
+		return new ErasureRequest(
+			subjectId: $subject,
+			type: $this->optionalType(),
+			eraseMode: (string)($this->request->getParam(key: 'eraseMode') ?? DataSubjectRequestServiceInterface::ERASE_MODE_PSEUDONYMISE),
+			dryRun: filter_var($this->request->getParam(key: 'dryRun'), FILTER_VALIDATE_BOOLEAN)
+		);
+	}//end erasureRequest()
+
+	/**
+	 * Announce a real erasure to the apps; a dry run announces nothing.
+	 *
+	 * @param ErasureRequest       $erasure The erasure as requested.
+	 * @param array<string, mixed> $summary What the service carried out.
+	 *
+	 * @return void
+	 */
+	private function announce(ErasureRequest $erasure, array $summary): void {
+		if ($erasure->dryRun === true) {
+			return;
+		}
+
+		$this->dispatcher->dispatchTyped(new DataSubjectErasedEvent(request: $erasure, summary: $summary));
+	}//end announce()
 
 	/**
 	 * POST /api/gdpr/restrict — set/clear processing restriction (art-18).

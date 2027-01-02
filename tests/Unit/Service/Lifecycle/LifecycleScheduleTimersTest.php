@@ -36,6 +36,7 @@ use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleStep;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleTimers;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleWrite;
+use OCA\OpenRegister\Service\Lifecycle\LifecycleStepTiming;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -70,7 +71,7 @@ class LifecycleScheduleTimersTest extends TestCase {
 		$object->setSchema('12');
 		$object->setOrganisation('org-1');
 
-		return new LifecycleScheduleStep(object: $object, name: 'close-booking', moment: null, timer: $timer, now: $this->now, reason: $reason);
+		return new LifecycleScheduleStep(object: $object, name: 'close-booking', timing: new LifecycleStepTiming(moment: null, timer: $timer, reason: $reason), now: $this->now);
 	}//end step()
 
 	private function timer(string $uuid, ?array $metadata): FlowTimer {

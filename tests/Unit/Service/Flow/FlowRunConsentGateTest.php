@@ -32,6 +32,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ConsentAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunConsentGateTest extends TestCase {
 
 	private FlowRunMapperInterface&MockObject $runs;

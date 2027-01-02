@@ -342,3 +342,4 @@ keep refusing an unknown property.
 - WHEN the binding is validated
 - THEN no `property-unknown` finding is raised for `kvkNummer`
 - AND the submitted case carries `{name: kvkNummer, value: <the fixed value>}` in `properties`
+- @e2e exclude {no screen: a form binding is judged server-side and the answer folds into the case on submit; asserted by FormDestinationValidatorDestinationBehaviourTest::testAFixedValueAnswersADefinitionOfAnExtendingSchema (no `property-unknown` for the fixed `kvkNummer`) and ExtendingFormValuesTest::testAnswersFoldIntoTheArrayAsText (the answer folds into `properties` as `{name, value}`)}

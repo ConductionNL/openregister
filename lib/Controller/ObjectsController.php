@@ -33,6 +33,7 @@ use OCA\OpenRegister\Controller\Support\RawRequestBody;
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Service\Rbac\TokenGrantSource;
 use OCA\OpenRegister\Service\Object\DraftAccess;
+use OCA\OpenRegister\Service\Object\ScopedObjectFindOptions;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Controller\Support\DraftVersionRead;
 use OCA\OpenRegister\Controller\Support\DraftKeysOnList;
@@ -58,6 +59,7 @@ use OCA\OpenRegister\Controller\Support\ObjectRequestParams;
 use OCA\OpenRegister\Controller\Support\ObjectShow;
 use OCA\OpenRegister\Controller\Support\LinkedDataServices;
 use OCA\OpenRegister\Controller\Support\RelationUrlStamper;
+use OCA\OpenRegister\Controller\Support\GeoListingParams;
 use OCA\OpenRegister\Controller\Support\GeoServices;
 use OCA\OpenRegister\Controller\Support\ValidationWindow;
 use OCA\OpenRegister\Controller\Support\ObjectsControllerServices;
@@ -138,7 +140,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectListingInterface;
 use OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\CurrentFlowRunInterface;
-use OCA\OpenRegister\Service\Interaction\ReadStateServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\ReadStateServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ReadPurposeRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\ExpressionDefaultRefusalInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\HeldChangeCodes;
@@ -2107,7 +2109,8 @@ class ObjectsController extends Controller implements
 	/**
 	 * Build the search query of a listing and warn about filter keys the schema does not know.
 	 *
-	 * Parameters withheld for this call (a geo-search body's own keys) are not filters.
+	 * Parameters withheld for this call (a geo-search body's own keys) are not filters, and
+	 * neither is a spatial filter this listing applies to its rows afterwards.
 	 *
 	 * @param array $listing The listing scope.
 	 * @param ObjectOperationsInterface $objectService The object service.
@@ -2118,10 +2121,17 @@ class ObjectsController extends Controller implements
 	 *
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geomap-002-records-with-a-geometry-can-be-seen-and-searched-on-a-map
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
 	 */
 	private function buildListingQuery(array $listing, ObjectOperationsInterface $objectService): array {
+		$params = array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams));
+		$withoutGeo = (new GeoListingParams())->withoutFilter(params: $params);
+		if ($withoutGeo !== $params && $this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === true) {
+			$params = $withoutGeo;
+		}
+
 		$query = $objectService->buildSearchQuery(
-			requestParams: array_diff_key(($listing['params'] ?? $this->request->getParams()), array_flip($this->withheldListParams)),
+			requestParams: $params,
 			register: $listing['resolved']['register'],
 			schema: $listing['resolved']['schema']
 		);
@@ -2680,6 +2690,7 @@ class ObjectsController extends Controller implements
 
 		// Spatial post-filter for ?geo.bbox= / ?geo.near=&geo.radius= / ?geo.property=.
 		$result = $this->applyGeoQueryFilters(params: $listing['params'], result: $result);
+		$result = $this->withGeoPage(params: $listing['params'], result: $result);
 		$result = self::withDraftKeys(
 			result: $result,
 			annotation: $this->draftKeysAnnotation(listing: $listing, objectService: $objectService)
@@ -2697,7 +2708,7 @@ class ObjectsController extends Controller implements
 	 * @return array<string, mixed>|null The paginated result.
 	 */
 	private function searchListing(array $listing, ObjectOperationsInterface $objectService): ?array {
-		$query = $this->buildListingQuery(listing: $listing, objectService: $objectService);
+		$query = $this->unpagedForGeo(listing: $listing, query: $this->buildListingQuery(listing: $listing, objectService: $objectService));
 
 		try {
 			return $objectService->searchObjectsPaginated(
@@ -3363,6 +3374,48 @@ class ObjectsController extends Controller implements
 	}//end applyGeoQueryFilters()
 
 	/**
+	 * The search query, asking for every row when the request names a spatial filter.
+	 *
+	 * The filter narrows the rows after the search, so the page is cut after it (`withGeoPage()`).
+	 *
+	 * @param array $listing The listing scope.
+	 * @param array $query   The search query.
+	 *
+	 * @return array The query, unpaged for a spatial listing.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	private function unpagedForGeo(array $listing, array $query): array {
+		if ($this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $listing['params'])) === false) {
+			return $query;
+		}
+
+		return (new GeoListingParams())->unpaged(query: $query);
+	}//end unpagedForGeo()
+
+	/**
+	 * Cut the page out of a listing the spatial filter narrowed, and set its total and window.
+	 *
+	 * Only a listing searched without paging (see `searchListing()`) is cut here.
+	 *
+	 * @param array $params The HTTP query params from the request.
+	 * @param array $result The listing envelope, narrowed by the spatial filter.
+	 *
+	 * @return array The result with one page of `results`.
+	 *
+	 * @spec openspec/specs/geo-metadata-kaart/spec.md#requirement-req-geo-004-spatial-queries-in-the-api
+	 */
+	private function withGeoPage(array $params, array $result): array {
+		if ($this->asksForGeoFilter(flatParams: $this->flattenGeoParams(params: $params)) === false || is_array($result['results'] ?? null) === false) {
+			return $result;
+		}
+
+		$geoParams = new GeoListingParams();
+
+		return $geoParams->pageOf(result: $result, window: $geoParams->windowOf(params: $params));
+	}//end withGeoPage()
+
+	/**
 	 * The filters to order the rows by distance: the parsed ones, or none when the request names its own `_order`.
 	 *
 	 * @param array $params  The request's query params.
@@ -3418,11 +3471,10 @@ class ObjectsController extends Controller implements
 	}//end asksForGeoFilter()
 
 	/**
-	 * Flatten NC's nested `geo: {bbox: ...}` query-param shape back into
-	 * the dotted `geo.bbox: ...` form the spatial filter expects.
+	 * Hoist the spatial filter's keys into the dotted `geo.bbox: ...` form it expects.
 	 *
-	 * Accepts both already-flat keys and nested `geo` arrays — the
-	 * dotted form takes priority when both are present.
+	 * Accepts already-dotted keys, a nested `geo` array and PHP's underscored
+	 * `geo_bbox`; the dotted form takes priority when several are present.
 	 *
 	 * @param array $params The raw query params from IRequest::getParams.
 	 *
@@ -3431,17 +3483,7 @@ class ObjectsController extends Controller implements
 	 * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
 	 */
 	private function flattenGeoParams(array $params): array {
-		$nested = ($params['geo'] ?? null);
-		if (is_array($nested) === true) {
-			foreach ($nested as $subkey => $value) {
-				$flatKey = 'geo.' . $subkey;
-				if (isset($params[$flatKey]) === false) {
-					$params[$flatKey] = $value;
-				}
-			}
-		}
-
-		return $params;
+		return (new GeoListingParams())->withDottedKeys(params: $params);
 	}//end flattenGeoParams()
 
 	/**
@@ -4238,9 +4280,11 @@ class ObjectsController extends Controller implements
 	 */
 	private function foundForShow(ObjectShow $show, ObjectReadOptions $read): ?ObjectEntity {
 		try {
+			// The miss path, missedShow(), finds a moved object with one cross-table search, so the
+			// register-wide retry in find() would only search for a miss twice.
 			$found = $this->objectService->find(
 				id: $show->id,
-				options: new ObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
+				options: new ScopedObjectFindOptions(register: $show->path[0], schema: $show->path[1], extend: $read->extend, render: false),
 				_rbac: $read->scoped,
 				_multitenancy: $read->scoped
 			);
@@ -7859,7 +7903,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function pushArrival(ObjectEntity $object, string $objectUuid): void {
 		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
-		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)
+		$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)
 			->pushPresence(object: $object, present: $present);
 	}//end pushArrival()
 
@@ -7943,7 +7987,7 @@ class ObjectsController extends Controller implements
 	 */
 	private function pushPresenceOf(ObjectEntity $object, string $objectUuid): void {
 		$present = $this->container->get(ObjectPresenceInterface::class)->present(objectUuid: $objectUuid);
-		$this->container->get(\OCA\OpenRegister\Listener\PresencePushInterface::class)->pushPresence(object: $object, present: $present);
+		$this->container->get(\OCA\OpenRegister\Kernel\Contracts\Core\PresencePushInterface::class)->pushPresence(object: $object, present: $present);
 	}//end pushPresenceOf()
 
 	/**

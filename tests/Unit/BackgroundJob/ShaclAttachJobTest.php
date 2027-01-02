@@ -52,6 +52,7 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\Shacl\ShaclAttachOutcome::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\ShaclConfigurationException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchException::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class ShaclAttachJobTest extends TestCase
 {
 

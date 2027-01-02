@@ -30,6 +30,7 @@ use OCA\OpenRegister\Service\Credential\CredentialSources;
 use OCA\OpenRegister\Service\Credential\CredentialStore;
 use OCA\OpenRegister\Service\Credential\InjectableSecretPath;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRead;
+use OCA\OpenRegister\Service\Credential\InjectableSecretStore;
 use OCA\OpenRegister\Service\Credential\InjectableSecretRequest;
 use OCA\OpenRegister\Service\Credential\InjectableSecretWrites;
 use OCA\OpenRegister\Service\Credential\ProviderCatalogue;
@@ -207,8 +208,10 @@ final class InjectableSecretPathTest extends TestCase {
 			),
 			providers: new CredentialProviderGuard(sources: $sources, outbound: $outbound),
 			secrets: new CredentialSecretReader(sources: $sources, outbound: $outbound),
-			injectables: new InjectableSecretRead(sources: $sources, outbound: $outbound),
-			writes: new InjectableSecretWrites(writer: null, logger: $logger),
+			store: new InjectableSecretStore(
+				reads: new InjectableSecretRead(sources: $sources, outbound: $outbound),
+				writes: new InjectableSecretWrites(writer: null, logger: $logger),
+			),
 		);
 	}
 }

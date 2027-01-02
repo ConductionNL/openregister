@@ -42,13 +42,15 @@ final class ReportConditionSubject {
 	 * @param array<string, mixed> $row   The object, as the row reader gives it.
 	 * @param DateTimeImmutable    $today  The render date; `TODAY` is its calendar day.
 	 * @param ReportPeriod|null    $period The report period; `PERIOD_START` and `PERIOD_END` are its first and last day.
+	 * @param string|null          $reader The Nextcloud user id `ME` stands for; null without a signed-in reader.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
 	 */
 	public function __construct(
 		public readonly array $row,
 		public readonly DateTimeImmutable $today,
-		public readonly ?ReportPeriod $period=null
+		public readonly ?ReportPeriod $period=null,
+		public readonly ?string $reader=null
 	) {
 	}//end __construct()
 
@@ -76,9 +78,9 @@ final class ReportConditionSubject {
 	}//end valueOf()
 
 	/**
-	 * The value of `TODAY`, `PERIOD_START` or `PERIOD_END`; a period bound is null without a period.
+	 * The value of `TODAY`, `ME`, `PERIOD_START` or `PERIOD_END`; a period bound is null without a period, `ME` without a reader.
 	 *
-	 * @param array<string, mixed> $operand `{today: true}` or `{period: 'from'|'to'}`.
+	 * @param array<string, mixed> $operand `{today: true}`, `{reader: true}` or `{period: 'from'|'to'}`.
 	 *
 	 * @return DateTimeImmutable|string|null
 	 *
@@ -91,6 +93,10 @@ final class ReportConditionSubject {
 
 		if (array_key_exists('today', $operand) === true) {
 			return $this->today;
+		}
+
+		if (array_key_exists('reader', $operand) === true) {
+			return $this->reader;
 		}
 
 		if ($operand['period'] === 'from') {
