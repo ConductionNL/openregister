@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 80225,
+	'jsonSize' => 80636,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -428,7 +428,9 @@ return [
 		'OCA\\OpenRegister\\Service\\ApiVersion\\ApiVersionNegotiationInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ApiVersionNegotiationInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Repair\\FlowTimerRegisterPathInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowTimerRegisterPathInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Flow\\FlowNodeRightsGuardInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Processes\\FlowNodeRightsGuardInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\NotificationServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Configuration\\NotificationServiceInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\UrnServiceInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UrnServiceInterface', 'eager' => false, 'service' => true],
+		'OCA\\OpenRegister\\Service\\SchemaApplicationMigratorInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\SchemaApplicationMigratorInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Rbac\\RevealFlusherInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\RevealFlusherInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Listener\\UniqueConstraintListenerInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\UniqueConstraintListenerInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\TranslationSourceLanguageBackfillInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TranslationSourceLanguageBackfillInterface', 'eager' => false, 'service' => true],

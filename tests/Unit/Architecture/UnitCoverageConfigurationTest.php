@@ -185,7 +185,9 @@ class UnitCoverageConfigurationTest extends TestCase {
 		$config = new SimpleXMLElement((string)file_get_contents(self::runningConfigurationFile()));
 		$config['bootstrap'] = $root.'/'.$config['bootstrap'];
 		$config['cacheDirectory'] = sys_get_temp_dir().'/or-coverage-cache-'.getmypid();
-		$config->testsuites->testsuite->directory = $root.'/'.$testDirectory;
+		// A sharded run lists its tests as files; drop them so the folder below is the only thing the suite holds.
+		unset($config->testsuites->testsuite->file, $config->testsuites->testsuite->directory);
+		$config->testsuites->testsuite->addChild('directory', $root.'/'.$testDirectory);
 		unset($config->source->exclude, $config->coverage);
 		unset($config->source->include->directory);
 		$config->source->include->addChild('file', $root.'/'.$sourceFile);

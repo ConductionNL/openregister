@@ -69,23 +69,6 @@ class ManualEntityChunkMatches {
 	) {
 	}//end __construct()
 
-	/**
-	 * The matches finder over a manual entity call's chunk reader, matcher and organisation resolver.
-	 *
-	 * @param ManualEntityCatalogue $catalogue The chunk reader and the chunk text matcher.
-	 * @param ManualEntityContext   $context   The resolver that names a new entity's organisation.
-	 *
-	 * @return self
-	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md
-	 */
-	public static function of(ManualEntityCatalogue $catalogue, ManualEntityContext $context): self {
-		return new self(
-			chunkMapper: $catalogue->chunkMapper,
-			matcher: $catalogue->matcher,
-			entityOrganisation: $context->entityOrganisation
-		);
-	}//end of()
 
 	/**
 	 * Run the chunk-aware matcher over the file's extracted chunks.

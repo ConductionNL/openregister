@@ -72,10 +72,6 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskDecisionGuards::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
-#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
-#[UsesClass(\OCA\OpenRegister\Exception\TaskSeparationOfDutiesException::class)]
-#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Task\TaskDecisionGuards::class)]
 class TaskServiceLateAnswerTest extends TestCase {
 
 	private TaskMapper&MockObject $tasks;
