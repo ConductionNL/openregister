@@ -35,7 +35,7 @@ class HandoffAggregateDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAcceptedGroupIsSynced(): void {
-		$port = $this->createMock(originalClassName: HandoffAggregatePort::class);
+		$port = $this->createMock(type: HandoffAggregatePort::class);
 		$port->expects($this->once())->method('deliver')->with(
 			[
 				'group'          => ['client' => 'anker'],
@@ -64,7 +64,7 @@ class HandoffAggregateDeliveryTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingReceiverIsAFailure(): void {
-		$port = $this->createMock(originalClassName: HandoffAggregatePort::class);
+		$port = $this->createMock(type: HandoffAggregatePort::class);
 		$port->method('deliver')->willThrowException(new \RuntimeException('down'));
 
 		$aggregate = new HandoffAggregate(select: [], groupBy: ['client']);

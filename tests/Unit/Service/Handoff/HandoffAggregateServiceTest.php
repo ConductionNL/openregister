@@ -90,13 +90,13 @@ class HandoffAggregateServiceTest extends TestCase {
 		$register = new Register();
 		$register->setId(3);
 
-		$schemas = $this->createMock(originalClassName: SchemaMapperInterface::class);
+		$schemas = $this->createMock(type: SchemaMapperInterface::class);
 		$schemas->method('find')->willReturn($source);
-		$resolver = $this->createMock(originalClassName: SemanticTypeResolverInterface::class);
+		$resolver = $this->createMock(type: SemanticTypeResolverInterface::class);
 		$resolver->method('resolveSchemaByImplements')->willReturn($provider);
 		$resolver->method('findRegisterForSchema')->willReturn($register);
 
-		$this->objectService = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$this->objectService = $this->createMock(type: ObjectOperationsInterface::class);
 		$this->objectService->method('findAll')->willReturnCallback(
 			function (array $config) use ($providerHoldsKey): array {
 				if ($config['schema'] === '7') {
@@ -125,8 +125,8 @@ class HandoffAggregateServiceTest extends TestCase {
 			objects: new HandoffObjectAccess(
 				objectService: $this->objectService,
 				schemaMapper: $schemas,
-				objectMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
-				permissionHandler: ($access ?? $this->createMock(originalClassName: ObjectAccessInterface::class)),
+				objectMapper: $this->createMock(type: MagicMapperInterface::class),
+				permissionHandler: ($access ?? $this->createMock(type: ObjectAccessInterface::class)),
 			),
 			providers: new HandoffProviders(semanticTypeResolver: $resolver, mappingEvaluator: new HandoffMappingEvaluator()),
 		);
@@ -199,7 +199,7 @@ class HandoffAggregateServiceTest extends TestCase {
 	 */
 	public function testACallerWithoutCreatePermissionOnTheProviderChangesNothing(): void {
 		$asked  = null;
-		$access = $this->createMock(originalClassName: ObjectAccessInterface::class);
+		$access = $this->createMock(type: ObjectAccessInterface::class);
 		$access->expects($this->once())->method('checkPermission')->willReturnCallback(
 			static function (mixed $schema, string $action) use (&$asked): void {
 				$asked = [$schema->getId(), $action];

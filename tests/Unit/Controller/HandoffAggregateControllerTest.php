@@ -42,7 +42,7 @@ class HandoffAggregateControllerTest extends TestCase {
 	 * @return HandoffAggregateController
 	 */
 	private function controller(array|\Throwable $outcome): HandoffAggregateController {
-		$service = $this->createMock(originalClassName: HandoffAggregateService::class);
+		$service = $this->createMock(type: HandoffAggregateService::class);
 		if ($outcome instanceof \Throwable) {
 			$service->method('execute')->willThrowException($outcome);
 		} else {
@@ -51,13 +51,13 @@ class HandoffAggregateControllerTest extends TestCase {
 			$service->method('execute')->with($this->callback($named))->willReturn($outcome);
 		}
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(type: IRequest::class);
 		$request->method('getParam')->willReturnMap([['register', null, 'hours'], ['schema', null, 'time-entry']]);
 
 		return new HandoffAggregateController(
 			request: $request,
 			service: $service,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(type: LoggerInterface::class)
 		);
 	}//end controller()
 

@@ -67,7 +67,7 @@ class HandoffAggregateProviderPortTest extends TestCase {
 		$object->setUuid('e-1');
 		$object->setObject(['client' => 'anker', 'status' => 'approved']);
 
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use ($object): array {
 				$this->finds[] = $config;
@@ -90,16 +90,16 @@ class HandoffAggregateProviderPortTest extends TestCase {
 		$register = new Register();
 		$register->setId(3);
 		$providers = new HandoffProviders(
-			semanticTypeResolver: $this->createMock(originalClassName: SemanticTypeResolverInterface::class),
+			semanticTypeResolver: $this->createMock(type: SemanticTypeResolverInterface::class),
 			mappingEvaluator: new HandoffMappingEvaluator()
 		);
 
 		return new HandoffAggregateProviderPort(
 			objects: new HandoffObjectAccess(
 				objectService: $objects,
-				schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class),
-				objectMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
-				permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class),
+				schemaMapper: $this->createMock(type: SchemaMapperInterface::class),
+				objectMapper: $this->createMock(type: MagicMapperInterface::class),
+				permissionHandler: $this->createMock(type: ObjectAccessInterface::class),
 			),
 			request: new HandoffAggregateRequest(register: 'hours', schema: 'time-entry', handoffId: 'time-to-invoice'),
 			aggregate: new HandoffAggregate(select: ['status' => 'approved'], groupBy: ['client'], statusField: 'deliveryStatus'),
