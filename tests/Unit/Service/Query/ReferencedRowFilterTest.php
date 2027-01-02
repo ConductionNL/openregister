@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowFilterTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterParser;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
@@ -58,7 +59,7 @@ class ReferencedRowFilterTest extends TestCase {
 	private function forwardFilter(): RelatedRowFilter {
 		$conditions = [['field' => 'case', 'operator' => 'eq', 'value' => 'case-1']];
 
-		return new RelatedRowFilter('subsidieAanvraag', 'subsidieaanvraag', $conditions, RelatedRowFilter::DIRECTION_FORWARD);
+		return new RelatedRowFilter('subsidieAanvraag', 'subsidieaanvraag', $conditions, new RelatedRowLink(RelatedRowFilter::DIRECTION_FORWARD));
 	}
 
 	private function forwardQuery(): array {

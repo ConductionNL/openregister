@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
 use OCA\OpenRegister\Service\Query\RelatedRowStorage;
@@ -54,8 +55,7 @@ class RelatedRowExistsClauseListTest extends TestCase {
 			schema: '12',
 			foreignKey: 'betrokkenen',
 			conditions: [['field' => 'woonplaats', 'operator' => 'eq', 'value' => 'Zuiddrecht']],
-			direction: RelatedRowFilter::DIRECTION_FORWARD,
-			throughList: $throughList
+			link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD, throughList: $throughList)
 		);
 
 		return (new RelatedRowExistsClause())->render(

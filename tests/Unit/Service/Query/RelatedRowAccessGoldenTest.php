@@ -40,6 +40,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowClauseBatch;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
@@ -147,7 +148,7 @@ class RelatedRowAccessGoldenTest extends TestCase {
 			schema: 'aanvraag',
 			foreignKey: 'subsidieaanvraag',
 			conditions: [['field' => 'case', 'operator' => 'eq', 'value' => 'case-1']],
-			direction: RelatedRowFilter::DIRECTION_FORWARD
+			link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD)
 		);
 	}//end forwardFilter()
 

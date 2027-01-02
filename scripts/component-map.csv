@@ -7756,3 +7756,4 @@ Service/Import/BaseImportWriteMode.php,,Service,,,,,Configuration
 Service/Import/BaseColumnLink.php,,Service,,,,,Configuration
 Service/Query/RelatedRowComparison.php,,Service,,,,,Core
 Service/Query/RelatedRowStorage.php,,Service,,,,,Core
+Service/Query/RelatedRowLink.php,,Service,,,,,Core

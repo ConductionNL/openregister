@@ -133,7 +133,7 @@ final class RelatedRowReferenceFollowing {
 				schema: (string)$referenced->getId(),
 				foreignKey: $reference->property,
 				conditions: [['field' => $reference->field, 'operator' => 'eq', 'value' => null]],
-				direction: RelatedRowFilter::DIRECTION_FORWARD
+				link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD)
 			)
 		);
 	}//end forwardFilter()
@@ -215,9 +215,11 @@ final class RelatedRowReferenceFollowing {
 			schema: $filter->schema,
 			foreignKey: $filter->foreignKey,
 			conditions: $filter->conditions,
-			direction: $filter->direction,
-			throughList: (($config['type'] ?? null) === 'array'),
-			register: ReferenceRegister::of(config: $config)
+			link: new RelatedRowLink(
+				direction: $filter->direction,
+				throughList: (($config['type'] ?? null) === 'array'),
+				register: ReferenceRegister::of(config: $config)
+			)
 		);
 	}//end shapedForProperty()
 }//end class

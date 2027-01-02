@@ -39,6 +39,7 @@ use OCA\OpenRegister\Service\Query\PropertyReadGuard;
 use OCA\OpenRegister\Service\Query\RelatedRowAccess;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowFilterParser;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowLookups;
@@ -270,7 +271,7 @@ class RelatedRowQueryGoldenTest extends TestCase {
 	#[DataProvider('clauses')]
 	public function testTheClauseRendersTheExactSql(string $engine, string $storage, string $direction, string $sql): void {
 		$rendered = (new RelatedRowExistsClause())->render(
-			filter: new RelatedRowFilter('cp', 'caseRef', $this->goldenConditions(storage: $storage), $direction),
+			filter: new RelatedRowFilter('cp', 'caseRef', $this->goldenConditions(storage: $storage), new RelatedRowLink($direction)),
 			subquery: new RelatedRowSubquery(target: new RelatedRowSqlTarget(engine: $engine, table: 'tbl', outerAlias: 't', layout: new RelatedRowStorage(shape: $storage)),
 			inner: new RelatedRowInnerRow(alias: 'r0', accessPredicate: 'r0.o = 1', parameterPrefix: 'p0'))
 		);
