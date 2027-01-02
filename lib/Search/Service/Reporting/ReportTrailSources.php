@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 use InvalidArgumentException;
 
 /**
- * The data of a section whose template reads a trail: the audit trail or the search trail.
+ * The data of a section whose template reads a trail (the audit trail or the search trail) or the NL GOV rule results.
  *
  * Each counter is optional; a template over a trail whose counter is not wired is refused.
  *
@@ -37,10 +37,12 @@ class ReportTrailSources {
 	 *
 	 * @param ReportAuditTrailCounts|null  $auditTrail  Counts a template whose data source is the audit trail.
 	 * @param ReportSearchTrailCounts|null $searchTrail Counts a template whose data source is the search trail.
+	 * @param ReportApiConformanceCounts|null $apiConformance Counts a template whose data source is the NL GOV rule results.
 	 */
 	public function __construct(
 		private readonly ?ReportAuditTrailCounts $auditTrail = null,
 		private readonly ?ReportSearchTrailCounts $searchTrail = null,
+		private readonly ?ReportApiConformanceCounts $apiConformance = null,
 	) {
 	}//end __construct()
 
@@ -59,6 +61,7 @@ class ReportTrailSources {
 		$data = match ($run->source->type) {
 			'auditTrail' => $this->auditTrail?->data(run: $run),
 			'searchTrail' => $this->searchTrail?->data(run: $run),
+			'apiConformance' => $this->apiConformance?->data(run: $run),
 			default => null,
 		};
 
@@ -78,6 +81,7 @@ class ReportTrailSources {
 		return match ($type) {
 			'searchTrail' => 'search trail',
 			'auditTrail' => 'audit trail',
+			'apiConformance' => 'API conformance results',
 			default => $type,
 		};
 	}//end label()

@@ -12,6 +12,7 @@ import axios from '@nextcloud/axios'
 import { mount } from '@vue/test-utils'
 import NlGovConformanceDialog, {
 	groupRules,
+	reportFromDocument,
 	RESULT_ORDER,
 } from './NlGovConformanceDialog.vue'
 
@@ -108,6 +109,70 @@ const report = {
 	counts: { pass: 2, fail: 1, deviation: 1, manual: 1, 'not-probed': 1 },
 }
 
+const COLUMNS = [
+	'id',
+	'title',
+	'level',
+	'result',
+	'findingCount',
+	'findings',
+	'deviation',
+	'ruleset',
+	'probedAt',
+]
+
+/**
+ * The engine's json document of the register template for a report: its rule-list section has one row per rule.
+ *
+ * @param {object} fixture The report
+ * @return {object} The document
+ */
+function engineDocument(fixture) {
+	return {
+		version: 1,
+		generated: fixture.generatedAt,
+		sections: [
+			{
+				key: 'rule-list',
+				type: 'entries',
+				table: {
+					columns: COLUMNS,
+					rows: fixture.rules.map((rule) => [
+						rule.id,
+						rule.title,
+						rule.kind,
+						rule.result,
+						(rule.findings ?? []).length,
+						(rule.findings ?? [])
+							.map((f) => `${f.path}: ${f.message}`)
+							.join('\n'),
+						rule.deviation ?? '',
+						fixture.ruleset,
+						fixture.probedAt ?? '',
+					]),
+				},
+			},
+		],
+	}
+}
+
+const GENERATE_URL = '/gen/apps/openregister/api/reports/generate'
+const PROBE_URL = '/gen/apps/openregister/api/v1/registers/7/oas/conformance/probe'
+
+/**
+ * Answer the engine's generate route with a report and the probe route with an empty body.
+ *
+ * @param {Function} current Returns the report the engine answers with
+ * @return {void}
+ */
+function answerWith(current) {
+	axios.post.mockImplementation((url) =>
+		Promise.resolve({
+			data: url === GENERATE_URL ? engineDocument(current()) : {},
+		}),
+	)
+}
+
 /**
  * Let pending promises settle.
  *
@@ -133,7 +198,38 @@ async function mountDialog() {
 beforeEach(() => {
 	jest.clearAllMocks()
 	getCurrentUser.mockReturnValue({ uid: 'admin', isAdmin: true })
-	axios.get.mockResolvedValue({ data: report })
+	answerWith(() => report)
+})
+
+describe('reportFromDocument', () => {
+	it('turns the rule rows of the engine document into the rules the dialog groups', () => {
+		const shown = reportFromDocument(
+			engineDocument({ ...report, probedAt: '2026-11-25T03:00:00Z' }),
+		)
+
+		expect(shown.ruleset).toBe('2.2.1')
+		expect(shown.generatedAt).toBe('not a date')
+		expect(shown.probedAt).toBe('2026-11-25T03:00:00Z')
+		expect(shown.rules).toHaveLength(6)
+		expect(shown.rules[0]).toMatchObject({
+			id: '/core/semver',
+			kind: 'document',
+			result: 'fail',
+			findings: [{ message: 'info.version: "1.0" is not a semantic version' }],
+		})
+		expect(shown.rules[2].deviation).toBe('The version is negotiated by header')
+		expect(shown.rules[1].deviation).toBeNull()
+	})
+
+	it('shows an empty report for a document without the rule list', () => {
+		expect(reportFromDocument({ sections: [] })).toEqual({
+			ruleset: '',
+			generatedAt: '',
+			probedAt: null,
+			rules: [],
+		})
+		expect(reportFromDocument(null).rules).toEqual([])
+	})
 })
 
 describe('groupRules', () => {
@@ -180,9 +276,13 @@ describe('NlGovConformanceDialog', () => {
 	it('reads the register report and renders it grouped by result', async () => {
 		const wrapper = await mountDialog()
 
-		expect(axios.get).toHaveBeenCalledWith(
-			'/gen/apps/openregister/api/v1/registers/7/oas/conformance',
-		)
+		expect(axios.post).toHaveBeenCalledWith(GENERATE_URL, {
+			templateId: 'nl-gov-conformance-register-report',
+			format: 'json',
+			year: new Date().getFullYear(),
+			fresh: false,
+			parameters: { register: '7' },
+		})
 		expect(wrapper.find('h2').text()).toBe('Dutch API design rules for Zaken')
 		const headings = wrapper
 			.findAll('.or-nlgov__heading')
@@ -224,14 +324,18 @@ describe('NlGovConformanceDialog', () => {
 				},
 			],
 		}
-		axios.post.mockResolvedValue({ data: probed })
+		let current = report
+		answerWith(() => current)
 		const wrapper = await mountDialog()
+		current = probed
 
 		await wrapper.find('[data-testid="nlgov-probe"]').trigger('click')
 		await settle()
 
-		expect(axios.post).toHaveBeenCalledWith(
-			'/gen/apps/openregister/api/v1/registers/7/oas/conformance/probe',
+		expect(axios.post).toHaveBeenCalledWith(PROBE_URL)
+		expect(axios.post).toHaveBeenLastCalledWith(
+			GENERATE_URL,
+			expect.objectContaining({ fresh: true }),
 		)
 		expect(wrapper.find('[data-testid="nlgov-group-fail"]').text()).toContain(
 			'/core/version-header',
@@ -253,7 +357,7 @@ describe('NlGovConformanceDialog', () => {
 	})
 
 	it('says the report could not be read and shows no rules', async () => {
-		axios.get.mockRejectedValue(new Error('503'))
+		axios.post.mockRejectedValue(new Error('503'))
 		const wrapper = await mountDialog()
 
 		expect(wrapper.find('.note').text()).toBe(
@@ -263,8 +367,8 @@ describe('NlGovConformanceDialog', () => {
 	})
 
 	it('keeps the report when a probe fails and says so', async () => {
-		axios.post.mockRejectedValue(new Error('403'))
 		const wrapper = await mountDialog()
+		axios.post.mockRejectedValue(new Error('403'))
 
 		await wrapper.find('[data-testid="nlgov-probe"]').trigger('click')
 		await settle()

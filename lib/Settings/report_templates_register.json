@@ -676,6 +676,43 @@
         "@self": {
           "register": "report-templates",
           "schema": "report-templates",
+          "slug": "nl-gov-conformance-report"
+        },
+        "name": "NL GOV API conformance report",
+        "slug": "nl-gov-conformance-report",
+        "description": "How well the API documents of the registers follow the Dutch API design rules: the count per result and every rule with its result and findings.",
+        "app": "openregister",
+        "dataSource": { "type": "apiConformance" },
+        "formats": ["pdf", "ods", "xlsx", "csv", "html"],
+        "sections": [
+          { "key": "rules", "title": "Rules judged", "type": "total" },
+          { "key": "results", "title": "Rules per result", "type": "grouped", "groupBy": "result" },
+          { "key": "rule-list", "title": "Rules", "type": "entries", "columns": ["id", "title", "level", "result", "findingCount", "findings", "deviation", "ruleset", "probedAt"] }
+        ]
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "nl-gov-conformance-register-report"
+        },
+        "name": "NL GOV API conformance report of one register",
+        "slug": "nl-gov-conformance-register-report",
+        "description": "The conformance report of the API document of one register: the count per result and every rule with its result and findings.",
+        "app": "openregister",
+        "parameters": [{ "name": "register", "type": "string", "required": true }],
+        "dataSource": { "type": "apiConformance", "filters": { "register": { "$param": "register" } } },
+        "formats": ["pdf", "ods", "xlsx", "csv", "html"],
+        "sections": [
+          { "key": "rules", "title": "Rules judged", "type": "total" },
+          { "key": "results", "title": "Rules per result", "type": "grouped", "groupBy": "result" },
+          { "key": "rule-list", "title": "Rules", "type": "entries", "columns": ["id", "title", "level", "result", "findingCount", "findings", "deviation", "ruleset", "probedAt"] }
+        ]
+      },
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
           "slug": "processing-purpose-report"
         },
         "name": "Processing purpose report",

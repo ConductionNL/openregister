@@ -25,7 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Oas;
 
 use DateTime;
 use DateTimeZone;
-use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
+use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
 use OCA\OpenRegister\Service\Oas\NlGovConformanceService;
 use OCA\OpenRegister\Service\Oas\NlGovFindings;
 use OCA\OpenRegister\Service\Oas\NlGovResponseProbe;
@@ -44,7 +44,7 @@ use PHPUnit\Framework\TestCase;
  * The conformance service builds its report from one generation of the document.
  */
 #[CoversClass(NlGovConformanceService::class)]
-#[UsesClass(NlGovConformanceReport::class)]
+#[UsesClass(ApiConformanceRows::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]
 #[UsesClass(NlGovFindings::class)]
 #[UsesClass(OasValidationReport::class)]

@@ -102,7 +102,7 @@ class NlGovConformanceService {
 	private function build(?array $probe): array {
 		$generatedAt = $this->time->getDateTime('now', new DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM);
 
-		return (new NlGovConformanceReport(generatedAt: $generatedAt))->build(
+		return (new ApiConformanceRows(generatedAt: $generatedAt))->build(
 			report: $this->oasService->getLastValidationReport(),
 			probe: $probe
 		);

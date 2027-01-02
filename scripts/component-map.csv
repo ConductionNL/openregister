@@ -1484,6 +1484,7 @@ Files/Service/File/PdfSanitizationReport.php,29,Files,Files,Files/Service/File/P
 Files/Service/File/PdfSanitizationResult.php,10,Files,Files,Files/Service/File/PdfSanitizationResult.php,0,,Files
 Files/Service/FileTextFacade.php,171,Files,Files,Files/Service/FileTextFacade.php,0,,Files
 Files/Service/NoteReplies.php,73,Files,Files,Files/Service/NoteReplies.php,0,,Files
+Kernel/Contracts/ApiConformanceRowsInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/ObjectVectorizerInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/SchemaConfigurationCheckInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/StructurePreservation.php,35,Kernel,Kernel,Kernel/Contracts/StructurePreservation.php,0,427,Kernel
@@ -2240,6 +2241,7 @@ Search/Service/Reporting/ReportRenderService.php,153,Search,Search,Search/Servic
 Search/Service/Reporting/ReportPeriod.php,40,Search,Search,Search/Service/Reporting/ReportPeriod.php,0,,Search
 Search/Service/Reporting/ReportDateWindow.php,40,Search,Search,Search/Service/Reporting/ReportDateWindow.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailCounts.php,110,Search,Search,Search/Service/Reporting/ReportAuditTrailCounts.php,0,,Search
+Search/Service/Reporting/ReportApiConformanceCounts.php,150,Search,Search,Search/Service/Reporting/ReportApiConformanceCounts.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailEntries.php,95,Search,Search,Search/Service/Reporting/ReportAuditTrailEntries.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailReader.php,20,Search,Search,Search/Service/Reporting/ReportAuditTrailReader.php,0,,Search
 Search/Service/Reporting/ReportAuditTrailScope.php,30,Search,Search,Search/Service/Reporting/ReportAuditTrailScope.php,0,,Search
@@ -6463,8 +6465,9 @@ Service/Task/TaskParty.php,40,Service,Work,Work/Service/Task/TaskParty.php,0,,Pr
 Service/Task/TaskTargetResolver.php,160,Service,Work,Work/Service/Task/TaskTargetResolver.php,0,,Processes
 Kernel/Contracts/CsvCell.php,,Kernel,,,,,Kernel
 Command/ApiConformanceCommand.php,130,Command,Service,Service/Command/ApiConformanceCommand.php,0,,Core
-Service/Oas/NlGovConformanceReport.php,200,Service,Service,Service/Oas/NlGovConformanceReport.php,0,,Core
 Service/Oas/NlGovConformanceService.php,110,Service,Service,Service/Oas/NlGovConformanceService.php,0,,Core
+Service/Oas/ApiConformanceRows.php,60,Service,Service,Service/Oas/ApiConformanceRows.php,0,,Core
+Service/Oas/NlGovConformanceRows.php,60,Service,Service,Service/Oas/NlGovConformanceRows.php,0,,Core
 Service/Oas/NlGovResponseProbe.php,380,Service,Service,Service/Oas/NlGovResponseProbe.php,0,,Core
 Service/Resolver/Exception/ResolverConfigException.php,,Service,,,,,Core
 Service/Resolver/Exception/ResolverConfigKey.php,,Service,,,,,Kernel

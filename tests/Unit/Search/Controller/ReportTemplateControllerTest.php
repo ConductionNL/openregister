@@ -212,6 +212,17 @@ class ReportTemplateControllerTest extends TestCase {
 		$this->assertSame(self::JSON_REPORT['sections'][1], $second->getData());
 	}//end testASecondReadWithinTheCacheLifetimeIsServedFromTheReportCache()
 
+	public function testAFreshReadRendersAgainAndRefreshesTheKeptRender(): void {
+		$params = ['templateId' => 'abc', 'year' => '2026', 'format' => 'json'];
+		$this->controller($params)->generate();
+		$fresh = $this->controller($params + ['fresh' => 'true'])->generate();
+		$after = $this->controller($params)->generate();
+
+		$this->assertSame(2, $this->renders);
+		$this->assertSame('fresh', $fresh->getHeaders()['X-OR-Cache']);
+		$this->assertSame('hit', $after->getHeaders()['X-OR-Cache']);
+	}//end testAFreshReadRendersAgainAndRefreshesTheKeptRender()
+
 	public function testAnotherReaderIsNeverServedTheFirstReadersRender(): void {
 		$params = ['templateId' => 'abc', 'year' => '2026', 'format' => 'json'];
 		$this->controller($params, null, null, $seen, 'alice')->generate();

@@ -34,10 +34,10 @@ final class ReportSectionSource {
 	 *
 	 * @var array<int, string>
 	 */
-	public const TYPES = ['objects', 'auditTrail', 'searchTrail'];
+	public const TYPES = ['objects', 'auditTrail', 'searchTrail', 'apiConformance'];
 
 	/**
-	 * What the section counts: `objects`, `auditTrail` or `searchTrail`.
+	 * What the section counts: `objects`, `auditTrail`, `searchTrail` or `apiConformance`.
 	 *
 	 * @var string
 	 */

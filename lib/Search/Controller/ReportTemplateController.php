@@ -131,7 +131,8 @@ class ReportTemplateController extends Controller {
 	}//end render()
 
 	/**
-	 * The json report, or the one section asked for, from the report cache when it holds it.
+	 * The json report, or the one section asked for, from the report cache when it holds it
+	 * (a `fresh` request skips the read and refreshes the kept render).
 	 *
 	 * @param array<string, mixed> $template The bound template.
 	 * @param ReportPeriod         $period   The period.
@@ -141,11 +142,12 @@ class ReportTemplateController extends Controller {
 	 * @throws \JsonException When the render is not valid json.
 	 */
 	private function jsonAnswer(array $template, ReportPeriod $period): JSONResponse {
-		$key = $this->cache->key(template: $template, period: $period);
-		$document = $this->cache->get(key: $key);
-		$state = 'hit';
+		$key      = $this->cache->key(template: $template, period: $period);
+		$fresh    = filter_var($this->request->getParam(key: 'fresh', default: false), FILTER_VALIDATE_BOOLEAN);
+		$document = ($fresh === true) ? null : $this->cache->get(key: $key);
+		$state    = 'hit';
 		if ($document === null) {
-			$state = 'miss';
+			$state = ($fresh === true) ? 'fresh' : 'miss';
 			$rendered = $this->generator->generate(template: $template, period: $period, format: 'json');
 			$document = json_decode($rendered['bytes'], true, 512, JSON_THROW_ON_ERROR);
 			$this->cache->set(key: $key, document: $document);

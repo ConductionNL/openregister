@@ -19,7 +19,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Command;
 
 use OCA\OpenRegister\Command\ApiConformanceCommand;
-use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
+use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
 use OCA\OpenRegister\Service\Oas\NlGovConformanceService;
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
 use OCA\OpenRegister\Service\Oas\OasValidationReport;
@@ -36,7 +36,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * @spec openspec/specs/oas-validation/spec.md
  */
 #[CoversClass(ApiConformanceCommand::class)]
-#[UsesClass(NlGovConformanceReport::class)]
+#[UsesClass(ApiConformanceRows::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]
 #[UsesClass(OasValidationReport::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
@@ -48,7 +48,7 @@ class ApiConformanceCommandTest extends TestCase {
 	 * @return array<string, mixed>
 	 */
 	private static function report(): array {
-		return (new NlGovConformanceReport(generatedAt: '2026-11-24T12:00:00+00:00'))->build(report: new OasValidationReport(), probe: null);
+		return (new ApiConformanceRows(generatedAt: '2026-11-24T12:00:00+00:00'))->build(report: new OasValidationReport(), probe: null);
 	}
 
 	public function testItPrintsOneLinePerRuleAndExitsZero(): void {

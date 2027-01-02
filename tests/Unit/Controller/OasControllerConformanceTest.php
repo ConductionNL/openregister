@@ -21,7 +21,7 @@ namespace OCA\OpenRegister\Tests\Unit\Controller;
 use DateTime;
 use OCA\OpenRegister\Controller\OasController;
 use OCA\OpenRegister\Controller\Support\OasControllerServices;
-use OCA\OpenRegister\Service\Oas\NlGovConformanceReport;
+use OCA\OpenRegister\Service\Oas\ApiConformanceRows;
 use OCA\OpenRegister\Service\Oas\NlGovConformanceService;
 use OCA\OpenRegister\Service\Oas\NlGovResponseProbe;
 use OCA\OpenRegister\Service\Oas\NlGovRuleCatalogue;
@@ -45,7 +45,7 @@ use ReflectionMethod;
 #[CoversClass(OasController::class)]
 #[CoversClass(NlGovConformanceService::class)]
 #[UsesClass(OasControllerServices::class)]
-#[UsesClass(NlGovConformanceReport::class)]
+#[UsesClass(ApiConformanceRows::class)]
 #[UsesClass(NlGovRuleCatalogue::class)]
 #[UsesClass(OasValidationReport::class)]
 class OasControllerConformanceTest extends TestCase {
