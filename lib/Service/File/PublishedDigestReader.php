@@ -46,14 +46,14 @@ class PublishedDigestReader {
 	/**
 	 * Constructor.
 	 *
-	 * @param FileDigestMapper       $digests The digest records.
-	 * @param PublishedDigestService $service Compares a file with its record, and reads the row that sealed it.
+	 * @param FileDigestMapper         $digests The digest records.
+	 * @param PublishedDigestInterface $service Compares a file with its record, and reads the row that sealed it.
 	 *
 	 * @spec openspec/specs/file-actions/spec.md#requirement-a-published-file-is-checked-against-its-digest-when-it-is-read-req-pfd-002
 	 */
 	public function __construct(
 		private readonly FileDigestMapper $digests,
-		private readonly PublishedDigestService $service,
+		private readonly PublishedDigestInterface $service,
 	) {
 	}//end __construct()
 

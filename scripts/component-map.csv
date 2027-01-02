@@ -2958,6 +2958,7 @@ Service/File/ManagedFolderPaths.php,,Service,,,,,Core
 Service/File/ObjectFilesArchive.php,,Service,,,,,Files
 Service/File/ObjectFilesZip.php,,Service,,,,,Files
 Service/File/PublishedDigestService.php,,Service,,,,,Files
+Service/File/PublishedDigestInterface.php,,Service,,,,,Files
 Service/File/PublishedDigestTrail.php,,Service,,,,,Files
 Service/File/ReadFileHandler.php,148,Service,Service,Service/File/ReadFileHandler.php,0,181,Files
 Service/File/RegisterFilesShare.php,263,Service,Service,Service/File/RegisterFilesShare.php,0,,Core

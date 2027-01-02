@@ -33,7 +33,7 @@ use Throwable;
 /**
  * Writes and reads a publication's audit seal and its files metadata stamp.
  *
- * PublishedDigestService decides when; this class knows how. Its writes run
+ * PublishedDigestInterface decides when; this class knows how. Its writes run
  * inside the service's publication transaction, so a failure here rolls the
  * publication back.
  *
@@ -88,7 +88,7 @@ class PublishedDigestTrail {
 		try {
 			$this->auditSeal->sealObjectLine(
 				object: $object,
-				action: PublishedDigestService::ACTION,
+				action: PublishedDigestInterface::ACTION,
 				fields: self::sealedFields(record: $record),
 				uuid: (string)$record->getAuditTrailUuid()
 			);
@@ -153,7 +153,7 @@ class PublishedDigestTrail {
 	public function recordMismatch(ObjectEntity $object, FileDigest $record, string $current): void {
 		$this->auditSeal->sealObjectLine(
 			object: $object,
-			action: PublishedDigestService::MISMATCH_ACTION,
+			action: PublishedDigestInterface::MISMATCH_ACTION,
 			fields: [
 				'fileId' => $record->getFileId(),
 				'objectUuid' => $record->getObjectUuid(),
@@ -177,7 +177,7 @@ class PublishedDigestTrail {
 	 */
 	public function stampMetadata(int $fileId, string $sha256): void {
 		$metadata = $this->metadataManager->getMetadata($fileId, true);
-		$metadata->setString(PublishedDigestService::METADATA_KEY, $sha256);
+		$metadata->setString(PublishedDigestInterface::METADATA_KEY, $sha256);
 		$this->metadataManager->saveMetadata($metadata);
 	}//end stampMetadata()
 
@@ -197,11 +197,11 @@ class PublishedDigestTrail {
 			return;
 		}
 
-		if ($metadata->hasKey(PublishedDigestService::METADATA_KEY) === false) {
+		if ($metadata->hasKey(PublishedDigestInterface::METADATA_KEY) === false) {
 			return;
 		}
 
-		$metadata->unset(PublishedDigestService::METADATA_KEY);
+		$metadata->unset(PublishedDigestInterface::METADATA_KEY);
 		$this->metadataManager->saveMetadata($metadata);
 	}//end removeMetadata()
 }//end class

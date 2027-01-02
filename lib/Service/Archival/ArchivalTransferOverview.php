@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Archival;
 
-use OCA\OpenRegister\Service\Edepot\TransferListService;
+use OCA\OpenRegister\Service\Edepot\TransferListServiceInterface;
 use OCA\OpenRegister\Service\Edepot\TransferRecordService;
 use OCP\IL10N;
 
@@ -132,13 +132,13 @@ class ArchivalTransferOverview {
 	 */
 	private function transferStatusLabel(string $status): string {
 		return match ($status) {
-			TransferListService::STATUS_IN_REVIEW => $this->l10n->t('Awaiting approval'),
-			TransferListService::STATUS_APPROVED => $this->l10n->t('Approved'),
-			TransferListService::STATUS_REJECTED => $this->l10n->t('Rejected'),
-			TransferListService::STATUS_IN_PROGRESS => $this->l10n->t('Transferring'),
-			TransferListService::STATUS_COMPLETED => $this->l10n->t('Transferred'),
-			TransferListService::STATUS_PARTIALLY_FAILED => $this->l10n->t('Partly failed'),
-			TransferListService::STATUS_FAILED => $this->l10n->t('Failed'),
+			TransferListServiceInterface::STATUS_IN_REVIEW => $this->l10n->t('Awaiting approval'),
+			TransferListServiceInterface::STATUS_APPROVED => $this->l10n->t('Approved'),
+			TransferListServiceInterface::STATUS_REJECTED => $this->l10n->t('Rejected'),
+			TransferListServiceInterface::STATUS_IN_PROGRESS => $this->l10n->t('Transferring'),
+			TransferListServiceInterface::STATUS_COMPLETED => $this->l10n->t('Transferred'),
+			TransferListServiceInterface::STATUS_PARTIALLY_FAILED => $this->l10n->t('Partly failed'),
+			TransferListServiceInterface::STATUS_FAILED => $this->l10n->t('Failed'),
 			default => $status,
 		};
 	}//end transferStatusLabel()
@@ -153,10 +153,10 @@ class ArchivalTransferOverview {
 	 * @spec openspec/specs/archival-destruction-workflow/spec.md#requirement-the-archiving-work-has-one-overview-read-req-aov-001
 	 */
 	public function facts(array $transfers): array {
-		$completed = $this->firstTransferIn(transfers: $transfers, statuses: [TransferListService::STATUS_COMPLETED]);
+		$completed = $this->firstTransferIn(transfers: $transfers, statuses: [TransferListServiceInterface::STATUS_COMPLETED]);
 		$failed = $this->firstTransferIn(
 			transfers: $transfers,
-			statuses: [TransferListService::STATUS_FAILED, TransferListService::STATUS_PARTIALLY_FAILED]
+			statuses: [TransferListServiceInterface::STATUS_FAILED, TransferListServiceInterface::STATUS_PARTIALLY_FAILED]
 		);
 
 		return [
