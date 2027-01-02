@@ -2503,3 +2503,4 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T13:23:59Z cx-4 run-end 37m reason:other: review queue empty for this worker and the next story step (#23723) does not fit the time left stories:ConductionNL/openregister#23745,ConductionNL/openregister#23723
 - 2027-01-02T13:15:26Z cx-8 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:26:14Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:33:20Z cx-2 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
