@@ -77,12 +77,12 @@ class DeclaredProviderDecisions {
 	 */
 	private const FROM = [
 		self::APPROVE => [
-			DeclaredProviderResolver::STATUS_PENDING,
-			DeclaredProviderResolver::STATUS_REJECTED,
-			DeclaredProviderResolver::STATUS_REVOKED,
+			DeclaredProviderStatus::PENDING,
+			DeclaredProviderStatus::REJECTED,
+			DeclaredProviderStatus::REVOKED,
 		],
-		self::REJECT  => [DeclaredProviderResolver::STATUS_PENDING],
-		self::REVOKE  => [DeclaredProviderResolver::STATUS_ADMITTED],
+		self::REJECT  => [DeclaredProviderStatus::PENDING],
+		self::REVOKE  => [DeclaredProviderStatus::ADMITTED],
 	];
 
 	/**

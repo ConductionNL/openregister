@@ -48,42 +48,42 @@ class DeclaredProviderResolver {
 	 *
 	 * @var string
 	 */
-	public const STATUS_ADMITTED = 'admitted';
+	public const STATUS_ADMITTED = DeclaredProviderStatus::ADMITTED;
 
 	/**
 	 * Waiting for an administrator decision on the current digest.
 	 *
 	 * @var string
 	 */
-	public const STATUS_PENDING = 'pending';
+	public const STATUS_PENDING = DeclaredProviderStatus::PENDING;
 
 	/**
 	 * Rejected by an administrator on the current digest.
 	 *
 	 * @var string
 	 */
-	public const STATUS_REJECTED = 'rejected';
+	public const STATUS_REJECTED = DeclaredProviderStatus::REJECTED;
 
 	/**
 	 * Revoked by an administrator on the current digest.
 	 *
 	 * @var string
 	 */
-	public const STATUS_REVOKED = 'revoked';
+	public const STATUS_REVOKED = DeclaredProviderStatus::REVOKED;
 
 	/**
 	 * The declaring file failed validation.
 	 *
 	 * @var string
 	 */
-	public const STATUS_INVALID = 'invalid';
+	public const STATUS_INVALID = DeclaredProviderStatus::INVALID;
 
 	/**
 	 * No enabled app declares the identifier.
 	 *
 	 * @var string
 	 */
-	public const STATUS_UNKNOWN = 'unknown';
+	public const STATUS_UNKNOWN = DeclaredProviderStatus::UNKNOWN;
 
 	/**
 	 * Decision statuses an approval record may carry, mapped to the admission state they give.
