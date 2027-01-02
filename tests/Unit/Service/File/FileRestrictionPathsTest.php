@@ -28,6 +28,7 @@ use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Files\Service\File\FileAuditHandler;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Files\Service\File\FileReadScope;
 use OCA\OpenRegister\Files\Service\File\FileReadScopeRules;
@@ -246,10 +247,7 @@ class FileRestrictionPathsTest extends TestCase {
 		$container->method('get')->willReturn($this->guard(admitted: false));
 		$this->fileService->method('getFiles')->willReturn([$this->restricted]);
 		$handler = new FilePublishingHandler(
-			$this->createMock(MagicMapper::class),
-			$this->createMock(FileMapper::class),
-			new NullLogger(),
-			$container,
+			new FilePublishingBasics($this->createMock(MagicMapper::class), $this->createMock(FileMapper::class), new NullLogger(), $container),
 			$this->passThroughDigests()
 		);
 		$handler->setFileService($this->fileService);
@@ -275,10 +273,7 @@ class FileRestrictionPathsTest extends TestCase {
 			}
 		);
 		$handler = new FilePublishingHandler(
-			$this->createMock(MagicMapper::class),
-			$this->createMock(FileMapper::class),
-			new NullLogger(),
-			$container,
+			new FilePublishingBasics($this->createMock(MagicMapper::class), $this->createMock(FileMapper::class), new NullLogger(), $container),
 			$this->passThroughDigests()
 		);
 		$handler->setFileService($this->fileService);

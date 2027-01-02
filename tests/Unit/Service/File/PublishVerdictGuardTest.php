@@ -32,6 +32,7 @@ use OCA\OpenRegister\Exception\RedactionNotPublishableException;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
@@ -115,7 +116,7 @@ class PublishVerdictGuardTest extends TestCase {
 		$fileService->method('getFile')->willReturn($file);
 		$fileService->method('getUser')->willReturn($user);
 
-		$handler = new FilePublishingHandler($this->createMock(MagicMapper::class), $fileMapper, $this->createMock(LoggerInterface::class), $container, $this->passThroughDigests());
+		$handler = new FilePublishingHandler(new FilePublishingBasics($this->createMock(MagicMapper::class), $fileMapper, $this->createMock(LoggerInterface::class), $container), $this->passThroughDigests());
 		$handler->setFileService($fileService);
 
 		$object = new ObjectEntity();
