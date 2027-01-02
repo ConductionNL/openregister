@@ -33,29 +33,61 @@ use OCP\IDBConnection;
 final class FlowSelection {
 
 	/**
+	 * Restrict to one owning app id.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $app;
+
+	/**
+	 * Restrict to one OpenBuild virtual-app slug.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $applicationSlug;
+
+	/**
+	 * Restrict to one organisation uuid.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $organisation;
+
+	/**
+	 * Restrict to one flow slug.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $slug;
+
+	/**
+	 * Restrict to the flows of one configuration.
+	 *
+	 * @var string|null
+	 */
+	public readonly string|null $configuration;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string|null $app             Restrict to one owning app id.
-	 * @param string|null $applicationSlug Restrict to one OpenBuild virtual-app slug.
-	 * @param string|null $organisation    Restrict to one organisation uuid.
-	 * @param bool|null   $enabled         Restrict to enabled or disabled flows.
-	 * @param FlowViewer|null $viewer       Restrict to the flows this caller may see; null for no restriction.
-	 * @param bool        $sharedOnly      Only flows shared with the viewer, not their own.
-	 * @param string|null $slug            Restrict to one flow slug.
-	 * @param string|null $configuration   Restrict to the flows of one configuration.
+	 * @param FlowColumns     $columns    The app, virtual-app slug, organisation, flow slug and configuration to restrict to.
+	 * @param bool|null       $enabled    Restrict to enabled or disabled flows.
+	 * @param FlowViewer|null $viewer     Restrict to the flows this caller may see; null for no restriction.
+	 * @param bool            $sharedOnly Only flows shared with the viewer, not their own.
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
 	 */
 	public function __construct(
-		public readonly string|null $app = null,
-		public readonly string|null $applicationSlug = null,
-		public readonly string|null $organisation = null,
+		public readonly FlowColumns $columns = new FlowColumns(),
 		public readonly bool|null $enabled = null,
 		public readonly FlowViewer|null $viewer = null,
 		public readonly bool $sharedOnly = false,
-		public readonly string|null $slug = null,
-		public readonly string|null $configuration = null,
 	) {
+		$this->app             = $columns->app;
+		$this->applicationSlug = $columns->applicationSlug;
+		$this->organisation    = $columns->organisation;
+		$this->slug            = $columns->slug;
+		$this->configuration   = $columns->configuration;
 	}//end __construct()
 
 	/**
@@ -66,15 +98,7 @@ final class FlowSelection {
 	 * @spec openspec/specs/flow-storage/spec.md
 	 */
 	public function columnValues(): array {
-		$values = [
-			'app' => $this->app,
-			'application_slug' => $this->applicationSlug,
-			'organisation' => $this->organisation,
-			'slug' => $this->slug,
-			'configuration' => $this->configuration,
-		];
-
-		return array_filter($values, static fn (?string $value): bool => $value !== null && $value !== '');
+		return $this->columns->values();
 	}//end columnValues()
 
 	/**
