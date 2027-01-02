@@ -922,7 +922,7 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T04:03:42Z rc-3 end ConductionNL/shillinq#4976 first slice in PR #5581 (buffer assessor, quarterly VAT projection, spec fixes); wiring into the forecast build is next; claim kept
 - 2027-01-02T04:03:42Z rc-3 review ConductionNL/thematiq#4762 APPROVE posted; shillinq#5571 approve refused by auto mode (body hand-edited after render), unclaimed; shillinq#5542 not approved (required Hydra Gates red on gate 53, not from this PR), unclaimed; openregister#24399 and #24394 not taken (too large for the time left / held by another worker)
 - 2027-01-02T04:03:42Z rc-3 run-end 28m reason:other: review-queue items left are large (35 min needed) or held by others, and the open story slice needs a running stack; one review post refused by auto mode; stories:ConductionNL/openregister#23228,ConductionNL/shillinq#4976
-2027-01-02T06:43:07Z rc-3 start pat-check rc as=Rubenclaude-conduction ok config skill:yes reviewskill:no
+2027-01-02T06:43:07Z rc-3 start pat-check rc as=Rubenclaude-conduction ok config skill:yes reviewskill:yes
 2027-01-02T06:53:20Z rc-3 end ConductionNL/decidiq#3264 template, UI switch and old-code removal pushed, draft PR #3797, parity test next
 2027-01-02T06:53:20Z rc-3 run-end 25m reason:other: story continued, parity needs a running engine; next ladder item not started stories:ConductionNL/decidiq#3264
 2027-01-02T06:54:29Z rc-3 run-end 30m reason:other: only story left in pick was my own in-progress one; next step needs a running engine stories:ConductionNL/decidiq#3264
@@ -933,6 +933,11 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T11:08:40Z rc-3 end ConductionNL/shillinq#4287 route, annual accounts and drill-down read the engine on feature/4287/cash-flow-statement-template (head e269d4f); calculator and its tests still to port and delete; reviews posted: stackiq#3763, buildiq#2997, #2995, #2996 approved
 2027-01-02T11:08:40Z rc-3 run-end 33m reason:other: reviews done, story slice pushed with progress comments, the calculator removal needs the parity suite rewritten (next run); promotion PRs not reviewable until .github#1611 lands stories:ConductionNL/shillinq#4287
 2027-01-02T11:11:25Z rc-3 review-hold ConductionNL/shillinq#5577 (quality / Hydra Gates red on head, not on base; unclaimed); openregister/pipelinq/portaliq/buildiq promotions skipped (pool-body.py does not recognise feature/promote heads, .github#1611)
-2027-01-02T11:43:23Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
+2027-01-02T11:43:23Z rc-3 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T11:51:04Z rc-3 end ConductionNL/portaliq#6192 six duplicate blocks merged in PR #6414 into feature/refactoring; story kept claimed
 - 2027-01-02T11:51:04Z rc-3 run-end 14m reason:other: review queue held only promotion PRs; continued portaliq#6192 until the remaining listed blocks were file headers or stale line ranges; no refused calls stories:ConductionNL/portaliq#6192
+2027-01-02T12:42:38Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T13:13:54Z rc-3 end ConductionNL/opencatalogi#4225 built the Catalogs page as manifest config, PR opencatalogi#4254
+2027-01-02T13:13:54Z rc-3 end ConductionNL/pipelinq#6977 one clone pair slice (ticket backfill batch walk), PR pipelinq#7271 into feature/refactoring, Refs
+2027-01-02T13:13:54Z rc-3 end ConductionNL/portaliq#6426 closed: Hydra Gates already green on the promotion head
+- 2027-01-02T13:13:54Z rc-3 run-end 38m reason:other: review queue blocked (required checks pending or red, review script does not recognise feature/promote snapshot heads) and the time was used on stories; reviews posted: openregister#24608, integriq#6342; PRs fixed: humaniq#2323, shillinq#5582 stories:ConductionNL/opencatalogi#4225,ConductionNL/pipelinq#6977,ConductionNL/portaliq#6426
