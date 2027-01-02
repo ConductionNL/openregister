@@ -846,8 +846,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 	 */
 	private function assertRegisterAccessible(mixed $registerId): void {
 		try {
-			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
-			$this->registerMapper->find($registerId, _multitenancy: true, _rbac: false);
+			$this->registerMapper->find($registerId, _multitenancy: true);
 		} catch (\Throwable $e) {
 			throw new InvalidArgumentException('Register not found or not accessible.');
 		}
@@ -866,8 +865,7 @@ class ScheduledReportService implements ScheduledReportsInterface {
 		$schemaId = $this->coerceNullableInt(value: ($data['schemaId'] ?? null));
 		if ($schemaId !== null) {
 			try {
-				// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
-				$this->schemaMapper->find($schemaId, _multitenancy: true, _rbac: false);
+				$this->schemaMapper->find($schemaId, _multitenancy: true);
 			} catch (\Throwable $e) {
 				throw new InvalidArgumentException('Schema not found or not accessible.');
 			}

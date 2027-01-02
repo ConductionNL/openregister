@@ -75,7 +75,6 @@ final class ReadRbacPlumbingCallersTest extends TestCase {
 			"lib/Service/RegisterScopedSchemaResolver.php" => ["lib/Service/RegisterScopedSchemaResolver.php"],
 			"lib/Service/Registry/RegistryUpdateTargetGuard.php" => ["lib/Service/Registry/RegistryUpdateTargetGuard.php"],
 			"lib/Service/Rules/AdministeredValidationEnforcer.php" => ["lib/Service/Rules/AdministeredValidationEnforcer.php"],
-			"lib/Service/ScheduledReportService.php" => ["lib/Service/ScheduledReportService.php"],
 			"lib/Service/Schema/SchemaRevalidationService.php" => ["lib/Service/Schema/SchemaRevalidationService.php"],
 			"lib/Service/SchemaMagicTables.php" => ["lib/Service/SchemaMagicTables.php"],
 			"lib/Service/Schemas/ReferenceFilterOperandGuard.php" => ["lib/Service/Schemas/ReferenceFilterOperandGuard.php"],
