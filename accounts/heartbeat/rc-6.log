@@ -2418,3 +2418,5 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction verdict=N
 - 2027-01-01T23:36:31Z rc-6 run-end 40m reason:other: ran the ladder to the end of what time allowed (reviews done, one story slice built, time used) stories:ConductionNL/thematiq#4652
 2027-01-02T02:04:09Z rc-6 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T02:15:54Z rc-6 end ConductionNL/nextcloud-vue#3699 library options already on development; WBSO row needs decision, labelled needs-ruben
+2027-01-02T02:29:34Z rc-6 end ConductionNL/learniq#4668 PR learniq#4700 opened (verify 404 + public page route)
+- 2027-01-02T02:32:48Z rc-6 run-end 30m reason:other: GitHub secondary search rate limit after five stories; stories:ConductionNL/learniq#4668 (PR #4700),ConductionNL/nextcloud-vue#3699 (needs-ruben),ConductionNL/dossiq#11270,ConductionNL/keepiq#3273,ConductionNL/shillinq#5523 (released with notes)
