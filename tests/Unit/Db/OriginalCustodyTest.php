@@ -36,6 +36,7 @@ use OCA\OpenRegister\Db\OriginalCustody;
 use OCA\OpenRegister\Db\OriginalCustodyMapper;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileReadRestrictionInterface;
+use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyFiles;
 use OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService;
 use OCA\OpenRegister\Service\Anonymisation\RedactionVerdictStore;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
@@ -62,6 +63,7 @@ use RuntimeException;
  * The original's custody on publication, and its statement.
  */
 #[CoversClass(\OCA\OpenRegister\Service\Anonymisation\OriginalCustodyService::class)]
+#[UsesClass(OriginalCustodyFiles::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\FilePublishingHandler::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Settings\FileSettingsHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Settings\ReviewDefaultSetting::class)]
@@ -153,9 +155,8 @@ class OriginalCustodyTest extends TestCase {
 		return new OriginalCustodyService(
 			custody: $mapper,
 			settings: $this->settings(retention: $retention),
-			rootFolder: $root,
-			time: $time,
-			logger: $this->createMock(LoggerInterface::class)
+			files: new OriginalCustodyFiles(rootFolder: $root, logger: $this->createMock(LoggerInterface::class)),
+			time: $time
 		);
 	}//end service()
 
