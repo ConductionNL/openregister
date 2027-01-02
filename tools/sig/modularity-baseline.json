@@ -988,6 +988,7 @@
   "lib/Kernel/Contracts/Value/ObjectPatch.php",
   "lib/Kernel/Contracts/Value/ObjectSaveOptions.php",
   "lib/Kernel/Contracts/Value/ObjectValidationVerdict.php",
+  "lib/Kernel/Contracts/Value/PlannedAccountsCheck.php",
   "lib/Kernel/Contracts/Value/RepositorySearchPage.php",
   "lib/Kernel/Contracts/Value/SaveActor.php",
   "lib/Kernel/Contracts/Value/SavePolicy.php",
@@ -1122,7 +1123,6 @@
   "lib/Service/Object/PermissionCheck.php",
   "lib/Service/Object/PermissionCheckInterface.php",
   "lib/Service/Object/PermissionCheckOptions.php",
-  "lib/Service/Object/PlannedAccountsCheck.php",
   "lib/Service/Object/SaveObject/ObjectSlugSeedInterface.php",
   "lib/Service/Object/SaveObject/SlugRequest.php",
   "lib/Service/Object/ServerFilledProperty.php",
@@ -1190,10 +1190,10 @@
  "exposed_loc": {
   "Compliance": 245,
   "Configuration": 78,
-  "Core": 3359,
+  "Core": 3353,
   "Files": 70,
   "Integrations": 734,
-  "Kernel": 13342,
+  "Kernel": 13348,
   "Notifications": 288,
   "Platform": 0,
   "Processes": 191,
@@ -1876,6 +1876,7 @@
   "lib/Kernel/Contracts/Value/ObjectPatch.php",
   "lib/Kernel/Contracts/Value/ObjectSaveOptions.php",
   "lib/Kernel/Contracts/Value/ObjectValidationVerdict.php",
+  "lib/Kernel/Contracts/Value/PlannedAccountsCheck.php",
   "lib/Kernel/Contracts/Value/RepositorySearchPage.php",
   "lib/Kernel/Contracts/Value/SaveActor.php",
   "lib/Kernel/Contracts/Value/SavePolicy.php",
@@ -2044,7 +2045,7 @@
   "lib/Support/RegisterSlugAliasesInterface.php",
   "lib/Support/UnknownFilterKeys.php"
  ],
- "kernel_loc": 16290,
+ "kernel_loc": 16296,
  "total_loc": 637791,
  "violation_degree": 0.0023
 }
