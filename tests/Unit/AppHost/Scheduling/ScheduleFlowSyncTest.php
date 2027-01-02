@@ -71,7 +71,7 @@ class ScheduleFlowSyncTest extends TestCase {
 		$membership = $this->createMock(FlowTenantMembershipInterface::class);
 		$membership->expects($this->never())->method('isMember');
 
-		(new ScheduleFlowSync($store, $membership, $this->createMock(ScheduleAuditTrail::class), $refusals, new ScheduleManifestReader()))->apply($release);
+		(new ScheduleFlowSync(new \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowWrites($store, $this->createMock(ScheduleAuditTrail::class)), $membership, $refusals, new ScheduleManifestReader()))->apply($release);
 
 		$this->assertSame(['Schedule #0 is not an object.', 'Schedule "bad" has an unparseable cron expression.'], $reasons);
 	}
@@ -86,6 +86,6 @@ class ScheduleFlowSyncTest extends TestCase {
 		$refusals = $this->createMock(ScheduleRefusals::class);
 		$refusals->expects($this->never())->method('refuse');
 
-		(new ScheduleFlowSync($store, $this->createMock(FlowTenantMembershipInterface::class), $this->createMock(ScheduleAuditTrail::class), $refusals, new ScheduleManifestReader()))->apply($release);
+		(new ScheduleFlowSync(new \OCA\OpenRegister\AppHost\Scheduling\ScheduleFlowWrites($store, $this->createMock(ScheduleAuditTrail::class)), $this->createMock(FlowTenantMembershipInterface::class), $refusals, new ScheduleManifestReader()))->apply($release);
 	}
 }

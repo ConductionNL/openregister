@@ -6141,6 +6141,7 @@ AppHost/Scheduling/ScheduleAuditTrail.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowStore.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowStoreInterface.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleFlowSync.php,,AppHost,,,,,Processes
+AppHost/Scheduling/ScheduleFlowWrites.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ApplicationRegister.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleRefusalReportInterface.php,,AppHost,,,,,Processes
 AppHost/Scheduling/ScheduleRefusals.php,,AppHost,,,,,Processes
@@ -7193,6 +7194,7 @@ AppHost/Scheduling/ScheduleCall.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleCadence.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/IntervalCron.php,,AppHost,,,,,Kernel
 AppHost/Scheduling/ScheduleManifestReader.php,,AppHost,,,,,Integrations
+AppHost/Scheduling/ScheduleStep.php,,AppHost,,,,,Processes
 Service/Delegation/DelegationRequest.php,,Service,,,,,Kernel
 Service/Object/TransitionGate.php,,Service,,,,,Kernel
 Db/MagicMapper/TableQuery.php,,Db,,,,,Core

@@ -43,15 +43,13 @@ final class CompiledScheduleFlow {
 	 * @param ScheduleRelease $release The publish this flow comes from.
 	 * @param string $scheduleId The schedule's id in its manifest.
 	 * @param bool $enabled Whether the schedule is active.
-	 * @param string $cron The cron expression it fires on.
-	 * @param array{type: string, config: array<string, string>} $node The allow-listed step.
+	 * @param ScheduleStep $step The cron expression it fires on and the allow-listed step it runs.
 	 */
 	public function __construct(
 		public readonly ScheduleRelease $release,
 		public readonly string $scheduleId,
 		public readonly bool $enabled,
-		private readonly string $cron,
-		private readonly array $node,
+		private readonly ScheduleStep $step,
 	) {
 	}//end __construct()
 
@@ -95,7 +93,7 @@ final class CompiledScheduleFlow {
 	public function graphMatches(Flow $flow): bool {
 		return $flow->getNodes() === $this->nodes()
 			&& $flow->getEdges() === $this->edges()
-			&& $flow->getCron() === $this->cron;
+			&& $flow->getCron() === $this->step->cron;
 	}//end graphMatches()
 
 	/**
@@ -112,7 +110,7 @@ final class CompiledScheduleFlow {
 		$flow->setApp(Flow::APP_MANIFEST_SCHEDULE);
 		$flow->setApplicationSlug($this->release->applicationUuid());
 		$flow->setTrigger(Flow::TRIGGER_SCHEDULE);
-		$flow->setCron($this->cron);
+		$flow->setCron($this->step->cron);
 		$flow->setNodes($this->nodes());
 		$flow->setEdges($this->edges());
 		$flow->setEnabled($this->enabled);
@@ -129,11 +127,11 @@ final class CompiledScheduleFlow {
 	 * @return array<int, array<string, mixed>> The nodes.
 	 */
 	private function nodes(): array {
-		$trigger = ['cron' => $this->cron, 'runAs' => $this->release->publisher];
+		$trigger = ['cron' => $this->step->cron, 'runAs' => $this->release->publisher];
 
 		return [
 			['id' => 'schedule', 'type' => 'openregister.trigger-schedule', 'config' => $trigger],
-			['id' => 'run', 'type' => $this->node['type'], 'config' => $this->node['config']],
+			['id' => 'run', 'type' => $this->step->node['type'], 'config' => $this->step->node['config']],
 			['id' => 'end', 'type' => 'openregister.end', 'config' => []],
 		];
 	}//end nodes()
