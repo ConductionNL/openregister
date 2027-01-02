@@ -280,8 +280,24 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 		$earlier = $this->providers;
 		$this->providers = [];
 
+		$this->runBuiltinLoader(loader: $this->builtinLoader);
+
+		foreach ($earlier as $provider) {
+			$this->addProvider(provider: $provider);
+		}
+
+	}//end ensureBuiltinsLoaded()
+
+	/**
+	 * Run the built-in loader; a throwing loader is logged, never rethrown.
+	 *
+	 * @param callable $loader The built-in loader.
+	 *
+	 * @return void
+	 */
+	private function runBuiltinLoader(callable $loader): void {
 		try {
-			($this->builtinLoader)();
+			$loader();
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[IntegrationRegistry] built-in loader failed: {message}',
@@ -289,11 +305,7 @@ class IntegrationRegistry implements IntegrationCatalogueInterface, PageWidgetRe
 			);
 		}
 
-		foreach ($earlier as $provider) {
-			$this->addProvider(provider: $provider);
-		}
-
-	}//end ensureBuiltinsLoaded()
+	}//end runBuiltinLoader()
 
 	/**
 	 * Run the lazy leaf loader once, on the first registry read.

@@ -18,6 +18,9 @@ use OCA\OpenRegister\Controller\DeletedController;
 use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
+use OCA\OpenRegister\Controller\Support\DeletedStoreMappers;
+use OCA\OpenRegister\Controller\Support\DeletedStoreObjects;
+use OCA\OpenRegister\Controller\Support\DeletedStoreTrail;
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Kernel\Contracts\Value\DestructionQuery;
@@ -154,11 +157,17 @@ class DeletedControllerSyncFilterTest extends TestCase {
 			$request,
 			new DeletedControllerServices(
 				store: new DeletedStore(
-					objectEntityMapper: $this->objects,
-					registerMapper: $this->registers,
-					auditTrailMapper: $this->audit,
-					deletion: $deletion,
-					schemaMapper: ($this->withSchemaMapper === true ? $this->schemas : null),
+					mappers: new DeletedStoreMappers(
+						objects: new DeletedStoreObjects(
+							objectEntityMapper: $this->objects,
+							registerMapper: $this->registers
+						),
+						trail: new DeletedStoreTrail(
+							auditTrailMapper: $this->audit,
+							schemaMapper: ($this->withSchemaMapper === true ? $this->schemas : null)
+						)
+					),
+					deletion: $deletion
 				),
 				access: new DeletedAccess(
 					authorizer: new DeletedObjectAuthorizer(

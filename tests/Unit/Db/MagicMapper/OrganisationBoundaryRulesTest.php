@@ -15,14 +15,19 @@ use OCA\OpenRegister\Db\MagicMapper\ReadPosture;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\OrganisationContext;
 use OCA\OpenRegister\Service\Query\RelatedRowQueryApplier;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The organisation boundary decisions MagicSearchHandler, MagicMapper and the aggregation runner share.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundaryRules::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSearchAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\ReadPosture::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\OrganisationContext::class)]
 final class OrganisationBoundaryRulesTest extends TestCase {
 
 	/**

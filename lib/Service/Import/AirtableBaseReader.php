@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use InvalidArgumentException;
  * autonumber, button) carry no stored value and are left out. A link field
  * (`multipleRecordLinks`) names its table by `options.linkedTableId`.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+ * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
  */
 final class AirtableBaseReader implements BaseSetReaderInterface {
 
@@ -52,7 +52,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @param BaseExportDocuments|null $documents Reads the export's JSON documents; a fresh one when left out.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	public function __construct(?BaseExportDocuments $documents=null) {
 		$this->documents = ($documents ?? new BaseExportDocuments());
@@ -63,7 +63,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	#[\Override]
 	public function format(): string {
@@ -79,7 +79,7 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 	 *
 	 * @throws InvalidArgumentException When the file is not an Airtable base export.
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md#REQ-IPC-006
+	 * @spec openspec/specs/data-import-export/spec.md#requirement-a-whole-base-from-another-product-is-imported-as-one-job-req-ipc-006
 	 */
 	#[\Override]
 	public function read(string $filePath): BaseSet {
@@ -203,23 +203,33 @@ final class AirtableBaseReader implements BaseSetReaderInterface {
 		$name    = self::name(item: $field);
 		$primary = ((string) ($field['id'] ?? '') === $primaryId);
 		$type    = (string) ($field['type'] ?? '');
-		$options = (array) ($field['options'] ?? []);
 
 		if ($type === 'multipleRecordLinks') {
 			return self::linkColumn(field: $field, namesById: $namesById, primary: $primary);
 		}
 
 		if ($type === 'number') {
-			$numberType = BaseColumn::TYPE_NUMBER;
-			if ((int) ($options['precision'] ?? 0) === 0) {
-				$numberType = BaseColumn::TYPE_INTEGER;
-			}
-
-			return new BaseColumn(name: $name, type: $numberType, primary: $primary);
+			return new BaseColumn(name: $name, type: self::numberType(field: $field), primary: $primary);
 		}
 
 		return new BaseColumn(name: $name, type: (self::fieldTypes()['types'][$type] ?? BaseColumn::TYPE_STRING), primary: $primary);
 	}//end column()
+
+	/**
+	 * The column type of a number field: integer without decimals, number with them.
+	 *
+	 * @param array<string, mixed> $field The number field.
+	 *
+	 * @return string The BaseColumn type.
+	 */
+	private static function numberType(array $field): string {
+		$options = (array) ($field['options'] ?? []);
+		if ((int) ($options['precision'] ?? 0) === 0) {
+			return BaseColumn::TYPE_INTEGER;
+		}
+
+		return BaseColumn::TYPE_NUMBER;
+	}//end numberType()
 
 	/**
 	 * The column for a field that links to records of another table.

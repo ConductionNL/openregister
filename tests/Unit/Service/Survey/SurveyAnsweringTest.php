@@ -28,8 +28,8 @@ use OCA\OpenRegister\Kernel\Contracts\AccessLinkInterface;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectLinkUse;
 use OCA\OpenRegister\Service\Survey\InvitationVisit;
 use OCA\OpenRegister\Service\Survey\SurveyAnswering;
 use OCA\OpenRegister\Service\Survey\SurveyAnswerRefusedException;
@@ -462,7 +462,12 @@ class SurveyAnsweringTest extends TestCase {
 	public function testAUseIsRecordedOnTheInvitation(): void {
 		$visit = $this->visit();
 		$this->links->expects($this->once())->method('recordObjectUse')
-			->with($visit->link, $visit->invitation, new ObjectLinkUse(act: SurveyAnswering::ACT_ANSWERED, ipAddress: '192.0.2.1'), ['survey' => 's-1']);
+			->with($visit->link, $this->callback(
+				static fn (ObjectLinkUse $use): bool => $use->object === $visit->invitation
+					&& $use->act === SurveyAnswering::ACT_ANSWERED
+					&& $use->ipAddress === '192.0.2.1'
+					&& $use->context === ['survey' => 's-1']
+			));
 
 		$this->answering->recordUse(visit: $visit, act: SurveyAnswering::ACT_ANSWERED, ipAddress: '192.0.2.1');
 	}//end testAUseIsRecordedOnTheInvitation()

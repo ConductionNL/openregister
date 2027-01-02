@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use LogicException;
 /**
  * A sequence value and, for a random sequence, the key it is rendered with.
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+ * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
  */
 final class SequenceDraw
 {
@@ -56,7 +56,7 @@ final class SequenceDraw
 	 *
 	 * @throws LogicException When it is missing or empty.
 	 *
-	 * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
+	 * @spec openspec/specs/computed-fields/spec.md#requirement-a-sequence-may-be-random-rather-than-counted-req-gid-004
 	 */
 	public function requiredKey(): string {
 		if ($this->randomKey === null || $this->randomKey === '') {

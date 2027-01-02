@@ -113,28 +113,27 @@ final class NocoDbApiClient {
 			throw new InvalidArgumentException('NocoDB refused the token for base "'.$baseId.'".');
 		}
 
-		if (self::isNoBase(status: $status, path: $path, isJson: is_array($decoded)) === true) {
+		if (self::isNoBase(status: $status, path: $path) === true) {
 			throw new InvalidArgumentException('NocoDB has no base "'.$baseId.'" this token can read.');
 		}
 
 		if ($status >= 300 || is_array($decoded) === false) {
-			throw new InvalidArgumentException('NocoDB answered '.$status.' while the base "'.$baseId.'" was read.');
+			throw new InvalidArgumentException($this->unreadable(status: $status, path: $path));
 		}
 
 		return $decoded;
 	}//end decodedAnswer()
 
 	/**
-	 * Whether an answer says the base does not exist for this token: a 404, or on a base's
-	 * meta path a 400 or a success without JSON (NocoDB answers an unknown base id with 200 and an empty body).
+	 * Whether an answer's status says the base does not exist for this token: a 404, or a 400 on a base's
+	 * meta path. A success without JSON there says the same; unreadable() names that one.
 	 *
 	 * @param int    $status The HTTP status.
 	 * @param string $path   The path with query.
-	 * @param bool   $isJson Whether the body decoded to JSON.
 	 *
 	 * @return bool
 	 */
-	private static function isNoBase(int $status, string $path, bool $isJson): bool {
+	private static function isNoBase(int $status, string $path): bool {
 		if ($status === 404) {
 			return true;
 		}
@@ -143,6 +142,25 @@ final class NocoDbApiClient {
 			return false;
 		}
 
-		return $status === 400 || ($status < 300 && $isJson === false);
+		return $status === 400;
 	}//end isNoBase()
+
+	/**
+	 * The refusal for an answer that is not a usable JSON success. On a base's meta path a success
+	 * without JSON means the base does not exist (NocoDB answers an unknown base id with 200 and an
+	 * empty body); anything else names its status.
+	 *
+	 * @param int    $status The HTTP status.
+	 * @param string $path   The path with query.
+	 *
+	 * @return string The message.
+	 */
+	private function unreadable(int $status, string $path): string {
+		$baseId = $this->session->baseId;
+		if ($status < 300 && str_contains($path, '/meta/bases/') === true) {
+			return 'NocoDB has no base "'.$baseId.'" this token can read.';
+		}
+
+		return 'NocoDB answered '.$status.' while the base "'.$baseId.'" was read.';
+	}//end unreadable()
 }//end class

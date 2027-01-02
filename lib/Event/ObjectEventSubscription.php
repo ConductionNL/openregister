@@ -96,6 +96,8 @@ use WeakMap;
  *
  * @template-implements IEventListener<Event>
  *
+ * @SuppressWarnings(PHPMD.TooManyPublicMethods) The deprecated subscribe() and its typed form subscribeTo() both stay until the next major.
+ *
  * @spec openspec/specs/event-driven-architecture/spec.md
  */
 final class ObjectEventSubscription implements IEventListener {
@@ -329,6 +331,8 @@ final class ObjectEventSubscription implements IEventListener {
 	 *
 	 * @return void
 	 *
+	 * @deprecated Use subscribeTo(IEventDispatcher, ObjectSubscription) instead; this wrapper is removed in the next major version.
+	 *
 	 * @spec openspec/specs/event-driven-architecture/spec.md
 	 */
 	public static function subscribe(
@@ -339,14 +343,32 @@ final class ObjectEventSubscription implements IEventListener {
 		array|null $schemas = null,
 		int|null $priority = null,
 	): void {
-		$entry = ['listener' => $listener, 'registers' => $registers, 'schemas' => $schemas];
-		if ($priority !== null) {
-			self::subscribeAt(dispatcher: $dispatcher, entry: ['event' => $event, 'priority' => $priority] + $entry);
+		$subscription = (new ObjectSubscription(event: $event, listener: $listener))->forRegisters(registers: $registers);
+		self::subscribeTo(dispatcher: $dispatcher, subscription: $subscription->forSchemas(schemas: $schemas)->atPriority(priority: $priority));
+	}//end subscribe()
+
+	/**
+	 * Declare a filtered subscription from `boot()` (the typed form of subscribe(), which documents the behaviour).
+	 *
+	 * Without a priority the subscription joins the event's default slot; with one it gets
+	 * the slot of that event and priority.
+	 *
+	 * @param IEventDispatcher   $dispatcher   The live event dispatcher.
+	 * @param ObjectSubscription $subscription The event, listener, registers, schemas and priority.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/event-driven-architecture/spec.md
+	 */
+	public static function subscribeTo(IEventDispatcher $dispatcher, ObjectSubscription $subscription): void {
+		$entry = ['listener' => $subscription->listener, 'registers' => $subscription->registers(), 'schemas' => $subscription->schemas()];
+		if ($subscription->priority() !== null) {
+			self::subscribeAt(dispatcher: $dispatcher, entry: ['event' => $subscription->event, 'priority' => $subscription->priority()] + $entry);
 			return;
 		}
 
-		self::subscribeDefault(dispatcher: $dispatcher, entry: ['event' => $event] + $entry);
-	}//end subscribe()
+		self::subscribeDefault(dispatcher: $dispatcher, entry: ['event' => $subscription->event] + $entry);
+	}//end subscribeTo()
 
 	/**
 	 * Join the event's default slot: register its proxy listener once per request, then record the subscription.

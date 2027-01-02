@@ -301,11 +301,20 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		$this->access   = $access;
 		$this->columns  = ($columns ?? new MagicSearchColumns());
 		$this->settings = ($settings ?? new MagicSearchSettings());
-		$this->termParser = SearchGrammar::termParser();
+		$this->initialiseGrammar();
+	}//end __construct()
+
+	/**
+	 * Set up the collaborators that need no configuration: the search grammar, the metadata column roles and the nested path filter.
+	 *
+	 * @return void
+	 */
+	private function initialiseGrammar(): void {
+		$this->termParser   = SearchGrammar::termParser();
 		$this->termCompiler = SearchGrammar::termCompiler();
 		$this->columnRoles  = new MagicMetadataColumn();
 		$this->nestedPaths  = new NestedPathFilter();
-	}//end __construct()
+	}//end initialiseGrammar()
 
 	/**
 	 * Check if PostgreSQL pg_trgm extension is available for fuzzy search.
@@ -3445,11 +3454,13 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 		}
 
 		return new RawObjectFieldFilter(
-			quotedCol: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
-			propertyType: $properties[$key]['type'] ?? 'string',
+			column: new ObjectFieldColumn(
+				name: $this->quoteIdentifier(name: $this->sanitizeColumnName(name: $key), isPostgres: $run->isPostgres),
+				propertyType: ($properties[$key]['type'] ?? 'string'),
+				translatable: (($properties[$key]['translatable'] ?? false) === true)
+			),
 			connection: $run->connection,
-			isPostgres: $run->isPostgres,
-			translatable: (($properties[$key]['translatable'] ?? false) === true)
+			isPostgres: $run->isPostgres
 		);
 	}//end rawObjectFieldFilter()
 
@@ -4313,7 +4324,7 @@ class MagicSearchHandler implements MagicFacetQueryInterface {
 	 *
 	 * @return string One of the ARCHIVED_* constants.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private function resolveArchivedMode(array $query): string {
 		return (new ArchivedLens())->modeOf(query: $query);

@@ -1,4 +1,4 @@
-/**
+/*!
  * The file configuration page's disclosure per detection backend
  * (anonymisation-discloses-itself, tasks 2.3 and 3.2): measured figures for
  * the current detector version or "not measured", and the training use and
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FileConfiguration from './FileConfiguration.vue'
 import {
 	accuracyOf,

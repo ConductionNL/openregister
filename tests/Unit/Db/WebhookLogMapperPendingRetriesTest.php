@@ -26,12 +26,10 @@ use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\WebhookLogMapper::countPendingRetries
- * @uses \OCA\OpenRegister\Db\WebhookLogMapper
- */
+#[CoversClass(\OCA\OpenRegister\Db\WebhookLogMapper::class)]
 final class WebhookLogMapperPendingRetriesTest extends TestCase {
 
 	/**

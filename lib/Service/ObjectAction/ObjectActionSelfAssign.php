@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Exception\PropertyAlreadySetException;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCP\IUser;
 use OCP\IUserSession;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
@@ -73,26 +74,36 @@ class ObjectActionSelfAssign {
 	 * @spec openspec/specs/declared-actions/spec.md
 	 */
 	public function assign(ObjectEntity $object, ObjectActionDefinition $definition): ObjectEntity {
-		$user = $this->userSession->getUser();
-		$field = $definition->selfAssignField();
-		if ($user === null || $field === null) {
-			throw new RuntimeException('A self-assign action needs a signed-in caller.');
-		}
-
-		$uuid = (string)$object->getUuid();
+		[$user, $field] = $this->callerAndField(definition: $definition);
+		$target         = new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema());
+		$uuid           = (string)$object->getUuid();
 
 		return $this->writes->fillWhileEmpty(
 			uuid: $uuid,
 			property: $field,
 			write: fn (): ObjectEntity => $this->objects->patchObject(
-				patch: new ObjectPatch(
-					objectId: $uuid,
-					data: [$field => $user->getUID()],
-					target: new ObjectFindTarget(register: $object->getRegister(), schema: $object->getSchema()),
-					currentUser: $user
-				),
+				patch: new ObjectPatch(objectId: $uuid, data: [$field => $user->getUID()], target: $target, currentUser: $user),
 				_rbac: false
 			)
 		);
 	}//end assign()
+
+	/**
+	 * The signed-in caller and the property a self-assign action writes.
+	 *
+	 * @param ObjectActionDefinition $definition The self-assign action.
+	 *
+	 * @return array{0: IUser, 1: string} The caller and the property.
+	 *
+	 * @throws RuntimeException When there is no caller or the action is not a self-assign.
+	 */
+	private function callerAndField(ObjectActionDefinition $definition): array {
+		$user  = $this->userSession->getUser();
+		$field = $definition->selfAssignField();
+		if ($user === null || $field === null) {
+			throw new RuntimeException('A self-assign action needs a signed-in caller.');
+		}
+
+		return [$user, $field];
+	}//end callerAndField()
 }//end class

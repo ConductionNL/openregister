@@ -8,15 +8,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search\SearchIndex;
 
 use OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * How SearchIndexText turns one value into text.
- *
- * @covers \OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText
  */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchIndex\SearchIndexText::class)]
 final class SearchIndexTextPartTest extends TestCase {
 
 	public static function values(): array {

@@ -2047,7 +2047,7 @@ class ImportService implements ObjectImporterInterface {
 	 *
 	 * @return array<string, mixed> The object, with its `@self` section
 	 *
-	 * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+	 * @spec openspec/specs/data-import-export/spec.md
 	 */
 	public function transformCsvRow(array $rowData, RowImportTarget $target): array {
 		$isAdmin = $this->isRowImporterAdmin(user: $target->importer);

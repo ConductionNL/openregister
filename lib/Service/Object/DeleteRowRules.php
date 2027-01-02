@@ -73,9 +73,8 @@ final class DeleteRowRules {
 	/**
 	 * Refuse deleting this row the way a direct delete of it is refused.
 	 *
-	 * @param ObjectEntity   $row    The stored row.
-	 * @param RegisterSchema $table  The register and schema the row lives in.
-	 * @param DeleteCaller   $caller The acting user and the access flags.
+	 * @param DeletableRow $target The stored row and the register and schema it lives in.
+	 * @param DeleteCaller $caller The acting user and the access flags.
 	 *
 	 * @return void
 	 *
@@ -85,26 +84,41 @@ final class DeleteRowRules {
 	 *
 	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
-	public function assertDeletable(ObjectEntity $row, RegisterSchema $table, DeleteCaller $caller): void {
-		if (self::isTransferred(object: $row) === true) {
+	public function assertDeletable(DeletableRow $target, DeleteCaller $caller): void {
+		if (self::isTransferred(object: $target->row) === true) {
 			throw new DoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
 		}
 
-		if ($table->schema->isAppendOnly() === true) {
-			throw self::appendOnlyRefusal(schema: $table->schema);
+		if ($target->table->schema->isAppendOnly() === true) {
+			throw self::appendOnlyRefusal(schema: $target->table->schema);
 		}
 
 		if ($caller->rbac === true || (new OrganisationContext())->multitenancy(requested: $caller->multitenancy) === true) {
-			$this->assertNotConsumed(table: $table);
+			$this->assertNotConsumed(table: $target->table);
 		}
 
+		$this->assertMayDelete(row: $row, table: $table, caller: $caller);
+	}//end assertDeletable()
+
+	/**
+	 * Refuse the delete when the caller's role does not allow it on this row.
+	 *
+	 * @param ObjectEntity   $row    The row.
+	 * @param RegisterSchema $table  The row's register and schema.
+	 * @param DeleteCaller   $caller The caller and how the delete is scoped.
+	 *
+	 * @return void
+	 *
+	 * @throws \Exception When the caller may not delete the row.
+	 */
+	private function assertMayDelete(ObjectEntity $row, RegisterSchema $table, DeleteCaller $caller): void {
 		$this->permissionHandler->checkPermission(
-			schema: $table->schema,
+			schema: $target->table->schema,
 			action: 'delete',
-			options: new PermissionCheckOptions(userId: $caller->userId, objectOwner: $row->getOwner(), object: $row),
+			options: new PermissionCheckOptions(userId: $caller->userId, objectOwner: $target->row->getOwner(), object: $target->row),
 			_rbac: $caller->rbac
 		);
-	}//end assertDeletable()
+	}//end assertMayDelete()
 
 	/**
 	 * Whether an object has been transferred to the e-Depot.

@@ -31,9 +31,9 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\BackgroundJob\Support\DraftExpiryServices;
 use OCA\OpenRegister\Service\Object\DraftExpiryInterface;
 use OCA\OpenRegister\Service\Object\DraftRemovalFrameInterface;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\TimedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -64,20 +64,40 @@ class DraftExpiryJob extends TimedJob {
 	public const JOB_NAME = 'DraftExpiryJob';
 
 	/**
+	 * Expiry, taken from the constructor bundle.
+	 *
+	 * @var DraftExpiryInterface
+	 */
+	private readonly DraftExpiryInterface $expiry;
+
+	/**
+	 * Logger, taken from the constructor bundle.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
+	 * Frame, taken from the constructor bundle.
+	 *
+	 * @var DraftRemovalFrameInterface
+	 */
+	private readonly DraftRemovalFrameInterface $frame;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory               $time   The clock.
-	 * @param DraftExpiryInterface       $expiry Removes the expired drafts.
-	 * @param LoggerInterface            $logger Where the counts go.
-	 * @param DraftRemovalFrameInterface $frame  Names the job in the audit entry of each removed draft.
+	 * @param JobRuntime          $runtime  The job runtime: scheduler clock and run log.
+	 * @param DraftExpiryServices $services What removes expired drafts and the frame that names the job in each removal's audit entry.
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly DraftExpiryInterface $expiry,
-		private readonly LoggerInterface $logger,
-		private readonly DraftRemovalFrameInterface $frame,
+		JobRuntime $runtime,
+		DraftExpiryServices $services,
 	) {
-		parent::__construct(time: $time);
+		$this->expiry = $services->expiry;
+		$this->logger = $runtime->logger;
+		$this->frame = $services->frame;
+		parent::__construct(time: $runtime->time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 	}//end __construct()
 

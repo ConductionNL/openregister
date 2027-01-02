@@ -86,7 +86,10 @@ class ExampleSetRunJobTest extends TestCase {
 		$time->method('getTime')->willReturn(1000);
 		$job = new class(time: $time, logger: $this->createMock(LoggerInterface::class), service: $service, jobs: ($jobs ?? $this->createMock(IJobList::class)), used: $used, limit: $limit) extends ExampleSetRunJob {
 			public function __construct(ITimeFactory $time, LoggerInterface $logger, ExampleSetAdminServiceInterface $service, IJobList $jobs, private int $used, private string $limit) {
-				parent::__construct(time: $time, logger: $logger, service: $service, jobs: $jobs);
+				parent::__construct(
+					runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $time, logger: $logger),
+					services: new \OCA\OpenRegister\BackgroundJob\Support\ExampleSetRunServices(service: $service, jobs: $jobs)
+				);
 			}
 
 			protected function memoryInUse(): int {

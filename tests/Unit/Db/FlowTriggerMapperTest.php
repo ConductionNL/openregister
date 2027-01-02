@@ -26,13 +26,13 @@ use OCA\OpenRegister\Db\Flow\FlowTriggerSet;
 use OCA\OpenRegister\Db\FlowTriggerMapper;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
 use OCA\OpenRegister\Tests\Unit\Db\Support\RecordsQueries;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Db\FlowTriggerMapper
- * @uses \OCA\OpenRegister\Db\Flow\FlowTriggerSet
- * @uses \OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef
- */
+#[CoversClass(\OCA\OpenRegister\Db\FlowTriggerMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow\FlowTriggerSet::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 class FlowTriggerMapperTest extends TestCase {
 	use RecordsQueries;
 

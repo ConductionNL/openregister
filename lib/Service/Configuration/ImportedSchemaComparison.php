@@ -191,13 +191,8 @@ final class ImportedSchemaComparison
 			return $declared;
 		}
 
-		foreach (array_keys($declared) as $key) {
-			if (array_key_exists($key, $normalised) === true) {
-				$declared[$key] = $normalised[$key];
-			}
-		}
-
-		return $declared;
+		// The declared keys take their normalised value where the check returned one.
+		return array_replace($declared, array_intersect_key($normalised, $declared));
 	}//end asStored()
 
 	/**

@@ -65,7 +65,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderAccessDenial::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderBindRun::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\ObjectFolderOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\ObjectFolderOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]

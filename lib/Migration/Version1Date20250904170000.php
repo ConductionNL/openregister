@@ -61,10 +61,7 @@ class Version1Date20250904170000 extends SimpleMigrationStep {
 		if ($schema->hasTable('openregister_objects') === true) {
 			$output->info(message: '🚀 Applying safe database performance optimizations...');
 
-			// Basic single-column indexes only: composite indexes hit key length limits.
-			foreach (['schema', 'register'] as $column) {
-				$this->addSingleIndex(schema: $schema, output: $output, column: $column);
-			}
+			$this->addSingleIndexes(table: $schema->getTable('openregister_objects'), output: $output);
 
 			$output->info(message: 'ℹ️  Composite indexes skipped due to MySQL key length limitations with UTF8MB4');
 			$output->info(message: 'ℹ️  Text column indexes skipped due to potential key length issues');
@@ -83,27 +80,29 @@ class Version1Date20250904170000 extends SimpleMigrationStep {
 	}//end changeSchema()
 
 	/**
-	 * Add the single-column index `idx_<column>_only` on the objects table when the column
-	 * is there and the index is not; a failure is reported, not thrown.
+	 * Add the single-column index `idx_<column>_only` on the schema and register columns of the
+	 * objects table, each when the column is there and the index is not; a failure is reported, not thrown.
 	 *
-	 * @param ISchemaWrapper $schema The schema.
-	 * @param IOutput        $output Migration output.
-	 * @param string         $column The column to index.
+	 * Basic single-column indexes only: composite indexes hit key length limits.
+	 *
+	 * @param mixed   $table  The objects table.
+	 * @param IOutput $output Migration output.
 	 *
 	 * @return void
 	 */
-	private function addSingleIndex(ISchemaWrapper $schema, IOutput $output, string $column): void {
-		$table = $schema->getTable('openregister_objects');
-		$index = 'idx_' . $column . '_only';
-		if ($table->hasIndex($index) === true || $table->hasColumn($column) === false) {
-			return;
-		}
+	private function addSingleIndexes(mixed $table, IOutput $output): void {
+		foreach (['schema', 'register'] as $column) {
+			$index = 'idx_' . $column . '_only';
+			if ($table->hasIndex($index) === true || $table->hasColumn($column) === false) {
+				continue;
+			}
 
-		try {
-			$table->addIndex([$column], $index);
-			$output->info(message: '✅ Added basic ' . $column . ' index');
-		} catch (\Exception $e) {
-			$output->info('⚠️  Could not create ' . $column . ' index: ' . $e->getMessage());
+			try {
+				$table->addIndex([$column], $index);
+				$output->info(message: '✅ Added basic ' . $column . ' index');
+			} catch (\Exception $e) {
+				$output->info('⚠️  Could not create ' . $column . ' index: ' . $e->getMessage());
+			}
 		}
-	}//end addSingleIndex()
+	}//end addSingleIndexes()
 }//end class

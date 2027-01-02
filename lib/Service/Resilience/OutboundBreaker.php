@@ -97,18 +97,14 @@ final class OutboundBreaker implements OutboundBreakerInterface {
 	private function record(string $key, IResponse|ResponseInterface|null $response): void {
 		$breaker = $this->breakers->breaker();
 
-		if ($response === null) {
-			$breaker->recordFailure(key: $key);
-			return;
-		}
-
-		$status = $response->getStatusCode();
-		if ($status === 429) {
+		// No response (connect error, timeout) counts as a failure, like a 5xx.
+		$status = $response?->getStatusCode();
+		if ($status === 429 && $response !== null) {
 			$breaker->recordFailure(key: $key, retryAfter: self::retryAfter(response: $response));
 			return;
 		}
 
-		if ($status >= 500) {
+		if ($status === null || $status >= 500) {
 			$breaker->recordFailure(key: $key);
 			return;
 		}

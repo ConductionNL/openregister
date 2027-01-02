@@ -85,4 +85,28 @@ interface PropertyReadAccessInterface {
 	 * @spec openspec/specs/rbac-scopes/spec.md
 	 */
 	public function maySummariseValues(?Schema $schema, string $property): bool;
+
+	/**
+	 * Whether a property may be described to the caller at all (a field in a generated type, a schema description).
+	 *
+	 * @param Schema|null $schema   The schema the property belongs to; null for a metadata field.
+	 * @param string      $property The property name.
+	 *
+	 * @return bool Whether it may be described.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function maySummarise(?Schema $schema, string $property): bool;
+
+	/**
+	 * Whether the caller may read this property on at least one row of the schema.
+	 *
+	 * @param Schema $schema   The schema the property belongs to.
+	 * @param string $property The property name.
+	 *
+	 * @return bool Whether some row shows it.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	public function mayReadOnSomeRow(Schema $schema, string $property): bool;
 }//end interface

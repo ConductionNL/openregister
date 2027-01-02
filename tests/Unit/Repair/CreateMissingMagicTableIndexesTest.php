@@ -23,6 +23,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 use OCA\OpenRegister\Repair\CreateMissingMagicTableIndexes;
+use OCA\OpenRegister\Repair\Support\MagicTableIndexTargets;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -96,12 +98,7 @@ final class CreateMissingMagicTableIndexesTest extends TestCase {
 			}
 		);
 
-		return new CreateMissingMagicTableIndexes(
-			selection: $selection,
-			tables: $tables,
-			appConfig: $appConfig,
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		return new CreateMissingMagicTableIndexes(new MagicTableIndexTargets($selection, $tables), new RepairRuntime($appConfig, $this->createMock(LoggerInterface::class)));
 	}//end step()
 
 	/**

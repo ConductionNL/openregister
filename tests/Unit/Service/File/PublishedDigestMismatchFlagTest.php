@@ -66,6 +66,8 @@ use RuntimeException;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChange::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork::class)]
 class PublishedDigestMismatchFlagTest extends TestCase {
 
 	private const BYTES = 'the published decision';
@@ -195,7 +197,13 @@ class PublishedDigestMismatchFlagTest extends TestCase {
 			static fn (): array => ['object' => ($objectFound === true ? new ObjectEntity() : null), 'register' => null, 'schema' => null]
 		);
 
-		$job = new PublishedDigestVerifyJob($this->createMock(ITimeFactory::class), new PublishedDigestRecords($digests, $root, $objects), $this->service(digests: $digests), $this->logger());
+		$job = new PublishedDigestVerifyJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger()),
+			work: new \OCA\OpenRegister\BackgroundJob\Support\PublishedDigestWork(
+				records: new PublishedDigestRecords($digests, $root, $objects),
+				service: $this->service(digests: $digests)
+			)
+		);
 		(new \ReflectionMethod($job, 'run'))->invoke($job, null);
 	}
 

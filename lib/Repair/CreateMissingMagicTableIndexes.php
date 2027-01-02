@@ -26,6 +26,8 @@ namespace OCA\OpenRegister\Repair;
 use OCA\OpenRegister\Command\MagicTableSelection;
 use OCA\OpenRegister\Command\MagicTableTarget;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
+use OCA\OpenRegister\Repair\Support\MagicTableIndexTargets;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -60,21 +62,47 @@ class CreateMissingMagicTableIndexes implements IRepairStep {
 	public const INDEX_SET = 'required-equality-1';
 
 	/**
+	 * The magic tables.
+	 *
+	 * @var MagicTableSelection
+	 */
+	private readonly MagicTableSelection $selection;
+
+	/**
+	 * Creates a table's missing indexes.
+	 *
+	 * @var ObjectTablesInterface
+	 */
+	private readonly ObjectTablesInterface $tables;
+
+	/**
+	 * Holds the marker.
+	 *
+	 * @var IAppConfig
+	 */
+	private readonly IAppConfig $appConfig;
+
+	/**
+	 * Logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param MagicTableSelection   $selection The magic tables.
-	 * @param ObjectTablesInterface $tables    Creates a table's missing indexes.
-	 * @param IAppConfig            $appConfig Holds the marker.
-	 * @param LoggerInterface       $logger    Logger.
-	 *
-	 * @return void
+	 * @param MagicTableIndexTargets $targets The magic tables and the service that creates their missing indexes.
+	 * @param RepairRuntime          $runtime The app config holding the marker, and the logger.
 	 */
 	public function __construct(
-		private readonly MagicTableSelection $selection,
-		private readonly ObjectTablesInterface $tables,
-		private readonly IAppConfig $appConfig,
-		private readonly LoggerInterface $logger,
+		MagicTableIndexTargets $targets,
+		RepairRuntime $runtime,
 	) {
+		$this->selection = $targets->selection;
+		$this->tables = $targets->tables;
+		$this->appConfig = $runtime->config;
+		$this->logger = $runtime->logger;
 	}//end __construct()
 
 	/**

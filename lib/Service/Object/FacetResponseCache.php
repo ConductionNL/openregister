@@ -151,25 +151,12 @@ class FacetResponseCache {
 	 * @spec openspec/specs/faceting-configuration/spec.md
 	 */
 	public function keyFor(array $facetQuery, array $facetConfig): string {
-		// **RBAC COMPLIANCE**: Include user context for role-based access control.
-		$user = $this->userSession->getUser();
-		$userId = 'anonymous';
-		if ($user !== null) {
-			$userId = $user->getUID();
-		}
-
-		// Get organization context if available.
-		$orgId = null;
-		if (($facetQuery['@self']['organisation'] ?? null) !== null) {
-			$orgId = $facetQuery['@self']['organisation'];
-		}
-
-		// Create RBAC-aware cache key.
+		// Create RBAC-aware cache key: the user and organisation are part of it.
 		$cacheData = [
 			'facets' => $facetConfig,
 			'filters' => array_diff_key($facetQuery, ['_facets' => true]),
-			'user' => $userId,
-			'org' => $orgId,
+			'user' => $this->currentUserId(),
+			'org' => ($facetQuery['@self']['organisation'] ?? null),
 			'version' => '2.0',
 			// Increment to invalidate when RBAC logic changes.
 			// **FRESHNESS**: an object write bumps the counter for its (register,
@@ -184,6 +171,20 @@ class FacetResponseCache {
 		// NOSEMGREP: php.lang.security.weak-crypto.weak-crypto -- The hash only builds a cache, lock or settings key, not a security value.
 		return 'facet_rbac_' . md5(json_encode($cacheData));
 	}//end keyFor()
+
+	/**
+	 * The signed-in user's id, or `anonymous`, for role-based access control in the cache key.
+	 *
+	 * @return string The user id.
+	 */
+	private function currentUserId(): string {
+		$user = $this->userSession->getUser();
+		if ($user === null) {
+			return 'anonymous';
+		}
+
+		return $user->getUID();
+	}//end currentUserId()
 
 	/**
 	 * Freshness token for the scopes this facet query reads from.

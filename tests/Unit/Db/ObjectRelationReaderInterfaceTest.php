@@ -31,7 +31,9 @@ use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-// Interfaces are not a coverage target: the checks read their shape by reflection.
+/**
+ * An interface is no coverage target; these tests check its shape.
+ */
 #[CoversNothing]
 final class ObjectRelationReaderInterfaceTest extends TestCase {
 

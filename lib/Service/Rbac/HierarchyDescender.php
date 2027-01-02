@@ -120,26 +120,45 @@ class HierarchyDescender {
 			return $this->memoised;
 		}
 
-		$reader = new HierarchyGrantExpander(descender: $this, logger: $this->logger);
-		$resolved = [];
-
 		// `_rbac: false`: this reads the SCHEMA definitions to find out how
 		// authorization works, and running it through the authorization it is
 		// about is how a resolver ends up depending on itself.
-		$schemas = $this->schemaMapper->findAll(_rbac: false, _multitenancy: false);
+		$declarations = $this->declarationsOf(schemas: $this->schemaMapper->findAll(_rbac: false, _multitenancy: false));
 		$registers = $this->registerMapper->findAll(_multitenancy: false);
 
-		foreach ($schemas as $schema) {
-			$resolved = array_merge(
-				$resolved,
-				$this->tablesFor(declaration: $this->declarationOf(reader: $reader, schema: $schema), registers: $registers)
-			);
+		// One catalogue read for every (register, schema) pair below, instead of one
+		// query per pair: on an instance with many registers that is thousands (#19943).
+		$this->tableReader()->primeColumns(columns: array_column($declarations, 'parentColumn'));
+
+		$resolved = [];
+		foreach ($declarations as $declaration) {
+			$resolved = array_merge($resolved, $this->tablesFor(declaration: $declaration, registers: $registers));
 		}
 
 		$this->memoised = $resolved;
 
 		return $resolved;
 	}//end hierarchicalTables()
+
+	/**
+	 * The hierarchy declarations of the schemas that have one.
+	 *
+	 * @param iterable<object> $schemas The schemas.
+	 *
+	 * @return array<int, array> One declaration per hierarchical schema.
+	 */
+	private function declarationsOf(iterable $schemas): array {
+		$reader = new HierarchyGrantExpander(descender: $this, logger: $this->logger);
+		$declarations = [];
+		foreach ($schemas as $schema) {
+			$declaration = $this->declarationOf(reader: $reader, schema: $schema);
+			if ($declaration !== null) {
+				$declarations[] = $declaration;
+			}
+		}
+
+		return $declarations;
+	}//end declarationsOf()
 
 	/**
 	 * One schema's hierarchy declaration, with its schema id and parent column, or null.
@@ -472,17 +491,7 @@ class HierarchyDescender {
 	 * @return bool True when the register holds it.
 	 */
 	private function registerHolds(object $register, int $schemaId): bool {
-		try {
-			$schemas = $register->getSchemas();
-		} catch (Throwable $e) {
-			return false;
-		}
-
-		if (is_array($schemas) === false) {
-			return false;
-		}
-
-		foreach ($schemas as $entry) {
+		foreach ($this->schemasOf(register: $register) as $entry) {
 			if ((string)$this->schemaIdOf(entry: $entry) === (string)$schemaId) {
 				return true;
 			}
@@ -490,6 +499,27 @@ class HierarchyDescender {
 
 		return false;
 	}//end registerHolds()
+
+	/**
+	 * The entries of a register's schemas list, or none when it cannot be read or is not a list.
+	 *
+	 * @param object $register The register.
+	 *
+	 * @return array<mixed> The entries.
+	 */
+	private function schemasOf(object $register): array {
+		try {
+			$schemas = $register->getSchemas();
+		} catch (Throwable $e) {
+			return [];
+		}
+
+		if (is_array($schemas) === false) {
+			return [];
+		}
+
+		return $schemas;
+	}//end schemasOf()
 
 	/**
 	 * The schema id one entry of a register's schemas list names.

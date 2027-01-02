@@ -107,8 +107,8 @@ class ServiceAccessorsDirectTest extends TestCase {
 		$resolver = $this->createMock(SelectielijstResolver::class);
 		$resolver->expects($this->never())->method('entryFor');
 
-		(new ClassificationOverride())->guard('category', ['category' => '  '], $resolver);
-		(new ClassificationOverride())->guard(null, [], $resolver);
+		(new ClassificationOverride())->guard(['property' => 'category', 'data' => ['category' => '  ']], $resolver);
+		(new ClassificationOverride())->guard(['property' => null, 'data' => []], $resolver);
 		$this->addToAssertionCount(1);
 	}
 
@@ -116,7 +116,7 @@ class ServiceAccessorsDirectTest extends TestCase {
 		$resolver = $this->createMock(SelectielijstResolver::class);
 		$resolver->expects($this->once())->method('entryFor')->with('1.1')->willReturn(new ObjectEntity());
 
-		(new ClassificationOverride())->guard('category', ['category' => ' 1.1 '], $resolver);
+		(new ClassificationOverride())->guard(['property' => 'category', 'data' => ['category' => ' 1.1 ']], $resolver);
 	}
 
 	public function testGuardRefusesACategoryTheSelectielijstLacks(): void {
@@ -126,7 +126,7 @@ class ServiceAccessorsDirectTest extends TestCase {
 		$this->expectException(ValidationException::class);
 		$this->expectExceptionMessage('The selectielijst category "9.9" in "category" matches no selectielijst row.');
 
-		(new ClassificationOverride())->guard('category', ['category' => '9.9'], $resolver);
+		(new ClassificationOverride())->guard(['property' => 'category', 'data' => ['category' => '9.9']], $resolver);
 	}
 
 	public function testGuardRefusesACategoryThatIsNoText(): void {
@@ -136,7 +136,7 @@ class ServiceAccessorsDirectTest extends TestCase {
 		$this->expectException(ValidationException::class);
 		$this->expectExceptionMessage('The selectielijst category in "category" must be text.');
 
-		(new ClassificationOverride())->guard('category', ['category' => 11], $resolver);
+		(new ClassificationOverride())->guard(['property' => 'category', 'data' => ['category' => 11]], $resolver);
 	}
 
 	public function testABulkRunNamesItsUserOrNone(): void {

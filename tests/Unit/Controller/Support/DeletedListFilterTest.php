@@ -28,6 +28,9 @@ use OCA\OpenRegister\Controller\Support\DeletedAccess;
 use OCA\OpenRegister\Controller\Support\DeletedControllerServices;
 use OCA\OpenRegister\Controller\Support\DeletedListFilter;
 use OCA\OpenRegister\Controller\Support\DeletedStore;
+use OCA\OpenRegister\Controller\Support\DeletedStoreMappers;
+use OCA\OpenRegister\Controller\Support\DeletedStoreObjects;
+use OCA\OpenRegister\Controller\Support\DeletedStoreTrail;
 use OCA\OpenRegister\Db\AuditTrailMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\DeletedFilter;
 use OCA\OpenRegister\Db\MagicMapperInterface;
@@ -88,11 +91,17 @@ class DeletedListFilterTest extends TestCase {
 		$blank    = static fn (string $class): object => (new ReflectionClass($class))->newInstanceWithoutConstructor();
 		$services = new DeletedControllerServices(
 			store: new DeletedStore(
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->registers,
-				auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
-				deletion: $blank(DeletionServiceBundle::class),
-				schemaMapper: ($withSchemas === true) ? $this->schemas : null
+				mappers: new DeletedStoreMappers(
+					objects: new DeletedStoreObjects(
+						objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+						registerMapper: $this->registers
+					),
+					trail: new DeletedStoreTrail(
+						auditTrailMapper: $this->createMock(AuditTrailMapperInterface::class),
+						schemaMapper: ($withSchemas === true) ? $this->schemas : null
+					)
+				),
+				deletion: $blank(DeletionServiceBundle::class)
 			),
 			access: $blank(DeletedAccess::class)
 		);

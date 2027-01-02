@@ -175,42 +175,81 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 */
 	#[\Override]
 	public function resolveList(Schema $schema, array $args, ?array $context = null): array {
-		// Check schema-level RBAC.
 		$this->checkSchemaPermission(schema: $schema, action: 'read');
 
-		// A bounded run (the admin query console) caps the rows across the whole
-		// document and refuses the rest once its deadline has passed. The cap
-		// and deadline ride in the context; an ordinary GraphQL request carries
-		// neither, so nothing here changes for it.
-		$bounded = ($context[BoundedQueryRunInterface::CONTEXT_KEY] ?? null);
-		if ($bounded instanceof BoundedQueryRunInterface === true) {
-			$bounded->assertWithinDeadline();
-			$args['first'] = $bounded->clampFirst(requested: (int) ($args['first'] ?? 20));
-		}
+		$bounded = $this->boundedRun(context: $context);
+		$args    = $this->clampedArgs(args: $args, bounded: $bounded);
 
 		$register = $this->findRegisterForSchema(schema: $schema);
-		$request = new ListRequest(schema: $schema, register: $register, args: $args);
-		$query = $this->searchQuery(request: $request);
+		$request  = new ListRequest(schema: $schema, register: $register, args: $args);
 
 		// Multitenancy is handled by the query context (ObjectService checks active org).
 		// RBAC is handled by checkSchemaPermission above.
-		$result = $this->searchPage(query: $query);
+		$result = $this->searchPage(query: $this->searchQuery(request: $request));
+		$rows   = $this->visibleRows(schema: $schema, result: $result);
 
-		// Convert results to arrays and apply property-level RBAC.
-		$objects         = array_filter(
-			($result['results'] ?? []),
-			static fn (mixed $item): bool => $item instanceof ObjectEntity === true || is_array(value: $item) === true
-		);
-		$filteredResults = array_values(array_map(fn ($item): array => $this->filterProperties(schema: $schema, item: $item), $objects));
-
-		if ($bounded instanceof BoundedQueryRunInterface === true) {
-			$bounded->consume(rows: count($filteredResults));
+		if ($bounded !== null) {
+			$bounded->consume(rows: count($rows));
 		}
 
 		$connection = new ListConnection(result: $result, request: $request);
 
-		return $this->aggregations()->addTo(connection: $connection->build(rows: $filteredResults), request: $request);
+		return $this->aggregations()->addTo(connection: $connection->build(rows: $rows), request: $request);
 	}//end resolveList()
+
+	/**
+	 * The bounded run the admin query console put in the context, if any.
+	 *
+	 * An ordinary GraphQL request carries none, so nothing changes for it.
+	 *
+	 * @param array|null $context The resolver context.
+	 *
+	 * @return BoundedQueryRunInterface|null The bounded run, or null.
+	 */
+	private function boundedRun(?array $context): ?BoundedQueryRunInterface {
+		$bounded = ($context[BoundedQueryRunInterface::CONTEXT_KEY] ?? null);
+		if ($bounded instanceof BoundedQueryRunInterface === true) {
+			return $bounded;
+		}
+
+		return null;
+	}//end boundedRun()
+
+	/**
+	 * Cap the page size to the bounded run's remaining rows and refuse past its deadline.
+	 *
+	 * @param array                         $args    Query arguments.
+	 * @param BoundedQueryRunInterface|null $bounded The bounded run, or null.
+	 *
+	 * @return array The arguments, with `first` clamped for a bounded run.
+	 */
+	private function clampedArgs(array $args, ?BoundedQueryRunInterface $bounded): array {
+		if ($bounded === null) {
+			return $args;
+		}
+
+		$bounded->assertWithinDeadline();
+		$args['first'] = $bounded->clampFirst(requested: (int) ($args['first'] ?? 20));
+
+		return $args;
+	}//end clampedArgs()
+
+	/**
+	 * The result rows as arrays, with property-level RBAC applied.
+	 *
+	 * @param Schema $schema The register schema.
+	 * @param array  $result The search page.
+	 *
+	 * @return array<int, array> The visible rows.
+	 */
+	private function visibleRows(Schema $schema, array $result): array {
+		$objects = array_filter(
+			($result['results'] ?? []),
+			static fn (mixed $item): bool => $item instanceof ObjectEntity === true || is_array(value: $item) === true
+		);
+
+		return array_values(array_map(fn ($item): array => $this->filterProperties(schema: $schema, item: $item), $objects));
+	}//end visibleRows()
 
 	/**
 	 * Point ObjectService at the register and schema, and build the search query.
@@ -312,24 +351,41 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	public function resolveUpdate(Schema $schema, array $args): array {
 		$this->checkSchemaPermission(schema: $schema, action: 'update');
 
-		$id = (string) $args['id'];
-		$input = $args['input'];
-		$register = $this->findRegisterForSchema(schema: $schema);
+		$scope = new ReadScope(register: $this->findRegisterForSchema(schema: $schema), schema: $schema);
 
 		try {
-			$this->refuseUnwritableFields(scope: new ReadScope(register: $register, schema: $schema), args: $args);
-
-			return $this->arrays->of(object: $this->objects->objectService->saveObject(
-				object: $input,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $register, schema: $schema), uuid: (string) $id)
-			));
+			return $this->saveUpdate(scope: $scope, args: $args);
 		} catch (\OCP\AppFramework\Db\DoesNotExistException $e) {
-			throw $this->notFoundError(schema: $schema, id: (string) $id);
+			throw $this->notFoundError(schema: $schema, id: (string) $args['id']);
 		} catch (\OCA\OpenRegister\Exception\ValidationException $e) {
 			throw $this->validationError(cause: $e);
 		}//end try
 
 	}//end resolveUpdate()
+
+	/**
+	 * Check the incoming fields against the stored record, then save the update.
+	 *
+	 * @param ReadScope            $scope The register and schema being written.
+	 * @param array<string, mixed> $args  The mutation arguments: the object `id` and the incoming `input`.
+	 *
+	 * @return array<string, mixed> The updated object data
+	 *
+	 * @throws Error With code FIELD_FORBIDDEN when any field is refused.
+	 * @throws \OCP\AppFramework\Db\DoesNotExistException When the object does not exist.
+	 * @throws \OCA\OpenRegister\Exception\ValidationException When the input fails validation.
+	 */
+	private function saveUpdate(ReadScope $scope, array $args): array {
+		$this->refuseUnwritableFields(scope: $scope, args: $args);
+
+		return $this->arrays->of(object: $this->objects->objectService->saveObject(
+			object: $args['input'],
+			options: new ObjectSaveOptions(
+				target: new ObjectFindTarget(register: $scope->register, schema: $scope->schema),
+				uuid: (string) $args['id']
+			)
+		));
+	}//end saveUpdate()
 
 	/**
 	 * Refuse an update that writes a property the caller may not write, judged against the stored record.
@@ -467,7 +523,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			$loaded = $this->objects->relationHandler->bulkLoadRelationshipsBatched($uuids);
 
 			foreach ($loaded as $key => $object) {
-				$this->relationCache[$key] = $this->arrays->of(object: $object);
+				$this->relationCache[(string) $key] = $this->arrays->of(object: $object);
 			}
 		} catch (\Exception $e) {
 			$this->logger->warning('GraphQL relation batch load failed: ' . $e->getMessage());
@@ -586,25 +642,43 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 	 * @return array<string, mixed> The filtered data
 	 */
 	private function filterProperties(Schema $schema, ObjectEntity|array $item): array {
-		// Apply property-level RBAC first (drops fields the caller can't read).
-		$readable = fn (array $probe): array => $this->rights->propertyRbac->filterReadableProperties($schema, $probe);
-		$data = $item;
-		if ($item instanceof ObjectEntity === true) {
-			$data = $item->filterAsRecord(data: $this->arrays->of(object: $item), filter: $readable);
-		}
-
-		if (is_array($item) === true) {
-			$data = $readable($item);
-		}
+		$data = $this->readableData(schema: $schema, item: $item);
 
 		// Explicit-reveal values are shown only through the logged single-object reveal.
 		$data = $this->rights->reveal->masked($schema, $data);
 
-		// Apply translation resolution: language-keyed JSONB property
-		// values collapse to a single string per the request-scoped
-		// LanguageService chain (Decision 2 → per-property fallback).
-		// The register lookup is best-effort; null register falls back
-		// to the [nl, en] default chain inside the handler.
+		return $this->translatedForRender(schema: $schema, data: $data);
+	}//end filterProperties()
+
+	/**
+	 * The item's data without the fields the caller cannot read (property-level RBAC).
+	 *
+	 * @param Schema                             $schema The schema
+	 * @param ObjectEntity|array<string, mixed> $item   The record, or a row
+	 *
+	 * @return array<string, mixed> The readable data
+	 */
+	private function readableData(Schema $schema, ObjectEntity|array $item): array {
+		$readable = fn (array $probe): array => $this->rights->propertyRbac->filterReadableProperties($schema, $probe);
+		if ($item instanceof ObjectEntity === true) {
+			return $item->filterAsRecord(data: $this->arrays->of(object: $item), filter: $readable);
+		}
+
+		return $readable($item);
+	}//end readableData()
+
+	/**
+	 * Collapse language-keyed property values to one string per the request's language chain.
+	 *
+	 * The register lookup is best-effort; a null register falls back to the [nl, en]
+	 * default chain inside the handler.
+	 *
+	 * @param Schema               $schema The schema
+	 * @param array<string, mixed> $data   The readable data
+	 *
+	 * @return array<string, mixed> The data ready to render
+	 */
+	private function translatedForRender(Schema $schema, array $data): array {
 		$register = null;
 		try {
 			$register = $this->findRegisterForSchema(schema: $schema);
@@ -618,7 +692,7 @@ class GraphQLResolver implements GraphQLObjectResolverInterface {
 			objectData: $data,
 			scope: new TranslationScope(schema: $schema, register: $register)
 		);
-	}//end filterProperties()
+	}//end translatedForRender()
 
 	/**
 	 * Find the register for a schema.

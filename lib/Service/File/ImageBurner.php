@@ -58,10 +58,8 @@ class ImageBurner implements ImageBurnerInterface {
 	/**
 	 * Burn the regions and answer the re-encoded image.
 	 *
-	 * @param string            $bytes    The image.
-	 * @param string            $mimeType Its MIME type.
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The file, for messages.
+	 * @param TypedImage  $image   The image and its MIME type.
+	 * @param FileRegions $regions The decided regions, and the file name for messages.
 	 *
 	 * @return string The burned image.
 	 *
@@ -70,13 +68,16 @@ class ImageBurner implements ImageBurnerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	#[\Override]
-	public function burn(string $bytes, string $mimeType, array $regions, string $fileName): string {
-		$format = (self::SUPPORTED[$mimeType] ?? null);
+	public function burn(TypedImage $image, FileRegions $regions): string {
+		$format = (self::SUPPORTED[$image->mimeType] ?? null);
 		if ($format === null) {
-			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: sprintf('%s images cannot be burned on this instance.', $mimeType));
+			throw new ImageRegionNotBurnableException(
+				fileName: $regions->fileName,
+				reason: sprintf('%s images cannot be burned on this instance.', $image->mimeType)
+			);
 		}
 
-		$source = ['bytes' => $bytes, 'regions' => $regions, 'fileName' => $fileName];
+		$source = ['bytes' => $image->bytes, 'regions' => $regions->regions, 'fileName' => $regions->fileName];
 		if ($format === 'tiff') {
 			return $this->burnTiff(source: $source);
 		}
@@ -130,9 +131,8 @@ class ImageBurner implements ImageBurnerInterface {
 	 * A region's `page` is the 1-based PDF page, and its box is relative to that
 	 * page's one image, which {@see PdfImageBurner} replaces by the burned raster.
 	 *
-	 * @param string            $bytes    The PDF.
-	 * @param list<ImageRegion> $regions  The decided regions.
-	 * @param string            $fileName The file, for messages.
+	 * @param string      $bytes   The PDF.
+	 * @param FileRegions $regions The decided regions, and the file name for messages.
 	 *
 	 * @return string The PDF with the affected page images replaced.
 	 *
@@ -141,8 +141,8 @@ class ImageBurner implements ImageBurnerInterface {
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
 	 */
 	#[\Override]
-	public function burnPdfPages(string $bytes, array $regions, string $fileName): string {
-		return (new PdfImageBurner(burner: $this))->burn(bytes: $bytes, regions: $regions, fileName: $fileName);
+	public function burnPdfPages(string $bytes, FileRegions $regions): string {
+		return (new PdfImageBurner(burner: $this))->burn(bytes: $bytes, regions: $regions);
 	}//end burnPdfPages()
 
 	/**
@@ -169,24 +169,45 @@ class ImageBurner implements ImageBurnerInterface {
 				throw new ImageRegionNotBurnableException(fileName: $source['fileName'], reason: 'the TIFF has no such page.', region: $region);
 			}
 
-			$page = $pages[$index];
-			$rect = $this->pixels(box: $region->box, canvas: ['width' => $page['width'], 'height' => $page['height'], 'format' => 'tiff']);
-			$channels = $page['channels'];
-			$fill = str_repeat("\x00", $channels);
-			if (($channels % 2) === 0) {
-				$fill = str_repeat("\x00", ($channels - 1)) . "\xFF";
-			}
-
-			$run = str_repeat($fill, ($rect[2] - $rect[0] + 1));
-			for ($y = $rect[1]; $y <= $rect[3]; $y++) {
-				$page['pixels'] = substr_replace($page['pixels'], $run, ((($y * $page['width']) + $rect[0]) * $channels), strlen($run));
-			}
-
-			$pages[$index] = $page;
+			$pages[$index] = $this->fillRegion(page: $pages[$index], box: $region->box);
 		}//end foreach
 
 		return $codec->encode(pages: $pages);
 	}//end burnTiff()
+
+	/**
+	 * Fill a box of one decoded TIFF page with the burn colour.
+	 *
+	 * @param array{width: int, height: int, channels: int, pixels: string} $page The decoded page.
+	 * @param array{x: float, y: float, w: float, h: float}                 $box  The box.
+	 *
+	 * @return array{width: int, height: int, channels: int, pixels: string} The page with the box filled.
+	 */
+	private function fillRegion(array $page, array $box): array {
+		$rect     = $this->pixels(box: $box, canvas: ['width' => $page['width'], 'height' => $page['height'], 'format' => 'tiff']);
+		$channels = $page['channels'];
+		$run      = str_repeat(self::fillPixel(channels: $channels), ($rect[2] - $rect[0] + 1));
+		for ($y = $rect[1]; $y <= $rect[3]; $y++) {
+			$page['pixels'] = substr_replace($page['pixels'], $run, ((($y * $page['width']) + $rect[0]) * $channels), strlen($run));
+		}
+
+		return $page;
+	}//end fillRegion()
+
+	/**
+	 * One burned pixel: black, with an opaque alpha channel when the page has an even channel count.
+	 *
+	 * @param int $channels The channels per pixel.
+	 *
+	 * @return string The bytes of one pixel.
+	 */
+	private static function fillPixel(int $channels): string {
+		if (($channels % 2) === 0) {
+			return str_repeat("\x00", ($channels - 1)) . "\xFF";
+		}
+
+		return str_repeat("\x00", $channels);
+	}//end fillPixel()
 
 	/**
 	 * Decode the image bytes.
@@ -200,11 +221,10 @@ class ImageBurner implements ImageBurnerInterface {
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) Decodes untrusted bytes; a false result is checked, @ silences its warning.
 	 */
 	private function decode(string $bytes, string $fileName): GdImage {
-		$image = false;
-		if ($bytes !== '') {
-			$image = @imagecreatefromstring($bytes);
-		}
-
+		$image = match ($bytes) {
+			''      => false,
+			default => @imagecreatefromstring($bytes),
+		};
 		if (($image instanceof GdImage) === false) {
 			throw new ImageRegionNotBurnableException(fileName: $fileName, reason: 'the image is corrupt or in an encoding that cannot be decoded.');
 		}
@@ -225,24 +245,63 @@ class ImageBurner implements ImageBurnerInterface {
 	 * @return array{0: int, 1: int, 2: int, 3: int} The rectangle.
 	 */
 	private function pixels(array $box, array $canvas): array {
-		$width  = $canvas['width'];
-		$height = $canvas['height'];
-		$format = $canvas['format'];
-		$left = (int)floor($box['x'] * (float) $width);
-		$top = (int)floor($box['y'] * (float) $height);
-		$right = (int)ceil(($box['x'] + $box['w']) * (float) $width);
-		$bottom = (int)ceil(($box['y'] + $box['h']) * (float) $height);
-		if ($format === 'jpeg') {
-			// Whole MCUs, plus one MCU margin: an encoder that subsamples
-			// chroma (4:2:0; PHP's bundled GD does at every quality) lets the
-			// decoder's chroma upsampling pull the neighbouring colour into
-			// the region's outer pixels. With a margin of fill every chroma
-			// sample next to the region is fill too, on every GD build.
-			$left = ((intdiv($left, self::JPEG_GRID) - 1) * self::JPEG_GRID);
-			$top = ((intdiv($top, self::JPEG_GRID) - 1) * self::JPEG_GRID);
-			$right = (((int)ceil($right / self::JPEG_GRID) + 1) * self::JPEG_GRID);
-			$bottom = (((int)ceil($bottom / self::JPEG_GRID) + 1) * self::JPEG_GRID);
+		$edges = self::scaledEdges(box: $box, width: $canvas['width'], height: $canvas['height']);
+		if ($canvas['format'] === 'jpeg') {
+			$edges = self::jpegEdges(edges: $edges);
 		}
+
+		return self::clampedRect(edges: $edges, width: $canvas['width'], height: $canvas['height']);
+	}//end pixels()
+
+	/**
+	 * The edges of a relative box in pixels: left, top, right, bottom, the far edges rounded outwards.
+	 *
+	 * @param array{x: float, y: float, w: float, h: float} $box    The box.
+	 * @param int                                           $width  The image width.
+	 * @param int                                           $height The image height.
+	 *
+	 * @return array{0: int, 1: int, 2: int, 3: int} The edges.
+	 */
+	private static function scaledEdges(array $box, int $width, int $height): array {
+		return [
+			(int)floor($box['x'] * (float)$width),
+			(int)floor($box['y'] * (float)$height),
+			(int)ceil(($box['x'] + $box['w']) * (float)$width),
+			(int)ceil(($box['y'] + $box['h']) * (float)$height),
+		];
+	}//end scaledEdges()
+
+	/**
+	 * Widen edges to whole JPEG blocks, plus one block of margin.
+	 *
+	 * An encoder that subsamples chroma (4:2:0; PHP's bundled GD does at every quality) lets the
+	 * decoder's chroma upsampling pull the neighbouring colour into the region's outer pixels.
+	 * With a margin of fill every chroma sample next to the region is fill too, on every GD build.
+	 *
+	 * @param array{0: int, 1: int, 2: int, 3: int} $edges Left, top, right, bottom.
+	 *
+	 * @return array{0: int, 1: int, 2: int, 3: int} The widened edges.
+	 */
+	private static function jpegEdges(array $edges): array {
+		return [
+			((intdiv($edges[0], self::JPEG_GRID) - 1) * self::JPEG_GRID),
+			((intdiv($edges[1], self::JPEG_GRID) - 1) * self::JPEG_GRID),
+			(((int)ceil($edges[2] / self::JPEG_GRID) + 1) * self::JPEG_GRID),
+			(((int)ceil($edges[3] / self::JPEG_GRID) + 1) * self::JPEG_GRID),
+		];
+	}//end jpegEdges()
+
+	/**
+	 * The inclusive pixel rectangle of the edges, kept inside the image.
+	 *
+	 * @param array{0: int, 1: int, 2: int, 3: int} $edges  Left, top, right, bottom.
+	 * @param int                                   $width  The image width.
+	 * @param int                                   $height The image height.
+	 *
+	 * @return array{0: int, 1: int, 2: int, 3: int} x0, y0, x1, y1.
+	 */
+	private static function clampedRect(array $edges, int $width, int $height): array {
+		[$left, $top, $right, $bottom] = $edges;
 
 		return [
 			max(0, $left),
@@ -250,7 +309,7 @@ class ImageBurner implements ImageBurnerInterface {
 			min(($width - 1), max($left, ($right - 1))),
 			min(($height - 1), max($top, ($bottom - 1))),
 		];
-	}//end pixels()
+	}//end clampedRect()
 
 	/**
 	 * Re-encode the image.
@@ -262,19 +321,25 @@ class ImageBurner implements ImageBurnerInterface {
 	 */
 	private function encode(GdImage $image, string $format): string {
 		ob_start();
-		if ($format === 'png') {
-			imagesavealpha($image, true);
-			imagepng($image);
-		}
-
-		if ($format === 'jpeg') {
-			imagejpeg($image, null, 92);
-		}
-
-		if ($format !== 'png' && $format !== 'jpeg') {
-			imagewebp($image, null, 90);
-		}
+		match ($format) {
+			'png'   => self::writePng(image: $image),
+			'jpeg'  => imagejpeg($image, null, 92),
+			default => imagewebp($image, null, 90),
+		};
 
 		return (string)ob_get_clean();
 	}//end encode()
+
+	/**
+	 * Write the image as PNG to the output buffer, keeping its alpha channel.
+	 *
+	 * @param GdImage $image The image.
+	 *
+	 * @return bool True on success.
+	 */
+	private static function writePng(GdImage $image): bool {
+		imagesavealpha($image, true);
+
+		return imagepng($image);
+	}//end writePng()
 }//end class

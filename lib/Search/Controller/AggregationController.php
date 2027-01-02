@@ -586,7 +586,7 @@ class AggregationController extends Controller {
 	 *
 	 * @throws RuntimeException When the schema cannot be resolved for the filter.
 	 *
-	 * @spec openspec/changes/aggregations-a-shipped-report-may-rely-on/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
+	 * @spec openspec/specs/aggregation-api/spec.md#requirement-a-shipped-report-shall-be-able-to-rely-on-a-stable-count-by-aggregation
 	 */
 	private function timeseriesInput(AggregationRun $run): array {
 		// Pull the request shape from the active IRequest. The filter

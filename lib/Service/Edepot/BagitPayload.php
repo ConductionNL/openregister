@@ -65,7 +65,7 @@ final class BagitPayload {
 		$dataPath = 'data/'.$entry['path'];
 		$sha256 = match ($entry['kind'] === 'file') {
 			true => $this->addFile(zip: $zip, entry: $entry),
-			false => $this->addContent(zip: $zip, dataPath: $dataPath, content: (string)$entry['content']),
+			false => $this->addContent(zip: $zip, entry: $entry),
 		};
 
 		$this->manifestLines[] = $sha256.'  '.$dataPath;
@@ -113,14 +113,14 @@ final class BagitPayload {
 	/**
 	 * Add an in-memory payload entry.
 	 *
-	 * @param ZipArchive $zip      The open bag archive.
-	 * @param string     $dataPath The entry's path in the bag (under data/).
-	 * @param string     $content  The entry's bytes.
+	 * @param ZipArchive           $zip   The open bag archive.
+	 * @param array<string, mixed> $entry The content entry: its path in the payload (`path`) and its bytes (`content`).
 	 *
 	 * @return string The content's SHA-256.
 	 */
-	private function addContent(ZipArchive $zip, string $dataPath, string $content): string {
-		$zip->addFromString($dataPath, $content);
+	private function addContent(ZipArchive $zip, array $entry): string {
+		$content = (string)$entry['content'];
+		$zip->addFromString('data/'.$entry['path'], $content);
 		$this->totalBytes += strlen($content);
 
 		return hash('sha256', $content);

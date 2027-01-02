@@ -157,7 +157,7 @@ final class CascadeChildren {
 			return null;
 		}
 
-		$this->checks->rowRules->assertDeletable(row: $child, table: $link->childTable, caller: $run->caller);
+		$this->checks->rowRules->assertDeletable(target: new DeletableRow(row: $child, table: $link->childTable), caller: $run->caller);
 		return $child;
 	}//end permittedCascadeChild()
 

@@ -20,6 +20,8 @@ namespace OCA\OpenRegister\Tests\Unit\Support;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- PHPUnit arrange/act/assert conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use OCA\OpenRegister\Contract\ObjectDeletion;
 use OCA\OpenRegister\Contract\ObjectFindTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup;
@@ -35,16 +37,14 @@ use OCA\OpenRegister\Service\Object\ObjectDeleteRequest;
 use OCA\OpenRegister\Service\Object\RenderContext;
 use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Service\Object\RenderPreloads;
-use OCA\OpenRegister\Service\Rbac\OwnershipReassignment;
+use OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment;
 use OCA\OpenRegister\Service\Rules\RuleReplaySelection;
 use OCA\OpenRegister\Service\ScheduledReportRun;
 use OCA\OpenRegister\Service\SchemaSplitRun;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipReassignment::class)]
+#[CoversClass(\OCA\OpenRegister\Kernel\Contracts\Core\OwnershipReassignment::class)]
 #[CoversClass(\OCA\OpenRegister\Service\SchemaSplitRun::class)]
 #[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicObjectLookup::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Rules\RuleReplaySelection::class)]

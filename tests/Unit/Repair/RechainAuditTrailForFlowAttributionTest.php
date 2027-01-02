@@ -25,6 +25,8 @@
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
+use OCA\OpenRegister\Repair\Support\AuditRechainSources;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
@@ -110,12 +112,7 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$hashes->expects($this->once())->method('rechainAll')
 			->willReturn(['rechained' => 3, 'tombstonesPreserved' => 1]);
 
-		$step = new RechainAuditTrailForFlowAttribution(
-			db: $this->emptyDb(),
-			config: $this->config(store: $store),
-			logger: new NullLogger(),
-			hashes: $hashes
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->emptyDb(), $hashes), new RepairRuntime($this->config(store: $store), new NullLogger()));
 
 		$step->run($this->createMock(IOutput::class));
 
@@ -143,12 +140,7 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$hashes = $this->createMock(AuditHashService::class);
 		$hashes->expects($this->never())->method('rechainAll');
 
-		$step = new RechainAuditTrailForFlowAttribution(
-			db: $this->emptyDb(),
-			config: $this->config(writable: false, store: $store),
-			logger: new NullLogger(),
-			hashes: $hashes
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->emptyDb(), $hashes), new RepairRuntime($this->config(writable: false, store: $store), new NullLogger()));
 
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->atLeastOnce())->method('warning');
@@ -170,12 +162,7 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$config->method('getValueString')->willReturn('');
 		$config->method('setValueString')->willThrowException(new \RuntimeException('appconfig is read-only'));
 
-		$step = new RechainAuditTrailForFlowAttribution(
-			db: $this->emptyDb(),
-			config: $config,
-			logger: new NullLogger(),
-			hashes: $hashes
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->emptyDb(), $hashes), new RepairRuntime($config, new NullLogger()));
 
 		$warnings = [];
 		$output   = $this->createMock(IOutput::class);
@@ -203,12 +190,7 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$hashes = $this->createMock(AuditHashService::class);
 		$hashes->expects($this->never())->method('rechainAll');
 
-		$step = new RechainAuditTrailForFlowAttribution(
-			db: $this->emptyDb(),
-			config: $this->config(store: $store),
-			logger: new NullLogger(),
-			hashes: $hashes
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->emptyDb(), $hashes), new RepairRuntime($this->config(store: $store), new NullLogger()));
 
 		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info');
@@ -227,12 +209,7 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 		$hashes = $this->createMock(AuditHashService::class);
 		$hashes->method('rechainAll')->willThrowException(new RuntimeException('lock unavailable'));
 
-		$step = new RechainAuditTrailForFlowAttribution(
-			db: $this->emptyDb(),
-			config: $this->config(store: $store),
-			logger: new NullLogger(),
-			hashes: $hashes
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->emptyDb(), $hashes), new RepairRuntime($this->config(store: $store), new NullLogger()));
 
 		try {
 			$step->run($this->createMock(IOutput::class));
@@ -253,12 +230,7 @@ class RechainAuditTrailForFlowAttributionTest extends TestCase {
 	}//end testAFailedReSealDoesNotMarkTheStepDone()
 
 	public function testItNamesItselfForTheRepairRunner(): void {
-		$step = new RechainAuditTrailForFlowAttribution(
-			db: $this->emptyDb(),
-			config: $this->config(),
-			logger: new NullLogger(),
-			hashes: $this->createMock(AuditHashService::class)
-		);
+		$step = new RechainAuditTrailForFlowAttribution(new AuditRechainSources($this->emptyDb(), $this->createMock(AuditHashService::class)), new RepairRuntime($this->config(), new NullLogger()));
 
 		$this->assertStringContainsString('audit chain', strtolower($step->getName()));
 	}//end testItNamesItselfForTheRepairRunner()

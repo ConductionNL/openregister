@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\OrganisationService;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -40,21 +42,21 @@ use RuntimeException;
 /**
  * Locks that every collaborator failure on the organisation projection
  * answers "nothing" or "refused", never the record.
- *
- * @covers \OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider
- * @uses   \OCA\OpenRegister\Db\Organisation
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\RegisterSchema
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding
- * @uses   \OCA\OpenRegister\Service\ObjectSource\SourcedTable
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationListing
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext
- * @uses   \OCA\OpenRegister\Service\ObjectSource\OrganisationWrites
  */
+#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationObjectSourceProvider::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Organisation::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationActingUser::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectBinding::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedTable::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationListing::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationProjectionParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationSourceContext::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\OrganisationWrites::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate::class)]
 final class OrganisationObjectSourceFailClosedTest extends TestCase {
 
 	/**

@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -31,17 +31,19 @@ use OCA\OpenRegister\Service\Sync\SourceValidators;
 use OCA\OpenRegister\Service\Sync\SourceWriteChecks;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SourceWriteChecks.
- *
- * @covers \OCA\OpenRegister\Service\Sync\SourceWriteChecks
- * @covers \OCA\OpenRegister\Service\Sync\SourceRefused
- * @uses   \OCA\OpenRegister\Service\Sync\SourceValidators
- * @uses   \OCA\OpenRegister\Service\Oas\OasRequestValidator
  */
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceWriteChecks::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Sync\SourceRefused::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Sync\SourceValidators::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Oas\OasRequestValidator::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Dmn\DecisionTableValidator::class)]
 class SourceWriteChecksTest extends TestCase {
 
 	/**

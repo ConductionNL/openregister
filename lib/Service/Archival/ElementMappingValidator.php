@@ -95,10 +95,8 @@ class ElementMappingValidator implements ElementMappingValidatorInterface {
 	#[\Override]
 	public function validate(array $mapping, array $properties): array {
 		if ($mapping === []) {
-			$message = 'The MDTO mapping is declared but empty. Remove the key, or map the elements MDTO demands.';
-			return [$this->error(code: 'mdto-mapping-empty', message: $message)];
+			return [$this->emptyMappingError()];
 		}
-
 		try {
 			$known = $this->catalogue->elements();
 			$mandatory = $this->catalogue->mandatory();
@@ -107,10 +105,35 @@ class ElementMappingValidator implements ElementMappingValidatorInterface {
 		}
 
 		$run = new MdtoMappingRun(known: $known, properties: $properties);
-		$errors = $this->entryErrors(mapping: $mapping, run: $run);
-
-		return array_merge($errors, $this->missingMandatory(mapping: $mapping, mandatory: $mandatory));
+		return $this->mappingErrors(mapping: $mapping, run: $run, mandatory: $mandatory);
 	}//end validate()
+
+	/**
+	 * The errors of every entry of the mapping, then the mandatory elements it leaves out.
+	 *
+	 * @param array<string, mixed> $mapping   The annotation, as written.
+	 * @param MdtoMappingRun      $run       The catalogue's known elements and the schema's properties.
+	 * @param array<int, string>   $mandatory The elements MDTO demands.
+	 *
+	 * @return array<int, array{code: string, message: string}> The errors.
+	 */
+	private function mappingErrors(array $mapping, MdtoMappingRun $run, array $mandatory): array {
+		return array_merge(
+			$this->entryErrors(mapping: $mapping, run: $run),
+			$this->missingMandatory(mapping: $mapping, mandatory: $mandatory)
+		);
+	}//end mappingErrors()
+
+	/**
+	 * The error for a mapping that is declared but empty.
+	 *
+	 * @return array{code: string, message: string} The error.
+	 */
+	private function emptyMappingError(): array {
+		$message = 'The MDTO mapping is declared but empty. Remove the key, or map the elements MDTO demands.';
+
+		return $this->error(code: 'mdto-mapping-empty', message: $message);
+	}//end emptyMappingError()
 
 	/**
 	 * Check every entry of the mapping, in the order it was written.

@@ -26,13 +26,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\BackgroundJob;
 
+use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionInputs;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionLookup;
 use OCA\OpenRegister\BackgroundJob\Support\RelatedRetentionRules;
 use OCA\OpenRegister\BackgroundJob\Support\RetentionDependantPlace;
 use OCA\OpenRegister\Db\MagicMapper\RelationBatchLookup;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -52,22 +52,42 @@ class RelatedRetentionRecalculationJob extends QueuedJob {
 	public const BATCH = 500;
 
 	/**
+	 * Object, schema and register mappers.
+	 *
+	 * @var RelatedRetentionLookup
+	 */
+	private readonly RelatedRetentionLookup $lookup;
+
+	/**
+	 * Dependant index, reference calculator, retention service and system scope.
+	 *
+	 * @var RelatedRetentionRules
+	 */
+	private readonly RelatedRetentionRules $rules;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	private readonly LoggerInterface $logger;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory           $time   The clock
-	 * @param RelatedRetentionLookup $lookup Object, schema and register mappers
-	 * @param RelatedRetentionRules  $rules  Dependant index, reference calculator, retention service and system scope
-	 * @param LoggerInterface        $logger The logger
+	 * @param JobRuntime             $runtime The job runtime: scheduler clock and run log.
+	 * @param RelatedRetentionInputs $inputs  The mappers, and the dependant index, calculator, retention service and system scope.
 	 *
 	 * @spec openspec/specs/retention-management/spec.md#requirement-the-destruction-date-follows-its-source-date-under-every-method
 	 */
 	public function __construct(
-		ITimeFactory $time,
-		private readonly RelatedRetentionLookup $lookup,
-		private readonly RelatedRetentionRules $rules,
-		private readonly LoggerInterface $logger,
+		JobRuntime $runtime,
+		RelatedRetentionInputs $inputs,
 	) {
-		parent::__construct(time: $time);
+		$this->lookup = $inputs->lookup;
+		$this->rules = $inputs->rules;
+		$this->logger = $runtime->logger;
+		parent::__construct(time: $runtime->time);
 	}//end __construct()
 
 	/**

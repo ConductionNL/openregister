@@ -89,11 +89,23 @@ class Version1Date20260726000000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->getTable('openregister_schemas');
+		$this->dropSlugIndex(table: $schema->getTable('openregister_schemas'), output: $output);
 
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Drop the slug unique index from the schemas table, or say it is already gone.
+	 *
+	 * @param object  $table  The openregister_schemas table (ITable on NC 35+, a Doctrine table below it).
+	 * @param IOutput $output Output for the migration process.
+	 *
+	 * @return void
+	 */
+	private function dropSlugIndex(object $table, IOutput $output): void {
 		if ($table->hasIndex(self::SCHEMAS_SLUG_UNIQUE_INDEX) === false) {
 			$output->info(self::SCHEMAS_SLUG_UNIQUE_INDEX . ' already absent on openregister_schemas; nothing to do.');
-			return $schema;
+			return;
 		}
 
 		$table->dropIndex(self::SCHEMAS_SLUG_UNIQUE_INDEX);
@@ -103,6 +115,5 @@ class Version1Date20260726000000 extends SimpleMigrationStep {
 			. '(openspec/changes/per-register-schema-slug-uniqueness), not by a DB index.'
 		);
 
-		return $schema;
-	}//end changeSchema()
+	}//end dropSlugIndex()
 }//end class

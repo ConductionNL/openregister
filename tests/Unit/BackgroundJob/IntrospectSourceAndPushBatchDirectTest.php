@@ -39,10 +39,14 @@ class IntrospectSourceAndPushBatchDirectTest extends TestCase {
 
 	private function job(DatabaseIntrospectionService $introspection, LoggerInterface $logger): DbalIntrospectionJob {
 		return new DbalIntrospectionJob(
-			time: $this->createMock(ITimeFactory::class),
-			sources: $this->createMock(ConnectedSourcesInterface::class),
-			introspectionService: $introspection,
-			logger: $logger
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\DbalIntrospectionServices(
+				sources: $this->createMock(ConnectedSourcesInterface::class),
+				introspectionService: $introspection
+			)
 		);
 	}//end job()
 

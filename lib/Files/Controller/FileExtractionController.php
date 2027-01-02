@@ -143,7 +143,19 @@ class FileExtractionController extends Controller {
 		$this->assignDomainServices(services: $services);
 		$this->userSession = $services->platform->userSession;
 		$this->groupManager = $services->platform->groupManager;
-		$this->rows = new FileExtractionRows(
+		$this->rows = self::rowsFor(services: $services);
+		$this->fileAccess  = self::fileAccessFor(services: $services);
+	}//end __construct()
+
+	/**
+	 * The builder of extraction rows, each with its entity relations, risk level and owning object.
+	 *
+	 * @param FileExtractionControllerServices $services The controller's services.
+	 *
+	 * @return FileExtractionRows The extraction rows builder.
+	 */
+	private static function rowsFor(FileExtractionControllerServices $services): FileExtractionRows {
+		return new FileExtractionRows(
 			entityRelations: $services->mappers->entityRelationMapper,
 			riskLevels: $services->domain->riskLevelService,
 			objectOwner: new FileObjectOwner(
@@ -151,8 +163,8 @@ class FileExtractionController extends Controller {
 				finder: $services->mappers->objectFinder
 			)
 		);
-		$this->fileAccess  = self::fileAccessFor(services: $services);
-	}//end __construct()
+
+	}//end rowsFor()
 
 	/**
 	 * Take the extraction and vectorisation services and the chunk mapper.

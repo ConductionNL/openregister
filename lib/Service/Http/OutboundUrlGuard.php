@@ -21,7 +21,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -49,6 +49,20 @@ use RuntimeException;
  * The caller checks every redirect hop through the same method.
  */
 class OutboundUrlGuard {
+
+	/**
+	 * The IPv4 ranges an outbound request may not reach: the refusal label, the netmask and the network.
+	 *
+	 * @var array<int, array{0: string, 1: int, 2: int}>
+	 */
+	private const BLOCKED_IPV4_RANGES = [
+		['loopback', 0xFF000000, 0x7F000000],
+		['RFC-1918', 0xFF000000, 0x0A000000],
+		['RFC-1918', 0xFFF00000, 0xAC100000],
+		['RFC-1918', 0xFFFF0000, 0xC0A80000],
+		['link-local/metadata', 0xFFFF0000, 0xA9FE0000],
+	];
+
 	/**
 	 * The first twelve bytes of an IPv4-mapped IPv6 address (`::ffff:0:0/96`).
 	 */
@@ -103,7 +117,7 @@ class OutboundUrlGuard {
 	 *
 	 * @throws RuntimeException When the URI is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The flag is the per-hook allowPrivateTargets opt-in.
 	 */
@@ -153,13 +167,7 @@ class OutboundUrlGuard {
 			throw new RuntimeException($this->label . ' is not parseable');
 		}
 
-		$scheme = strtolower($parsed['scheme'] ?? '');
-		if (in_array($scheme, ['http', 'https'], true) === false) {
-			throw new RuntimeException(
-				$this->label . ' must use http or https scheme; got "' . $scheme . '"'
-			);
-		}
-
+		$this->assertHttpScheme(scheme: strtolower($parsed['scheme'] ?? ''));
 		$host = strtolower($parsed['host'] ?? '');
 		if ($host === '') {
 			throw new RuntimeException($this->label . ' is missing a host');
@@ -167,6 +175,23 @@ class OutboundUrlGuard {
 
 		return $host;
 	}//end checkedHost()
+
+	/**
+	 * Refuse a scheme other than http or https.
+	 *
+	 * @param string $scheme The lower-cased URI scheme.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the scheme is neither http nor https.
+	 */
+	private function assertHttpScheme(string $scheme): void {
+		if (in_array($scheme, ['http', 'https'], true) === false) {
+			throw new RuntimeException(
+				$this->label . ' must use http or https scheme; got "' . $scheme . '"'
+			);
+		}
+	}//end assertHttpScheme()
 
 	/**
 	 * Every address of a host, once none of them is blocked.
@@ -282,7 +307,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return bool True when any of its addresses is refused.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function isPrivateHost(string $host): bool {
 		if ($host === '') {
@@ -305,7 +330,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null The label, or null.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function blockedAddressReason(string $address): ?string {
 		$reason = $this->blockedIpv4Reason(ip: $address);
@@ -327,7 +352,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null The label, or null.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @SuppressWarnings(PHPMD.ErrorControlOperator) An invalid address answers false and is checked; @ silences its warning.
 	 */
 	public function blockedIpv6Reason(string $ip): ?string {
@@ -394,7 +419,7 @@ class OutboundUrlGuard {
 	 *
 	 * @return string|null `loopback`, `RFC-1918` or `link-local/metadata`, or null.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function blockedIpv4Reason(string $ip): ?string {
 		$longIp = ip2long($ip);
@@ -402,14 +427,7 @@ class OutboundUrlGuard {
 			return null;
 		}
 
-		$ranges = [
-			['loopback', 0xFF000000, 0x7F000000],
-			['RFC-1918', 0xFF000000, 0x0A000000],
-			['RFC-1918', 0xFFF00000, 0xAC100000],
-			['RFC-1918', 0xFFFF0000, 0xC0A80000],
-			['link-local/metadata', 0xFFFF0000, 0xA9FE0000],
-		];
-		foreach ($ranges as [$label, $mask, $network]) {
+		foreach (self::BLOCKED_IPV4_RANGES as [$label, $mask, $network]) {
 			if (($longIp & $mask) === $network) {
 				return $label;
 			}

@@ -142,7 +142,19 @@ class WorkingDayRoll {
 			}
 		}
 
-		throw new FlowTimerValidationException(
+		throw self::noWorkingDay(from: $from, roll: $roll);
+	}//end walk()
+
+	/**
+	 * The refusal for a calendar that reaches no working day within MAX_ROLL_DAYS.
+	 *
+	 * @param DateTimeImmutable $from The non-working moment the walk started from.
+	 * @param CalendarRoll      $roll The calendar and the day step.
+	 *
+	 * @return FlowTimerValidationException The refusal, naming the day and the calendar.
+	 */
+	private static function noWorkingDay(DateTimeImmutable $from, CalendarRoll $roll): FlowTimerValidationException {
+		return new FlowTimerValidationException(
 			message: sprintf(
 				'No working day within %d days of %s on calendar %s: the calendar declares no working days to roll to.',
 				self::MAX_ROLL_DAYS,
@@ -150,7 +162,7 @@ class WorkingDayRoll {
 				$roll->calendar->getSlug()
 			)
 		);
-	}//end walk()
+	}//end noWorkingDay()
 
 	/**
 	 * Why a day is not a working day, in the calendar's own words.

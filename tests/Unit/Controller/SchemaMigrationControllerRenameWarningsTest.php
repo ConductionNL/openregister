@@ -24,6 +24,9 @@ use OCA\OpenRegister\Controller\SchemaMigrationController;
 use OCA\OpenRegister\Controller\Support\RetentionPlatform;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationControllerServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationDomain;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationConversion;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationRun;
+use OCA\OpenRegister\Controller\Support\SchemaMigrationServices;
 use OCA\OpenRegister\Controller\Support\SchemaMigrationMappers;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelogMapper;
@@ -47,7 +50,7 @@ use Psr\Log\NullLogger;
 /**
  * A preview of renaming `omschrijving` lists the saved view that sorts on it, next to the sample.
  *
- * @spec openspec/changes/archive/2026-12-05-modelling-rename-without-loss/tasks.md#1.2
+ * @spec openspec/specs/schema-migration/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\SchemaMigrationController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\RetentionPlatform::class)]
@@ -58,6 +61,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Schema\MigrationRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\RequestIntParam::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationActions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaMigrationInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\SchemaRunReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Schema\NameAtPath::class)]
 class SchemaMigrationControllerRenameWarningsTest extends TestCase {
 
 	public function testThePreviewListsTheSavedViewThatNamesTheRenamedProperty(): void {
@@ -87,10 +95,16 @@ class SchemaMigrationControllerRenameWarningsTest extends TestCase {
 			new SchemaMigrationControllerServices(
 				mappers: new SchemaMigrationMappers($schemas, $this->createMock(SchemaChangelogMapper::class), $this->createMock(SchemaRunMapper::class), $this->createMock(SchemaRunEntryMapper::class)),
 				domain: new SchemaMigrationDomain(
-					revalidationService: $this->createMock(SchemaRevalidationService::class),
-					migrationService: $migration,
-					objectReader: $reader,
-					renameWarnings: $warnings
+					migration: new SchemaMigrationRun(
+						services: new SchemaMigrationServices(
+							revalidationService: $this->createMock(SchemaRevalidationService::class),
+							migrationService: $migration
+						),
+						objectReader: $reader
+					),
+					conversion: new SchemaMigrationConversion(
+						renameWarnings: $warnings
+					)
 				),
 				platform: new RetentionPlatform(jobList: $this->createMock(IJobList::class), userSession: $this->createMock(IUserSession::class), logger: new NullLogger())
 			)

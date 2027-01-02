@@ -18,12 +18,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 
 use OCA\OpenRegister\Service\Search\SearchSnippetAttacher;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Search\SearchSnippetAttacher
- */
+#[CoversClass(\OCA\OpenRegister\Service\Search\SearchSnippetAttacher::class)]
 final class SearchSnippetAttacherAskedTest extends TestCase {
 
 	/**

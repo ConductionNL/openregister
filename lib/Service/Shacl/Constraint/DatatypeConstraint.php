@@ -93,6 +93,8 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function iri(): string {
@@ -103,6 +105,8 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * {@inheritDoc}
 	 *
 	 * @return array<int, string>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function parameters(): array {
@@ -118,6 +122,8 @@ final class DatatypeConstraint implements ConstraintComponent {
 	 * @param array<string, array<int, array<string, string>>> $parameters The parameter values.
 	 *
 	 * @return array<int, Resource|Literal|null>
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	#[\Override]
 	public function validate(Graph $data, Resource|Literal $focus, array $values, array $parameters): array {
@@ -182,6 +188,21 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return $this->inRange(lexical: $lexical, range: self::INTEGER_RANGES[$local]);
 		}
 
+		return $this->matchesLexical(lexical: $lexical, local: $local, datatype: $datatype);
+	}//end wellFormed()
+
+	/**
+	 * Whether a lexical form matches its datatype's pattern, and names a real day for a date.
+	 *
+	 * A datatype without a pattern accepts every lexical form.
+	 *
+	 * @param string $lexical  The lexical form.
+	 * @param string $local    The datatype's local name in the XSD namespace.
+	 * @param string $datatype The datatype IRI.
+	 *
+	 * @return bool
+	 */
+	private function matchesLexical(string $lexical, string $local, string $datatype): bool {
 		$pattern = (self::LEXICAL[$local] ?? null);
 		if ($pattern === null) {
 			return true;
@@ -191,12 +212,9 @@ final class DatatypeConstraint implements ConstraintComponent {
 			return false;
 		}
 
-		if (str_starts_with($datatype, self::XSD.'date') === true) {
-			return checkdate((int)$match[2], (int)$match[3], (int)$match[1]);
-		}
-
-		return true;
-	}//end wellFormed()
+		return str_starts_with($datatype, self::XSD.'date') === false
+			|| checkdate((int)$match[2], (int)$match[3], (int)$match[1]);
+	}//end matchesLexical()
 
 	/**
 	 * Whether an integer lexical form lies within an integer subtype's bounds.

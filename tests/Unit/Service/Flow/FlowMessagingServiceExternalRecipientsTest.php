@@ -45,6 +45,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\RateLimiter;
@@ -341,7 +342,7 @@ class FlowMessagingServiceExternalRecipientsTest extends TestCase {
 				),
 					preferences: new NotificationPreferenceService(
 					config: $config,
-					schemaMapper: $this->createMock(SchemaMapper::class),
+					schemas: new ReadableNotificationSchemas(schemaMapper: $this->createMock(SchemaMapper::class)),
 					logger: $logger
 				),
 					rateLimiter: new RateLimiter(cacheFactory: $cacheFactory, appConfig: $this->appConfig, logger: $logger)

@@ -28,23 +28,24 @@ use OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProviders
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderInterface;
 use OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry;
 use OCP\EventDispatcher\IEventDispatcher;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What the seed skips without staging.
- *
- * @covers \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSeedService
- * @uses \OCA\OpenRegister\Db\ConfigurationDraft
- * @uses \OCA\OpenRegister\Db\ConfigurationDraftSet
- * @uses \OCA\OpenRegister\Db\TypedFieldsJson
- * @uses \OCA\OpenRegister\Db\TypedFieldsJsonTrait
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent
- * @uses \OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSeedService::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraft::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ConfigurationDraftSet::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJson::class)]
+#[UsesClass(\OCA\OpenRegister\Db\TypedFieldsJsonTrait::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationAddress::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationDraftTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\ConfigurationSnapshot::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\RegisterSeedActionProvidersEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ConfigurationDeployment\SeedActionProviderRegistry::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class ConfigurationSeedServiceTailTest extends TestCase {
 
 	/**

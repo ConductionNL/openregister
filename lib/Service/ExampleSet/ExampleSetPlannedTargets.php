@@ -52,12 +52,10 @@ final class ExampleSetPlannedTargets {
 			return [];
 		}
 
-		// Matched the way the instance's rows are matched (ExampleSetStore::rowsMatching).
-		$values = new ExampleSetRowValues();
-		$found  = [];
+		$found = [];
 		foreach ($planned as $object) {
-			$row = (array) ($object['row'] ?? []);
-			if ($this->inTable(object: $object, change: $change) === true && $values->rowMatches(row: $row, where: $where) === true) {
+			if ($this->matches(object: $object, change: $change) === true) {
+				$row = (array) ($object['row'] ?? []);
 				unset($row[ExampleSetValues::PLANNED], $row['uuid']);
 				$found[] = $row;
 			}
@@ -65,6 +63,24 @@ final class ExampleSetPlannedTargets {
 
 		return $found;
 	}//end matching()
+
+	/**
+	 * Whether a planned object is in the change's table and its row matches the change's `where`.
+	 *
+	 * Matched the way the instance's rows are matched (ExampleSetStore::rowsMatching).
+	 *
+	 * @param array<string, mixed> $object The planned object.
+	 * @param array<string, mixed> $change The change.
+	 *
+	 * @return bool
+	 */
+	private function matches(array $object, array $change): bool {
+		if ($this->inTable(object: $object, change: $change) === false) {
+			return false;
+		}
+
+		return (new ExampleSetRowValues())->rowMatches(row: (array) ($object['row'] ?? []), where: (array) ($change['where'] ?? []));
+	}//end matches()
 
 	/**
 	 * Whether a planned object is in the register and schema the change names.

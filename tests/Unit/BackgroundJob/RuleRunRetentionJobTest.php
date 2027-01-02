@@ -65,10 +65,14 @@ class RuleRunRetentionJobTest extends TestCase {
 		$recorder->method('retentionDays')->willReturn($days);
 
 		return new RuleRunRetentionJob(
-			time: $this->createMock(ITimeFactory::class),
-			runs: $runs,
-			recorder: $recorder,
-			logger: $this->createMock(LoggerInterface::class)
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class)
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\RuleRunRetentionServices(
+				runs: $runs,
+				recorder: $recorder
+			)
 		);
 
 	}//end job()

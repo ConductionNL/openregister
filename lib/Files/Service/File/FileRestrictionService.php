@@ -82,15 +82,14 @@ class FileRestrictionService {
 	 * @throws InvalidArgumentException When the file id, the principals or the reason is missing.
 	 */
 	private function validRestriction(FileRestrictionRequest $request): FileRestriction {
-		$users = $this->cleanList(values: $request->users);
-		$groups = $this->cleanList(values: $request->groups);
-		$reason = trim($request->reason);
+		$readers = new FileReaders(users: $this->cleanList(values: $request->users), groups: $this->cleanList(values: $request->groups));
+		$reason  = trim($request->reason);
 
 		if ($request->fileId <= 0) {
 			throw new InvalidArgumentException('A restriction needs a file');
 		}
 
-		if ($users === [] && $groups === []) {
+		if ($readers->users === [] && $readers->groups === []) {
 			throw new InvalidArgumentException('A restriction needs at least one user or group');
 		}
 
@@ -98,7 +97,7 @@ class FileRestrictionService {
 			throw new InvalidArgumentException('A restriction needs a reason');
 		}
 
-		return new FileRestriction(users: $users, groups: $groups, reason: $reason, setBy: $this->callerUid());
+		return new FileRestriction(readers: $readers, note: new RestrictionNote(reason: $reason, setBy: $this->callerUid()));
 	}//end validRestriction()
 
 	/**

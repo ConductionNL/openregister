@@ -71,10 +71,12 @@ final class ObjectFilterRun
 
 		return new ObjectFieldFilter(
 			qb: $this->table->qb,
-			columnName: $this->sanitizeColumnName(name: $field),
-			propertyType: ($this->properties[$field]['type'] ?? 'string'),
-			isPostgres: $this->isPostgres,
-			translatable: (($this->properties[$field]['translatable'] ?? false) === true)
+			column: new ObjectFieldColumn(
+				name: $this->sanitizeColumnName(name: $field),
+				propertyType: ($this->properties[$field]['type'] ?? 'string'),
+				translatable: (($this->properties[$field]['translatable'] ?? false) === true)
+			),
+			isPostgres: $this->isPostgres
 		);
 	}//end fieldFilter()
 

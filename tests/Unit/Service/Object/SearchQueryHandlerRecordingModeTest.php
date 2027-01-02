@@ -32,6 +32,8 @@ use OCA\OpenRegister\Service\Object\SearchTrailServices;
 use OCA\OpenRegister\Service\Object\ViewScopeApplier;
 use OCA\OpenRegister\Service\SearchTrailService;
 use OCA\OpenRegister\Service\SettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,17 +41,16 @@ use RuntimeException;
 
 /**
  * What the retention settings mean for recording a search, and the failures it survives.
- *
- * @covers \OCA\OpenRegister\Service\Object\SearchQueryHandler
- * @uses \OCA\OpenRegister\Service\SearchMeasurement
- * @uses   \OCA\OpenRegister\Db\SearchTrail
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryHandlerServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryLensServices
- * @uses \OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup
- * @uses \OCA\OpenRegister\Service\Object\SearchQueryTermServices
- * @uses \OCA\OpenRegister\Service\Object\SearchTrailServices
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Service\Object\SearchQueryHandler::class)]
+#[UsesClass(\OCA\OpenRegister\Service\SearchMeasurement::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SearchTrail::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryLensServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQuerySchemaLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchQueryTermServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SearchTrailServices::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SearchQueryHandlerRecordingModeTest extends TestCase {
 	/**
 	 * Retention settings and the mode they stand for.

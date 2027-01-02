@@ -60,7 +60,8 @@ final class NocoDbApiClientTest extends TestCase {
 	private function api(int $status, string $body): NocoDbApiClient {
 		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
-		$response->method('getBody')->willReturn($body);
+		// Like Nextcloud's response over a Guzzle stream: the body reads once, then is empty.
+		$response->method('getBody')->willReturnOnConsecutiveCalls($body, '');
 		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $url, array $options) use ($response): IResponse {
@@ -101,6 +102,11 @@ final class NocoDbApiClientTest extends TestCase {
 	public function testABadRequestOnTheBaseMetaPathNamesTheBaseUnknown(): void {
 		$this->expectExceptionMessage('NocoDB has no base "pb1" this token can read.');
 		$this->api(status: 400, body: '{"msg":"bad"}')->get(path: '/api/v2/meta/bases/pb1/tables');
+	}
+
+	public function testAnEmptySuccessOnTheBaseMetaPathNamesTheBaseUnknown(): void {
+		$this->expectExceptionMessage('NocoDB has no base "pb1" this token can read.');
+		$this->api(status: 200, body: '')->get(path: '/api/v2/meta/bases/pb1');
 	}
 
 	public function testABadRequestElsewhereNamesItsStatus(): void {

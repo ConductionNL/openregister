@@ -21,6 +21,8 @@ namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Db\AuditTrail;
 use OCA\OpenRegister\Repair\RechainAuditTrailForFlowAttribution;
+use OCA\OpenRegister\Repair\Support\AuditRechainSources;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Service\AuditCanonicalV1;
 use OCA\OpenRegister\Service\AuditHashService;
 use OCP\DB\IResult;
@@ -83,12 +85,7 @@ class RechainAuditTrailV1VerifierGoldenTest extends TestCase {
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		return new RechainAuditTrailForFlowAttribution(
-			db: $db,
-			config: $this->createMock(IAppConfig::class),
-			logger: new NullLogger(),
-			hashes: $this->createMock(AuditHashService::class)
-		);
+		return new RechainAuditTrailForFlowAttribution(new AuditRechainSources($db, $this->createMock(AuditHashService::class)), new RepairRuntime($this->createMock(IAppConfig::class), new NullLogger()));
 	}//end step()
 
 	/**

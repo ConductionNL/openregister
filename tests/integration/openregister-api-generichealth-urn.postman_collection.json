@@ -14,7 +14,7 @@
 			},
 			{
 				"key": "password",
-				"value": "{{admin_password}}",
+				"value": "{{admin_app_password}}",
 				"type": "string"
 			}
 		]
@@ -26,6 +26,8 @@
 				"type": "text/javascript",
 				"exec": [
 					"pm.request.headers.upsert({ key: 'OCS-APIRequest', value: 'true' });",
+					"// Sign in with an app password: Nextcloud's password hash check adds about 300 ms to every Basic-auth request.",
+					"if (!pm.collectionVariables.get('admin_app_password')) { pm.collectionVariables.set('admin_app_password', pm.variables.get('admin_password')); pm.sendRequest({ url: pm.variables.get('base_url') + '/ocs/v2.php/core/getapppassword', method: 'GET', header: { 'OCS-APIRequest': 'true', Accept: 'application/json', Authorization: 'Basic ' + btoa(pm.variables.get('admin_user') + ':' + pm.variables.get('admin_password')) } }, (err, res) => { try { const token = res.json().ocs.data.apppassword; if (!err && token) { pm.collectionVariables.set('admin_app_password', token); } } catch (e) { /* already an app password: keep it */ } }); }",
 					"if (!pm.collectionVariables.get('run')) { pm.collectionVariables.set('run', Math.random().toString(36).slice(2, 10)); }"
 				]
 			}
@@ -344,6 +346,21 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"groupid\": \"content-reviewers\"\n}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"protocolProfileBehavior": {
@@ -396,6 +413,21 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"userid\": \"{{plain_user}}\",\n  \"password\": \"{{user_password}}\"\n}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"protocolProfileBehavior": {
@@ -436,6 +468,21 @@
 						"body": {
 							"mode": "raw",
 							"raw": "{\n  \"userid\": \"{{reviewer_user}}\",\n  \"password\": \"{{user_password}}\",\n  \"groups\": [\n    \"content-reviewers\"\n  ]\n}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
 						}
 					},
 					"protocolProfileBehavior": {
@@ -6384,7 +6431,22 @@
 								"value": "true"
 							}
 						],
-						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}/groups"
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}/groups",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
 					},
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -9986,7 +10048,22 @@
 								"value": "true"
 							}
 						],
-						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{plain_user}}"
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{plain_user}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
 					},
 					"protocolProfileBehavior": {
 						"disableCookies": true
@@ -10017,7 +10094,22 @@
 								"value": "true"
 							}
 						],
-						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}"
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{reviewer_user}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						}
 					},
 					"protocolProfileBehavior": {
 						"disableCookies": true

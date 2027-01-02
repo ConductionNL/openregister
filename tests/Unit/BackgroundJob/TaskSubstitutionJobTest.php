@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-tasks-delegation-and-substitution/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
+ * @spec openspec/specs/flow-tasks/spec.md#requirement-untouched-tasks-return-when-the-absence-ends
  */
 
 declare(strict_types=1);
@@ -74,10 +74,8 @@ class TaskSubstitutionJobTest extends TestCase {
 	 */
 	private function job(): TaskSubstitutionJob {
 		return new TaskSubstitutionJob(
-			time: $this->createMock(ITimeFactory::class),
-			pages: new TaskSubstitutionPages(tasks: $this->tasks, jobs: $this->jobs),
-			tasker: $this->tasker,
-			logger: $this->logger
+			new \OCA\OpenRegister\BackgroundJob\JobRuntime(time: $this->createMock(ITimeFactory::class), logger: $this->logger),
+			new \OCA\OpenRegister\BackgroundJob\Support\TaskSubstitutionSources(pages: new TaskSubstitutionPages(tasks: $this->tasks, jobs: $this->jobs), tasker: $this->tasker)
 		);
 	}//end job()
 

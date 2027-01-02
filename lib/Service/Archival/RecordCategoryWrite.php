@@ -85,21 +85,50 @@ class RecordCategoryWrite {
 			return $this->refused(status: 409, error: 'This schema lets no record set its own category');
 		}
 
+		$change = ['property' => $property, 'category' => $category, 'reason' => $reason];
+		return $this->recategorise(object: $object, schema: $schema, change: $change, override: $override);
+	}//end set()
+
+	/**
+	 * Write the new category onto the record, re-derive its stamps and store it.
+	 *
+	 * @param ObjectEntity                                              $object   The stored record.
+	 * @param Schema                                                    $schema   The record's schema.
+	 * @param array{property: string, category: string, reason: string} $change   The override property, the new category and why.
+	 * @param ClassificationOverride                                    $override Reads the category the record carried before.
+	 *
+	 * @return RecordCategoryAnswer The accepted write, or the refusal of the new category.
+	 *
+	 * @throws Throwable When storing the record fails for another reason.
+	 */
+	private function recategorise(ObjectEntity $object, Schema $schema, array $change, ClassificationOverride $override): RecordCategoryAnswer {
 		$previous = ($object->getObject() ?? []);
-		$object->setObject(array_merge($previous, [$property => $category]));
+		$object->setObject(array_merge($previous, [$change['property'] => $change['category']]));
 		$stamped = $this->stamp(update: new RecordUpdate(object: $object, schema: $schema, previousData: $previous));
 		if ($stamped instanceof RecordCategoryAnswer) {
 			return $stamped;
 		}
 
-		$this->objects->store->update($stamped);
-		$this->audit(
-			object: $stamped,
-			context: ['from' => $override->requested(property: $property, data: $previous), 'to' => $category, 'reason' => $reason]
-		);
+		$change['from'] = $override->requested(property: $change['property'], data: $previous);
+		return $this->storeAccepted(object: $stamped, change: $change);
+	}//end recategorise()
 
-		return $this->accepted(object: $stamped, category: $category);
-	}//end set()
+	/**
+	 * Store the re-stamped record, record the act and answer it.
+	 *
+	 * @param ObjectEntity                                                        $object The re-stamped record.
+	 * @param array{property: string, category: string, reason: string, from: mixed} $change The change, with the category before.
+	 *
+	 * @return RecordCategoryAnswer The accepted write.
+	 *
+	 * @throws Throwable When storing the record fails.
+	 */
+	private function storeAccepted(ObjectEntity $object, array $change): RecordCategoryAnswer {
+		$this->objects->store->update($object);
+		$this->audit(object: $object, context: ['from' => $change['from'], 'to' => $change['category'], 'reason' => $change['reason']]);
+
+		return $this->accepted(object: $object, category: $change['category']);
+	}//end storeAccepted()
 
 	/**
 	 * The data property that holds a record's own category, or null when the schema allows none.

@@ -41,23 +41,20 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
+use OCA\OpenRegister\Controller\Support\EntityRelationDecisionAnswer;
 use OCA\OpenRegister\Controller\Support\EntityRelationPatch;
 use OCA\OpenRegister\Controller\Support\EntityRelationsControllerServices;
 use OCA\OpenRegister\Controller\Support\RelationSubjectWriteAccess;
 use OCA\OpenRegister\Controller\Trait\RequiresJsonBodyTrait;
 use OCA\OpenRegister\Kernel\Contracts\EntityRelationInterface;
-use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Kernel\Contracts\Files\EntityMentionDecisionsInterface;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Service\Decision\DecisionOwnedException;
-use OCA\OpenRegister\Service\Decision\DecisionVisibilityInterface;
-use OCA\OpenRegister\Service\Decision\RelationDecisionServiceInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
+use OCP\IUser;
 
 /**
  * Handles the PATCH endpoint for entity-relation decision metadata.
@@ -80,32 +77,18 @@ class EntityRelationsController extends Controller {
 	private readonly ControllerSession $session;
 
 	/**
-	 * Structured log sink.
-	 *
-	 * @var LoggerInterface
-	 */
-	private readonly LoggerInterface $logger;
-
-	/**
-	 * Takes the decision as its own object, under the ownership rule.
-	 *
-	 * @var RelationDecisionServiceInterface
-	 */
-	private RelationDecisionServiceInterface $relationDecisions;
-
-	/**
-	 * Masks a decision the caller may not see (REQ-ROD-002).
-	 *
-	 * @var DecisionVisibilityInterface
-	 */
-	private DecisionVisibilityInterface $decisionVisibility;
-
-	/**
 	 * Whether the acting user may write the relation's parent file, object or email parent.
 	 *
 	 * @var RelationSubjectWriteAccess
 	 */
 	private readonly RelationSubjectWriteAccess $writeAccess;
+
+	/**
+	 * Records the decision and answers with the relation or the refusal.
+	 *
+	 * @var EntityRelationDecisionAnswer
+	 */
+	private readonly EntityRelationDecisionAnswer $decisions;
 
 	/**
 	 * Constructor.
@@ -120,9 +103,11 @@ class EntityRelationsController extends Controller {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 		$this->entityRelationMapper = $services->mappers->entityRelationMapper;
 		$this->session = $services->platform->session;
-		$this->logger = $services->platform->session->logger;
-		$this->relationDecisions = $services->domain->relationDecisions;
-		$this->decisionVisibility = $services->domain->decisionVisibility;
+		$this->decisions = new EntityRelationDecisionAnswer(
+			relationDecisions: $services->domain->relationDecisions,
+			decisionVisibility: $services->domain->decisionVisibility,
+			logger: $services->platform->session->logger,
+		);
 		$this->writeAccess = new RelationSubjectWriteAccess(services: $services);
 	}//end __construct()
 
@@ -150,14 +135,43 @@ class EntityRelationsController extends Controller {
 			return new JSONResponse(data: ['error' => 'unauthenticated'], statusCode: Http::STATUS_UNAUTHORIZED);
 		}
 
+		$patch = $this->patchFor(id: $id, user: $user);
+		if ($patch instanceof JSONResponse) {
+			return $patch;
+		}
+
+		return $this->decisions->answer(patch: $patch, body: $this->patchBody());
+	}//end update()
+
+	/**
+	 * The PATCH of one relation by this user, or the answer that refuses it
+	 * (404 for an unknown relation, or the refusal of {@see self::refusePatch()}).
+	 *
+	 * @param int   $id   Relation row id.
+	 * @param IUser $user The signed-in user.
+	 *
+	 * @return EntityRelationPatch|JSONResponse The patch, or the refusing answer.
+	 */
+	private function patchFor(int $id, IUser $user): EntityRelationPatch|JSONResponse {
 		$relation = $this->findRelation(id: $id);
 		if ($relation instanceof JSONResponse) {
 			return $relation;
 		}
 
 		$patch = new EntityRelationPatch(id: $id, relation: $relation, user: $user);
-		return ($this->refusePatch(patch: $patch) ?? $this->decideRelation(patch: $patch));
-	}//end update()
+		return ($this->refusePatch(patch: $patch) ?? $patch);
+	}//end patchFor()
+
+	/**
+	 * The request's JSON body fields, without the keys the framework injects.
+	 *
+	 * @return array<string, mixed> The body fields.
+	 */
+	private function patchBody(): array {
+		$body = $this->request->getParams();
+		unset($body['id'], $body['_route']);
+		return $body;
+	}//end patchBody()
 
 	/**
 	 * Load the relation row, answering 404 when it does not exist.
@@ -211,73 +225,6 @@ class EntityRelationsController extends Controller {
 	}//end refusePatch()
 
 	/**
-	 * Record the decision the body carries and answer with the updated relation.
-	 *
-	 * @param EntityRelationPatch $patch The relation, its id and the acting user.
-	 *
-	 * @return JSONResponse 200 with the relation, or 403 / 400 / 500.
-	 */
-	private function decideRelation(EntityRelationPatch $patch): JSONResponse {
-		$body = $this->request->getParams();
-		// Strip framework-injected keys; only the JSON body fields remain candidates.
-		unset($body['id'], $body['_route']);
-
-		try {
-			$decided = $this->relationDecisions->decide(relation: $patch->relation, body: $body, actor: $patch->user);
-		} catch (\Throwable $e) {
-			return $this->decisionFailure(error: $e, relationId: $patch->id);
-		}
-
-		$data = $decided['relation']->jsonSerialize();
-		$data['decisionRecord'] = $decided['decision']?->jsonSerialize();
-		// The caller just took this decision, so it is theirs to see; masked
-		// all the same so no relation leaves OpenRegister unfiltered.
-		$data = $this->decisionVisibility->present(relation: $decided['relation'], userId: $patch->user->getUID(), serialised: $data);
-
-		return new JSONResponse(data: $data, statusCode: Http::STATUS_OK);
-	}//end decideRelation()
-
-	/**
-	 * The response for a decision that could not be taken: 403 when someone
-	 * else owns it, 400 on invalid input, 500 (logged) on anything else.
-	 *
-	 * @param \Throwable $error      What the decision service threw.
-	 * @param int        $relationId Relation row id.
-	 *
-	 * @return JSONResponse The error response.
-	 */
-	private function decisionFailure(\Throwable $error, int $relationId): JSONResponse {
-		if ($error instanceof DecisionOwnedException) {
-			return new JSONResponse(data: $error->getRefusal(), statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		if ($error instanceof CustomValidationException) {
-			return new JSONResponse(
-				data: ['error' => $error->getMessage(), 'details' => $error->getErrors()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		}
-
-		return $this->internalError(error: $error, relationId: $relationId);
-	}//end decisionFailure()
-
-	/**
-	 * Log an unexpected decision failure and answer 500.
-	 *
-	 * @param \Throwable $error      What the decision service threw.
-	 * @param int        $relationId Relation row id.
-	 *
-	 * @return JSONResponse The 500 response.
-	 */
-	private function internalError(\Throwable $error, int $relationId): JSONResponse {
-		$this->logger->error(
-			message: '[EntityRelationsController] PATCH failed: ' . $error->getMessage(),
-			context: ['file' => __FILE__, 'line' => __LINE__, 'relation_id' => $relationId, 'error' => $error->getMessage()]
-		);
-		return new JSONResponse(data: ['error' => 'internal_error'], statusCode: Http::STATUS_INTERNAL_SERVER_ERROR);
-	}//end internalError()
-
-	/**
 	 * Log an expected denial (info), with this file and line first.
 	 *
 	 * @param string               $message The log message.
@@ -286,6 +233,6 @@ class EntityRelationsController extends Controller {
 	 * @return void
 	 */
 	private function noteDenial(string $message, array $context): void {
-		$this->logger->info(message: $message, context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context));
+		$this->session->logger->info(message: $message, context: array_merge(['file' => __FILE__, 'line' => __LINE__], $context));
 	}//end noteDenial()
 }//end class

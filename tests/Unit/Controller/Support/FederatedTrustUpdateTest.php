@@ -26,6 +26,9 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ControllerSession;
 use OCA\OpenRegister\Controller\Support\FederatedConfigControllerServices;
+use OCA\OpenRegister\Controller\Support\FederatedConfigPlatform;
+use OCA\OpenRegister\Controller\Support\FederatedConfigSettings;
+use OCA\OpenRegister\Controller\Support\FederatedConfigStores;
 use OCA\OpenRegister\Controller\Support\FederatedTrustUpdate;
 use OCA\OpenRegister\Kernel\Contracts\Compliance\AuditSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SettingsUpdateAuditInterface;
@@ -93,17 +96,23 @@ final class FederatedTrustUpdateTest extends TestCase {
 
 		return new FederatedTrustUpdate(
 			services: new FederatedConfigControllerServices(
-				service: $this->service,
-				access: $this->createMock(FederatedConfigAccessInterface::class),
-				session: new ControllerSession(
+				stores: new FederatedConfigStores(
+					service: $this->service,
+					access: $this->createMock(FederatedConfigAccessInterface::class)
+				),
+				platform: new FederatedConfigPlatform(
+					settings: new FederatedConfigSettings(
+						session: new ControllerSession(
 					userSession: $this->createMock(IUserSession::class),
 					groupManager: $this->createMock(IGroupManager::class),
 					logger: $this->logger
 				),
-				config: $this->createMock(IConfig::class),
-				auditTrail: new SettingsAuditTrail(
+						config: $this->createMock(IConfig::class)
+					),
+					auditTrail: new SettingsAuditTrail(
 					auditor: $this->auditor,
 					registry: $this->createMock(AuditSettingsInterface::class)
+				)
 				)
 			),
 			request: $request

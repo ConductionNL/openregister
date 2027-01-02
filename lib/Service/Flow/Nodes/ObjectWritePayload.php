@@ -123,17 +123,30 @@ final class ObjectWritePayload {
 				continue;
 			}
 
-			$resolved = $this->template->resolve(value: $value, json: $json);
-			if ($resolved['resolved'] === false) {
-				$built['missing'][] = $level->pathOf(key: $key);
-				continue;
-			}
-
-			$built['payload'][(string)$key] = $resolved['value'];
+			$leaf  = ['key' => (string)$key, 'path' => $level->pathOf(key: $key)];
+			$built = self::withLeaf(built: $built, leaf: $leaf + $this->template->resolve(value: $value, json: $json));
 		}
 
 		return $built;
 	}//end buildMap()
+
+	/**
+	 * Fold one templated value into its level: its payload entry when it resolved, its dotted path under `missing` when not.
+	 *
+	 * @param array{payload: array, missing: list<string>}                   $built The level so far.
+	 * @param array{key: string, path: string, resolved: bool, value: mixed} $leaf  The value under its key, its dotted path and the template verdict.
+	 *
+	 * @return array{payload: array, missing: list<string>} The level with the value folded in.
+	 */
+	private static function withLeaf(array $built, array $leaf): array {
+		if ($leaf['resolved'] === false) {
+			$built['missing'][] = $leaf['path'];
+			return $built;
+		}
+
+		$built['payload'][$leaf['key']] = $leaf['value'];
+		return $built;
+	}//end withLeaf()
 
 	/**
 	 * Fold a nested level into its parent: its missing paths always, its payload only when not empty.

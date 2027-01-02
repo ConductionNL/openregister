@@ -1,7 +1,7 @@
 <?php
 
 /**
- * ObjectLinkUse: what a link was used for, and where from.
+ * ObjectLinkUse: one use of an access link on an object, as components outside Core record it.
  *
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
@@ -13,30 +13,37 @@
  * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  *
- * @link https://OpenRegister.app
+ * @link https://www.OpenRegister.nl
+ *
+ * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 
 declare(strict_types=1);
 
 namespace OCA\OpenRegister\Kernel\Contracts\Value;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+
 /**
- * The audit action of one use of an access link and the address it came from, as
- * {@see \OCA\OpenRegister\Kernel\Contracts\ObjectAccessLinksInterface::recordObjectUse()} takes them.
+ * The object a link was used on, the audit action, the address it came from and what else the audit entry carries.
  *
  * @spec openspec/specs/survey-object/spec.md#requirement-req-surv-002-an-invitation-is-answerable-without-an-account
  */
 final readonly class ObjectLinkUse {
 
 	/**
-	 * Bundle the use.
+	 * Constructor.
 	 *
-	 * @param string      $act       The audit action.
-	 * @param string|null $ipAddress The address it came from, when known.
+	 * @param ObjectEntityInterface $object    The object the link was used on.
+	 * @param string                $act       The audit action.
+	 * @param string|null           $ipAddress The address it came from.
+	 * @param array<string, mixed>  $context   What else the audit entry carries.
 	 */
 	public function __construct(
+		public ObjectEntityInterface $object,
 		public string $act,
-		public ?string $ipAddress,
+		public ?string $ipAddress = null,
+		public array $context = [],
 	) {
 	}//end __construct()
 }//end class

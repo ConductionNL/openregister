@@ -24,6 +24,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationPreferenceService;
+use OCA\OpenRegister\Notifications\Service\Notification\ReadableNotificationSchemas;
 use OCA\OpenRegister\Notifications\Service\Notification\RecipientResolverInterface;
 use OCA\OpenRegister\Notifications\Service\Party\PartyMessage;
 use OCA\OpenRegister\Notifications\Service\Party\PartyNotificationService;
@@ -1102,7 +1103,7 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 			}
 		);
 
-		$prefs = new NotificationPreferenceService($config, $this->schemaMapper, $this->logger);
+		$prefs = new NotificationPreferenceService($config, new ReadableNotificationSchemas($this->schemaMapper), $this->logger);
 
 		$delivered = [];
 		$this->expectNotificationManagerCalls($delivered);
@@ -1173,7 +1174,7 @@ class AnnotationNotificationDispatcherTest extends TestCase {
 		$delivered = [];
 		$this->expectNotificationManagerCalls($delivered);
 
-		$prefs = new NotificationPreferenceService($config, $this->schemaMapper, $this->logger);
+		$prefs = new NotificationPreferenceService($config, new ReadableNotificationSchemas($this->schemaMapper), $this->logger);
 		$dispatcher = $this->makeDispatcher(config: $config, preferenceService: $prefs);
 		$dispatcher->dispatch($this->object($schema), 'updated');
 

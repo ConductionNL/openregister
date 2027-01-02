@@ -62,6 +62,26 @@ final class ConfigurationSettingsHandlerPhotosTest extends TestCase {
 	}//end testASaveStoresTheSwitchOnlyWhenNamed()
 
 	/**
+	 * A submitted text "false" switches stripping off; a value that is no boolean is not stored.
+	 *
+	 * @return void
+	 */
+	public function testTheSwitchIsReadAsABoolean(): void {
+		$this->handler(stored: [])->updateSettings(['photos' => ['stripGps' => 'false']]);
+		$this->assertSame(expected: false, actual: ($this->stored[PhotoExifCache::STRIP_GPS_KEY] ?? null));
+
+		$this->stored = [];
+		$this->handler(stored: [])->updateSettings(['photos' => ['stripGps' => '1']]);
+		$this->assertSame(expected: true, actual: ($this->stored[PhotoExifCache::STRIP_GPS_KEY] ?? null));
+
+		foreach (['maybe', ['on'], 2] as $notABoolean) {
+			$this->stored = [];
+			$this->handler(stored: [])->updateSettings(['photos' => ['stripGps' => $notABoolean]]);
+			$this->assertArrayNotHasKey(PhotoExifCache::STRIP_GPS_KEY, $this->stored);
+		}
+	}//end testTheSwitchIsReadAsABoolean()
+
+	/**
 	 * The handler over an app config holding some booleans.
 	 *
 	 * @param array<string, bool> $stored The stored booleans.

@@ -67,6 +67,11 @@ final class TransitionSubjectLookup {
 	 * endpoint hides. The `update` denial on an object the caller CAN see stays
 	 * a 403 in {@see TransitionEngine::resolveTransitionSubject()}.
 	 *
+	 * The not-found exception is a distinct type, still a RuntimeException: the
+	 * write endpoint has to tell "this object is gone" (404) apart from "this
+	 * move was refused" (422) and "the provider broke" (502), and those first
+	 * two shared a status code until this type existed.
+	 *
 	 * @param string $objectId Object id/uuid/slug.
 	 * @param bool $asSystem True on the system path: read without RBAC and the organisation filter.
 	 *
@@ -85,23 +90,39 @@ final class TransitionSubjectLookup {
 		$notFound = sprintf('Object "%s" not found.', $objectId);
 
 		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(
-				id: $objectId,
-				_rbac: ($asSystem === false),
-				_multitenancy: ($asSystem === false)
-			));
+			$object = $this->lookup(objectId: $objectId, scoped: ($asSystem === false));
 		} catch (DoesNotExistException | NotAuthorizedException $e) {
 			throw new LifecycleSubjectNotFoundException(message: $notFound, previous: $e);
 		}
 
 		if ($object === null) {
-			// A distinct type, still a RuntimeException: the write endpoint has
-			// to tell "this object is gone" (404) apart from "this move was
-			// refused" (422) and "the provider broke" (502), and those first two
-			// shared a status code until this type existed.
 			throw new LifecycleSubjectNotFoundException(message: $notFound);
 		}
 
 		return $object;
 	}//end find()
+
+	/**
+	 * Read the object in the ambient lookup frame, with or without the caller's access checks.
+	 *
+	 * @param string $objectId The object's id or uuid.
+	 * @param bool   $scoped   Whether RBAC and multitenancy apply; false only on the system path.
+	 *
+	 * @return ObjectEntity|null The object, or null when the read returns none.
+	 *
+	 * @throws DoesNotExistException When the object does not exist.
+	 * @throws NotAuthorizedException When the caller may not read it.
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Set only on the system path, see transitionAsSystem().
+	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->asLookup() is the ambient audit-cause frame; there is no instance to inject.
+	 *
+	 * @spec openspec/specs/object-lifecycle/spec.md
+	 */
+	private function lookup(string $objectId, bool $scoped): ?ObjectEntity {
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(
+			id: $objectId,
+			_rbac: $scoped,
+			_multitenancy: $scoped
+		));
+	}//end lookup()
 }//end class

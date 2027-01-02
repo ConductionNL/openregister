@@ -13,11 +13,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use OCA\OpenRegister\Service\Object\TranslationSaveField;
 use OCA\OpenRegister\Service\Object\TranslationSaveTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Object\TranslationSaveField
- */
+#[CoversClass(\OCA\OpenRegister\Service\Object\TranslationSaveField::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\TranslationSaveTarget::class)]
 class TranslationSaveFieldTest extends TestCase {
 
 	public function testItCarriesTheTargetTheStoredMapAndTheReadChain(): void {

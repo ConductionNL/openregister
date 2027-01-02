@@ -62,11 +62,17 @@ final class CredentialControllerFactory {
 					logger: $logger ?? new \Psr\Log\NullLogger(),
 				),
 				vault: new \OCA\OpenRegister\Controller\Support\CredentialVault(
-					objectService: $objectService,
-					credentialStore: $credentialStore,
-					catalogue: $catalogue,
-					broker: $broker,
-					declared: $declared,
+					store: new \OCA\OpenRegister\Controller\Support\CredentialVaultStore(
+						objectService: $objectService,
+						credentialStore: $credentialStore
+					),
+					providers: new \OCA\OpenRegister\Controller\Support\CredentialVaultProviders(
+						catalogue: new \OCA\OpenRegister\Controller\Support\CredentialVaultCatalogue(
+							catalogue: $catalogue,
+							broker: $broker
+						),
+						declared: $declared
+					)
 				),
 				tokens: new \OCA\OpenRegister\Controller\Support\CredentialTokens(
 					tokenService: $tokenService,

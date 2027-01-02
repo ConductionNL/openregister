@@ -68,6 +68,19 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 			return null;
 		}
 
+		return $this->allOfError(context: $context, schema: $schema, errors: $errors);
+	}//end validate()
+
+	/**
+	 * The one `allOf` error that carries every failing branch, in branch order.
+	 *
+	 * @param ValidationContext           $context The validation context.
+	 * @param Schema                      $schema  The schema holding the keyword.
+	 * @param array<int, ValidationError> $errors  The failing branches' errors, by branch index.
+	 *
+	 * @return ValidationError The error.
+	 */
+	private function allOfError(ValidationContext $context, Schema $schema, array $errors): ValidationError {
 		ksort($errors);
 		return new ValidationError(
 			keyword: 'allOf',
@@ -77,7 +90,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 			args: [],
 			subErrors: array_values($errors)
 		);
-	}//end validate()
+	}//end allOfError()
 
 	/**
 	 * One error per `false` branch, which no data satisfies.
@@ -119,12 +132,7 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 		$object = $this->createArrayObject(context: $context);
 		$errors = [];
 		foreach (array_keys($this->value) as $index) {
-			if (is_bool($this->value[$index]) === true) {
-				continue;
-			}
-
-			$branch = $this->loadedBranch(context: $context, index: $index);
-			$error  = $context->validateSchemaWithoutEvaluated(schema: $branch, maxErrors: null, reset_on_error_only: false, array: $object);
+			$error = $this->branchError(context: $context, index: $index, object: $object);
 			if ($error !== null) {
 				$errors[$index] = $error;
 			}
@@ -133,6 +141,24 @@ final class AllErrorsAllOfKeyword extends AllOfKeyword {
 		$this->addEvaluatedFromArrayObject(object: $object, context: $context);
 		return $errors;
 	}//end schemaBranchErrors()
+
+	/**
+	 * The error of one schema branch, or null for a boolean branch or a branch that holds.
+	 *
+	 * @param ValidationContext $context The validation context.
+	 * @param int                 $index   The branch index.
+	 * @param \ArrayObject|null $object  What the branches evaluated so far.
+	 *
+	 * @return ValidationError|null The error.
+	 */
+	private function branchError(ValidationContext $context, int $index, ?\ArrayObject $object): ?ValidationError {
+		if (is_bool($this->value[$index]) === true) {
+			return null;
+		}
+
+		$branch = $this->loadedBranch(context: $context, index: $index);
+		return $context->validateSchemaWithoutEvaluated(schema: $branch, maxErrors: null, reset_on_error_only: false, array: $object);
+	}//end branchError()
 
 	/**
 	 * A branch as a schema, loading (and keeping) one still held as a plain object.

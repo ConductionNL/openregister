@@ -197,16 +197,28 @@ class FlowRunSeeds implements FlowRunSeedInterface {
 		$run->setItems([$item]);
 		$run->setRunAs($actor);
 		$run->setResumeAt(null);
-		$run->setContext(
-			[
-				'runUuid'                    => $run->getUuid(),
-				'flowId'                     => $run->getFlowId(),
-				'triggeredBy'                => $actor,
-				'runAs'                      => $actor,
-				FlowResumeState::CONTEXT_KEY => [$node => []],
-			]
-		);
+		$run->setContext(self::parkedContext(run: $run, node: $node));
 	}//end park()
+
+	/**
+	 * The context of a run parked on a step: its identity, its actor and an empty slot for the step.
+	 *
+	 * @param FlowRun $run  The run.
+	 * @param string  $node The step it waits on.
+	 *
+	 * @return array<string, mixed> The context.
+	 */
+	private static function parkedContext(FlowRun $run, string $node): array {
+		$actor = $run->getTriggeredBy();
+
+		return [
+			'runUuid'                    => $run->getUuid(),
+			'flowId'                     => $run->getFlowId(),
+			'triggeredBy'                => $actor,
+			'runAs'                      => $actor,
+			FlowResumeState::CONTEXT_KEY => [$node => []],
+		];
+	}//end parkedContext()
 
 	/**
 	 * A flow version as an int, or null.

@@ -92,11 +92,7 @@ class TaskBuilder {
 		$task->setPerformerType($this->validPerformerType(data: $data));
 		$this->applyDeadlines(task: $task, data: $data);
 		$this->applyBehaviours(task: $task, data: $data);
-		$task->setStartAt(TaskFieldReader::date(value: ($data['startAt'] ?? null), field: 'startAt'));
-		$task->setSuspendedUntil(TaskFieldReader::date(value: ($data['suspendedUntil'] ?? null), field: 'suspendedUntil'));
-
-		// Checklist: typed array, never a string containing JSON.
-		$task->setChecklist(TaskFieldReader::checklist(value: ($data['checklist'] ?? null)));
+		$this->applyStartAndChecklist(task: $task, data: $data);
 
 		// Plain carried fields.
 		$task->setUuid((string)($data['uuid'] ?? Uuid::v4()->toRfc4122()));
@@ -106,6 +102,22 @@ class TaskBuilder {
 
 		return $task;
 	}//end fromData()
+
+	/**
+	 * Set when the task starts, until when it is suspended, and its checklist.
+	 *
+	 * @param Task                 $task The task being built.
+	 * @param array<string, mixed> $data The input data.
+	 *
+	 * @return void
+	 */
+	private function applyStartAndChecklist(Task $task, array $data): void {
+		$task->setStartAt(TaskFieldReader::date(value: ($data['startAt'] ?? null), field: 'startAt'));
+		$task->setSuspendedUntil(TaskFieldReader::date(value: ($data['suspendedUntil'] ?? null), field: 'suspendedUntil'));
+
+		// Checklist: typed array, never a string containing JSON.
+		$task->setChecklist(TaskFieldReader::checklist(value: ($data['checklist'] ?? null)));
+	}//end applyStartAndChecklist()
 
 	/**
 	 * Completion carried over from elsewhere: the moment and identity a CLOSED

@@ -109,18 +109,25 @@ class Version1Date20260915040000 extends TargetedMigrationStep {
 		}
 
 		$table = $schema->getTable(self::TABLE);
-		$changed = $this->addColumns(table: $table);
-		if ($table->hasIndex(self::PARTY_INDEX) === false) {
-			$table->addIndex(['party_uuid'], self::PARTY_INDEX);
-			$changed = true;
-		}
-
-		if ($changed === false) {
-			return $schema;
-		}
+		$this->addColumns(table: $table);
+		self::addPartyIndex(table: $table);
 
 		return $schema;
 	}//end changeTargetedSchema()
+
+	/**
+	 * Add the index on party_uuid unless it is already there.
+	 *
+	 * @param object $table The links table (an ITable or a Doctrine Table).
+	 *
+	 * @return void
+	 */
+	private static function addPartyIndex(object $table): void {
+		if ($table->hasIndex(self::PARTY_INDEX) === false) {
+			$table->addIndex(['party_uuid'], self::PARTY_INDEX);
+		}
+
+	}//end addPartyIndex()
 
 	/**
 	 * Add the party columns that are still missing.

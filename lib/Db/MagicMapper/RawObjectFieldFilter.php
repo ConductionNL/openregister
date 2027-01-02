@@ -29,23 +29,41 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 final class RawObjectFieldFilter {
 
 	/**
+	 * The quoted column identifier.
+	 *
+	 * @var string
+	 */
+	public readonly string $quotedCol;
+
+	/**
+	 * The property's declared JSON-Schema type.
+	 *
+	 * @var string
+	 */
+	public readonly string $propertyType;
+
+	/**
+	 * Whether the property is translatable (holds a language map).
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $translatable;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string $quotedCol    The quoted column identifier
-	 * @param string $propertyType The property's declared JSON-Schema type
-	 * @param object $connection   The database connection, for value quoting
-	 * @param bool   $isPostgres   Whether the active platform is PostgreSQL
-	 * @param bool   $translatable Whether the property is translatable (holds a language map)
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
+	 * @param ObjectFieldColumn $column     The property column: its quoted identifier, type and whether it is translatable
+	 * @param object            $connection The database connection, for value quoting
+	 * @param bool              $isPostgres Whether the active platform is PostgreSQL
 	 */
 	public function __construct(
-		public readonly string $quotedCol,
-		public readonly string $propertyType,
+		ObjectFieldColumn $column,
 		public readonly object $connection,
 		public readonly bool $isPostgres,
-		public readonly bool $translatable=false,
 	) {
+		$this->quotedCol    = $column->name;
+		$this->propertyType = $column->propertyType;
+		$this->translatable = $column->translatable;
 	}//end __construct()
 
 	/**

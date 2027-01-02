@@ -111,17 +111,41 @@ class SourcesController extends Controller {
 		$this->sourceMapper = $services->mappers->sourceMapper;
 		$this->l10n = $services->platform->l10n;
 		$this->payload = new SourcePayload(crypto: $services->platform->crypto);
-		$this->databaseResponses = new DatabaseSourceResponses(
+		$this->databaseResponses = self::databaseResponsesFor(services: $services);
+		$this->syncRunner = self::syncRunnerFor(services: $services);
+	}//end __construct()
+
+	/**
+	 * The responses for a database source's connection test and table listing.
+	 *
+	 * @param SourcesControllerServices $services The controller's services.
+	 *
+	 * @return DatabaseSourceResponses The database source responses.
+	 */
+	private static function databaseResponsesFor(SourcesControllerServices $services): DatabaseSourceResponses {
+		return new DatabaseSourceResponses(
 			domain: $services->domain,
-			l10n: $this->l10n,
+			l10n: $services->platform->l10n,
 			logger: $services->session->logger
 		);
-		$this->syncRunner = new SourceSyncRunner(
+
+	}//end databaseResponsesFor()
+
+	/**
+	 * The runner that synchronises a source on request.
+	 *
+	 * @param SourcesControllerServices $services The controller's services.
+	 *
+	 * @return SourceSyncRunner The sync runner.
+	 */
+	private static function syncRunnerFor(SourcesControllerServices $services): SourceSyncRunner {
+		return new SourceSyncRunner(
 			domain: $services->domain,
-			sourceMapper: $this->sourceMapper,
-			l10n: $this->l10n
+			sourceMapper: $services->mappers->sourceMapper,
+			l10n: $services->platform->l10n
 		);
-	}//end __construct()
+
+	}//end syncRunnerFor()
 
 	/**
 	 * Check whether the currently authenticated user is a Nextcloud administrator.

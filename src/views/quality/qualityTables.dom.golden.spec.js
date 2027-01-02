@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the data quality panels that list rows in a table: the
  * queue health page and the golden-record detail panel, in every state.
  *
@@ -6,6 +6,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { flushPromises, mount } from '@vue/test-utils'
 import GoldenRecordDetail from './GoldenRecordDetail.vue'
 import QualityIndex from './QualityIndex.vue'

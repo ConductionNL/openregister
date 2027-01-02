@@ -123,32 +123,60 @@ class ReportTemplateGenerator {
 	 */
 	public function generate(array $template, ReportPeriod $period, string $format): array {
 		$this->services->assertAudience(template: $template);
-		if (array_key_exists('fiscalYearStart', $template) === true) {
-			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
-		}
-
+		$this->assertFiscalYear(template: $template);
 		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
 			$render = $this->services->packageRender(format: $format);
 			return $render($template, $period);
 		}
 
-		$sections = $this->sections(template: $template);
-		$run = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
-		$byPosition = [];
-		foreach ($run['state']->order(sections: $sections) as $position) {
-			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
-		}
-
-		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
-
-		$content = new ReportContent(
+		$resolved = $this->resolvedWidgets(template: $template, period: $period);
+		$content  = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
 			resolvedWidgets: $resolved
 		);
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Refuse a template whose fiscal year does not start on a month.
+	 *
+	 * @param array<string, mixed> $template The template object's data.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `fiscalYearStart` is not a month number.
+	 */
+	private function assertFiscalYear(array $template): void {
+		if (array_key_exists('fiscalYearStart', $template) === true) {
+			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
+		}
+	}//end assertFiscalYear()
+
+	/**
+	 * Every section's resolved widgets, in the template's section order.
+	 *
+	 * Sections render in dependency order, so a section can read what an earlier one resolved,
+	 * and are then put back in the order the template lists them.
+	 *
+	 * @param array<string, mixed> $template The template object's data.
+	 * @param ReportPeriod         $period   The period, both bounds inclusive dates.
+	 *
+	 * @return array<int, array{widget: array<string, mixed>, data: array<string, mixed>}> The resolved widgets of all sections.
+	 *
+	 * @throws InvalidArgumentException When a section is invalid.
+	 */
+	private function resolvedWidgets(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
+		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
+		$byPosition = [];
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
+		}
+
+		ksort($byPosition);
+		return array_merge(...array_values($byPosition));
+	}//end resolvedWidgets()
 
 	/**
 	 * One section as its resolved widgets: its period blocks around the requested period.

@@ -36,6 +36,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Service\File\FileRegions;
 
 #[CoversClass(\OCA\OpenRegister\Service\File\ImageBurner::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionService::class)]
@@ -43,11 +44,10 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\File\PdfImageBurner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\OfficeMediaBurner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRegionNotBurnableException::class)]
-#[UsesClass(\OCA\OpenRegister\Support\Pdf\PdfPageTreeGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
-#[UsesClass(\OCA\OpenRegister\Files\Service\File\Pdf\PdfPageTreeGuard::class)]
 final class BurnersAndFeedRenderingDirectTest extends TestCase {
 
 	/**
@@ -57,7 +57,7 @@ final class BurnersAndFeedRenderingDirectTest extends TestCase {
 	 */
 	public function testBurnPdfPagesRefusesBytesThatAreNoPdf(): void {
 		try {
-			(new ImageBurner())->burnPdfPages(bytes: 'not a pdf', regions: [], fileName: 'besluit.pdf');
+			(new ImageBurner())->burnPdfPages(bytes: 'not a pdf', regions: new FileRegions(regions: [], fileName: 'besluit.pdf'));
 			$this->fail('bytes that are no PDF were burned');
 		} catch (ImageRegionNotBurnableException $e) {
 			$this->assertStringContainsString('besluit.pdf', $e->getMessage());

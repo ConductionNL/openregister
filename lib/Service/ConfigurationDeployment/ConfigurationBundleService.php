@@ -114,15 +114,9 @@ class ConfigurationBundleService {
 			return $existing;
 		}
 
-		return $this->bindings->createFromArray(
-			[
-				'bundle' => $bundle,
-				'subject' => $subject,
-				'subjectType' => $subjectType,
-				'createdBy' => $this->actor(),
-			]
-		);
+		$row = ['bundle' => $bundle, 'subject' => $subject, 'subjectType' => $subjectType];
 
+		return $this->bindings->createFromArray($row + ['createdBy' => $this->actor()]);
 	}//end bind()
 
 	/**
@@ -363,26 +357,35 @@ class ConfigurationBundleService {
 	public function copyMatrix(string $setUuid, ConfigurationMatrixCopy $copy): array {
 		self::requireCopyable(copy: $copy);
 
-		$layer  = $copy->layer;
-		$toRef  = $copy->toRef;
-		$rows   = $this->values->findAtLayer(layer: $layer, layerRef: $copy->fromRef, prefix: $copy->prefix);
+		$rows = $this->values->findAtLayer(layer: $copy->layer, layerRef: $copy->fromRef, prefix: $copy->prefix);
 		if ($rows === []) {
 			throw self::nothingToCopy(fromRef: $copy->fromRef, prefix: $copy->prefix);
 		}
 
 		$copied = [];
 		foreach ($rows as $row) {
-			$address = new ConfigurationAddress(layer: $layer, layerRef: $toRef, configKey: (string)$row->getConfigKey());
-			$this->drafts->draftValue(
-				target: new ConfigurationDraftTarget(setUuid: $setUuid, address: $address),
-				value: $row->readValue()
-			);
-			$copied[] = ['key' => $address->configKey, 'layer' => $layer, 'layerRef' => $toRef];
+			$address = new ConfigurationAddress(layer: $copy->layer, layerRef: $copy->toRef, configKey: (string)$row->getConfigKey());
+			$target  = new ConfigurationDraftTarget(setUuid: $setUuid, address: $address);
+			$copied[] = $this->draftCopy(target: $target, value: $row->readValue());
 		}
 
 		return $copied;
-
 	}//end copyMatrix()
+
+	/**
+	 * Draft one copied value onto the target and describe what was drafted.
+	 *
+	 * @param ConfigurationDraftTarget $target The draft set and the address on the target.
+	 * @param mixed                    $value  The source's value.
+	 *
+	 * @return array{key: string, layer: string, layerRef: string|null} The drafted key.
+	 */
+	private function draftCopy(ConfigurationDraftTarget $target, mixed $value): array {
+		$this->drafts->draftValue(target: $target, value: $value);
+		$address = $target->address;
+
+		return ['key' => $address->configKey, 'layer' => $address->layer, 'layerRef' => $address->layerRef];
+	}//end draftCopy()
 
 	/**
 	 * The refusal of a copy whose source holds nothing under the prefix.

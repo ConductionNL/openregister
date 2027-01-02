@@ -92,19 +92,29 @@ class DeclaredProviderLoader {
 			return $this->cache;
 		}
 
-		$this->cache = [];
+		$this->cache = $this->discover();
+		return $this->cache;
+	}//end all()
+
+	/**
+	 * The declarations of every installed app except the catalogue, keyed by identifier.
+	 *
+	 * @return array<string, array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}>
+	 */
+	private function discover(): array {
+		$declarations = [];
 		foreach ($this->installedAppIds() as $appId) {
 			if ($appId === self::CATALOGUE_APP) {
 				continue;
 			}
 
 			foreach ($this->loadApp(appId: $appId) as $identifier => $declaration) {
-				$this->cache[$identifier] = $declaration;
+				$declarations[$identifier] = $declaration;
 			}
 		}
 
-		return $this->cache;
-	}//end all()
+		return $declarations;
+	}//end discover()
 
 	/**
 	 * One discovered declaration, or null when no enabled app declares the identifier.
@@ -133,19 +143,54 @@ class DeclaredProviderLoader {
 		}
 
 		$outcomes     = $this->validateAll(appId: $appId, providers: $providers);
-		$declarations = [];
-		foreach ($this->ownEntries(appId: $appId, providers: $providers) as $key => $entry) {
-			$declarations[$key] = ['app' => $appId, 'entry' => $entry] + $outcomes[$key];
-		}
-
-		$fileError = $this->firstError(outcomes: $outcomes);
+		$declarations = $this->declarationsOf(appId: $appId, providers: $providers, outcomes: $outcomes);
+		$fileError    = $this->firstError(outcomes: $outcomes);
 		if ($fileError === '') {
 			return $declarations;
 		}
 
+		return $this->poisonedFor(appId: $appId, declarations: $declarations, fileError: $fileError);
+	}//end loadApp()
+
+	/**
+	 * An app's own entries, tagged with the app and carrying their validation outcome.
+	 *
+	 * @param string               $appId     The app.
+	 * @param array<mixed>         $providers The app's `providers` map.
+	 * @param array<string, mixed> $outcomes  The validation outcome per identifier.
+	 *
+	 * @return array<string, array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}>
+	 */
+	private function declarationsOf(string $appId, array $providers, array $outcomes): array {
+		$entries = $this->ownEntries(appId: $appId, providers: $providers);
+		return array_replace_recursive($this->tagged(appId: $appId, entries: $entries), array_intersect_key($outcomes, $entries));
+	}//end declarationsOf()
+
+	/**
+	 * Log why an app's declaration admits nothing, and mark every entry of it invalid.
+	 *
+	 * @param string                              $appId        The app.
+	 * @param array<string, array<string, mixed>> $declarations The app's declarations.
+	 * @param string                              $fileError    The first error in the file.
+	 *
+	 * @return array<string, array{app: string, entry: array<string, mixed>, valid: bool, reason: string, lane: string}>
+	 */
+	private function poisonedFor(string $appId, array $declarations, string $fileError): array {
 		$this->logger->warning('[DeclaredProviderLoader] declaration of app "' . $appId . '" admits nothing: ' . $fileError);
 		return $this->poisoned(declarations: $declarations);
-	}//end loadApp()
+	}//end poisonedFor()
+
+	/**
+	 * Each entry of an app next to the app that declares it, keyed like the entries.
+	 *
+	 * @param string                                 $appId   The app.
+	 * @param array<array-key, array<string, mixed>> $entries The app's own entries.
+	 *
+	 * @return array<array-key, array{app: string, entry: array<string, mixed>}>
+	 */
+	private function tagged(string $appId, array $entries): array {
+		return array_map(static fn (array $entry): array => ['app' => $appId, 'entry' => $entry], $entries);
+	}//end tagged()
 
 	/**
 	 * The validation outcome of every entry an app declares, keyed like the entries.
@@ -232,13 +277,8 @@ class DeclaredProviderLoader {
 	 * @return array<mixed>|null The map.
 	 */
 	private function readProviders(string $appId): ?array {
-		try {
-			$path = $this->appManager->getAppPath($appId) . self::DECLARATION_PATH;
-		} catch (Throwable $e) {
-			return null;
-		}
-
-		if (is_file($path) === false) {
+		$path = $this->declarationPath(appId: $appId);
+		if ($path === null) {
 			return null;
 		}
 
@@ -252,6 +292,27 @@ class DeclaredProviderLoader {
 	}//end readProviders()
 
 	/**
+	 * The path of an app's declaration file, or null when the app has none or its path is unknown.
+	 *
+	 * @param string $appId The app.
+	 *
+	 * @return string|null The path.
+	 */
+	private function declarationPath(string $appId): ?string {
+		try {
+			$path = $this->appManager->getAppPath($appId) . self::DECLARATION_PATH;
+		} catch (Throwable $e) {
+			return null;
+		}
+
+		if (is_file($path) === false) {
+			return null;
+		}
+
+		return $path;
+	}//end declarationPath()
+
+	/**
 	 * A file's JSON object or array, or null when it cannot be read or decoded to one.
 	 *
 	 * @param string $path The file.
@@ -263,12 +324,8 @@ class DeclaredProviderLoader {
 			return null;
 		}
 
-		$raw = file_get_contents($path);
-		if ($raw === false) {
-			return null;
-		}
-
-		$decoded = json_decode($raw, true);
+		// A read that fails gives '', which decodes to null like any other unreadable file.
+		$decoded = json_decode((string)file_get_contents($path), true);
 		if (is_array($decoded) === false) {
 			return null;
 		}

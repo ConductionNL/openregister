@@ -12,6 +12,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Repair;
 
 use OCA\OpenRegister\Repair\RegisterOpenRegisterWithDoriath;
+use OCA\OpenRegister\Repair\Support\DoriathRegistrationServices;
+use OCA\OpenRegister\Repair\Support\RepairRuntime;
 use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
@@ -80,12 +82,7 @@ class RegisterOpenRegisterWithDoriathResolveTest extends TestCase {
 	 * @return RegisterOpenRegisterWithDoriath
 	 */
 	private function step(LoggerInterface $logger): RegisterOpenRegisterWithDoriath {
-		return new RegisterOpenRegisterWithDoriath(
-			$this->createMock(IAppManager::class),
-			$this->createMock(IAppConfig::class),
-			$this->createMock(ICredentialsManager::class),
-			$logger
-		);
+		return new RegisterOpenRegisterWithDoriath(new DoriathRegistrationServices($this->createMock(IAppManager::class), $this->createMock(ICredentialsManager::class)), new RepairRuntime($this->createMock(IAppConfig::class), $logger));
 	}//end step()
 
 	/**

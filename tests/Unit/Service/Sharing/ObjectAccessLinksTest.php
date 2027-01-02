@@ -41,6 +41,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ObjectLinkUse::class)]
 #[UsesClass(AccessLink::class)]
 #[UsesClass(ObjectEntity::class)]
+#[UsesClass(ObjectLinkUse::class)]
 class ObjectAccessLinksTest extends TestCase {
 
 	/**
@@ -140,7 +141,10 @@ class ObjectAccessLinksTest extends TestCase {
 					&& $use->context === ['survey' => 's-1']
 			));
 
-		$this->links->recordObjectUse(link: $link, object: $object, use: new ObjectLinkUse(act: 'survey.answered', ipAddress: '192.0.2.1'), context: ['survey' => 's-1']);
+		$this->links->recordObjectUse(
+			link: $link,
+			use: new ObjectLinkUse(object: $object, act: 'survey.answered', ipAddress: '192.0.2.1', context: ['survey' => 's-1'])
+		);
 	}//end testAUseIsRecordedThroughTheSharingService()
 
 	/**
@@ -153,13 +157,11 @@ class ObjectAccessLinksTest extends TestCase {
 
 		$this->links->recordObjectUse(
 			link: $this->createMock(AccessLinkInterface::class),
-			object: new ObjectEntity(),
-			use: new ObjectLinkUse(act: 'x', ipAddress: null)
+			use: new ObjectLinkUse(object: new ObjectEntity(), act: 'x')
 		);
 		$this->links->recordObjectUse(
 			link: self::link(subjectType: AccessLink::SUBJECT_OBJECT),
-			object: $this->createMock(ObjectEntityInterface::class),
-			use: new ObjectLinkUse(act: 'x', ipAddress: null)
+			use: new ObjectLinkUse(object: $this->createMock(ObjectEntityInterface::class), act: 'x')
 		);
 	}//end testAForeignLinkOrObjectIsNotRecorded()
 }//end class

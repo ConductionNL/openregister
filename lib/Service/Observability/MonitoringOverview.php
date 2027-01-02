@@ -80,17 +80,24 @@ class MonitoringOverview {
 				'registers' => $this->rowCount(table: 'openregister_registers'),
 				'schemas' => $this->rowCount(table: 'openregister_schemas'),
 			],
-			'metrics' => [
-				'tokenSet' => $this->configValue(key: MetricsAccessGuard::CONFIG_TOKEN) !== '',
-				'allowedRanges' => count(
-					array_filter(
-						array_map('trim', explode(',', $this->configValue(key: MetricsAccessGuard::CONFIG_ALLOWED_IPS))),
-						static fn (string $entry): bool => $entry !== ''
-					)
-				),
-			],
+			'metrics' => $this->metricsAccess(),
 		];
 	}//end summary()
+
+	/**
+	 * How the metrics endpoint is guarded: whether a token is set, and how many address ranges are allowed.
+	 *
+	 * @return array{tokenSet: bool, allowedRanges: int}
+	 */
+	private function metricsAccess(): array {
+		$tokenSet = $this->configValue(key: MetricsAccessGuard::CONFIG_TOKEN) !== '';
+		$ranges   = array_filter(
+			array_map('trim', explode(',', $this->configValue(key: MetricsAccessGuard::CONFIG_ALLOWED_IPS))),
+			static fn (string $entry): bool => $entry !== ''
+		);
+
+		return ['tokenSet' => $tokenSet, 'allowedRanges' => count($ranges)];
+	}//end metricsAccess()
 
 	/**
 	 * The last judged request window, or null before there is one or when it cannot be read.

@@ -42,6 +42,7 @@ namespace OCA\OpenRegister\BackgroundJob;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
+use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventServices;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
@@ -57,21 +58,41 @@ use Throwable;
  */
 class DeferredObjectEventJob extends QueuedJob {
 	/**
+	 * Mappers for the scoped re-read, and the state from before an update or delete.
+	 *
+	 * @var DeferredObjectEventLookup
+	 */
+	private readonly DeferredObjectEventLookup $lookup;
+
+	/**
+	 * Session and user manager that restore the acting user.
+	 *
+	 * @var DeferredObjectEventActor
+	 */
+	private readonly DeferredObjectEventActor $actor;
+
+	/**
+	 * Event dispatcher and logger.
+	 *
+	 * @var DeferredObjectEventPlatform
+	 */
+	private readonly DeferredObjectEventPlatform $platform;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ITimeFactory                $time     Clock for the job base class.
-	 * @param DeferredObjectEventLookup   $lookup   Mappers for the scoped re-read, and the state from before an update or delete.
-	 * @param DeferredObjectEventActor    $actor    Session and user manager that restore the acting user.
-	 * @param DeferredObjectEventPlatform $platform Event dispatcher and logger.
+	 * @param DeferredObjectEventServices $services The re-read and acting user, and the event dispatcher and logger.
 	 *
 	 * @spec openspec/changes/object-write-sub-500ms/specs/object-write-performance/spec.md
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly DeferredObjectEventLookup $lookup,
-		private readonly DeferredObjectEventActor $actor,
-		private readonly DeferredObjectEventPlatform $platform,
+		DeferredObjectEventServices $services,
 	) {
+		$this->lookup = $services->inputs->lookup;
+		$this->actor = $services->inputs->actor;
+		$this->platform = $services->platform;
 		parent::__construct(time: $time);
 	}//end __construct()
 

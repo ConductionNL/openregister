@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
 use OCA\OpenRegister\Repair\MigratedFlowOrigins;
 use OCA\OpenRegister\Repair\PurgePhantomMigratedFlows;
+use OCA\OpenRegister\Repair\Support\PhantomFlowSources;
+use OCA\OpenRegister\Repair\Support\PhantomFlowStores;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -87,12 +89,7 @@ class PurgePhantomMigratedFlowsProvenanceTest extends TestCase {
 			$this->logged[] = $m;
 		});
 
-		$this->step = new PurgePhantomMigratedFlows(
-			$this->flowMapper,
-			$runs,
-			new MigratedFlowOrigins($this->objectMapper, $this->schemaMapper),
-			$logger
-		);
+		$this->step = new PurgePhantomMigratedFlows(new PhantomFlowSources(new PhantomFlowStores($this->flowMapper, $runs), new MigratedFlowOrigins($this->objectMapper, $this->schemaMapper)), $logger);
 	}
 
 	/**

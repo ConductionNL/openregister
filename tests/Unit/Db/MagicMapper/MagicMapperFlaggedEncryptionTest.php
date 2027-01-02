@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\FieldEncryptionHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -39,23 +41,22 @@ use stdClass;
 
 /**
  * Runs through MagicMapper, so the cases hold wherever the encryption step lives.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicFlaggedEncryption
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads
- * @uses   \OCA\OpenRegister\Db\Register
- * @uses   \OCA\OpenRegister\Db\Schema
- * @uses \OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand
- * @uses \OCA\OpenRegister\Db\RegisterSchema
- * @uses \OCA\OpenRegister\Service\PropertyAccessCollaborators
- * @uses \OCA\OpenRegister\AppInfo\ClassAliasMap
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicFlaggedEncryption::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicDroppedProperties::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicMetadataColumn::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicPropertyDate::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicRowMetadata::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicSharePrincipals::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUnprocessedUploads::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand::class)]
+#[UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\PropertyAccessCollaborators::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class MagicMapperFlaggedEncryptionTest extends TestCase {
 	private const SECRET = 'plain-bsn';
 

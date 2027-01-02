@@ -264,7 +264,20 @@ class DocumentStyleReader {
 			return null;
 		}
 
-		$font = OdtFont::fromBytes(role: $role, family: ($entry['family'] ?? null), bytes: $bytes);
+		return $this->embeddedFont(role: $role, family: ($entry['family'] ?? null), bytes: $bytes);
+	}//end font()
+
+	/**
+	 * The font to embed from its bytes, or null (logged) when they are not an embeddable font.
+	 *
+	 * @param string $role   `heading` or `body`.
+	 * @param mixed  $family The profile's family name, as stored.
+	 * @param string $bytes  The font file's bytes.
+	 *
+	 * @return OdtFont|null
+	 */
+	private function embeddedFont(string $role, mixed $family, string $bytes): ?OdtFont {
+		$font = OdtFont::fromBytes(role: $role, family: $family, bytes: $bytes);
 		if ($font === null) {
 			$this->logger->debug(
 				'DocumentStyleReader: the ' . $role . ' font is not a TrueType, OpenType or WOFF font that can be embedded; that role keeps the default font.'
@@ -272,7 +285,7 @@ class DocumentStyleReader {
 		}
 
 		return $font;
-	}//end font()
+	}//end embeddedFont()
 
 	/**
 	 * The id of an uploaded font from its thematiq route, or null for any other URL

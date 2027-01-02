@@ -153,18 +153,7 @@ class StorageGrowthMetricsProvider implements IMetricsProvider {
 	 */
 	private function growthBytes(): ?int {
 		try {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select($qb->createFunction('SUM(LENGTH(embedding))'))
-				->from('openregister_vectors')
-				->where(
-					$qb->expr()->gte(
-						'created_at',
-						$qb->createNamedParameter($this->time->getTime() - self::WINDOW_SECONDS, IQueryBuilder::PARAM_INT)
-					)
-				);
-			$result = $qb->executeQuery();
-			$bytes = $result->fetchOne();
-			$result->closeCursor();
+			$bytes = $this->sumOfVectorBytes();
 		} catch (Throwable $e) {
 			$this->logger->warning('[Observability] vector storage growth could not be read: '.$e->getMessage());
 			return null;
@@ -172,6 +161,30 @@ class StorageGrowthMetricsProvider implements IMetricsProvider {
 
 		return (int) $bytes;
 	}//end growthBytes()
+
+	/**
+	 * The summed length of the vectors created within the window, as the database returns it.
+	 *
+	 * @return mixed The sum, or false or null when no row matches.
+	 *
+	 * @throws Throwable When the query fails.
+	 */
+	private function sumOfVectorBytes(): mixed {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->createFunction('SUM(LENGTH(embedding))'))
+			->from('openregister_vectors')
+			->where(
+				$qb->expr()->gte(
+					'created_at',
+					$qb->createNamedParameter($this->time->getTime() - self::WINDOW_SECONDS, IQueryBuilder::PARAM_INT)
+				)
+			);
+		$result = $qb->executeQuery();
+		$bytes  = $result->fetchOne();
+		$result->closeCursor();
+
+		return $bytes;
+	}//end sumOfVectorBytes()
 
 	/**
 	 * The configured threshold in bytes, or null when none is set.

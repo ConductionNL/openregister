@@ -71,6 +71,23 @@ class Version1Date20260901130000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->createTable(self::TABLE);
+		self::addColumns(table: $table);
+
+		$table->setPrimaryKey(['id']);
+		$table->addUniqueIndex(['task_uuid', 'surface'], 'or_task_proj_task_surface');
+		$table->addIndex(['calendar_id', 'object_uri'], 'or_task_proj_calendar_uri');
+
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Add the projection table's columns: the task and surface it projects, where it landed and what was rendered.
+	 *
+	 * @param object $table The new table (an ITable or a Doctrine Table).
+	 *
+	 * @return void
+	 */
+	private static function addColumns(object $table): void {
 		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true]);
 		$table->addColumn('task_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
 		$table->addColumn('surface', Types::STRING, ['notnull' => true, 'length' => 32]);
@@ -80,10 +97,5 @@ class Version1Date20260901130000 extends SimpleMigrationStep {
 		$table->addColumn('rendered_hash', Types::STRING, ['notnull' => false, 'length' => 64]);
 		$table->addColumn('rendered_at', Types::DATETIME_MUTABLE, ['notnull' => false]);
 
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['task_uuid', 'surface'], 'or_task_proj_task_surface');
-		$table->addIndex(['calendar_id', 'object_uri'], 'or_task_proj_calendar_uri');
-
-		return $schema;
-	}//end changeSchema()
+	}//end addColumns()
 }//end class

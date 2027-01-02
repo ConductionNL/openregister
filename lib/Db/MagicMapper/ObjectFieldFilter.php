@@ -28,23 +28,41 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 final class ObjectFieldFilter {
 
 	/**
+	 * The sanitized column name.
+	 *
+	 * @var string
+	 */
+	public readonly string $columnName;
+
+	/**
+	 * The property's JSON schema type.
+	 *
+	 * @var string
+	 */
+	public readonly string $propertyType;
+
+	/**
+	 * Whether the property is translatable (holds a language map).
+	 *
+	 * @var boolean
+	 */
+	public readonly bool $translatable;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IQueryBuilder $qb           The query builder, for expressions and parameter binding
-	 * @param string        $columnName   The sanitized column name
-	 * @param string        $propertyType The property's JSON schema type
-	 * @param bool          $isPostgres   Whether the active platform is PostgreSQL
-	 * @param bool          $translatable Whether the property is translatable (holds a language map)
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Parameter object: each flag is a named readonly field, the remedy this rule asks for.
+	 * @param IQueryBuilder     $qb         The query builder, for expressions and parameter binding
+	 * @param ObjectFieldColumn $column     The property column: its name, type and whether it is translatable
+	 * @param bool              $isPostgres Whether the active platform is PostgreSQL
 	 */
 	public function __construct(
 		public readonly IQueryBuilder $qb,
-		public readonly string $columnName,
-		public readonly string $propertyType,
+		ObjectFieldColumn $column,
 		public readonly bool $isPostgres,
-		public readonly bool $translatable=false,
 	) {
+		$this->columnName   = $column->name;
+		$this->propertyType = $column->propertyType;
+		$this->translatable = $column->translatable;
 	}//end __construct()
 
 	/**

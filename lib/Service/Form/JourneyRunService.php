@@ -162,8 +162,7 @@ class JourneyRunService {
 		$journey = $this->resolve(journeyId: $input->journeyId, submitter: $submitter);
 		$this->assertInScope(journey: $journey, input: $input);
 
-		$step      = new JourneyStepCommit(input: $input, writes: $journey->writesOf(stepId: $input->stepId), submitter: $submitter);
-		$committed = $this->commitStep(step: $step);
+		$committed = $this->store->commitStep(input: $input, writes: $journey->writesOf(stepId: $input->stepId), submitter: $submitter);
 
 		$next = $journey->nextAfter(stepId: $input->stepId, holds: $this->holdsFor(answers: $input->answers));
 		if (($committed['complete'] ?? true) === false) {
@@ -178,47 +177,6 @@ class JourneyRunService {
 
 		return ['journey' => $input->journeyId, 'step' => $input->stepId, 'next' => $next, 'fields' => $asks, 'committed' => $committed];
 	}//end answer()
-
-	/**
-	 * Commit a step's writes: per list item when a write repeats, else all or none; null when it writes nothing.
-	 *
-	 * @param JourneyStepCommit $step The journey, the step, the answers, the Idempotency-Key, the step's writes and who runs it.
-	 *
-	 * @return array<string, mixed>|null The commit outcome.
-	 *
-	 * @throws FormSubmitRefusedException Any refusal of the submit.
-	 */
-	private function commitStep(JourneyStepCommit $step): ?array {
-		if ($this->store->anyRepeats(writes: $step->writes) === true) {
-			return $this->commitRepeating(step: $step);
-		}
-
-		if ($step->writes === []) {
-			return null;
-		}
-
-		$submitter = $this->scoped(journeyId: $step->journeyId, submitter: $step->submitter);
-
-		return $this->store->commit(
-			submission: new FormSubmission(writes: $step->writes, payload: $step->answers, submitter: $submitter),
-			idempotencyKey: $step->reference
-		);
-	}//end commitStep()
-
-	/**
-	 * Commit a step with a write repeating per list item, through JourneyRepeatingCommit.
-	 *
-	 * @param JourneyStepCommit $step The step and its writes; its submitter's draft id, when set, is the retry reference.
-	 *
-	 * @return array<string, mixed> The bundle's and each item's outcome.
-	 */
-	private function commitRepeating(JourneyStepCommit $step): array {
-		$reference = $this->presentedToken(token: ($step->submitter->draftId ?? $step->reference));
-		$input     = new JourneyStepInput(journeyId: $step->journeyId, stepId: $step->stepId, answers: $step->answers, reference: $reference);
-		$submitter = $step->submitter->rescoped(scope: $step->journeyId, draftId: null);
-
-		return $this->store->commitRepeating(step: new JourneyStepCommit(input: $input, writes: $step->writes, submitter: $submitter));
-	}//end commitRepeating()
 
 	/**
 	 * Save a run part-way: its answers into the draft of the journey's first destination.
@@ -247,7 +205,7 @@ class JourneyRunService {
 		[$owner, $minted] = $this->draftOwner(submitter: $submitter, reference: $input->reference);
 
 		$scoped = $submitter->rescoped(scope: $input->journeyId, draftId: $submitter->draftId)->ownedBy(scope: self::TOKEN_SCOPE, reference: $owner);
-		$draft  = $this->store->saveDraft(submission: new FormSubmission(writes: [$destination], payload: $input->answers, submitter: $scoped));
+		$draft  = $this->store->saveRunDraft(destination: $destination, answers: $input->answers, owner: $scoped);
 		if ($minted !== null) {
 			$draft['token'] = $minted;
 		}
@@ -534,17 +492,5 @@ class JourneyRunService {
 
 		return null;
 	}//end firstWrite()
-
-	/**
-	 * The submitter with the journey as the scope its key and upload tokens belong to.
-	 *
-	 * @param string        $journeyId The journey object's uuid.
-	 * @param FormSubmitter $submitter The caller's submitter.
-	 *
-	 * @return FormSubmitter The scoped submitter.
-	 */
-	private function scoped(string $journeyId, FormSubmitter $submitter): FormSubmitter {
-		return $submitter->rescoped(scope: $journeyId, draftId: $submitter->draftId);
-	}//end scoped()
 
 }//end class

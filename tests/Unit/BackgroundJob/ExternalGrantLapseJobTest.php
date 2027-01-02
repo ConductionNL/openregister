@@ -34,6 +34,8 @@ use RuntimeException;
 #[UsesClass(ExternalGrantGuard::class)]
 #[UsesClass(Schema::class)]
 #[UsesClass(LapseWindow::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\JobRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources::class)]
 final class ExternalGrantLapseJobTest extends TestCase {
 	private SchemaMapperInterface&MockObject $schemas;
 	private ExternalGrantLapseNotifierInterface&MockObject $notifier;
@@ -114,7 +116,16 @@ final class ExternalGrantLapseJobTest extends TestCase {
 	}
 
 	private function job(): ExternalGrantLapseJob {
-		return new ExternalGrantLapseJob($this->createMock(ITimeFactory::class), $this->logger, $this->schemas, $this->notifier);
+		return new ExternalGrantLapseJob(
+			runtime: new \OCA\OpenRegister\BackgroundJob\JobRuntime(
+				time: $this->createMock(ITimeFactory::class),
+				logger: $this->logger
+			),
+			services: new \OCA\OpenRegister\BackgroundJob\Support\ExternalGrantLapseSources(
+				schemas: $this->schemas,
+				notifier: $this->notifier
+			)
+		);
 	}
 
 	private function runJob(): void {
