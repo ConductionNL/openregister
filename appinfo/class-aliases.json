@@ -2081,6 +2081,11 @@
 			"eager": false,
 			"service": true
 		},
+		"OCA\\OpenRegister\\Service\\ConditionMatcherInterface": {
+			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\ConditionMatcherInterface",
+			"eager": false,
+			"service": true
+		},
 		"OCA\\OpenRegister\\Service\\TenantStatusInterface": {
 			"class": "OCA\\OpenRegister\\Kernel\\Contracts\\Core\\TenantStatusInterface",
 			"eager": false,
