@@ -24,6 +24,7 @@ use OCA\OpenRegister\Controller\Support\AccessLinkAnswers;
 use OCA\OpenRegister\Controller\Support\AccessLinkHolderRequest;
 use OCA\OpenRegister\Db\AccessLink;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\Sharing\LinkFile;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -102,4 +103,26 @@ class AccessLinkHolderRequestAnswersTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $refused->getStatus());
 		$this->assertSame(['read'], $refused->getData()['capabilities']);
 	}//end testTheAnswersHaveTheirStatusAndBody()
+
+	/**
+	 * An upload needs a name and content; base64 content is decoded strictly.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadReadsNameAndContent(): void {
+		$missing = $this->createMock(IRequest::class);
+		$missing->method('getParam')->willReturnMap([['name', null, 'a.txt'], ['content', null, null]]);
+		$this->assertSame('An upload needs a name and content.', (new AccessLinkHolderRequest(request: $missing))->upload());
+
+		$bad = $this->createMock(IRequest::class);
+		$bad->method('getParam')->willReturnMap([['name', null, 'a.txt'], ['content', null, '!!'], ['encoding', null, 'base64']]);
+		$this->assertSame('The upload content is not valid base64.', (new AccessLinkHolderRequest(request: $bad))->upload());
+
+		$good = $this->createMock(IRequest::class);
+		$good->method('getParam')->willReturnMap([['name', null, ' a.txt '], ['content', null, 'aGk='], ['encoding', null, 'base64']]);
+		$file = (new AccessLinkHolderRequest(request: $good))->upload();
+		$this->assertInstanceOf(LinkFile::class, $file);
+		$this->assertSame('a.txt', $file->fileName);
+		$this->assertSame('hi', $file->content);
+	}//end testAnUploadReadsNameAndContent()
 }//end class

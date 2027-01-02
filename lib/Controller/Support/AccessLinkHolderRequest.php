@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Sharing\AccessLinkUse;
+use OCA\OpenRegister\Service\Sharing\LinkFile;
 use OCP\IRequest;
 
 /**
@@ -110,4 +111,44 @@ final class AccessLinkHolderRequest {
 			ipAddress: $this->request->getRemoteAddress()
 		);
 	}//end useOf()
+
+	/**
+	 * The file an upload through the link carries, or why the request is not one.
+	 *
+	 * An upload needs a `name` and a string `content`; with `encoding` set to
+	 * `base64` the content is decoded strictly.
+	 *
+	 * @return LinkFile|string The file, or the refusal message.
+	 *
+	 * @spec openspec/specs/public-access-links/spec.md
+	 */
+	public function upload(): LinkFile | string {
+		$fileName = $this->stringParam(name: 'name');
+		$content = $this->request->getParam('content', null);
+		if ($fileName === null || is_string($content) === false) {
+			return 'An upload needs a name and content.';
+		}
+
+		$content = $this->decodedContent(content: $content);
+		if ($content === false) {
+			return 'The upload content is not valid base64.';
+		}
+
+		return new LinkFile(fileName: $fileName, content: $content);
+	}//end upload()
+
+	/**
+	 * The upload content, base64-decoded when the request says so.
+	 *
+	 * @param string $content The content as sent.
+	 *
+	 * @return string|false The content, or false for invalid base64.
+	 */
+	private function decodedContent(string $content): string | false {
+		if ($this->stringParam(name: 'encoding') !== 'base64') {
+			return $content;
+		}
+
+		return base64_decode($content, true);
+	}//end decodedContent()
 }//end class

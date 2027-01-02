@@ -339,52 +339,13 @@ class AccessLinkController extends Controller {
 			return $act;
 		}
 
-		$file = $this->uploadedFile();
-		if ($file instanceof LinkFile === false) {
-			return $file;
+		$file = $this->holderRequest->upload();
+		if (is_string($file) === true) {
+			return $this->answers->badRequest(message: $file);
 		}
 
 		return $this->storeUpload(act: $act, file: $file);
 	}//end upload()
-
-	/**
-	 * Read the uploaded file from the request.
-	 *
-	 * @return LinkFile|JSONResponse The file, or a 400 when the name or content is missing or unreadable
-	 */
-	private function uploadedFile(): LinkFile | JSONResponse {
-		$fileName = $this->holderRequest->stringParam(name: 'name');
-		$content = $this->request->getParam('content', null);
-		if ($fileName === null || is_string($content) === false) {
-			return $this->answers->badRequest(message: 'An upload needs a name and content.');
-		}
-
-		$content = $this->decodedContent(content: $content);
-		if ($content === false) {
-			return $this->answers->badRequest(message: 'The upload content is not valid base64.');
-		}
-
-		return new LinkFile(fileName: $fileName, content: $content);
-	}//end uploadedFile()
-
-	/**
-	 * Decode the upload content as the request says it is encoded.
-	 *
-	 * A browser cannot put binary bytes in a JSON body, so the holder's page
-	 * sends `encoding: base64`. Without it the content is stored as sent, as it
-	 * always was.
-	 *
-	 * @param string $content The content as sent
-	 *
-	 * @return string|false The bytes, or false for unreadable base64
-	 */
-	private function decodedContent(string $content): string | false {
-		if ($this->holderRequest->stringParam(name: 'encoding') !== 'base64') {
-			return $content;
-		}
-
-		return base64_decode($content, true);
-	}//end decodedContent()
 
 	/**
 	 * Store an uploaded file on the link's subject and record the use.
