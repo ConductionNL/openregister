@@ -357,7 +357,7 @@
             "#2 expr.in(flow_id, :p7, NULL)",
             "#2 andWhere(orX(eq(triggered_by, :p6, NULL))+[in(flow_id, :p7, NULL)])",
             "#2 executeQuery()",
-            "#3 select(id, uuid, flow_id, status, log, error, created, updated)",
+            "#3 select(id, uuid, flow_id, status, log, error, created, updated, finished_at)",
             "#3 from(openregister_flow_runs, NULL)",
             "#3 param :p8 = [7,9], 101",
             "#3 expr.in(id, :p8, NULL)",

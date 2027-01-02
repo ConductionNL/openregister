@@ -86,6 +86,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service\Dmn {
+	interface DecisionTableValidatorInterface extends \OCA\OpenRegister\Kernel\Contracts\DecisionTableValidatorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\File\Pdf\Fallback {
 	interface NcOfficeConverterInterface extends \OCA\OpenRegister\Files\Service\File\Pdf\Fallback\NcOfficeConverterInterface {
 	}
@@ -191,6 +196,11 @@ namespace OCA\OpenRegister\Service\Retention {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface SchemaApplicationMigratorInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\SchemaApplicationMigratorInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Schemas {
 	interface ExtendingFormDeclarationInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ExtendingFormDeclarationInterface {
 	}
@@ -228,6 +238,16 @@ namespace OCA\OpenRegister\Service {
 
 namespace OCA\OpenRegister\Service {
 	interface UrnServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\UrnServiceInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Vectorization\Strategies {
+	interface FileVectorizationStrategyInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\FileVectorizationStrategyInterface {
+	}
+}
+
+namespace OCA\OpenRegister\Service\Vectorization\Strategies {
+	interface ObjectVectorizationStrategyInterface extends \OCA\OpenRegister\Kernel\Contracts\Core\ObjectVectorizationStrategyInterface {
 	}
 }
 

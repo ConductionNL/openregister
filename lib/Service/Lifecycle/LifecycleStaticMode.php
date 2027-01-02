@@ -245,14 +245,9 @@ final class LifecycleStaticMode {
 	 * @return array<string, mixed> The entry without its action key.
 	 */
 	private function item(array $spec, string $language): array {
-		$requires = null;
-		if (isset($spec['requires']) === true) {
-			$requires = (string)$spec['requires'];
-		}
-
 		$item = [
 			'to'          => (string)($spec['to'] ?? ''),
-			'requires'    => $requires,
+			'requires'    => $this->requires(spec: $spec),
 			'description' => $this->words->description(spec: $spec, language: $language),
 			'inputs'      => $this->inputs->publish(inputs: (array)($spec['inputs'] ?? [])),
 		];
@@ -265,4 +260,19 @@ final class LifecycleStaticMode {
 
 		return $item;
 	}//end item()
+
+	/**
+	 * The guard a declared static transition names, as a string, or null when it names none.
+	 *
+	 * @param array<string, mixed> $spec The declared static transition.
+	 *
+	 * @return string|null The guard, or null.
+	 */
+	private function requires(array $spec): ?string {
+		if (isset($spec['requires']) === false) {
+			return null;
+		}
+
+		return (string)$spec['requires'];
+	}//end requires()
 }//end class
