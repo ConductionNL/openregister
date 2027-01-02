@@ -27,7 +27,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Controller;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Controller\Support\ImportPreviewControllerServices;
+use OCA\OpenRegister\Controller\Support\ImportPreviewDomain;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Service\Import\BaseImportRollback;
 use OCP\AppFramework\Controller;
@@ -67,14 +67,21 @@ class ImportBaseRollbackController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest                        $request  HTTP request.
-	 * @param ImportPreviewControllerServices $services The import preview controller services.
+	 * @param IRequest            $request      HTTP request.
+	 * @param ImportPreviewDomain $domain       The import services; its rollback part is null where absent.
+	 * @param IUserSession        $userSession  Current-user session.
+	 * @param IGroupManager       $groupManager Tells an administrator from anyone else.
 	 */
-	public function __construct(IRequest $request, ImportPreviewControllerServices $services) {
+	public function __construct(
+		IRequest $request,
+		ImportPreviewDomain $domain,
+		IUserSession $userSession,
+		IGroupManager $groupManager,
+	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->rollback     = $services->domain->baseRollback;
-		$this->userSession  = $services->platform->userSession;
-		$this->groupManager = $services->platform->groupManager;
+		$this->rollback     = $domain->baseRollback;
+		$this->userSession  = $userSession;
+		$this->groupManager = $groupManager;
 	}//end __construct()
 
 	/**
