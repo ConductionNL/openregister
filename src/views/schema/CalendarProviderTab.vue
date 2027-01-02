@@ -332,15 +332,26 @@ export default {
 				await schemaStore.saveSchema(this.schemaWithProvider())
 				showSuccess(t('openregister', 'Configuration saved'))
 			} catch (error) {
-				console.error('Failed to save calendar provider config:', error)
-				showError(
-					t('openregister', 'Failed to save configuration: {error}', {
-						error: error?.message ?? String(error),
-					}),
-				)
+				this.reportSaveFailure(error)
 			} finally {
 				this.saving = false
 			}
+		},
+
+		/**
+		 * Log a failed save and tell the admin why it failed
+		 *
+		 * @spec openspec/specs/calendar-provider/spec.md#scenario-saving-configuration-updates-schema
+		 * @param {Error} error The failure
+		 * @return {void}
+		 */
+		reportSaveFailure(error) {
+			console.error('Failed to save calendar provider config:', error)
+			showError(
+				t('openregister', 'Failed to save configuration: {error}', {
+					error: error?.message ?? String(error),
+				}),
+			)
 		},
 
 		/**
