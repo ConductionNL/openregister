@@ -23,15 +23,16 @@ namespace OCA\OpenRegister\Tests\Unit\Mcp\BuiltIn;
 use InvalidArgumentException;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage;
 use OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments
- * @uses   \OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage
- *
  * @spec openspec/specs/ai-mcp/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedSearchPage::class)]
+#[CoversClass(\OCA\OpenRegister\Mcp\BuiltIn\DerivedToolArguments::class)]
 final class DerivedToolArgumentsTest extends TestCase {
 
 	private DerivedToolArguments $arguments;
@@ -73,11 +74,11 @@ final class DerivedToolArgumentsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('pages')]
-	public function testPage(array $arguments, int $page, int $pageSize): void {
+	public function testThePageIsAtLeastOneAndTheSizeIsCapped(array $arguments, int $page, int $pageSize): void {
 		$window = $this->arguments->page(arguments: $arguments);
 
 		$this->assertSame([$page, $pageSize], [$window->page, $window->pageSize]);
-	}//end testPage()
+	}//end testThePageIsAtLeastOneAndTheSizeIsCapped()
 
 	/**
 	 * The window config carries the limit, the offset, the filters and the calculations extension.

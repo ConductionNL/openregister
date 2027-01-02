@@ -29,9 +29,12 @@ use Psr\Log\NullLogger;
 /**
  * The store keeps what it is given and reads source files with a reader of its own.
  *
- * @spec openspec/changes/import-preview-and-conflict-policy/specs/data-import-export/spec.md
+ * @spec openspec/specs/data-import-export/spec.md
  */
 #[CoversClass(ImportPreviewStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Import\SourceRowReader::class)]
 class ImportPreviewStoreTest extends TestCase {
 
 	/**
@@ -40,10 +43,10 @@ class ImportPreviewStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStoreKeepsItsCollaborators(): void {
-		$previewMapper = $this->createMock(originalClassName: ImportPreviewMapperInterface::class);
-		$rowMapper     = $this->createMock(originalClassName: ImportPreviewRowMapperInterface::class);
+		$previewMapper = $this->createMock(type: ImportPreviewMapperInterface::class);
+		$rowMapper     = $this->createMock(type: ImportPreviewRowMapperInterface::class);
 		$logger        = new NullLogger();
-		$tracker       = $this->createMock(originalClassName: ImportJobTracker::class);
+		$tracker       = $this->createMock(type: ImportJobTracker::class);
 
 		$store = new ImportPreviewStore(previewMapper: $previewMapper, rowMapper: $rowMapper, logger: $logger, tracker: $tracker);
 
@@ -89,8 +92,8 @@ class ImportPreviewStoreTest extends TestCase {
 	 */
 	private function store(): ImportPreviewStore {
 		return new ImportPreviewStore(
-			previewMapper: $this->createMock(originalClassName: ImportPreviewMapperInterface::class),
-			rowMapper: $this->createMock(originalClassName: ImportPreviewRowMapperInterface::class),
+			previewMapper: $this->createMock(type: ImportPreviewMapperInterface::class),
+			rowMapper: $this->createMock(type: ImportPreviewRowMapperInterface::class),
 			logger: new NullLogger()
 		);
 	}//end store()

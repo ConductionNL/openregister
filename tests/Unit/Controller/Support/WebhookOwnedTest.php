@@ -42,6 +42,7 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -50,6 +51,12 @@ use Psr\Log\LoggerInterface;
  * Webhooks a holder of the owner right keeps for themselves: listing, creating and updating them.
  */
 #[CoversClass(WebhookOwned::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\TasksPlatform::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhookOwnership::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\WebhooksMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Webhook::class)]
 final class WebhookOwnedTest extends TestCase {
 
 	/**
@@ -83,14 +90,16 @@ final class WebhookOwnedTest extends TestCase {
 	protected function setUp(): void {
 		$this->mapper    = $this->createMock(WebhookMapperInterface::class);
 		$this->validator = $this->createMock(OwnedWebhookValidator::class);
-		$this->validator->method('check')->willReturnCallback(function (array $data, string $owner, bool $creating): array {
+		$check = function (array $data, string $owner, bool $creating): array {
 			$this->checked[] = ['data' => $data, 'owner' => $owner, 'creating' => $creating];
 			if (isset($data['filters']) === true && is_array($data['filters']) === true) {
 				$data['filters']['_owner_scope'] = $owner;
 			}
 
 			return ['refusal' => $this->refusal, 'data' => $data];
-		});
+		};
+		$this->validator->method('checkCreate')->willReturnCallback(fn (array $data, string $owner): array => $check($data, $owner, true));
+		$this->validator->method('checkUpdate')->willReturnCallback(fn (array $data, string $owner): array => $check($data, $owner, false));
 	}//end setUp()
 
 	/**

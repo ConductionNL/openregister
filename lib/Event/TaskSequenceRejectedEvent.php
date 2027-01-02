@@ -20,7 +20,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.2
+ * @spec openspec/specs/approval-workflow/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCA\OpenRegister\Db\TaskSequence;
 /**
  * Carries the rejected sequence and the position that rejected it.
  *
- * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.2
+ * @spec openspec/specs/approval-workflow/spec.md
  */
 class TaskSequenceRejectedEvent extends AbstractTaskSequenceEvent {
 
@@ -68,7 +68,7 @@ class TaskSequenceRejectedEvent extends AbstractTaskSequenceEvent {
 	 *
 	 * @return Task The task, carrying its outcome and decider.
 	 *
-	 * @spec openspec/changes/records-change-held-for-approval/tasks.md#3.2
+	 * @spec openspec/specs/approval-workflow/spec.md
 	 */
 	public function getTask(): Task {
 		return $this->task;

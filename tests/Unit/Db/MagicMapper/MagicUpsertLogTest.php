@@ -16,16 +16,16 @@ use OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun;
 use OCA\OpenRegister\Db\MagicMapper\MagicUpsertLog;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicUpsertLog
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicTableSql
- * @uses   \OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun
- */
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicTableSql::class)]
+#[UsesClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertChunkRun::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicUpsertLog::class)]
 final class MagicUpsertLogTest extends TestCase {
 
 	/** @var LoggerInterface&MockObject */

@@ -56,6 +56,8 @@ final class ScanOrganisationPredicate {
 	/**
 	 * The `IN` predicate, with the org-less rows for SCOPE_IN_OR_NULL.
 	 *
+	 * An empty list matches no row (`1 = 0`), because `IN ()` is not valid SQL.
+	 *
 	 * @param array{mode: string, uuids: array<int, string>} $scope  The organisation scope
 	 * @param string                                         $column The quoted organisation column
 	 *
@@ -63,7 +65,11 @@ final class ScanOrganisationPredicate {
 	 */
 	private static function inList(array $scope, string $column): ScanPredicate {
 		$uuids = array_values($scope['uuids']);
-		$sql   = $column.' IN ('.implode(', ', array_fill(0, count($uuids), '?')).')';
+		$sql   = '1 = 0';
+		if ($uuids !== []) {
+			$sql = $column.' IN ('.implode(', ', array_fill(0, count($uuids), '?')).')';
+		}
+
 		if ($scope['mode'] === OrganisationScopeResolverInterface::SCOPE_IN_OR_NULL) {
 			$sql = '('.$sql.' OR '.$column.' IS NULL)';
 		}

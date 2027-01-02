@@ -16,6 +16,7 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\DelegationVerdictsInterface;
 use OCA\OpenRegister\Service\Delegation\DelegationRequest;
 use OCA\OpenRegister\Service\Delegation\DelegationVerdict;
+use OCA\OpenRegister\Service\Flow\DelegatedRun;
 use OCA\OpenRegister\Service\Flow\FlowRunConsentGate;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -31,6 +32,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\ConsentAsk::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationVerdict::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Delegation\DelegationRequest::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 final class FlowRunConsentGateTest extends TestCase {
 
 	private FlowRunMapperInterface&MockObject $runs;
@@ -41,23 +43,23 @@ final class FlowRunConsentGateTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->runs = $this->createMock(originalClassName: FlowRunMapperInterface::class);
-		$this->verdicts = $this->createMock(originalClassName: DelegationVerdictsInterface::class);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->runs = $this->createMock(type: FlowRunMapperInterface::class);
+		$this->verdicts = $this->createMock(type: DelegationVerdictsInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->method('get')->with(DelegationVerdictsInterface::class)->willReturn($this->verdicts);
-		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$this->gate = new FlowRunConsentGate(runs: $this->runs, container: $container, logger: $this->createMock(type: LoggerInterface::class));
 	}
 
 	public function testARunThatActsAsItsDeclarerNeedsNoDelegationCheck(): void {
 		$this->verdicts->expects($this->never())->method('verdictFor');
 
-		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => 'sanne', 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'manual', declaredBy: 'sanne', runAs: 'sanne')));
 	}
 
 	public function testARunWithoutADeclarerNeedsNoDelegationCheck(): void {
 		$this->verdicts->expects($this->never())->method('verdictFor');
 
-		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'manual', attribution: ['declaredBy' => null, 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'manual', declaredBy: null, runAs: 'sanne')));
 	}
 
 	public function testAPermittedDelegationLetsTheRunStart(): void {
@@ -65,13 +67,13 @@ final class FlowRunConsentGateTest extends TestCase {
 			->with($this->callback(callback: static fn (DelegationRequest $request): bool => $request->principal === 'jan' && $request->actingAs === 'sanne'))
 			->willReturn(DelegationVerdict::self());
 
-		$this->assertNull(actual: $this->gate->check(flowId: 'f1', trigger: 'schedule', attribution: ['declaredBy' => 'jan', 'user' => 'sanne']));
+		$this->assertNull(actual: $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'schedule', declaredBy: 'jan', runAs: 'sanne')));
 	}
 
 	public function testADelegationStillAwaitingAnAnswerAsksForTheRunToBeParked(): void {
 		$this->verdicts->method('verdictFor')->willReturn(DelegationVerdict::refused(DelegationVerdict::REASON_PENDING, 'waiting'));
 
-		$park = $this->gate->check(flowId: 'f1', trigger: 'schedule', attribution: ['declaredBy' => 'jan', 'user' => 'sanne']);
+		$park = $this->gate->check(run: new DelegatedRun(flowId: 'f1', trigger: 'schedule', declaredBy: 'jan', runAs: 'sanne'));
 
 		$this->assertSame(expected: ['principal' => 'jan', 'actingAs' => 'sanne', 'reason' => DelegationVerdict::REASON_PENDING], actual: $park);
 	}

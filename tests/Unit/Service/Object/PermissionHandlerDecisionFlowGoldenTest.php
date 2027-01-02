@@ -106,6 +106,9 @@ use Throwable;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleReachRecorder::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__.'/../../../fixtures/permission-handler/decision-flow-golden.json';
@@ -521,7 +524,7 @@ class PermissionHandlerDecisionFlowGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-notifications-new-notes-and-referrers/tasks.md
+	 * @spec openspec/specs/notificatie-engine/spec.md
 	 */
 	public function testAnAuthenticatedReadIsABroadcastNotTheOwnerAlone(): void {
 		$object = $this->bulkObject('r', ['owner' => 'carol', 'schema' => '5']);

@@ -25,12 +25,15 @@ use OCA\OpenRegister\Search\Service\Aggregation\TimeseriesRequestValidator;
 use OCA\OpenRegister\Search\Service\Reporting\ReportPeriod;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionQuery::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Controller\Support\AggregationControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportPeriod::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportSectionQueryTest extends TestCase {
 
 	/**

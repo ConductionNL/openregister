@@ -1,4 +1,4 @@
-/**
+/*!
  * Golden record of the relation tabs of an object: what each shows while
  * loading, after a failure, when its integration is missing, when empty and
  * with items; what unlinking and the action buttons do; and that a new object
@@ -8,6 +8,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import ContactsTab from './ContactsTab.vue'

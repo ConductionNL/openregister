@@ -21,6 +21,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
+use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
@@ -55,7 +56,7 @@ use Psr\Log\LoggerInterface;
  *    declaring nothing keep today's behaviour);
  *  - broadcast channels (webhook/talk) are unaffected by the gate.
  *
- * @spec openspec/changes/notification-delivery-windows/specs/notificatie-engine/spec.md
+ * @spec openspec/specs/notificatie-engine/spec.md
  */
 class AnnotationNotificationDispatcherDeliveryWindowTest extends TestCase {
 	private SchemaMapper&MockObject $schemaMapper;
@@ -109,7 +110,7 @@ class AnnotationNotificationDispatcherDeliveryWindowTest extends TestCase {
 				ncSender: new NcNotificationSender(
 					notificationManager: $this->notificationManager,
 					logger: $this->logger,
-					userManager: $this->userManager
+					webPush: new NcWebPushQueue(userManager: $this->userManager)
 				),
 				emailSender: new EmailSender(
 					userManager: $this->userManager,

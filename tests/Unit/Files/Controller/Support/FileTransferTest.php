@@ -24,12 +24,14 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Controller\Support;
 use OCA\OpenRegister\Exception\FileActionRefusedException;
 use OCA\OpenRegister\Files\Controller\Support\FileObjectRoute;
 use OCA\OpenRegister\Files\Controller\Support\FileTransfer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Files\Controller\Support\FileTransfer
- */
+#[CoversClass(\OCA\OpenRegister\Files\Controller\Support\FileTransfer::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FileActionRefusedException::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileObjectRoute::class)]
 class FileTransferTest extends TestCase {
 
 	private function transfer(): FileTransfer {

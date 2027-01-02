@@ -70,10 +70,12 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\Credential\TokenResponseOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OutsideCustody::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2InstanceOrigin::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialBrokerParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialGuardParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialMinting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialTokenSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\OAuth2TokenExchanges::class)]
 class CredentialOAuth2MintTest extends TestCase {
 	/** @var array<string, mixed>|null The property bag that reached saveObject(). */
 	private ?array $savedObject = null;
@@ -93,7 +95,7 @@ class CredentialOAuth2MintTest extends TestCase {
 				'refresh_token' => 'REFRESH_TOKEN_HERE',
 				'expires_in' => 3600,
 				'scope' => 'read:accounts write:statuses',
-			])->withAccount(id: '42', handle: '@example@mastodon.example', displayName: 'Example');
+			])->withAccountOf(account: ['id' => '42', 'handle' => '@example@mastodon.example', 'displayName' => 'Example']);
 
 		$broker->mintCredential(
 			mint: new CredentialMint(

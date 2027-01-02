@@ -26,9 +26,9 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\DocumentStore;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
-use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderCaller;
 use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderTree;
 use OCA\OpenRegister\Service\File\ManagedFolderCheck;
 use OCA\OpenRegister\Service\File\ManagedFolderPaths;
@@ -38,14 +38,21 @@ use OCP\Files\Config\IUserMountCache;
 use OCP\Files\IRootFolder;
 use OCP\IGroupManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * A folder counts as managed when one of its mounts lies under the managed root; a non-numeric id or a failed lookup does not.
- *
- * @covers \OCA\OpenRegister\Service\File\ManagedFolderCheck
  */
+#[CoversClass(\OCA\OpenRegister\Service\File\ManagedFolderCheck::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\ManagedFolderPaths::class)]
 final class ManagedFolderCheckTest extends TestCase {
 
 	/**
@@ -68,7 +75,7 @@ final class ManagedFolderCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonNumericIdIsNotLookedUp(): void {
-		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache = $this->createMock(type: IUserMountCache::class);
 		$cache->expects($this->never())->method('getMountsForFileId');
 
 		$this->assertFalse(condition: $this->checkOver(cache: $cache)->isManagedFolder(folderId: '4a'));
@@ -80,7 +87,7 @@ final class ManagedFolderCheckTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedLookupIsNotManaged(): void {
-		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache = $this->createMock(type: IUserMountCache::class);
 		$cache->method('getMountsForFileId')->willThrowException(new Exception('cache down'));
 
 		$this->assertFalse(condition: $this->checkOver(cache: $cache)->isManagedFolder(folderId: '42'));
@@ -96,12 +103,12 @@ final class ManagedFolderCheckTest extends TestCase {
 	private function check(array $mounts): ManagedFolderCheck {
 		$infos = [];
 		foreach ($mounts as $path) {
-			$info = $this->createMock(originalClassName: ICachedMountFileInfo::class);
+			$info = $this->createMock(type: ICachedMountFileInfo::class);
 			$info->method('getPath')->willReturn($path);
 			$infos[] = $info;
 		}
 
-		$cache = $this->createMock(originalClassName: IUserMountCache::class);
+		$cache = $this->createMock(type: IUserMountCache::class);
 		$cache->method('getMountsForFileId')->with(42)->willReturn($infos);
 
 		return $this->checkOver(cache: $cache);
@@ -117,21 +124,21 @@ final class ManagedFolderCheckTest extends TestCase {
 	private function checkOver(IUserMountCache $cache): ManagedFolderCheck {
 		$services = new FolderManagementHandlerServices(
 			tree: new FolderTree(
-				rootFolder: $this->createMock(originalClassName: IRootFolder::class),
+				rootFolder: $this->createMock(type: IRootFolder::class),
 				mountCache: $cache
 			),
 			records: new FolderRecordMappers(
-				objectEntityMapper: $this->createMock(originalClassName: MagicMapperInterface::class),
-				registerMapper: $this->createMock(originalClassName: RegisterMapperInterface::class),
-				folderRecorder: $this->createMock(originalClassName: RegisterFolderRecordsInterface::class)
+				objectEntityMapper: $this->createMock(type: MagicMapperInterface::class),
+				registerMapper: $this->createMock(type: RegisterMapperInterface::class),
+				folderRecorder: $this->createMock(type: RegisterFolderRecordsInterface::class)
 			),
 			caller: new FolderCaller(
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class)
+				userSession: $this->createMock(type: IUserSession::class),
+				groupManager: $this->createMock(type: IGroupManager::class)
 			),
 			signals: new FolderSignals(
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class)
+				logger: $this->createMock(type: LoggerInterface::class),
+				eventDispatcher: $this->createMock(type: IEventDispatcher::class)
 			)
 		);
 

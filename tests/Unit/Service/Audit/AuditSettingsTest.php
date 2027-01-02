@@ -76,4 +76,27 @@ final class AuditSettingsTest extends TestCase {
 
 		$this->assertSame(['auditors', 'dpo'], $settings->readEventGroups('["auditors","", 3, "dpo"]'));
 	}//end testReadEventGroupsAreParsedAsTheVisibilityCheckParsesThem()
+
+	public function testItReadsAssertsAndStoresTheDomainFloor(): void {
+		$written = [];
+		$config  = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => $key === 'audit.domainRetentionFloor' ? 'P5Y' : ($key === 'audit.domainRetentionFloorReason' ? 'Privacy' : $default)
+		);
+		$config->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$written): bool {
+				$written[$key] = $value;
+				return true;
+			}
+		);
+		$settings = $this->settings();
+
+		$this->assertSame(['period' => 'P5Y', 'reason' => 'Privacy'], $settings->domainFloor(appConfig: $config));
+
+		$settings->storeDomainFloor(appConfig: $config, period: 'P3Y', reason: 'Shorter by decision');
+		$this->assertSame(['audit.domainRetentionFloor' => 'P3Y', 'audit.domainRetentionFloorReason' => 'Shorter by decision'], $written);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$settings->assertDomainFloorAllowed(period: 'P3Y', reason: '');
+	}//end testItReadsAssertsAndStoresTheDomainFloor()
 }//end class

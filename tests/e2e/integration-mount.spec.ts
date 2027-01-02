@@ -24,8 +24,7 @@ import type { SeededTarget } from './_fixtures.ts'
  * The existing E2E specs are API-only — they never open a browser on an
  * object detail page, so they could not catch this. THIS spec does: it
  * navigates to a real object detail page (the ObjectDetails.vue surface,
- * NOT the isolated IntegrationsView used by leaf-screenshots.spec.ts),
- * opens the Integrations tab, and asserts that EACH advertised provider's
+ * the same page leaf-screenshots.spec.ts drives), opens the Integrations tab, and asserts that EACH advertised provider's
  * inner tab MOUNTS a non-empty component — i.e. the registry → host-page
  * dispatch is wired, not just that the descriptor exists in the bundle.
  *

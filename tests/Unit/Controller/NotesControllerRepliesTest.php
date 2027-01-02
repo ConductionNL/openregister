@@ -52,6 +52,14 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Timeline\NoteProjection::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteAudienceCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteCreation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteEditing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteFailures::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteObjectRoute::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteSteps::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Notifications\Controller\Support\NoteVisibilityGuard::class)]
 class NotesControllerRepliesTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -152,4 +160,32 @@ class NotesControllerRepliesTest extends TestCase {
 
 		$this->assertSame(201, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
 	}//end testANoteWithoutAParentIsUnchanged()
+
+	/**
+	 * A created note is recorded on the object's audit trail with its id and text.
+	 *
+	 * @return void
+	 */
+	public function testACreatedNoteIsAuditedOnItsObject(): void {
+		$this->request->method('getParams')->willReturn(['message' => 'Hello']);
+		$this->notes->method('createNote')->willReturn(['id' => 1, 'message' => 'Hello']);
+		$this->notes->expects($this->once())->method('auditCreate')
+			->with($this->anything(), ['id' => 1, 'message' => 'Hello'])
+			->willReturn(true);
+
+		$this->assertSame(201, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
+	}//end testACreatedNoteIsAuditedOnItsObject()
+
+	/**
+	 * A refused note writes no audit entry: nothing was created.
+	 *
+	 * @return void
+	 */
+	public function testARefusedNoteIsNotAudited(): void {
+		$this->request->method('getParams')->willReturn(['message' => 'Answer', 'parentId' => 9]);
+		$this->notes->method('createNote')->willThrowException(new InvalidNoteParentException());
+		$this->notes->expects($this->never())->method('auditCreate');
+
+		$this->assertSame(422, $this->controller->create('reg', 'schema', 'obj-id')->getStatus());
+	}//end testARefusedNoteIsNotAudited()
 }//end class

@@ -26,9 +26,13 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRelationSource;
 use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportRelationGroups::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource::class)]
 final class ReportRelationGroupsTest extends TestCase
 {
     /** @var array<string, mixed> What the reader and the paths were asked. */
@@ -98,13 +102,16 @@ final class ReportRelationGroupsTest extends TestCase
 
     public function testOnlyARelationPathIsGroupedHere(): void
     {
-        $this->assertTrue(ReportRelationGroups::groupsBy('owner.name'));
-        $this->assertTrue(ReportRelationGroups::groupsBy('owner.address.city'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('status'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('@self.owner'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('_created.at'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('.name'));
-        $this->assertFalse(ReportRelationGroups::groupsBy('owner.'));
+        $schema = new Schema();
+        $schema->setProperties(['owner' => ['type' => 'object', '$ref' => '#/components/schemas/person'], 'status' => ['type' => 'string']]);
+
+        $this->assertTrue(ReportRelationGroups::groupsBy('owner.name', $schema));
+        $this->assertTrue(ReportRelationGroups::groupsBy('owner.address.city', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('status', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('@self.owner', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('_created.at', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('.name', $schema));
+        $this->assertFalse(ReportRelationGroups::groupsBy('owner.', $schema));
     }
 
     public function testRowsAreCountedPerRelatedValueWithKeysSorted(): void
@@ -189,13 +196,19 @@ final class ReportRelationGroupsTest extends TestCase
         $this->assertSame([['key' => 'Anna', 'value' => 1]], $data);
     }
 
-    public function testAnotherMetricThanCountWithoutAFieldIsRefused(): void
+    public function testAFieldMetricWithoutAFieldIsRefused(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        // Main lets a relation-grouped section sum a plain field of its own objects, so the refusal
-        // wording differs between branches; both name the metric.
-        $this->expectExceptionMessageMatches('/\bmetric\b.*\b(count|field)\b/');
+        $this->expectExceptionMessage('needs a plain "field" of its own objects');
 
         $this->subject(rows: [], filled: [])->groups($this->source(), $this->call(['metric' => 'sum']));
+    }
+
+    public function testAnUnknownMetricIsRefused(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('supports the metrics count, sum, avg, min and max');
+
+        $this->subject(rows: [], filled: [])->groups($this->source(), $this->call(['metric' => 'median']));
     }
 }

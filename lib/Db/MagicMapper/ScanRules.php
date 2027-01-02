@@ -67,12 +67,30 @@ final class ScanRules {
 		$predicates = [
 			...ScanLifecyclePredicate::all(postgres: $subject->table->isPostgres()),
 			...$this->lenses->predicates(schema: $subject->schema, table: $subject->table),
-			$organisation,
+			self::withBranch(organisation: $organisation, branch: $access->organisationBranch()),
 			new ScanPredicate(sql: ($access->rowPredicate ?? '')),
 		];
 
 		return self::nonEmpty(predicates: $predicates);
 	}//end predicates()
+
+	/**
+	 * The organisation boundary widened by the cross-organisation branch, as the list ORs them.
+	 *
+	 * No boundary (empty SQL) has nothing to widen, so the branch is not added.
+	 *
+	 * @param ScanPredicate $organisation The organisation boundary
+	 * @param string|null   $branch       The rows the caller's `crossOrganisation` rules admit, null when none
+	 *
+	 * @return ScanPredicate
+	 */
+	private static function withBranch(ScanPredicate $organisation, ?string $branch): ScanPredicate {
+		if ($branch === null || $organisation->sql === '') {
+			return $organisation;
+		}
+
+		return new ScanPredicate(sql: '('.$organisation->sql.' OR '.$branch.')', bindings: $organisation->bindings);
+	}//end withBranch()
 
 	/**
 	 * The predicates that say something: an empty one (no boundary, no row rule) is dropped.

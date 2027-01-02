@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-05-credential-broker-organisation-scope/tasks.md
+ * @spec openspec/specs/credential-broker/spec.md#requirement-credential-scope
  */
 
 declare(strict_types=1);
@@ -43,6 +43,8 @@ use RuntimeException;
 #[CoversClass(AbstractRegisterImportStep::class)]
 #[CoversClass(RegisterDescriptorImport::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Repair\DescriptorVersion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\AppImport::class)]
 class ImportCredentialBrokerRegisterTest extends TestCase {
 
 	/**

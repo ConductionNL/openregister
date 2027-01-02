@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use DateTimeImmutable;
 use InvalidArgumentException;
-use OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery;
 
 /**
  * The report sections that read objects row by row: a metric or grouped section
@@ -89,6 +88,8 @@ class ReportRowSections {
 			new ReportCondition(condition: $section['condition']);
 		}
 
+		$this->assertConditionalShare(section: $section);
+
 		$type = (string)($section['type'] ?? 'grouped');
 		if ($type === 'classify') {
 			new ReportClassifier(section: $section);
@@ -100,6 +101,56 @@ class ReportRowSections {
 
 		ReportMetricLevel::assertMetricSection(section: $section);
 	}//end assertConfig()
+
+	/**
+	 * Refuse `conditionalShare` on a section that cannot give each group its own counts.
+	 *
+	 * It needs a grouped section with a `condition`, and no `emptyLabel` or `limit`, which
+	 * merge groups into rows that have no count of their own.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the option is set on a section that cannot take it.
+	 *
+	 * @spec openspec/changes/report-conditional-share/specs/rapportage-bi-export/spec.md
+	 */
+	private function assertConditionalShare(array $section): void {
+		if (($section['conditionalShare'] ?? false) === false && isset($section['conditionalShare']) === false) {
+			return;
+		}
+
+		$name = (string)($section['key'] ?? '');
+		if (is_bool($section['conditionalShare']) === false) {
+			throw new InvalidArgumentException(sprintf('Section "%s": conditionalShare is true or false', $name));
+		}
+
+		if ($section['conditionalShare'] === true) {
+			self::assertShareable(section: $section, name: $name);
+		}
+	}//end assertConditionalShare()
+
+	/**
+	 * Refuse a section a conditional share cannot be given on.
+	 *
+	 * @param array<string, mixed> $section The section.
+	 * @param string               $name    The section's key, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the section is not grouped with a condition, or merges groups.
+	 */
+	private static function assertShareable(array $section, string $name): void {
+		$grouped = ((string)($section['type'] ?? 'grouped') === 'grouped' && is_string($section['condition'] ?? null) === true);
+		if ($grouped === false) {
+			throw new InvalidArgumentException(sprintf('Section "%s": conditionalShare needs a grouped section with a condition', $name));
+		}
+
+		if (isset($section['emptyLabel']) === true || isset($section['limit']) === true) {
+			throw new InvalidArgumentException(sprintf('Section "%s": conditionalShare cannot be combined with emptyLabel or limit', $name));
+		}
+	}//end assertShareable()
 
 	/**
 	 * Refuse a grouped section whose grouping, metric list or ordering options are malformed, before anything is read.
@@ -192,16 +243,58 @@ class ReportRowSections {
 			return self::metricData(section: $section, value: $this->counts->count(scope: $scope, condition: $condition));
 		}
 
-		$groupBy = (string)($section['groupBy'] ?? '');
-		$counts = $this->counts->groupCounts(scope: $scope->groupedBy(groupBy: $groupBy), condition: $condition);
-		$groups = [];
-		foreach ($counts as $key => $count) {
+		return ['groups' => $this->groupedConditionData(section: $section, scope: $scope)];
+	}//end conditionData()
+
+	/**
+	 * The groups of a grouped section with a condition, with the conditional share when asked.
+	 *
+	 * @param array<string, mixed> $section   The section.
+	 * @param ReportReadScope      $scope     Where and when the section counts.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function groupedConditionData(array $section, ReportReadScope $scope): array {
+		$condition = new ReportCondition(condition: (string)$section['condition']);
+		$grouped = $scope->groupedBy(groupBy: (string)($section['groupBy'] ?? ''));
+		$groups  = [];
+		foreach ($this->counts->groupCounts(scope: $grouped, condition: $condition) as $key => $count) {
 			$groups[] = ['key' => (string)$key, 'value' => $count];
 		}
 
-		// The groups are counts whatever metric the section names, so the rest row sums them.
-		return ['groups' => (new ReportSectionRows())->shaped(groups: $groups, section: ['metric' => AggregationQuery::METRIC_COUNT] + $section)];
-	}//end conditionData()
+		$shaped = (new ReportSectionRows())->countsShaped(groups: $groups, section: $section);
+		if (($section['conditionalShare'] ?? false) !== true) {
+			return $shaped;
+		}
+
+		return self::withConditionalShares(groups: $shaped, totals: $this->counts->groupTotals(scope: $grouped, condition: $condition));
+	}//end groupedConditionData()
+
+	/**
+	 * Each group with the readable objects it holds, those meeting the condition and their share.
+	 *
+	 * @param array<int, array<string, mixed>>              $groups The shaped groups, `value` being the objects meeting the condition.
+	 * @param array<string, array{count: int, matching: int}> $totals The readable and matching objects per group key.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @spec openspec/changes/report-conditional-share/specs/rapportage-bi-export/spec.md
+	 */
+	private static function withConditionalShares(array $groups, array $totals): array {
+		return array_map(
+			static function (array $group) use ($totals): array {
+				$count    = (int)($totals[(string)($group['key'] ?? '')]['count'] ?? 0);
+				$matching = (int)($totals[(string)($group['key'] ?? '')]['matching'] ?? 0);
+				$share    = 0.0;
+				if ($count > 0) {
+					$share = round(($matching / $count), 4);
+				}
+
+				return $group + ['count' => $count, 'conditionalCount' => $matching, 'conditionalShare' => $share];
+			},
+			$groups
+		);
+	}//end withConditionalShares()
 
 	/**
 	 * A metric section's data for a counted value: one group, and the metric with its level.
@@ -212,14 +305,7 @@ class ReportRowSections {
 	 * @return array<string, mixed>
 	 */
 	private static function metricData(array $section, int $value): array {
-		$thresholds = ReportMetricLevel::thresholds(thresholds: ($section['thresholds'] ?? []));
-		$metric = [
-			'value' => $value,
-			'decimals' => 0,
-			'unit' => (string)($section['unit'] ?? ''),
-			'level' => ReportMetricLevel::levelOf(value: $value, thresholds: $thresholds),
-			'thresholds' => $thresholds,
-		];
+		$metric = (new ReportSectionRows())->metricBlock(section: $section, value: $value, decimals: 0);
 
 		return ['groups' => [['key' => (string)($section['title'] ?? $section['key'] ?? 'Metric'), 'value' => $value]], 'metric' => $metric];
 	}//end metricData()

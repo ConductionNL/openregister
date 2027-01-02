@@ -35,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @package OCA\OpenRegister\Tests\Unit\Service\Configuration
  *
- * @spec openspec/changes/add-features-roadmap-menu/tasks.md#task-15
+ * @spec openspec/specs/features-roadmap-menu/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\AttributionFormatter::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
@@ -59,7 +59,7 @@ class AttributionFormatterTest extends TestCase {
 	/**
 	 * @return void
 	 *
-	 * @spec openspec/changes/add-features-roadmap-menu/specs/github-issue-proxy/spec.md (scenario "Display name with markdown-injection characters")
+	 * @spec openspec/specs/github-issue-proxy/spec.md (scenario "Display name with markdown-injection characters")
 	 */
 	/**
 	 * The injected name is rendered with every markdown character as a space, and the separator closes the prefix once.

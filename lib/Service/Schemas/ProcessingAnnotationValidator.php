@@ -92,18 +92,28 @@ class ProcessingAnnotationValidator {
 
 		$messages = [];
 		foreach (['rechtsgrond', 'legalBasis'] as $field) {
-			$basis = ($entry[$field] ?? null);
-			if ($basis === null || $basis === '') {
-				continue;
-			}
-
-			if (in_array(needle: $this->normalised(basis: $basis), haystack: self::LEGAL_BASES, strict: true) === false) {
+			if ($this->acceptedBasis(basis: ($entry[$field] ?? null)) === false) {
 				$messages[] = $path . '.' . $field . ' must be one of ' . implode(', ', self::LEGAL_BASES) . '.';
 			}
 		}
 
 		return $messages;
 	}//end legalBasisFaults()
+
+	/**
+	 * Whether a declared legal basis is absent or one of the vocabulary.
+	 *
+	 * @param mixed $basis The declared value.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/avg-verwerkingsregister/spec.md
+	 */
+	private function acceptedBasis(mixed $basis): bool {
+		return $basis === null
+			|| $basis === ''
+			|| in_array(needle: $this->normalised(basis: $basis), haystack: self::LEGAL_BASES, strict: true) === true;
+	}//end acceptedBasis()
 
 	/**
 	 * A legal basis as the vocabulary writes it: lower case, with underscores for hyphens.

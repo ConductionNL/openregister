@@ -78,9 +78,9 @@ class ReportMetricTreeTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('trees')]
-	public function testValueOf(array $tree, ?float $expected): void {
+	public function testTheTreeEvaluatesToItsValue(array $tree, ?float $expected): void {
 		$this->assertSame(expected: $expected, actual: ReportMetricTree::valueOf(node: $tree, aggregate: self::aggregate()));
-	}//end testValueOf()
+	}//end testTheTreeEvaluatesToItsValue()
 
 	/**
 	 * The aggregate receives the leaf's metric, field, filter and dates, with dates defaulting to an empty list.

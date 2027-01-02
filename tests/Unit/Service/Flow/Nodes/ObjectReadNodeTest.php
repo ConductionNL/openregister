@@ -57,6 +57,11 @@ use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadOwner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowFieldPath::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadQueries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadReader::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\ObjectReadTargets::class)]
 final class ObjectReadNodeTest extends TestCase {
 
 	/**

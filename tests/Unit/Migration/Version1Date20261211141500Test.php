@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable pins column to the flows table, once.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261211141500
  */
 final class Version1Date20261211141500Test extends TestCase {
 	use SchemaTableMockTrait;

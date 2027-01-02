@@ -1,4 +1,4 @@
-/**
+/*!
  * The file configuration section's review gate setting (REQ-RRS-002, task
  * 2.4): the stored `anonymisation.requireReview` is taken over on load, sent
  * back on save, and left out of a save made before the load so the gate is
@@ -9,6 +9,7 @@
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import FileConfiguration from './FileConfiguration.vue'
 
 jest.mock('@nextcloud/axios', () => ({ __esModule: true, default: {} }))

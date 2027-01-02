@@ -40,6 +40,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Formats\FormatFactory;
+use OCA\OpenRegister\Kernel\Contracts\Value\PlannedAccountsCheck;
 use OCA\OpenRegister\Service\SystemOperationContext;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
@@ -191,7 +192,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array<int, array{property: string, attempted: mixed, stored: mixed, message: string}>
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	#[\Override]
 	public function validateImmutableConstraints(WriteConstraintCheck $check, Schema $schema): array {
@@ -230,7 +231,7 @@ class ValidateObject implements ValidateObjectInterface {
 	 *
 	 * @return array The property definitions.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-archive-state/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	private static function declaredProperties(Schema $schema): array {
 		$properties = $schema->getProperties();

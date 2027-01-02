@@ -24,11 +24,12 @@ use OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\PdfReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\ReportWriters
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\ReportWriters::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
 final class ReportWritersTest extends TestCase {
 
 	/**
@@ -37,9 +38,9 @@ final class ReportWritersTest extends TestCase {
 	 * @return void
 	 */
 	public function testItHandsBackTheWritersItWasGiven(): void {
-		$spreadsheet = $this->createMock(originalClassName: SpreadsheetReportWriter::class);
-		$html        = $this->createMock(originalClassName: HtmlReportWriter::class);
-		$pdf         = $this->createMock(originalClassName: PdfReportWriter::class);
+		$spreadsheet = $this->createMock(type: SpreadsheetReportWriter::class);
+		$html        = $this->createMock(type: HtmlReportWriter::class);
+		$pdf         = $this->createMock(type: PdfReportWriter::class);
 		$json        = new JsonReportWriter();
 
 		$writers = new ReportWriters(spreadsheetWriter: $spreadsheet, htmlWriter: $html, pdfWriter: $pdf, jsonWriter: $json);
@@ -57,14 +58,14 @@ final class ReportWritersTest extends TestCase {
 	 */
 	public function testTheJsonWriterDefaultsToAFreshInstance(): void {
 		$first = new ReportWriters(
-			spreadsheetWriter: $this->createMock(originalClassName: SpreadsheetReportWriter::class),
-			htmlWriter: $this->createMock(originalClassName: HtmlReportWriter::class),
-			pdfWriter: $this->createMock(originalClassName: PdfReportWriter::class)
+			spreadsheetWriter: $this->createMock(type: SpreadsheetReportWriter::class),
+			htmlWriter: $this->createMock(type: HtmlReportWriter::class),
+			pdfWriter: $this->createMock(type: PdfReportWriter::class)
 		);
 		$second = new ReportWriters(
-			spreadsheetWriter: $this->createMock(originalClassName: SpreadsheetReportWriter::class),
-			htmlWriter: $this->createMock(originalClassName: HtmlReportWriter::class),
-			pdfWriter: $this->createMock(originalClassName: PdfReportWriter::class)
+			spreadsheetWriter: $this->createMock(type: SpreadsheetReportWriter::class),
+			htmlWriter: $this->createMock(type: HtmlReportWriter::class),
+			pdfWriter: $this->createMock(type: PdfReportWriter::class)
 		);
 
 		$this->assertInstanceOf(expected: JsonReportWriter::class, actual: $first->jsonWriter);
@@ -78,9 +79,9 @@ final class ReportWritersTest extends TestCase {
 	 */
 	public function testTheDefaultJsonWriterWritesJson(): void {
 		$writers = new ReportWriters(
-			spreadsheetWriter: $this->createMock(originalClassName: SpreadsheetReportWriter::class),
-			htmlWriter: $this->createMock(originalClassName: HtmlReportWriter::class),
-			pdfWriter: $this->createMock(originalClassName: PdfReportWriter::class)
+			spreadsheetWriter: $this->createMock(type: SpreadsheetReportWriter::class),
+			htmlWriter: $this->createMock(type: HtmlReportWriter::class),
+			pdfWriter: $this->createMock(type: PdfReportWriter::class)
 		);
 
 		$json = $writers->jsonWriter->write(
@@ -98,9 +99,9 @@ final class ReportWritersTest extends TestCase {
 	 */
 	public function testAWriterCannotBeSwappedAfterConstruction(): void {
 		$writers = new ReportWriters(
-			spreadsheetWriter: $this->createMock(originalClassName: SpreadsheetReportWriter::class),
-			htmlWriter: $this->createMock(originalClassName: HtmlReportWriter::class),
-			pdfWriter: $this->createMock(originalClassName: PdfReportWriter::class)
+			spreadsheetWriter: $this->createMock(type: SpreadsheetReportWriter::class),
+			htmlWriter: $this->createMock(type: HtmlReportWriter::class),
+			pdfWriter: $this->createMock(type: PdfReportWriter::class)
 		);
 
 		$this->expectException(exception: Error::class);

@@ -33,7 +33,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
  * `move-to-<uuid>`) derive candidates from the same pair, so it travels as
  * one value (ADR-011 rule 2).
  *
- * @spec openspec/changes/fk-graph-lifecycle-transitions/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 final class LifecycleGraphBlock {
 
@@ -43,7 +43,7 @@ final class LifecycleGraphBlock {
 	 * @param array<string, mixed> $block The `graph` block off the annotation.
 	 * @param string               $field The lifecycle field name on the object.
 	 *
-	 * @spec openspec/changes/fk-graph-lifecycle-transitions/specs/object-lifecycle/spec.md
+	 * @spec openspec/specs/object-lifecycle/spec.md
 	 */
 	public function __construct(
 		public readonly array $block,

@@ -164,12 +164,12 @@ class SurvivorshipWinnerPickerTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testAnchorOf(): void {
+	public function testTheAnchorIsTheRecordsAnchorDate(): void {
 		$picker = new SurvivorshipWinnerPicker();
 
 		$this->assertSame('2026-12-24', $picker->anchorOf(['updated' => '2026-12-24'], 'updated')?->format('Y-m-d'));
 		$this->assertNull($picker->anchorOf(['updated' => '2026-12-24', '' => '2026-12-24'], ''));
 		$this->assertNull($picker->anchorOf([], 'updated'));
 		$this->assertNull($picker->anchorOf(['updated' => 'yesterday-ish'], 'updated'));
-	}//end testAnchorOf()
+	}//end testTheAnchorIsTheRecordsAnchorDate()
 }//end class

@@ -18,8 +18,6 @@ use PHPUnit\Framework\TestCase;
  * The schemas and registers tables gain published and depublished timestamps, each only
  * when missing; existing columns and missing tables are reported.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251202000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20251202000000Test extends TestCase {

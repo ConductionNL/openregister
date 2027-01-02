@@ -29,9 +29,6 @@ use OCA\OpenRegister\Controller\Support\ArchivalAnswerRecorder;
 use OCA\OpenRegister\Controller\Support\ArchivalAnswerRequest;
 use OCA\OpenRegister\Controller\Support\ArchivalControllerServices;
 use OCA\OpenRegister\Controller\Support\ArchivalDecisions;
-use OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes;
-use OCA\OpenRegister\Controller\Support\ArchivalReview;
-use OCA\OpenRegister\Controller\Support\ArchivalDestruction;
 use OCA\OpenRegister\Controller\Support\ArchivalMappers;
 use OCA\OpenRegister\Controller\Support\ArchivalNomination;
 use OCA\OpenRegister\Controller\Support\ArchivalOverriddenAnswer;
@@ -43,6 +40,7 @@ use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
+use OCA\OpenRegister\Service\Archival\AnswerOutcome;
 use OCA\OpenRegister\Service\Archival\ArchivalNominationServiceInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListCreatorInterface;
 use OCA\OpenRegister\Service\Archival\DestructionListRepositoryInterface;
@@ -81,6 +79,11 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(LinkConflictsNotAcknowledgedException::class)]
 #[UsesClass(ObjectAuditEvent::class)]
 #[UsesClass(ReviewerAnswer::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalDestruction::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Archival\AnswerOutcome::class)]
 final class ArchivalAnswerRecorderTest extends TestCase {
 
 	/**
@@ -142,18 +145,7 @@ final class ArchivalAnswerRecorderTest extends TestCase {
 		$services = new ArchivalControllerServices(
 			session: $session,
 			mappers: $mappers,
-			decisions: new ArchivalDecisions(
-				destruction: new ArchivalDestruction(
-					destructionService: $this->createMock(DestructionServiceInterface::class),
-					legalHoldService: $this->createMock(LegalHoldServiceInterface::class)
-				),
-				review: new ArchivalReview(
-					outcomes: new ArchivalReviewOutcomes(
-						reviews: $this->reviews,
-						outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)
-					)
-				)
-			),
+			decisions: new ArchivalDecisions(destruction: new \OCA\OpenRegister\Controller\Support\ArchivalDestruction(destructionService: $this->createMock(DestructionServiceInterface::class), legalHoldService: $this->createMock(LegalHoldServiceInterface::class)), review: new \OCA\OpenRegister\Controller\Support\ArchivalReview(outcomes: new \OCA\OpenRegister\Controller\Support\ArchivalReviewOutcomes(reviews: $this->reviews, outcomes: $this->createMock(ReviewOutcomeServiceInterface::class)))),
 			nomination: new ArchivalNomination(
 				nominations: $this->createMock(ArchivalNominationServiceInterface::class),
 				creator: $this->createMock(DestructionListCreatorInterface::class)
@@ -246,14 +238,13 @@ final class ArchivalAnswerRecorderTest extends TestCase {
 	public function testDestroyIsSavedAuditedAndAnswered(): void {
 		$overridden = [['uuid' => 'z-1'], ['uuid' => 'z-2']];
 		$this->reviews->expects($this->once())->method('assertConflictsAcknowledged')
-			->with('e-1', 'destroy', true)->willReturn($overridden);
+			->with('e-1', ['answer' => 'destroy', 'acknowledged' => true])->willReturn($overridden);
 		$after = ['decisions' => [['answer' => 'first'], ['answer' => 'destroy', 'by' => 'anna']]];
 		$this->reviews->expects($this->once())->method('recordAnswer')->with(
 			['objects' => [['uuid' => 'e-1']]],
 			'e-1',
 			$this->isInstanceOf(ReviewerAnswer::class),
-			null,
-			$overridden
+			new AnswerOutcome(transferRef: null, overriddenConflicts: $overridden)
 		)->willReturn($after);
 		$this->reviews->method('entry')->with($after, 'e-1')->willReturn(['uuid' => 'e-1', 'state' => 'answered']);
 		$this->lists->expects($this->once())->method('save')->with($this->list, $after);

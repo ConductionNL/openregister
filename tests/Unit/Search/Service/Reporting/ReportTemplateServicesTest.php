@@ -43,47 +43,47 @@ final class ReportTemplateServicesTest extends TestCase {
 		$services->assertAudience(template: ['audience' => []]);
 		$services->assertAudience(template: ['audience' => '']);
 
-		$this->addToAssertionCount(3);
+		$this->addToAssertionCount(count: 3);
 	}
 
 	public function testATemplateThatNamesAnAudienceIsRefusedWithoutAnAudienceCheck(): void {
-		$this->expectException(NotAuthorizedException::class);
+		$this->expectException(exception: NotAuthorizedException::class);
 
 		(new ReportTemplateServices())->assertAudience(template: ['audience' => ['groups' => ['controllers']]]);
 	}
 
 	public function testAMalformedAudienceIsNotTreatedAsNoAudience(): void {
-		$this->expectException(NotAuthorizedException::class);
+		$this->expectException(exception: NotAuthorizedException::class);
 
 		(new ReportTemplateServices())->assertAudience(template: ['audience' => false]);
 	}
 
 	public function testTheAudienceCheckDecidesForATemplateThatNamesAnAudience(): void {
 		$template = ['audience' => ['groups' => ['controllers']]];
-		$audience = $this->createMock(ReportTemplateAudience::class);
+		$audience = $this->createMock(type: ReportTemplateAudience::class);
 		$audience->expects($this->once())->method('assertAllowed')->with($template)
 			->willThrowException(new NotAuthorizedException(message: 'no'));
 
-		$this->expectException(NotAuthorizedException::class);
+		$this->expectException(exception: NotAuthorizedException::class);
 
 		(new ReportTemplateServices(audience: $audience))->assertAudience(template: $template);
 	}
 
 	public function testAPackageFormatIsRefusedWithoutAPackageRenderer(): void {
-		$this->expectException(InvalidArgumentException::class);
+		$this->expectException(exception: InvalidArgumentException::class);
 
 		(new ReportTemplateServices())->packageRender(format: ReportExportPackageRender::FORMAT_JSON);
 	}
 
 	public function testEachPackageFormatPicksItsOwnRender(): void {
-		$package = new ReportExportPackageRender($this->createMock(ReportRowReader::class));
+		$package = new ReportExportPackageRender(rows: $this->createMock(type: ReportRowReader::class));
 		$services = new ReportTemplateServices(package: $package);
 
 		$xml = new ReflectionFunction($services->packageRender(format: ReportExportPackageRender::FORMAT_XML));
 		$json = new ReflectionFunction($services->packageRender(format: ReportExportPackageRender::FORMAT_JSON));
 
-		$this->assertSame('renderXml', $xml->getName());
-		$this->assertSame('render', $json->getName());
-		$this->assertSame($package, $xml->getClosureThis());
+		$this->assertSame(expected: 'renderXml', actual: $xml->getName());
+		$this->assertSame(expected: 'render', actual: $json->getName());
+		$this->assertSame(expected: $package, actual: $xml->getClosureThis());
 	}
 }

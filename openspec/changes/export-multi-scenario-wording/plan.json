@@ -1,0 +1,13 @@
+{
+  "change": "export-multi-scenario-wording",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 23297,
+  "feature_branch": "feature/23297/export-multi-scenario-wording",
+  "created": "2027-01-01",
+  "tasks": [
+    {"id": 1, "title": "Spec delta for the two scenarios", "status": "done"},
+    {"id": 2, "title": "Point each scenario at its test", "status": "done"}
+  ]
+}

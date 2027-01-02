@@ -97,6 +97,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NarrowedAuthorization::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\NestedMatchPath::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\RbacRowPredicate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\DenyRowSql::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class RuleKeysFailClosedTest extends TestCase {
 
 	/**

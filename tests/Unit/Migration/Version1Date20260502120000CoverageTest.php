@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the import job id to the audit trails and its index, each only when missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260502120000
  */
 final class Version1Date20260502120000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

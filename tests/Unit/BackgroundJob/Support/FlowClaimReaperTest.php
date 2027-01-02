@@ -22,23 +22,23 @@ use OCA\OpenRegister\Db\FlowRunMapperInterface;
 use OCA\OpenRegister\Db\FlowStream;
 use OCA\OpenRegister\Db\FlowStreamMapperInterface;
 use OCA\OpenRegister\Service\Flow\FlowLocatorInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\BackgroundJob\Support\FlowClaimReaper
- * @uses   \OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim
- * @uses   \OCA\OpenRegister\BackgroundJob\Support\CrashedSliceRecovery
- * @uses   \OCA\OpenRegister\BackgroundJob\Support\FlowReapRun
- * @uses   \OCA\OpenRegister\Service\Flow\FlowErrorPolicy
- * @uses   \OCA\OpenRegister\Service\Flow\FlowExitPlaces
- * @uses   \OCA\OpenRegister\Service\Flow\FlowTokenRouter
- * @uses   \OCA\OpenRegister\Db\FlowClaim
- * @uses   \OCA\OpenRegister\Db\FlowRun
- * @uses   \OCA\OpenRegister\Db\FlowStream
- */
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\AbandonedFlowClaim::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\CrashedSliceRecovery::class)]
+#[UsesClass(\OCA\OpenRegister\BackgroundJob\Support\FlowReapRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowErrorPolicy::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExitPlaces::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTokenRouter::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowClaim::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowStream::class)]
+#[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\FlowClaimReaper::class)]
 final class FlowClaimReaperTest extends TestCase {
 
 	/** @var FlowRunMapperInterface&MockObject */

@@ -11,7 +11,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
 use InvalidArgumentException;
 use LogicException;
-use OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal;
+use OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal;
 use OCA\OpenRegister\Db\AuditTrailMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
@@ -28,6 +28,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\Object\CacheHandler;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
 use OCA\OpenRegister\Service\Object\SaveObject;
+use OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict;
 use OCA\OpenRegister\Service\Object\SaveObject\CascadeRun;
 use OCA\OpenRegister\Service\Object\SaveObject\ComputedFieldHandler;
 use OCA\OpenRegister\Service\Object\SaveObject\MetadataHydrationHandler;
@@ -152,14 +153,10 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WritePhaseProbe::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\RouteUrlTemplate::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\AuditedObject::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\NamedActor::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusal::class)]
-#[UsesClass(\OCA\OpenRegister\Db\AuditTrail\SharedMasterDataRefusalOptions::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusal::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\Audit\SharedMasterDataRefusalOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ComputedPass::class)]
@@ -175,6 +172,16 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveGuards::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\ObjectSaveFlags::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveVerdict::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\RegisterSchema::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\EnabledAnnotation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaDocumentMemo::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\ClassificationClearanceRules::class)]
 final class SaveObjectDefensiveBranchesTest extends TestCase {
 
 	private SaveObject $handler;
@@ -307,7 +314,9 @@ final class SaveObjectDefensiveBranchesTest extends TestCase {
 	 * @return void
 	 */
 	private function preview(): void {
-		(new ReflectionProperty(SaveObject::class, 'previewing'))->setValue($this->handler, true);
+		$verdict = new SaveVerdict();
+		$verdict->previewing = true;
+		(new ReflectionProperty(SaveObject::class, 'verdict'))->setValue($this->handler, $verdict);
 	}
 
 	/**

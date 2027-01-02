@@ -25,7 +25,7 @@ use OCA\DAV\CalDAV\CalDavBackend;
 use OCA\OpenRegister\Db\CalendarLinkMapper;
 use OCA\OpenRegister\Service\CalendarEventService;
 use OCA\OpenRegister\Service\CalendarLinkService;
-use OCA\OpenRegister\Service\CalendarPickerWindow;
+use OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow;
 use OCA\OpenRegister\Service\LinkSessionRuntime;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -38,8 +38,9 @@ use Throwable;
 
 #[CoversClass(\OCA\OpenRegister\Service\CalendarLinkService::class)]
 #[CoversClass(\OCA\OpenRegister\Service\CalendarPickerScan::class)]
-#[UsesClass(\OCA\OpenRegister\Service\CalendarPickerWindow::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Integrations\CalendarPickerWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\LinkSessionRuntime::class)]
+#[UsesClass(\OCA\OpenRegister\Service\CalendarVeventReader::class)]
 class CalendarLinkServicePickerGoldenTest extends TestCase {
 
 	/**

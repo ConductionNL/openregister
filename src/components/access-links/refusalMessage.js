@@ -1,9 +1,10 @@
-/**
+/*!
  * How the access-link panel and the holder page word a refused request.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { translate as t } from '@nextcloud/l10n'
 
 /**

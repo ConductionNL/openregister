@@ -10,6 +10,11 @@ import { schemaStore } from '../../store/store.js'
  * @spec exclude Golden record of the client-side calendar provider tab.
  */
 
+jest.mock('@nextcloud/dialogs', () => ({
+	__esModule: true,
+	showSuccess: jest.fn(),
+	showError: jest.fn(),
+}))
 jest.mock('@nextcloud/l10n', () => ({
 	__esModule: true,
 	translate: (app, text) => text,

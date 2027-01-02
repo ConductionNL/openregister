@@ -20,6 +20,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit helpers use positional args.
 
+use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierFind;
 use OCA\OpenRegister\Db\MagicMapperInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\PartialObjectEntity;
@@ -38,25 +39,29 @@ use OCA\OpenRegister\Service\Rbac\OwnershipTransferLink;
 use OCA\OpenRegister\Service\Rbac\PrincipalDirectory;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\Rbac\OwnershipCascader
- * @uses   \OCA\OpenRegister\Service\Rbac\ObjectLookup
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnedRecord
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipCascade
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipChildReader
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipHandover
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipLog
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipSources
- * @uses   \OCA\OpenRegister\Service\Rbac\OwnershipTransferLink
- * @uses   \OCA\OpenRegister\Service\Rbac\PrincipalDirectory
- *
  * @spec openspec/specs/object-ownership/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnedRecord::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascade::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipChildReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipHandover::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipLog::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipSources::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\OwnershipTransferLink::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\PrincipalDirectory::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\OwnershipCascader::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class OwnershipCascaderTest extends TestCase {
 
 	/**
@@ -174,9 +179,8 @@ class OwnershipCascaderTest extends TestCase {
 	 * @param string|null $owner The parent's owner before the handover.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider parentsThatSeedNothing
 	 */
+	#[DataProvider('parentsThatSeedNothing')]
 	public function testAParentWithoutUuidOrOwnerSeedsNoCascade(?string $uuid, ?string $owner): void {
 		$this->magic->expects($this->never())->method('findByRelationUsingRelationsColumn');
 
@@ -201,7 +205,9 @@ class OwnershipCascaderTest extends TestCase {
 		$whole = $this->object('c1', 'alice');
 		$this->magic->method('findByRelationUsingRelationsColumn')
 			->willReturn([$this->object('c1', 'alice', PartialObjectEntity::class)]);
-		$this->magic->expects($this->once())->method('findAcrossAllSources')->with('c1')->willReturn(['object' => $whole]);
+		$this->magic->expects($this->once())->method('findAcross')
+			->with($this->callback(static fn (MagicIdentifierFind $find): bool => $find->identifier === 'c1'))
+			->willReturn(['object' => $whole]);
 
 		$outcomes = $this->cascader()->carry(parent: $this->parent(), handover: new OwnershipHandover(newOwner: 'bob', cascade: true));
 
@@ -211,7 +217,7 @@ class OwnershipCascaderTest extends TestCase {
 	public function testAPartialChildThatCannotBeReadWholeIsSkipped(): void {
 		$this->magic->method('findByRelationUsingRelationsColumn')
 			->willReturn([$this->object('gone', 'alice', PartialObjectEntity::class), $this->object('c2', 'alice')]);
-		$this->magic->method('findAcrossAllSources')->willReturn([]);
+		$this->magic->method('findAcross')->willReturn([]);
 
 		$outcomes = $this->cascader()->carry(parent: $this->parent(), handover: new OwnershipHandover(newOwner: 'bob', cascade: true));
 

@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+ * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\Notification\INotification;
  * administrator's note when there is one, and links to the changelog. Rendered
  * in the recipient's language by the IL10N the Notifier passes.
  *
- * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+ * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
  */
 class SchemaChangeSubjectRenderer extends SubjectRenderer {
 
@@ -43,7 +43,7 @@ class SchemaChangeSubjectRenderer extends SubjectRenderer {
 	 *
 	 * @return INotification|null The rendered notification, or null when it is another subject.
 	 *
-	 * @spec openspec/changes/schema-breaking-change-notice/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
 	 */
 	#[\Override]
 	public function render(INotification $notification, IL10N $l): ?INotification {

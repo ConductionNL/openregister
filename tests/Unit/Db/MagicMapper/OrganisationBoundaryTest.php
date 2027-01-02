@@ -25,14 +25,14 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary;
 use OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An organisation boundary scopes the table of its register and schema; the scope table is named when either is set.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary
- * @covers \OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationBoundary::class)]
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\OrganisationScopeTable::class)]
 class OrganisationBoundaryTest extends TestCase {
 
 	public function testTheScopeTableCarriesTheRegisterAndSchema(): void {

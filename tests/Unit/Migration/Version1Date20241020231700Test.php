@@ -18,8 +18,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The audit trail table and the objects' text_representation column.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20241020231700
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20241020231700Test extends TestCase {

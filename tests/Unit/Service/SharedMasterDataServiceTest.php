@@ -20,7 +20,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
- * @spec openspec/changes/several-legal-entities-in-one-instance/specs/saas-multi-tenant/spec.md
+ * @spec openspec/specs/saas-multi-tenant/spec.md
  */
 
 declare(strict_types=1);
@@ -28,8 +28,8 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service;
 
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair;
 use OCA\OpenRegister\Service\DeclaredRow;
-use OCA\OpenRegister\Service\DeclaredPair;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
@@ -42,7 +42,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\SharedMasterDataService::class)]
 #[CoversClass(\OCA\OpenRegister\Exception\SharedMasterDataWriteException::class)]
-#[UsesClass(\OCA\OpenRegister\Service\DeclaredPair::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair::class)]
 #[UsesClass(\OCA\OpenRegister\Service\DeclaredRow::class)]
 class SharedMasterDataServiceTest extends TestCase {
 

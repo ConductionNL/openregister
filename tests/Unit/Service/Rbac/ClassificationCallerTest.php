@@ -23,11 +23,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 use OCA\OpenRegister\Service\Rbac\ClassificationCaller;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Rbac\ClassificationCaller
- */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ClassificationCaller::class)]
 class ClassificationCallerTest extends TestCase {
 
 	public function testTheCallerKeepsItsUserGroupsAndAction(): void {

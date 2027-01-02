@@ -49,6 +49,7 @@ use OCA\OpenRegister\Service\SequenceScope;
 use OCA\OpenRegister\Tests\Support\MigratedSqliteDatabase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\AutomationRecordMapper::class)]
@@ -71,8 +72,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\Sequence::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SequenceScope::class)]
 #[UsesClass(\OCA\OpenRegister\Db\LinkColumn::class)]
-#[UsesClass(\OCA\OpenRegister\Db\RunScopedRowsTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\RunScopedRowsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\SelectByColumnTrait::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 class AutomationFlowRunSequenceMappersMigratedTest extends TestCase {

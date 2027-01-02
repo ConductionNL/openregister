@@ -35,6 +35,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Object\RenderPreloads;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -111,6 +115,16 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyRuleEvaluation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\StateHiddenProperties::class)]
 class RenderObjectNestedWriteOnlyPathsTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
 
@@ -262,7 +276,7 @@ class RenderObjectNestedWriteOnlyPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeclaredNestedPathsAreStrippedFromTheRenderedObject(): void {
-		$rendered = $this->renderer($this->sourceSchema())->renderEntity($this->sourceEntity());
+		$rendered = $this->renderer($this->sourceSchema())->render(entity: $this->sourceEntity(), request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$data = $rendered->getObject();
 		$auth = $data['configuration']['authentication'];
 
@@ -291,7 +305,7 @@ class RenderObjectNestedWriteOnlyPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRelationsMirrorDoesNotLeakNestedPaths(): void {
-		$rendered = $this->renderer($this->sourceSchema())->renderEntity($this->sourceEntity());
+		$rendered = $this->renderer($this->sourceSchema())->render(entity: $this->sourceEntity(), request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$relations = $rendered->getRelations();
 
 		$this->assertArrayNotHasKey(
@@ -318,19 +332,7 @@ class RenderObjectNestedWriteOnlyPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNestedPathsAreStrippedEvenForARbacFalseRender(): void {
-		$rendered = $this->renderer($this->sourceSchema())->renderEntity(
-			$this->sourceEntity(),
-			[],
-			0,
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			false
-		);
+		$rendered = $this->renderer($this->sourceSchema())->render(entity: $this->sourceEntity(), request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false);
 
 		$auth = $rendered->getObject()['configuration']['authentication'];
 
@@ -348,14 +350,7 @@ class RenderObjectNestedWriteOnlyPathsTest extends TestCase {
 	 * @return void
 	 */
 	public function testACallerCannotReWidenTheStripViaFields(): void {
-		$rendered = $this->renderer($this->sourceSchema())->renderEntity(
-			$this->sourceEntity(),
-			[],
-			0,
-			[],
-			['name', 'configuration'],
-			[]
-		);
+		$rendered = $this->renderer($this->sourceSchema())->render(entity: $this->sourceEntity(), request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: ['name', 'configuration'], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$data = $rendered->getObject();
 
@@ -425,7 +420,7 @@ class RenderObjectNestedWriteOnlyPathsTest extends TestCase {
 		$entity->setRegister(65);
 		$entity->setObject(['name' => 'Plain', 'configuration' => ['endpoint' => 'https://x.example']]);
 
-		$rendered = $this->renderer($this->sourceSchema())->renderEntity($entity);
+		$rendered = $this->renderer($this->sourceSchema())->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$this->assertSame(
 			['endpoint' => 'https://x.example'],
@@ -448,7 +443,7 @@ class RenderObjectNestedWriteOnlyPathsTest extends TestCase {
 		$schema->setSlug('source');
 		$schema->setProperties(['name' => ['type' => 'string'], 'configuration' => ['type' => 'object']]);
 
-		$rendered = $this->renderer($schema)->renderEntity($this->sourceEntity());
+		$rendered = $this->renderer($schema)->render(entity: $this->sourceEntity(), request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$auth = $rendered->getObject()['configuration']['authentication'];
 
 		$this->assertSame('NESTED_CLIENT_SECRET_MUST_NOT_LEAK', $auth['client_secret'], 'Opt-in means opt-in');

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/universal-shared-integration-registry/tasks.md
+ * @spec openspec/specs/generic-integrations/spec.md
  */
 
 declare(strict_types=1);
@@ -30,9 +30,10 @@ use PHPUnit\Framework\TestCase;
  * Tests for IntegrationGlobalScriptListener.
  *
  *
- * @spec openspec/changes/universal-shared-integration-registry/tasks.md
+ * @spec openspec/specs/generic-integrations/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Listener\IntegrationGlobalScriptListener::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class IntegrationGlobalScriptListenerTest extends TestCase {
 	private IntegrationGlobalScriptListener $listener;
 

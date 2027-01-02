@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\DestructionListApproval;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Excluding keeps who and why, dropping removes entries by uuid, and a second approval must be by someone else.
- *
- * @covers \OCA\OpenRegister\Controller\Support\DestructionListApproval
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\DestructionListApproval::class)]
 final class DestructionListApprovalTest extends TestCase {
 	/**
 	 * A fresh approval is empty.

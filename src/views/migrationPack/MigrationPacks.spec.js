@@ -1,4 +1,4 @@
-/**
+/*!
  * The migration-pack screens: where they live in the manifest, who sees the
  * menu entry, and what the list, the editor and the sample-row test send.
  *
@@ -8,7 +8,7 @@
  * component, with each @nextcloud/vue component stubbed as a div that renders
  * its slots, never by reading the template's source text.
  *
- * @spec openspec/changes/archive/2026-12-05-migration-pack-editor-ui/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
+ * @spec openspec/specs/migration-mapping-packs/spec.md#requirement-administrators-must-be-able-to-list-and-edit-migration-packs-in-the-openregister-ui
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */

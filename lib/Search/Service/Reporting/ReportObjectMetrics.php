@@ -43,21 +43,22 @@ class ReportObjectMetrics {
 	 * @param ReportFieldProduct   $products Answers SUMPRODUCT.
 	 * @param ReportStatusHistory|null $history Answers a section over a status history; without it such a section is refused.
 	 * @param ReportExpressionSum|null $expressions Answers SUMEXPR; without it SUMEXPR is refused.
+	 * @param ReportKeyedSum|null      $keyedSums   Answers LOOKUP; without it LOOKUP is refused.
 	 */
 	public function __construct(
 		private readonly ReportDateDifference $dates,
 		private readonly ReportFieldProduct $products,
 		private readonly ?ReportStatusHistory $history = null,
 		private readonly ?ReportExpressionSum $expressions = null,
+		private readonly ?ReportKeyedSum $keyedSums = null,
 	) {
 	}//end __construct()
 
 	/**
 	 * The SUMPRODUCT of two number fields per value of `groupBy`, with the caller's rights.
 	 *
-	 * @param ReportSectionSource  $source  Where the section counts.
-	 * @param array<string, mixed> $call    `{filter, args: {factors}}`.
-	 * @param string               $groupBy The field the groups are on.
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, args: {factors}, groupBy}`: groupBy is the field the groups are on.
 	 *
 	 * @return array<string, float> The sum by group key.
 	 *
@@ -66,9 +67,29 @@ class ReportObjectMetrics {
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
 	 */
-	public function productsByGroup(ReportSectionSource $source, array $call, string $groupBy): array {
-		return $this->products->sumByGroup(source: $source, call: $call, groupBy: $groupBy);
+	public function productsByGroup(ReportSectionSource $source, array $call): array {
+		return $this->products->sumByGroup(source: $source, call: $call);
 	}//end productsByGroup()
+
+	/**
+	 * The keyed sum of another schema's objects per group, as ReportKeyedSum answers it.
+	 *
+	 * @param ReportSectionSource  $source Where the section counts.
+	 * @param array<string, mixed> $call   `{filter, groupBy, lookup}`.
+	 *
+	 * @return array<string, float>
+	 *
+	 * @throws InvalidArgumentException When no keyed-sum reader is wired or the lookup is incomplete.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-custom-calculated-metrics
+	 */
+	public function keyedByGroup(ReportSectionSource $source, array $call): array {
+		if ($this->keyedSums === null) {
+			throw new InvalidArgumentException('LOOKUP is not available here');
+		}
+
+		return $this->keyedSums->sumByGroup(source: $source, call: $call);
+	}//end keyedByGroup()
 
 	/**
 	 * The answer to a DATEDIFF or SUMPRODUCT call, or null when it has none.
@@ -91,6 +112,7 @@ class ReportObjectMetrics {
 		return match ($call['metric']) {
 			ReportMetricExpression::SUMEXPR => $this->expressionSum(source: $source, call: $call),
 			ReportMetricExpression::SUMPRODUCT => $this->products->sum(source: $source, call: $call),
+			ReportMetricExpression::LOOKUP => throw new InvalidArgumentException('LOOKUP sums per group; use it in a section with groupBy'),
 			ReportMetricExpression::PERCENTILE => $this->dates->percentileFor(source: $source, read: $call),
 			default => $this->dates->average(source: $source, call: $call),
 		};

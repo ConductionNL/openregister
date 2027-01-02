@@ -22,7 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Form;
 
-use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
 
 /**
  * An ordered list of steps, each `{ id, type, fields?, next?, writes? }`, and the journey's access.
@@ -34,7 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\ConditionHoldsInterface;
  * step; a rule without `when` always holds; with no rule holding the next
  * declared step follows.
  *
- * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+ * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
  */
 final class JourneyDefinition {
 
@@ -105,7 +104,7 @@ final class JourneyDefinition {
 	 * @param string               $id   The journey object's uuid.
 	 * @param array<string, mixed> $body The journey object's body.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function __construct(
 		public readonly string $id,
@@ -142,7 +141,7 @@ final class JourneyDefinition {
 	 *
 	 * @return string|null anonymous, authenticated, minTrust or null.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function access(): ?string {
 		$access = $this->body['access'] ?? null;
@@ -162,7 +161,7 @@ final class JourneyDefinition {
 	 *
 	 * @return bool True when its status is `published` or it is flagged published.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function isPublished(): bool {
 		return ($this->body['status'] ?? null) === 'published' || ($this->body['published'] ?? null) === true;
@@ -173,7 +172,7 @@ final class JourneyDefinition {
 	 *
 	 * @return list<string> The ids.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function stepIds(): array {
 		return array_keys($this->steps);
@@ -186,7 +185,7 @@ final class JourneyDefinition {
 	 *
 	 * @return bool True when declared.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function hasStep(string $stepId): bool {
 		return isset($this->steps[$stepId]);
@@ -199,7 +198,7 @@ final class JourneyDefinition {
 	 *
 	 * @return array<string, mixed> The step; empty when undeclared.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
 	public function step(string $stepId): array {
 		return ($this->steps[$stepId] ?? []);
@@ -212,11 +211,29 @@ final class JourneyDefinition {
 	 *
 	 * @return list<array<string, mixed>> The writes `{ register, schema, mapping?, as? }`.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function writesOf(string $stepId): array {
 		return array_values(array_filter((array)($this->step(stepId: $stepId)['writes'] ?? []), 'is_array'));
 	}//end writesOf()
+
+	/**
+	 * The first write any step declares: where a part-way run is saved as a draft.
+	 *
+	 * @return array<string, mixed>|null The write; null when no step writes.
+	 *
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 */
+	public function firstWrite(): ?array {
+		foreach ($this->stepIds() as $stepId) {
+			$writes = $this->writesOf(stepId: $stepId);
+			if ($writes !== []) {
+				return $writes[0];
+			}
+		}
+
+		return null;
+	}//end firstWrite()
 
 	/**
 	 * The field names one step declares: its `fields` and its write mappings' fields.
@@ -228,7 +245,7 @@ final class JourneyDefinition {
 	 *
 	 * @return list<string> The field names, without duplicates.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function fieldsOf(string $stepId): array {
 		$names = [];
@@ -252,7 +269,7 @@ final class JourneyDefinition {
 	 *
 	 * @return list<string> The field names; empty for an undeclared step.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-saved-journey-must-be-its-draft-objects-and-must-commit-a-step-all-or-none
 	 */
 	public function fieldsInScope(string $stepId): array {
 		if ($this->hasStep(stepId: $stepId) === false) {
@@ -283,7 +300,7 @@ final class JourneyDefinition {
 	 * @return array<string, mixed>|string|null The declaration as written (a bare name or an object);
 	 *                                          null when no step in scope declares it in its `fields`.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-write-may-repeat-per-list-item-each-item-to-its-own-target-req-fjr-009
 	 */
 	public function fieldDeclarationInScope(string $stepId, string $name): array|string|null {
 		if ($this->hasStep(stepId: $stepId) === false || $name === '') {
@@ -335,18 +352,17 @@ final class JourneyDefinition {
 	/**
 	 * The step after this one for these answers, or null at the end.
 	 *
-	 * @param string                  $stepId     The current step id.
-	 * @param array<string, mixed>    $answers    The answers so far.
-	 * @param ConditionHoldsInterface $conditions Evaluates a rule's `when`.
+	 * @param string                       $stepId The current step id.
+	 * @param callable(array<mixed>): bool $holds  Whether a rule's `when` holds for the answers so far.
 	 *
 	 * @return string|null The next step id; null when this is the last.
 	 *
-	 * @spec openspec/changes/or-form-and-journey-registry/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
+	 * @spec openspec/specs/form-and-journey-registry/spec.md#requirement-a-journey-must-declare-steps-branching-writes-and-access
 	 */
-	public function nextAfter(string $stepId, array $answers, ConditionHoldsInterface $conditions): ?string {
+	public function nextAfter(string $stepId, callable $holds): ?string {
 		foreach ((array)($this->step(stepId: $stepId)['next'] ?? []) as $rule) {
 			$target = $this->ruleTarget(rule: $rule);
-			if ($target !== null && $this->ruleHolds(rule: $rule, answers: $answers, conditions: $conditions) === true) {
+			if ($target !== null && $this->ruleHolds(rule: $rule, holds: $holds) === true) {
 				return $target;
 			}
 		}
@@ -394,18 +410,17 @@ final class JourneyDefinition {
 	/**
 	 * Whether a next rule applies: it has no `when`, or its `when` holds for the answers.
 	 *
-	 * @param array<string, mixed>    $rule       The rule (a map with a valid target).
-	 * @param array<string, mixed>    $answers    The answers so far.
-	 * @param ConditionHoldsInterface $conditions Evaluates the `when`.
+	 * @param array<string, mixed>         $rule  The rule (a map with a valid target).
+	 * @param callable(array<mixed>): bool $holds Whether a `when` holds for the answers so far.
 	 *
 	 * @return bool True when the rule applies.
 	 */
-	private function ruleHolds(array $rule, array $answers, ConditionHoldsInterface $conditions): bool {
+	private function ruleHolds(array $rule, callable $holds): bool {
 		$when = $rule['when'] ?? null;
 		if ($when === null) {
 			return true;
 		}
 
-		return is_array($when) === true && $conditions->holds(condition: $when, values: $answers) === true;
+		return is_array($when) === true && $holds($when) === true;
 	}//end ruleHolds()
 }//end class

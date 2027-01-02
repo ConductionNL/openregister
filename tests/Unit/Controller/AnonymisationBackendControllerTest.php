@@ -16,7 +16,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-11-29-anonymiser-backend-selection/tasks.md
+ * @spec openspec/specs/anonymiser-backend-selection/spec.md
  */
 
 declare(strict_types=1);

@@ -15,9 +15,12 @@ namespace OCA\OpenRegister\Tests\Unit\BackgroundJob\Support;
 
 use OCA\OpenRegister\BackgroundJob\Support\CrashedSliceResume;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\BackgroundJob\Support\CrashedSliceResume::class)]
+#[CoversMethod(\OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig::class, 'replaySafe')]
+
 #[CoversClass(\OCA\OpenRegister\Service\Flow\Nodes\IterationSliceConfig::class)]
 class CrashedSliceResumeTest extends TestCase {
 

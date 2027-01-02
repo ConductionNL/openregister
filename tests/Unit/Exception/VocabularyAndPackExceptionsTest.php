@@ -85,7 +85,7 @@ final class VocabularyAndPackExceptionsTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('vocabularyRefusals')]
-	public function testAVocabularyRefusalWithoutAPathNamesAnEmptyOne(string $class): void {
+	public function testAVocabularyRefusalWithoutAPathNamesAnEmptyOne(string $class, string $code, string $key): void {
 		$refusal = new $class('Broken.');
 
 		$this->assertSame('', $refusal->getErrors()[0]['path']);

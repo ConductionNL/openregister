@@ -41,15 +41,15 @@ class FlowObjectFieldsTest extends TestCase {
 
 		$data = (new FlowObjectFields())->fromFlow(flow: $flow);
 
-		$this->assertSame('Close stale cases', $data['name']);
-		$this->assertSame('object.created', $data['trigger']);
-		$this->assertSame('case', $data['triggerSchema']);
-		$this->assertTrue($data['enabled']);
-		$this->assertSame([['id' => 'n1']], $data['nodes']);
-		$this->assertSame([['from' => 'n1', 'to' => 'n2']], $data['edges']);
-		$this->assertSame('carl', $data['sharedWith'][0]['id']);
-		$this->assertSame(['maxNodes' => 50], $data['limits']);
-		$this->assertSame('close-stale-cases', $data['slug']);
+		$this->assertSame(expected: 'Close stale cases', actual: $data['name']);
+		$this->assertSame(expected: 'object.created', actual: $data['trigger']);
+		$this->assertSame(expected: 'case', actual: $data['triggerSchema']);
+		$this->assertTrue(condition: $data['enabled']);
+		$this->assertSame(expected: [['id' => 'n1']], actual: $data['nodes']);
+		$this->assertSame(expected: [['from' => 'n1', 'to' => 'n2']], actual: $data['edges']);
+		$this->assertSame(expected: 'carl', actual: $data['sharedWith'][0]['id']);
+		$this->assertSame(expected: ['maxNodes' => 50], actual: $data['limits']);
+		$this->assertSame(expected: 'close-stale-cases', actual: $data['slug']);
 	}
 
 	public function testObjectMetadataAndRunStateStayOut(): void {
@@ -64,7 +64,7 @@ class FlowObjectFieldsTest extends TestCase {
 		$data = (new FlowObjectFields())->fromFlow(flow: $flow);
 
 		foreach (['uuid', 'owner', 'organisation', 'created', 'updated', 'status', 'lastRunUuid', 'sharedUsers', 'sharedGroups'] as $field) {
-			$this->assertArrayNotHasKey($field, $data, $field.' is not part of the object data');
+			$this->assertArrayNotHasKey(key: $field, array: $data, message: $field.' is not part of the object data');
 		}
 	}
 
@@ -74,8 +74,8 @@ class FlowObjectFieldsTest extends TestCase {
 
 		$data = (new FlowObjectFields())->fromFlow(flow: $flow);
 
-		$this->assertArrayNotHasKey('retentionDays', $data);
-		$this->assertArrayNotHasKey('auditEnabled', $data);
+		$this->assertArrayNotHasKey(key: 'retentionDays', array: $data);
+		$this->assertArrayNotHasKey(key: 'auditEnabled', array: $data);
 	}
 
 	public function testTheFlowSchemaDeclaresEveryCopiedField(): void {
@@ -83,9 +83,9 @@ class FlowObjectFieldsTest extends TestCase {
 		$properties = $register['components']['schemas']['flow']['properties'];
 
 		foreach (FlowObjectFields::DEFINITION as $field) {
-			$this->assertArrayHasKey($field, $properties, 'the flow schema declares '.$field);
-			$this->assertNotSame('', (string)($properties[$field]['title'] ?? ''), $field.' has a title');
-			$this->assertNotSame('', (string)($properties[$field]['description'] ?? ''), $field.' has a description');
+			$this->assertArrayHasKey(key: $field, array: $properties, message: 'the flow schema declares '.$field);
+			$this->assertNotSame(expected: '', actual: (string)($properties[$field]['title'] ?? ''), message: $field.' has a title');
+			$this->assertNotSame(expected: '', actual: (string)($properties[$field]['description'] ?? ''), message: $field.' has a description');
 		}
 	}
 }

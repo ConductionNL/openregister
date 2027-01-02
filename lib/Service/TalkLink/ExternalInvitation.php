@@ -34,18 +34,43 @@ namespace OCA\OpenRegister\Service\TalkLink;
 final class ExternalInvitation {
 
 	/**
+	 * Parent OR object uuid.
+	 *
+	 * @var string
+	 */
+	public readonly string $objectUuid;
+
+	/**
+	 * Talk room token.
+	 *
+	 * @var string
+	 */
+	public readonly string $roomToken;
+
+	/**
+	 * The guest's e-mail address.
+	 *
+	 * @var string
+	 */
+	public readonly string $email;
+
+	/**
+	 * Optional display name; the e-mail is used when empty.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $displayName;
+
+	/**
 	 * Describe it.
 	 *
-	 * @param string      $objectUuid  Parent OR object uuid.
-	 * @param string      $roomToken   Talk room token.
-	 * @param string      $email       The guest's e-mail address.
-	 * @param string|null $displayName Optional display name; the e-mail is used when empty.
+	 * @param LinkedRoom  $room    The object and the room linked to it.
+	 * @param TalkInvitee $invitee The guest's e-mail address and optional display name.
 	 */
-	public function __construct(
-		public readonly string $objectUuid,
-		public readonly string $roomToken,
-		public readonly string $email,
-		public readonly ?string $displayName = null,
-	) {
+	public function __construct(LinkedRoom $room, TalkInvitee $invitee) {
+		$this->objectUuid  = $room->objectUuid;
+		$this->roomToken   = $room->roomToken;
+		$this->email       = $invitee->email;
+		$this->displayName = $invitee->displayName;
 	}//end __construct()
 }//end class

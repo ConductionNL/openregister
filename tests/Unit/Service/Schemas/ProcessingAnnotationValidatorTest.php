@@ -20,9 +20,11 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit assertion helpers use positional args.
+
 namespace OCA\OpenRegister\Tests\Unit\Service\Schemas;
 
-use OCA\OpenRegister\Db\Verwerkingsactiviteit;
+use OCA\OpenRegister\Db\ProcessingActivity;
 use OCA\OpenRegister\Service\Schemas\ProcessingAnnotationValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -40,7 +42,7 @@ final class ProcessingAnnotationValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheLegalBasesAreTheRecordsVocabulary(): void {
-		$this->assertSame(Verwerkingsactiviteit::LEGAL_BASIS_VOCABULARY, ProcessingAnnotationValidator::LEGAL_BASES);
+		$this->assertSame(expected: ProcessingActivity::LEGAL_BASIS_VOCABULARY, actual: ProcessingAnnotationValidator::LEGAL_BASES);
 	}//end testTheLegalBasesAreTheRecordsVocabulary()
 
 	/**
@@ -56,10 +58,22 @@ final class ProcessingAnnotationValidatorTest extends TestCase {
 			]
 		);
 
-		$this->assertCount(2, $faults);
-		$this->assertStringStartsWith('annotation.rechtsgrond', $faults[0]);
-		$this->assertStringStartsWith('activities[1].legalBasis', $faults[1]);
+		$this->assertCount(expectedCount: 2, haystack: $faults);
+		$this->assertStringStartsWith(prefix: 'annotation.rechtsgrond', string: $faults[0]);
+		$this->assertStringStartsWith(prefix: 'activities[1].legalBasis', string: $faults[1]);
 	}//end testALegalBasisIsCheckedPerEntryAndOnTheBlock()
+
+	/**
+	 * An empty legal basis counts as not declared, so it is no fault; a non-string one is.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyLegalBasisIsNotDeclared(): void {
+		$validator = new ProcessingAnnotationValidator();
+
+		$this->assertSame([], $validator->faults(['rechtsgrond' => '', 'activities' => [['legalBasis' => null]]]));
+		$this->assertCount(1, $validator->faults(['legalBasis' => 7]));
+	}//end testAnEmptyLegalBasisIsNotDeclared()
 
 	/**
 	 * Only a real boolean is a logReads.
@@ -67,8 +81,8 @@ final class ProcessingAnnotationValidatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testLogReadsMustBeABoolean(): void {
-		$this->assertSame([], (new ProcessingAnnotationValidator())->faults(['logReads' => false]));
-		$this->assertSame(['logReads must be true or false.'], (new ProcessingAnnotationValidator())->faults(['logReads' => 'yes']));
-		$this->assertSame([], (new ProcessingAnnotationValidator())->faults([]));
+		$this->assertSame(expected: [], actual: (new ProcessingAnnotationValidator())->faults(['logReads' => false]));
+		$this->assertSame(expected: ['logReads must be true or false.'], actual: (new ProcessingAnnotationValidator())->faults(['logReads' => 'yes']));
+		$this->assertSame(expected: [], actual: (new ProcessingAnnotationValidator())->faults([]));
 	}//end testLogReadsMustBeABoolean()
 }//end class

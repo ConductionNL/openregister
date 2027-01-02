@@ -1,9 +1,10 @@
-/**
+/*!
  * ObjectsList: loading the scoped list, the per-object actions, paging and the debounced search.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { enableAutoUnmount, flushPromises, mount } from '@vue/test-utils'
 import ObjectsList from './ObjectsList.vue'
 import { mockSync } from '../../composables/liveCollectionSubscription.js'
@@ -29,6 +30,8 @@ jest.mock('../../store/store.js', () => {
 			refreshObjectList: jest.fn(),
 			setObjectItem: jest.fn(),
 			unlockObject: jest.fn(),
+			registerObjectType: jest.fn(),
+			objectTypes: [],
 		}),
 		navigationStore: { setModal: jest.fn(), setDialog: jest.fn() },
 	}
@@ -171,6 +174,7 @@ describe('ObjectsList — the objects', () => {
 			{ id: 2, uuid: 'u-2', locked: true },
 		]
 		objectStore.objectItem = { id: 2 }
+		objectStore.filters = { register: 'r', schema: 's' }
 	})
 
 	it('lists each object with its uuid, the selected one active', () => {
@@ -210,7 +214,25 @@ describe('ObjectsList — the objects', () => {
 		)
 
 		await button(locked, 'Unlock').trigger('click')
-		expect(objectStore.unlockObject).toHaveBeenCalledWith(2)
+		expect(objectStore.registerObjectType).toHaveBeenCalledWith('r-s', 's', 'r')
+		expect(objectStore.unlockObject).toHaveBeenCalledWith('r-s', 2)
+	})
+})
+
+describe('ObjectsList — the Unlock action', () => {
+	it('unlocks the object of the row with its type, not the selected object', async () => {
+		objectStore.collection = [
+			{ id: 1, uuid: 'u-1', locked: false },
+			{ id: 2, uuid: 'u-2', locked: true },
+		]
+		objectStore.objectItem = { id: 1 }
+		objectStore.filters = { register: 'r', schema: 's' }
+		const locked = mount(ObjectsList).findAll('li.stub-NcListItem')[1]
+
+		await button(locked, 'Unlock').trigger('click')
+
+		expect(objectStore.registerObjectType).toHaveBeenCalledWith('r-s', 's', 'r')
+		expect(objectStore.unlockObject).toHaveBeenLastCalledWith('r-s', 2)
 	})
 })
 

@@ -19,12 +19,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Flow\WebhookVerificationProfile;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Flow\WebhookVerificationProfile
- */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\WebhookVerificationProfile::class)]
 class WebhookVerificationProfileTest extends TestCase {
 
 	private const NOW = 1767225600;

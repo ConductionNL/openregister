@@ -100,7 +100,7 @@ class FlowBpmnErrorEndEventTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingEndIsAnErrorEndEvent(): void {
-		$this->assertSame(1, $this->errorDefinitions(xml: $this->exported(), id: 'failed'));
+		$this->assertSame(expected: 1, actual: $this->errorDefinitions(xml: $this->exported(), id: 'failed'));
 	}//end testAFailingEndIsAnErrorEndEvent()
 
 	/**
@@ -112,8 +112,8 @@ class FlowBpmnErrorEndEventTest extends TestCase {
 	 */
 	public function testAPlainEndStaysPlain(): void {
 		$xml = $this->exported();
-		$this->assertSame(0, $this->errorDefinitions(xml: $xml, id: 'plain'));
-		$this->assertSame(0, $this->errorDefinitions(xml: $xml, id: 'calm'));
+		$this->assertSame(expected: 0, actual: $this->errorDefinitions(xml: $xml, id: 'plain'));
+		$this->assertSame(expected: 0, actual: $this->errorDefinitions(xml: $xml, id: 'calm'));
 	}//end testAPlainEndStaysPlain()
 
 	/**
@@ -130,16 +130,16 @@ class FlowBpmnErrorEndEventTest extends TestCase {
 			$byId[$node['id']] = $node;
 		}
 
-		$this->assertSame('openregister.end', $byId['failed']['type']);
-		$this->assertTrue($byId['failed']['config']['error']);
-		$this->assertArrayNotHasKey('error', $byId['plain']['config'] ?? []);
+		$this->assertSame(expected: 'openregister.end', actual: $byId['failed']['type']);
+		$this->assertTrue(condition: $byId['failed']['config']['error']);
+		$this->assertArrayNotHasKey(key: 'error', array: $byId['plain']['config'] ?? []);
 
 		// A foreign file: the same element with no openregister extension elements.
 		$foreign = preg_replace('#<bpmn:extensionElements>.*?</bpmn:extensionElements>#s', '', $this->exported());
 		$nodes = $importer->import(xml: (string)$foreign)['flow']['nodes'];
 		$ends = array_values(array_filter($nodes, static fn (array $node): bool => ($node['id'] ?? '') === 'failed'));
-		$this->assertTrue($ends[0]['config']['error']);
-		$this->assertSame('openregister.end', $ends[0]['type']);
+		$this->assertTrue(condition: $ends[0]['config']['error']);
+		$this->assertSame(expected: 'openregister.end', actual: $ends[0]['type']);
 	}//end testAnErrorEndEventImportsAsAFailingEnd()
 
 }//end class

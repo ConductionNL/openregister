@@ -27,10 +27,10 @@ use OCA\OpenRegister\Exception\FolderAccessDeniedException;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Service\File\FolderBindGuard;
 use OCA\OpenRegister\Service\File\FolderBindRun;
-use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
-use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderCaller;
+use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\FolderRecordMappers;
+use OCA\OpenRegister\Service\File\FolderSignals;
 use OCA\OpenRegister\Service\File\FolderTree;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Files\Config\IUserMountCache;
@@ -41,21 +41,26 @@ use OCP\Files\NotPermittedException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\OpenRegister\Service\File\FolderBindGuard
- * @uses   \OCA\OpenRegister\Service\File\FolderBindRun
- * @uses   \OCA\OpenRegister\Service\File\FolderAccessDenial
- * @uses   \OCA\OpenRegister\Service\File\FolderManagementHandlerServices
- * @uses   \OCA\OpenRegister\Event\FolderAccessDeniedEvent
- * @uses   \OCA\OpenRegister\Exception\FolderAccessDeniedException
- *
  * @spec openspec/specs/self-folder-access-control/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderBindRun::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderAccessDenial::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Event\FolderAccessDeniedEvent::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\FolderAccessDeniedException::class)]
+#[CoversClass(\OCA\OpenRegister\Service\File\FolderBindGuard::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderRecordMappers::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderSignals::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\FolderTree::class)]
 final class FolderBindGuardTest extends TestCase {
 
 	/**
@@ -99,24 +104,15 @@ final class FolderBindGuardTest extends TestCase {
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$services = new FolderManagementHandlerServices(
-			tree: new FolderTree(
-				rootFolder: $this->root,
-				mountCache: $this->createMock(IUserMountCache::class)
-			),
-			records: new FolderRecordMappers(
-				objectEntityMapper: $this->createMock(MagicMapperInterface::class),
-				registerMapper: $this->createMock(RegisterMapperInterface::class),
-				folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
-			),
-			caller: new FolderCaller(
-				userSession: $this->createMock(IUserSession::class),
-				groupManager: $this->createMock(IGroupManager::class)
-			),
-			signals: new FolderSignals(
-				logger: $this->logger,
-				eventDispatcher: $this->events
-			)
-		);
+ 	tree: new FolderTree(rootFolder: $this->root, mountCache: $this->createMock(IUserMountCache::class)),
+ 	records: new FolderRecordMappers(
+ 		objectEntityMapper: $this->createMock(MagicMapperInterface::class),
+ 		registerMapper: $this->createMock(RegisterMapperInterface::class),
+ 		folderRecorder: $this->createMock(RegisterFolderRecordsInterface::class)
+ 	),
+ 	caller: new FolderCaller(userSession: $this->createMock(IUserSession::class), groupManager: $this->createMock(IGroupManager::class)),
+ 	signals: new FolderSignals(logger: $this->logger, eventDispatcher: $this->events)
+ );
 
 		$this->guard = new FolderBindGuard(services: $services);
 	}//end setUp()

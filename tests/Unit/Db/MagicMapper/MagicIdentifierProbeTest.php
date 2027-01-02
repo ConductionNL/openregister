@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An identifier probe looks an object up by numeric id and by uuid or slug, or by uuid only when asked.
- *
- * @covers \OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe
  */
+#[CoversClass(\OCA\OpenRegister\Db\MagicMapper\MagicIdentifierProbe::class)]
 class MagicIdentifierProbeTest extends TestCase {
 
 	public function testANumericIdentifierIsAlsoAnId(): void {

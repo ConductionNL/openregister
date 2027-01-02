@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 #[CoversClass(\OCA\OpenRegister\Service\RegisterSlugResolver::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\RegisterSlugResolution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\RegisterSlugProbe::class)]
 final class RegisterSlugResolverSharedSlugTest extends TestCase {
 

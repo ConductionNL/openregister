@@ -1,0 +1,5 @@
+- [x] Write the OpenSpec change against `rapportage-bi-export` with these scenarios
+- [x] Sum a field per bucket in `ReportRelationRowMetrics::seriesMetric` for `sum`, `avg`, `min`, `max`
+- [x] Split a relation-dated series by `columnBy`
+- [x] Unit tests for every scenario
+- [x] Writers: the html and spreadsheet writers (csv, xlsx, ods) read `data.table` for any section type, so a split series renders like a grouped pivot; json carries the data as is

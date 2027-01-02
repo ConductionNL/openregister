@@ -53,24 +53,6 @@ use PHPUnit\Framework\TestCase;
  * The schema is a small stateful fake: what the step adds is there for its later checks, as
  * on a real schema, and a column or index added twice is recorded so a test fails on it.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260911170000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260913190000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260914160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260914210000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915020000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915030000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915061500
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915114700
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915204500
- * @covers \OCA\OpenRegister\Migration\Version1Date20260915224500
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916070000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916111500
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916141000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260916230800
- * @covers \OCA\OpenRegister\Migration\Version1Date20260918154500
- * @covers \OCA\OpenRegister\Migration\Version1Date20260918210000
- * @covers \OCA\OpenRegister\Migration\Version1Date20260918210700
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */

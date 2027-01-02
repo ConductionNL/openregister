@@ -34,6 +34,7 @@ use OCA\OpenRegister\Notifications\Service\Webhook\CloudEventFormatterInterface;
 use OCA\OpenRegister\Notifications\Service\Webhook\WebhookInterceptionCache;
 use OCA\OpenRegister\Service\MappingService;
 use OCA\OpenRegister\Service\WebhookDispatchServices;
+use OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter;
 use OCA\OpenRegister\Service\WebhookService;
 use OCA\OpenRegister\Service\WebhookStores;
 use OCP\BackgroundJob\IJobList;
@@ -62,6 +63,16 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\OpenRegister\Service\Http\OutboundUrlGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\SecretAtRest::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Support\SealedSecret::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadFilter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Security\SafeFetchUrl::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookInterception::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookInterceptionMatcher::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookMappingRunner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookPayloadBuilder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookReceiverBreaker::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookRequestSender::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Webhook\WebhookResponseBodyPreview::class)]
 class WebhookInterceptRequestCharacterisationTest extends TestCase {
 
 	private WebhookMapper&MockObject $webhookMapper;
@@ -330,9 +341,7 @@ class WebhookInterceptRequestCharacterisationTest extends TestCase {
 		$webhook->setFilters(json_encode($filters));
 		$payload = ['action' => 'create', 'count' => 3, 'object' => ['schema' => 7]];
 
-		$method = new \ReflectionMethod(WebhookService::class, 'passesFilters');
-
-		$this->assertSame($expected, $method->invoke($this->service(), $webhook, $payload));
+		$this->assertSame($expected, (new WebhookPayloadFilter())->passes(webhook: $webhook, payload: $payload));
 	}//end testPassesFilters()
 
 	/**

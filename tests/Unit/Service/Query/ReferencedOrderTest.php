@@ -29,11 +29,13 @@ use Error;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Query\ReferencedField;
 use OCA\OpenRegister\Service\Query\ReferencedOrder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\Query\ReferencedOrder
- */
+#[CoversClass(\OCA\OpenRegister\Service\Query\ReferencedOrder::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Query\ReferencedField::class)]
 class ReferencedOrderTest extends TestCase {
 
 	public function testTheOrderKeepsTheReferenceAndTheAliasItWasGiven(): void {

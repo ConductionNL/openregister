@@ -56,7 +56,7 @@ class RelationCascadeHandlerCoverageTest extends TestCase {
 	public function testSingleNestedInversedByObjectIsKeptWhenNothingIsCreated(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
-			->with('[RelationCascadeHandler] Cascade object creation not yet implemented in extracted handler', $this->isType('array'));
+			->with('[RelationCascadeHandler] Cascade object creation not yet implemented in extracted handler', $this->isArray());
 
 		$schema = new Schema();
 		$schema->setProperties(['child' => ['inversedBy' => 'parent']]);
@@ -73,7 +73,7 @@ class RelationCascadeHandlerCoverageTest extends TestCase {
 	public function testInverseWriteBackReturnsDataUnchanged(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
-			->with('[RelationCascadeHandler] Inverse relation write-back not yet implemented in extracted handler', $this->isType('array'));
+			->with('[RelationCascadeHandler] Inverse relation write-back not yet implemented in extracted handler', $this->isArray());
 
 		$data = ['a' => 1, 'b' => ['c']];
 		$this->assertSame($data, $this->handler(logger: $logger)->handleInverseRelationsWriteBack($data));

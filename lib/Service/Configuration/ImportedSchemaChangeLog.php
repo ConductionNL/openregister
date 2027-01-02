@@ -23,8 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Configuration;
 
 use OCA\OpenRegister\Db\Schema;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangeClassifierInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\SchemaChangelogInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\SchemaVersioningInterface;
 use OCA\OpenRegister\Service\Schema\IncomingDefinition;
 use OCA\OpenRegister\Service\Schema\SchemaChangeRecord;
 use OCA\OpenRegister\Service\Schema\SchemaChangeSet;
@@ -43,12 +42,12 @@ final class ImportedSchemaChangeLog
 	/**
 	 * Constructor.
 	 *
-	 * @param (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $versioning The versioning service, when one is wired.
+	 * @param ?SchemaVersioningInterface $versioning The versioning service, when one is wired.
 	 * @param LoggerInterface                                              $logger     The logger.
 	 * @param string|null                                                  $appId      The app whose import makes the change.
 	 */
 	public function __construct(
-		private readonly (SchemaChangeClassifierInterface&SchemaChangelogInterface)|null $versioning,
+		private readonly ?SchemaVersioningInterface $versioning,
 		private readonly LoggerInterface $logger,
 		private readonly ?string $appId,
 	) {

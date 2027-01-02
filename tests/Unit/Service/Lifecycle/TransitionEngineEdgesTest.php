@@ -107,7 +107,7 @@ class TransitionEngineEdgesTest extends TestCase {
 
 		return new TransitionEngine(new \OCA\OpenRegister\Service\Lifecycle\TransitionEngineServices(
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionSubjects($objectService, new \OCA\OpenRegister\Db\SchemaCatalog($this->createMock(RegisterMapper::class), $schemaMapper, $this->createMock(\OCA\OpenRegister\Db\MagicMapperInterface::class))),
-			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class), $edges),
+			new \OCA\OpenRegister\Service\Lifecycle\TransitionDispatch($this->createMock(IEventDispatcher::class), new LifecycleWriteBoundary(new LifecycleActionContext()), $this->createMock(LifecycleActionProviderRegistry::class), new \OCA\OpenRegister\Service\Lifecycle\LifecycleEdges($edges)),
 			new \OCA\OpenRegister\Service\Lifecycle\TransitionPlatform($this->createMock(IUserSession::class), $appConfig, $this->createMock(LoggerInterface::class), $l10n),
 			$permission
 		));
@@ -177,7 +177,7 @@ class TransitionEngineEdgesTest extends TestCase {
 		$edges[1]['label'] = ['en' => 'Reject'];
 		$data['transitions'] = json_encode($edges);
 		$template->setObject($data);
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(type: IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
 		$actions = $this->engine(definitions: [$template], l10n: $l10n)->availableActions(self::CASE);

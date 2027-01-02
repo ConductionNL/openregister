@@ -49,6 +49,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRunFilter::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectClaim::class)]
+#[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class SeedFlowRunTriggerSubjectTest extends TestCase {
 
 	/**

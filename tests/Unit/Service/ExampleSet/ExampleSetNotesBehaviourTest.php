@@ -30,6 +30,7 @@ use OCP\Comments\IComment;
 use OCP\Comments\ICommentsManager;
 use OCP\Comments\NotFoundException;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -37,7 +38,7 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetNotes::class)]
-#[CoversClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserObjectRows::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ExampleSet\ExampleSetUserObjectRows::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetRow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetDateValue::class)]
 class ExampleSetNotesBehaviourTest extends TestCase {

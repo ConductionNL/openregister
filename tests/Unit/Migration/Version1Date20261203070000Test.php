@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable audience groups to the timeline entries table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261203070000
  */
 final class Version1Date20261203070000Test extends TestCase {
 	use SchemaTableMockTrait;

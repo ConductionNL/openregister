@@ -42,7 +42,6 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubApiBase::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubArchiveExtractor::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Config\GitHubRepoRead::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Config\GitHubRepoReader::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class GitHubRepoReaderBlobPathsTest extends TestCase {
 

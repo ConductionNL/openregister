@@ -24,13 +24,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 // phpcs:disable PEAR.Commenting.FunctionComment.Missing -- arrange/act/assert PHPUnit conventions.
 
 use OCA\OpenRegister\Db\EndpointLogScope;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * An endpoint log scope reads the logs of the visible endpoints, or of one endpoint only when the caller may see it.
- *
- * @covers \OCA\OpenRegister\Db\EndpointLogScope
  */
+#[CoversClass(\OCA\OpenRegister\Db\EndpointLogScope::class)]
 class EndpointLogScopeTest extends TestCase {
 
 	public function testWithoutAnEndpointEveryVisibleEndpointIsInScope(): void {

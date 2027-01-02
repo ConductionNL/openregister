@@ -96,6 +96,10 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrants::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRightsServices::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\ChatFeedbackWriter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Chat\OrganisationChatStats::class)]
 class ChatSpecialRightsTest extends TestCase {
 
 	/**

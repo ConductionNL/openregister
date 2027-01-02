@@ -73,6 +73,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskObjectAdapter::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\TaskPayloadOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\FilterValueComparison::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
 class TaskScheduledNotificationJobCharacterisationTest extends TestCase
 {
 

@@ -49,6 +49,7 @@ use OCA\OpenRegister\Tests\Unit\Controller\Support\ObjectGrantsControllerFactory
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RegisterSchemaRef::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRowsQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\HiddenObjectAnswer::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ObjectGrantsControllerTest extends TestCase {
 
 	/**

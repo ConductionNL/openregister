@@ -13,14 +13,13 @@ namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use OCA\OpenRegister\Db\OrganisationActiveSelection;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\OpenRegister\Db\OrganisationActiveSelection
- */
+#[CoversClass(\OCA\OpenRegister\Db\OrganisationActiveSelection::class)]
 final class OrganisationActiveSelectionTest extends TestCase {
 
 	/** @var IConfig&MockObject */

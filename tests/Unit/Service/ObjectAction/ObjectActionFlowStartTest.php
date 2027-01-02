@@ -68,7 +68,7 @@ class ObjectActionFlowStartTest extends TestCase {
 	/**
 	 * A run that ended on a step refusing with details answers them; the last such step wins.
 	 *
-	 * @spec openspec/changes/action-refusal-carries-details/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
+	 * @spec openspec/specs/object-actions/spec.md#requirement-a-steps-refusal-can-carry-details-to-the-actions-answer
 	 *
 	 * @return void
 	 */
