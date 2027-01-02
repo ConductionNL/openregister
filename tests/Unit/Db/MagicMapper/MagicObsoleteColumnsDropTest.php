@@ -22,6 +22,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
 use OCA\OpenRegister\Db\MagicMapper\MagicObsoleteColumns;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -61,7 +62,7 @@ class MagicObsoleteColumnsDropTest extends TestCase {
 			required: ['firstName' => ['name' => 'first_name', 'type' => 'string']],
 			current: ['firstName' => ['name' => 'firstName', 'type' => 'text'], 'first_name' => ['name' => 'first_name', 'type' => 'text']]
 		);
-		$sync = new TableStructureSync(tableName: 't', fullTableName: 't', columns: $columns, isPostgres: $isPostgres);
+		$sync = new TableStructureSync(tableName: 't', fullTableName: 't', columns: $columns, platform: new MagicTablePlatform(isPostgres: $isPostgres));
 
 		$dropped = (new MagicObsoleteColumns(new MagicDdlRunner($db, $logger), $logger))->dropDuplicates($sync);
 

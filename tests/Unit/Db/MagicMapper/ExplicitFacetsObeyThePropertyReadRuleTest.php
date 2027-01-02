@@ -35,6 +35,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
@@ -83,7 +84,7 @@ class ExplicitFacetsObeyThePropertyReadRuleTest extends TestCase {
 		$db->expects($this->never())->method('getQueryBuilder');
 		$db->expects($this->never())->method('executeQuery');
 
-		return new MagicFacetHandler($db, new NullLogger(), null, $container);
+		return new MagicFacetHandler($db, new NullLogger(), null, new MagicFacetLazyParts(container: $container));
 	}
 
 	public function testAnExplicitFacetOnAWithheldPropertyIsOmitted(): void {

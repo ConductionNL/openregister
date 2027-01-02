@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Flow;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -248,9 +249,11 @@ class FlowIdentity {
 	private function slugHolders(Flow $flow, string $slug): array {
 		return $this->mapper->findAllFlows(
 			selection: new FlowSelection(
-				app: (string)$flow->getApp(),
-				organisation: (string)$flow->getOrganisation(),
-				slug: $slug
+				columns: new FlowColumns(
+					app: (string)$flow->getApp(),
+					organisation: (string)$flow->getOrganisation(),
+					slug: $slug
+				)
 			),
 			query: new ListQuery(limit: 2, offset: 0)
 		);
@@ -270,9 +273,11 @@ class FlowIdentity {
 	public function findBySlug(FlowSelection $selection): ?Flow {
 		$found = $this->mapper->findAllFlows(
 			selection: new FlowSelection(
-				app: $selection->app,
-				organisation: $selection->organisation,
-				slug: self::slugify(text: (string)$selection->slug)
+				columns: new FlowColumns(
+					app: $selection->app,
+					organisation: $selection->organisation,
+					slug: self::slugify(text: (string)$selection->slug)
+				)
 			),
 			query: new ListQuery(limit: 1, offset: 0)
 		);
