@@ -28,6 +28,8 @@ use OCA\OpenRegister\Service\Import\BaseHistoryWrite;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use OCA\OpenRegister\Service\Import\BaseImportHistory;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
+use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
+use OCA\OpenRegister\Service\Import\BaseImportTarget;
 use OCA\OpenRegister\Service\Import\BaseImportPostSteps;
 use OCA\OpenRegister\Service\Import\BaseImportViews;
 use OCA\OpenRegister\Service\Import\BaseSet;
@@ -38,6 +40,8 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Import\BaseImportPostSteps::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(BaseImportTarget::class)]
+#[UsesClass(BaseImportWriteMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseStagedImport::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
@@ -48,10 +52,8 @@ final class BaseImportPostStepsTest extends TestCase {
 		return new BaseImportPass(
 			set: new BaseSet(name: 'Projecten', source: 'Baserow', tables: []),
 			proposal: ['outcomes' => []],
-			registerId: 3,
-			schemaIds: ['Projects' => 10],
-			policy: 'upsert',
-			user: null
+			target: new BaseImportTarget(registerId: 3, schemaIds: ['Projects' => 10]),
+			mode: new BaseImportWriteMode(policy: 'upsert', user: null)
 		);
 	}
 
@@ -109,7 +111,7 @@ final class BaseImportPostStepsTest extends TestCase {
 				),
 			]
 		);
-		$pass    = new BaseImportPass(set: $set, proposal: ['outcomes' => []], registerId: 3, schemaIds: ['Meldingen' => 10], policy: 'upsert', user: null);
+		$pass    = new BaseImportPass(set: $set, proposal: ['outcomes' => []], target: new BaseImportTarget(registerId: 3, schemaIds: ['Meldingen' => 10]), mode: new BaseImportWriteMode(policy: 'upsert', user: null));
 		$outcome = ['table' => 'Historie', 'parent' => 'Meldingen', 'entries' => 1, 'skipped' => 0];
 
 		$history = $this->createMock(BaseImportHistory::class);
@@ -138,7 +140,7 @@ final class BaseImportPostStepsTest extends TestCase {
 				),
 			]
 		);
-		$pass    = new BaseImportPass(set: $set, proposal: ['outcomes' => []], registerId: 3, schemaIds: ['Meldingen' => 10], policy: 'upsert', user: null);
+		$pass    = new BaseImportPass(set: $set, proposal: ['outcomes' => []], target: new BaseImportTarget(registerId: 3, schemaIds: ['Meldingen' => 10]), mode: new BaseImportWriteMode(policy: 'upsert', user: null));
 		$written = [];
 
 		$history = $this->createMock(BaseImportHistory::class);

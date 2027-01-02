@@ -15,6 +15,8 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Import;
 
 use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
+use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
+use OCA\OpenRegister\Service\Import\BaseImportTarget;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,6 +24,8 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(BaseImportTarget::class)]
+#[UsesClass(BaseImportWriteMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
@@ -197,10 +201,8 @@ final class BaseImportPassTest extends TestCase {
 		return new BaseImportPass(
 			new BaseSet('crm', 'airtable', [$klanten, $contacten, $orders, $leeg]),
 			['schemas' => $schemas],
-			6,
-			[],
-			'skip',
-			null
+			new BaseImportTarget(6, []),
+			new BaseImportWriteMode('skip', null)
 		);
 	}
 }

@@ -30,6 +30,8 @@ use OCA\OpenRegister\Service\Import\BaseColumn;
 use OCA\OpenRegister\Service\Import\BaseHistoryWrite;
 use OCA\OpenRegister\Service\Import\BaseImportHistory;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
+use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
+use OCA\OpenRegister\Service\Import\BaseImportTarget;
 use OCA\OpenRegister\Service\Import\BaseSet;
 use OCA\OpenRegister\Service\Import\BaseTable;
 use OCP\IUser;
@@ -42,6 +44,8 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseColumn::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseHistoryWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(BaseImportTarget::class)]
+#[UsesClass(BaseImportWriteMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseSet::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseTable::class)]
 final class BaseImportHistoryTest extends TestCase {
@@ -136,10 +140,8 @@ final class BaseImportHistoryTest extends TestCase {
 		$pass = new BaseImportPass(
 			set: new BaseSet(name: 'b', source: 'nocodb', tables: [new BaseTable(name: 'Meldingen', columns: [], rows: [])]),
 			proposal: [],
-			registerId: 1,
-			schemaIds: [],
-			policy: 'upsert',
-			user: null
+			target: new BaseImportTarget(registerId: 1, schemaIds: []),
+			mode: new BaseImportWriteMode(policy: 'upsert', user: null)
 		);
 		$pass->remember(table: 'Meldingen', rows: $uuids);
 
