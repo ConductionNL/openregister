@@ -255,6 +255,7 @@ final class ReportColumnsFakeStatement implements IPreparedStatement {
 #[CoversClass(\OCA\OpenRegister\Repair\RenameReportDashboardColumns::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\ColumnMove::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\DutchColumnCatalogue::class)]
+#[UsesClass(\OCA\OpenRegister\Repair\Support\ColumnMover::class)]
 class RenameReportDashboardColumnsTest extends TestCase {
 	/** @var array<int, string> Every statement the step executed. */
 	private array $executed = [];
