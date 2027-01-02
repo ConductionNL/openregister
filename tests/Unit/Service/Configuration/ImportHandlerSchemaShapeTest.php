@@ -66,6 +66,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\ExactMultipleOfParsers::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore::class)]
@@ -97,8 +98,7 @@ class ImportHandlerSchemaShapeTest extends TestCase {
 					shapeValidator: new OasRequestValidator()
 				),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: $this->createMock(LoggerInterface::class)
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $this->createMock(LoggerInterface::class))
 			)
 		);
 	}//end handler()

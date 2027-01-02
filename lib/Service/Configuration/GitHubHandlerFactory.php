@@ -64,8 +64,10 @@ final class GitHubHandlerFactory
 			reader: new GitHubRepositoryReader(client: $this->client, tokens: $tokens, cacheFactory: $cacheFactory, logger: $this->logger),
 			publisher: new GitHubPublisher(client: $this->client, tokens: $tokens, logger: $this->logger),
 			tokens: $tokens,
-			issueReader: new GitHubIssueReader(client: $this->client, tokens: $tokens),
-			issueCreator: $this->issueCreator(tokens: $tokens, attributionFormatter: $attributionFormatter)
+			issues: new GitHubIssues(
+				reader: new GitHubIssueReader(client: $this->client, tokens: $tokens),
+				creator: $this->issueCreator(tokens: $tokens, attributionFormatter: $attributionFormatter)
+			)
 		);
 	}//end build()
 

@@ -128,8 +128,7 @@ class ImportHandlerAppConfigurationStepsGoldenTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: $logger
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $logger)
 			)
 		);
 	}//end handler()

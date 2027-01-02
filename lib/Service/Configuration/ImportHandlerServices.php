@@ -36,13 +36,26 @@ use Psr\Log\LoggerInterface;
  */
 final class ImportHandlerServices {
 	/**
+	 * The app data path.
+	 *
+	 * @var string
+	 */
+	public readonly string $appDataPath;
+
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface
+	 */
+	public readonly LoggerInterface $logger;
+
+	/**
 	 * Bundle the services.
 	 *
 	 * @param ConfigurationImportRecords $records       The configuration rows, mappings, version keys and import jobs.
 	 * @param SchemaImportSteps          $schemaSteps   The optional shape check, shipped guard and install of a schema.
 	 * @param ObjectOperationsInterface  $objectService The object service.
-	 * @param string                     $appDataPath   The app data path.
-	 * @param LoggerInterface            $logger        The logger.
+	 * @param ImportHandlerRuntime       $runtime       The app data path and the logger.
 	 *
 	 * @spec openspec/specs/data-import-export/spec.md
 	 */
@@ -50,8 +63,9 @@ final class ImportHandlerServices {
 		public readonly ConfigurationImportRecords $records,
 		public readonly SchemaImportSteps $schemaSteps,
 		public readonly ObjectOperationsInterface $objectService,
-		public readonly string $appDataPath,
-		public readonly LoggerInterface $logger,
+		ImportHandlerRuntime $runtime,
 	) {
+		$this->appDataPath = $runtime->appDataPath;
+		$this->logger      = $runtime->logger;
 	}//end __construct()
 }//end class

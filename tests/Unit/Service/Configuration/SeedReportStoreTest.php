@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Configuration;
 
 use DateTime;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
+use OCA\OpenRegister\Service\Configuration\SeedRun;
 use OCA\OpenRegister\Service\Configuration\SeedReportStore;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Configuration\SeedReportStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\SeedReport::class)]
+#[UsesClass(SeedRun::class)]
 final class SeedReportStoreTest extends TestCase {
 
 	/**
@@ -47,7 +49,7 @@ final class SeedReportStoreTest extends TestCase {
 
 	public function testARememberedReportAndDigestReadBack(): void {
 		$store  = $this->store();
-		$report = new SeedReport(directory: '/seed', digest: 'd1', moment: '2026-12-28T10:00:00+00:00', files: []);
+		$report = new SeedReport(run: new SeedRun(directory: '/seed', digest: 'd1', moment: '2026-12-28T10:00:00+00:00'), files: []);
 
 		$store->remember(report: $report, digest: 'd1');
 
@@ -59,7 +61,7 @@ final class SeedReportStoreTest extends TestCase {
 	public function testAReportWithoutDigestKeepsTheEarlierDigest(): void {
 		$this->values[SeedReportStore::DIGEST_KEY] = 'old';
 
-		$this->store()->remember(report: new SeedReport(directory: '/seed', digest: '', moment: 'm', files: [], problems: ['gone']), digest: null);
+		$this->store()->remember(report: new SeedReport(run: new SeedRun(directory: '/seed', digest: '', moment: 'm'), files: [], problems: ['gone']), digest: null);
 
 		$this->assertSame('old', $this->values[SeedReportStore::DIGEST_KEY]);
 		$this->assertArrayHasKey(SeedReportStore::REPORT_KEY, $this->values);

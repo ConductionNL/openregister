@@ -213,8 +213,7 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $objectService,
-				appDataPath: '/tmp',
-				logger: $logger
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $logger)
 			)
 		);
 
@@ -466,8 +465,7 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: $this->createMock(LoggerInterface::class)
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $this->createMock(LoggerInterface::class))
 			)
 		);
 
@@ -524,8 +522,7 @@ class ImportHandlerPerRegisterSlugUniquenessTest extends TestCase {
 				),
 				schemaSteps: new \OCA\OpenRegister\Service\Configuration\SchemaImportSteps(),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: $this->createMock(LoggerInterface::class)
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: $this->createMock(LoggerInterface::class))
 			)
 		);
 

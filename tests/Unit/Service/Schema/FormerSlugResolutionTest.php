@@ -75,6 +75,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 #[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
@@ -221,8 +222,7 @@ class FormerSlugResolutionTest extends TestCase {
 				),
 				schemaSteps: new SchemaImportSteps(),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: new NullLogger()
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: new NullLogger())
 			)
 		);
 		$method = new ReflectionMethod(ImportHandler::class, 'resolveExistingSchemaForImport');

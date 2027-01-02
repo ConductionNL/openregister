@@ -40,8 +40,9 @@ use OCA\OpenRegister\Kernel\Contracts\Value\RepositorySearchPage;
  * - Listing branches
  * - Parsing and validating configuration files
  *
- * The work is done by GitHubRepositoryReader, GitHubPublisher, GitHubTokens,
- * GitHubIssueReader and GitHubIssueCreator; GitHubHandlerFactory builds them.
+ * The work is done by GitHubRepositoryReader, GitHubPublisher, GitHubTokens
+ * and GitHubIssues (GitHubIssueReader and GitHubIssueCreator); GitHubHandlerFactory
+ * builds them.
  *
  * @package OCA\OpenRegister\Service\Configuration
  */
@@ -53,15 +54,13 @@ class GitHubHandler implements GitHubClientInterface {
 	 * @param GitHubRepositoryReader $reader       Searches and reads configurations, branches, files and repositories.
 	 * @param GitHubPublisher        $publisher    Publishes a configuration and reads a file's SHA.
 	 * @param GitHubTokensInterface  $tokens       Stores, reads and checks a user's GitHub token.
-	 * @param GitHubIssueReader      $issueReader  Lists a repository's issues.
-	 * @param GitHubIssueCreator     $issueCreator Creates an issue.
+	 * @param GitHubIssues           $issues       Lists a repository's issues and creates one.
 	 */
 	public function __construct(
 		private readonly GitHubRepositoryReader $reader,
 		private readonly GitHubPublisher $publisher,
 		private readonly GitHubTokensInterface $tokens,
-		private readonly GitHubIssueReader $issueReader,
-		private readonly GitHubIssueCreator $issueCreator,
+		private readonly GitHubIssues $issues,
 	) {
 	}//end __construct()
 
@@ -344,7 +343,7 @@ class GitHubHandler implements GitHubClientInterface {
 	 */
 	#[\Override]
 	public function listIssues(GitHubIssueSelection $selection): array {
-		return $this->issueReader->listIssues(selection: $selection);
+		return $this->issues->listIssues(selection: $selection);
 	}//end listIssues()
 
 	/**
@@ -359,6 +358,6 @@ class GitHubHandler implements GitHubClientInterface {
 	 */
 	#[\Override]
 	public function createIssue(GitHubIssueSubmission $submission, GitHubIssueText $text): array {
-		return $this->issueCreator->createIssue(submission: $submission, text: $text);
+		return $this->issues->createIssue(submission: $submission, text: $text);
 	}//end createIssue()
 }//end class

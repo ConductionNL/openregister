@@ -166,8 +166,7 @@ class ImportHandlerUnchangedSchemaInstallsTest extends TestCase {
 					installer: $installer
 				),
 				objectService: $this->createMock(ObjectService::class),
-				appDataPath: '/tmp',
-				logger: new NullLogger()
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: new NullLogger())
 			)
 		);
 	}//end handler()

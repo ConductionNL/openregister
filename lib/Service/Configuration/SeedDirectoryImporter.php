@@ -137,7 +137,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 
 		$problem = $this->directoryProblem(directory: $directory);
 		if ($problem !== null) {
-			$report = new SeedReport(directory: $directory, digest: '', moment: $this->reports->moment(), files: [], problems: [$problem]);
+			$report = new SeedReport(run: new SeedRun(directory: $directory, digest: '', moment: $this->reports->moment()), files: [], problems: [$problem]);
 
 			return $this->finish(report: $report, digest: null);
 		}
@@ -166,7 +166,7 @@ class SeedDirectoryImporter implements SeedDirectoryInterface {
 			$files[] = $this->importEntry(entry: $entry, digest: $digest);
 		}
 
-		$report = new SeedReport(directory: $directory, digest: $digest, moment: $this->reports->moment(), files: $files);
+		$report = new SeedReport(run: new SeedRun(directory: $directory, digest: $digest, moment: $this->reports->moment()), files: $files);
 
 		return $this->finish(report: $report, digest: $digest);
 	}//end seed()

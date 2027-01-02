@@ -24,6 +24,7 @@ use OCA\OpenRegister\Command\SeedImportCommand;
 use OCA\OpenRegister\Service\Configuration\SeedDirectoryImporter;
 use OCA\OpenRegister\Service\Configuration\SeedFileEntry;
 use OCA\OpenRegister\Service\Configuration\SeedReport;
+use OCA\OpenRegister\Service\Configuration\SeedRun;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -32,6 +33,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 #[CoversClass(SeedImportCommand::class)]
 #[UsesClass(SeedReport::class)]
+#[UsesClass(SeedRun::class)]
 class SeedImportCommandTest extends TestCase {
 
 	private SeedDirectoryImporter&MockObject $importer;
@@ -41,7 +43,7 @@ class SeedImportCommandTest extends TestCase {
 	}//end setUp()
 
 	private function report(array $files): SeedReport {
-		return new SeedReport(directory: '/seed', digest: 'abc', moment: '2026-11-13T10:00:00+00:00', files: $files);
+		return new SeedReport(run: new SeedRun(directory: '/seed', digest: 'abc', moment: '2026-11-13T10:00:00+00:00'), files: $files);
 	}//end report()
 
 	private function execute(): CommandTester {

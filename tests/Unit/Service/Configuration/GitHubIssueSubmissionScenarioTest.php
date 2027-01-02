@@ -42,6 +42,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueSubmission::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\GitHubIssueText::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubHandlerFactory::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubTokens::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubConfigDetails::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\GitHubIssueCreator::class)]

@@ -417,8 +417,7 @@ final class ConfigurationServiceFactories {
 				configurationCheck: $run->container->get(SchemaConfigurationCheckInterface::class)
 			),
 			objectService: $run->container->get(ObjectOperationsInterface::class),
-			appDataPath: $run->appDataPath,
-			logger: $run->logger
+			runtime: new ImportHandlerRuntime(appDataPath: $run->appDataPath, logger: $run->logger)
 		);
 
 		return new ConfigurationImportHandler(catalog: $catalog, services: $services);

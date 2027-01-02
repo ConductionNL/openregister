@@ -70,8 +70,7 @@ class ImportHandlerCatalogTest extends TestCase {
 				),
 				schemaSteps: new SchemaImportSteps(),
 				objectService: $this->createStub(ObjectOperationsInterface::class),
-				appDataPath: '/tmp',
-				logger: new NullLogger()
+				runtime: new \OCA\OpenRegister\Service\Configuration\ImportHandlerRuntime(appDataPath: '/tmp', logger: new NullLogger())
 			)
 		);
 	}//end setUp()
