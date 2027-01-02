@@ -174,17 +174,42 @@ class ReportKeyedSum {
 			throw new InvalidArgumentException('A lookup metric needs '.implode(', ', $missing));
 		}
 
+		self::assertOptionalFieldNames(lookup: $lookup);
+		self::assertPositiveDivisor(lookup: $lookup);
+
+		return $lookup;
+	}//end lookup()
+
+	/**
+	 * Refuse a lookup whose optional `weight` or `register` is given but is not a string.
+	 *
+	 * @param array<string, mixed> $lookup The lookup.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When `weight` or `register` is not a string.
+	 */
+	private static function assertOptionalFieldNames(array $lookup): void {
 		foreach (['weight', 'register'] as $optional) {
 			if (isset($lookup[$optional]) === true && is_string($lookup[$optional]) === false) {
 				throw new InvalidArgumentException('The '.$optional.' of a lookup metric must be a field name');
 			}
 		}
+	}//end assertOptionalFieldNames()
 
+	/**
+	 * Refuse a lookup whose divisor is not a positive number.
+	 *
+	 * @param array<string, mixed> $lookup The lookup.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the divisor is not a positive number.
+	 */
+	private static function assertPositiveDivisor(array $lookup): void {
 		$divisor = ($lookup['divisor'] ?? 1);
 		if (is_numeric($divisor) === false || (float) $divisor <= 0.0) {
 			throw new InvalidArgumentException('The divisor of a lookup metric must be a positive number');
 		}
-
-		return $lookup;
-	}//end lookup()
+	}//end assertPositiveDivisor()
 }//end class
