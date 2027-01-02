@@ -45,23 +45,37 @@ final class CapturedTime {
 	public const DEFAULT_PROJECT = 'Pipelinq';
 
 	/**
+	 * When the work started, in UTC.
+	 *
+	 * @var DateTimeImmutable
+	 */
+	public readonly DateTimeImmutable $start;
+
+	/**
+	 * How long it took, 1 to {@see MAX_MINUTES}.
+	 *
+	 * @var integer
+	 */
+	public readonly int $durationMinutes;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param DateTimeImmutable $start           When the work started, in UTC.
-	 * @param int               $durationMinutes How long it took, 1 to {@see MAX_MINUTES}.
-	 * @param string            $note            What was done; may be empty.
-	 * @param string            $taskName        The name a new task gets: the object's name.
-	 * @param string            $projectName     The project a new task is created under.
+	 * @param CapturedTimeSpan $span        When the work started, in UTC, and how long it took.
+	 * @param string           $note        What was done; may be empty.
+	 * @param string           $taskName    The name a new task gets: the object's name.
+	 * @param string           $projectName The project a new task is created under.
 	 *
 	 * @spec openspec/specs/integration-time-tracker/spec.md
 	 */
 	public function __construct(
-		public readonly DateTimeImmutable $start,
-		public readonly int $durationMinutes,
+		CapturedTimeSpan $span,
 		public readonly string $note,
 		public readonly string $taskName,
 		public readonly string $projectName = self::DEFAULT_PROJECT,
 	) {
+		$this->start           = $span->start;
+		$this->durationMinutes = $span->durationMinutes;
 	}//end __construct()
 
 	/**
@@ -83,8 +97,10 @@ final class CapturedTime {
 		}
 
 		return new self(
-			start: self::startOf(value: $fields['start'] ?? null),
-			durationMinutes: self::minutesOf(value: $fields['durationMinutes'] ?? null),
+			span: new CapturedTimeSpan(
+				start: self::startOf(value: $fields['start'] ?? null),
+				durationMinutes: self::minutesOf(value: $fields['durationMinutes'] ?? null)
+			),
 			note: trim((string)($fields['note'] ?? '')),
 			taskName: $taskName,
 			projectName: $project
