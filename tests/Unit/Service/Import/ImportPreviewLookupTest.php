@@ -54,6 +54,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ImportPreviewTargets::class)]
 #[UsesClass(ImportPreviewMatching::class)]
 #[UsesClass(SchemaMappingCheck::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Register::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ImportPreviewLookupTest extends TestCase {
 	private RegisterMapperInterface&MockObject $registers;
 	private SchemaMapperInterface&MockObject $schemas;
