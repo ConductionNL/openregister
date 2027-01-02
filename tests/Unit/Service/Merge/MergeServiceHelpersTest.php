@@ -32,6 +32,7 @@ use OCA\OpenRegister\Service\Merge\MergeReverseFkRelinker;
 use OCA\OpenRegister\Service\Merge\MergeReferenceMover;
 use OCA\OpenRegister\Service\Merge\MergeReverser;
 use OCA\OpenRegister\Service\Merge\MergeService;
+use OCA\OpenRegister\Service\Merge\MergeSourceLinks;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorRecompute;
 use OCA\OpenRegister\Service\Merge\MergeUnreadableProperties;
 use OCA\OpenRegister\Service\Merge\MergeSurvivorshipServices;
@@ -140,6 +141,18 @@ final class MergeServiceHelpersTest extends TestCase {
 
 		return (new ReflectionMethod(MergeReadabilityGuard::class, $method))->invokeArgs($guard, $args);
 	}//end callGuard()
+
+	/**
+	 * Invoke a private method of MergeSourceLinks.
+	 *
+	 * @param string $method The method name
+	 * @param array  $args   Named arguments
+	 *
+	 * @return mixed The return value.
+	 */
+	private function callSourceLinks(string $method, array $args) {
+		return (new ReflectionMethod(MergeSourceLinks::class, $method))->invokeArgs(new MergeSourceLinks(), $args);
+	}//end callSourceLinks()
 
 	/**
 	 * Invoke a private method of the service's reference mover.
@@ -423,10 +436,10 @@ final class MergeServiceHelpersTest extends TestCase {
 	public function testSourceLinksOfMapsEachLinkedRecord(): void {
 		$from = $this->object('from', ['sources' => ['s1', '', 's2'], 'flat' => 'x']);
 
-		$links = $this->call('sourceLinksOf', ['from' => $from, 'sourceLinkField' => 'sources']);
+		$links = $this->callSourceLinks('sourceLinksOf', ['from' => $from, 'sourceLinkField' => 'sources']);
 		$this->assertSame('from', $links['s1'] ?? null);
 		$this->assertSame('from', $links['s2'] ?? null);
 		$this->assertArrayNotHasKey('', $links);
-		$this->assertSame([], $this->call('sourceLinksOf', ['from' => $from, 'sourceLinkField' => 'flat']));
+		$this->assertSame([], $this->callSourceLinks('sourceLinksOf', ['from' => $from, 'sourceLinkField' => 'flat']));
 	}//end testSourceLinksOfMapsEachLinkedRecord()
 }//end class
