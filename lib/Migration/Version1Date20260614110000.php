@@ -56,6 +56,37 @@ use OCP\Migration\SimpleMigrationStep;
  * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class Version1Date20260614110000 extends SimpleMigrationStep {
+
+	/**
+	 * The table's columns, in order: name => [type, options].
+	 */
+	private const COLUMNS = [
+		'id'            => [Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		'uuid'          => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'source_id'     => [Types::BIGINT, ['notnull' => true, 'unsigned' => true]],
+		'execution_id'  => [Types::STRING, ['notnull' => true, 'length' => 36]],
+		'external_id'   => [Types::STRING, ['notnull' => false, 'length' => 255]],
+		'status'        => [Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'pending']],
+		'object_uuid'   => [Types::STRING, ['notnull' => false, 'length' => 36]],
+		'content_hash'  => [Types::STRING, ['notnull' => false, 'length' => 64]],
+		'raw_data'      => [Types::TEXT, ['notnull' => false]],
+		'error_message' => [Types::TEXT, ['notnull' => false]],
+		'attempts'      => [Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]],
+		'organisation'  => [Types::STRING, ['notnull' => false, 'length' => 36]],
+		'created'       => [Types::DATETIME, ['notnull' => true]],
+		'updated'       => [Types::DATETIME, ['notnull' => true]],
+	];
+
+	/**
+	 * The table's indexes, in order: name => [columns, unique].
+	 */
+	private const INDEXES = [
+		'idx_syncrec_uuid'       => [['uuid'], true],
+		'idx_syncrec_exec'       => [['execution_id'], false],
+		'idx_syncrec_src_status' => [['source_id', 'status'], false],
+		'idx_syncrec_src_ext'    => [['source_id', 'external_id'], false],
+	];
+
 	/**
 	 * Change the database schema.
 	 *
@@ -79,28 +110,7 @@ class Version1Date20260614110000 extends SimpleMigrationStep {
 			return $schema;
 		}
 
-		$table = $schema->createTable('openregister_sync_records');
-
-		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
-		$table->addColumn('uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('source_id', Types::BIGINT, ['notnull' => true, 'unsigned' => true]);
-		$table->addColumn('execution_id', Types::STRING, ['notnull' => true, 'length' => 36]);
-		$table->addColumn('external_id', Types::STRING, ['notnull' => false, 'length' => 255]);
-		$table->addColumn('status', Types::STRING, ['notnull' => true, 'length' => 32, 'default' => 'pending']);
-		$table->addColumn('object_uuid', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('content_hash', Types::STRING, ['notnull' => false, 'length' => 64]);
-		$table->addColumn('raw_data', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('error_message', Types::TEXT, ['notnull' => false]);
-		$table->addColumn('attempts', Types::INTEGER, ['notnull' => true, 'default' => 0, 'unsigned' => true]);
-		$table->addColumn('organisation', Types::STRING, ['notnull' => false, 'length' => 36]);
-		$table->addColumn('created', Types::DATETIME, ['notnull' => true]);
-		$table->addColumn('updated', Types::DATETIME, ['notnull' => true]);
-
-		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(['uuid'], 'idx_syncrec_uuid');
-		$table->addIndex(['execution_id'], 'idx_syncrec_exec');
-		$table->addIndex(['source_id', 'status'], 'idx_syncrec_src_status');
-		$table->addIndex(['source_id', 'external_id'], 'idx_syncrec_src_ext');
+		(new TableBlueprint(columns: self::COLUMNS, indexes: self::INDEXES))->createIn(schema: $schema, tableName: 'openregister_sync_records');
 
 		$output->info('Created openregister_sync_records table');
 

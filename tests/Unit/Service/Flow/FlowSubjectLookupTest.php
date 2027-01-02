@@ -25,15 +25,18 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Service\Flow\FlowSubjectLookup;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
  * The subject is found by id in its register and schema with RBAC and multitenancy off; anything else gives null.
- *
- * @covers \OCA\OpenRegister\Service\Flow\FlowSubjectLookup
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ObjectRef::class)]
 final class FlowSubjectLookupTest extends TestCase {
 
 	/**
@@ -43,7 +46,7 @@ final class FlowSubjectLookupTest extends TestCase {
 	 */
 	public function testTheSubjectIsFoundWithoutAccessChecks(): void {
 		$subject = new ObjectEntity();
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->expects($this->exactly(count: 2))->method('find')
 			->willReturnCallback(
 				function (string $id, ObjectFindOptions $options, bool $_rbac, bool $_multitenancy) use ($subject): ObjectEntity {
@@ -63,11 +66,11 @@ final class FlowSubjectLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingSubjectGivesNull(): void {
-		$failing = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$failing = $this->createMock(type: ObjectOperationsInterface::class);
 		$failing->method('find')->willThrowException(new RuntimeException('gone'));
 		$this->assertNull(actual: $this->lookup(objects: $failing)->find(ref: new ObjectRef(register: 3, schema: 'case', id: 'x')));
 
-		$empty = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$empty = $this->createMock(type: ObjectOperationsInterface::class);
 		$empty->method('find')->willReturn(null);
 		$this->assertNull(actual: $this->lookup(objects: $empty)->find(ref: new ObjectRef(register: 3, schema: 'case', id: 'x')));
 	}//end testAMissingSubjectGivesNull()
@@ -80,7 +83,7 @@ final class FlowSubjectLookupTest extends TestCase {
 	 * @return FlowSubjectLookup
 	 */
 	private function lookup(ObjectOperationsInterface $objects): FlowSubjectLookup {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(type: ContainerInterface::class);
 		$container->expects($this->once())->method('get')->with(ObjectOperationsInterface::class)->willReturn($objects);
 
 		return new FlowSubjectLookup(container: $container);

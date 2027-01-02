@@ -50,7 +50,7 @@ final class BreakGlassTakeReadsTest extends TestCase {
 	 * @return object The host.
 	 */
 	private function host(array|RuntimeException $rows, ?LoggerInterface $logger = null): object {
-		$trail = $this->createMock(originalClassName: AuditTrailMapperInterface::class);
+		$trail = $this->createMock(type: AuditTrailMapperInterface::class);
 		if ($rows instanceof RuntimeException) {
 			$trail->method('findObjectActions')->willThrowException($rows);
 		} else {
@@ -58,9 +58,9 @@ final class BreakGlassTakeReadsTest extends TestCase {
 		}
 
 		$runtime = new BreakGlassRuntime(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			clock: $this->createMock(originalClassName: ITimeFactory::class),
-			logger: ($logger ?? $this->createMock(originalClassName: LoggerInterface::class))
+			appConfig: $this->createMock(type: IAppConfig::class),
+			clock: $this->createMock(type: ITimeFactory::class),
+			logger: ($logger ?? $this->createMock(type: LoggerInterface::class))
 		);
 
 		return new class($trail, $runtime) {
@@ -172,7 +172,7 @@ final class BreakGlassTakeReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTrailAdmitsNobodyAndSaysWhy(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			$this->stringContains(string: 'Could not read the emergency takes'),
 			$this->callback(

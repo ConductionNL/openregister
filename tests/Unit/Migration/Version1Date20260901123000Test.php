@@ -15,8 +15,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The subject-scoped flow-run index: added once, reported, and left alone after.
- *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260901123000
  */
 class Version1Date20260901123000Test extends TestCase {
 	use SchemaTableMockTrait;

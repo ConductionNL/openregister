@@ -198,19 +198,37 @@ class ApiCallRecorder implements ApiCallRecorderInterface {
 			return 1;
 		}
 
+		return $this->claimWindow(id: $id, pending: $pending);
+
+	}//end callsToWrite()
+
+	/**
+	 * Open the flush window for a key and take its pending calls, or 0 when another
+	 * request holds the window, the buffer fails or there is no buffer.
+	 *
+	 * @param string $id      The buffer id of the key.
+	 * @param int    $pending The calls pending for the key.
+	 *
+	 * @return int The calls to write now.
+	 */
+	private function claimWindow(string $id, int $pending): int {
+		$buffer = $this->buffer;
+		if ($buffer === null) {
+			return 0;
+		}
+
 		try {
-			if ($this->buffer->add('window_' . $id, 1, self::FLUSH_SECONDS) === false) {
+			if ($buffer->add('window_' . $id, 1, self::FLUSH_SECONDS) === false) {
 				return 0;
 			}
 
-			$this->buffer->dec('pending_' . $id, $pending);
+			$buffer->dec('pending_' . $id, $pending);
 		} catch (Throwable) {
 			return 0;
 		}
 
 		return $pending;
-
-	}//end callsToWrite()
+	}//end claimWindow()
 
 	/**
 	 * Count this call in the buffer and return the calls pending for the key, or null when the buffer cannot tell.

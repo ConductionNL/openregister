@@ -38,7 +38,7 @@ final class ObjectFileAccessReadableTest extends TestCase {
 	 */
 	public function testAFailedLookupIsNotReadableAndKeepsItsCause(): void {
 		$failure = new RuntimeException(message: 'not found');
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willThrowException($failure);
 
 		try {
@@ -56,7 +56,7 @@ final class ObjectFileAccessReadableTest extends TestCase {
 	 * @return void
 	 */
 	public function testALookupThatFindsNoObjectIsNotReadable(): void {
-		$objects = $this->createMock(originalClassName: ObjectOperationsInterface::class);
+		$objects = $this->createMock(type: ObjectOperationsInterface::class);
 		$objects->method('find')->willReturn(null);
 
 		try {
@@ -78,8 +78,8 @@ final class ObjectFileAccessReadableTest extends TestCase {
 	private function access(ObjectOperationsInterface $objects): ObjectFileAccess {
 		return new ObjectFileAccess(
 			objectService: $objects,
-			permissionHandler: $this->createMock(originalClassName: ObjectAccessInterface::class),
-			schemaMapper: $this->createMock(originalClassName: SchemaMapperInterface::class)
+			permissionHandler: $this->createMock(type: ObjectAccessInterface::class),
+			schemaMapper: $this->createMock(type: SchemaMapperInterface::class)
 		);
 	}//end access()
 }//end class

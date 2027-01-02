@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Operations;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCP\IUser;
 use OCP\IUserManager;
 use RuntimeException;
 use Throwable;
@@ -132,9 +133,8 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	/**
 	 * Reindex the selection a queued run stored, as the administrator who started it.
 	 *
-	 * @param string   $runKey     The key start() returned.
-	 * @param string   $actor      The administrator who started it.
-	 * @param callable $onProgress Called with the progress details at the start, every 100 objects and at the end.
+	 * @param ReindexRun $run        The run key start() returned and the administrator who started it.
+	 * @param callable   $onProgress Called with the progress details at the start, every 100 objects and at the end.
 	 *
 	 * @return ReindexProgress The counts at the end.
 	 *
@@ -143,30 +143,41 @@ class ReindexSelectionService implements ReindexSelectionServiceInterface {
 	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-an-administrator-reindexes-a-selection-and-watches-it-run-req-sqf-007
 	 */
 	#[\Override]
-	public function run(string $runKey, string $actor, callable $onProgress): ReindexProgress {
-		$stored = $this->runs->stored(runKey: $runKey);
+	public function run(ReindexRun $run, callable $onProgress): ReindexProgress {
+		$stored = $this->runs->stored(runKey: $run->runKey);
 
 		try {
 			if ($stored === []) {
-				throw new RuntimeException('The selection of reindex run '.$runKey.' is no longer stored.');
+				throw new RuntimeException('The selection of reindex run '.$run->runKey.' is no longer stored.');
 			}
 
-			$user = $this->users->get($actor);
-			if ($user === null) {
-				throw new RuntimeException('The account that started reindex run '.$runKey.' no longer exists.');
-			}
-
+			$actor     = $this->actorOf(run: $run);
 			$selection = ReindexSelection::fromArray(stored: $stored);
 
-			return $this->objects->runAs(
-				$user,
-				fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress)
-			);
+			return $this->objects->runAs($actor, fn (): ReindexProgress => $this->reindexAll(selection: $selection, onProgress: $onProgress));
 		} finally {
-			$this->runs->forget(runKey: $runKey);
+			$this->runs->forget(runKey: $run->runKey);
 		}
 
 	}//end run()
+
+	/**
+	 * The administrator who started the run.
+	 *
+	 * @param ReindexRun $run The run key and the administrator who started it.
+	 *
+	 * @return IUser The administrator.
+	 *
+	 * @throws RuntimeException When the administrator no longer exists.
+	 */
+	private function actorOf(ReindexRun $run): IUser {
+		$user = $this->users->get($run->actor);
+		if ($user === null) {
+			throw new RuntimeException('The account that started reindex run '.$run->runKey.' no longer exists.');
+		}
+
+		return $user;
+	}//end actorOf()
 
 	/**
 	 * Reindex every object the selection holds now, batch by batch, reporting after each batch.

@@ -17,8 +17,10 @@ import appIcons from './icons.js'
 import { ensureIntegrationRegistry } from './integrations/bootstrap.js'
 import bundledManifest from './manifest.json'
 import menuLayout from './menu-layout.json'
+import modalEntries from './modalEntries.js'
 import pinia from './pinia.js'
 import registry from './registry.js'
+import { redirectRoutes } from './router/redirects.js'
 import {
 	registerLibraryTranslations,
 	whenLibraryTranslated,
@@ -260,6 +262,7 @@ function routesFromManifest(manifest) {
 	// it simply never matches, so an unknown route renders the shell with an
 	// empty <main> and no console output. The named-param form is the
 	// replacement.
+	routes.push(...redirectRoutes)
 	routes.push({ path: '/:pathMatch(.*)*', redirect: '/' })
 	return routes
 }
@@ -404,7 +407,7 @@ const router = createRouter({
 // report by e-mail) join the registry as `kind: 'handler'` entries: CnIndexPage
 // resolves a handler name there first, and the legacy `customComponents` prop
 // is deprecated for v2 manifests (ADR-036, a console warning on every load).
-const registryProp = { ...registry, ...handlerEntries(customComponents) }
+const registryProp = { ...registry, ...modalEntries, ...handlerEntries(customComponents) }
 const pageTypesProp = { ...defaultPageTypes }
 
 const app = createApp({

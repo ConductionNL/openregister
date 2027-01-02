@@ -49,18 +49,6 @@ use PHPUnit\Framework\TestCase;
  * its later checks, and a column or index added twice, or a missing table read, is recorded so
  * a test fails on it.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261105160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261106140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114113000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114120000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114140000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114180000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114230000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261130100000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261203070000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261205160000
- * @covers \OCA\OpenRegister\Migration\Version1Date20261207080000
  *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
@@ -80,6 +68,15 @@ class LateAddColumnMigrationsTest extends TestCase {
 	 * @var list<string>
 	 */
 	private array $mistakes = [];
+
+	/**
+	 * Just the step class of each step, for the test that needs nothing else.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>}>
+	 */
+	public static function stepClasses(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 1), self::steps());
+	}//end stepClasses()
 
 	/**
 	 * Per step: the class and the tables it changes, each with the columns it adds (in order)
@@ -267,7 +264,7 @@ class LateAddColumnMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/changes/unit-test-coverage/tasks.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepClasses')]
 	public function testAMissingTableIsSkipped(string $class): void {
 		$this->runStep($class);
 

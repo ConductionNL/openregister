@@ -27,12 +27,11 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\File\ImageRegion
- */
+#[CoversClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
 class ImageRegionTest extends TestCase {
 
 	/**

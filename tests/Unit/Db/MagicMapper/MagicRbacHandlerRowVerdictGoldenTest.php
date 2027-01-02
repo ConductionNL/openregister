@@ -75,6 +75,9 @@ use OCA\OpenRegister\Db\MagicMapper\MagicRbacSupport;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RbacFallbacks::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\AdministratorCheck::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Authorization\AuthorizationBlock::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class MagicRbacHandlerRowVerdictGoldenTest extends TestCase {
 
 	/**

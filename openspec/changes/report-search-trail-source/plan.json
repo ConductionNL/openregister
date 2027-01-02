@@ -1,0 +1,11 @@
+{
+    "change": "report-search-trail-source",
+    "tracking_issue": 21179,
+    "feature_branch": "feature/21179/report-search-trail-source",
+    "tasks": [
+        {"id": 1, "title": "Write the OpenSpec change (proposal, spec delta with these scenarios, tasks)"},
+        {"id": 2, "title": "Add the searchTrail source next to auditTrail in lib/Search/Service/Reporting/"},
+        {"id": 3, "title": "Filters, periods and grouping on the trail's fields"},
+        {"id": 4, "title": "Unit tests for every scenario"}
+    ]
+}

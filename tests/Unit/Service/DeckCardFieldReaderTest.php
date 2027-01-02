@@ -25,15 +25,17 @@ use OCA\OpenRegister\Service\DeckCardFieldReader;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
 use OCP\App\IAppManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * A readable card gives its fields mapped; a card whose getter is missing or fails gives null or an empty list, logged at debug.
- *
- * @covers \OCA\OpenRegister\Service\DeckCardFieldReader
  */
+#[CoversClass(\OCA\OpenRegister\Service\DeckCardFieldReader::class)]
+#[UsesClass(\OCA\OpenRegister\Service\LinkServiceRuntime::class)]
 final class DeckCardFieldReaderTest extends TestCase {
 
 	/**
@@ -151,11 +153,11 @@ final class DeckCardFieldReaderTest extends TestCase {
 	 * @return DeckCardFieldReader
 	 */
 	private function reader(int $debugCalls): DeckCardFieldReader {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->exactly(count: $debugCalls))->method('debug');
 		$runtime = new LinkServiceRuntime(
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			appManager: $this->createMock(type: IAppManager::class),
+			userSession: $this->createMock(type: IUserSession::class),
 			logger: $logger
 		);
 

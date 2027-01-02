@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the object, subject and query columns to the processing log, each only when missing.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261105160000
  */
 final class Version1Date20261105160000Test extends TestCase {
 	use SchemaTableMockTrait;

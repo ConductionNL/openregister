@@ -35,6 +35,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Db\FederatedShareMapper::class)]
@@ -43,9 +44,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
 #[UsesClass(\OCA\OpenRegister\Db\SchemaMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\MapperTenancy::class)]
-#[UsesClass(\OCA\OpenRegister\Tests\Unit\Db\Tenancy\RecordingMapperTenancy::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\OrganisationWriteGuardTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\Tenancy\TenancyIdentityTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TenantedTable::class)]
 class FederatedShareMapperTableTest extends TestCase {

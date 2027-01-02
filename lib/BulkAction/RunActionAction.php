@@ -25,7 +25,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+ * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
  */
 
 declare(strict_types=1);
@@ -46,7 +46,7 @@ use OCP\AppFramework\Http;
  * @SuppressWarnings(PHPMD.StaticAccess) BulkActionResult's named constructors are the outcome
  *   vocabulary every bulk action answers in.
  *
- * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+ * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
  */
 class RunActionAction implements RunActionActionInterface {
 
@@ -67,7 +67,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -79,7 +79,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return string The label.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function getLabel(): string {
@@ -91,7 +91,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -103,7 +103,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function requiresJustification(): bool {
@@ -115,7 +115,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return array<int, string> The guards.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function getGuards(): array {
@@ -131,7 +131,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @throws InvalidArgumentException When they are unusable.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	#[\Override]
 	public function validateParameters(array $parameters): void {
@@ -151,7 +151,7 @@ class RunActionAction implements RunActionActionInterface {
 	 *
 	 * @return BulkActionResult The outcome.
 	 *
-	 * @spec openspec/changes/archive/2026-12-06-object-actions-declared-and-run/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
+	 * @spec openspec/specs/object-actions/spec.md#requirement-selections-run-per-object-and-large-selections-become-a-bulk-job
 	 */
 	public function apply(BulkStep $step): BulkActionResult {
 		$schema = $this->access->schemaOf(object: $step->object);

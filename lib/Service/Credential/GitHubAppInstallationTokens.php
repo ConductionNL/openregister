@@ -125,7 +125,7 @@ final class GitHubAppInstallationTokens {
 			return $cached;
 		}
 
-		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId, now: $now);
+		[$token, $expires] = $this->mint(config: $config, credentialId: $credentialId);
 		$ttl = $expires - self::REUSE_MARGIN - $now;
 		if ($ttl > 0) {
 			$this->cache()->set($cacheKey, ['token' => $token, 'expires' => $expires], $ttl);
@@ -176,14 +176,14 @@ final class GitHubAppInstallationTokens {
 	 *
 	 * @param array<string, mixed> $config       The parsed document (see parse()).
 	 * @param string               $credentialId The credential uuid (log context).
-	 * @param int                  $now          The current time.
 	 *
 	 * @return array{0: string, 1: int} The token and its expiry (unix time).
 	 *
 	 * @throws CredentialUpstreamException When GitHub does not issue a token.
 	 */
-	private function mint(array $config, string $credentialId, int $now): array {
-		$jwt = $this->appJwt(config: $config, credentialId: $credentialId, now: $now);
+	private function mint(array $config, string $credentialId): array {
+		$now = $this->timeFactory->getTime();
+		$jwt = $this->appJwt(config: $config, credentialId: $credentialId);
 		$url = self::API . '/app/installations/' . $config['installationId'] . '/access_tokens';
 
 		try {
@@ -194,12 +194,24 @@ final class GitHubAppInstallationTokens {
 		}
 
 		[$token, $expires] = $this->tokenFrom(decoded: $decoded, credentialId: $credentialId);
+		return [$token, self::expiry(expires: $expires, now: $now)];
+	}//end mint()
+
+	/**
+	 * The token's expiry: the one GitHub sent, or an hour from the mint when it could not be read.
+	 *
+	 * @param int|false $expires The expiry GitHub sent (unix time), or false when it could not be read.
+	 * @param int       $now     When the token was minted (unix time).
+	 *
+	 * @return int The expiry (unix time).
+	 */
+	private static function expiry(int|false $expires, int $now): int {
 		if ($expires === false) {
-			$expires = $now + 3600;
+			return $now + 3600;
 		}
 
-		return [$token, $expires];
-	}//end mint()
+		return $expires;
+	}//end expiry()
 
 	/**
 	 * The request options of the mint call: the JWT and the narrowing.
@@ -271,14 +283,13 @@ final class GitHubAppInstallationTokens {
 	 *
 	 * @param array{appId: string, privateKey: string} $config       The parsed document.
 	 * @param string                                   $credentialId The credential uuid (log context).
-	 * @param int                                      $now          The current time.
 	 *
 	 * @return string The compact JWT.
 	 *
 	 * @throws CredentialAccessDeniedException When the private key cannot sign.
 	 */
-	private function appJwt(array $config, string $credentialId, int $now): string {
-		$input = $this->signingInput(appId: (string)$config['appId'], now: $now);
+	private function appJwt(array $config, string $credentialId): string {
+		$input = $this->signingInput(appId: (string)$config['appId'], now: $this->timeFactory->getTime());
 		$key   = openssl_pkey_get_private($config['privateKey']);
 		if ($key === false) {
 			$this->document->refuse(reason: 'privateKey cannot be read', credentialId: $credentialId);

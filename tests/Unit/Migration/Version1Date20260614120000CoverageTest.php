@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Each of the three tables is created with its keys and indexes when absent, and left alone when present.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260614120000
  */
 class Version1Date20260614120000CoverageTest extends TestCase {
 	use SchemaTableMockTrait;

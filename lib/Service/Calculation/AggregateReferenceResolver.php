@@ -51,7 +51,7 @@ use Throwable;
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  *
- * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+ * @spec openspec/specs/computed-fields/spec.md
  */
 class AggregateReferenceResolver implements AggregateReferenceResolverInterface {
 
@@ -64,7 +64,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function __construct(
 		private readonly AdhocAggregationInterface $aggregationRunner,
@@ -89,7 +89,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @return array<string, mixed> Map of aggregate-reference name to resolved value (or null).
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	public function resolveAll(ReferringObject $referrer, array $aggregates): array {
 		return $this->resolveOutcome(referrer: $referrer, aggregates: $aggregates)['values'];
@@ -151,7 +151,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @throws RuntimeException When the aggregation cannot run (resolveOutcome() records it).
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function resolveOne(ReferringObject $referrer, array $spec): mixed {
 		$target = $this->targetOf(spec: $spec, registerRef: $referrer->register);
@@ -272,7 +272,7 @@ class AggregateReferenceResolver implements AggregateReferenceResolverInterface 
 	 *
 	 * @return mixed The scalar value, a grouped map, or null.
 	 *
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-1
+	 * @spec openspec/specs/computed-fields/spec.md
 	 */
 	private function envelopeToValue(array $result): mixed {
 		if (array_key_exists('groups', $result) === true && is_array($result['groups']) === true) {

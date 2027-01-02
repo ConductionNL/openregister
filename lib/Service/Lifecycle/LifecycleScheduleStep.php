@@ -34,22 +34,42 @@ use OCA\OpenRegister\Db\ObjectEntity;
 final class LifecycleScheduleStep {
 
 	/**
+	 * When the transition should fire, or null when it should not.
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	public readonly ?DateTimeImmutable $moment;
+
+	/**
+	 * The transition's open timer, if any.
+	 *
+	 * @var FlowTimer|null
+	 */
+	public readonly ?FlowTimer $timer;
+
+	/**
+	 * Why the timer is cancelled, when the step says so itself.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $reason;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectEntity           $object The object.
-	 * @param string                 $name   The transition.
-	 * @param DateTimeImmutable|null $moment When the transition should fire, or null when it should not.
-	 * @param FlowTimer|null         $timer  The transition's open timer, if any.
-	 * @param DateTimeImmutable      $now    The clock.
-	 * @param string|null            $reason Why the timer is cancelled, when the step says so itself.
+	 * @param ObjectEntity        $object The object.
+	 * @param string              $name   The transition.
+	 * @param LifecycleStepTiming $timing When it should fire, its open timer and the cancel reason.
+	 * @param DateTimeImmutable   $now    The clock.
 	 */
 	public function __construct(
 		public readonly ObjectEntity $object,
 		public readonly string $name,
-		public readonly ?DateTimeImmutable $moment,
-		public readonly ?FlowTimer $timer,
+		LifecycleStepTiming $timing,
 		public readonly DateTimeImmutable $now,
-		public readonly ?string $reason = null,
 	) {
+		$this->moment = $timing->moment;
+		$this->timer  = $timing->timer;
+		$this->reason = $timing->reason;
 	}//end __construct()
 }//end class

@@ -120,7 +120,9 @@ class Version1Date20250903170000 extends SimpleMigrationStep {
 	/**
 	 * Add the single-column indexes that are missing and safe from the key size limit.
 	 *
-	 * An index on a column with a length limit is reported as skipped, never added.
+	 * An index is added only when its column exists and the index does not. An index
+	 * on a column with a prefix length is reported as skipped, never added: it could
+	 * exceed the key size limit.
 	 *
 	 * @param ISchemaWrapper $schema The schema.
 	 * @param IOutput        $output The output interface for logging.
@@ -131,38 +133,22 @@ class Version1Date20250903170000 extends SimpleMigrationStep {
 		$table   = $schema->getTable('openregister_objects');
 		$changed = false;
 		foreach (self::SINGLE_COLUMN_INDEXES as $column => $config) {
-			$changed = $this->addSingleColumnIndex(table: $table, column: $column, config: $config, output: $output) || $changed;
+			if ($table->hasColumn($column) === false || $table->hasIndex($config['name']) === true) {
+				continue;
+			}
+
+			if ($config['length'] !== null) {
+				$output->info("Skipped index: {$config['name']} due to potential key size limit");
+				continue;
+			}
+
+			$table->addIndex([$column], $config['name']);
+			$output->info("Added performance index: {$config['name']} on column '{$column}'");
+			$changed = true;
 		}
 
 		return $changed;
 	}//end addSingleColumnIndexes()
-
-	/**
-	 * Add one single-column index when its column exists, the index does not, and it has no prefix length.
-	 *
-	 * Only indexes without a prefix length are added: the others could exceed the key size limit.
-	 *
-	 * @param object                                    $table  The objects table (ITable or Doctrine Table).
-	 * @param string                                    $column The column to index.
-	 * @param array{name: string, length: int|null}     $config The index name and prefix length.
-	 * @param IOutput                                   $output Migration output.
-	 *
-	 * @return bool Whether the index was added.
-	 */
-	private function addSingleColumnIndex(object $table, string $column, array $config, IOutput $output): bool {
-		if ($table->hasColumn($column) === false || $table->hasIndex($config['name']) === true) {
-			return false;
-		}
-
-		if ($config['length'] !== null) {
-			$output->info("Skipped index: {$config['name']} due to potential key size limit");
-			return false;
-		}
-
-		$table->addIndex([$column], $config['name']);
-		$output->info("Added performance index: {$config['name']} on column '{$column}'");
-		return true;
-	}//end addSingleColumnIndex()
 
 	/**
 	 * Report each line, in order.

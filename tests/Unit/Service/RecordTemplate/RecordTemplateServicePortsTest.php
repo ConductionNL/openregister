@@ -101,7 +101,7 @@ final class RecordTemplateServicePortsTest extends TestCase {
 		$shares = $this->createMock(ViewShareRulesInterface::class);
 		$shares->expects($this->once())
 			->method('accessOf')
-			->with($this->isType('array'), $reach)
+			->with($this->isArray(), $reach)
 			->willReturn(ViewShareRulesInterface::ACCESS_READ);
 
 		$viewers = $this->createMock(ViewerReachInterface::class);

@@ -25,11 +25,10 @@ namespace OCA\OpenRegister\Tests\Unit\Architecture;
 use OCA\OpenRegister\WorkflowEngine\RunFlowOperation;
 use OCA\OpenRegister\WorkflowEngine\RunFlowOperationInterface;
 use OCP\WorkflowEngine\ISpecificOperation;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @coversNothing
- */
+#[CoversNothing]
 final class M05RunFlowOperationIdTest extends TestCase {
 
 	/**

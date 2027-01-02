@@ -28,11 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\PersonalTokenGrantView;
 use OCA\OpenRegister\Service\Rbac\PersonalTokenActor;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Controller\Support\PersonalTokenGrantView
- */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\PersonalTokenGrantView::class)]
 class PersonalTokenGrantViewTest extends TestCase
 {
     public function testALabelIsTrimmed(): void

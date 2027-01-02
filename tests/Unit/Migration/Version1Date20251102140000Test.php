@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The views table is created once, with its owner and default indexes.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251102140000
  */
 class Version1Date20251102140000Test extends TestCase {
 	use SchemaTableMockTrait;

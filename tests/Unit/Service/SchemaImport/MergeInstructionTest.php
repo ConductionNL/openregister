@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport;
 
 use OCA\OpenRegister\Service\SchemaImport\MergeInstruction;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\MergeInstruction
- */
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\MergeInstruction::class)]
 class MergeInstructionTest extends TestCase {
 
 	private function instruction(): MergeInstruction {

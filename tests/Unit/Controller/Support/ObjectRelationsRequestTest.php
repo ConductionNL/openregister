@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use OCA\OpenRegister\Controller\Support\ObjectRelationsRequest;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -34,6 +35,10 @@ use PHPUnit\Framework\TestCase;
  * Depth, language, string, CSV and list parameters of the relations routes.
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectRelationsRequest::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\RelationEndpoint::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\AffectedSetQuery::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Relation\ObjectTreeQuery::class)]
 class ObjectRelationsRequestTest extends TestCase {
 	/**
 	 * A request reader answering from the given parameters.
@@ -107,5 +112,41 @@ class ObjectRelationsRequestTest extends TestCase {
 		$this->assertSame(12, $request->idOf('12'));
 		$this->assertNull($request->idOf('abc-uuid'));
 		$this->assertNull($request->idOf(null));
+	}
+
+	public function testEndpointOfCarriesTheUuidAndNumericRegisterAndSchema(): void {
+		$object = new ObjectEntity();
+		$object->setUuid('o-1');
+		$object->setRegister('3');
+		$object->setSchema('zaak');
+
+		$end = $this->requestOf([])->endpointOf($object);
+
+		$this->assertSame(['o-1', 3, null], [$end->uuid, $end->register, $end->schema]);
+	}
+
+	public function testTheAffectedQueryReadsTypesPruneAndPartySchemas(): void {
+		$query = $this->requestOf(['types' => 'a,b', 'prune' => 'c', 'partySchemas' => 'person'])->affectedQuery();
+
+		$this->assertSame(['a', 'b'], $query->types);
+		$this->assertSame(['c'], $query->prune);
+		$this->assertTrue($query->isParty('person'));
+	}
+
+	public function testTheAffectedQueryDefaultsToNoTypesAndNoPruning(): void {
+		$query = $this->requestOf([])->affectedQuery();
+
+		$this->assertNull($query->types);
+		$this->assertSame([], $query->prune);
+	}
+
+	public function testTheTreeQueryCarriesTheRootDirectionDepthAndFields(): void {
+		$root = new \OCA\OpenRegister\Db\ObjectEntity();
+		$query = $this->requestOf(['depth' => '3', 'fields' => 'title, status'])->treeQuery(root: $root, direction: 'ancestors');
+
+		$this->assertSame($root, $query->root);
+		$this->assertSame('ancestors', $query->direction);
+		$this->assertSame(3, $query->depth);
+		$this->assertSame(['title', 'status'], $query->fields);
 	}
 }

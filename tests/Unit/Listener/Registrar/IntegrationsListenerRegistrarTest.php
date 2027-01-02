@@ -21,6 +21,9 @@ namespace OCA\OpenRegister\Tests\Unit\Listener\Registrar;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectLockedEvent;
+use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
+use OCA\OpenRegister\Event\ObjectExitedGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectRevertedEvent;
 use OCA\OpenRegister\Event\ObjectUnlockedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
@@ -98,10 +101,10 @@ class IntegrationsListenerRegistrarTest extends TestCase
         $this->assertSame($expected, $this->wired([IntegrationsListenerRegistrar::class, 'webhookDelivery']));
     }
 
-    public function testObjectStateWebhooksListenToLockUnlockAndRevertInOrder(): void
+    public function testObjectStateWebhooksListenToLockUnlockRevertAndGeoFencesInOrder(): void
     {
         $expected = $this->pairs(
-            [ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class],
+            [ObjectLockedEvent::class, ObjectUnlockedEvent::class, ObjectRevertedEvent::class, ObjectCreatedInGeoFenceEvent::class, ObjectEnteredGeoFenceEvent::class, ObjectExitedGeoFenceEvent::class],
             WebhookDeliveryListenerInterface::class
         );
 

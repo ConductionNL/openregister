@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Controller\Support;
 
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Service\Object\PermissionHandlerInterface;
+use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
 
 /**
  * The domain services of the flow node run API.
@@ -37,14 +37,14 @@ final class FlowNodeRunExecution {
 	 *
 	 * @param FlowRunServiceInterface    $runner      Queues and executes the one node.
 	 * @param ObjectOperationsInterface     $objects     Loads the subject, scoped to the CALLER's
-	 * @param PermissionHandlerInterface $permissions The SAME object-RBAC evaluator the
+	 * @param PermissionCheckInterface   $permissions The SAME object-RBAC evaluator the
 	 *
 	 * @spec openspec/specs/flow-run-node/spec.md
 	 */
 	public function __construct(
 		public readonly FlowRunServiceInterface $runner,
 		public readonly ObjectOperationsInterface $objects,
-		public readonly PermissionHandlerInterface $permissions,
+		public readonly PermissionCheckInterface $permissions,
 	) {
 	}//end __construct()
 }//end class

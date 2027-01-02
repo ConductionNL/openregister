@@ -49,6 +49,10 @@ use Throwable;
 #[UsesClass(WriteBackRefusalNotice::class)]
 #[UsesClass(TaskAnswer::class)]
 #[UsesClass(TaskActorRef::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Task::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskAccessDeniedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\TaskValidationException::class)]
 final class WriteBackPerformerTest extends TestCase
 {
     /** @var TaskServiceInterface&MockObject The lifecycle the performer calls. */
@@ -101,7 +105,7 @@ final class WriteBackPerformerTest extends TestCase
         $this->performer = new WriteBackPerformer($this->tasks, $refusal);
     }
 
-    private function attempt(string $verb): WriteBackAttempt
+    private function writeBackAttempt(string $verb): WriteBackAttempt
     {
         $task = new Task();
         $task->setUuid('task-1');
@@ -122,7 +126,7 @@ final class WriteBackPerformerTest extends TestCase
             )
             ->willReturn($after);
 
-        $this->assertSame($after, $this->performer->performOrRefuse($this->attempt('complete')));
+        $this->assertSame($after, $this->performer->performOrRefuse($this->writeBackAttempt('complete')));
         $this->assertSame([0, [], []], [$this->reconciled, $this->audits, $this->notices]);
     }
 
@@ -137,7 +141,7 @@ final class WriteBackPerformerTest extends TestCase
             )
             ->willReturn($after);
 
-        $this->assertSame($after, $this->performer->performOrRefuse($this->attempt('cancel')));
+        $this->assertSame($after, $this->performer->performOrRefuse($this->writeBackAttempt('cancel')));
         $this->assertSame(0, $this->reconciled);
     }
 
@@ -146,7 +150,7 @@ final class WriteBackPerformerTest extends TestCase
         $denied = new TaskAccessDeniedException('not assigned');
         $this->tasks->method('completeWithAnswer')->willThrowException($denied);
 
-        $this->assertSame($denied, $this->caught($this->attempt('complete')));
+        $this->assertSame($denied, $this->caught($this->writeBackAttempt('complete')));
         $this->assertSame(1, $this->reconciled);
         $this->assertSame([], $this->audits);
         $this->assertCount(1, $this->notices);
@@ -158,7 +162,7 @@ final class WriteBackPerformerTest extends TestCase
         $conflict = new TaskConflictException('already done');
         $this->tasks->method('cancel')->willThrowException($conflict);
 
-        $this->assertSame($conflict, $this->caught($this->attempt('cancel')));
+        $this->assertSame($conflict, $this->caught($this->writeBackAttempt('cancel')));
         $this->assertSame(1, $this->reconciled);
         $this->assertCount(1, $this->audits);
         $audit = $this->audits[0];
@@ -174,7 +178,7 @@ final class WriteBackPerformerTest extends TestCase
         $invalid = new TaskValidationException('no answer');
         $this->tasks->method('completeWithAnswer')->willThrowException($invalid);
 
-        $this->assertSame($invalid, $this->caught($this->attempt('complete')));
+        $this->assertSame($invalid, $this->caught($this->writeBackAttempt('complete')));
         $this->assertCount(1, $this->audits);
         $this->assertSame('Calendar write-back refused: no answer', $this->audits[0]->getReason());
         $this->assertSame(1, $this->reconciled);

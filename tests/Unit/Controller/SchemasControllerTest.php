@@ -1210,7 +1210,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A newly declared identity that existing objects break comes back as an identity warning beside the schema.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAnUpdateListsTheIdentityBreachWarning(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -1232,7 +1232,7 @@ class SchemasControllerTest extends TestCase {
 	/**
 	 * A failing identity check never fails the save: it is logged and the schema comes back without a warning.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-modelling-composite-identity/tasks.md#task-1.2
+	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAFailingIdentityCheckIsLoggedAndTheSaveStands(): void {
 		$schema = $this->createRealSchema(1, 'Ticket');
@@ -2428,7 +2428,7 @@ class SchemasControllerTest extends TestCase {
 	// SchemaMapper::find / findAll. The three mutation-path methods after
 	// them MUST keep the safe default (`_multitenancy: true`).
 	//
-	// openspec/changes/aggregation-runner-multitenancy-policy/specs/auth-system/spec.md
+	// openspec/specs/auth-system/spec.md
 	// ---------------------------------------------------------------------
 
 	/**

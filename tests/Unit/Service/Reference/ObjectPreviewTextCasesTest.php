@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Reference;
 
 use OCA\OpenRegister\Service\Reference\ObjectPreviewText;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The fallbacks, limits and filters behind a preview card's text.
- *
- * @covers \OCA\OpenRegister\Service\Reference\ObjectPreviewText
  */
+#[CoversClass(\OCA\OpenRegister\Service\Reference\ObjectPreviewText::class)]
 final class ObjectPreviewTextCasesTest extends TestCase {
 
 	/**

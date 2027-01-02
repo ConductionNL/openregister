@@ -14,13 +14,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\SchemaImport\Fetch;
 use OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchCache;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchCache
- * @uses   \OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument
- */
+#[UsesClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\FetchedDocument::class)]
+#[CoversClass(\OCA\OpenRegister\Service\SchemaImport\Fetch\SchemaFetchCache::class)]
 final class SchemaFetchCacheTest extends TestCase {
 
 	/** @var ICache&MockObject */

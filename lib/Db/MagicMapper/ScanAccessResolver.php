@@ -38,12 +38,6 @@ namespace OCA\OpenRegister\Db\MagicMapper;
 final class ScanAccessResolver {
 
 	/**
-	 * An organisation scope SQL cannot render: the boundary has a branch for the
-	 * caller's conditional `crossOrganisation` rules. ScanRules refuses it.
-	 */
-	public const SCOPE_CROSS_ORGANISATION_BRANCH = 'cross-organisation-branch';
-
-	/**
 	 * Build the resolver.
 	 *
 	 * @param MagicAccessPredicateInterface      $tables The engine's boundary questions and row rule
@@ -71,17 +65,42 @@ final class ScanAccessResolver {
 			schemaId: $source->schema->getId()
 		);
 		if ($rowRbac === false) {
-			return new ScanAccess(organisationScope: $scope);
+			return $this->withCrossOrganisationBranch(source: $source, access: new ScanAccess(organisationScope: $scope));
 		}
 
-		return new ScanAccess(
-			organisationScope: $this->underRowRule(source: $source, scope: $scope),
-			rowPredicate: $this->tables->rbacRowPredicateSql(schema: $source->schema, register: $source->register)
+		$rule = $this->tables->rbacRowPredicateSql(schema: $source->schema, register: $source->register);
+		return $this->withCrossOrganisationBranch(
+			source: $source,
+			access: new ScanAccess(organisationScope: $this->plainScope(source: $source, scope: $scope), rowPredicate: $rule)
 		);
 	}//end access()
 
 	/**
-	 * The organisation scope once the caller's row rule applies.
+	 * The access with the cross-organisation branch beside its scope, as the list ORs it into the organisation condition.
+	 *
+	 * The branch counts with and without the row rule. A branch that does not render leaves the plain scope,
+	 * as the list does.
+	 *
+	 * @param ScanSource $source The register and schema
+	 * @param ScanAccess $access The access without the branch
+	 *
+	 * @return ScanAccess
+	 */
+	private function withCrossOrganisationBranch(ScanSource $source, ScanAccess $access): ScanAccess {
+		if ($this->tables->organisationBoundaryHasCrossOrganisationBranch(schema: $source->schema) === false) {
+			return $access;
+		}
+
+		$branch = $this->tables->organisationBoundaryCrossOrganisationBranchSql(schema: $source->schema);
+		if ($branch === null) {
+			return $access;
+		}
+
+		return $access->withBranch(branch: $branch);
+	}//end withCrossOrganisationBranch()
+
+	/**
+	 * The organisation scope of a schema with no cross-organisation branch, once the row rule applies.
 	 *
 	 * @param ScanSource                                     $source The register and schema
 	 * @param array{mode: string, uuids: array<int, string>} $scope  The list path's scope
@@ -90,11 +109,7 @@ final class ScanAccessResolver {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) admitOrganisationless is a pure scope transformation
 	 */
-	private function underRowRule(ScanSource $source, array $scope): array {
-		if ($this->tables->organisationBoundaryHasCrossOrganisationBranch(schema: $source->schema) === true) {
-			return ['mode' => self::SCOPE_CROSS_ORGANISATION_BRANCH, 'uuids' => []];
-		}
-
+	private function plainScope(ScanSource $source, array $scope): array {
 		if ($this->tables->organisationBoundaryWaivedByRbac(schema: $source->schema) === true) {
 			return ['mode' => OrganisationScopeResolverInterface::SCOPE_ALL, 'uuids' => []];
 		}
@@ -104,5 +119,5 @@ final class ScanAccessResolver {
 		}
 
 		return $scope;
-	}//end underRowRule()
+	}//end plainScope()
 }//end class

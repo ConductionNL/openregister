@@ -48,7 +48,7 @@ class ObjectFileWriterTest extends TestCase {
 			)
 			->willReturn($file);
 
-		$saved = (new ObjectFileWriter(files: $files))->writeSharedObjectFile(object: $object, fileName: 'report.txt', content: 'hello');
+		$saved = (new ObjectFileWriter(files: $files))->writeSharedObjectFile(object: $object, file: ['name' => 'report.txt', 'content' => 'hello']);
 
 		$this->assertSame($file, $saved);
 	}//end testAStoredObjectGetsTheFileInItsFolder()
@@ -66,7 +66,7 @@ class ObjectFileWriterTest extends TestCase {
 
 		$writer = new ObjectFileWriter(files: $files);
 		$writer->writeObjectFile(object: $object, fileName: 'a.txt', content: 'a');
-		$writer->writeSharedObjectFile(object: $object, fileName: 'b.txt', content: 'b');
+		$writer->writeSharedObjectFile(object: $object, file: ['name' => 'b.txt', 'content' => 'b']);
 
 		$this->assertSame([false, true], $shared);
 	}//end testASharedWriteSharesTheNewFileAndAPlainWriteDoesNot()

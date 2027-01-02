@@ -116,6 +116,24 @@ class NotificationContentValidatorTest extends TestCase
         self::assertSame([], $this->validator->validateActions([$mail], 'n'));
     }
 
+    public function testAnObjectDetailSectionIsASectionId(): void
+    {
+        foreach (['pub-tables', 'tables', 'section-2'] as $section) {
+            $action = ['label' => ['nl' => 'Ok'], 'target' => ['kind' => 'object-detail', 'section' => $section]];
+            self::assertSame([], $this->validator->validateActions([$action], 'n'), $section);
+        }
+
+        foreach (['', 'Pub Tables', '-tables', 'tables#x', 'a?b=c', "tables\n", 7, null] as $section) {
+            $action = ['label' => ['nl' => 'Ok'], 'target' => ['kind' => 'object-detail', 'section' => $section]];
+            $errors = $this->validator->validateActions([$action], 'n');
+            self::assertSame(['notification-action-bad-target'], self::codes($errors), var_export($section, true));
+            self::assertStringContainsString('target.section must be a section id', $errors[0]['message']);
+        }
+
+        $plain = ['label' => ['nl' => 'Ok'], 'target' => ['kind' => 'object-detail']];
+        self::assertSame([], $this->validator->validateActions([$plain], 'n'));
+    }
+
     public function testAMessageIsANonEmptyStringOrALocaleMap(): void
     {
         self::assertSame([], $this->validator->validateMessage('Nieuwe taak', 'n'));

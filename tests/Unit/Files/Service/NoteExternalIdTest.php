@@ -39,7 +39,7 @@ final class NoteExternalIdTest extends TestCase {
 	 * @return IComment
 	 */
 	private function comment(mixed $metaData): IComment {
-		$comment = $this->createMock(originalClassName: IComment::class);
+		$comment = $this->createMock(type: IComment::class);
 		$comment->method('getMetaData')->willReturn($metaData);
 		return $comment;
 	}//end comment()

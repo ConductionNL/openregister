@@ -41,7 +41,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportSectionSource;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadScope;
 use OCA\OpenRegister\Search\Service\Reporting\ReportReadWindow;
-use OCA\OpenRegister\Service\Aggregation\AggregationRunnerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Core\AggregationRunnerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -165,11 +165,11 @@ class ReportRowListTest extends TestCase {
 		);
 		$widgets = [['widget' => ['title' => 'Documents', 'subtitle' => '2026', 'type' => 'table'], 'data' => $data]];
 
-		$html = (new HtmlReportWriter())->write(['titel' => 'Documents', 'widgets' => []], $widgets);
+		$html = (new HtmlReportWriter())->write(['title' => 'Documents', 'widgets' => []], $widgets);
 		$this->assertStringContainsString('<th>title</th><th>Category</th><th>deadline</th><th>doneAt</th><th>Status</th>', $html);
 		$this->assertStringContainsString('<td>overdue</td>', $html);
 
-		$csv = (new SpreadsheetReportWriter())->write(new ReportContent(['titel' => 'Documents', 'widgets' => []], $widgets), 'csv');
+		$csv = (new SpreadsheetReportWriter())->write(new ReportContent(['title' => 'Documents', 'widgets' => []], $widgets), 'csv');
 		$this->assertStringContainsString('"B","x","2026-12-10","2026-12-09","on time"', $csv);
 	}//end testTheWritersRenderTheRows()
 

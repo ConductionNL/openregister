@@ -55,8 +55,8 @@ class IndexReconciliationReportTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->check     = $this->createMock(originalClassName: ConsistencyCheckService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->check     = $this->createMock(type: ConsistencyCheckService::class);
+		$this->appConfig = $this->createMock(type: IAppConfig::class);
 	}//end setUp()
 
 	/**

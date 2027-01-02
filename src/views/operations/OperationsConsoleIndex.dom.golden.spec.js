@@ -151,6 +151,66 @@ async function mounted(state) {
 }
 
 describe('OperationsConsoleIndex tables', () => {
+	let localeSpy
+
+	beforeEach(() => {
+		// The reader's locale differs per machine; pin it so the snapshot does not.
+		localeSpy = jest.spyOn(Date.prototype, 'toLocaleString').mockImplementation(function () {
+			return `locale(${this.toISOString().slice(0, 16)})`
+		})
+	})
+
+	afterEach(() => {
+		localeSpy.mockRestore()
+	})
+
+	it('shows a run start in the reader locale, and an unreadable start as given', async () => {
+		const wrapper = await mounted({ runs: [{ id: 1, name: 'a', started: '2026-11-01T10:00:00Z' }, { id: 2, name: 'b', started: 'not a date' }] })
+		const rows = tableText(wrapper)[0].rows
+		expect(rows[0][1]).toBe('locale(2026-11-01T10:00)')
+		expect(rows[1][1]).toBe('not a date')
+	})
+
+	it('shows when a rule last erred in the reader locale, and an unreadable moment as given', async () => {
+		const wrapper = await mounted({
+			rulesHoldingAnError: [
+				{ ruleId: 'r1', schemaSlug: 'zaak', lastError: 'x', lastErrorAt: '2026-11-01T09:30:00Z' },
+				{ ruleId: 'r2', schemaSlug: 'zaak', lastError: 'y', lastErrorAt: 'yesterday' },
+			],
+		})
+		const rows = tableText(wrapper)[0].rows
+		expect(rows[0][3]).toBe('locale(2026-11-01T09:30)')
+		expect(rows[1][3]).toBe('yesterday')
+	})
+
+	it('points the flow workers at the flow run history instead of calling them unobserved', async () => {
+		const wrapper = await mounted({})
+		wrapper.vm.showJobs(
+			{
+				registered: [
+					{ name: 'FlowScheduleWorker', observed: true, recordedIn: 'flow-runs' },
+					{ name: 'FlowTimerWorker', observed: true, recordedIn: 'flow-runs' },
+					{ name: 'BulkJobRunner', observed: true, recordedIn: null },
+				],
+				unobserved: [],
+			},
+			{},
+		)
+		await wrapper.vm.$nextTick()
+		const link = wrapper.find('.flowRunHistory a')
+		expect(link.attributes('href')).toBe('/apps/openregister/flow-runs')
+		expect(link.text()).toBe('t:Flow run history')
+		expect(wrapper.find('.flowRunHistory').text()).toContain('FlowScheduleWorker, FlowTimerWorker')
+		expect(wrapper.find('.flowRunHistory').text()).not.toContain('BulkJobRunner')
+	})
+
+	it('shows no flow run history link when no flow worker is registered', async () => {
+		const wrapper = await mounted({})
+		wrapper.vm.showJobs({ registered: [{ name: 'BulkJobRunner', observed: true, recordedIn: null }] }, {})
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('.flowRunHistory').exists()).toBe(false)
+	})
+
 	it('shows the jobs, notification outcomes, erroring rules and runs', async () => {
 		const wrapper = await mounted(FILLED)
 		expect(tableText(wrapper)).toMatchSnapshot()

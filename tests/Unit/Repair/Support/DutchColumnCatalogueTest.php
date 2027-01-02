@@ -57,7 +57,7 @@ class DutchColumnCatalogueTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		if (extension_loaded('pdo_sqlite') === false) {
-			$this->markTestSkipped('pdo_sqlite is not loaded');
+			$this->markTestSkipped(message: 'pdo_sqlite is not loaded');
 		}
 
 		$this->pdo = new PDO('sqlite::memory:');
@@ -66,7 +66,7 @@ class DutchColumnCatalogueTest extends TestCase {
 		$this->pdo->exec('CREATE TABLE oc_openregister_table_3_7 (_id INTEGER PRIMARY KEY, titel CLOB, Bedrag CLOB)');
 		$this->pdo->exec('CREATE TABLE oc_openregister_table_9_1 (_id INTEGER PRIMARY KEY)');
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabasePlatform')->willReturn(new SqlitePlatform());
 		$db->method('prepare')->willReturnCallback(fn (string $sql): IPreparedStatement => $this->statement(sql: $sql));
 		$db->method('executeQuery')->willReturnCallback(
@@ -74,13 +74,13 @@ class DutchColumnCatalogueTest extends TestCase {
 				$sql = str_replace('*PREFIX*', 'oc_', $sql);
 				$pdoStatement = $this->pdo->prepare($sql);
 				$pdoStatement->execute($params);
-				$result = $this->createMock(IResult::class);
+				$result = $this->createMock(type: IResult::class);
 				$result->method('fetchAll')->willReturnCallback(static fn (int $mode = PDO::FETCH_ASSOC): array => $pdoStatement->fetchAll($mode));
 				return $result;
 			}
 		);
 
-		$this->catalogue = new DutchColumnCatalogue(db: $db, logger: $this->createMock(LoggerInterface::class));
+		$this->catalogue = new DutchColumnCatalogue(db: $db, logger: $this->createMock(type: LoggerInterface::class));
 	}//end setUp()
 
 	/**
@@ -92,11 +92,11 @@ class DutchColumnCatalogueTest extends TestCase {
 	 */
 	private function statement(string $sql): IPreparedStatement {
 		$pdoStatement = $this->pdo->prepare($sql);
-		$statement    = $this->createMock(IPreparedStatement::class);
+		$statement    = $this->createMock(type: IPreparedStatement::class);
 		$statement->method('execute')->willReturnCallback(
 			function ($params = null) use ($pdoStatement): IResult {
 				$pdoStatement->execute($params ?? null);
-				$result = $this->createMock(IResult::class);
+				$result = $this->createMock(type: IResult::class);
 				$result->method('fetchAll')->willReturnCallback(static fn (): array => $pdoStatement->fetchAll(PDO::FETCH_ASSOC));
 				return $result;
 			}
@@ -114,7 +114,7 @@ class DutchColumnCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testShardTablesAreListedOnSqlite(): void {
-		$this->assertSame(['oc_openregister_table_3_7'], $this->catalogue->shardTables());
+		$this->assertSame(expected: ['oc_openregister_table_3_7'], actual: $this->catalogue->shardTables());
 	}//end testShardTablesAreListedOnSqlite()
 
 	/**
@@ -123,7 +123,7 @@ class DutchColumnCatalogueTest extends TestCase {
 	 * @return void
 	 */
 	public function testColumnsAreReadOnSqlite(): void {
-		$this->assertSame(['_id', 'titel', 'Bedrag'], $this->catalogue->columnsOf(table: 'oc_openregister_table_3_7'));
-		$this->assertSame([], $this->catalogue->columnsOf(table: 'oc_openregister_table_3_99'));
+		$this->assertSame(expected: ['_id', 'titel', 'Bedrag'], actual: $this->catalogue->columnsOf(table: 'oc_openregister_table_3_7'));
+		$this->assertSame(expected: [], actual: $this->catalogue->columnsOf(table: 'oc_openregister_table_3_99'));
 	}//end testColumnsAreReadOnSqlite()
 }//end class

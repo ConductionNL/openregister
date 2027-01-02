@@ -23,13 +23,14 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Search;
 use OCA\OpenRegister\Service\Search\ContentSnippetSource;
 use OCA\OpenRegister\Service\Search\SnippetCopyState;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * SnippetCopyState keeps its three facts, and ContentSnippetSource reads them from it unswapped.
  */
 #[CoversClass(SnippetCopyState::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Search\ContentSnippetSource::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Search\ContentSnippetSource::class)]
 final class SnippetCopyStateTest extends TestCase {
 	public function testKeepsEachFact(): void {
 		$copy = new SnippetCopyState(anonymisedCopy: false, verdict: null, published: true);

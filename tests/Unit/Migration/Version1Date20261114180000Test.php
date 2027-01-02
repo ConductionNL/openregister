@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable time zone to the flow timer events table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20261114180000
  */
 final class Version1Date20261114180000Test extends TestCase {
 	use SchemaTableMockTrait;

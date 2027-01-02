@@ -27,17 +27,20 @@ use OCA\OpenRegister\Kernel\Contracts\ExplicitRevealMaskerInterface;
 use OCA\OpenRegister\Kernel\Contracts\SchemaInterface;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks;
 use OCA\OpenRegister\Service\Rbac\ExplicitRevealRules;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The static reads callers outside lib/Service use, and the contract's instance form: each answers
  * what ExplicitRevealRules answers, and the instance form refuses a schema that is not a stored one.
  *
- * @covers \OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks
- * @uses   \OCA\OpenRegister\Service\Rbac\ExplicitRevealRules
  *
  * @spec openspec/specs/row-field-level-security/spec.md
  */
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasks::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 final class ExplicitRevealMasksTest extends TestCase {
 
 	private function schema(): Schema {

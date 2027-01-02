@@ -34,7 +34,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
+ * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-administrator-can-import-historic-data-in-its-own-states
  */
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStatesKeeper::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\KeepLifecycleStatesScope::class)]

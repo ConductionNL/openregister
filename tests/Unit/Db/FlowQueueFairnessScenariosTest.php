@@ -28,15 +28,17 @@ use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunQueueExpiry;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Scenarios of openspec/specs/flow-queue-fairness/spec.md, against the mapper's
  * recorded queries.
- *
- * @covers \OCA\OpenRegister\Db\FlowRunMapper
- * @covers \OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer
  */
+#[CoversClass(\OCA\OpenRegister\Db\FlowRunMapper::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunQueueExpiry::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunQueueExpirer::class)]
 final class FlowQueueFairnessScenariosTest extends TestCase {
 	use RecordsQueries;
 

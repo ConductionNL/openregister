@@ -37,7 +37,10 @@ use DateTime;
 use Exception;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\OrganisationMapperInterface;
+use OCA\OpenRegister\Event\OrganisationDeprovisioningEvent;
+use OCA\OpenRegister\Event\OrganisationSuspendedEvent;
 use OCA\OpenRegister\Service\Organisation\OrganisationLifecycleAuditor;
+use OCP\EventDispatcher\IEventDispatcher;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -70,12 +73,14 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 	 * @param TenantDirectory $directory Group and user managers for the tenant groups and admin user.
 	 * @param LoggerInterface $logger Logger
 	 * @param OrganisationLifecycleAuditor|null $auditor Writes each status change to the audit trail. Null only in legacy fixtures.
+	 * @param IEventDispatcher|null $eventDispatcher Announces suspension and deprovisioning to other apps. Null only in legacy fixtures.
 	 */
 	public function __construct(
 		private readonly OrganisationMapperInterface $organisationMapper,
 		private readonly TenantDirectory $directory,
 		private readonly LoggerInterface $logger,
 		private readonly ?OrganisationLifecycleAuditor $auditor = null,
+		private readonly ?IEventDispatcher $eventDispatcher = null,
 	) {
 	}//end __construct()
 
@@ -316,6 +321,8 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 		$result = $this->organisationMapper->update($organisation);
 		$this->auditor?->recordStatus(organisation: $result, before: $currentStatus);
 
+		$this->eventDispatcher?->dispatchTyped(new OrganisationSuspendedEvent(organisation: $result));
+
 		$this->logger->info(
 			'[TenantLifecycleService] Organisation suspended',
 			['uuid' => $organisation->getUuid()]
@@ -375,6 +382,8 @@ class TenantLifecycleService implements TenantLifecycleServiceInterface {
 
 		$result = $this->organisationMapper->update($organisation);
 		$this->auditor?->recordStatus(organisation: $result, before: $currentStatus);
+
+		$this->eventDispatcher?->dispatchTyped(new OrganisationDeprovisioningEvent(organisation: $result));
 
 		$this->logger->info(
 			'[TenantLifecycleService] Organisation deprovisioning started',

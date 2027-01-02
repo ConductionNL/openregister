@@ -46,14 +46,26 @@ use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Promotes a draft onto its published object and answers every way that can end.
- *
- * @covers \OCA\OpenRegister\Controller\Support\VersionsPromotion
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\VersionsPromotion::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DraftTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsObjectLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\DraftConflictException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\HookStoppedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\NotAuthorizedException::class)]
+#[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 class VersionsPromotionTest extends TestCase {
 	/**
 	 * @var DraftPromoter&MockObject The promoter double.

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,6 +27,7 @@
  * @e2e openspec/specs/openapi-generation/spec.md#a-withdrawn-version-says-where-to-go
  * @e2e openspec/specs/api-surface-governance/spec.md#a-responsible-disclosure-contact-is-findable
  */
+
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'

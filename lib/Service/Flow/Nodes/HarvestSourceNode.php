@@ -19,7 +19,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use UnexpectedValueException;
  * that reason; a run that finds the source's lock held ends as skipped with
  * `already-running`. The step emits one item: the run summary.
  *
- * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+ * @spec openspec/specs/data-sync-harvesting/spec.md
  */
 class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigForm, IFlowNodeTaxonomy, HarvestSourceNodeInterface {
 
@@ -88,7 +88,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 * @param IURLGenerator            $urls       Builds the icon URL.
 	 * @param FlowRunAsScope|null      $runAsScope Narrows the harvest to the run's acting identity.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	public function __construct(
 		private readonly SourceHarvesterInterface $harvester,
@@ -103,7 +103,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -115,7 +115,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getDisplayName(): string {
@@ -127,7 +127,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getDescription(): string {
@@ -139,7 +139,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getIcon(): string {
@@ -153,7 +153,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function isAvailableForScope(int $scope): bool {
@@ -165,7 +165,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function configKeys(): array {
@@ -177,7 +177,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return list<array<string, string>>
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function configForm(): array {
@@ -200,7 +200,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @throws UnexpectedValueException When no source is named.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function validateConfig(array $config): void {
@@ -219,7 +219,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @throws FlowStop When the source cannot be harvested, or another run holds it.
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 * @spec openspec/specs/flow-engine-consumer-seams/spec.md#requirement-a-contributed-node-executes-under-the-runs-acting-identity
 	 */
 	#[\Override]
@@ -258,7 +258,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getKind(): string {
@@ -270,7 +270,7 @@ class HarvestSourceNode implements ICallFlowNode, IFlowNodeConfigKeys, IFlowNode
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/app-harvest-fetchers-and-flow-node/specs/data-sync-harvesting/spec.md
+	 * @spec openspec/specs/data-sync-harvesting/spec.md
 	 */
 	#[\Override]
 	public function getCategory(): string {

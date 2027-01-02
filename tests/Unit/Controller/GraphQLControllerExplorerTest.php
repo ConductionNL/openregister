@@ -24,7 +24,6 @@
  * @link https://OpenRegister.app
  *
  * @spec openspec/specs/graphql-api/spec.md
- * @spec openspec/changes/archive/2026-12-05-api-explorer-in-the-app/tasks.md#task-1.3
  */
 
 declare(strict_types=1);

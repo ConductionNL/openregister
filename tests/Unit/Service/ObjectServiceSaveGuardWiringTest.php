@@ -22,6 +22,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Service\DateTimeNormalizer;
 use OCA\OpenRegister\Service\Object\SaveObject;
 use OCA\OpenRegister\Service\ObjectService;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -31,7 +32,7 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
-#[UsesClass(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ValidationException::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Geo\GeoJsonGeometryValidator::class)]
@@ -47,6 +48,9 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelAnnotationFold::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ClientWrite::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectUpdateOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaHydrateInput::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\TopLevelConfigurationFold::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Geo\GeoJsonCoordinateRules::class)]
 class ObjectServiceSaveGuardWiringTest extends TestCase {
 
 	/**

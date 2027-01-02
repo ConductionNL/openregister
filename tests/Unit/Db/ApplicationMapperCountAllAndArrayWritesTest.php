@@ -27,6 +27,7 @@ use OCP\IGroupManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -36,9 +37,9 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Db\ApplicationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Application::class)]
-#[UsesClass(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
-#[UsesClass(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Db\JsonFieldsTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Tenancy\TenancyServices::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ApplicationMapperServices::class)]

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Open Register Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,7 +6,7 @@
  *
  * Single source of truth mapping each manifest page's `component` (the Vue
  * page host under `src/views/**`, as registered in `src/registry.js`) to the
- * hash route `src/manifest.json` mounts it on. Specs navigate by importing the
+ * route `src/manifest.json` mounts it on. Specs navigate by importing the
  * binding rather than by repeating a bare path string.
  *
  * WHY THIS FILE EXISTS
@@ -36,10 +36,12 @@
  * the component without renaming the const silently removes that component's
  * only machine-readable coverage reference.
  *
- * ⚠️ THE ROUTER RUNS IN HASH MODE (`src/main.js`). These are hash routes: a
- * path-form deep link is rewritten by the hash router and renders the
- * DASHBOARD instead of the target page. Callers must compose them as
- * `…/apps/openregister${route}` — which every `gotoPage`/`gotoApp`/`go`
+ * ⚠️ THE ROUTER RUNS IN HISTORY MODE (`src/main.js`, `createWebHistory`). These are
+ * path routes: the browser address is `…/apps/openregister${route}`. An old
+ * hash-form link (`/apps/openregister/#/schemas/5`) is rewritten to its path
+ * once on load, but specs should use the path form directly. Callers must
+ * compose them as `…/apps/openregister${route}` — which every
+ * `gotoPage`/`gotoApp`/`go`
  * helper in this suite already does.
  */
 
@@ -82,13 +84,13 @@ export const SearchTrailIndex = '/search-trails'
 /** `src/views/logs/AuditTrailIndex.vue` — audit-trail log. */
 export const AuditTrailIndex = '/audit-trails'
 
-/** `src/views/files/FilesIndex.vue` — files surface. */
+/** The `files` manifest page (type `files`) — files surface. */
 export const FilesIndex = '/files'
 
 /** `src/views/avg/AvgIndex.vue` — AVG / GDPR surface. */
 export const AvgIndex = '/avg'
 
-/** `src/views/reports/ReportsIndex.vue` — report/dashboard list. */
+/** The shared `type: "reports"` page — report dashboards as cards. */
 export const ReportsIndex = '/reports'
 
 /** `src/views/account/MyAccount.vue` — the signed-in user's own account page. */
@@ -167,16 +169,16 @@ export function FlowRunPage(uuid: string): string {
 export const ReportView = (id: string | number): string => `/reports/${id}`
 
 /**
- * `src/views/integration/IntegrationsView.vue` — the ISOLATED integrations
- * host, which mounts one provider tab on its own rather than inside the
- * ObjectDetails sidebar. `tests/e2e/leaf-screenshots.spec.ts` drives it.
+ * The `objectDetail` page: one object, whose object sidebar shows one tab
+ * per registry provider. `tests/e2e/leaf-screenshots.spec.ts`
+ * drives it. The router runs in history mode, so the address is `/apps/openregister` + this path.
  */
-export function IntegrationsView(
+export function ObjectDetail(
 	register: string | number,
 	schema: string | number,
 	objectId: string,
 ): string {
-	return `/integrations/${register}/${schema}/${objectId}`
+	return `/objects/${register}/${schema}/${objectId}`
 }
 
 /**
@@ -184,7 +186,7 @@ export function IntegrationsView(
  * task address. Also the deep link every VTODO URL and notification button
  * carries, so the FULL-PAGE load of this route is itself a scenario:
  * `tests/e2e/task-inbox-page.spec.ts` reloads it cold and asserts the task
- * renders (not the dashboard, which is where the old hash redirect landed).
+ * renders (not the dashboard, which is where the old hash-mode redirect landed).
  */
 export const FlowTaskDetail = (uuid: string): string => `/flow-tasks/${uuid}`
 

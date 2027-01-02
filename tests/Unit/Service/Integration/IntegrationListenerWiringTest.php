@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Integration\IntegrationListenerWiring::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\CalendarEvent\CalendarLinkListenerRegistrar::class)]
 final class IntegrationListenerWiringTest extends TestCase {
 
 	public function testTheIntegrationListenersAreRegisteredFirstAndMailLinksAfterMail(): void {

@@ -38,7 +38,7 @@ final class JsonReportWriterTest extends TestCase {
 	 * @return array<string, string>
 	 */
 	private function dashboard(): array {
-		return ['titel' => 'Jaarcijfers 2026', 'beschrijving' => 'Per kanaal', 'category' => 'Gemeente Voorbeeld', 'generated' => '2026-12-25T10:00:00+00:00'];
+		return ['title' => 'Jaarcijfers 2026', 'description' => 'Per kanaal', 'category' => 'Gemeente Voorbeeld', 'generated' => '2026-12-25T10:00:00+00:00'];
 	}
 
 	/**
@@ -90,5 +90,25 @@ final class JsonReportWriterTest extends TestCase {
 		$this->assertSame('Annual figures', $document['title']);
 		$this->assertSame('', $document['description']);
 		$this->assertSame(['key' => '', 'title' => 'Empty', 'period' => '', 'type' => 'total', 'groups' => []], $document['sections'][0]);
+	}
+
+	/**
+	 * A comparison block says which comparison it is; the block of the requested period does not.
+	 *
+	 * @return void
+	 */
+	public function testAComparisonBlockNamesItsComparison(): void {
+		$sections = [
+			['widget' => ['key' => 'result', 'title' => 'Result', 'subtitle' => '2026', 'type' => 'total'], 'data' => ['groups' => []]],
+			[
+				'widget' => ['key' => 'result', 'title' => 'Result', 'subtitle' => '2025', 'type' => 'total', 'comparison' => 'previous-year'],
+				'data'   => ['groups' => []],
+			],
+		];
+
+		$document = json_decode((new JsonReportWriter())->write($this->dashboard(), $sections), true, 512, JSON_THROW_ON_ERROR);
+
+		$this->assertArrayNotHasKey('comparison', $document['sections'][0]);
+		$this->assertSame('previous-year', $document['sections'][1]['comparison']);
 	}
 }

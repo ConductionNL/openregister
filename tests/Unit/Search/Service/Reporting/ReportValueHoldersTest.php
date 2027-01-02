@@ -34,12 +34,16 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportWriters;
 use OCA\OpenRegister\Search\Service\Reporting\SheetHeading;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportWriters::class)]
 #[CoversClass(ReportContent::class)]
 #[CoversClass(ReportWidgetEntry::class)]
 #[CoversClass(SheetHeading::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\JsonReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
 class ReportValueHoldersTest extends TestCase {
 
 	public function testTheWritersBundleKeepsEachWriterAndDefaultsTheJsonOne(): void {
@@ -59,9 +63,9 @@ class ReportValueHoldersTest extends TestCase {
 
 	public function testContentKeepsTheDashboardAndItsResolvedWidgets(): void {
 		$widgets = [['widget' => ['title' => 'Cases'], 'data' => ['groups' => []]], ['widget' => ['title' => 'Empty'], 'data' => null]];
-		$content = new ReportContent(['titel' => 'Report 2026'], $widgets);
+		$content = new ReportContent(['title' => 'Report 2026'], $widgets);
 
-		$this->assertSame(['titel' => 'Report 2026'], $content->dashboard);
+		$this->assertSame(['title' => 'Report 2026'], $content->dashboard);
 		$this->assertSame($widgets, $content->resolvedWidgets);
 	}//end testContentKeepsTheDashboardAndItsResolvedWidgets()
 

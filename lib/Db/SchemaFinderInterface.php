@@ -80,9 +80,26 @@ interface SchemaFinderInterface {
 	 * @psalm-return list<Schema>
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
+	 *
+	 * @deprecated Since this release; removed in the next major. Call slugMatches() with a ListQuery and the tenancy flag instead.
 	 */
 	public function findBySlug(
 		string $slug, ListQuery|int|null $query = null, bool|int $_rbac = true, bool $_multitenancy = true,
 		bool $positionalTenancy = true, int $limit = 10, int $offset = 0
 	): array;
+
+	/**
+	 * The schemas with this slug on the query's page; on an empty first page, the ones renamed away from it.
+	 *
+	 * @param string    $slug         The slug to search for.
+	 * @param ListQuery $query        The page: its limit and offset.
+	 * @param bool      $multitenancy Whether the organisation filter applies.
+	 *
+	 * @return list<Schema>
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The tenancy flag controls security filtering, as on findBySlug().
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-a-former-slug-keeps-answering-and-says-where-to-go
+	 */
+	public function slugMatches(string $slug, ListQuery $query, bool $multitenancy): array;
 }//end interface

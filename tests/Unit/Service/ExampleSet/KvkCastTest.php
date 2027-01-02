@@ -22,7 +22,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\ExampleSet;
 
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope;
-use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople;
+use OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals;
 use OCA\OpenRegister\Service\ExampleSet\ExampleSetValues;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -32,6 +32,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetValues::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetFillScope::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeople::class)]
+#[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetPeopleRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\CastOrganisationsRun::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinks::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetAccessLinkMint::class)]
@@ -94,6 +95,9 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\ExampleSet\ExampleSetTimelineEntries::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ExampleSet\ExampleSetViews::class)]
 #[UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetChangeResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEntryCompleteness::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetEventIcs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\ExampleSet\ExampleSetSeedShape::class)]
 class KvkCastTest extends ExampleSetTestCase {
 
 	/**
@@ -135,7 +139,7 @@ class KvkCastTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-team-today-roster/specs/example-sets/spec.md#requirement-the-kvk-cast-carries-the-team-lines-of-board-team-vandaag
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-kvk-cast-carries-the-team-lines-of-board-team-vandaag
 	 */
 	public function testTheCastCarriesTheTeamTodayLines(): void {
 		$people = $this->plan()['cast']['people'];
@@ -163,7 +167,7 @@ class KvkCastTest extends ExampleSetTestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/kvk-set-carries-bag-addresses/specs/example-sets/spec.md#requirement-the-kvk-set-carries-the-bag-addresses-of-its-registration-story
+	 * @spec openspec/specs/example-sets/spec.md#requirement-the-kvk-set-carries-the-bag-addresses-of-its-registration-story
 	 */
 	public function testTheSetCarriesTheBagAddressesAndTheirOtherBusinesses(): void {
 		$file    = json_decode((string) file_get_contents(__DIR__.'/../../../../lib/Settings/example-sets/kvk.json'), true);
@@ -200,7 +204,7 @@ class KvkCastTest extends ExampleSetTestCase {
 		foreach ($plan['cast']['people'] as $key => $person) {
 			$this->assertStringEndsWith('.example', $person['email'], $key);
 			if (isset($person['bsn']) === true) {
-				$this->assertTrue(ExampleSetPeople::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
+				$this->assertTrue(ExampleSetPeopleRefusals::passesElevenTest(bsn: $person['bsn']), $key.' '.$person['bsn']);
 				$this->assertStringStartsWith('999997', $person['bsn'], $key);
 			}
 		}

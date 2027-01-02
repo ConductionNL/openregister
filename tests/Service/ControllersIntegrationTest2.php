@@ -1850,7 +1850,7 @@ class ControllersIntegrationTest2 extends TestCase {
 			\OC::$server->get(IUserSession::class),
 			// phpcs:ignore CustomSniffs.Nextcloud.NoServiceLocator.GlobalContainerLookup -- this helper wires the real container services, as every argument above does.
 			\OC::$server->get(IGroupManager::class),
-			$this->createMock(originalClassName: \OCA\OpenRegister\Service\OrganisationUsageService::class)
+			$this->createMock(type: \OCA\OpenRegister\Service\OrganisationUsageService::class)
 		);
 	}//end buildOrganisationController()
 
@@ -1989,7 +1989,7 @@ class ControllersIntegrationTest2 extends TestCase {
 			\OC::$server->get(VectorizationService::class),
 			$this->logger,
 			new \OCA\OpenRegister\Service\Connection\ConnectionReporter(
-				eventDispatcher: $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class),
+				eventDispatcher: $this->createMock(type: \OCP\EventDispatcher\IEventDispatcher::class),
 				logger: $this->logger
 			)
 		);
@@ -2022,10 +2022,10 @@ class ControllersIntegrationTest2 extends TestCase {
 			$this->request,
 			$this->appConfig,
 			\OC::$server->get(SettingsService::class),
-			$this->createMock(originalClassName: \OCP\Http\Client\IClientService::class),
+			$this->createMock(type: \OCP\Http\Client\IClientService::class),
 			$this->logger,
 			new \OCA\OpenRegister\Service\Connection\ConnectionReporter(
-				eventDispatcher: $this->createMock(originalClassName: \OCP\EventDispatcher\IEventDispatcher::class),
+				eventDispatcher: $this->createMock(type: \OCP\EventDispatcher\IEventDispatcher::class),
 				logger: $this->logger
 			)
 		);

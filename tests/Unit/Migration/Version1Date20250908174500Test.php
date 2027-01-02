@@ -17,8 +17,6 @@ use RuntimeException;
 /**
  * The unique uuid index on objects.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20250908174500
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20250908174500Test extends TestCase {

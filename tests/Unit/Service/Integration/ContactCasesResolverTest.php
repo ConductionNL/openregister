@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use RuntimeException;
 /**
  * The resolution behind the cases panel.
  *
- * @spec openspec/changes/archive/2026-12-06-contacts-leaf-cases-panel/specs/integration-contacts/spec.md
+ * @spec openspec/specs/integration-contacts/spec.md
  */
 class ContactCasesResolverTest extends TestCase {
 
@@ -84,7 +84,7 @@ class ContactCasesResolverTest extends TestCase {
 		$this->assertSame('Zaak A', $row['title']);
 		$this->assertSame('open', $row['status']);
 		$this->assertSame('gemachtigde', $row['role']);
-		$this->assertSame(0, $panel['unreadable']);
+		$this->assertArrayNotHasKey('unreadable', $panel);
 	}//end testAReadableLinkBecomesARowWithItsTitleAndStatus()
 
 	public function testAnObjectThatReadsBackEmptyIsCountedNotDropped(): void {
@@ -93,12 +93,12 @@ class ContactCasesResolverTest extends TestCase {
 			static fn (string $r, string $s, string $u): ?array => ($u === 'obj-1' ? ['title' => 'Zaak A'] : null)
 		);
 
-		$this->assertSame(2, $panel['total'], 'the reader is told there are two links');
-		$this->assertSame(1, $panel['unreadable']);
+		$this->assertSame(1, $panel['total'], 'only the readable link is counted');
+		$this->assertArrayNotHasKey('unreadable', $panel);
 		$this->assertSame(1, $panel['groups'][0]['count']);
 	}//end testAnObjectThatReadsBackEmptyIsCountedNotDropped()
 
-	public function testAReadThatThrewIsCountedAndLoggedRatherThanFatal(): void {
+	public function testAReadThatThrewIsLeftOutAndLoggedRatherThanFatal(): void {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
@@ -111,9 +111,9 @@ class ContactCasesResolverTest extends TestCase {
 			}
 		);
 
-		$this->assertSame(1, $panel['unreadable']);
-		$this->assertSame(1, $panel['total']);
-	}//end testAReadThatThrewIsCountedAndLoggedRatherThanFatal()
+		$this->assertArrayNotHasKey('unreadable', $panel);
+		$this->assertSame(0, $panel['total']);
+	}//end testAReadThatThrewIsLeftOutAndLoggedRatherThanFatal()
 
 	public function testTheNumberOfReadsIsBoundedAndTheCutIsDeclared(): void {
 		$links = [];
@@ -167,6 +167,6 @@ class ContactCasesResolverTest extends TestCase {
 		);
 
 		$this->assertSame(0, $reads, 'a link naming no object has nothing to read');
-		$this->assertSame(1, $panel['unreadable']);
+		$this->assertSame(0, $panel['total']);
 	}//end testALinkWithNoObjectIsNeverRead()
 }//end class

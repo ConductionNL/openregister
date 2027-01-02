@@ -28,11 +28,12 @@ namespace OCA\OpenRegister\Tests\Unit\Files\Service\File;
 use OCA\OpenRegister\Files\Service\File\PlaceholderIdTranslator;
 use OCA\OpenRegister\Files\Service\File\PlaceholderLookup;
 use OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Files\Service\File\PlaceholderLookup
- */
+#[CoversClass(\OCA\OpenRegister\Files\Service\File\PlaceholderLookup::class)]
+#[UsesClass(\OCA\OpenRegister\Files\Service\File\PlaceholderStoredRows::class)]
 class PlaceholderLookupTest extends TestCase
 {
     private function lookup(array $skipped=[], array $rows=[], array $grounds=[], array $forms=[]): PlaceholderLookup

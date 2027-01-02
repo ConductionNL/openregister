@@ -87,12 +87,14 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowExecution::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowLocatorStores::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\FlowRunQueueOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\RegisterNotFoundException::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\Objects\QuietWrites::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowSubjectLookup::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowTriggerFilter::class)]
 class FlowTriggerIdSlugMatchTest extends TestCase {
 
 	/**

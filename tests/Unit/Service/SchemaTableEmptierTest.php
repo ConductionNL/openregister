@@ -89,7 +89,10 @@ class SchemaTableEmptierTest extends TestCase {
 
 		$stores = new SchemaDeletionStores(
 			objects: new SchemaObjectPorts(tables: $this->tables, reader: $this->tables, access: new FileGuardOnlyAccess()),
-			definitions: new SchemaDefinitionMappers(registerMapper: $this->createMock(RegisterMapper::class), schemaMapper: $this->createMock(SchemaMapper::class)),
+			definitions: new SchemaDefinitionMappers(
+				registerMapper: $this->createMock(RegisterMapper::class),
+				schemaMapper: $this->createMock(SchemaMapper::class)
+			),
 			auditTrailMapper: $this->audit
 		);
 

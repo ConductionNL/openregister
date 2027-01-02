@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlertDeclarations::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ViewEditApplier::class)]
 #[UsesClass(\OCA\OpenRegister\Search\Service\ViewPresentationRules::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Search\Controller\Support\ViewWrites::class)]
 class ViewUpdateJudgedByChangeTest extends TestCase {
 
 	private const SHARES = [['group' => 'sales', 'mode' => 'write'], ['group' => 'audit', 'mode' => 'read']];

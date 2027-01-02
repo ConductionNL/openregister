@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * One webhook call keeps its token, path, body and headers as given.
  *
- * @spec openspec/changes/archive/2026-12-05-flow-calendar-and-webhook-triggers/tasks.md#2-incoming-webhook-trigger
+ * @spec openspec/specs/flow-engine/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\FlowWebhookCall::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Flow\Nodes\WebhookTriggerOptions::class)]

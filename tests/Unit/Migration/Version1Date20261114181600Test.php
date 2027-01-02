@@ -12,7 +12,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/generated-identifier/specs/computed-fields/spec.md
+ * @spec openspec/specs/computed-fields/spec.md
  */
 
 declare(strict_types=1);
@@ -23,13 +23,11 @@ use OCA\OpenRegister\Migration\Version1Date20261114181600;
 use OCA\OpenRegister\Tests\Support\SchemaTableMockTrait;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The migration over a mocked schema.
  */
-#[CoversClass(Version1Date20261114181600::class)]
 class Version1Date20261114181600Test extends TestCase {
 	use SchemaTableMockTrait;
 

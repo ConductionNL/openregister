@@ -20,7 +20,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 /**
  * The run of recording one accepted object: marked, audited and proven.
  *
- * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+ * @spec openspec/specs/edepot-proof-of-transfer/spec.md
  */
 final class ObjectConfirmation {
 	/**
@@ -43,7 +43,7 @@ final class ObjectConfirmation {
 	 * @param array<string, mixed> $result  The per-object transport result.
 	 * @param TransferContext      $context The delivery the object was confirmed in.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 */
 	public function __construct(
 		public readonly ObjectEntity $object,
@@ -58,7 +58,7 @@ final class ObjectConfirmation {
 	 *
 	 * @return string The reference.
 	 *
-	 * @spec openspec/changes/archival-transfer-hardening/specs/edepot-proof-of-transfer/spec.md
+	 * @spec openspec/specs/edepot-proof-of-transfer/spec.md
 	 */
 	public function reference(): string {
 		return ($this->result['reference'] ?? '');

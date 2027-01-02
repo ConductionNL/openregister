@@ -115,4 +115,20 @@ class FlowRunStepOrderingMapperTest extends TestCase {
 		$this->assertSame(['a' => []], $run->getPlaceItems());
 		$this->assertSame(2, $run->jsonSerialize()['firings']);
 	}//end testLockByUuidReadsForUpdate()
+
+	/**
+	 * SQLite has no FOR UPDATE: the run is read plainly inside the transaction there, so a flow run works on SQLite.
+	 *
+	 * @spec openspec/changes/flow-engine-sync-readiness/tasks.md#task-1.10
+	 *
+	 * @return void
+	 */
+	public function testLockByUuidOnSqliteReadsWithoutForUpdate(): void {
+		$this->db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
+		$this->rows = [['id' => 9, 'uuid' => 'r', 'flow_id' => 'f', 'status' => 'running', 'marking' => json_encode(['a' => 1]), 'firings' => 2, 'place_items' => json_encode(['a' => []])]];
+		$run = (new FlowRunMapper($this->db))->lockByUuid(uuid: 'r');
+
+		$this->assertNotContains('forUpdate', array_column($this->calls, 0));
+		$this->assertSame('r', $run->getUuid());
+	}//end testLockByUuidOnSqliteReadsWithoutForUpdate()
 }//end class

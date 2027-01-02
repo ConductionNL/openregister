@@ -109,9 +109,9 @@ class ConditionMatcherResolutionGoldenTest extends TestCase {
 		if ($withResolver === true) {
 			$resolver = $this->createMock(MemberOfResolver::class);
 			$resolver->method('resolveOperators')->willReturnCallback(
-				static fn (array $operators, ?string $userId, callable $resolveSibling): ?array => [
-					'$in' => ['m-' . ($userId ?? 'anon')],
-					'siblings' => array_map($resolveSibling, array_diff_key($operators, [MemberOfResolver::OPERATOR => true])),
+				static fn (array $operators, array $caller): ?array => [
+					'$in' => ['m-' . ($caller['userId'] ?? 'anon')],
+					'siblings' => array_map($caller['resolveSibling'], array_diff_key($operators, [MemberOfResolver::OPERATOR => true])),
 				]
 			);
 		}

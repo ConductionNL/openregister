@@ -28,7 +28,6 @@ use OCA\OpenRegister\Db\EntityRelationMapper;
 use OCA\OpenRegister\Db\GdprEntity;
 use OCA\OpenRegister\Db\GdprEntityMapper;
 use OCA\OpenRegister\Exception\ManualEntityException;
-use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
@@ -127,8 +126,7 @@ class ManualEntityServiceTest extends TestCase {
 			catalogue: new ManualEntityCatalogue(
 				gdprEntityMapper: $this->gdprMapper,
 				entityRelationMapper: $this->relationMapper,
-				chunkMapper: $this->chunkMapper,
-				matcher: new ChunkTextMatcher()
+				chunkMapper: $this->chunkMapper
 			),
 			recording: new ManualEntityRecording(
 				auditTrailMapper: $this->auditMapper,
@@ -265,7 +263,7 @@ class ManualEntityServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-detection-knows-the-person/tasks.md#task-2.3
+	 * @spec openspec/specs/person-aware-detection/spec.md
 	 */
 	public function testAMarkedPersonGetsACapacitySuggestion(): void {
 		$rows = $this->markWithCapacity(type: 'PERSON', value: 'Pieter de Vries', text: 'Getekend, Pieter de Vries, wethouder van Zuiddrecht.');
@@ -306,8 +304,7 @@ class ManualEntityServiceTest extends TestCase {
 			catalogue: new ManualEntityCatalogue(
 				gdprEntityMapper: $this->gdprMapper,
 				entityRelationMapper: $this->relationMapper,
-				chunkMapper: $this->chunkMapper,
-				matcher: new ChunkTextMatcher()
+				chunkMapper: $this->chunkMapper
 			),
 			recording: new ManualEntityRecording(auditTrailMapper: $this->auditMapper, rootFolder: $this->rootFolder, db: $this->db),
 			context: new ManualEntityContext(logger: $this->logger, personCapacity: new PersonCapacity())

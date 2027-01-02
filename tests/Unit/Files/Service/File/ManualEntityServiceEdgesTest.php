@@ -31,7 +31,6 @@ use OCA\OpenRegister\Exception\ChunkMatcherException;
 use OCA\OpenRegister\Exception\ManualEntityException;
 use OCA\OpenRegister\Files\Db\Chunk;
 use OCA\OpenRegister\Files\Db\ChunkMapper;
-use OCA\OpenRegister\Files\Service\File\ChunkTextMatcher;
 use OCA\OpenRegister\Files\Service\File\ManualEntityCatalogue;
 use OCA\OpenRegister\Files\Service\File\ManualEntityContext;
 use OCA\OpenRegister\Files\Service\File\ManualEntityRecording;
@@ -78,6 +77,14 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Decision\ReviewPolicyFileOwners::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ChunkMatcherException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityContext::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\FileChunkMatches::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityAuditRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityCatalogueEntry::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityChunkMatches::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityFileAccess::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityRelationRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Files\Service\File\ManualEntityWrite::class)]
 class ManualEntityServiceEdgesTest extends TestCase {
 
 	/**
@@ -146,8 +153,7 @@ class ManualEntityServiceEdgesTest extends TestCase {
 			catalogue: new ManualEntityCatalogue(
 				gdprEntityMapper: $this->gdprMapper,
 				entityRelationMapper: $this->relationMapper,
-				chunkMapper: $this->chunkMapper,
-				matcher: new ChunkTextMatcher()
+				chunkMapper: $this->chunkMapper
 			),
 			recording: new ManualEntityRecording(
 				auditTrailMapper: $audit,

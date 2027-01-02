@@ -14,15 +14,15 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Flow\Principal;
 
 use OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The agent principal: an agent id resolves to that user id when the user
  * exists, trimmed, and to nobody otherwise.
- *
- * @covers \OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver
  */
+#[CoversClass(\OCA\OpenRegister\Service\Flow\Principal\AgentPrincipalResolver::class)]
 class AgentPrincipalResolverTest extends TestCase {
 
 	/**

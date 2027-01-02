@@ -39,14 +39,21 @@ use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Service\Sharing\AccessLinkServiceInterface;
 use OCA\OpenRegister\Service\Sharing\LinkMintRequest;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Mints a preview link for a draft and fills the schema's preview URL with it.
- *
- * @covers \OCA\OpenRegister\Controller\Support\VersionsPreview
  */
+#[CoversClass(\OCA\OpenRegister\Controller\Support\VersionsPreview::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\DraftTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsControllerServices::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\VersionsTarget::class)]
+#[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
+#[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 class VersionsPreviewTest extends TestCase {
 	/**
 	 * @var AccessLinkServiceInterface&MockObject The links double.

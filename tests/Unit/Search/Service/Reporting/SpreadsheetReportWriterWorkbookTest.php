@@ -26,13 +26,15 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Reads the xlsx workbook SpreadsheetReportWriter writes back: the overview, one sheet per widget and their tables.
- *
- * @covers \OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter
  */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter::class)]
+#[UsesClass(\OCA\OpenRegister\Search\Service\Reporting\ReportContent::class)]
 final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 
 	/**
@@ -60,7 +62,7 @@ final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 	 */
 	public function testOverviewListsTheDashboardAndEveryWidget(): void {
 		$content = new ReportContent(
-			['titel' => 'Jaarcijfers 2026', 'beschrijving' => 'Per kanaal', 'category' => 'Gemeente Voorbeeld'],
+			['title' => 'Jaarcijfers 2026', 'description' => 'Per kanaal', 'category' => 'Gemeente Voorbeeld'],
 			[
 				[
 					'widget' => [
@@ -105,7 +107,7 @@ final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnresolvedWidgetSaysSo(): void {
-		$workbook = $this->roundTrip(new ReportContent(['titel' => 'T'], [['widget' => ['title' => 'Stuk'], 'data' => null]]));
+		$workbook = $this->roundTrip(new ReportContent(['title' => 'T'], [['widget' => ['title' => 'Stuk'], 'data' => null]]));
 		$sheet    = $workbook->getSheetByName('Stuk');
 
 		$this->assertNotNull($sheet);
@@ -120,7 +122,7 @@ final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 	public function testSheetTitlesAreMadeSafe(): void {
 		$workbook = $this->roundTrip(
 			new ReportContent(
-				['titel' => 'T'],
+				['title' => 'T'],
 				[
 					['widget' => ['title' => 'A/B:C?D*[E]'], 'data' => []],
 					['widget' => ['title' => str_repeat('x', 40)], 'data' => []],
@@ -140,7 +142,7 @@ final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 	public function testScalarDataBecomesAMetricValueTable(): void {
 		$data     = ['sum' => '12.5', 'count' => 3, 'avg' => null, 'name' => 'Totaal'];
 		$widget   = ['title' => 'Som', 'subtitle' => 'Alle jaren'];
-		$workbook = $this->roundTrip(new ReportContent(['titel' => 'T'], [['widget' => $widget, 'data' => $data]]));
+		$workbook = $this->roundTrip(new ReportContent(['title' => 'T'], [['widget' => $widget, 'data' => $data]]));
 		$sheet    = $workbook->getSheetByName('Som');
 
 		$this->assertSame('Alle jaren', $sheet->getCell('A2')->getValue());
@@ -163,7 +165,7 @@ final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 	public function testGroupedDataBecomesAKeyValueTableWithTheForecastNote(): void {
 		$workbook = $this->roundTrip(
 			new ReportContent(
-				['titel' => 'T'],
+				['title' => 'T'],
 				[
 					[
 						'widget' => ['title' => 'Regio'],
@@ -196,7 +198,7 @@ final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 	 */
 	public function testNamedColumnTableIsWrittenHeaderFirst(): void {
 		$table    = ['columns' => ['Onderwerp', 'Aantal', 'Toelichting'], 'rows' => [['Besluit', '4', null], ['Overig', 9, 'x']]];
-		$workbook = $this->roundTrip(new ReportContent(['titel' => 'T'], [['widget' => ['title' => 'Woo'], 'data' => ['table' => $table]]]));
+		$workbook = $this->roundTrip(new ReportContent(['title' => 'T'], [['widget' => ['title' => 'Woo'], 'data' => ['table' => $table]]]));
 		$sheet = $workbook->getSheetByName('Woo');
 
 		$this->assertSame('Onderwerp', $sheet->getCell('A4')->getValue());
@@ -214,7 +216,7 @@ final class SpreadsheetReportWriterWorkbookTest extends TestCase {
 	 * @return void
 	 */
 	public function testCsvCarriesTheOverviewAndAnUnknownFormatIsAWorkbook(): void {
-		$content = new ReportContent(['titel' => 'Jaarcijfers 2026'], []);
+		$content = new ReportContent(['title' => 'Jaarcijfers 2026'], []);
 		$writer  = new SpreadsheetReportWriter();
 
 		$this->assertStringContainsString('Jaarcijfers 2026', $writer->write($content, 'csv'));

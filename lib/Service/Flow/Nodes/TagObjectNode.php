@@ -311,23 +311,23 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function execute(FlowNodeCall $call): array {
-		$items = $call->items;
 		// An empty firing tags nothing and needs no identity: after a route,
 		// the un-taken branch's steps still fire with zero items.
-		if ($items === []) {
-			return $items;
+		if ($call->items === []) {
+			return $call->items;
 		}
 
 		$this->validateConfig(config: $call->config);
-		$changes = $this->changesFor(items: $items, config: $call->config);
+		$changes = $this->changesFor(items: $call->items, config: $call->config);
 		$actor = $this->actingUser(context: $call->context);
 		$this->ports->objects->runAs($actor, function () use ($changes, $call, $actor): void {
 			foreach ($changes as $change) {
-				$this->apply(change: $change, config: $call->config, actor: $actor);
+				$this->requireUpdate(uuid: $change['uuid'], actor: $actor);
+				$this->apply(change: $change, config: $call->config);
 			}
 		});
 
-		return $items;
+		return $call->items;
 	}//end execute()
 
 	/**
@@ -461,19 +461,16 @@ class TagObjectNode implements IFlowNode, IFlowNodeConfigKeys, IFlowNodeConfigFo
 	}//end actingUid()
 
 	/**
-	 * Check the update right on one object and add or remove its tag.
+	 * Add or remove the tag on one object whose update right was checked.
 	 *
 	 * @param array{uuid: string, tag: string} $change The object and the tag.
 	 * @param array                            $config The step configuration.
-	 * @param IUser                            $actor  The run identity.
 	 *
 	 * @return void
 	 *
-	 * @throws RuntimeException When the object cannot be loaded, may not be updated, or tagged.
+	 * @throws RuntimeException When the tag cannot be added.
 	 */
-	private function apply(array $change, array $config, IUser $actor): void {
-		$this->requireUpdate(uuid: $change['uuid'], actor: $actor);
-
+	private function apply(array $change, array $config): void {
 		// Nothing to do is not an error: no tag is assigned or unassigned, so
 		// no tag event is raised and a tag-triggered flow cannot loop on itself.
 		$hasTag = $this->tags->hasObjectTag(objectUuid: $change['uuid'], tagName: $change['tag']);

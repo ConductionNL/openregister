@@ -53,6 +53,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkBatchWriter::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkRefusals::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\BulkSaveResponses::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkSchemaGate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkTableDeletion::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Controller\Support\BulkTableIds::class)]
 class BulkControllerWholeTableDeleteTest extends TestCase {
 
 	/**
@@ -132,13 +135,13 @@ class BulkControllerWholeTableDeleteTest extends TestCase {
 	}//end routes()
 
 	#[DataProvider('routes')]
-	public function testAManagerWhoIsNoAdministratorIsRefused(callable $route): void {
+	public function testAManagerWhoIsNoAdministratorIsRefused(callable $route, string $door): void {
 		$this->assertSame(403, $route($this->controller('mallory'))->getStatus());
 		$this->assertSame([], $this->deletes);
 	}
 
 	#[DataProvider('routes')]
-	public function testACallerWithoutASessionIsRefused(callable $route): void {
+	public function testACallerWithoutASessionIsRefused(callable $route, string $door): void {
 		$this->assertSame(403, $route($this->controller(null))->getStatus());
 		$this->assertSame([], $this->deletes);
 	}

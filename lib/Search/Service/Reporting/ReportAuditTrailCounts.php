@@ -46,7 +46,7 @@ class ReportAuditTrailCounts {
 	 *
 	 * @var array<int, string>
 	 */
-	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause'];
+	public const GROUP_FIELDS = ['action', 'user', 'userName', 'register', 'schema', 'object', 'objectUuid', 'cause', 'purpose'];
 
 	/**
 	 * Constructor.
@@ -173,8 +173,38 @@ class ReportAuditTrailCounts {
 			);
 		}
 
+		if ($field === 'purpose') {
+			return static fn (array $entry): string => self::purposeOf(entry: $entry);
+		}
+
 		return static fn (array $entry): string => (string)($entry[$field] ?? '');
 	}//end groupKey()
+
+	/**
+	 * The purpose an entry was written under, or `null` when nobody declared one.
+	 *
+	 * The entry carries the sealed copy in its result summary; the purpose column is the indexed
+	 * projection of that value and stays outside the entry's canonical form. An unattributed entry
+	 * counts under the key `null` instead of being left out, so the report cannot say that
+	 * doelbinding is complete when it is not.
+	 *
+	 * @param array<string, mixed> $entry A readable audit trail entry.
+	 *
+	 * @return string The purpose code, or `null`.
+	 */
+	private static function purposeOf(array $entry): string {
+		$purpose = ($entry['purpose'] ?? null);
+		$summary = ($entry['resultSummary'] ?? null);
+		if ($purpose === null && is_array($summary) === true) {
+			$purpose = ($summary['purpose'] ?? null);
+		}
+
+		if (is_string($purpose) === true && $purpose !== '') {
+			return $purpose;
+		}
+
+		return 'null';
+	}//end purposeOf()
 
 	/**
 	 * The groups a section answers with, from the counts per key.
@@ -223,16 +253,8 @@ class ReportAuditTrailCounts {
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function ranked(ReportSectionRun $run, array $counts): array {
-		$groups = [];
-		foreach ($counts as $key => $value) {
-			$groups[] = ['key' => (string)$key, 'value' => $value];
-		}
-
 		// Largest first, then by key, so a report reads the same on every render.
-		usort(
-			$groups,
-			static fn (array $left, array $right): int => [$right['value'], $left['key']] <=> [$left['value'], $right['key']]
-		);
+		$groups = (new ReportRankedGroups())->fromCounts(counts: $counts);
 
 		return self::shaped(run: $run, groups: $groups);
 	}//end ranked()

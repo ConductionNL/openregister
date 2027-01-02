@@ -34,14 +34,16 @@ use OCP\Files\Mount\IMountManager;
 use OCP\Files\Mount\IMountPoint;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A sharer view just opened is mounted for its holder within the request.
- *
- * @covers \OCA\OpenRegister\Service\Rbac\SharerViewMount
  */
+#[CoversClass(\OCA\OpenRegister\Service\Rbac\SharerViewMount::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\MountRefresh::class)]
 class SharerViewMountTest extends TestCase {
 
 	/**

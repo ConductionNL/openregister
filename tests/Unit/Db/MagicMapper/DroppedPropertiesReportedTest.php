@@ -15,7 +15,7 @@
  *
  * @link https://www.OpenRegister.nl
  *
- * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md
+ * @spec openspec/specs/object-save-semantics/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Psr\Log\NullLogger;
 /**
  * Dropped properties: the warning, `@self.droppedProperties`, the bulk result list, and bulk row shapes.
  *
- * @spec openspec/changes/portable-flows/specs/object-save-semantics/spec.md
+ * @spec openspec/specs/object-save-semantics/spec.md
  */
 final class DroppedPropertiesReportedTest extends TestCase {
 

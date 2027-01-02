@@ -34,17 +34,18 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\Files\File;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\ISystemTagObjectMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 
 /**
  * Both holders are registered, built from the container, and leave FileService unresolved until used.
- *
- * @covers \OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar
- * @uses   \OCA\OpenRegister\Service\Object\DeferredFileAccess
- * @uses   \OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices
- * @uses   \OCA\OpenRegister\Service\Object\RenderFileSources
  */
+#[UsesClass(\OCA\OpenRegister\Service\Object\DeferredFileAccess::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\Collaborators\ObjectStorageServices::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\RenderFileSources::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DeferredFileAccessRegistrar::class)]
 final class DeferredFileAccessRegistrarTest extends TestCase {
 
 	/**
@@ -70,13 +71,13 @@ final class DeferredFileAccessRegistrarTest extends TestCase {
 		parent::setUp();
 
 		$this->services = [
-			CacheHandlerInterface::class         => $this->createMock(originalClassName: CacheHandlerInterface::class),
-			ObjectSourceRegistryInterface::class => $this->createMock(originalClassName: ObjectSourceRegistryInterface::class),
-			ObjectFileRecordsInterface::class    => $this->createMock(originalClassName: ObjectFileRecordsInterface::class),
-			ISystemTagManager::class             => $this->createMock(originalClassName: ISystemTagManager::class),
-			ISystemTagObjectMapper::class        => $this->createMock(originalClassName: ISystemTagObjectMapper::class),
-			ObjectFolderAccessInterface::class   => $this->createMock(originalClassName: ObjectFolderAccessInterface::class),
-			FileNodeLookupInterface::class       => $this->createMock(originalClassName: FileNodeLookupInterface::class),
+			CacheHandlerInterface::class         => $this->createMock(type: CacheHandlerInterface::class),
+			ObjectSourceRegistryInterface::class => $this->createMock(type: ObjectSourceRegistryInterface::class),
+			ObjectFileRecordsInterface::class    => $this->createMock(type: ObjectFileRecordsInterface::class),
+			ISystemTagManager::class             => $this->createMock(type: ISystemTagManager::class),
+			ISystemTagObjectMapper::class        => $this->createMock(type: ISystemTagObjectMapper::class),
+			ObjectFolderAccessInterface::class   => $this->createMock(type: ObjectFolderAccessInterface::class),
+			FileNodeLookupInterface::class       => $this->createMock(type: FileNodeLookupInterface::class),
 		];
 		$this->asked    = [];
 	}
@@ -88,7 +89,7 @@ final class DeferredFileAccessRegistrarTest extends TestCase {
 	 */
 	public function testRegisterBindsBothHolders(): void {
 		$factories = [];
-		$context   = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context   = $this->createMock(type: IRegistrationContext::class);
 		$context->expects($this->exactly(count: 2))
 			->method(constraint: 'registerService')
 			->willReturnCallback(
@@ -139,7 +140,7 @@ final class DeferredFileAccessRegistrarTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderFilesLookupResolvesOnFirstUse(): void {
-		$file = $this->createMock(originalClassName: File::class);
+		$file = $this->createMock(type: File::class);
 		$this->services[FileNodeLookupInterface::class]->expects($this->once())
 			->method(constraint: 'getFileById')
 			->with(42)

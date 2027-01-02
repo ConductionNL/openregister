@@ -313,10 +313,10 @@
     },
     "nothing": {
         "no expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: nothing to change."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: nothing to change."
         },
         "expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: nothing to change."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: nothing to change."
         }
     },
     "null title": {
@@ -349,10 +349,10 @@
     },
     "numeric unknown": {
         "no expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: 0."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: 0."
         },
         "expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: 0."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: 0."
         }
     },
     "priority alias": {
@@ -445,18 +445,18 @@
     },
     "unknown only": {
         "no expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: status."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: status."
         },
         "expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: status."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: status."
         }
     },
     "unknown with known": {
         "no expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: owner, status."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: owner, status."
         },
         "expiry": {
-            "refused": "An edit changes one or more of title, description, dueAt, priority; refused: owner, status."
+            "refused": "An edit changes one or more of title, description, dueAt, priority, metadata; refused: owner, status."
         }
     }
 }

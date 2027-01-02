@@ -29,6 +29,7 @@ use OCA\OpenRegister\Db\FlowActivityWindow;
 use OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary;
 use OCA\OpenRegister\Db\FlowRun;
 use OCA\OpenRegister\Db\FlowRunFilter;
+use OCA\OpenRegister\Db\FlowRunFlows;
 use OCA\OpenRegister\Db\FlowRunListing;
 use OCA\OpenRegister\Db\FlowRunMapper;
 use OCA\OpenRegister\Db\FlowRunViewer;
@@ -49,6 +50,18 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Registers\EntityEventPublisher::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunActivitySummary::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunConditions::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFairShares::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunFlowCounts::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunMapperSupport::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunRetentionSweep::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunStoredColumns::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRun\FlowRunTableParts::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
+#[UsesClass(\OCA\OpenRegister\Db\FlowRunFlows::class)]
 final class FlowRunMapperListGoldenTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -234,10 +247,9 @@ final class FlowRunMapperListGoldenTest extends TestCase {
 		}
 
 		$filter = new FlowRunFilter(
-			flowId: ($args['flowId'] ?? null),
+			flows: new FlowRunFlows(flowId: ($args['flowId'] ?? null), flowIds: ($args['flowIds'] ?? [])),
 			status: ($args['status'] ?? null),
-			since: ($args['since'] ?? null),
-			flowIds: ($args['flowIds'] ?? [])
+			since: ($args['since'] ?? null)
 		);
 		return ['listing' => new FlowRunListing(filter: $filter, limit: ($args['limit'] ?? 50), offset: ($args['offset'] ?? 0)), 'viewer' => $viewer];
 	}//end valueObjectArgs()

@@ -1,10 +1,11 @@
-/**
+/*!
  * ActionMenu mounts the plain dots menu (a table row's) on demand: a stand-in
  * trigger until the menu is pointed at, focused or activated.
  *
  * @license EUPL-1.2
  * @copyright 2026 Conduction B.V.
  */
+
 import { mount } from '@vue/test-utils'
 import { h } from 'vue'
 import ActionMenu from './ActionMenu.vue'

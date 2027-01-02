@@ -23,13 +23,13 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Gdpr\Erasure;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Needles are the trimmed, lower-cased subject and matched values; only party lists are counted.
- *
- * @covers \OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter
  */
+#[CoversClass(\OCA\OpenRegister\Service\Gdpr\Erasure\SubjectPartyCounter::class)]
 final class SubjectPartyCounterTest extends TestCase {
 
 	/**

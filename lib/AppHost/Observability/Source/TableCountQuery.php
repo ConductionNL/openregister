@@ -37,7 +37,7 @@ use OCP\IDBConnection;
  * {@see TableMetricSource} only, after it checked the table name and that
  * the table exists.
  *
- * @spec openspec/changes/apphost-observability-engine/tasks.md#task-3.3
+ * @spec openspec/specs/apphost-observability/spec.md
  */
 final class TableCountQuery {
 	/**

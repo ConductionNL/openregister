@@ -41,6 +41,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -61,10 +62,10 @@ use OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform;
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LeafMarkerScanning::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LeafProviderPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\MarkerScan::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\MarkerLookupTrait::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\MarkerLookupTrait::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\NcAppLinkTableProvider::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\LinkTableAppDescriptor::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Integration\Providers\FirstRowQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Db\CospendLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\FormLink::class)]
 #[UsesClass(\OCA\OpenRegister\Db\TimeTrackerLink::class)]

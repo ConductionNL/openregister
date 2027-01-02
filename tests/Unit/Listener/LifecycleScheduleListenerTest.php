@@ -24,6 +24,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Listener\LifecycleScheduleListener;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleScheduleReconciler;
@@ -54,9 +55,9 @@ class LifecycleScheduleListenerTest extends TestCase {
 
 	protected function setUp(): void {
 		parent::setUp();
-		$this->schemas = $this->createMock(SchemaMapperInterface::class);
-		$this->reconciler = $this->createMock(LifecycleScheduleReconciler::class);
-		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->schemas = $this->createMock(type: SchemaMapperInterface::class);
+		$this->reconciler = $this->createMock(type: LifecycleScheduleReconciler::class);
+		$this->logger = $this->createMock(type: LoggerInterface::class);
 		$this->listener = new LifecycleScheduleListener(schemaMapper: $this->schemas, reconciler: $this->reconciler, logger: $this->logger);
 	}//end setUp()
 
@@ -89,19 +90,19 @@ class LifecycleScheduleListenerTest extends TestCase {
 	 */
 	public static function writes(): array {
 		return [
-			'create' => [static fn (ObjectEntity $object): Event => new ObjectCreatedEvent($object)],
-			'update' => [static fn (ObjectEntity $object): Event => new ObjectUpdatedEvent($object, null)],
+			'create' => [static fn (ObjectEntity $object): Event => new ObjectCreatedEvent(object: $object)],
+			'update' => [static fn (ObjectEntity $object): Event => new ObjectUpdatedEvent(newObject: $object, oldObject: null)],
 		];
 	}//end writes()
 
 	#[\PHPUnit\Framework\Attributes\DataProvider('writes')]
 	public function testAWriteReconcilesTheObjectAgainstItsLifecycle(callable $event): void {
 		$annotation = ['field' => 'status', 'transitions' => ['close-booking' => ['from' => ['booking-open'], 'to' => 'booking-closed', 'firesAt' => 'bookingClosesAt']]];
-		$this->schema($annotation);
+		$this->schema(annotation: $annotation);
 		$this->reconciler->expects(self::once())
 			->method('reconcile')
 			->with(
-				self::callback(static fn (LifecycleScheduleWrite $write): bool => $write->object->getUuid() === 'round-1'
+				self::callback(callback: static fn (LifecycleScheduleWrite $write): bool => $write->object->getUuid() === 'round-1'
 					&& $write->annotation === $annotation
 					&& $write->properties === ['bookingClosesAt' => ['type' => 'string', 'format' => 'date-time']])
 			);
@@ -109,26 +110,72 @@ class LifecycleScheduleListenerTest extends TestCase {
 		$this->listener->handle($event($this->object()));
 	}//end testAWriteReconcilesTheObjectAgainstItsLifecycle()
 
+	public function testADeletedObjectHasItsLifecycleTimersCancelled(): void {
+		$this->schemas->expects(self::never())->method('find');
+		$this->reconciler->expects(self::never())->method('reconcile');
+		$this->reconciler->expects(self::once())
+			->method('cancelAll')
+			->with(self::callback(callback: static fn (ObjectEntity $object): bool => $object->getUuid() === 'round-1'), self::isInstanceOf(className: \DateTimeImmutable::class));
+
+		$this->listener->handle(new ObjectDeletedEvent(object: $this->object()));
+	}//end testADeletedObjectHasItsLifecycleTimersCancelled()
+
+	public function testAFailedCancellationIsLoggedAndNeverReachesTheDelete(): void {
+		$this->reconciler->method('cancelAll')->willThrowException(new RuntimeException('database gone'));
+		$this->logger->expects(self::once())->method('warning');
+
+		$this->listener->handle(new ObjectDeletedEvent(object: $this->object()));
+	}//end testAFailedCancellationIsLoggedAndNeverReachesTheDelete()
+
 	public function testASchemaWithoutALifecycleIsLeftAlone(): void {
-		$this->schema(null);
+		$this->schema(annotation: null);
 		$this->reconciler->expects(self::never())->method('reconcile');
 
-		$this->listener->handle(new ObjectUpdatedEvent($this->object(), null));
+		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->object(), oldObject: null));
 	}//end testASchemaWithoutALifecycleIsLeftAlone()
 
 	public function testAnObjectWithoutASchemaIsLeftAlone(): void {
 		$this->schemas->expects(self::never())->method('find');
 
-		$this->listener->handle(new ObjectCreatedEvent($this->object(schema: '')));
+		$this->listener->handle(new ObjectCreatedEvent(object: $this->object(schema: '')));
 	}//end testAnObjectWithoutASchemaIsLeftAlone()
 
 	public function testAFailureIsLoggedAndNeverReachesTheWrite(): void {
-		$this->schema(['field' => 'status', 'transitions' => []]);
+		$this->schema(annotation: ['field' => 'status', 'transitions' => []]);
 		$this->reconciler->method('reconcile')->willThrowException(new RuntimeException('database gone'));
 		$this->logger->expects(self::once())
 			->method('warning')
-			->with(self::stringContains('were not reconciled'), self::callback(static fn (array $context): bool => $context['reason'] === 'database gone'));
+			->with(self::stringContains(string: 'were not reconciled'), self::callback(callback: static fn (array $context): bool => $context['reason'] === 'database gone'));
 
-		$this->listener->handle(new ObjectUpdatedEvent($this->object(), null));
+		$this->listener->handle(new ObjectUpdatedEvent(newObject: $this->object(), oldObject: null));
 	}//end testAFailureIsLoggedAndNeverReachesTheWrite()
+
+	public function testASchemaIsReadOncePerBulkWrite(): void {
+		$this->schemas = $this->createMock(type: SchemaMapperInterface::class);
+		$schema = new Schema();
+		$schema->setConfiguration([]);
+		$this->schemas->expects(self::once())->method('find')->willReturn($schema);
+		$this->reconciler->expects(self::never())->method('reconcile');
+		$listener = new LifecycleScheduleListener(schemaMapper: $this->schemas, reconciler: $this->reconciler, logger: $this->logger);
+
+		$listener->handle(new ObjectCreatedEvent(object: $this->object()));
+		$listener->handle(new ObjectCreatedEvent(object: $this->object()));
+		$listener->handle(new ObjectUpdatedEvent(newObject: $this->object(), oldObject: null));
+	}//end testASchemaIsReadOncePerBulkWrite()
+
+	public function testACachedLifecycleStillReconcilesEveryWrite(): void {
+		$annotation = ['field' => 'status', 'transitions' => []];
+		$this->schemas = $this->createMock(type: SchemaMapperInterface::class);
+		$schema = new Schema();
+		$schema->setConfiguration(['x-openregister-lifecycle' => $annotation]);
+		$schema->setProperties(['bookingClosesAt' => ['type' => 'string']]);
+		$this->schemas->expects(self::once())->method('find')->willReturn($schema);
+		$this->reconciler->expects(self::exactly(count: 2))
+			->method('reconcile')
+			->with(self::callback(callback: static fn (LifecycleScheduleWrite $write): bool => $write->annotation === $annotation && $write->properties === ['bookingClosesAt' => ['type' => 'string']]));
+		$listener = new LifecycleScheduleListener(schemaMapper: $this->schemas, reconciler: $this->reconciler, logger: $this->logger);
+
+		$listener->handle(new ObjectCreatedEvent(object: $this->object()));
+		$listener->handle(new ObjectUpdatedEvent(newObject: $this->object(), oldObject: null));
+	}//end testACachedLifecycleStillReconcilesEveryWrite()
 }//end class

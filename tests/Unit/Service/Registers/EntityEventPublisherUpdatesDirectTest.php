@@ -50,6 +50,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Event\SchemaUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Event\SourceUpdatedEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\RelationDecisionUpdate::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\ApplicationConfigurationEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\EntityNarrowing::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\OrganisationSourceEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\RegisterSchemaEvents::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Registers\RelationFlowEvents::class)]
 class EntityEventPublisherUpdatesDirectTest extends TestCase {
 
 	/** @var list<Event> */

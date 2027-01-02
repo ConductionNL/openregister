@@ -19,11 +19,10 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Search\Service\Reporting;
 
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter
- */
+#[CoversClass(\OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter::class)]
 final class HtmlReportWriterTest extends TestCase {
 
 	/**
@@ -35,11 +34,11 @@ final class HtmlReportWriterTest extends TestCase {
 	 * @return string The report HTML.
 	 */
 	private function render(array $widget, ?array $data): string {
-		return (new HtmlReportWriter())->write(['titel' => 'Report'], [['widget' => $widget, 'data' => $data]]);
+		return (new HtmlReportWriter())->write(['title' => 'Report'], [['widget' => $widget, 'data' => $data]]);
 	}//end render()
 
 	public function testThePageCarriesTheTitleTheDescriptionAndATimestamp(): void {
-		$html = (new HtmlReportWriter())->write(['titel' => 'Q3 <overview>', 'beschrijving' => 'Cases & tasks'], []);
+		$html = (new HtmlReportWriter())->write(['title' => 'Q3 <overview>', 'description' => 'Cases & tasks'], []);
 
 		$this->assertStringContainsString('<title>Q3 &lt;overview&gt;</title>', $html);
 		$this->assertStringContainsString('<h1>Q3 &lt;overview&gt;</h1>', $html);

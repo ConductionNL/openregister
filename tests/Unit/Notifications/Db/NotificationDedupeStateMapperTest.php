@@ -29,12 +29,13 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Exception as DbException;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeStateMapper::class)]
-#[CoversClass(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
+#[CoversTrait(\OCA\OpenRegister\Notifications\Db\NotificationQueryTrait::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeState::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\NotificationDedupeKey::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Db\DedupeSighting::class)]

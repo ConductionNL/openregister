@@ -58,14 +58,9 @@ use ReflectionMethod;
 #[UsesClass(\OCA\OpenRegister\Db\SchemaCatalog::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Configuration\ImportHandlerServices::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkBatchDefaults::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\BulkSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSelection::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SearchOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\AppImportJobRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterImport::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Configuration\ApplicationRegisterStore::class)]
 class DeclaredGroupRightsTest extends TestCase {
 
 	private const DOCUMENT = [
@@ -132,6 +127,25 @@ class DeclaredGroupRightsTest extends TestCase {
 		$this->assertSame([], $rights->fromBlock(null));
 		$this->assertNull($rights->groupOf('public'));
 		$this->assertSame('woo-beheer', $rights->groupOf(['group' => 'woo-beheer']));
+	}
+
+	public function testEachOwnerIsListedBySlugAndADefinitionThatIsNoObjectIsSkipped(): void {
+		$rights = new DeclaredGroupRights(new RbacGroupCollector());
+
+		$declared = $rights->fromDocument([
+			'components' => [
+				'schemas'   => [
+					'Case'  => ['slug' => 'Zaak', 'authorization' => ['read' => [['group' => 'kcc']]]],
+					'Note'  => [],
+					'Loose' => 'not a definition',
+					'Blank' => ['slug' => ''],
+				],
+				'registers' => 'not a map',
+			],
+		]);
+
+		$this->assertSame(['zaak' => ['read' => [['group' => 'kcc']]], 'note' => []], $declared['schemas']);
+		$this->assertSame([], $declared['registers']);
 	}
 
 	private function importHandler(IAppConfig $config): ImportHandler {

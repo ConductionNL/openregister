@@ -30,14 +30,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Controller\OperationsQueryController;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Structural: the console routes keep the admin-only middleware posture.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OperationsQueryIsAdminOnlyTest extends TestCase {
 
 	/**

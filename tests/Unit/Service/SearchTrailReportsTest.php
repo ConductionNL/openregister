@@ -88,7 +88,7 @@ class SearchTrailReportsTest extends TestCase {
 
 	public function testPopularTermsGetTheirShareAndEffectiveness(): void {
 		$this->mapper->expects($this->once())->method('getPopularSearchTerms')
-			->with(5, $this->callback(fn (CreatedRange $range): bool => ($range->from === $this->from && $range->to === $this->to)))
+			->with(5, new CreatedRange(from: $this->from, to: $this->to))
 			->willReturn(
 				[
 					['term' => 'permit', 'count' => 3, 'avg_results' => 4],
@@ -114,7 +114,7 @@ class SearchTrailReportsTest extends TestCase {
 			['period' => '2026-12-03', 'count' => 9],
 		];
 		$this->mapper->expects($this->once())->method('getSearchActivityByTime')
-			->with('hour', $this->callback(fn (CreatedRange $range): bool => ($range->from === null && $range->to === null)))
+			->with('hour', new CreatedRange())
 			->willReturn($activity);
 
 		$report = $this->reports->getSearchActivity(new SearchPeriod(), 'hour');
@@ -160,7 +160,7 @@ class SearchTrailReportsTest extends TestCase {
 
 	public function testUserAgentStatisticsNameTheBrowserAndItsShare(): void {
 		$this->mapper->expects($this->once())->method('getUserAgentStatistics')
-			->with(3, $this->callback(fn (CreatedRange $range): bool => ($range->from === null && $range->to === null)))
+			->with(3, new CreatedRange())
 			->willReturn(
 				[
 					['user_agent' => 'Mozilla/5.0 Firefox/120.0', 'count' => 1],

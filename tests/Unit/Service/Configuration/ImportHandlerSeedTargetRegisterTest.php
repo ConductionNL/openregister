@@ -45,7 +45,7 @@ class ImportHandlerSeedTargetRegisterTest extends TestCase {
 	 * @return boolean What resolveSeedTargetRegister returned.
 	 */
 	private function resolve(array $recorded, array $known, LoggerInterface $logger, SeedImport $seed): bool {
-		$mapper = $this->createMock(RegisterMapper::class);
+		$mapper = $this->createMock(type: RegisterMapper::class);
 		$mapper->method('find')->willReturnCallback(
 			function ($id) use ($known) {
 				return ($known[$id] ?? throw new DoesNotExistException('Register ' . $id . ' is gone'));
@@ -72,17 +72,17 @@ class ImportHandlerSeedTargetRegisterTest extends TestCase {
 	public function testStaleFirstRegisterIdFallsThroughToTheValidOne(): void {
 		$register = new Register();
 		$register->setId(7);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
-			$this->stringContains('no longer exists'),
-			$this->callback(fn(array $context) => $context['register_id'] === 3)
+			$this->stringContains(string: 'no longer exists'),
+			$this->callback(callback: fn(array $context) => $context['register_id'] === 3)
 		);
 
 		$result = [];
 		$seed   = new SeedImport(configData: [], result: $result);
-		$this->assertTrue($this->resolve(recorded: [3, 7], known: [7 => $register], logger: $logger, seed: $seed));
-		$this->assertSame($register, $seed->targetRegister);
-		$this->assertSame(7, $seed->targetRegisterId);
+		$this->assertTrue(condition: $this->resolve(recorded: [3, 7], known: [7 => $register], logger: $logger, seed: $seed));
+		$this->assertSame(expected: $register, actual: $seed->targetRegister);
+		$this->assertSame(expected: 7, actual: $seed->targetRegisterId);
 	}
 
 	/**
@@ -91,7 +91,7 @@ class ImportHandlerSeedTargetRegisterTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoSurvivingRegisterWritesNoSeedObject(): void {
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->createMock(type: LoggerInterface::class);
 		$messages = [];
 		$logger->method('warning')->willReturnCallback(
 			function (string $message) use (&$messages): void {
@@ -101,9 +101,9 @@ class ImportHandlerSeedTargetRegisterTest extends TestCase {
 
 		$result = [];
 		$seed   = new SeedImport(configData: [], result: $result);
-		$this->assertFalse($this->resolve(recorded: [3, 4], known: [], logger: $logger, seed: $seed));
-		$this->assertNull($seed->targetRegister);
-		$this->assertCount(3, $messages, 'one warning per stale id and one that no register was found');
-		$this->assertStringContainsString('no seed object is written', $messages[2]);
+		$this->assertFalse(condition: $this->resolve(recorded: [3, 4], known: [], logger: $logger, seed: $seed));
+		$this->assertNull(actual: $seed->targetRegister);
+		$this->assertCount(expectedCount: 3, haystack: $messages, message: 'one warning per stale id and one that no register was found');
+		$this->assertStringContainsString(needle: 'no seed object is written', haystack: $messages[2]);
 	}
 }

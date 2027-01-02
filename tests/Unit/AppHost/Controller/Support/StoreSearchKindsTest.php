@@ -56,7 +56,7 @@ class StoreSearchKindsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->catalog = $this->createMock(originalClassName: FederatedStoreCatalog::class);
+		$this->catalog = $this->createMock(type: FederatedStoreCatalog::class);
 		$this->kinds   = new StoreSearchKinds(catalog: $this->catalog);
 	}//end setUp()
 

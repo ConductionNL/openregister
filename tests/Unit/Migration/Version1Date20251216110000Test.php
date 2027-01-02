@@ -22,7 +22,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Adds the nullable request body to the webhook logs table, once, and says so.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20251216110000
  */
 final class Version1Date20251216110000Test extends TestCase {
 	use SchemaTableMockTrait;

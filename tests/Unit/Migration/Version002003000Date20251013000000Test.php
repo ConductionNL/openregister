@@ -23,7 +23,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The vectors table is created once, with its entity, chunk, model and age indexes.
  *
- * @covers \OCA\OpenRegister\Migration\Version002003000Date20251013000000
  */
 class Version002003000Date20251013000000Test extends TestCase {
 	use SchemaTableMockTrait;

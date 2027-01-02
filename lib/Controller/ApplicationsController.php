@@ -22,6 +22,7 @@
 
 namespace OCA\OpenRegister\Controller;
 
+use OCA\OpenRegister\Controller\Support\ResourceWrite;
 use OCA\OpenRegister\Controller\Trait\AnswersResourceWrites;
 use Exception;
 use OCA\OpenRegister\Controller\Support\ApplicationsControllerServices;
@@ -232,7 +233,7 @@ class ApplicationsController extends Controller {
 			context: ['line' => __LINE__, 'error' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
 		);
 
-		return $this->writeFailed(error: $e, noun: 'Application', verb: 'create');
+		return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'create'));
 	}//end createFailed()
 
 	/**
@@ -266,7 +267,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return $this->writeFailed(error: $e, noun: 'Application', verb: 'update');
+			return $this->writeFailed(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'update'));
 		}
 	}//end update()
 
@@ -329,7 +330,7 @@ class ApplicationsController extends Controller {
 				context: ['line' => __LINE__, 'id' => $id, 'error' => $e->getMessage()]
 			);
 
-			return $this->writeFailedWithoutDetail(error: $e, noun: 'Application', verb: 'delete');
+			return $this->writeFailedWithoutDetail(error: $e, write: new ResourceWrite(noun: 'Application', verb: 'delete'));
 		}
 	}//end destroy()
 

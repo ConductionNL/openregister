@@ -72,11 +72,7 @@ final class ShapeGraph {
 		$graph = new Graph();
 		foreach (array_values($slices) as $index => $slice) {
 			$body   = (string)($slice['body'] ?? '');
-			$format = (self::FORMATS[strtolower((string)($slice['format'] ?? 'turtle'))] ?? null);
-			if ($format === null) {
-				throw new InvalidArgumentException(message: 'Shapes slice '.$index.' has an unknown format.');
-			}
-
+			$format = self::formatOf(slice: $slice, index: $index);
 			try {
 				$graph->parse(...self::parsable(body: $body, format: $format));
 			} catch (Throwable $failure) {
@@ -87,6 +83,25 @@ final class ShapeGraph {
 
 		return new self(graph: $graph, fingerprint: self::fingerprintOf(slices: $slices));
 	}//end fromSlices()
+
+	/**
+	 * The EasyRdf format of one slice; turtle when it names none.
+	 *
+	 * @param array<string, mixed> $slice The slice.
+	 * @param int                  $index Its position, for the message.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the slice names an unknown format.
+	 */
+	private static function formatOf(array $slice, int $index): string {
+		$format = (self::FORMATS[strtolower((string)($slice['format'] ?? 'turtle'))] ?? null);
+		if ($format === null) {
+			throw new InvalidArgumentException(message: 'Shapes slice '.$index.' has an unknown format.');
+		}
+
+		return $format;
+	}//end formatOf()
 
 	/**
 	 * What to parse into the union graph for one slice, and in which format.
@@ -121,6 +136,8 @@ final class ShapeGraph {
 	 * @param array<int, array<string, mixed>> $slices The `shapes` entries.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/shacl-validation/specs/shacl-validation/spec.md
 	 */
 	public static function fingerprintOf(array $slices): string {
 		$hashes = array_map(static fn (array $slice): string => hash('sha256', (string)($slice['body'] ?? '')), array_values($slices));
