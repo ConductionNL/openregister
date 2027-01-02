@@ -1026,7 +1026,7 @@
   },
   "src/views/settings/sections/LlmConfiguration.vue": {
     "no-console": {
-      "count": 6
+      "count": 5
     }
   },
   "src/views/settings/sections/LogIntegrity.vue": {

@@ -155,7 +155,6 @@ final class RoutePostureTest extends TestCase {
 		'Controller\\BagAddressController::index' => self::PUBLIC_DOCUMENT,
 		'Controller\\CalendarFeedController::feed' => self::TOKEN,
 		'Controller\\CaseTokenController::resolve' => self::TOKEN,
-		'Controller\\ChatHealthController::health' => self::PUBLIC_DOCUMENT,
 		'Controller\\ContextsController::register' => self::PUBLIC_DOCUMENT,
 		'Controller\\ContextsController::schema' => self::PUBLIC_DOCUMENT,
 		'Controller\\CredentialOauth2Controller::callback' => self::OAUTH_STATE,

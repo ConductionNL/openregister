@@ -13,7 +13,7 @@
 declare(strict_types=1);
 
 return [
-	'jsonSize' => 80860,
+	'jsonSize' => 79707,
 	'entries'  => [
 		'OCA\\OpenRegister\\Kernel\\Contracts\\Core\\JobRunRecordingInterface' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\JobRunRecordingInterface', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\BackgroundJob\\AggregationThresholdJob' => ['class' => 'OCA\\OpenRegister\\Search\\BackgroundJob\\AggregationThresholdJob', 'eager' => false, 'service' => true],
@@ -111,8 +111,6 @@ return [
 		'OCA\\OpenRegister\\Db\\DuplicateDispatchException' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\DuplicateDispatchException', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\EntryReference' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\EntryReference', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\EntryReferenceMapper' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\EntryReferenceMapper', 'eager' => false, 'service' => true],
-		'OCA\\OpenRegister\\Db\\Message' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\Message', 'eager' => false, 'service' => true],
-		'OCA\\OpenRegister\\Db\\MessageMapper' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\MessageMapper', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\NotificationBroadcast' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\NotificationBroadcast', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\NotificationBroadcastMapper' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\NotificationBroadcastMapper', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\NotificationBroadcastReceipt' => ['class' => 'OCA\\OpenRegister\\Notifications\\Db\\NotificationBroadcastReceipt', 'eager' => false, 'service' => true],
@@ -349,16 +347,11 @@ return [
 		'OCA\\OpenRegister\\Controller\\Support\\McpServerPlatform' => ['class' => 'OCA\\OpenRegister\\Mcp\\Controller\\Support\\McpServerPlatform', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Db\\Agent' => ['class' => 'OCA\\OpenRegister\\Mcp\\Db\\Agent', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Db\\AgentMapper' => ['class' => 'OCA\\OpenRegister\\Mcp\\Db\\AgentMapper', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Db\\Conversation' => ['class' => 'OCA\\OpenRegister\\Mcp\\Db\\Conversation', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Db\\ConversationMapper' => ['class' => 'OCA\\OpenRegister\\Mcp\\Db\\ConversationMapper', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Listener\\ContextChatSubmissionListener' => ['class' => 'OCA\\OpenRegister\\Mcp\\Listener\\ContextChatSubmissionListener', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Listener\\Registrar\\McpListenerRegistrar' => ['class' => 'OCA\\OpenRegister\\Mcp\\Listener\\Registrar\\McpListenerRegistrar', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Listener\\ToolRegistrationListener' => ['class' => 'OCA\\OpenRegister\\Mcp\\Listener\\ToolRegistrationListener', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ChatMessageRequest' => ['class' => 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\ChatMessageRequest', 'eager' => false, 'service' => true],
 		'OCA\\OpenRegister\\Service\\ChatService' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\ChatService', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Chat\\ContextRetrievalHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ContextRetrievalHandler', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Chat\\ConversationManagementHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ConversationManagementHandler', 'eager' => true, 'service' => true],
-		'OCA\\OpenRegister\\Service\\Chat\\MessageHistoryHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\MessageHistoryHandler', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Chat\\ResponseGenerationHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ResponseGenerationHandler', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Chat\\StreamYieldChannel' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\StreamYieldChannel', 'eager' => true, 'service' => true],
 		'OCA\\OpenRegister\\Service\\Chat\\ToolManagementHandler' => ['class' => 'OCA\\OpenRegister\\Mcp\\Service\\Chat\\ToolManagementHandler', 'eager' => true, 'service' => true],

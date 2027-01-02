@@ -23,9 +23,6 @@
     "OCA\\OpenRegister\\Event\\ViewCreatedEvent": ["view", "created", "getView"],
     "OCA\\OpenRegister\\Event\\ViewUpdatedEvent": ["view", "updated", "getView"],
     "OCA\\OpenRegister\\Event\\ViewDeletedEvent": ["view", "deleted", "getView"],
-    "OCA\\OpenRegister\\Event\\ConversationCreatedEvent": ["conversation", "created", "getConversation"],
-    "OCA\\OpenRegister\\Event\\ConversationUpdatedEvent": ["conversation", "updated", "getConversation"],
-    "OCA\\OpenRegister\\Event\\ConversationDeletedEvent": ["conversation", "deleted", "getConversation"],
     "OCA\\OpenRegister\\Event\\OrganisationCreatedEvent": ["organisation", "created", "getOrganisation"],
     "OCA\\OpenRegister\\Event\\OrganisationUpdatedEvent": ["organisation", "updated", "getOrganisation"],
     "OCA\\OpenRegister\\Event\\OrganisationDeletedEvent": ["organisation", "deleted", "getOrganisation"]

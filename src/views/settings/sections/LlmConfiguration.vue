@@ -294,28 +294,8 @@
 			</div>
 		</div>
 
-		<!-- Chat Statistics -->
+		<!-- Vector Statistics -->
 		<div class="stats-grid">
-			<div class="stat-tile">
-				<div class="stat-value">
-					{{ formatNumber(chatStats.totalAgents) }}
-				</div>
-				<div class="stat-label">{{ t('openregister', 'Agents') }}</div>
-			</div>
-			<div class="stat-tile">
-				<div class="stat-value">
-					{{ formatNumber(chatStats.totalConversations) }}
-				</div>
-				<div class="stat-label">
-					{{ t('openregister', 'Conversations') }}
-				</div>
-			</div>
-			<div class="stat-tile">
-				<div class="stat-value">
-					{{ formatNumber(chatStats.totalMessages) }}
-				</div>
-				<div class="stat-label">{{ t('openregister', 'Messages') }}</div>
-			</div>
 			<div class="stat-tile">
 				<div class="stat-value">
 					{{ formatNumber(vectorStats.totalVectors) }}
@@ -485,15 +465,6 @@ const FILE_COUNTS = {
 }
 
 /**
- * Chat stats fields and the response keys they come from.
- */
-const CHAT_COUNTS = {
-	totalAgents: 'total_agents',
-	totalConversations: 'total_conversations',
-	totalMessages: 'total_messages',
-}
-
-/**
  * Object stats fields and the response keys they come from.
  */
 const OBJECT_COUNTS = {
@@ -658,12 +629,6 @@ const INITIAL_STATE = {
 	},
 
 	refreshingDatabase: false,
-	chatStats: {
-		totalAgents: 0,
-		totalConversations: 0,
-		totalMessages: 0,
-	},
-
 	vectorStats: {
 		totalVectors: 0,
 		objectVectors: 0,
@@ -752,7 +717,6 @@ export default {
 	 */
 	async mounted() {
 		const independent = Promise.all([
-			this.loadChatStats(),
 			this.settingsStore.getExtractionStats(),
 		])
 		await this.loadSettings()
@@ -827,28 +791,10 @@ export default {
 		 */
 		async loadAllStats() {
 			await Promise.all([
-				this.loadChatStats(),
 				this.loadVectorStats(),
 				this.loadDatabaseInfo(),
 				this.settingsStore.getExtractionStats(),
 			])
-		},
-
-		/**
-		 * Load chat and agent statistics
-		 *
-		 * @spec exclude UI plumbing — delegates to the settings store
-		 * @return {Promise<void>}
-		 */
-		async loadChatStats() {
-			try {
-				const response = await this.settingsStore.getChatStats()
-				if (response) {
-					Object.assign(this.chatStats, countsOf(response, CHAT_COUNTS))
-				}
-			} catch (error) {
-				console.error('Failed to load chat stats:', error)
-			}
 		},
 
 		/**

@@ -64,7 +64,6 @@ const mockStore = {
 	vectorStats: { stats: { file_vectors: 2 } },
 	getLlmSettings: () => Promise.reject(new Error('down')),
 	getExtractionStats: () => Promise.resolve({}),
-	getChatStats: () => Promise.reject(new Error('down')),
 	getVectorStats: () => Promise.reject(new Error('down')),
 }
 

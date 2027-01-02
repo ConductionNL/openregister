@@ -408,14 +408,6 @@ OpenRegister dispatches events for all entity lifecycle operations. Below is a c
 | `OCA\OpenRegister\Event\ViewUpdatedEvent` | View updated | After view is modified |
 | `OCA\OpenRegister\Event\ViewDeletedEvent` | View deleted | After view is removed |
 
-### Conversation Events
-
-| Event | Description | When Triggered |
-|-------|-------------|----------------|
-| `OCA\OpenRegister\Event\ConversationCreatedEvent` | Conversation created | After new conversation is saved |
-| `OCA\OpenRegister\Event\ConversationUpdatedEvent` | Conversation updated | After conversation is modified |
-| `OCA\OpenRegister\Event\ConversationDeletedEvent` | Conversation deleted | After conversation is removed |
-
 ### Organisation Events
 
 | Event | Description | When Triggered |

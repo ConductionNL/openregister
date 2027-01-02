@@ -36,10 +36,8 @@ namespace OCA\OpenRegister\Mcp;
  * MUST be namespaced as `{getAppId()}.{toolName}`. McpToolsService rejects
  * any descriptor whose id prefix does not match the provider's getAppId().
  *
- * Known limitation: if a single invokeTool() call blocks for >15 s, the
- * heartbeat emitted by ChatStreamController will not fire until the call
- * returns. Implementations expected to take >15 s SHOULD split work into
- * smaller increments or emit heartbeats internally.
+ * Implementations expected to take more than 15 s SHOULD split work into
+ * smaller increments, so a streaming caller can keep its connection alive.
  *
  * @category Mcp
  * @package  OCA\OpenRegister\Mcp

@@ -254,7 +254,6 @@ Controller/AccessLinkController.php,272,Controller,Access,Access/Controller/Acce
 Controller/AccessLinkPageController.php,29,Controller,Access,Access/Controller/AccessLinkPageController.php,0,,Core
 Controller/ActivityFeedController.php,189,Controller,Integrations,Integrations/Controller/ActivityFeedController.php,0,,Integrations
 Controller/ActivityLinksController.php,118,Controller,Integrations,Integrations/Controller/ActivityLinksController.php,0,,Integrations
-Controller/AgentsController.php,301,Controller,Platform,Platform/Controller/AgentsController.php,0,,Platform
 Controller/AnalyticsLinksController.php,106,Controller,Integrations,Integrations/Controller/AnalyticsLinksController.php,0,,Integrations
 Controller/AnalyticsSeriesController.php,54,Controller,Integrations,Integrations/Controller/AnalyticsSeriesController.php,0,,Integrations
 Controller/AnonymisationBackendController.php,53,Controller,Compliance,Compliance/Controller/AnonymisationBackendController.php,0,,Compliance
@@ -285,9 +284,6 @@ Controller/CalendarFeedController.php,164,Controller,Work,Work/Controller/Calend
 Controller/CaseCmmnController.php,40,Controller,Work,Work/Controller/CaseCmmnController.php,0,,Processes
 Controller/CaseController.php,173,Controller,Work,Work/Controller/CaseController.php,0,,Processes
 Controller/CaseTokenController.php,47,Controller,Integrations,Integrations/Controller/CaseTokenController.php,0,,Integrations
-Controller/ChatController.php,524,Controller,Platform,Platform/Controller/ChatController.php,0,,Platform
-Controller/ChatHealthController.php,58,Controller,Platform,Platform/Controller/ChatHealthController.php,0,,Platform
-Controller/ChatStreamController.php,249,Controller,Platform,Platform/Controller/ChatStreamController.php,0,,Platform
 Controller/CollectiveLinksController.php,112,Controller,Integrations,Integrations/Controller/CollectiveLinksController.php,0,,Integrations
 Controller/CompanyLookupController.php,63,Controller,Integrations,Integrations/Controller/CompanyLookupController.php,0,,Integrations
 Controller/ConfigurationBundleController.php,,Controller,,,,,Configuration
@@ -299,7 +295,6 @@ Controller/ConsumersController.php,68,Controller,Integrations,Integrations/Contr
 Controller/ContactsController.php,273,Controller,Integrations,Integrations/Controller/ContactsController.php,0,,Integrations
 Controller/ContentReportController.php,194,Controller,Compliance,Compliance/Controller/ContentReportController.php,0,,Compliance
 Controller/ContextsController.php,102,Controller,Service,Service/Controller/ContextsController.php,0,,Core
-Controller/ConversationController.php,379,Controller,Platform,Platform/Controller/ConversationController.php,0,,Platform
 Controller/CorrectionsController.php,56,Controller,Compliance,Compliance/Controller/CorrectionsController.php,0,,Compliance
 Controller/CospendLinksController.php,106,Controller,Integrations,Integrations/Controller/CospendLinksController.php,0,,Integrations
 Controller/CredentialController.php,506,Controller,Integrations,Integrations/Controller/CredentialController.php,0,,Integrations
@@ -471,7 +466,6 @@ Controller/Support/BreakGlassTargets.php,70,Controller,Access,Access/Controller/
 Controller/Support/AccessLinkDomain.php,16,Controller,Access,Access/Controller/Support/AccessLinkDomain.php,0,,Core
 Controller/Support/AccessLinkPlatform.php,14,Controller,Access,Access/Controller/Support/AccessLinkPlatform.php,0,,Kernel
 Controller/Support/ActivityLinksControllerServices.php,,Controller,,,,,Integrations
-Controller/Support/AgentsControllerServices.php,16,Controller,Platform,Platform/Controller/Support/AgentsControllerServices.php,0,,Platform
 Controller/Support/ApiTokenSettingsControllerServices.php,16,Controller,Configuration,Configuration/Controller/Support/ApiTokenSettingsControllerServices.php,0,,Configuration
 Controller/Support/ArchivalControllerServices.php,12,Controller,Compliance,Compliance/Controller/Support/ArchivalControllerServices.php,0,,Compliance
 Controller/Support/ArchivalDecisions.php,16,Controller,Compliance,Compliance/Controller/Support/ArchivalDecisions.php,0,,Compliance
@@ -501,14 +495,6 @@ Controller/Support/CalendarFeedControllerServices.php,10,Controller,Work,Work/Co
 Controller/Support/CalendarFeedDomain.php,16,Controller,Work,Work/Controller/Support/CalendarFeedDomain.php,0,,Processes
 Controller/Support/CalendarFeedPlatform.php,12,Controller,Work,Work/Controller/Support/CalendarFeedPlatform.php,0,,Processes
 Controller/Support/CaseControllerServices.php,16,Controller,Work,Work/Controller/Support/CaseControllerServices.php,0,,Processes
-Controller/Support/ChatControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ChatControllerServices.php,0,,Platform
-Controller/Support/ChatDomain.php,12,Controller,Platform,Platform/Controller/Support/ChatDomain.php,0,,Platform
-Controller/Support/ChatMappers.php,16,Controller,Platform,Platform/Controller/Support/ChatMappers.php,0,,Platform
-Controller/Support/ChatPlatform.php,14,Controller,Platform,Platform/Controller/Support/ChatPlatform.php,0,,Platform
-Controller/Support/ChatStreamChat.php,16,Controller,Platform,Platform/Controller/Support/ChatStreamChat.php,0,,Platform
-Controller/Support/ChatStreamControllerServices.php,10,Controller,Platform,Platform/Controller/Support/ChatStreamControllerServices.php,0,,Platform
-Controller/Support/ChatStreamPlatform.php,12,Controller,Platform,Platform/Controller/Support/ChatStreamPlatform.php,0,,Platform
-Controller/Support/ChatStreamTurn.php,12,Controller,Platform,Platform/Controller/Support/ChatStreamTurn.php,0,,Platform
 Controller/Support/ConfigDeploymentControllerServices.php,16,Controller,Configuration,Configuration/Controller/Support/ConfigDeploymentControllerServices.php,0,,Configuration
 Controller/Support/ConfigurationControllerServices.php,12,Controller,Configuration,Configuration/Controller/Support/ConfigurationControllerServices.php,0,,Configuration
 Controller/Support/ConfigurationDomain.php,16,Controller,Configuration,Configuration/Controller/Support/ConfigurationDomain.php,0,,Configuration
@@ -519,9 +505,6 @@ Controller/Support/ContactsControllerServices.php,10,Controller,Integrations,Int
 Controller/Support/ContactsDomain.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsDomain.php,0,,Integrations
 Controller/Support/ContactsPlatform.php,16,Controller,Integrations,Integrations/Controller/Support/ContactsPlatform.php,0,,Integrations
 Controller/Support/ControllerSession.php,21,Controller,Service,Service/Controller/Support/ControllerSession.php,0,,Kernel
-Controller/Support/ConversationControllerServices.php,11,Controller,Platform,Platform/Controller/Support/ConversationControllerServices.php,0,,Platform
-Controller/Support/ConversationDomain.php,12,Controller,Platform,Platform/Controller/Support/ConversationDomain.php,0,,Platform
-Controller/Support/ConversationFailure.php,20,Controller,Platform,Platform/Controller/Support/ConversationFailure.php,0,,Platform
 Controller/Support/ConversationPlatform.php,10,Controller,Platform,Platform/Controller/Support/ConversationPlatform.php,0,,Core
 Controller/Support/CredentialControllerServices.php,12,Controller,Integrations,Integrations/Controller/Support/CredentialControllerServices.php,0,,Integrations
 Controller/Support/CredentialOauth2ControllerServices.php,11,Controller,Integrations,Integrations/Controller/Support/CredentialOauth2ControllerServices.php,0,,Integrations
@@ -870,8 +853,6 @@ Db/ExportRun.php,88,Db,Configuration,Configuration/Db/ExportRun.php,0,,Configura
 Db/ExportRunMapper.php,78,Db,Configuration,Configuration/Db/ExportRunMapper.php,0,,Configuration
 Db/FederatedShare.php,82,Db,Integrations,Integrations/Db/FederatedShare.php,0,275,Integrations
 Db/FederatedShareMapper.php,110,Db,Integrations,Integrations/Db/FederatedShareMapper.php,4,,Integrations
-Db/Feedback.php,45,Db,Platform,Platform/Db/Feedback.php,0,,Platform
-Db/FeedbackMapper.php,50,Db,Platform,Platform/Db/FeedbackMapper.php,0,,Platform
 Db/FileDigest.php,,Db,,,,,Files
 Db/FileDigestMapper.php,,Db,,,,,Files
 Db/FindAllNewestFirstTrait.php,13,Db,Integrations,Integrations/Db/FindAllNewestFirstTrait.php,0,,Integrations
@@ -1180,9 +1161,6 @@ Event/CaseItemTransitionedEvent.php,33,Event,Event,Event/CaseItemTransitionedEve
 Event/ConfigurationCreatedEvent.php,14,Event,Event,Event/ConfigurationCreatedEvent.php,0,,Kernel
 Event/ConfigurationDeletedEvent.php,14,Event,Event,Event/ConfigurationDeletedEvent.php,0,,Kernel
 Event/ConfigurationUpdatedEvent.php,22,Event,Event,Event/ConfigurationUpdatedEvent.php,0,,Kernel
-Event/ConversationCreatedEvent.php,14,Event,Event,Event/ConversationCreatedEvent.php,0,,Integrations
-Event/ConversationDeletedEvent.php,14,Event,Event,Event/ConversationDeletedEvent.php,0,,Integrations
-Event/ConversationUpdatedEvent.php,22,Event,Event,Event/ConversationUpdatedEvent.php,0,,Integrations
 Event/CredentialReferencesEvent.php,,Event,,,,,Integrations
 Event/CredentialRelinkRequiredEvent.php,26,Event,Event,Event/CredentialRelinkRequiredEvent.php,0,,Integrations
 Event/CustomScopeEvaluatedEvent.php,31,Event,Event,Event/CustomScopeEvaluatedEvent.php,0,,Core
@@ -1769,8 +1747,6 @@ Mcp/Controller/Support/McpServerDomain.php,16,Mcp,Mcp,Mcp/Controller/Support/Mcp
 Mcp/Controller/Support/McpServerPlatform.php,12,Mcp,Mcp,Mcp/Controller/Support/McpServerPlatform.php,0,,Integrations
 Mcp/Db/Agent.php,171,Mcp,Mcp,Mcp/Db/Agent.php,59,156,Integrations
 Mcp/Db/AgentMapper.php,229,Mcp,Mcp,Mcp/Db/AgentMapper.php,43,89,Integrations
-Mcp/Db/Conversation.php,53,Mcp,Mcp,Mcp/Db/Conversation.php,6,377,Integrations
-Mcp/Db/ConversationMapper.php,210,Mcp,Mcp,Mcp/Db/ConversationMapper.php,7,122,Integrations
 Mcp/IMcpScannableServices.php,6,Mcp,Mcp,Mcp/IMcpScannableServices.php,35,,Integrations
 Mcp/IMcpToolProvider.php,8,Mcp,Mcp,Mcp/IMcpToolProvider.php,83,,Integrations
 Mcp/Listener/ContextChatSubmissionListener.php,222,Mcp,Mcp,Mcp/Listener/ContextChatSubmissionListener.php,0,100,Integrations
@@ -1778,10 +1754,7 @@ Mcp/Listener/Registrar/McpListenerRegistrar.php,11,Mcp,Mcp,Mcp/Listener/Registra
 Mcp/Listener/ToolRegistrationListener.php,130,Mcp,Mcp,Mcp/Listener/ToolRegistrationListener.php,0,,Integrations
 Mcp/McpProviderDiscovery.php,317,Mcp,Mcp,Mcp/McpProviderDiscovery.php,0,,Integrations
 Mcp/RegisterMcpToolProvidersEvent.php,13,Mcp,Mcp,Mcp/RegisterMcpToolProvidersEvent.php,0,,Integrations
-Mcp/Service/Chat/ContextRetrievalHandler.php,367,Mcp,Mcp,Mcp/Service/Chat/ContextRetrievalHandler.php,1,,Integrations
-Mcp/Service/Chat/ConversationManagementHandler.php,304,Mcp,Mcp,Mcp/Service/Chat/ConversationManagementHandler.php,1,,Integrations
 Mcp/Service/Chat/LlmChatProbe.php,30,Mcp,Mcp,Mcp/Service/Chat/LlmChatProbe.php,0,,Integrations
-Mcp/Service/Chat/MessageHistoryHandler.php,127,Mcp,Mcp,Mcp/Service/Chat/MessageHistoryHandler.php,1,,Integrations
 Mcp/Service/Chat/ResponseGenerationHandler.php,335,Mcp,Mcp,Mcp/Service/Chat/ResponseGenerationHandler.php,1,,Integrations
 Mcp/Service/Chat/StreamYieldChannel.php,32,Mcp,Mcp,Mcp/Service/Chat/StreamYieldChannel.php,1,456,Platform
 Mcp/Service/Chat/StreamYieldChannels.php,,Mcp,,,,,Platform
@@ -1810,11 +1783,9 @@ Middleware/AnonymousEnvelopeMiddleware.php,26,Middleware,Platform,Platform/Middl
 Middleware/ApiCallerMiddleware.php,77,Middleware,Platform,Platform/Middleware/ApiCallerMiddleware.php,0,,Platform
 Middleware/ApiVersionMiddleware.php,80,Middleware,Platform,Platform/Middleware/ApiVersionMiddleware.php,0,,Platform
 Middleware/AuthRateLimitExceededException.php,16,Middleware,Platform,Platform/Middleware/AuthRateLimitExceededException.php,0,,Platform
-Middleware/ChatCompatMiddleware.php,112,Middleware,Platform,Platform/Middleware/ChatCompatMiddleware.php,0,,Platform
 Middleware/EncryptedFieldFilterMiddleware.php,38,Middleware,Platform,Platform/Middleware/EncryptedFieldFilterMiddleware.php,0,,Platform
 Middleware/Exception/ApiVersionRefusedException.php,62,Middleware,Platform,Platform/Middleware/Exception/ApiVersionRefusedException.php,0,,Platform
 Middleware/Exception/CallerRefusedException.php,50,Middleware,Platform,Platform/Middleware/Exception/CallerRefusedException.php,0,,Platform
-Middleware/Exception/ChatProxiedResponseException.php,16,Middleware,Platform,Platform/Middleware/Exception/ChatProxiedResponseException.php,0,,Platform
 Middleware/LanguageMiddleware.php,112,Middleware,Platform,Platform/Middleware/LanguageMiddleware.php,0,,Platform
 Middleware/LoadSheddingMiddleware.php,143,Middleware,Platform,Platform/Middleware/LoadSheddingMiddleware.php,0,,Platform
 Middleware/MaintenanceModeHeldException.php,6,Middleware,Configuration,Configuration/Middleware/MaintenanceModeHeldException.php,0,,Platform
@@ -1870,9 +1841,6 @@ Notifications/Db/EntryReference.php,36,Notifications,Notifications,Notifications
 Notifications/Db/EntryReferenceMapper.php,29,Notifications,Notifications,Notifications/Db/EntryReferenceMapper.php,0,,Notifications
 Notifications/Db/EntryClosure.php,,Notifications,,,,,Notifications
 Notifications/Db/EntryClosureMapper.php,,Notifications,,,,,Notifications
-Notifications/Db/Message.php,47,Notifications,Notifications,Notifications/Db/Message.php,0,404,Integrations
-Notifications/Db/MessageMapper.php,63,Notifications,Notifications,Notifications/Db/MessageMapper.php,0,353,Integrations
-Notifications/Db/MessageMapperInterface.php,15,Notifications,Notifications,Notifications/Db/MessageMapperInterface.php,0,,Integrations
 Notifications/Db/NotificationBroadcast.php,44,Notifications,Notifications,Notifications/Db/NotificationBroadcast.php,0,,Notifications
 Notifications/Db/NotificationBroadcastMapper.php,84,Notifications,Notifications,Notifications/Db/NotificationBroadcastMapper.php,0,,Notifications
 Notifications/Db/NotificationBroadcastReceipt.php,24,Notifications,Notifications,Notifications/Db/NotificationBroadcastReceipt.php,0,,Notifications
@@ -1999,7 +1967,6 @@ Service/Calculation/Query/TemporalOperands.php,126,Service,Service,Service/Calcu
 Service/Calculation/Query/TemporalOrder.php,9,Service,Service,Service/Calculation/Query/TemporalOrder.php,0,,Core
 Service/Calculation/Query/TemporalPredicate.php,17,Service,Service,Service/Calculation/Query/TemporalPredicate.php,0,,Core
 Service/Calculation/Query/TemporalQueryTranslator.php,11,Service,Service,Service/Calculation/Query/TemporalQueryTranslator.php,0,,Core
-Service/Calculation/Query/UntranslatableCalculationException.php,11,Service,Service,Service/Calculation/Query/UntranslatableCalculationException.php,0,,Core
 Service/Calculation/Query/ValueComparison.php,9,Service,Service,Service/Calculation/Query/ValueComparison.php,0,,Core
 Service/Calculation/Query/VirtualCalculationFilters.php,82,Service,Service,Service/Calculation/Query/VirtualCalculationFilters.php,0,,Core
 Service/ConditionMatcherInterface.php,,Service,,,,,Core
@@ -2519,8 +2486,6 @@ Service/Case/Nodes/CaseOpenNode.php,83,Service,Flows,Flows/Service/Case/Nodes/Ca
 Service/Case/UnarmedTimerMarkers.php,71,Service,Work,Work/Service/Case/UnarmedTimerMarkers.php,0,,Processes
 Service/Case/ZaaktypeCaseSkeletonMapper.php,317,Service,Work,Work/Service/Case/ZaaktypeCaseSkeletonMapper.php,0,,Processes
 Service/CaseTokenService.php,177,Service,Integrations,Integrations/Service/CaseTokenService.php,1,,Integrations
-Service/Chat/ChatFeedbackWriter.php,,Service,,,,,Platform
-Service/Chat/ChatProxyHandler.php,143,Service,Platform,Platform/Service/Chat/ChatProxyHandler.php,0,,Platform
 Service/Chat/OrganisationChatStats.php,,Service,,,,,Platform
 Service/CollectiveLinkService.php,330,Service,Integrations,Integrations/Service/CollectiveLinkService.php,0,,Integrations
 Service/ComparableInstants.php,28,Service,Access,Access/Service/ComparableInstants.php,0,,Core
@@ -4610,7 +4575,6 @@ Service/Object/AccessFlags.php,,Service,,,,,Kernel
 Service/Object/BatchOperationStatusInterface.php,,Service,,,,,Core
 Service/ObjectAction/,,Service,,,,,Processes
 Service/ObjectSource/,,Service,,,,,Core
-Service/ObjectSource/TablesSchemaReconcilerInterface.php,,Service,,,,,Kernel
 Service/Operations/,,Service,,,,,Configuration
 Service/Organisation/,,Service,,,,,Core
 Service/Outbound/,,Service,,,,,Integrations
@@ -4836,7 +4800,6 @@ Db/ExportProfileMapperInterface.php,,Db,,,,,Configuration
 Db/ExportRunMapperInterface.php,,Db,,,,,Configuration
 Db/FederatedShare/FederatedShareFieldTypes.php,,Db,,,,,Integrations
 Db/FederatedShareMapperInterface.php,,Db,,,,,Integrations
-Db/FeedbackMapperInterface.php,,Db,,,,,Platform
 Db/FlowActivityWindow.php,,Db,,,,,Processes
 Db/FlowClaimMapperInterface.php,,Db,,,,,Processes
 Db/FlowDefinitionMapperInterface.php,,Db,,,,,Processes
@@ -4974,7 +4937,6 @@ Kernel/Contracts/Core/TranslationEdit.php,,Kernel,,,,,Core
 Db/TranslationFilter.php,,Db,,,,,Core
 Db/TranslationMapperInterface.php,,Db,,,,,Core
 Db/TranslationSlot.php,,Db,,,,,Kernel
-Db/TranslationSourceLanguageBackfillInterface.php,,Db,,,,,Kernel
 Db/TypedFieldsJson.php,,Db,,,,,Kernel
 Db/TypedFieldsJsonTrait.php,,Db,,,,,Kernel
 Db/FieldTypesFile.php,,Db,,,,,Kernel
@@ -4987,7 +4949,6 @@ Db/XwikiLinkMapperInterface.php,,Db,,,,,Integrations
 Event/AbstractAgentEvent.php,,Event,,,,,Kernel
 Event/AbstractApplicationEvent.php,,Event,,,,,Core
 Event/AbstractConfigurationEvent.php,,Event,,,,,Kernel
-Event/AbstractConversationEvent.php,,Event,,,,,Integrations
 Event/AbstractDecisionRequestEvent.php,,Event,,,,,Processes
 Event/AbstractObjectEntityEvent.php,,Event,,,,,Kernel
 Event/AbstractOrganisationEvent.php,,Event,,,,,Kernel
@@ -5251,7 +5212,6 @@ Kernel/Contracts/Compliance/ProcessingRead.php,,Kernel,,,,,Compliance
 Service/PropertyAccessCollaborators.php,,Service,,,,,Core
 Service/PropertyDiscoveryRun.php,,Service,,,,,Configuration
 Service/PropertyRbacCaller.php,,Service,,,,,Core
-Service/PropertyRbacHandlerInterface.php,,Service,,,,,Core
 Service/PropertyRbacRules.php,,Service,,,,,Core
 Service/PropertyTranslation.php,,Service,,,,,Configuration
 Service/PropertyWriteCheck.php,,Service,,,,,Core
@@ -6117,8 +6077,6 @@ Kernel/Contracts/Integrations/HandoffRequest.php,,Kernel,,,,,Integrations
 Kernel/Contracts/Integrations/HandoffSourceRef.php,,Kernel,,,,,Integrations
 Db/ConfigurationMapperBindings.php,,Db,,,,,Configuration
 Db/ConfigurationMapperRegistrar.php,,Db,,,,,Configuration
-Db/PlatformMapperBindings.php,,Db,,,,,Platform
-Db/PlatformMapperRegistrar.php,,Db,,,,,Platform
 Service/PlatformServiceBindings.php,,Service,,,,,Platform
 Service/PlatformServiceRegistrar.php,,Service,,,,,Platform
 Service/Config/ShareableConfigCatalogue.php,,Service,,,,,Configuration
@@ -6856,11 +6814,8 @@ Controller/Support/AuditTrailDesks.php,,Controller,,,,,Compliance
 Controller/Support/AppStoreCacheFiles.php,,Controller,,,,,Configuration
 Controller/Support/BulkTranslation.php,,Controller,,,,,Core
 Controller/Support/CacheSettingsControllerServices.php,,Controller,,,,,Configuration
-Controller/Support/ChatFamilyControllerInterface.php,,Controller,,,,,Platform
-Controller/Support/ChatHealthControllerServices.php,,Controller,,,,,Platform
 Controller/Support/ConfigurationAction.php,,Controller,,,,,Configuration
 Controller/Support/ConfigurationSettingsControllerServices.php,,Controller,,,,,Configuration
-Controller/Support/ConversationChange.php,,Controller,,,,,Platform
 Controller/Support/CredentialCaller.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdateTarget.php,,Controller,,,,,Integrations
 Controller/Support/CredentialUpdates.php,,Controller,,,,,Integrations
@@ -7228,7 +7183,6 @@ Files/Service/NoteSyncGuard.php,,Files,,,,,Files
 Files/Service/NoteSyncOrder.php,,Files,,,,,Files
 Files/Service/NoteSyncing.php,,Files,,,,,Files
 Listener/NoteTriggerFiring.php,,Listener,,,,,Processes
-Mcp/Service/Chat/ChatProviderConfigs.php,304,Mcp,Mcp,Mcp/Service/Chat/ChatProviderConfigs.php,1,,Integrations
 Notifications/Controller/Support/NoteSourceLinking.php,,Notifications,,,,,Notifications
 Service/Audit/AuditedEdit.php,468,Service,Compliance,Compliance/Service/Audit/AuditedEdit.php,0,,Compliance
 Service/Audit/AuditedValue.php,468,Service,Compliance,Compliance/Service/Audit/AuditedValue.php,0,,Compliance
@@ -7333,7 +7287,6 @@ Search/Service/Reporting/ReportTemplateAudience.php,,Search,,,,,Search
 Search/Service/Reporting/ReportMultiValueGroups.php,,Search,,,,,Search
 Search/Service/Reporting/ReportVocabularyRows.php,,Search,,,,,Search
 Service/PropertyRbacWriteOnlyMethods.php,,Service,,,,,Core
-Service/Configuration/DescriptorConfigIdsInterface.php,,Service,,,,,Kernel
 Controller/Support/AdministratorOnlyGate.php,,Controller,,,,,Kernel
 Controller/Support/ConfigurationWriteData.php,,Controller,,,,,Configuration
 Controller/Support/ObjectActionSelectionAnswers.php,,Controller,,,,,Processes
@@ -7351,11 +7304,9 @@ Kernel/Contracts/Core/ObjectOwnerAssignInterface.php,,Kernel,,,,,Kernel
 Notifications/BackgroundJob/ScheduledFireState.php,,Notifications,,,,,Notifications
 Notifications/BackgroundJob/ScheduledFireWindow.php,,Notifications,,,,,Notifications
 AppHost/Observability/MetricSourceShape.php,,AppHost,Platform,Platform/AppHost/Observability/MetricSourceShape.php,0,,Integrations
-Controller/Support/ConversationListing.php,,Controller,,,,,Platform
 Controller/Support/CredentialManagementGuard.php,,Controller,,,,,Integrations
 Controller/Support/DenyRuleEntries.php,,Controller,,,,,Core
 Controller/Support/IntegrationDispatch.php,,Controller,,,,,Integrations
-Controller/Support/NewConversationRequest.php,,Controller,,,,,Platform
 Controller/Support/RequestIntParam.php,,Controller,,,,,Core
 Controller/Support/SchemaConversionPreview.php,,Controller,,,,,Core
 Db/MagicMapper/ArchivedLens.php,,Db,,,,,Core

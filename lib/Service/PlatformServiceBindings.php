@@ -34,8 +34,6 @@ use OCA\OpenRegister\Service\ApiCaller\CallerPolicyInterface;
 use OCA\OpenRegister\Service\ApiCaller\CallerRateLimiter;
 use OCA\OpenRegister\Service\ApiCaller\CallerRateLimiterInterface;
 use OCA\OpenRegister\Service\ApiCaller\RouteCallers;
-use OCA\OpenRegister\Service\Chat\ChatProxyHandler;
-use OCA\OpenRegister\Service\Chat\ChatProxyHandlerInterface;
 use OCA\OpenRegister\Service\Resilience\OutboundBreaker;
 
 /**
@@ -62,7 +60,6 @@ final class PlatformServiceBindings {
 		ApiCallRecorderInterface::class              => ApiCallRecorder::class,
 		CallerPolicyInterface::class                 => CallerPolicy::class,
 		CallerRateLimiterInterface::class            => CallerRateLimiter::class,
-		ChatProxyHandlerInterface::class             => ChatProxyHandler::class,
 		\OCA\OpenRegister\Kernel\Contracts\ControllerMiddlewareReplayInterface::class => \OCA\OpenRegister\Middleware\Support\MiddlewareReplay::class,
 		OutboundBreakerInterface::class              => OutboundBreaker::class,
 		\OCA\OpenRegister\Kernel\Contracts\DependencyBreakerInterface::class => \OCA\OpenRegister\Service\Resilience\DependencyBreaker::class,

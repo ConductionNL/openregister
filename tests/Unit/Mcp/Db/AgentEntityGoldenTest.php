@@ -10,17 +10,15 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Mcp\Db;
 
 use OCA\OpenRegister\Mcp\Db\Agent;
-use OCA\OpenRegister\Mcp\Db\Conversation;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins the column types, hydration and serialisation of the Agent and
- * Conversation entities, so moving their maps into collaborators keeps them.
+ * Pins the column types, hydration and serialisation of the Agent
+ * entity, so moving its maps into collaborators keeps them.
  */
 #[CoversClass(\OCA\OpenRegister\Mcp\Db\Agent::class)]
-#[CoversClass(\OCA\OpenRegister\Mcp\Db\Conversation::class)]
 #[UsesClass(\OCA\OpenRegister\Mcp\Db\AgentColumns::class)]
 class AgentEntityGoldenTest extends TestCase
 {
@@ -46,21 +44,6 @@ class AgentEntityGoldenTest extends TestCase
     {
         $this->assertSame(self::AGENT_TYPES, (new Agent())->getFieldTypes());
     }//end testAgentColumnTypes()
-
-    /**
-     * Conversation column types.
-     *
-     * @return void
-     */
-    public function testConversationColumnTypes(): void
-    {
-        $expected = [
-            'id' => 'integer', 'uuid' => 'string', 'title' => 'string', 'userId' => 'string',
-            'organisation' => 'string', 'agentId' => 'integer', 'metadata' => 'json',
-            'deletedAt' => 'datetime', 'created' => 'datetime', 'updated' => 'datetime',
-        ];
-        $this->assertSame($expected, (new Conversation())->getFieldTypes());
-    }//end testConversationColumnTypes()
 
     /**
      * Hydrate from empty array applies defaults.

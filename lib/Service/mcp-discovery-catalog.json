@@ -46,11 +46,6 @@
             "description": "Event-driven HTTP callbacks. CRUD, test, view logs."
         },
         {
-            "id": "chat",
-            "name": "AI Chat",
-            "description": "Conversational AI assistant for querying and managing register data."
-        },
-        {
             "id": "views",
             "name": "Views",
             "description": "Saved search/filter configurations for reusable data views."
@@ -65,7 +60,6 @@
         "audit",
         "bulk",
         "webhooks",
-        "chat",
         "views"
     ],
     "capabilityBuilders": {
@@ -77,7 +71,6 @@
         "audit": "buildAuditCapability",
         "bulk": "buildBulkCapability",
         "webhooks": "buildWebhooksCapability",
-        "chat": "buildChatCapability",
         "views": "buildViewsCapability"
     },
     "registersEndpoints": [
@@ -432,38 +425,6 @@
             "method": "GET",
             "path": "/api/webhooks/events",
             "description": "List available webhook event types."
-        }
-    ],
-    "chatEndpoints": [
-        {
-            "method": "POST",
-            "path": "/api/chat/send",
-            "description": "Send a message to the AI assistant. Body: { \"message\": \"your question\" }."
-        },
-        {
-            "method": "GET",
-            "path": "/api/chat/history",
-            "description": "Get chat message history."
-        },
-        {
-            "method": "DELETE",
-            "path": "/api/chat/history",
-            "description": "Clear chat history."
-        },
-        {
-            "method": "GET",
-            "path": "/api/conversations",
-            "description": "List all conversations."
-        },
-        {
-            "method": "POST",
-            "path": "/api/conversations",
-            "description": "Start a new conversation."
-        },
-        {
-            "method": "GET",
-            "path": "/api/conversations/{uuid}/messages",
-            "description": "Get messages in a conversation."
         }
     ],
     "viewsEndpoints": [

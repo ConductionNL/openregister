@@ -4,7 +4,7 @@
   The tool limit is the agent's own `tools` grant: the chat enforces it, and so
   does the MCP server for a client that names the agent. The view limit is the
   agent's `views`: its chat search only finds objects inside them
-  (ContextRetrievalHandler). Over MCP the data scope stays the user's.
+  (hermiq's context retrieval). Over MCP the data scope stays the user's.
 
   @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-is-held-to-its-tool-grant-on-every-path
   @spec openspec/specs/agent-tool-governance/spec.md#requirement-an-agent-reads-only-the-views-it-is-granted

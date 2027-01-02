@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pins MiddlewareSurfaceWiring's share of the middleware order: the 10 middlewares at
- * positions 21 to 30 of MiddlewareReplay::order(), in that order,
+ * positions 20 to 29 of MiddlewareReplay::order(), in that order,
  * and which of them are registered globally.
  *
  * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
@@ -41,7 +41,7 @@ final class MiddlewareSurfaceWiringTest extends TestCase {
 		$this->register();
 
 		$this->assertSame(
-			array_slice(MiddlewareReplay::order(), 20, 10),
+			array_slice(MiddlewareReplay::order(), 19, 10),
 			array_column($this->registered, 0)
 		);
 		$this->assertSame('MaintenanceModeMiddleware', substr((string)strrchr($this->registered[0][0], '\\'), 1));

@@ -335,25 +335,6 @@ class McpDiscoveryService implements McpCatalogueInterface {
 	}//end buildWebhooksCapability()
 
 	/**
-	 * Build the chat capability detail
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod)
-	 *
-	 * @return array<string, mixed> Capability detail with endpoints and context
-	 *
-	 * @spec openspec/specs/mcp-discovery/spec.md#requirement-tier-2-capability-detail-with-live-data
-	 */
-	private function buildChatCapability(): array {
-		return [
-			'id' => 'chat',
-			'name' => 'AI Chat',
-			'description' => 'Conversational AI assistant for querying register data.',
-			'context' => [],
-			'endpoints' => self::catalog(part: 'chatEndpoints'),
-		];
-	}//end buildChatCapability()
-
-	/**
 	 * Build the views capability detail
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod)

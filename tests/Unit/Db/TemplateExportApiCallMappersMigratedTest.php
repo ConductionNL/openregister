@@ -32,9 +32,9 @@ use OCA\OpenRegister\Db\ApiCallKey;
 use OCA\OpenRegister\Db\ApiCallRecord;
 use OCA\OpenRegister\Db\ApiCallRecordMapper;
 use OCA\OpenRegister\Db\ApiCallRoute;
-use OCA\OpenRegister\Db\Feedback;
 use OCA\OpenRegister\Db\RecordTemplate;
 use OCA\OpenRegister\Db\RecordTemplateMapper;
+use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Db\SubjectExport;
 use OCA\OpenRegister\Db\SubjectExportMapper;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
@@ -54,7 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallPeriod::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ApiCall\ApiCallTally::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Core\RouteCallWindow::class)]
-#[UsesClass(\OCA\OpenRegister\Db\Feedback::class)]
+#[UsesClass(\OCA\OpenRegister\Db\SchemaChangelog::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Db\HydrationKey::class)]
@@ -149,7 +149,7 @@ class TemplateExportApiCallMappersMigratedTest extends TestCase {
 		$mapper  = new RecordTemplateMapper(db: $this->database->idbConnection());
 		$refused = 0;
 		// The foreign entity carries an id, so update() would otherwise reach the query.
-		$foreign = new Feedback();
+		$foreign = new SchemaChangelog();
 		$foreign->setId(1);
 		foreach (['insert', 'update'] as $write) {
 			try {

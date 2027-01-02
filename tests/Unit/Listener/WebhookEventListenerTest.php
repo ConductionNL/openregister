@@ -7,7 +7,6 @@ namespace OCA\OpenRegister\Tests\Unit\Listener;
 use OCA\OpenRegister\Mcp\Db\Agent;
 use OCA\OpenRegister\Db\Application;
 use OCA\OpenRegister\Db\Configuration;
-use OCA\OpenRegister\Mcp\Db\Conversation;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Organisation;
 use OCA\OpenRegister\Db\Register;
@@ -23,9 +22,6 @@ use OCA\OpenRegister\Event\ApplicationUpdatedEvent;
 use OCA\OpenRegister\Event\ConfigurationCreatedEvent;
 use OCA\OpenRegister\Event\ConfigurationDeletedEvent;
 use OCA\OpenRegister\Event\ConfigurationUpdatedEvent;
-use OCA\OpenRegister\Event\ConversationCreatedEvent;
-use OCA\OpenRegister\Event\ConversationDeletedEvent;
-use OCA\OpenRegister\Event\ConversationUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectCreatedInGeoFenceEvent;
 use OCA\OpenRegister\Event\ObjectEnteredGeoFenceEvent;
@@ -939,67 +935,6 @@ class WebhookEventListenerTest extends TestCase {
 					return $payload['objectType'] === 'view'
 						&& $payload['action'] === 'deleted'
 						&& isset($payload['view']);
-				})
-			);
-
-		$this->listener->handle($event);
-	}
-
-	// --- ConversationCreatedEvent ---
-
-	public function testConversationCreatedEventDispatchesWebhook(): void {
-		$conversation = new Conversation();
-		$event = new ConversationCreatedEvent($conversation);
-
-		$this->webhookService->expects($this->once())
-			->method('dispatchEvent')
-			->with(
-				ConversationCreatedEvent::class,
-				$this->callback(function (array $payload) {
-					return $payload['objectType'] === 'conversation'
-						&& $payload['action'] === 'created'
-						&& isset($payload['conversation']);
-				})
-			);
-
-		$this->listener->handle($event);
-	}
-
-	// --- ConversationUpdatedEvent ---
-
-	public function testConversationUpdatedEventDispatchesWebhook(): void {
-		$newConversation = new Conversation();
-		$oldConversation = new Conversation();
-		$event = new ConversationUpdatedEvent($newConversation, $oldConversation);
-
-		$this->webhookService->expects($this->once())
-			->method('dispatchEvent')
-			->with(
-				ConversationUpdatedEvent::class,
-				$this->callback(function (array $payload) {
-					return $payload['objectType'] === 'conversation'
-						&& $payload['action'] === 'updated'
-						&& isset($payload['conversation']);
-				})
-			);
-
-		$this->listener->handle($event);
-	}
-
-	// --- ConversationDeletedEvent ---
-
-	public function testConversationDeletedEventDispatchesWebhook(): void {
-		$conversation = new Conversation();
-		$event = new ConversationDeletedEvent($conversation);
-
-		$this->webhookService->expects($this->once())
-			->method('dispatchEvent')
-			->with(
-				ConversationDeletedEvent::class,
-				$this->callback(function (array $payload) {
-					return $payload['objectType'] === 'conversation'
-						&& $payload['action'] === 'deleted'
-						&& isset($payload['conversation']);
 				})
 			);
 

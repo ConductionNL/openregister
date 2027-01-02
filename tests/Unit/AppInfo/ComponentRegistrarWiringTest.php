@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\AppInfo;
 
 use OCA\OpenRegister\AppInfo\Application;
-use OCA\OpenRegister\Db\PlatformMapperRegistrar;
 use OCA\OpenRegister\Db\ConfigurationMapperRegistrar;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
 use OCA\OpenRegister\Db\FilesMapperRegistrar;
@@ -52,8 +51,6 @@ use ReflectionClass;
 #[UsesClass(\OCA\OpenRegister\Db\DbRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MapperRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MapperWiring::class)]
-#[UsesClass(\OCA\OpenRegister\Db\PlatformMapperBindings::class)]
-#[UsesClass(\OCA\OpenRegister\Db\PlatformMapperRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationMapperBindings::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ConfigurationMapperRegistrar::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ComplianceMapperBindings::class)]
@@ -134,7 +131,6 @@ class ComponentRegistrarWiringTest extends TestCase
             'mcp'           => [McpRegistrar::BINDINGS],
             'notifications' => [NotificationsRegistrar::bindings()],
             'notifications services' => [NotificationsServiceRegistrar::BINDINGS],
-            'platform mappers' => [PlatformMapperRegistrar::BINDINGS],
             'platform services' => [PlatformServiceRegistrar::BINDINGS],
             'compliance services' => [ComplianceServiceRegistrar::BINDINGS],
             'configuration mappers' => [ConfigurationMapperRegistrar::BINDINGS],

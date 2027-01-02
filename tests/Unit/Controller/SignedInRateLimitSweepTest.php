@@ -41,7 +41,6 @@ class SignedInRateLimitSweepTest extends TestCase {
 		'AccessLinkPageController::show' => 'public access link page',
 		'CalendarFeedController::feed' => 'calendar client with a feed token',
 		'CaseTokenController::resolve' => 'public case token',
-		'ChatHealthController::health' => 'health probe',
 		'CredentialOauth2Controller::callback' => 'OAuth provider redirect',
 		'CredentialOauth2Controller::clientMetadata' => 'OAuth provider fetch',
 		'FederationController::objects' => 'remote server',

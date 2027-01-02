@@ -30,7 +30,7 @@ class MiddlewareOrderFileTest extends TestCase {
 	public function testEveryEntryIsAMiddlewareNamedOnce(): void {
 		$order = MiddlewareReplay::order();
 
-		$this->assertCount(30, $order);
+		$this->assertCount(29, $order);
 		$this->assertSame($order, array_values(array_unique($order)));
 		foreach ($order as $class) {
 			$this->assertTrue(class_exists($class), $class);
@@ -42,6 +42,6 @@ class MiddlewareOrderFileTest extends TestCase {
 		$order = MiddlewareReplay::order();
 
 		$this->assertSame(ProblemDetailsMiddleware::class, $order[0]);
-		$this->assertSame(AnonymousEnvelopeMiddleware::class, $order[29]);
+		$this->assertSame(AnonymousEnvelopeMiddleware::class, $order[28]);
 	}
 }

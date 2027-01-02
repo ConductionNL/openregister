@@ -81,7 +81,6 @@ final class ConfigurationServiceRegistrarAreaEntryTest extends TestCase {
 		$order = [
 			'ConfigurationServiceRegistrar::contracts(',
 			'PlatformServiceRegistrar::register(',
-			'PlatformMapperRegistrar::register(',
 			'ConfigurationServiceRegistrar::mappers(',
 			'ComplianceMapperRegistrar::register(',
 			'MapperRegistrar::register(context: $context);' . "\n\t\tConfigurationServiceRegistrar::register(",

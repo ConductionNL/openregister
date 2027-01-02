@@ -10,7 +10,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         'Sources' => ['url' => 'api/sources'],
         'Configurations' => ['url' => 'api/configurations'],
         'Applications' => ['url' => 'api/applications'],
-        'Agents' => ['url' => 'api/agents'],
         'Endpoints' => ['url' => 'api/endpoints'],
         'Mappings' => ['url' => 'api/mappings'],
         'Consumers' => ['url' => 'api/consumers'],
@@ -322,7 +321,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 
         ['name' => 'configurations#patch', 'url' => '/api/configurations/{id}', 'verb' => 'PATCH', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'applications#patch', 'url' => '/api/applications/{id}', 'verb' => 'PATCH', 'requirements' => ['id' => '[^/]+']],
-        ['name' => 'agents#patch', 'url' => '/api/agents/{id}', 'verb' => 'PATCH', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'endpoints#patch', 'url' => '/api/endpoints/{id}', 'verb' => 'PATCH', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'mappings#patch', 'url' => '/api/mappings/{id}', 'verb' => 'PATCH', 'requirements' => ['id' => '[^/]+']],
         ['name' => 'consumers#patch', 'url' => '/api/consumers/{id}', 'verb' => 'PATCH', 'requirements' => ['id' => '[^/]+']],
@@ -487,7 +485,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'Settings\ApiTokenSettings#saveApiTokens', 'url' => '/api/settings/api-tokens', 'verb' => 'POST'],
         ['name' => 'Settings\ApiTokenSettings#testGitHubToken', 'url' => '/api/settings/api-tokens/test/github', 'verb' => 'POST'],
         ['name' => 'Settings\ApiTokenSettings#testGitLabToken', 'url' => '/api/settings/api-tokens/test/gitlab', 'verb' => 'POST'],
-
 
         // Statistics endpoint.
         ['name' => 'settings#getStatistics', 'url' => '/api/settings/statistics', 'verb' => 'GET'],
@@ -2147,10 +2144,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
         ['name' => 'ui#applications', 'url' => '/applications', 'verb' => 'GET'],
         // SPA detail route — see ConductionNL/openregister#1962.
         ['name' => 'ui#applicationDetails', 'url' => '/applications/{id}', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
-        // Agents. The SPA page moved to hermiq (or-chat-engine-decommission);
-        // only the API surface remains, answered via the compat proxy.
-        ['name' => 'agents#stats', 'url' => '/api/agents/stats', 'verb' => 'GET'],
-        ['name' => 'agents#tools', 'url' => '/api/agents/tools', 'verb' => 'GET'],
         // Search.
         ['name' => 'search#search', 'url' => '/api/search', 'verb' => 'GET'],
         // Organisations - Multi-tenancy management.
@@ -2208,29 +2201,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// a bespoke endpoint here (REQ-VIEW-KANBAN-03).
 		['name' => 'views#kanban', 'url' => '/api/views/{id}/kanban', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
 		['name' => 'views#calendar', 'url' => '/api/views/{id}/calendar', 'verb' => 'GET', 'requirements' => ['id' => '[^/]+']],
-
-		// Chat - AI Assistant endpoints.
-		['name' => 'chat#sendMessage', 'url' => '/api/chat/send', 'verb' => 'POST'],
-		['name' => 'chat#getHistory', 'url' => '/api/chat/history', 'verb' => 'GET'],
-		['name' => 'chat#clearHistory', 'url' => '/api/chat/history', 'verb' => 'DELETE'],
-		['name' => 'chat#getChatStats', 'url' => '/api/chat/stats', 'verb' => 'GET'],
-		['name' => 'chat#sendFeedback', 'url' => '/api/conversations/{conversationUuid}/messages/{messageId}/feedback', 'verb' => 'POST', 'requirements' => ['conversationUuid' => '[^/]+', 'messageId' => '\\d+']],
-
-		// Chat - Health probe (PublicPage — no auth required).
-		['name' => 'chatHealth#health', 'url' => '/api/chat/health', 'verb' => 'GET'],
-
-		// Chat - SSE streaming endpoint (authenticated).
-		['name' => 'chatStream#stream', 'url' => '/api/chat/stream', 'verb' => 'POST'],
-
-		// Conversations - AI Conversation management.
-		['name' => 'conversation#index', 'url' => '/api/conversations', 'verb' => 'GET'],
-		['name' => 'conversation#show', 'url' => '/api/conversations/{uuid}', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
-		['name' => 'conversation#messages', 'url' => '/api/conversations/{uuid}/messages', 'verb' => 'GET', 'requirements' => ['uuid' => '[^/]+']],
-		['name' => 'conversation#create', 'url' => '/api/conversations', 'verb' => 'POST'],
-		['name' => 'conversation#update', 'url' => '/api/conversations/{uuid}', 'verb' => 'PATCH', 'requirements' => ['uuid' => '[^/]+']],
-		['name' => 'conversation#destroy', 'url' => '/api/conversations/{uuid}', 'verb' => 'DELETE', 'requirements' => ['uuid' => '[^/]+']],
-		['name' => 'conversation#restore', 'url' => '/api/conversations/{uuid}/restore', 'verb' => 'POST', 'requirements' => ['uuid' => '[^/]+']],
-		['name' => 'conversation#destroyPermanent', 'url' => '/api/conversations/{uuid}/permanent', 'verb' => 'DELETE', 'requirements' => ['uuid' => '[^/]+']],
 
 		// File Text Management - Extract and manage text from files.
 		['name' => 'fileText#getFileText', 'url' => '/api/files/{fileId}/text', 'verb' => 'GET', 'requirements' => ['fileId' => '\\d+']],
@@ -2427,7 +2397,6 @@ return \OCA\OpenRegister\Middleware\Support\ApiPathAliases::withVersionedPaths([
 		// Workflow Execution History - read/admin-delete persisted hook executions.
 
 		// Scheduled Workflows - CRUD for TimedJob-driven workflow triggers.
-
 
 		// MCP Discovery - Tiered API discovery for AI agents.
 		// CORS preflight (OPTIONS) is handled automatically by the @CORS annotation.

@@ -16,8 +16,8 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Pins MiddlewareRefusalWiring's share of the middleware order: the 11 middlewares at
- * positions 10 to 20 of MiddlewareReplay::order(), in that order,
+ * Pins MiddlewareRefusalWiring's share of the middleware order: the 10 middlewares at
+ * positions 10 to 19 of MiddlewareReplay::order(), in that order,
  * and which of them are registered globally.
  *
  * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
@@ -41,7 +41,7 @@ final class MiddlewareRefusalWiringTest extends TestCase {
 		$this->register();
 
 		$this->assertSame(
-			array_slice(MiddlewareReplay::order(), 9, 11),
+			array_slice(MiddlewareReplay::order(), 9, 10),
 			array_column($this->registered, 0)
 		);
 		$this->assertSame('ParameterRangeMiddleware', substr((string)strrchr($this->registered[0][0], '\\'), 1));

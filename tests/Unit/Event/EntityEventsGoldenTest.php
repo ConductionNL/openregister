@@ -29,7 +29,6 @@ class EntityEventsGoldenTest extends TestCase {
 		'Agent'         => ['agent', ['Created', 'Deleted'], 'Mcp\\Db\\Agent'],
 		'Application'   => ['application', ['Created', 'Deleted'], 'Db\\Application'],
 		'Configuration' => ['configuration', ['Created', 'Deleted'], 'Db\\Configuration'],
-		'Conversation'  => ['conversation', ['Created', 'Deleted'], 'Mcp\\Db\\Conversation'],
 		'Organisation'  => ['organisation', ['Created', 'Deleted'], 'Db\\Organisation'],
 		'Register'      => ['register', ['Created', 'Deleted'], 'Db\\Register'],
 		'Schema'        => ['schema', ['Created', 'Deleted'], 'Db\\Schema'],
@@ -47,7 +46,6 @@ class EntityEventsGoldenTest extends TestCase {
 		'OCA\\OpenRegister\\Db\\Organisation'     => 'OCA\\OpenRegister\\Kernel\\Contracts\\OrganisationInterface',
 		'OCA\\OpenRegister\\Db\\Source'           => 'OCA\\OpenRegister\\Kernel\\Contracts\\SourceInterface',
 		'OCA\\OpenRegister\\Mcp\\Db\\Agent'        => 'OCA\\OpenRegister\\Kernel\\Contracts\\AgentInterface',
-		'OCA\\OpenRegister\\Mcp\\Db\\Conversation' => 'OCA\\OpenRegister\\Kernel\\Contracts\\ConversationInterface',
 		'OCA\\OpenRegister\\Search\\Db\\View'      => 'OCA\\OpenRegister\\Kernel\\Contracts\\ViewInterface',
 	];
 

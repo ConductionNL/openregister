@@ -17,8 +17,8 @@
  *
  * The pattern is the repo's own: `tests/Service/RbacScopeDiscoveryIntegrationTest`
  * and `ProcessingActivitiesControllerIntegrationTest::makeController()`
- * already resolve controllers from the container, and `tests/manual` and
- * `tests/test-chat-rag.php` take the app container from
+ * already resolve controllers from the container, and `tests/manual` takes
+ * the app container from
  * `\OCA\OpenRegister\AppInfo\Application`. What is added here is the part
  * those two could not do: an override for the request (and the session), so a
  * test can carry a payload without building the controller by hand.

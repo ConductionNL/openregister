@@ -27,7 +27,6 @@ namespace OCA\OpenRegister\Tests\Unit\Controller\Support;
 
 use DateTime;
 use OCA\OpenRegister\Controller\Support\ConfigurationImport;
-use OCA\OpenRegister\Controller\Support\ConversationFailure;
 use OCA\OpenRegister\Controller\Support\EncodedJsonResponse;
 use OCA\OpenRegister\Controller\Support\LinkedDataServices;
 use OCA\OpenRegister\Controller\Support\ObjectReadList;
@@ -51,7 +50,6 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectReadList::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ObjectsTableRead::class)]
-#[CoversClass(\OCA\OpenRegister\Controller\Support\ConversationFailure::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ProcessingLogPolicy::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\ConfigurationImport::class)]
 #[CoversClass(\OCA\OpenRegister\Controller\Support\EncodedJsonResponse::class)]
@@ -132,16 +130,6 @@ class ControllerSupportReadsDirectTest extends TestCase {
 		$this->assertSame(['_limit' => 5], $read->query);
 	}
 
-	public function testAConversationFailureLogsItsErrorUntilToldOtherwise(): void {
-		$failure = new ConversationFailure('uuid-1', 'Not found');
-		$this->assertSame('Not found', $failure->logMessage());
-
-		$logged = $failure->loggedAs('Conversation uuid-1 is gone');
-		$this->assertSame('Conversation uuid-1 is gone', $logged->logMessage());
-		$this->assertSame('Not found', $logged->error);
-		$this->assertSame('uuid-1', $logged->uuid);
-		$this->assertSame('Not found', $failure->logMessage());
-	}
 
 	public function testTheProcessingLogGroupFallsBackOnABlankValue(): void {
 		$this->assertSame('dpo', (new ProcessingLogPolicy($this->appConfig('dpo')))->fgGroup());

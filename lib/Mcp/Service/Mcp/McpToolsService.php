@@ -245,8 +245,7 @@ class McpToolsService implements McpToolCatalogueInterface {
 	/**
 	 * Invoke a tool by namespaced id or short name, returning a flat result array.
 	 *
-	 * Used by ChatStreamController to invoke tools in the LLM pipeline
-	 * and emit tool_result SSE events. Accepts both descriptor `id`
+	 * Used to invoke tools in the LLM pipeline. Accepts both descriptor `id`
 	 * ("openregister.registers") and descriptor `name` ("registers")
 	 * forms; the resolved descriptor's namespaced id is forwarded to
 	 * the owning provider.

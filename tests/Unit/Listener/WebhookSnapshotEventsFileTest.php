@@ -78,7 +78,6 @@ class WebhookSnapshotEventsFileTest extends TestCase {
 				'source'        => $crud,
 				'configuration' => $crud,
 				'view'          => $crud,
-				'conversation'  => $crud,
 				'organisation'  => $crud,
 			],
 			actual: $byType

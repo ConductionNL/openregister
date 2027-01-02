@@ -35,7 +35,6 @@ use OCA\OpenRegister\Capabilities\CapabilityRegistrar;
 use OCA\OpenRegister\ContextChat\ContextChatRegistrar;
 use OCA\OpenRegister\Db\DbRegistrar;
 use OCA\OpenRegister\Db\MapperRegistrar;
-use OCA\OpenRegister\Db\PlatformMapperRegistrar;
 use OCA\OpenRegister\Db\ComplianceMapperRegistrar;
 use OCA\OpenRegister\Db\IntegrationsMapperRegistrar;
 use OCA\OpenRegister\Db\ProcessesMapperRegistrar;
@@ -199,7 +198,6 @@ class Application extends App implements IBootstrap {
 		NotificationsServiceRegistrar::register(context: $context);
 		ComplianceServiceRegistrar::register(context: $context);
 		DbRegistrar::register(context: $context);
-		PlatformMapperRegistrar::register(context: $context);
 		ConfigurationServiceRegistrar::mappers(context: $context);
 		ComplianceMapperRegistrar::register(context: $context);
 		IntegrationsMapperRegistrar::register(context: $context);

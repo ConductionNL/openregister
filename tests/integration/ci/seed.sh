@@ -10,7 +10,7 @@
 # need it: there the real LLM and the real apps are already configured.
 #
 # 1. An Ollama-compatible stub on 127.0.0.1:11434, and openregister's chat
-#    provider pointed at it. chat-streaming and the flow engine's agent case need
+#    provider pointed at it. The flow engine's agent case needs
 #    an answer from an LLM, not a particular one.
 # 2. integriq and hermiq, which provide the `openconnector.*` and
 #    `hermiq.agent-step` flow nodes that openregister-flow-engine drives.

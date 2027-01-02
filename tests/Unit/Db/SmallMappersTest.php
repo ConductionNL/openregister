@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Unit tests for three small mappers: SubjectExportMapper, FeedbackMapper
- * and SchemaChangelogMapper — their reads, the defaults their writes fill
+ * Unit tests for two small mappers: SubjectExportMapper and
+ * SchemaChangelogMapper — their reads, the defaults their writes fill
  * in, and the timestamps they stamp.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
@@ -23,8 +23,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db;
 
 use DateTime;
-use OCA\OpenRegister\Db\Feedback;
-use OCA\OpenRegister\Db\FeedbackMapper;
 use OCA\OpenRegister\Db\HydrateBySettersTrait;
 use OCA\OpenRegister\Db\HydrateEmptyJsonAsNullTrait;
 use OCA\OpenRegister\Db\JsonFieldsTrait;
@@ -43,13 +41,11 @@ use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
- * Tests for the subject export, feedback and schema changelog mappers.
+ * Tests for the subject export and schema changelog mappers.
  */
 #[CoversClass(SubjectExportMapper::class)]
-#[CoversClass(FeedbackMapper::class)]
 #[CoversClass(SchemaChangelogMapper::class)]
 #[UsesClass(SubjectExport::class)]
-#[UsesClass(Feedback::class)]
 #[UsesClass(SchemaChangelog::class)]
 #[UsesTrait(HydrateBySettersTrait::class)]
 #[UsesTrait(HydrateEmptyJsonAsNullTrait::class)]
@@ -124,55 +120,6 @@ class SmallMappersTest extends TestCase {
 		$this->assertGreaterThan(new DateTime('2021-01-01'), $saved->getUpdated());
 		$this->assertContains('#1 update(openregister_subject_exports, NULL)', $this->queryLog);
 	}//end testSubjectExportSaveStampsUpdated()
-
-	/**
-	 * Inserted feedback gets a uuid and timestamps; an update stamps updated only.
-	 *
-	 * @return void
-	 */
-	public function testFeedbackWritesStampTimes(): void {
-		$mapper   = new FeedbackMapper($this->db());
-		$created  = new DateTime('2020-01-01T00:00:00+00:00');
-		$feedback = new Feedback();
-		$feedback->setCreated($created);
-
-		$inserted = $mapper->insert($feedback);
-		$this->assertMatchesRegularExpression('/^[0-9a-f-]{36}$/', $inserted->getUuid());
-		$this->assertSame($created, $inserted->getCreated());
-		$this->assertGreaterThan($created, $inserted->getUpdated());
-
-		$kept = new Feedback();
-		$kept->setUuid('fixed');
-		$this->assertSame('fixed', $mapper->insert($kept)->getUuid());
-		$this->assertNotNull($kept->getCreated());
-
-		$kept->setId(9);
-		$kept->setUpdated($created);
-		$kept->resetUpdatedFields();
-		$this->assertGreaterThan($created, $mapper->update($kept)->getUpdated());
-		$this->assertContains('#3 update(openregister_feedback, NULL)', $this->queryLog);
-	}//end testFeedbackWritesStampTimes()
-
-	/**
-	 * Feedback is found per message and user; none reads null; a conversation's feedback is deleted.
-	 *
-	 * @return void
-	 */
-	public function testFeedbackReadsAndDeletes(): void {
-		$this->queuedRows[] = [['id' => 1, 'uuid' => 'f-1', 'message_id' => 5, 'user_id' => 'anna', 'type' => 'positive']];
-		$mapper = new FeedbackMapper($this->db());
-
-		$this->assertSame('positive', $mapper->findByMessage(5, 'anna')?->getType());
-		$this->assertContains('#1 where(eq(message_id, :p1, NULL))', $this->queryLog);
-		$this->assertContains('#1 andWhere(eq(user_id, :p2, NULL))', $this->queryLog);
-		$this->assertNull($mapper->findByMessage(6, 'anna'));
-
-		$mapper->deleteByConversation(12);
-		$this->assertContains('#3 delete(openregister_feedback, NULL)', $this->queryLog);
-		$this->assertContains('#3 param :p5 = 12, 1', $this->queryLog);
-		$this->assertContains('#3 where(eq(conversation_id, :p5, NULL))', $this->queryLog);
-		$this->assertContains('#3 executeStatement()', $this->queryLog);
-	}//end testFeedbackReadsAndDeletes()
 
 	/**
 	 * A schema's changelog is newest first and paged; an unbounded query is not limited.
