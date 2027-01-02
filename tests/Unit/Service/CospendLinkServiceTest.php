@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\CospendLinkMapper;
 use OCA\OpenRegister\Service\CospendLinkService;
 use OCA\OpenRegister\Service\LinkTarget;
 use OCA\OpenRegister\Service\LinkServiceRuntime;
+use OCA\OpenRegister\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\IDBConnection;
 use OCP\IUser;
@@ -102,6 +103,16 @@ class CospendLinkServiceTest extends TestCase {
 			$this->db
 		);
 	}//end setUp()
+
+	/**
+	 * Drop the class_exists override.
+	 *
+	 * @return void
+	 */
+	protected function tearDown(): void {
+		FunctionShadow::reset();
+		parent::tearDown();
+	}//end tearDown()
 
 	private function setupUser(string $uid = 'alice'): IUser&MockObject {
 		$user = $this->createMock(IUser::class);
@@ -223,6 +234,47 @@ class CospendLinkServiceTest extends TestCase {
 
 		$this->service->createAndLinkProject((new LinkTarget('abc-123', 1))->inSchema(2), new CospendProjectDraft('Holiday', 'EUR'));
 	}//end testCreateAndLinkProjectThrowsWhenCospendUnavailable()
+
+	/**
+	 * Cospend 2 and later name the project service LocalProjectService; it is used ahead of the old ProjectService.
+	 *
+	 * @return void
+	 */
+	public function testCreateAndLinkProjectUsesLocalProjectService(): void {
+		$this->setupUser();
+		$this->appManager->method('isEnabledForUser')->with('cospend')->willReturn(true);
+		FunctionShadow::override(
+			'class_exists',
+			static fn (array $args, callable $real): bool => $args[0] === 'OCA\\Cospend\\Service\\LocalProjectService' || $real(...$args)
+		);
+		$projects = new class {
+			/**
+			 * Create a project and return its row.
+			 *
+			 * @param string      $name  The project name.
+			 * @param string      $id    The requested project id.
+			 * @param string|null $email The contact e-mail.
+			 * @param string      $uid   The owner.
+			 *
+			 * @return array<string, string>
+			 */
+			public function createProject(string $name, string $id, ?string $email, string $uid): array {
+				return ['id' => 'created-' . $uid];
+			}
+		};
+		$this->container->expects($this->once())->method('get')
+			->with('OCA\\Cospend\\Service\\LocalProjectService')->willReturn($projects);
+		$this->mapper->method('insert')->willReturnArgument(0);
+
+		$link = $this->service->createAndLinkProject(
+			target: (new LinkTarget(objectUuid: 'abc-123', registerId: 1))->inSchema(schemaId: 2),
+			draft: new CospendProjectDraft(name: 'Holiday', currency: 'EUR')
+		);
+
+		$this->assertSame(expected: 'created-alice', actual: $link->getProjectId());
+		$this->assertSame(expected: 'Holiday', actual: $link->getName());
+		$this->assertSame(expected: 'EUR', actual: $link->getCurrency());
+	}//end testCreateAndLinkProjectUsesLocalProjectService()
 
 	public function testUnlinkThrowsWhenNoUser(): void {
 		$this->userSession->method('getUser')->willReturn(null);
