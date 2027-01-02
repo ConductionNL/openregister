@@ -2109,3 +2109,5 @@
 2027-01-02T04:15:00Z openregister feature/test-coverage #24397 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-02T04:15:12Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-02T04:15:39Z thematiq feature/refactoring #4760 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T05:12:53Z openregister feature/test-coverage #24397 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T05:13:08Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
