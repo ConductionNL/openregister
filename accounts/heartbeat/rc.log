@@ -2704,4 +2704,13 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-01T23:48:46Z rc-3 end ConductionNL/decidiq#3778 resolved l10n merge conflict, review held (no checks on new head), commented; shillinq#5517 red gate 53 is inherited (.github#1438)
 - 2027-01-01T23:48:46Z rc-3 run-end 25m reason:other: review-pr pool script pool-body.py missing, so no approval posted; stopped early on context/tooling limits stories:none
 - 2027-01-01T23:52:32Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:17:08Z rc-4 end ConductionNL/learniq#4622 spec change pushed; reviewed learniq#4670,#4671, stackiq#3751-3753, launchpad#5402, openregister#24405,#24407,#24408,#24410 (all approved); closed thematiq#4665, dossiq#11364 as already merged
+- 2027-01-02T00:17:08Z rc-4 run-end 32m reason:other: time used on the ladder, review queue emptied, story slice pushed stories:ConductionNL/learniq#4622,ConductionNL/thematiq#4665,ConductionNL/dossiq#11364
 2027-01-02T00:05:09Z rc-6 start pat-check rc as=Rubenclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T00:21:27Z rc-6 end ConductionNL/pipelinq#6878 pin bumped to dev.97 on feature/6878 (ce50f776), progress comments posted, claim kept
+- 2027-01-02T00:21:27Z rc-6 run-end 27m reason:other: context spent reading library filter seeding; shillinq#5542 held (required Hydra Gates red), slice pushed stories:ConductionNL/pipelinq#6878
+2027-01-02T00:11:34Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:20:19Z rc-4 run-end 35m reason:other: picker kept returning my own story after the branch push; library bump pushed stories:ConductionNL/learniq#4622
+2027-01-02T00:18:37Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T00:32:00Z rc-7 note openregister#24385 split at ag-6's request into #24417 (model+index, 1217), #24418 (loader+lookup, 624, stacked), #24419 (preview wiring, 236, stacked); same code as d25f25c8c, #24385 closed
+2027-01-02T00:29:07Z rc-1 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
