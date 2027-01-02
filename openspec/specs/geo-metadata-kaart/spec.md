@@ -232,6 +232,7 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **THEN** only objects with geo properties whose coordinates fall within the bounding box (west,south,east,north) MUST be returned
 - **AND** the bounding box parameter MUST accept exactly 4 comma-separated decimal values
 - **AND** invalid bounding boxes (e.g., west > east) MUST return a 422 error
+- @e2e exclude a listing filter with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoFilterApplierTest::testBboxFilterKeepsOnlyMatchingRows (only rows inside the box stay) and Controller\ObjectsControllerGeoRefusalTest::testAMalformedBoundingBoxIsA422 (three numbers, non-numbers and west east of east are refused with a 422)
 
 #### Scenario: REQ-GEO-004 filter objects within radius of a point
 - **GIVEN** 200 `meldingen` objects across a city
@@ -239,6 +240,7 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **THEN** only objects within 500 meters of the specified point MUST be returned
 - **AND** results MUST be sorted by distance from the center point (ascending) unless another sort is specified
 - **AND** each result MUST include a `_geo_distance` metadata field showing the distance in meters
+- @e2e exclude a listing filter with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testNearExcludesPointOutsideRadius (a point beyond the radius is left out), Search\Service\Geo\GeoFilterApplierTest::testANearFilterPutsTheNearestFirstWithItsDistance (nearest first, `_geo_distance` in metres) and Controller\ObjectsControllerGeoNearestTest::testANearFilterListsTheNearestFirstWithItsDistance
 
 #### Scenario: Filter objects within a polygon (geometry.within)
 - **GIVEN** a set of objects with point coordinates

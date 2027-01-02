@@ -139,7 +139,7 @@ final class ApprovalChainAdvanceGuardsGoldenTest extends TestCase {
 		$this->listener(configuration: self::declaring(['onApprove' => 'advanceTransition', 'transition' => 'submit']))
 			->handle($this->completed(anchorUuid: ''));
 
-		$find = ['find', 5, [[], true, false]];
+		$find = ['find', 5, [[], false, false]];
 		self::assertSame(array_fill(0, 7, $find), $this->events);
 	}//end testEveryGapLeavesTheObjectAlone()
 
@@ -153,7 +153,7 @@ final class ApprovalChainAdvanceGuardsGoldenTest extends TestCase {
 		$this->listener(configuration: $entry)->handle($this->completed());
 		$this->listener(configuration: $entry, failAdvance: true)->handle($this->completed());
 
-		$find = ['find', 5, [[], true, false]];
+		$find = ['find', 5, [[], false, false]];
 		self::assertSame(
 			[
 				$find,

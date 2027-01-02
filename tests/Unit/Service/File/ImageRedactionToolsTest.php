@@ -34,7 +34,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\OpenRegister\Service\File\ImageRedactionTools::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\PdfTextLayerWords::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\OcrWordLocator::class)]
 class ImageRedactionToolsTest extends TestCase {
 
 	/**

@@ -24,6 +24,11 @@
  *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
  *               to `decimals`, with an optional threshold `level`.
  *
+ * A template with `"logReads": true` writes one `read` audit entry per
+ * object a render counted, once per object, attributed to the user who
+ * rendered it and naming the template; entries are written in bulk when
+ * the request ends. Without the option nothing is logged.
+ *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier, one with `compareWithPreviousPeriod` by
  * the period of the same length just before it, and one with `years: N` is
@@ -94,6 +99,7 @@ class ReportTemplateGenerator {
 	 *                                                 without it such a section is refused.
 	 * @param ReportTrailSources $trails Reads a template whose data source is the audit trail, the search trail or the
 	 *                                   hardening controls; without a reader such a template is refused.
+	 * @param ReportAuditTrailUse $trail  Logs the reads of a template with `logReads: true`; without a log such a template logs nothing.
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
@@ -102,6 +108,7 @@ class ReportTemplateGenerator {
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
 		private readonly ReportTrailSources $trails = new ReportTrailSources(),
+		private readonly ReportAuditTrailUse $trail = new ReportAuditTrailUse(),
 	) {
 	}//end __construct()
 
@@ -128,20 +135,18 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
+		// Checked before anything is read, like the sections.
+		$this->trail->reads?->wanted(template: $template);
 		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
-			$render = $this->services->packageRender(format: $format);
-			return $render($template, $period);
+			$render  = $this->services->packageRender(format: $format);
+			$package = $render($template, $period);
+			// The package hands over the data source's objects, so their reads are logged too.
+			$this->trail->reads?->recordPackage(template: $template, period: $period);
+			return $package;
 		}
 
-		$sections = $this->sections(template: $template);
-		$run = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
-		$byPosition = [];
-		foreach ($run['state']->order(sections: $sections) as $position) {
-			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
-		}
-
-		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
+		$resolved = $this->resolvedSections(template: $template, period: $period);
+		$this->trail->reads?->recordRender(template: $template, period: $period);
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -150,6 +155,30 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Every section resolved over the period in template order, each with its earlier years and
+	 * compared periods (see periodBlocks()). Sections are computed in dependency order, so a `within` section sees the keys of
+	 * the section it names.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return list<array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function resolvedSections(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
+		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
+		$byPosition = [];
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
+		}
+
+		ksort($byPosition);
+		return array_merge(...array_values($byPosition));
+	}//end resolvedSections()
 
 	/**
 	 * One section as its resolved widgets: its period blocks around the requested period.

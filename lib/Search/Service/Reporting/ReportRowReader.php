@@ -33,6 +33,7 @@ namespace OCA\OpenRegister\Search\Service\Reporting;
 
 use Generator;
 use InvalidArgumentException;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\Schema;
@@ -186,20 +187,64 @@ class ReportRowReader {
 	 */
 	public function rows(Register $register, Schema $schema, array $filter, array $fields): Generator {
 		$this->guard->assertReadable(schema: $schema, fields: $fields);
-		$scope = ['register' => $register, 'schema' => $schema, 'params' => ReportRowFields::searchParams(filter: $filter)];
+		foreach ($this->results(pair: [$register, $schema], filter: $filter) as $rows) {
+			foreach (self::rowArrays(rows: $rows) as $row) {
+				yield $row;
+			}
+		}
+	}//end rows()
+
+	/**
+	 * The matching objects themselves, page by page, for a pass that records what a figure read.
+	 *
+	 * Same rights, order and cap as rows(); results that are not objects are left out.
+	 *
+	 * @param array{0: Register, 1: Schema} $pair   The register and schema, as pair() returns them.
+	 * @param array<string, mixed>          $filter The filter, metadata as `_created` or `@self.created`.
+	 *
+	 * @return Generator<int, ObjectEntity>
+	 *
+	 * @throws NotAuthorizedException When the caller may not read the schema.
+	 * @throws InvalidArgumentException When the filter cannot be read or too many objects match.
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	public function entities(array $pair, array $filter): Generator {
+		$this->guard->assertReadable(schema: $pair[1], fields: []);
+		foreach ($this->results(pair: $pair, filter: $filter) as $rows) {
+			foreach ($rows as $row) {
+				if ($row instanceof ObjectEntity) {
+					yield $row;
+				}
+			}
+		}
+	}//end entities()
+
+	/**
+	 * The search result pages matching a filter, with the caller's rights, in uuid order.
+	 *
+	 * @param array{0: Register, 1: Schema} $pair   The register and schema.
+	 * @param array<string, mixed>          $filter The filter.
+	 *
+	 * @return Generator<int, iterable<mixed>> Each page's results.
+	 *
+	 * @throws InvalidArgumentException When the filter cannot be read or too many objects match.
+	 *
+	 * @SuppressWarnings(PHPMD.CountInLoopExpression) The counted list changes on every pass, so the count cannot be hoisted.
+	 */
+	private function results(array $pair, array $filter): Generator {
+		$scope = ['register' => $pair[0], 'schema' => $pair[1], 'params' => ReportRowFields::searchParams(filter: $filter)];
 
 		$offset = 0;
 		do {
 			$page  = $this->page(scope: $scope, offset: $offset);
 			$total = self::cappedTotal(page: $page);
 			$rows  = ($page['results'] ?? []);
-			foreach (self::rowArrays(rows: $rows) as $row) {
-				yield $row;
-			}
+			yield $rows;
 
 			$offset += self::PAGE;
 		} while (count($rows) === self::PAGE && $offset < $total);
-	}//end rows()
+	}//end results()
 
 	/**
 	 * One search page of the scope, from an offset, in uuid order.
