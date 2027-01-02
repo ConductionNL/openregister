@@ -141,7 +141,7 @@ class HtmlReportWriter {
 
 		// A table with named columns (the Woo annual report).
 		if (is_array(($data['table']['columns'] ?? null)) === true) {
-			return $this->renderColumnTable(table: ReportGroupedTable::withLevelColumns(table: $data['table']));
+			return $this->renderColumnTable(table: (new ReportLevelColumns())->widen(table: $data['table']));
 		}
 
 		// Group-based widgets.

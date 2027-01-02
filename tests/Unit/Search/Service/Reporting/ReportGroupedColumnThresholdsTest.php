@@ -29,12 +29,14 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Search\Service\Reporting\HtmlReportWriter;
 use OCA\OpenRegister\Search\Service\Reporting\ReportContent;
 use OCA\OpenRegister\Search\Service\Reporting\ReportGroupedTable;
+use OCA\OpenRegister\Search\Service\Reporting\ReportLevelColumns;
 use OCA\OpenRegister\Search\Service\Reporting\SpreadsheetReportWriter;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ReportGroupedTable::class)]
+#[CoversClass(ReportLevelColumns::class)]
 #[CoversClass(HtmlReportWriter::class)]
 #[CoversClass(SpreadsheetReportWriter::class)]
 final class ReportGroupedColumnThresholdsTest extends TestCase {
@@ -119,7 +121,7 @@ final class ReportGroupedColumnThresholdsTest extends TestCase {
 	}
 
 	public function testTheWritersTableHasALevelColumnAfterEachLevelledColumn(): void {
-		$table = ReportGroupedTable::withLevelColumns(
+		$table = (new ReportLevelColumns())->widen(
 			table: ReportGroupedTable::metricsTable(section: self::section(thresholds: self::THRESHOLDS), groups: self::programmes())
 		);
 
@@ -131,7 +133,7 @@ final class ReportGroupedColumnThresholdsTest extends TestCase {
 	public function testAWritersTableWithoutLevelsIsUnchanged(): void {
 		$table = ReportGroupedTable::metricsTable(section: self::section(thresholds: []), groups: self::programmes());
 
-		$this->assertSame($table, ReportGroupedTable::withLevelColumns(table: $table));
+		$this->assertSame($table, (new ReportLevelColumns())->widen(table: $table));
 	}
 
 	public function testTheHtmlWriterShowsTheLevelNextToTheValue(): void {
