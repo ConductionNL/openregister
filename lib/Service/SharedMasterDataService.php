@@ -52,6 +52,7 @@ namespace OCA\OpenRegister\Service;
 
 use OCA\OpenRegister\Exception\SharedMasterDataWriteException;
 use OCA\OpenRegister\Kernel\Contracts\Core\SharedMasterDataServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\DeclaredPair;
 use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
