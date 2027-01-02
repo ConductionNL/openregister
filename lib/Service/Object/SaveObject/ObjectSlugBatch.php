@@ -47,15 +47,23 @@ class ObjectSlugBatch {
 	private readonly ObjectSlugLog $log;
 
 	/**
+	 * The candidate normalisation and the date-time suffix.
+	 *
+	 * @var ObjectSlugSource
+	 */
+	private readonly ObjectSlugSource $source;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param ObjectSlugHandler $handler The single-save rules this batch reuses, with its slug store and log.
+	 * @param ObjectSlugHandler $handler The single-save rules this batch reuses, with its slug store, source and log.
 	 */
 	public function __construct(
 		private readonly ObjectSlugHandler $handler,
 	) {
-		$this->store = $handler->store;
-		$this->log   = $handler->log;
+		$this->store  = $handler->store;
+		$this->log    = $handler->log;
+		$this->source = $handler->source;
 	}//end __construct()
 
 	/**
@@ -142,7 +150,7 @@ class ObjectSlugBatch {
 	 * @return string|null The wanted slug, or null.
 	 */
 	private function candidateOf(array $row, ObjectSlugScope $scope): string|null {
-		return $this->handler->clientCandidate(clientSlug: $row['clientSlug'])
+		return $this->source->normaliseClient(clientSlug: $row['clientSlug'])
 			?? $this->handler->candidate(objectData: $row['data'], schema: $scope->schema);
 	}//end candidateOf()
 
@@ -155,7 +163,7 @@ class ObjectSlugBatch {
 	 */
 	private function batchStamp(ObjectSlugScope $scope): string|null {
 		$suffixOn = $scope->suffixOn();
-		$stamp = $this->handler->currentStamp();
+		$stamp = $this->source->currentStamp();
 		if ($suffixOn === false) {
 			return null;
 		}
@@ -176,7 +184,7 @@ class ObjectSlugBatch {
 			return null;
 		}
 
-		return $this->handler->withSuffix(slug: $candidate, stamp: $stamp);
+		return $this->source->withSuffix(slug: $candidate, stamp: $stamp);
 	}//end suffixedOf()
 
 	/**
@@ -249,7 +257,7 @@ class ObjectSlugBatch {
 			return null;
 		}
 
-		if ($this->handler->differsFromStored(clientSlug: $row['clientSlug'], stored: $storedSlug) === true) {
+		if ($this->source->differsFromStored(clientSlug: $row['clientSlug'], stored: $storedSlug) === true) {
 			$this->log->ignoredClientSlug(
 				want: new ObjectSlugWant(slug: $storedSlug, scope: $run->scope, objectUuid: (string)$row['uuid'], path: 'bulk'),
 				sent: (string)$row['clientSlug']

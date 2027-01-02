@@ -32,7 +32,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * The value an object's slug is built from, before any uniqueness check.
  *
  * A property path or template is slugified as it is. The reserved value
- * {@see ObjectSlugHandler::SCHEMA_NAME_SOURCE} builds `<schema slug>-<object name>`
+ * {@see self::SCHEMA_NAME_SOURCE} builds `<schema slug>-<object name>`
  * instead, the object name being the value of the schema's `objectNameField` (same
  * paths and templates), with no fallback to other fields: an object without a name
  * gets no slug, and the uuid link stays its address (Robert Zondervan, 2026-10-26).
@@ -40,6 +40,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
  * @spec openspec/specs/object-lifecycle/spec.md#requirement-an-object-slug-must-come-only-from-the-configured-slug-field-and-must-not-be-written-into-the-object-data
  */
 class ObjectSlugSource {
+
+	/**
+	 * The `objectSlugField` value that builds the slug from the schema name and the
+	 * object's name instead of from a property: `<schema slug>-<slug of the value of
+	 * objectNameField>`. Offered as the second choice next to a property (Robert
+	 * Zondervan, 2026-10-26); frozen like every slug once set.
+	 */
+	public const SCHEMA_NAME_SOURCE = '@schema.name';
 
 	/**
 	 * Width of the column that stores a slug.
@@ -240,7 +248,7 @@ class ObjectSlugSource {
 	private function fieldPathAndPrefix(Schema $schema): array|null {
 		$configuration = ($schema->getConfiguration() ?? []);
 		$fieldPath = (string)($configuration['objectSlugField'] ?? '');
-		if ($fieldPath !== ObjectSlugHandler::SCHEMA_NAME_SOURCE) {
+		if ($fieldPath !== self::SCHEMA_NAME_SOURCE) {
 			return [$fieldPath, ''];
 		}
 

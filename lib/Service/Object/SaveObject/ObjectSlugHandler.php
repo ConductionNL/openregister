@@ -51,9 +51,10 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 * The `objectSlugField` value that builds the slug from the schema name and the
 	 * object's name instead of from a property: `<schema slug>-<slug of the value of
 	 * objectNameField>`. Offered as the second choice next to a property (Robert
-	 * Zondervan, 2026-10-26); frozen like every slug once set.
+	 * Zondervan, 2026-10-26); frozen like every slug once set. Declared on
+	 * ObjectSlugSource, which reads it; kept here as an alias.
 	 */
-	public const SCHEMA_NAME_SOURCE = '@schema.name';
+	public const SCHEMA_NAME_SOURCE = ObjectSlugSource::SCHEMA_NAME_SOURCE;
 
 	/**
 	 * Decides the slugs of a bulk save group.
@@ -71,7 +72,7 @@ class ObjectSlugHandler implements ObjectSlugTargetInterface, ObjectSlugSeedInte
 	 */
 	public function __construct(
 		public readonly ObjectSlugStore $store,
-		private readonly ObjectSlugSource $source,
+		public readonly ObjectSlugSource $source,
 		public readonly ObjectSlugLog $log,
 	) {
 		$this->batch = new ObjectSlugBatch(handler: $this);
