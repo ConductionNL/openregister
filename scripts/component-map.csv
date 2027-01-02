@@ -5097,7 +5097,6 @@ Service/ApplicationServiceInterface.php,,Service,,,,,Configuration
 Service/AuditHashServiceInterface.php,,Service,,,,,Compliance
 Service/AuditQueryServiceInterface.php,,Service,,,,,Compliance
 Service/AuditRechainInterface.php,,Service,,,,,Compliance
-Service/AuditRetentionResolverInterface.php,,Service,,,,,Compliance
 Service/AuditSealInterface.php,,Service,,,,,Compliance
 Service/AuthFailureRun.php,,Service,,,,,Core
 Service/AuthenticationTokenFetcherInterface.php,,Service,,,,,Integrations
@@ -7672,6 +7671,7 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
 Kernel/Contracts/Configuration/MigrationServiceInterface.php,,Kernel,,,,,Configuration
