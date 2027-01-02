@@ -3062,3 +3062,8 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T12:33:26Z jc-2 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:no
 2027-01-02T12:42:41Z jc-2 end ConductionNL/dossiq#11325 two unit-size slices (PRs 11606, 11610); rest of list found stale
 2027-01-02T12:42:41Z jc-2 run-end 18m reason:other: review queue held by others, story list mostly stale, context spent stories:ConductionNL/dossiq#11325
+2027-01-02T12:55:51Z jc-8 end ConductionNL/portaliq#6185 two slices (#6435 PortalIdentityController, #6437 PortalIntakeController::submit); QUESTION on addUsage, status:needs-ruben, claim released
+2027-01-02T12:55:51Z jc-8 end ConductionNL/dossiq#11304 four slices (#11605 RefusesSave, #11609 SavedRow, #11611 DeletesRoleRecords, #11613 disclosure via SavedRow, stacked on #11609); claim released
+2027-01-02T12:55:51Z jc-8 reviews: APPROVE nextcloud-vue#4049, integriq#6336, humaniq#2325, dossiq#11592, dossiq#11579, dossiq#11580; FIXED dossiq#11577 (added trait test, blank lines); openregister#24608 promotion unclaimed (pool-body refuses snapshot promotions, .github#1611/#1612)
+- 2027-01-02T12:55:51Z jc-8 run-end 41m reason:other: 45-minute budget nearly used, wrapped up after the last review stories:ConductionNL/portaliq#6185,ConductionNL/dossiq#11304 note: ran git stash once by mistake in the portaliq clone and popped it at once, no work lost
+2027-01-02T12:57:23Z jc-5 start pat-check jc as=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
