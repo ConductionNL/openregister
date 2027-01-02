@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Direct tests for DraftService::mergedCopy() and DraftService::heldByLink(): a preview copy carries the live
+ * Direct tests for DraftLinkPreview::mergedCopy() and DraftLinkPreview::heldByLink(): a preview copy carries the live
  * data with the draft's delta laid over it and leaves the live object alone; a link uuid is trimmed and a blank
  * one finds nothing without a query.
  *
@@ -18,13 +18,12 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
-use OCA\OpenRegister\Service\Object\DraftService;
-use OCA\OpenRegister\Service\Object\PermissionCheckInterface;
+use OCA\OpenRegister\Service\Object\DraftLinkPreview;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Service\Object\DraftService::class)]
+#[CoversClass(\OCA\OpenRegister\Service\Object\DraftLinkPreview::class)]
 #[UsesClass(\OCA\OpenRegister\Db\DraftVersion::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 final class DraftPreviewCopyTest extends TestCase {
@@ -62,7 +61,7 @@ final class DraftPreviewCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCopyCarriesTheDeltaOverTheLiveData(): void {
-		$service = new DraftService($this->createStub(DraftVersionMapper::class), $this->createStub(PermissionCheckInterface::class));
+		$service = new DraftLinkPreview($this->createStub(DraftVersionMapper::class));
 		$live    = self::live();
 
 		$copy = $service->mergedCopy($live, self::draft(['title' => 'Draft', 'summary' => 'new']));
@@ -79,7 +78,7 @@ final class DraftPreviewCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testADraftWithoutADeltaPreviewsTheLiveData(): void {
-		$service = new DraftService($this->createStub(DraftVersionMapper::class), $this->createStub(PermissionCheckInterface::class));
+		$service = new DraftLinkPreview($this->createStub(DraftVersionMapper::class));
 
 		$this->assertSame(['id' => 'o-1', 'title' => 'Live', 'status' => 'open'], $service->mergedCopy(self::live(), self::draft(null))->getObject());
 	}
@@ -94,7 +93,7 @@ final class DraftPreviewCopyTest extends TestCase {
 		$drafts = $this->createMock(DraftVersionMapper::class);
 		$drafts->expects($this->once())->method('findByUuid')->with('d-1')->willReturn($draft);
 
-		$this->assertSame($draft, (new DraftService($drafts, $this->createStub(PermissionCheckInterface::class)))->heldByLink("  d-1\n"));
+		$this->assertSame($draft, (new DraftLinkPreview($drafts))->heldByLink("  d-1\n"));
 	}
 
 	/**
@@ -105,7 +104,7 @@ final class DraftPreviewCopyTest extends TestCase {
 	public function testABlankLinkUuidFindsNothing(): void {
 		$drafts = $this->createMock(DraftVersionMapper::class);
 		$drafts->expects($this->never())->method('findByUuid');
-		$service = new DraftService($drafts, $this->createStub(PermissionCheckInterface::class));
+		$service = new DraftLinkPreview($drafts);
 
 		$this->assertNull($service->heldByLink(''));
 		$this->assertNull($service->heldByLink('   '));
@@ -120,6 +119,6 @@ final class DraftPreviewCopyTest extends TestCase {
 		$drafts = $this->createStub(DraftVersionMapper::class);
 		$drafts->method('findByUuid')->willReturn(null);
 
-		$this->assertNull((new DraftService($drafts, $this->createStub(PermissionCheckInterface::class)))->heldByLink('d-9'));
+		$this->assertNull((new DraftLinkPreview($drafts))->heldByLink('d-9'));
 	}
 }//end class

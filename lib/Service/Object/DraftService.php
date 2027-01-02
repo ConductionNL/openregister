@@ -34,13 +34,11 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Object;
 
 use InvalidArgumentException;
-use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Db\DraftVersion;
 use OCA\OpenRegister\Db\DraftVersionMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
-use OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 
 /**
@@ -48,7 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
  *
  * @spec openspec/specs/content-versioning/spec.md#requirement-objects-must-support-a-draftpublished-lifecycle
  */
-class DraftService implements DraftPreviewInterface {
+class DraftService {
 
 	/**
 	 * The key reserved for the published version.
@@ -269,87 +267,6 @@ class DraftService implements DraftPreviewInterface {
 	public function merged(ObjectEntity $object, DraftVersion $draft): array {
 		return (new DraftLiveData(object: $object))->merged(delta: ($draft->getDelta() ?? []));
 	}//end merged()
-
-	/**
-	 * A copy of the live object carrying the merged data; never saved.
-	 *
-	 * @param ObjectEntity $object The live object.
-	 * @param DraftVersion $draft  The draft.
-	 *
-	 * @return ObjectEntity The copy.
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
-	 */
-	public function mergedCopy(ObjectEntity $object, DraftVersion $draft): ObjectEntity {
-		$copy = clone $object;
-		$copy->setObject($this->merged(object: $object, draft: $draft));
-
-		return $copy;
-	}//end mergedCopy()
-
-	/**
-	 * One draft by its own uuid, with no caller check.
-	 *
-	 * Only for a principal that already holds the draft by other means: a
-	 * preview link, minted by someone who could see the draft, is that principal.
-	 *
-	 * @param string $uuid The draft's uuid.
-	 *
-	 * @return DraftVersion|null The draft, or null when it is gone.
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
-	 */
-	public function heldByLink(string $uuid): ?DraftVersion {
-		$uuid = trim($uuid);
-		if ($uuid === '') {
-			return null;
-		}
-
-		return $this->drafts->findByUuid(uuid: $uuid);
-	}//end heldByLink()
-
-	/**
-	 * The draft a preview link holds, as the link needs to mark it.
-	 *
-	 * @param string $draftUuid The draft's own uuid.
-	 *
-	 * @return array{objectUuid: string, key: string, name: string}|null The draft, or null when it is gone.
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
-	 */
-	#[\Override]
-	public function previewedDraft(string $draftUuid): ?array {
-		$draft = $this->heldByLink(uuid: $draftUuid);
-		if ($draft === null) {
-			return null;
-		}
-
-		return [
-			'objectUuid' => (string) $draft->getObjectUuid(),
-			'key'        => (string) $draft->getDraftKey(),
-			'name'       => (string) $draft->getName(),
-		];
-	}//end previewedDraft()
-
-	/**
-	 * A copy of the live object carrying the draft's merged data; never saved.
-	 *
-	 * @param ObjectEntityInterface $object    The live object.
-	 * @param string                $draftUuid The draft's own uuid.
-	 *
-	 * @return ObjectEntityInterface|null The copy, or null when the draft is gone or the object is not a stored one.
-	 *
-	 * @spec openspec/specs/content-versioning/spec.md#requirement-a-draft-can-be-previewed-on-an-outside-site-through-an-expiring-link
-	 */
-	#[\Override]
-	public function previewCopy(ObjectEntityInterface $object, string $draftUuid): ?ObjectEntityInterface {
-		$draft = $this->heldByLink(uuid: $draftUuid);
-		if ($draft === null || $object instanceof ObjectEntity === false) {
-			return null;
-		}
-
-		return $this->mergedCopy(object: $object, draft: $draft);
-	}//end previewCopy()
 
 	/**
 	 * Whether the caller may see and change a draft: its creator, or a caller with `update` on the object.

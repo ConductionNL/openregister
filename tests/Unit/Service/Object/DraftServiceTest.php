@@ -30,6 +30,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Service\Object\DraftAccess;
+use OCA\OpenRegister\Service\Object\DraftLinkPreview;
 use OCA\OpenRegister\Service\Object\DraftService;
 use OCA\OpenRegister\Kernel\Contracts\Value\NewDraft;
 use OCA\OpenRegister\Service\Object\PermissionAsk;
@@ -326,22 +327,22 @@ final class DraftServiceTest extends TestCase {
 
 		$this->assertSame(
 			['objectUuid' => '9a1e0f3c-5d6b-4c7a-8e9f-0a1b2c3d4e5f', 'key' => 'review', 'name' => 'Review copy'],
-			$this->service->previewedDraft(draftUuid: 'draft-uuid')
+			(new DraftLinkPreview($this->drafts))->previewedDraft(draftUuid: 'draft-uuid')
 		);
 	}
 
 	public function testThePreviewPortAnswersNothingForAGoneOrBlankDraft(): void {
 		$this->drafts->method('findByUuid')->willReturn(null);
 
-		$this->assertNull($this->service->previewedDraft(draftUuid: 'gone'));
-		$this->assertNull($this->service->previewedDraft(draftUuid: '  '));
-		$this->assertNull($this->service->previewCopy(object: $this->object, draftUuid: 'gone'));
+		$this->assertNull((new DraftLinkPreview($this->drafts))->previewedDraft(draftUuid: 'gone'));
+		$this->assertNull((new DraftLinkPreview($this->drafts))->previewedDraft(draftUuid: '  '));
+		$this->assertNull((new DraftLinkPreview($this->drafts))->previewCopy(object: $this->object, draftUuid: 'gone'));
 	}
 
 	public function testThePreviewCopyCarriesTheDraftAndLeavesTheLiveObjectAlone(): void {
 		$this->drafts->method('findByUuid')->with('draft-uuid')->willReturn($this->draft('review', 'kees'));
 
-		$copy = $this->service->previewCopy(object: $this->object, draftUuid: 'draft-uuid');
+		$copy = (new DraftLinkPreview($this->drafts))->previewCopy(object: $this->object, draftUuid: 'draft-uuid');
 
 		$this->assertInstanceOf(ObjectEntity::class, $copy);
 		$this->assertNotSame($this->object, $copy);

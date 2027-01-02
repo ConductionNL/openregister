@@ -476,7 +476,7 @@ final class CoreServiceBindings {
 		CurrentTokenGrantInterface::class => TokenGrantSource::class,
 		\OCA\OpenRegister\Kernel\Contracts\Core\ConsumerTokenGrantBinderInterface::class => TokenGrantSource::class,
 		PersonalTokenGrantBinderInterface::class => PersonalTokenGrantBinder::class,
-		\OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface::class => \OCA\OpenRegister\Service\Object\DraftService::class,
+		\OCA\OpenRegister\Kernel\Contracts\DraftPreviewInterface::class => \OCA\OpenRegister\Service\Object\DraftLinkPreview::class,
 		ObjectActivityAuditInterface::class => ObjectActivityAudit::class,
 		\OCA\OpenRegister\Kernel\Contracts\OperatorActionAuditInterface::class => \OCA\OpenRegister\Service\Audit\OperatorActionAudit::class,
 		MandateEvidenceInterface::class => MandateEvidence::class,
