@@ -7817,37 +7817,40 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     ): array {
         // A BULK SAVE SCOPES ITSELF; IT DOES NOT SCOPE THE NEXT CALLER.
         // Same contract as saveObject(); see restoreScopeContext().
-        $access = new AccessFlags(rbac: $_rbac, multitenancy: $_multitenancy);
+        $write = fn (BulkSaveOptions $handlerOptions): array => $this->saveObjectsHandler->saveObjects(
+            objects: $objects,
+            options: $handlerOptions,
+            _rbac: $_rbac,
+            _multitenancy: $_multitenancy
+        );
 
         return $this->preservingScope(
-            operation: fn (): array => $this->saveBulkWithinScope(objects: $objects, options: $options, access: $access)
+            operation: fn (): array => $this->saveBulkWithinScope(options: $options, write: $write)
         );
     }//end saveObjects()
 
     /**
      * Runs one bulk save inside the context saveObjects() keeps.
      *
-     * @param array                    $objects The objects to save.
-     * @param PublishedBulkSaveOptions $options The register, schema, validation, events and audit choices of the call.
-     * @param AccessFlags              $access  The caller's RBAC and multitenancy flags.
+     * The write is the SaveObjects handler call with the call's objects and access flags
+     * bound; it receives the handler options built on the register and schema
+     * openBulkSave() set, so the order of scoping, writing and invalidating stays here.
      *
-     * @phpstan-param array<int, array<string, mixed>> $objects
-     * @psalm-param   array<int, array<string, mixed>> $objects
+     * @param PublishedBulkSaveOptions $options The register, schema, validation, events and audit choices of the call.
+     * @param \Closure                 $write   The handler write, given the handler's options.
+     *
+     * @phpstan-param \Closure(BulkSaveOptions): array<string, mixed> $write
+     * @psalm-param   \Closure(BulkSaveOptions): array<string, mixed> $write
      *
      * @return array The bulk result of the SaveObjects handler.
      *
      * @spec exclude Private step of saveObjects(); write behaviour owned by the SaveObjects handler.
      */
-    private function saveBulkWithinScope(array $objects, PublishedBulkSaveOptions $options, AccessFlags $access): array
+    private function saveBulkWithinScope(PublishedBulkSaveOptions $options, \Closure $write): array
     {
         $this->openBulkSave(register: $options->defaults->register, schema: $options->defaults->schema);
 
-        $bulkResult = $this->saveObjectsHandler->saveObjects(
-            objects: $objects,
-            options: $this->bulkSaveOptions(options: $options),
-            _rbac: $access->rbac,
-            _multitenancy: $access->multitenancy
-        );
+        $bulkResult = $write($this->bulkSaveOptions(options: $options));
 
         $this->invalidateAfterBulkSave(bulkResult: $bulkResult);
         return $bulkResult;
