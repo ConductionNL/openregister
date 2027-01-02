@@ -101,6 +101,13 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Files\Db\PublicationWindow::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditedChangeDetails::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicShares::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublicationGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\FilePublishingParts::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\File\RedactedCopyCustody::class)]
 class PublishedDigestTest extends TestCase {
 	use RecordingQueryBuilderTrait;
 
@@ -188,6 +195,8 @@ class PublishedDigestTest extends TestCase {
 	 * Publishing a file through publishFile() records the SHA-256 of its bytes,
 	 * the bytes it covers, the etag and the moment, writes the digest into the
 	 * file's metadata, and only then creates the share, all in one transaction.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-publishing-seals-the-files-digest
 	 */
 	public function testPublishingRecordsTheDigest(): void {
 		$this->shares->expects($this->once())->method('publishFile')->willReturnCallback(
@@ -222,6 +231,8 @@ class PublishedDigestTest extends TestCase {
 	 * The `file.published` audit row goes through insertAuditTrails() and
 	 * carries the file id, the object uuid, the digest and the size, and the
 	 * digest record names that row.
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#scenario-publishing-seals-the-files-digest
 	 */
 	public function testTheAuditRowCarriesTheDigest(): void {
 		$this->shares->method('publishFile')->willReturn(['id' => 7, 'token' => 'tok', 'accessUrl' => 'https://x/s/tok']);

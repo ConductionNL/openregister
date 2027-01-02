@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * A dry run unless `--apply` is given, because the write changes who may read
  * those objects: an administrator chooses to run it.
  *
- * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+ * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
  *
  * @SuppressWarnings(PHPMD.StaticAccess) OrganisationAnnotation and OrganisationFromProperty::disagreement are pure readers.
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) An occ command wires the mappers, audit and cause frame it drives.
@@ -73,7 +73,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	#[\Override]
 	protected function configure(): void {
@@ -94,7 +94,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @return int The exit code.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {
@@ -164,7 +164,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @return int The exit code.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	private function reconcile(array $target, OutputInterface $output): int {
 		$disagreements = $this->disagreementsOf(table: $target['table'], property: $target['property']);
@@ -286,7 +286,7 @@ class ReconcileOrganisationCommand extends Command {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) (new WriteCause())->runAs() is the ambient audit-cause frame; there is no instance to inject.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-object-organisation-from-a-property/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
+	 * @spec openspec/specs/saas-multi-tenant/spec.md#requirement-existing-disagreements-are-reported-and-reconciled-req-oop-002
 	 */
 	private function moveObject(array $disagreement, RegisterSchema $table): bool {
 		[$object, $organisation] = $disagreement;

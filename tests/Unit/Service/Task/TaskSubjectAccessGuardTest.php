@@ -72,10 +72,11 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskAct::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskImport::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Task\TaskGuards::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskIntakeGuards::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Task\TaskIntakeGuards::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Task\TaskFieldReader::class)]
 class TaskSubjectAccessGuardTest extends TestCase {
 
 	/**

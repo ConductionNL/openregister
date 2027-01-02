@@ -49,6 +49,7 @@ schema would refuse, so it can never be used to widen.
 
 - **WHEN** an object does not declare the `private` scope
 - **THEN** the schema's authorization rules decide exactly as they did before this capability existed
+- @e2e exclude a scope rule of the access resolver with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\ObjectScopeResolverTest::testAbsentEverywhereIsOrganisation (seen red with the default scope made private)
 
 #### Scenario: `private` cannot widen access
 
@@ -75,6 +76,7 @@ object by making it private.
 
 - **WHEN** an owner makes an object private and invites nobody
 - **THEN** the owner can still read, update and delete it
+- @e2e exclude the owner rule of the access resolver, evaluated before any scope or rule and for every action, with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Rbac\ObjectScopeResolverTest::testOwnerIsAdmittedUnconditionally (seen red with the owner check removed)
 
 #### Scenario: A malformed scope value does not lock the owner out
 

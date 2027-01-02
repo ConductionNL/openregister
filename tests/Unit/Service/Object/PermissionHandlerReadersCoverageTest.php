@@ -73,6 +73,9 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\UndecidablePosture::class)]
 #[UsesClass(\OCA\OpenRegister\Service\SystemOperationContext::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\GroupRuleEntries::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
 class PermissionHandlerReadersCoverageTest extends TestCase {
 
 	/**

@@ -517,6 +517,30 @@ class FlowTimerServiceTest extends TestCase {
 	}//end testArmStoresTheAnchorAndProjectsOntoTheTask()
 
 	/**
+	 * A timer armed on a subject with no run and no node is accepted, and its
+	 * clock is the one a run-bound timer on the same subject gets.
+	 *
+	 * @spec openspec/specs/flow-business-timers/spec.md#scenario-a-run-is-not-required
+	 *
+	 * @return void
+	 */
+	public function testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne(): void {
+		$this->task();
+		$act        = FlowTimerAct::of(actor: 'alice', now: $this->at('2026-09-01 09:00'));
+		$standalone = $this->service->arm(config: $this->config(), act: $act);
+		$runBound   = $this->service->arm(config: $this->config(['runUuid' => 'run-1', 'nodeId' => 'decide', 'purpose' => 'expiry']), act: $act);
+
+		self::assertNull($standalone->getRunUuid());
+		self::assertNull($standalone->getNodeId());
+		self::assertSame('run-1', $runBound->getRunUuid());
+		self::assertSame(FlowTimer::STATE_ARMED, $standalone->getState());
+		self::assertSame($runBound->getState(), $standalone->getState());
+		self::assertSame($runBound->getFireAt()->format('Y-m-d H:i'), $standalone->getFireAt()->format('Y-m-d H:i'));
+		self::assertSame($runBound->getNextRungAt()->format('Y-m-d H:i'), $standalone->getNextRungAt()->format('Y-m-d H:i'));
+		$this->assertInvariants($standalone);
+	}//end testATimerWithoutARunOrNodeIsArmedLikeARunBoundOne()
+
+	/**
 	 * @spec openspec/specs/flow-business-timers/spec.md#the-clock-starts-after-the-window-closes
 	 *
 	 * @return void
@@ -1293,6 +1317,13 @@ class FlowTimerServiceTest extends TestCase {
 		self::assertSame('2026-09-01 09:00', $timer->getAnchorAt()->format('Y-m-d H:i'));
 	}//end testAnAnchorlessTimerRunsFromNow()
 
+	/**
+	 * A non-enforcing expiry timer applies the task's own declared onTimeout.
+	 *
+	 * @spec openspec/specs/task-expiry-and-outcomes/spec.md#scenario-the-tasks-behaviour-applies-when-the-timer-cannot-enforce
+	 *
+	 * @return void
+	 */
 	public function testANonEnforcingExpiryFallsBackToTheTasksDeclaredTimeout(): void {
 		// A servicenorm expiry timer may not carry onExpiry (only wettelijk
 		// enforces), but the SUBJECT TASK declares its own onTimeout — the

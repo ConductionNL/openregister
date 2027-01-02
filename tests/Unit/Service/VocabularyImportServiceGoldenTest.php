@@ -51,11 +51,6 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(\OCA\OpenRegister\Service\VocabularyImportTally::class)]
 #[UsesClass(\OCA\OpenRegister\Service\VocabularyObjectStore::class)]
 #[UsesClass(\OCA\OpenRegister\Service\WriteCause::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindTarget::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectSaveOptions::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SaveActor::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\SavePolicy::class)]
 class VocabularyImportServiceGoldenTest extends TestCase {
 
 	private const SCHEME = 'https://example.org/vocab/g';

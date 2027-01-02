@@ -24,6 +24,7 @@ use ZipArchive;
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 #[CoversClass(\OCA\OpenRegister\Files\Service\TextExtraction\ArchiveContainers::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 class ArchiveContainersTest extends TestCase {
 
 	/**

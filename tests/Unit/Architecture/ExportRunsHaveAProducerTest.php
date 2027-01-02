@@ -32,14 +32,14 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Architecture;
 
 use OCA\OpenRegister\Controller\ExportRunsController;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 /**
  * Structural: the area's route, its producers and its sweep.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class ExportRunsHaveAProducerTest extends TestCase {
 
 	/**

@@ -29,6 +29,7 @@ use OCP\IUserSession;
 use OCP\SystemTag\ISystemTag;
 use OCP\SystemTag\ISystemTagManager;
 use OCP\SystemTag\TagAlreadyExistsException;
+use OCP\SystemTag\TagNotFoundException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -82,14 +83,36 @@ class NamedTagResolverTest extends TestCase {
 	}//end resolver()
 
 	/**
+	 * A manager whose exact lookup answers from these tags, keyed by name and flag pair.
+	 *
+	 * @param array<string, ISystemTag> $known Tags keyed `name|visible|assignable` (1 or 0).
+	 * @param array<int, string>        $asked Receives every lookup made, in order.
+	 *
+	 * @return ISystemTagManager&\PHPUnit\Framework\MockObject\MockObject The manager.
+	 */
+	private function manager(array &$known, array &$asked = []): ISystemTagManager {
+		$manager = $this->createMock(ISystemTagManager::class);
+		$manager->expects($this->never())->method('getAllTags');
+		$manager->method('getTag')->willReturnCallback(
+			static function (string $tagName, bool $userVisible, bool $userAssignable) use (&$known, &$asked): ISystemTag {
+				$key = $tagName . '|' . (int)$userVisible . '|' . (int)$userAssignable;
+				$asked[] = $key;
+				return $known[$key] ?? throw new TagNotFoundException('none');
+			}
+		);
+
+		return $manager;
+	}//end manager()
+
+	/**
 	 * Only the tag with exactly the name is found; nothing is created.
 	 *
 	 * @return void
 	 */
 	public function testTheTagWithTheExactNameIsFound(): void {
 		$wanted = $this->tag(name: 'invoice');
-		$manager = $this->createMock(ISystemTagManager::class);
-		$manager->method('getAllTags')->willReturn([$this->tag(name: 'invoices'), $wanted]);
+		$known = ['invoice|1|1' => $wanted, 'invoices|1|1' => $this->tag(name: 'invoices')];
+		$manager = $this->manager(known: $known);
 		$manager->expects($this->never())->method('createTag');
 
 		$this->assertSame($wanted, $this->resolver(manager: $manager)->findOrCreate(tagName: 'invoice'));
@@ -102,8 +125,8 @@ class NamedTagResolverTest extends TestCase {
 	 */
 	public function testAMissingTagIsCreatedHiddenOnlyWhenInternal(): void {
 		$created = [];
-		$manager = $this->createMock(ISystemTagManager::class);
-		$manager->method('getAllTags')->willReturn([]);
+		$known = [];
+		$manager = $this->manager(known: $known);
 		$manager->method('createTag')->willReturnCallback(
 			function (string $tagName, bool $userVisible, bool $userAssignable) use (&$created): ISystemTag {
 				$created[$tagName] = [$userVisible, $userAssignable];
@@ -125,9 +148,14 @@ class NamedTagResolverTest extends TestCase {
 	 */
 	public function testATagThatAlreadyExistsIsFoundAgain(): void {
 		$raced = $this->tag(name: 'invoice');
-		$manager = $this->createMock(ISystemTagManager::class);
-		$manager->method('getAllTags')->willReturnOnConsecutiveCalls([], [$raced]);
-		$manager->method('createTag')->willThrowException(new TagAlreadyExistsException('exists'));
+		$known = [];
+		$manager = $this->manager(known: $known);
+		$manager->method('createTag')->willReturnCallback(
+			static function () use (&$known, $raced): ISystemTag {
+				$known['invoice|1|1'] = $raced;
+				throw new TagAlreadyExistsException('exists');
+			}
+		);
 
 		$this->assertSame($raced, $this->resolver(manager: $manager)->findOrCreate(tagName: 'invoice'));
 	}//end testATagThatAlreadyExistsIsFoundAgain()
@@ -138,8 +166,8 @@ class NamedTagResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testATagThatExistsButCannotBeFoundFails(): void {
-		$manager = $this->createMock(ISystemTagManager::class);
-		$manager->method('getAllTags')->willReturn([]);
+		$known = [];
+		$manager = $this->manager(known: $known);
 		$manager->method('createTag')->willThrowException(new TagAlreadyExistsException('exists'));
 
 		$this->expectException(Exception::class);
@@ -153,12 +181,33 @@ class NamedTagResolverTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyAnUncolouredTagIsColoured(): void {
-		$manager = $this->createMock(ISystemTagManager::class);
-		$manager->method('getAllTags')->willReturnOnConsecutiveCalls([$this->tag(name: 'a')], [$this->tag(name: 'b', color: '00ff00')]);
+		$known = ['a|1|1' => $this->tag(name: 'a'), 'b|1|1' => $this->tag(name: 'b', color: '00ff00')];
+		$manager = $this->manager(known: $known);
 		$manager->expects($this->once())->method('updateTag')->with('3', 'a', $this->anything(), $this->anything(), 'ff0000');
 
 		$resolver = $this->resolver(manager: $manager);
 		$resolver->findOrCreate(tagName: 'a', color: 'ff0000');
 		$resolver->findOrCreate(tagName: 'b', color: 'ff0000');
 	}//end testOnlyAnUncolouredTagIsColoured()
+
+	/**
+	 * An object tag is looked up hidden first, then under every other flag pair, and an
+	 * exposed one is still found, so no duplicate is created next to it.
+	 *
+	 * @return void
+	 */
+	public function testAnObjectTagIsLookedUpHiddenFirstAndFoundUnderAnyFlags(): void {
+		$asked = [];
+		$known = [];
+		$manager = $this->manager(known: $known, asked: $asked);
+		$manager->method('createTag')->willReturnCallback(fn (string $tagName): ISystemTag => $this->tag(name: $tagName));
+		$this->resolver(manager: $manager)->findOrCreate(tagName: 'object:new');
+		$this->assertSame(['object:new|0|0', 'object:new|1|1', 'object:new|1|0', 'object:new|0|1'], $asked);
+
+		$exposed = $this->tag(name: 'object:old');
+		$known = ['object:old|1|0' => $exposed];
+		$found = $this->manager(known: $known);
+		$found->expects($this->never())->method('createTag');
+		$this->assertSame('object:old', $this->resolver(manager: $found)->findOrCreate(tagName: 'object:old')->getName());
+	}//end testAnObjectTagIsLookedUpHiddenFirstAndFoundUnderAnyFlags()
 }//end class

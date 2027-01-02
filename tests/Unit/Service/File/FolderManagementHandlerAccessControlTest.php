@@ -13,7 +13,7 @@ declare(strict_types=1);
  * @category Tests
  * @package  OCA\OpenRegister\Tests\Unit\Service\File
  *
- * @spec openspec/changes/validate-self-folder-access/specs/self-folder-access-control/spec.md
+ * @spec openspec/specs/self-folder-access-control/spec.md
  */
 
 namespace OCA\OpenRegister\Tests\Unit\Service\File;
@@ -27,6 +27,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterFolderRecordsInterface;
 use OCA\OpenRegister\Db\RegisterMapper;
 use OCA\OpenRegister\Exception\FolderAccessDeniedException;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FolderManagementHandler;
 use OCA\OpenRegister\Service\File\FolderManagementHandlerServices;
 use OCA\OpenRegister\Service\File\FolderSignals;
@@ -43,7 +44,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Tests\Unit\Support\FolderDenialAuditDispatcher;
 
 /**

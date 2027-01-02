@@ -191,6 +191,8 @@ class PortalTaskDeliveryServiceTest extends TestCase {
 	 * vocabulary names none.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/flow-portal-task/spec.md#scenario-no-nextcloud-channel-carries-the-ask
 	 */
 	public function testTheSeamHasNoNextcloudChannel(): void {
 		$parameters = (new ReflectionClass(PortalTaskDeliveryService::class))->getConstructor()?->getParameters() ?? [];

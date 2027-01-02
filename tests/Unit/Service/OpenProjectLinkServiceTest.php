@@ -22,7 +22,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/integration-openproject/tasks.md
+ * @spec openspec/specs/integration-openproject/spec.md
  */
 
 declare(strict_types=1);

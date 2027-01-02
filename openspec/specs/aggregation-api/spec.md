@@ -574,6 +574,7 @@ unknown platform and for a filter or metric the native SQL cannot express.
 - **WHEN** a client asks `GET /api/objects/aggregations/{register}/{schema}/value?metric=count`
 - **THEN** the answer carries `backend: mysql` and the value 4864
 - **AND** no object is read into PHP to compute it
+- @e2e exclude a MariaDB-only statement shape that the SQLite test stack cannot show; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Aggregation\AggregationRunnerArchiveDefaultTest::testABareCountOnMysqlIsOneCountStatement (on the MySQL platform a bare count prepares one `SELECT COUNT(*)` on the schema's table and answers `backend: mysql` with the value 4864 the statement returns, not the PHP fallback)
 
 ### Requirement: The named-annotation aggregation surface MUST validate filter/groupBy fields against the schema that owns them
 `AggregationAnnotationValidator::validate()` MUST resolve each `filter`/`where`/`groupBy.field`

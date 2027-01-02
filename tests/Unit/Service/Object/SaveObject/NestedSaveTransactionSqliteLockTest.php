@@ -69,7 +69,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function connection(string $platform): IDBConnection {
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn($platform);
 		$db->method('inTransaction')->willReturnCallback(fn (): bool => $this->open > 0);
 		$db->method('beginTransaction')->willReturnCallback(function (): void {
@@ -100,8 +100,8 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 		});
 
 		$this->assertSame(
-			['heal', 'begin', 'DELETE FROM *PREFIX*appconfig WHERE 1 = 0', 'save', 'begin', 'commit', 'commit'],
-			$this->log
+			expected: ['heal', 'begin', 'DELETE FROM *PREFIX*appconfig WHERE 1 = 0', 'save', 'begin', 'commit', 'commit'],
+			actual: $this->log
 		);
 	}//end testOnSqliteTheOutermostTransactionTakesTheWriteLockOnceAsItOpens()
 
@@ -113,7 +113,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 			$transaction->run(opens: true, heal: static function (): void {
 			}, save: static fn (): string => 'parent');
 
-			$this->assertSame(['begin', 'commit'], $this->log, $platform);
+			$this->assertSame(expected: ['begin', 'commit'], actual: $this->log, message: $platform);
 		}
 	}//end testOtherDatabasesTakeNoLockUpFront()
 
@@ -125,7 +125,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 		(new NestedSaveTransaction(db: $db))->run(opens: true, heal: static function (): void {
 		}, save: static fn (): string => 'parent');
 
-		$this->assertSame(['begin', 'commit'], $this->log);
+		$this->assertSame(expected: ['begin', 'commit'], actual: $this->log);
 	}//end testASaveInsideACallersSqliteTransactionLeavesTheLockToTheCaller()
 
 	/**
@@ -160,7 +160,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 
 	public function testOnARealSqliteFileNoOtherConnectionWritesWhileTheSaveRuns(): void {
 		if (extension_loaded('pdo_sqlite') === false) {
-			$this->markTestSkipped('pdo_sqlite is not installed');
+			$this->markTestSkipped(message: 'pdo_sqlite is not installed');
 		}
 
 		$this->file = tempnam(sys_get_temp_dir(), 'or-lock-');
@@ -172,7 +172,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 		$other->setAttribute(PDO::ATTR_TIMEOUT, 0);
 		$other->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
-		$db = $this->createMock(IDBConnection::class);
+		$db = $this->createMock(type: IDBConnection::class);
 		$db->method('getDatabaseProvider')->willReturn(IDBConnection::PLATFORM_SQLITE);
 		$db->method('inTransaction')->willReturnCallback(static fn (): bool => $own->inTransaction());
 		$db->method('beginTransaction')->willReturnCallback(static fn (): bool => $own->beginTransaction());
@@ -195,7 +195,7 @@ final class NestedSaveTransactionSqliteLockTest extends TestCase {
 			return 'saved';
 		});
 
-		$this->assertStringContainsString('database is locked', $refused);
-		$this->assertSame('one', $own->query('SELECT name FROM oc_objects')->fetchColumn());
+		$this->assertStringContainsString(needle: 'database is locked', haystack: $refused);
+		$this->assertSame(expected: 'one', actual: $own->query('SELECT name FROM oc_objects')->fetchColumn());
 	}//end testOnARealSqliteFileNoOtherConnectionWritesWhileTheSaveRuns()
 }//end class

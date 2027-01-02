@@ -479,9 +479,10 @@ The system SHALL provide tag management for categorizing objects and files. Tags
 All interaction mutations (note created, note deleted, task created, task completed, task deleted, file uploaded, file deleted) SHALL be reflected in the object's audit trail as defined by the [audit-trail-immutable](../audit-trail-immutable/spec.md) spec. The audit trail entries for interactions MUST be distinguishable from data mutation entries.
 
 #### Scenario: Note creation generates audit entry
+@e2e exclude the audit row has no screen of its own; asserted by tests/Unit/Files/Service/NoteVersionServiceCreateAuditTest.php (action, id and text; a lost entry is logged) and tests/Unit/Controller/NotesControllerRepliesTest.php testACreatedNoteIsAuditedOnItsObject / testARefusedNoteIsNotAudited (phpunit)
 - **GIVEN** user `behandelaar-1` creates a note on object `abc-123`
 - **WHEN** the note is persisted
-- **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note content in `data`
+- **THEN** an audit trail entry SHOULD be created with `action: "note.created"` and the note id and content under `changed` (`noteId`, `message`)
 
 #### Scenario: Task completion generates audit entry
 @e2e exclude standalone CalDAV task completion has no OpenRegister screen; the Tasks tab drives flow tasks
@@ -490,9 +491,10 @@ All interaction mutations (note created, note deleted, task created, task comple
 - **THEN** an audit trail entry SHOULD be created with `action: "task.completed"` and the task summary in `data`
 
 #### Scenario: File upload generates audit entry
+@e2e exclude the audit row has no screen of its own; asserted by tests/Unit/Controller/FilesControllerFileUploadedAuditTest.php testAPostedFileIsAuditedAsUploaded / testEveryMultipartFileIsAuditedAsUploaded (phpunit)
 - **GIVEN** user `behandelaar-1` uploads file `contract.pdf` to object `abc-123`
 - **WHEN** the file is persisted
-- **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"` and the file metadata in `data`
+- **THEN** an audit trail entry SHOULD be created with `action: "file.uploaded"`, the file id and the file name, size and MIME type under `changed.data`
 
 #### Scenario: Audit entries are hash-chained
 @e2e exclude hash-chain verification is an auditor/API operation; no screen verifies the chain
@@ -587,6 +589,7 @@ All interaction endpoints (notes, tasks, files, tags) SHALL enforce the same rol
 - @e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (phpunit)
 
 #### Scenario: Admin can delete any interaction
+@e2e exclude covered by tests/Unit/Service/NoteServiceLockTest.php::testAnotherUsersUnlockedNoteIsDeletedRegardlessOfItsAuthor (a note), tests/Unit/Controller/AdminDeletesAnyInteractionTest.php::testAdministratorDeletesATaskAnotherUserCreated (a task) and ::testAdministratorDeletesAFileAnotherUserUploaded and tests/Unit/Controller/FilesControllerFileVerbsTest.php::testAnAdministratorDeletesAFileTheyDidNotUpload (a file), all phpunit
 - **GIVEN** an admin user
 - **WHEN** the admin deletes a note, task, or file on any object
 - **THEN** the operation MUST succeed regardless of who created the interaction
@@ -933,7 +936,6 @@ Every note edit SHALL write an audit entry on the object naming the note and
 the editor. Deleting a note SHALL delete its versions.
 
 #### Scenario: the trail records the edit, not the text
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** an edited note
 - **WHEN** the object's audit trail is read
@@ -1224,21 +1226,18 @@ with who closed it and when. An entry with no kind SHALL behave as a plain
 note.
 
 #### Scenario: a contact moment carries a channel and a direction
-@e2e exclude no screen writes or shows timeline entry kinds
 
 - **GIVEN** a kind `contactmoment` declaring `channel` and `direction`
 - **WHEN** an entry of that kind is written with both values
 - **THEN** reading the entry returns them, validated
 
 #### Scenario: a callback is open until somebody closes it
-@e2e exclude no screen writes or closes entry-kind follow-ups
 
 - **GIVEN** a kind declaring a follow-up state
 - **WHEN** an entry of that kind is created and later closed
 - **THEN** the entry reads done, with the closer and the time
 
 #### Scenario: an entry with no kind is unchanged
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a note written with no kind
 - **WHEN** it is read
@@ -1253,14 +1252,12 @@ rendered entry and SHALL be readable by anyone who may read the entry. The
 detected language of an inbound message SHALL be recorded on the entry.
 
 #### Scenario: four entries out of three hundred are found first
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a timeline of three hundred entries with four pinned
 - **WHEN** it is read
 - **THEN** the four come first, each naming who pinned it
 
 #### Scenario: a disputed arrival date is settled by the headers
-@e2e exclude no screen reads an inbound message's raw source
 
 - **GIVEN** an entry created from an inbound e-mail
 - **WHEN** a reader who may read the entry asks for the source
@@ -1282,7 +1279,6 @@ writing object and the referenced one. Removing the text SHALL remove the
 reference.
 
 #### Scenario: a case number written in a sentence becomes a link
-@e2e exclude no screen declares reference patterns and the notes tab does not linkify codes
 
 - **GIVEN** a declared pattern for case numbers
 - **WHEN** a note reads "zie Z-2026-0044"
@@ -1304,14 +1300,12 @@ a group, and insertable into an entry with the same variable substitution
 message templates use.
 
 #### Scenario: one afstemmingsverslag on two cases
-@e2e exclude no screen writes one note to several related objects
 
 - **GIVEN** two related objects
 - **WHEN** one note is written to both
 - **THEN** each holds an entry with the same text, and each names the other
 
 #### Scenario: a standard answer is inserted, not retyped
-@e2e exclude no screen administers or inserts canned text blocks
 
 - **GIVEN** an administered canned text block scoped to a schema
 - **WHEN** a handler inserts it into an entry on an object of that schema
@@ -1328,14 +1322,12 @@ not read the object SHALL NOT be subscribed and SHALL NOT be notified.
 - **GIVEN** a handler naming a colleague in a note
 - **WHEN** the note is saved
 - **THEN** the colleague is notified and is a watcher of the object
-- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testTheJuristIsPulledInAndStaysIn (phpunit)
 
 #### Scenario: a mention cannot grant access
 
 - **GIVEN** a principal who may not read the object
 - **WHEN** they are named in an entry
 - **THEN** they are neither notified nor subscribed
-- @e2e exclude covered by tests/Unit/Notifications/Service/Timeline/EntryMentionServiceTest.php::testAMentionCannotGrantAccess (phpunit)
 
 ### Requirement: Each claiming app has its own comments entity collection (REQ-PCE-001)
 
@@ -1454,14 +1446,12 @@ a user with `update` on the object SHALL set or change it, and a change SHALL
 write an audit entry on the object naming the note and both values.
 
 #### Scenario: a note written without the flag is internal
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** a note created with only a message
 - **WHEN** it is read
 - **THEN** `visibility` is `internal`
 
 #### Scenario: making a note public is audited
-@e2e exclude the notes tab has no visibility control; only the REST API sets it
 
 - **GIVEN** an internal note and a user with `update`
 - **WHEN** the user sets `visibility` to `public`

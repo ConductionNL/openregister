@@ -149,6 +149,20 @@ final class RegisterFilesSharePolicy {
 			return false;
 		}
 
+		return self::anyEntryAccepts(entries: $entries, group: $group);
+	}//end grantsUnconditionally()
+
+	/**
+	 * Whether any of a verb's authorization entries names the group, or everyone, without a condition.
+	 *
+	 * @param array<array-key, mixed> $entries The verb's authorization entries.
+	 * @param string                  $group   The group id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/file-actions/spec.md#requirement-a-registers-files-can-be-shared-into-files-without-widening-access
+	 */
+	private static function anyEntryAccepts(array $entries, string $group): bool {
 		$accepted = array_merge([$group], self::EVERYONE);
 		foreach ($entries as $entry) {
 			if (self::acceptsEntry(entry: $entry, accepted: $accepted) === true) {
@@ -157,7 +171,7 @@ final class RegisterFilesSharePolicy {
 		}
 
 		return false;
-	}//end grantsUnconditionally()
+	}//end anyEntryAccepts()
 
 	/**
 	 * Whether one authorization entry names an accepted group without a condition:

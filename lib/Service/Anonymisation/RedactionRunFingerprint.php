@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+ * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ final class RedactionRunFingerprint {
 	 *
 	 * @return string A sha256 hex digest.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
 	 */
 	public static function of(array $detections): string {
 		$lines = [];
@@ -61,7 +61,7 @@ final class RedactionRunFingerprint {
 	 *
 	 * @return string The line.
 	 *
-	 * @spec openspec/changes/archive/2026-12-05-redaction-release-safeguards/tasks.md#task-2.2
+	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-nothing-is-written-until-a-person-has-checked-it-req-rrs-002-carried-from-filinq-req-rwb-02
 	 */
 	private static function lineOf(array $detection): string {
 		return implode(

@@ -90,6 +90,30 @@ class SchemaVersioningServiceTest extends TestCase {
 		$this->service->gateChange(1, new SchemaChangeRecord($cs, false));
 	}
 
+	/**
+	 * Adding an optional property is classified as compatible from the definitions
+	 * themselves, and the gate lets it through without `acknowledgeBreaking`.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#scenario-compatible-change-needs-no-acknowledgement
+	 *
+	 * @return void
+	 */
+	public function testAddingAnOptionalPropertyNeedsNoAcknowledgement(): void {
+		$existing = $this->schema(['email' => ['type' => 'string']], ['email']);
+		$incoming = new IncomingDefinition(['properties' => ['email' => ['type' => 'string'], 'phone' => ['type' => 'string']], 'required' => ['email']]);
+		$this->runMapper->expects($this->never())->method('findBySchema');
+
+		$changes = $this->service->classify($existing, $incoming);
+		$this->assertFalse($changes->isBreaking());
+
+		// Not acknowledged, and nothing is thrown.
+		$this->service->gateChange(1, new SchemaChangeRecord($changes, false));
+
+		// The control: the same update that also makes the new property required is breaking and refused.
+		$breaking = $this->service->classify($existing, new IncomingDefinition(['properties' => $incoming->definition['properties'], 'required' => ['email', 'phone']]));
+		$this->assertTrue($breaking->isBreaking());
+	}
+
 	public function testGate409CarriesChangesAndInvalidCount(): void {
 		$this->runMapper->method('findBySchema')->willReturn([]);
 		$cs = new SchemaChangeSet([['property' => 'email', 'kind' => 'removed']], SchemaChangeSet::CLASS_BREAKING, 'major');

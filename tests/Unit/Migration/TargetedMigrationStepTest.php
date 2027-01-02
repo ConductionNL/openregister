@@ -28,10 +28,8 @@ use Closure;
 use OCA\OpenRegister\Migration\TargetedMigrationStep;
 use OCP\DB\ISchemaWrapper;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(\OCA\OpenRegister\Migration\TargetedMigrationStep::class)]
 class TargetedMigrationStepTest extends TestCase {
 
 	/**

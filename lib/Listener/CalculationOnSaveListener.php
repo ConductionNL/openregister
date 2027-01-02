@@ -79,8 +79,8 @@ class CalculationOnSaveListener implements IEventListener {
 	 * @return void
 	 *
 	 * @spec openspec/specs/computed-fields/spec.md
-	 * @spec openspec/changes/calc-engine-reference-lookup/tasks.md#task-2
-	 * @spec openspec/changes/calc-engine-aggregate-reference/tasks.md#task-2
+	 * @spec openspec/specs/computed-fields/spec.md
+	 * @spec openspec/specs/computed-fields/spec.md
 	 * @spec openspec/specs/flow-engine/spec.md
 	 */
 	public function __construct(
@@ -519,7 +519,8 @@ class CalculationOnSaveListener implements IEventListener {
 		}
 
 		try {
-			return $this->lookups->schemaMapper->find($ref, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			return $this->lookups->schemaMapper->find($ref, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return null;
 		}

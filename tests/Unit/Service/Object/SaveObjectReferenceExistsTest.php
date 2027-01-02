@@ -102,6 +102,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\ObjectLookupFailedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\SaveObject\SaveObjectWriting::class)]
 final class SaveObjectReferenceExistsTest extends TestCase {
 
 	private const UUID = '33333333-3333-3333-3333-333333333333';

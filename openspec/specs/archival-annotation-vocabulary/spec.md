@@ -93,6 +93,7 @@ When a schema declares `x-openregister-archival`, `ObjectService::deleteObject()
 - **THEN** the response SHALL be HTTP 403
 - **AND** the body SHALL be `{ error: "SCHEMA_ARCHIVAL_IMMUTABLE", schema: "call_log", operation: "delete", ... }`
 - **AND** the underlying row SHALL still exist in the magic table
+- @e2e exclude {an API refusal with no screen of its own; the 403 and its structured body (`error` SCHEMA_ARCHIVAL_IMMUTABLE, `schema`, `operation` delete, `hint`) are asserted by phpunit:Controller\ObjectsControllerArchivalRefusalTest::testARefusedArchivalDeleteAnswersItsStructuredBody, and that the row is left in place by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden (cases 'archival schema' and 'restrict then archival then ok': the archival row is refused and not deleted)}
 
 #### Scenario: The retention job's deletes via the sweep flag pass through
 - **GIVEN** a `call_log` row whose `_created` is older than the matched rule's retention
@@ -190,6 +191,7 @@ The audit trail SHALL NOT be treated as a substitute for the record. `SchemaDele
 - **GIVEN** a schema that does NOT declare `x-openregister-archival`
 - **WHEN** any of these paths deletes its objects
 - **THEN** the deletion SHALL succeed exactly as before, reporting the count and the UUIDs
+- @e2e exclude {a delete path with no screen of its own; asserted by phpunit:Service\ObjectServiceDeleteObjectsGoldenTest::testDeleteObjectsMatchesGolden (the cases on a schema without the annotation delete and report the count and uuids, and in 'restrict then archival then ok' the ordinary row is deleted next to a refused archival one)}
 
 ### Requirement: A failed bulk upsert never resolves itself by dropping the table
 
@@ -320,6 +322,7 @@ object SHALL carry the same block, key for key.
 - **WHEN** `GET /api/objects/openconnector/call_log/<uuid>` returns the row
 - **THEN** the JSON SHALL include `"_retention"` carrying `"retentionPeriod": "PT1H"`, `"disposalDate": "<created+1h>"` and `"basis": "schema_annotation"`
 - **AND** `_retention.annotation` SHALL carry `{ "effectiveRetention": "PT1H", "matchedRule": 0, "defaulted": false, "expiresAt": "<created+1h, ATOM>" }`
+- @e2e exclude resolver-internal, the decision a read and a create compute is not a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testAMatchedRuleKeepsItsIndexAndIsNotDefaulted
 
 #### Scenario: No matching rule reads the same on create and on read
 - **GIVEN** the same schema annotation
@@ -328,12 +331,13 @@ object SHALL carry the same block, key for key.
 - **AND** it SHALL NOT carry `matchedRule`
 - **AND** no key anywhere in `_retention` SHALL hold `null`
 - **AND** `GET /api/objects/openconnector/call_log/<uuid>` SHALL return a `_retention` block identical to the create response's
-- @e2e exclude a response shape with no screen of its own; asserted by phpunit:Service\Archival\ArchivalDecisionResolverTest::testNoMatchedRuleIsReportedAsDefaultedAndNothingIsNulled (the whole block: P30D, defaulted true, expiresAt, no matchedRule, no null) and Service\Archival\ArchivalDecisionResolverTest::testTheDecisionIsUnchangedByTheReadPathStrip (the read path's empty-value strip leaves the block unchanged, so GET reads it as the create did)
+- @e2e exclude resolver-internal, the decision a read and a create compute is not a screen; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testNoMatchedRuleIsReportedAsDefaultedAndNothingIsNulled and phpunit:OCA\OpenRegister\Tests\Unit\Service\Archival\ArchivalDecisionResolverTest::testTheDecisionIsUnchangedByTheReadPathStrip
 
 #### Scenario: Non-archival schema read does not show _retention
 - **GIVEN** a `register/widget` schema with no `x-openregister-archival`
 - **WHEN** a widget row is read
 - **THEN** the JSON response SHALL NOT include a `_retention` key
+- @e2e exclude {an object read's serialised shape, no screen of its own; asserted by phpunit:Db\ObjectEntityArchivalRetentionTest::testRetentionBlockAbsentWhenNotSet (an object with no archival retention serialises without `_retention`; the paired testRetentionBlockPresentWhenSet shows the key appears once one is set)}
 
 ### Requirement: A schema may declare the archival facts MDTO asks for
 

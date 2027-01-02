@@ -45,7 +45,7 @@ class CalDavIntegrationTest extends TestCase {
 
 	private const NC_PASS = 'admin';
 
-	private string $eventUid;
+	private string $eventUid = '';
 
 	protected function setUp(): void {
 		parent::setUp();
@@ -59,6 +59,12 @@ class CalDavIntegrationTest extends TestCase {
 	}//end setUp()
 
 	protected function tearDown(): void {
+		// PHPUnit 13 runs tearDown() after a skip in setUp(), before the UID exists.
+		if ($this->eventUid === '') {
+			parent::tearDown();
+			return;
+		}
+
 		// Best-effort cleanup — CalDAV DELETE is idempotent.
 		$this->httpRequest(
 			method: 'DELETE',

@@ -73,7 +73,7 @@ class AuditTrailMapperBulkInsertTest extends TestCase {
 		$request->method('getRemoteAddress')->willReturn('127.0.0.1');
 
 		// Only the AuditHashService resolves; everything else (the AVG
-		// VerwerkingsactiviteitMapper) is unavailable, which the mapper
+		// ProcessingActivityMapper) is unavailable, which the mapper
 		// treats as "tagging not configured" (fail-open by design).
 		$this->container->method('get')
 			->willReturnCallback(

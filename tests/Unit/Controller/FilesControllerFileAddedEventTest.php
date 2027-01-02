@@ -15,7 +15,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/archive/2026-12-05-object-file-added-event/tasks.md#task-1.2
+ * @spec openspec/specs/file-actions/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,6 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\OpenRegister\Files\Controller\FilesController::class)]
 #[CoversClass(\OCA\OpenRegister\Event\FileAddedEvent::class)]
-#[UsesClass(\OCA\OpenRegister\Contract\ObjectFindOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\AbstractObjectFileEvent::class)]
 #[UsesClass(\OCA\OpenRegister\Files\Controller\Support\FileAccessCheck::class)]

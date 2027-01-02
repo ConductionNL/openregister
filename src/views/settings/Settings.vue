@@ -50,6 +50,8 @@
 				<ActionRights />
 				<!-- Who sees who read a record: read entries on the audit trail -->
 				<ReadEventVisibilityConfiguration />
+				<!-- How long an audit entry about a record is kept at least -->
+				<DomainRetentionFloorConfiguration />
 			</template>
 
 			<template #tab-flows>
@@ -121,6 +123,7 @@ import ActionRights from './sections/ActionRights.vue'
 import ApiTokenConfiguration from './sections/ApiTokenConfiguration.vue'
 import CacheManagement from './sections/CacheManagement.vue'
 import DeclaredCredentialProviders from './sections/DeclaredCredentialProviders.vue'
+import DomainRetentionFloorConfiguration from './sections/DomainRetentionFloorConfiguration.vue'
 import EdepotHostKeyConfiguration from './sections/EdepotHostKeyConfiguration.vue'
 import ExportKeysConfiguration from './sections/ExportKeysConfiguration.vue'
 import FederatedTrustConfiguration from './sections/FederatedTrustConfiguration.vue'
@@ -175,6 +178,7 @@ export default {
 		RegisterDescriptors,
 		RetentionConfiguration,
 		ReadEventVisibilityConfiguration,
+		DomainRetentionFloorConfiguration,
 		ActionRights,
 		LogIntegrity,
 		PushNotificationsConfiguration,
@@ -214,7 +218,7 @@ export default {
 		 * (`/settings/admin/openregister#access`), so they never change once
 		 * shipped; the first tab carries the version card.
 		 *
-		 * @spec openspec/changes/archive/2026-12-05-admin-settings-tabs/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
+		 * @spec openspec/specs/admin-settings/spec.md#requirement-the-admin-page-is-one-tabbed-shell
 		 * @return {Array<{id: string, label: string}>} The tabs, in strip order.
 		 */
 		tabs() {

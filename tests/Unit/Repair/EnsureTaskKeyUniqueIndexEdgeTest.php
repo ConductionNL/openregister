@@ -37,7 +37,6 @@ use RuntimeException;
  * The step's name, the missing-column skip, the failure path and the null-safe apply().
  */
 #[CoversClass(\OCA\OpenRegister\Repair\EnsureTaskKeyUniqueIndex::class)]
-#[UsesClass(\OCA\OpenRegister\Migration\Version1Date20261024120000::class)]
 #[UsesClass(\OCA\OpenRegister\Repair\Support\RepairStore::class)]
 class EnsureTaskKeyUniqueIndexEdgeTest extends TestCase {
 

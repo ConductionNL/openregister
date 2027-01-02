@@ -15,6 +15,7 @@ When a non-required property holds null and its enum does not list null, validat
 - AND an object stored with `renewalLeadOutcome` null
 - WHEN the object is validated for an update
 - THEN validation succeeds
+- @e2e exclude a validation rule with no screen of its own; asserted by phpunit:Service\Object\ValidateObjectStoredNullTest::testAnEmptyStringStoredAsNullValidatesAsAbsent (an optional `renewalLeadOutcome` of null, enum "", won, lost, validates)
 
 #### Scenario: a required property is null
 

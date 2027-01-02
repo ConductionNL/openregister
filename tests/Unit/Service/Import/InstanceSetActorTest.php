@@ -40,8 +40,8 @@ class InstanceSetActorTest extends TestCase {
 	 * @return void
 	 */
 	public function testItHandsBackEachServiceUnderItsName(): void {
-		$users   = $this->createMock(originalClassName: IUserManager::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$users   = $this->createMock(type: IUserManager::class);
+		$session = $this->createMock(type: IUserSession::class);
 
 		$actor = new InstanceSetActor(userManager: $users, userSession: $session);
 

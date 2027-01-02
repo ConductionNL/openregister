@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
 use Doctrine\DBAL\Platforms\MariaDBPlatform;
+use OCA\OpenRegister\Tests\Unit\Db\MagicMapper\Support\MagicMapperFields;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicPgTrgmProbe;
@@ -191,18 +192,14 @@ class MagicMapperUnionSelectPartGoldenTest extends TestCase {
 		$reflection = new ReflectionClass(MagicMapper::class);
 		$mapper = $reflection->newInstanceWithoutConstructor();
 		foreach (['db' => $db, 'logger' => $logger, 'config' => $config, 'searchHandler' => $search, 'pgTrgmProbe' => $probe] as $prop => $value) {
-			$property = $reflection->getProperty($prop);
-			$property->setAccessible(true);
-			$property->setValue($mapper, $value);
+			MagicMapperFields::set($prop, $mapper, $value);
 		}
 
 		return $mapper;
 	}//end makeMapper()
 
 	private function setStatic(string $name, array $value): void {
-		$property = new \ReflectionProperty(MagicMapper::class, $name);
-		$property->setAccessible(true);
-		$property->setValue(null, $value);
+		MagicMapperFields::set($name, null, $value);
 	}//end setStatic()
 
 	private function resetCaches(): void {

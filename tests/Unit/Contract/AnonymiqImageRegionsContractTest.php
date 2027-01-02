@@ -40,6 +40,7 @@ use ReflectionMethod;
 #[CoversClass(\OCA\OpenRegister\Service\File\AnonymiqRegionDetector::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\ImageRegion::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\OcrWords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class AnonymiqImageRegionsContractTest extends TestCase {
 
 	public function testTheRouteAndAppAreFixed(): void {

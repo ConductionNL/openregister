@@ -41,6 +41,7 @@ use ReflectionProperty;
 #[UsesClass(\OCA\OpenRegister\Db\Register\RegisterSchemaIds::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\PropertySourceConfigShape::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaJson::class)]
 class ObjectServiceGetRegistersGoldenTest extends TestCase
 {
     public function testEachRegisterCarriesItsResolvableSchemas(): void

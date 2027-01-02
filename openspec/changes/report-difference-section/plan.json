@@ -1,0 +1,16 @@
+{
+  "change": "report-difference-section",
+  "project": "openregister",
+  "repo": "ConductionNL/openregister",
+  "base_branch": "main",
+  "tracking_issue": 24387,
+  "feature_branch": "feature/24387/report-difference-section",
+  "created": "2027-01-02",
+  "tasks": [
+    {"id": 1, "title": "Write the OpenSpec change report-difference-section", "status": "done"},
+    {"id": 2, "title": "Add the difference section option (from, subtract, on), reading both sources through the row reader with the reader's rights", "status": "done"},
+    {"id": 3, "title": "Expand a list field of from into one member per value before subtracting", "status": "done"},
+    {"id": 4, "title": "The report-templates schema accepts the option; a template example in the documentation", "status": "done"},
+    {"id": 5, "title": "Unit tests for every scenario", "status": "done"}
+  ]
+}

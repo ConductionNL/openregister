@@ -20,6 +20,7 @@ use OCA\OpenRegister\Service\Dbal\DbalConnectionException;
 use OCA\OpenRegister\Service\Dbal\DbalConnectionFactory;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceException;
 use OCA\OpenRegister\Service\ObjectSource\DbalObjectSourceProvider;
+use OCA\OpenRegister\Service\ObjectSource\SourcedObjectUpdate;
 use OCA\OpenRegister\Service\ObjectSource\SourcedTable;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -87,7 +88,7 @@ class DbalWritableRelockTest extends TestCase {
 		$factory->expects($this->never())->method('getConnection');
 
 		try {
-			$this->provider(writable: false, factory: $factory)->update(source: $this->permits(), id: '1', data: ['status' => 'verleend']);
+			$this->provider(writable: false, factory: $factory)->update(source: $this->permits(), update: new SourcedObjectUpdate(id: '1', data: ['status' => 'verleend']));
 			$this->fail('a write to a source that is no longer writable must be refused');
 		} catch (RuntimeException $refused) {
 			$this->assertNotInstanceOf(DbalObjectSourceException::class, $refused, 'refused as read-only, not as unreachable');
@@ -109,6 +110,6 @@ class DbalWritableRelockTest extends TestCase {
 		$factory->expects($this->atLeastOnce())->method('getConnection')->willThrowException(new DbalConnectionException('unreachable'));
 
 		$this->expectException(DbalObjectSourceException::class);
-		$this->provider(writable: true, factory: $factory)->update(source: $this->permits(), id: '1', data: ['status' => 'verleend']);
+		$this->provider(writable: true, factory: $factory)->update(source: $this->permits(), update: new SourcedObjectUpdate(id: '1', data: ['status' => 'verleend']));
 	}//end testTheSameUpdateOnAWritableSourceAsksForAConnection()
 }//end class

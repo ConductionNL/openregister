@@ -16,8 +16,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * The handoff queue table.
  *
- * @covers \OCA\OpenRegister\Migration\Version1Date20260706000000
- *
  * @spec openspec/changes/unit-test-coverage/tasks.md
  */
 class Version1Date20260706000000Test extends TestCase {

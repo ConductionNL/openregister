@@ -72,6 +72,7 @@ than a bespoke dispatch path in the job.
 #### Scenario: Officer notified on detection flag
 - **WHEN** the detection job sets `dpiaRequired = true` on a case
 - **THEN** the declared rule dispatches one notification to the privacy-officer recipient naming the case
+- @e2e exclude no browser surface; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Gdpr\DpiaFlaggedRuleDeclarationTest::testFiresOnlyWhenTheFlagIsRaised (once, on the false-to-true write the job makes through saveObject) and ::testRecipientIsThePackResolvedPrivacyOfficer (the pack's privacy officer, as an nc-notification, which NcNotificationSender links to the case's uuid)
 
 #### Scenario: Manual flagging uses the same rule
 

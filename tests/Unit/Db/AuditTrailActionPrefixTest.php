@@ -129,4 +129,31 @@ class AuditTrailActionPrefixTest extends TestCase {
 
 		$this->assertSame([1, 2], array_map(fn (AuditTrail $row): int => (int) $row->getId(), $rows));
 	}//end testAnExactActionStillFiltersExactly()
+
+	/**
+	 * A record with four updates and one correction: filtered to corrections, the trail lists only the correction.
+	 *
+	 * @spec openspec/specs/enhanced-audit-trail/spec.md#scenario-an-auditor-can-separate-corrections-from-updates
+	 */
+	public function testTheTrailFilteredToCorrectionsListsOnlyTheCorrection(): void {
+		foreach (['update', 'update', 'correction', 'update', 'update'] as $index => $action) {
+			$id = 20 + $index;
+			$this->database->insert(
+				'openregister_audit_trails',
+				[
+					'id' => $id,
+					'uuid' => sprintf('bbbbbbbb-bbbb-4bbb-8bbb-%012d', $id),
+					'action' => $action,
+					'created' => sprintf('2026-10-01 09:%02d:00', $index),
+					'changed' => '{}',
+				]
+			);
+		}
+
+		$rows = $this->mapper->findTrail(ListQuery::unbounded(['action' => 'correction'], ['id' => 'ASC']));
+
+		$this->assertSame([22], array_map(fn (AuditTrail $row): int => (int) $row->getId(), $rows));
+		// The record's four updates, plus the one update setUp() writes.
+		$this->assertCount(5, $this->mapper->findTrail(ListQuery::unbounded(['action' => 'update'], ['id' => 'ASC'])));
+	}//end testTheTrailFilteredToCorrectionsListsOnlyTheCorrection()
 }//end class

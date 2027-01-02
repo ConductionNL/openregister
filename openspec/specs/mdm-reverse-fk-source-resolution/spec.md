@@ -75,11 +75,13 @@ and its prior `referenceField` value so the reversal can restore it.
 - **WHEN** L is merged into W
 - **THEN** S1 and S2's `referenceField` MUST be updated to W's UUID
 - **AND** W's recomputed golden record MUST reflect the union {S1, S2, S3}
+- @e2e exclude a merge relink with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Merge\MergeServiceRelinkCharacterisationTest::testReverseFkRelinkRewritesSourcesAndRecordsTheMoves (the loser's source gets the survivor's uuid in its reference field and the move is recorded; seen red with the reverse-FK relink skipped)
 
 #### Scenario: Reversal restores the moved back-references
 - **WHEN** a reverse-FK merge is reversed within its reversal window
 - **THEN** each moved source object's `referenceField` MUST be restored to its pre-merge master UUID
 - **AND** both masters' golden records MUST be recomputed to their pre-merge projection
+- @e2e exclude a merge reversal with no screen of its own; asserted by phpunit:OCA\OpenRegister\Tests\Unit\Service\Merge\MergeReversalBestEffortTest::testABackReferenceIsPutBackBeforeTheObjectsAreRestored (the moved source's reference field is set back to its prior master; seen red with the restore of the recorded moves skipped)
 
 ### Requirement: Source-object changes recompute the linked master
 

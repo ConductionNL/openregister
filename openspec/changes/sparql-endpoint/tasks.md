@@ -32,14 +32,14 @@ Unlocks: joins between objects, OPTIONAL, UNION, MINUS, FILTER, BIND, VALUES, cr
 - [x] C.1 `MagicQueryPlan` nodes (`Scan`, `Join`, `LeftJoin`, `Union`, `Minus`, `Filter`, `Extend`, `Values`, `Project`, `Sort`, `Slice`, `Distinct`) and `MagicMapper::executePlan()` compiling a plan to one SQL statement; every `Scan` carries `rbacRowPredicateSql`, the organisation boundary, `_deleted` and the caller's visible columns (REQ-SEA-003, REQ-SAC-001). 4 pt
 - [ ] C.2 `searchObjects` compiles its flat query into a one-`Scan` plan and runs through the same executor; existing list tests stay green (REQ-SEA-003). 2 pt
 - [x] C.3 `Join` on relation columns across registers, extending today's `_union_register_id` union (REQ-SEA-003). 1 pt
-- [ ] C.4 1M-object fixture and timing harness; freeze pattern cap and timeout defaults from measurements. 1 pt
+- [x] C.4 1M-object fixture and timing harness; freeze pattern cap and timeout defaults from measurements. 1 pt
 
 ## Lane D: engine extension X4 and X5, unpivot and nested expansion (7 points)
 
 Unlocks: `?s ?p ?o`, `SELECT DISTINCT ?p`, patterns into nested objects and arrays of objects. Depends on: C.
 
 - [x] D.1 Verify `JSON_TABLE` availability on the minimum supported MariaDB; choose the fallback (design 10.1). 1 pt
-- [ ] D.2 Unpivot `Scan` mode: `UNION ALL` over the caller's visible columns producing `(subject, predicate, object, datatype, lang)`, column cap 2,000 (REQ-SEA-004). 3 pt
+- [x] D.2 Unpivot `Scan` mode: `UNION ALL` over the caller's visible columns producing `(subject, predicate, object, datatype, lang)`, column cap 2,000 (REQ-SEA-004). 3 pt
 - [x] D.3 Nested expansion: `JSON_TABLE`, `jsonb_array_elements`, `json_each` per dialect, skolem subjects, filters on nested fields (REQ-SEA-005). 2 pt
 - [ ] D.4 Tests for both, including the cap. 1 pt
 
@@ -49,7 +49,7 @@ Unlocks: property paths `*` and `+`, GROUP BY, HAVING, aggregates, subqueries, E
 
 - [x] E.1 `Recursive` node over one or more relation columns compiled to `WITH RECURSIVE` per dialect with the depth cap and the truncation marker (REQ-SEA-006). 3 pt
 - [ ] E.2 `Group` with arbitrary grouping expressions and the aggregates COUNT, SUM, MIN, MAX, AVG, SAMPLE, GROUP_CONCAT (`STRING_AGG` on PostgreSQL); derived tables; correlated subqueries for EXISTS (REQ-SEA-007). 3 pt
-- [ ] E.3 Tests per dialect. 1 pt
+- [x] E.3 Tests per dialect. 1 pt
 
 ## Lane F: SPARQL planner, algebra to plan (8 points)
 
@@ -73,8 +73,8 @@ Depends on: F.
 
 Depends on: A, B, F (for `WHERE` evaluation).
 
-- [ ] H.1 Verify the CSRF posture for app-password Basic auth on supported Nextcloud versions; decide route form (design 10.1) (REQ-SPU-001). 1 pt
-- [ ] H.2 Graph-to-object mapping: subject classification, predicate to property, term to JSON type, skolem and blank nodes to nested objects, JSON patch per subject (REQ-SPU-002). 3 pt
+- [x] H.1 Verify the CSRF posture for app-password Basic auth on supported Nextcloud versions; decide route form (design 10.1) (REQ-SPU-001). 1 pt
+- [x] H.2 Graph-to-object mapping: subject classification, predicate to property, term to JSON type, skolem and blank nodes to nested objects, JSON patch per subject (REQ-SPU-002). 3 pt
 - [ ] H.3 `INSERT DATA`, `DELETE DATA`, `DELETE/INSERT WHERE` through `ObjectService::saveObject` and `deleteObject`, one transaction per request, outcome body, refusal codes of design 5.3, 500-object cap (REQ-SPU-003, REQ-SPU-004, REQ-SPU-005). 3 pt
 - [ ] H.4 W3C SPARQL 1.1 Update tests that fit the mapping, refusal tests, SHACL rollback test. 1 pt
 

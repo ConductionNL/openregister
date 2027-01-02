@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\Flow\FlowRunQueueOptions;
 use OCA\OpenRegister\Service\Flow\FlowRunServiceInterface;
 use OCA\OpenRegister\WorkflowEngine\RunFlowOperationFlows;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Flow\FlowSelection::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(FlowRunQueueOptions::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[UsesClass(\OCA\OpenRegister\Db\Flow::class)]
 final class RunFlowOperationFlowsTest extends TestCase {
 	public function testCarriesMapperAndRunner(): void {
 		$flows  = $this->createMock(FlowMapperInterface::class);
@@ -61,9 +64,10 @@ final class RunFlowOperationFlowsTest extends TestCase {
 	}
 
 	public function testQueueRunsTheFlowAsItsOwnerForTheSubject(): void {
-		$flow = $this->getMockBuilder(Flow::class)->disableOriginalConstructor()->addMethods(['getUuid', 'getOwner'])->getMock();
-		$flow->method('getUuid')->willReturn('flow-1');
-		$flow->method('getOwner')->willReturn('alice');
+		// PHPUnit 12 removed addMethods(), and the getters are magic, so the test uses a real entity.
+		$flow = new Flow();
+		$flow->setUuid('flow-1');
+		$flow->setOwner('alice');
 		$subject = ['uuid' => 'obj-1', 'register' => '3', 'schema' => '7'];
 		$seen    = [];
 		$runner  = $this->createMock(FlowRunServiceInterface::class);
@@ -81,8 +85,8 @@ final class RunFlowOperationFlowsTest extends TestCase {
 	}
 
 	private function flowNamed(string $name): Flow {
-		$flow = $this->getMockBuilder(Flow::class)->disableOriginalConstructor()->addMethods(['getName'])->getMock();
-		$flow->method('getName')->willReturn($name);
+		$flow = new Flow();
+		$flow->setName($name);
 		return $flow;
 	}
 

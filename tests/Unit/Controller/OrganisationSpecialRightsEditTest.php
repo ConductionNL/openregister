@@ -59,6 +59,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationEdit::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\OrganisationMappers::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\SpecialRightChange::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Organisation\OrganisationJson::class)]
 class OrganisationSpecialRightsEditTest extends TestCase {
 
 	private IRequest&MockObject $request;
@@ -172,7 +173,7 @@ class OrganisationSpecialRightsEditTest extends TestCase {
 	 * @param array<string, mixed> $authorization The block the owner or an administrator sends.
 	 */
 	#[DataProvider('changes')]
-	public function testTheOwnerOrAnAdministratorChangesIt(array $authorization): void {
+	public function testTheOwnerOrAnAdministratorChangesIt(array $authorization, string $right): void {
 		$this->organisationService->method('isOrganisationAdmin')->with('org-1')->willReturn(true);
 		$this->request->method('getParams')->willReturn(['authorization' => $authorization]);
 

@@ -24,10 +24,11 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/lifecycle-guards-see-the-stored-object/specs/object-lifecycle/spec.md
+ * @spec openspec/specs/object-lifecycle/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Db\Schema::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleAnnotationValidator::class)]
@@ -35,7 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleDeclarationForms::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleTransitionOptionsValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleMessageValidator::class)]
-#[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleErrorBuilding::class)]
+#[UsesTrait(\OCA\OpenRegister\Service\Lifecycle\LifecycleErrorBuilding::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleGraphValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Lifecycle\LifecycleStateValidator::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema\AuthorizationRulesValidator::class)]

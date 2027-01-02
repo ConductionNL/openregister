@@ -35,7 +35,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/i18n-source-of-truth/tasks.md#phase-3
+ * @spec openspec/specs/i18n-source-of-truth/spec.md
  */
 #[CoversClass(\OCA\OpenRegister\Db\TranslationMapper::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Translation::class)]
@@ -211,6 +211,18 @@ class TranslationMapperGoldenTest extends TestCase {
 		return ['sql' => $this->sqlLog, 'result' => self::normalise($result)];
 	}//end run()
 
+	/**
+	 * Each mapper and back-fill case issues the recorded SQL and answers the recorded result.
+	 *
+	 * @param array<string, mixed> $case The case.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-existing-translation-rows-are-back-filled
+	 * @spec openspec/specs/i18n-source-of-truth/spec.md#scenario-mixed-source-object-exposes-the-dominant-language
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-new-translation-starts-as-draft
+	 * @spec openspec/specs/register-i18n/spec.md#scenario-source-text-change-marks-translations-as-outdated
+	 */
 	#[DataProvider('cases')]
 	public function testMatchesGolden(array $case): void {
 		$actual = $this->runCase($case);

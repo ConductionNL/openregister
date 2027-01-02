@@ -27,7 +27,7 @@ use OCA\OpenRegister\Service\Rbac\OmittedWriteOnly;
 /**
  * Write-only and protected properties: strip them from a read, find what an update omits, and restore the stored values.
  *
- * A role of {@see \OCA\OpenRegister\Service\PropertyRbacHandlerInterface}, which extends it.
+ * A role of {@see \OCA\OpenRegister\Kernel\Contracts\Core\PropertyRbacHandlerInterface}, which extends it.
  */
 interface WriteOnlyPropertiesInterface {
 

@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\ObjectSource;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Service\ObjectSource\TablesEntityDescriptors;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -93,7 +93,7 @@ final class TablesFakeEntity {
 	}//end __call()
 }//end class
 
-#[CoversClass(\OCA\OpenRegister\Service\ObjectSource\TablesEntityDescriptors::class)]
+#[CoversTrait(\OCA\OpenRegister\Service\ObjectSource\TablesEntityDescriptors::class)]
 class TablesEntityDescriptorsTest extends TestCase {
 
 	/**

@@ -17,7 +17,7 @@
  *
  * @link https://OpenRegister.app
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\ObjectTablesInterface;
 /**
  * The schema being swept, its retention rules and the per-schema counters.
  *
- * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+ * @spec openspec/specs/archival-annotation-vocabulary/spec.md
  */
 final class ArchivalSweep {
 
@@ -93,7 +93,7 @@ final class ArchivalSweep {
 	 * @param array<string, mixed> $annotation `x-openregister-archival` annotation
 	 * @param DateTimeInterface    $now        Sweep wall-clock anchor
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function __construct(
 		public readonly Register $register,
@@ -110,7 +110,7 @@ final class ArchivalSweep {
 	 *
 	 * @return array{scanned: int, expired: int, deleted: int, held: int, unresolved: int}
 	 *
-	 * @spec openspec/changes/add-archival-annotation-support/tasks.md#task-5
+	 * @spec openspec/specs/archival-annotation-vocabulary/spec.md
 	 */
 	public function counts(): array {
 		return [

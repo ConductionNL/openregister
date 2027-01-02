@@ -182,6 +182,7 @@ delivery state is what makes the outage visible.
 - **WHEN** delivery runs
 - **THEN** no Nextcloud notification MUST be sent
 - **AND** no VTODO projection MUST be written
+- @e2e exclude delivery has no Nextcloud screen to assert; asserted by phpunit:Service\Portal\PortalTaskDeliveryServiceTest::testTheSeamHasNoNextcloudChannel and phpunit:Service\Task\TaskCalendarProjectorTest::testAPortalTaskAssignedToItsPartyIsInNobodysCalendar
 
 #### Scenario: A failed delivery leaves the ask standing and visible
 
@@ -338,6 +339,7 @@ suspension requirement).
 - **WHEN** the rung fires
 - **THEN** the escalation MUST be addressed to the caseworker role
 - **AND** the party MUST NOT receive it
+- @e2e exclude timer firing is flow-business-timers' surface with no screen; asserted by phpunit:Service\Flow\Timer\EscalationLadderServiceTest::testABreachRungOnAPortalTaskIsAddressedToTheCaseworkerRoleNotTheParty and phpunit:Listener\PortalTaskReminderListenerTest::testABreachRungDeliversNothingToTheParty
 
 #### Scenario: An overdue notice reaches the party after the deadline
 

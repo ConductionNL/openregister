@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Service\Lifecycle;
 use DateTimeImmutable;
 use OCA\OpenRegister\Db\FlowTimer;
 use OCA\OpenRegister\Db\FlowTimerMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\Timer\FlowTimerService;
 
 /**
@@ -58,7 +59,7 @@ class LifecycleScheduleReconciler {
 	 *
 	 * @param FlowTimerService         $timers  The timer engine.
 	 * @param FlowTimerMapperInterface $store   Reads the object's open timers.
-	 * @param LifecycleFireMoment|null $moments Reads date values; null reads them in the server's zone.
+	 * @param LifecycleFireMoment|null $moments Reads date values; null reads them in the instance's default time zone.
 	 */
 	public function __construct(
 		private readonly FlowTimerService $timers,
@@ -130,6 +131,27 @@ class LifecycleScheduleReconciler {
 	}//end reconcile()
 
 	/**
+	 * Cancel every open lifecycle timer of a deleted object.
+	 *
+	 * @param ObjectEntity      $object The deleted object.
+	 * @param DateTimeImmutable $now    The clock.
+	 *
+	 * @return array<string, string> `cancelled` per transition that had an open timer.
+	 *
+	 * @spec openspec/changes/scheduled-lifecycle-transition/specs/object-lifecycle/spec.md#requirement-a-lifecycle-transition-may-fire-when-a-named-date-property-passes
+	 */
+	public function cancelAll(ObjectEntity $object, DateTimeImmutable $now): array {
+		$done = [];
+		foreach ($this->timers()->open(uuid: (string)$object->getUuid()) as $name => $timer) {
+			$timing = new LifecycleStepTiming(moment: null, timer: $timer, reason: 'The object was deleted.');
+			$step   = new LifecycleScheduleStep(object: $object, name: $name, timing: $timing, now: $now);
+			$done[$name] = $this->leave(step: $step);
+		}
+
+		return $done;
+	}//end cancelAll()
+
+	/**
 	 * One step per scheduled transition, plus one cancelling each timer whose transition dropped its `firesAt`.
 	 *
 	 * @param LifecycleScheduleWrite $write The object, its lifecycle declaration, its schema's properties and the clock.
@@ -146,7 +168,8 @@ class LifecycleScheduleReconciler {
 		$steps = [];
 		foreach ($scheduled as $name => $spec) {
 			$moment = $this->momentOf(write: $write, spec: $spec);
-			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, moment: $moment, timer: ($open[$name] ?? null), now: $write->now);
+			$timing = new LifecycleStepTiming(moment: $moment, timer: ($open[$name] ?? null));
+			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, timing: $timing, now: $write->now);
 			unset($open[$name]);
 		}
 
@@ -165,7 +188,8 @@ class LifecycleScheduleReconciler {
 		$steps = [];
 		foreach ($open as $name => $timer) {
 			$reason = 'The transition no longer declares firesAt.';
-			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, moment: null, timer: $timer, now: $write->now, reason: $reason);
+			$timing = new LifecycleStepTiming(moment: null, timer: $timer, reason: $reason);
+			$steps[] = new LifecycleScheduleStep(object: $write->object, name: $name, timing: $timing, now: $write->now);
 		}
 
 		return $steps;
@@ -243,7 +267,10 @@ class LifecycleScheduleReconciler {
 	}//end timers()
 
 	/**
-	 * The date reader, in the server's zone unless one was given.
+	 * The date reader, in the instance's default time zone unless one was given.
+	 *
+	 * PHP's own default zone is UTC under Nextcloud, so a `date` would otherwise
+	 * fire at UTC midnight instead of the start of the day where the instance is.
 	 *
 	 * @return LifecycleFireMoment The reader.
 	 */

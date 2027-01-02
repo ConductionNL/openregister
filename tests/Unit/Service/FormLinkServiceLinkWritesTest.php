@@ -349,6 +349,8 @@ final class FormLinkServiceLinkWritesTest extends TestCase {
 	 * A new submission link carries the submission id and its form's metadata.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/integration-forms/spec.md#scenario-individual-response-link
 	 */
 	public function testLinkSubmissionToInsertsASubmissionRow(): void {
 		$this->login('bob');

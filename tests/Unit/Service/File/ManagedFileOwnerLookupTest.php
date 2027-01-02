@@ -49,7 +49,6 @@ use RuntimeException;
 #[CoversClass(\OCA\OpenRegister\Service\File\ManagedFileOwnerLookup::class)]
 #[CoversClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
-#[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandler::class)]
 #[UsesClass(\OCA\OpenRegister\Listener\FolderAccessDeniedAuditListener::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderManagementHandlerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\File\FolderCaller::class)]

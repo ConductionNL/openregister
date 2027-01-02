@@ -17,7 +17,7 @@
  *
  * @link https://www.OpenRegister.app
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md
+ * @spec openspec/specs/example-sets/spec.md
  */
 
 declare(strict_types=1);
@@ -32,7 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\HeldAccessLinksInterface;
 /**
  * Stored access links by id and uuid, read and removed through the link mapper.
  *
- * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+ * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
  */
 final class HeldAccessLinks implements HeldAccessLinksInterface {
 
@@ -56,7 +56,7 @@ final class HeldAccessLinks implements HeldAccessLinksInterface {
 	 *
 	 * @return HeldAccessLink|null
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function heldLink(int $id, string $uuid): ?HeldAccessLink {
@@ -81,7 +81,7 @@ final class HeldAccessLinks implements HeldAccessLinksInterface {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/example-set-access-links-and-grants/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
+	 * @spec openspec/specs/example-sets/spec.md#requirement-a-fragment-may-declare-access-links-on-its-objects
 	 */
 	#[\Override]
 	public function removeLink(int $id, string $uuid): void {

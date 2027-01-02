@@ -24,6 +24,11 @@
  *               (`COUNT(status='afgehandeld') / COUNT(*) * 100`), rounded
  *               to `decimals`, with an optional threshold `level`.
  *
+ * A template with `"logReads": true` writes one `read` audit entry per
+ * object a render counted, once per object, attributed to the user who
+ * rendered it and naming the template; entries are written in bulk when
+ * the request ends. Without the option nothing is logged.
+ *
  * A section with `compareWithPreviousYear` is followed by the same section
  * over the period one year earlier, one with `compareWithPreviousPeriod` by
  * the period of the same length just before it, and one with `years: N` is
@@ -92,7 +97,9 @@ class ReportTemplateGenerator {
 	 *                                     counted twice; each is optional, and without the roll-up a `rollUp` is refused.
 	 * @param ReportAuditChainSection|null $auditChain Verifies the audit-trail chain of an `audit-chain` section's objects;
 	 *                                                 without it such a section is refused.
-	 * @param ReportAuditTrailCounts|null $auditTrail Counts a template whose data source is the audit trail; without it such a template is refused.
+	 * @param ReportTrailSources $trails Counts a template whose data source is the audit trail or the search trail;
+	 *                                   without a counter such a template is refused.
+	 * @param ReportAuditTrailUse $trail  Logs the reads of a template with `logReads: true`; without a log such a template logs nothing.
 	 */
 	public function __construct(
 		private readonly ReportRowSections $sectionQuery,
@@ -100,7 +107,8 @@ class ReportTemplateGenerator {
 		private readonly ReportTemplateServices $services = new ReportTemplateServices(),
 		private readonly ReportGroupedExtras $grouped = new ReportGroupedExtras(),
 		private readonly ?ReportAuditChainSection $auditChain = null,
-		private readonly ?ReportAuditTrailCounts $auditTrail = null,
+		private readonly ReportTrailSources $trails = new ReportTrailSources(),
+		private readonly ReportAuditTrailUse $trail = new ReportAuditTrailUse(),
 	) {
 	}//end __construct()
 
@@ -127,20 +135,18 @@ class ReportTemplateGenerator {
 			new ReportFiscalYear(startMonth: (int)$template['fiscalYearStart']);
 		}
 
+		// Checked before anything is read, like the sections.
+		$this->trail->reads?->wanted(template: $template);
 		if (in_array($format, ReportExportPackageRender::FORMATS, true) === true) {
-			$render = $this->services->packageRender(format: $format);
-			return $render($template, $period);
+			$render  = $this->services->packageRender(format: $format);
+			$package = $render($template, $period);
+			// The package hands over the data source's objects, so their reads are logged too.
+			$this->trail->reads?->recordPackage(template: $template, period: $period);
+			return $package;
 		}
 
-		$sections = $this->sections(template: $template);
-		$run = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
-		$byPosition = [];
-		foreach ($run['state']->order(sections: $sections) as $position) {
-			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
-		}
-
-		ksort($byPosition);
-		$resolved = array_merge(...array_values($byPosition));
+		$resolved = $this->resolvedSections(template: $template, period: $period);
+		$this->trail->reads?->recordRender(template: $template, period: $period);
 
 		$content = new ReportContent(
 			dashboard: $this->reportPayload(template: $template, period: $period, widgets: array_column($resolved, 'widget')),
@@ -149,6 +155,30 @@ class ReportTemplateGenerator {
 
 		return $this->renderService->renderContent(content: $content, format: $format);
 	}//end generate()
+
+	/**
+	 * Every section resolved over the period in template order, each with its earlier years and
+	 * compared periods (see periodBlocks()). Sections are computed in dependency order, so a `within` section sees the keys of
+	 * the section it names.
+	 *
+	 * @param array<string, mixed> $template The template.
+	 * @param ReportPeriod         $period   The period.
+	 *
+	 * @return list<array{widget: array<string, mixed>, data: array<string, mixed>}>
+	 *
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-configurable-report-templates
+	 */
+	private function resolvedSections(array $template, ReportPeriod $period): array {
+		$sections   = $this->sections(template: $template);
+		$run        = ['template' => $template, 'period' => $period, 'state' => new ReportRenderState()];
+		$byPosition = [];
+		foreach ($run['state']->order(sections: $sections) as $position) {
+			$byPosition[$position] = $this->renderedSection(section: $sections[$position], run: $run);
+		}
+
+		ksort($byPosition);
+		return array_merge(...array_values($byPosition));
+	}//end resolvedSections()
 
 	/**
 	 * One section as its resolved widgets: its period blocks around the requested period.
@@ -226,6 +256,7 @@ class ReportTemplateGenerator {
 			$this->assertSection(section: $section, index: $index);
 			$this->assertColumnBy(section: $section, index: $index);
 			(new ReportSectionPeriods(mostYears: self::MAX_YEARS))->assertYears(section: $section, index: $index);
+			ReportDateWindow::assertSection(template: $template, section: $section);
 			ReportRollUpSection::config(section: $section);
 			// A malformed forecast is refused before anything is read.
 			new ReportSeriesForecast(section: $section);
@@ -291,7 +322,7 @@ class ReportTemplateGenerator {
 	 *
 	 * @throws InvalidArgumentException When the section is malformed.
 	 *
-	 * @spec openspec/changes/report-pivot-sections/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
+	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-a-grouped-report-section-must-support-several-metrics
 	 */
 	private function assertGroupedSection(array $section, int|string $index): void {
 		if (is_string($section['groupBy'] ?? null) === false) {
@@ -349,13 +380,19 @@ class ReportTemplateGenerator {
 	private function resolvedSection(array $template, array $section, ReportPeriod $period, array $sets = []): array {
 		$source = new ReportSectionSource(template: $template, section: $section);
 		$data = $this->sectionData(run: new ReportSectionRun(source: $source, section: $section, period: $period), sets: $sets);
-		$subtitle = $period->label();
+		// A section counted without a date window is not limited to the period, so it names none:
+		// the same date property its counts are narrowed on.
+		$parts = [];
+		if ($source->dateField !== ReportDateWindow::NONE) {
+			$parts[] = $period->label();
+		}
+
 		if (($data['note'] ?? null) === ReportMultiValueGroups::NOTE) {
-			$subtitle .= ' · ' . ReportMultiValueGroups::NOTE;
+			$parts[] = ReportMultiValueGroups::NOTE;
 		}
 
 		$widget = (new ReportSectionWidget())->head(section: $section, source: $source);
-		$widget['subtitle'] = $subtitle;
+		$widget['subtitle'] = implode(separator: ' · ', array: array_filter($parts, static fn (string $part): bool => $part !== ''));
 		return ['widget' => $widget, 'data' => (new ReportSeriesForecast(section: $section))->apply(data: $data, period: $period)];
 	}//end resolvedSection()
 
@@ -367,17 +404,17 @@ class ReportTemplateGenerator {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @throws InvalidArgumentException When the source is the audit trail and no counter is wired, or an object section lists entries.
+	 * @throws InvalidArgumentException When the source is a trail and no counter for it is wired, or an object section lists entries.
 	 *
 	 * @spec openspec/changes/report-audit-trail-source/specs/rapportage-bi-export/spec.md#requirement-a-report-template-can-count-the-audit-trail
 	 */
 	private function sectionData(ReportSectionRun $run, array $sets): array {
-		if ($run->source->type !== 'auditTrail') {
+		if ($run->source->type === 'objects') {
 			$run->assertCountsObjects();
 			return $this->objectData(run: $run, sets: $sets);
 		}
 
-		return ($this->auditTrail?->data(run: $run) ?? throw new InvalidArgumentException('The audit trail is not available as a report data source here'));
+		return $this->trails->data(run: $run);
 	}//end sectionData()
 
 	/**
@@ -411,16 +448,31 @@ class ReportTemplateGenerator {
 		$blocks  = [];
 		$periods = new ReportSectionPeriods();
 		foreach ($periods->earlier(section: $section, period: $period) as $earlier) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$block    = $this->resolvedSection(template: $template, section: $section, period: $earlier);
+			$blocks[] = self::marked(block: $block, comparison: ReportSectionPeriods::EARLIER_YEAR);
 		}
 
 		$blocks[] = $current;
-		foreach ($periods->compared(section: $section, period: $period) as $compared) {
-			$blocks[] = $this->resolvedSection(template: $template, section: $section, period: $compared);
+		foreach ($periods->comparisons(section: $section, period: $period) as $comparison => $compared) {
+			$block    = $this->resolvedSection(template: $template, section: $section, period: $compared);
+			$blocks[] = self::marked(block: $block, comparison: $comparison);
 		}
 
 		return $blocks;
 	}//end periodBlocks()
+
+	/**
+	 * A resolved block marked with the comparison it is.
+	 *
+	 * @param array{widget: array<string, mixed>, data: array<string, mixed>} $block      The resolved block.
+	 * @param string                                                          $comparison The comparison.
+	 *
+	 * @return array{widget: array<string, mixed>, data: array<string, mixed>}
+	 */
+	private static function marked(array $block, string $comparison): array {
+		$block['widget']['comparison'] = $comparison;
+		return $block;
+	}//end marked()
 
 	/**
 	 * The section over the period, holding only the group keys counted in the previous period and not in the period.

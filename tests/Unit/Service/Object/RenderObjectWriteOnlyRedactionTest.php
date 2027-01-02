@@ -32,6 +32,10 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Service\Object;
 
+use OCA\OpenRegister\Service\Object\RenderPreloads;
+use OCA\OpenRegister\Kernel\Contracts\RenderSelection;
+use OCA\OpenRegister\Service\Object\RenderRequest;
+use OCA\OpenRegister\Service\Object\RenderPath;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapper;
@@ -110,6 +114,16 @@ use OCA\OpenRegister\Tests\Support\BuildsStateFieldRuleResolver;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ExplicitRevealRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\LanguageMetaSubject::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectEntityJson::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectSelfOverrides::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\ObjectEntity\ObjectTransientFields::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\SchemaPropertyFlags::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Lifecycle\StateFieldAudience::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Object\ConfidentialityReading::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyRuleEvaluation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\PropertyWriteRefusals::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Rbac\RevealMaskRun::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\StateHiddenProperties::class)]
 class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	use BuildsStateFieldRuleResolver;
 
@@ -274,7 +288,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 */
 	public function testWriteOnlyPropertiesAreStrippedFromTheRenderedObject(): void {
 		$entity = $this->sourceEntity();
-		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->renderEntity($entity);
+		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$data = $rendered->getObject();
 
@@ -307,14 +321,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	 */
 	public function testACallerSuppliedFieldsListCannotWidenTheRedaction(): void {
 		$entity = $this->sourceEntity();
-		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			['name', 'apiKey', 'secret'],
-			[]
-		);
+		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: ['name', 'apiKey', 'secret'], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])));
 
 		$data = $rendered->getObject();
 
@@ -364,19 +371,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 	public function testWriteOnlyIsStrippedEvenForARbacFalseRender(): void {
 		$entity = $this->sourceEntity();
 
-		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->renderEntity(
-			$entity,
-			[],
-			0,
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			[],
-			false
-		);
+		$rendered = $this->renderer($this->schemaWithWriteOnlySecrets())->render(entity: $entity, request: new RenderRequest(selection: new RenderSelection(extend: [], filter: [], fields: [], unset: []), preloads: new RenderPreloads(registers: [], schemas: [], objects: []), path: new RenderPath(depth: 0, visitedIds: [])), _rbac: false);
 
 		$data = $rendered->getObject();
 
@@ -411,7 +406,7 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$entity->setRegister(1);
 		$entity->setObject(['name' => 'x', 'token' => 'not-flagged-so-kept']);
 
-		$rendered = $this->renderer($schema)->renderEntity($entity);
+		$rendered = $this->renderer($schema)->render(entity: $entity, request: RenderRequest::nested(extend: [], path: new RenderPath(depth: 0, visitedIds: [])));
 		$data = $rendered->getObject();
 
 		// `token` is NOT marked writeOnly, so it is returned. Opt-in means opt-in.
@@ -673,16 +668,20 @@ class RenderObjectWriteOnlyRedactionTest extends TestCase {
 		$schema = $this->schemaWithReadRules();
 		$schema->setProperties(array_merge($schema->getProperties(), ['pin' => ['type' => 'string', 'writeOnly' => true]]));
 		$masker = $this->createMock(\OCA\OpenRegister\Service\Rbac\ExplicitRevealMasker::class);
-		$masker->method('maskObject')->willReturnCallback(
-			static function ($schema, array $object): array {
-				$masked = [];
-				if (array_key_exists('bsn', $object) === true) {
-					$object['bsn'] = '***';
-					$masked = ['bsn'];
-				}
-
-				return [$object, $masked];
+		$maskBsn = static function (array $object): array {
+			$masked = [];
+			if (array_key_exists('bsn', $object) === true) {
+				$object['bsn'] = '***';
+				$masked = ['bsn'];
 			}
+
+			return [$object, $masked];
+		};
+		$masker->method('maskObject')->willReturnCallback(
+			static fn ($schema, array $object): array => $maskBsn($object)
+		);
+		$masker->method('mask')->willReturnCallback(
+			static fn (\OCA\OpenRegister\Service\Rbac\RevealMaskRun $run): array => $maskBsn($run->object)
 		);
 		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
 		$container->method('get')->willReturn($masker);

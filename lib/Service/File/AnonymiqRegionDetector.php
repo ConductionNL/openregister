@@ -221,12 +221,7 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 		try {
 			$response = $this->http?->newClient()->post(
 				$external['url'],
-				[
-					'headers'     => $external['headers'],
-					'body'        => json_encode($params, JSON_THROW_ON_ERROR),
-					'timeout'     => self::EXTERNAL_TIMEOUT,
-					'http_errors' => false,
-				]
+				self::externalRequestOptions(external: $external, params: $params)
 			);
 		} catch (Throwable $e) {
 			throw new RuntimeException('anonymiq could not be reached: '.$e->getMessage(), 0, $e);
@@ -238,6 +233,25 @@ class AnonymiqRegionDetector implements IImageRegionDetector {
 
 		return $response;
 	}//end postExternal()
+
+	/**
+	 * The request options for a call to the external endpoint: its headers, the parameters as JSON, the timeout.
+	 *
+	 * @param array{url: string, headers: array<string, string>} $external The endpoint.
+	 * @param array<string, mixed>                               $params   The request body.
+	 *
+	 * @return array<string, mixed> The options.
+	 *
+	 * @throws \JsonException When the parameters cannot be written as JSON.
+	 */
+	private static function externalRequestOptions(array $external, array $params): array {
+		return [
+			'headers'     => $external['headers'],
+			'body'        => json_encode($params, JSON_THROW_ON_ERROR),
+			'timeout'     => self::EXTERNAL_TIMEOUT,
+			'http_errors' => false,
+		];
+	}//end externalRequestOptions()
 
 	/**
 	 * Anonymiq's answer for one image: from the configured external endpoint when there is one, else from the app.

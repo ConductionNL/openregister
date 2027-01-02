@@ -119,21 +119,21 @@ class TaskSequenceService implements TaskSequenceServiceInterface {
 	}//end chain()
 
 	/**
-	 * What a sequence is about: the object, the requester and the register.
+	 * What a sequence is about: the object and the requester.
 	 *
 	 * Built here, so callers outside this component never name the anchor class.
+	 * The register is added with {@see SequenceAnchor::inRegister()}.
 	 *
 	 * @param string      $objectUuid  The object the approval is about.
 	 * @param string|null $requesterId Who attempted the gated transition.
-	 * @param int|null    $registerId  The anchor's register.
 	 *
 	 * @return SequenceAnchor The anchor, to hand to {@see provision()}.
 	 *
 	 * @spec openspec/specs/flow-approval-consolidation/spec.md#requirement-an-approval-is-an-ordered-task-sequence-with-one-position-enabled-at-a-time
 	 */
 	#[\Override]
-	public function anchorOf(string $objectUuid, ?string $requesterId, ?int $registerId = null): SequenceAnchor {
-		return new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId, registerId: $registerId);
+	public function anchorOf(string $objectUuid, ?string $requesterId): SequenceAnchor {
+		return new SequenceAnchor(objectUuid: $objectUuid, requesterId: $requesterId);
 	}//end anchorOf()
 
 	/**

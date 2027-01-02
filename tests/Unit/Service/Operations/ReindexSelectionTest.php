@@ -28,8 +28,6 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Operations;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\BackgroundJob\JobHandles;
-use OCA\OpenRegister\Contract\ObjectSelection;
-use OCA\OpenRegister\Contract\SearchOptions;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\Core\ObjectFileRecordsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
@@ -37,6 +35,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectTextReextractorInterface;
 use OCA\OpenRegister\Kernel\Contracts\TextExtractionServiceInterface;
 use OCA\OpenRegister\Service\Operations\ReindexProgress;
 use OCA\OpenRegister\Service\Operations\ReindexRefusedException;
+use OCA\OpenRegister\Service\Operations\ReindexRun;
 use OCA\OpenRegister\Service\Operations\ReindexScope;
 use OCA\OpenRegister\Service\Operations\ReindexSelection;
 use OCA\OpenRegister\Service\Operations\ObjectReextraction;
@@ -57,10 +56,9 @@ use RuntimeException;
 #[UsesClass(ReindexScope::class)]
 #[CoversClass(ReindexProgress::class)]
 #[CoversClass(ReindexRefusedException::class)]
-#[UsesClass(SearchOptions::class)]
 #[UsesClass(ReindexRunStore::class)]
+#[UsesClass(ReindexRun::class)]
 #[UsesClass(ObjectReextraction::class)]
-#[UsesClass(ObjectSelection::class)]
 #[UsesClass(ObjectEntity::class)]
 final class ReindexSelectionTest extends TestCase {
 
@@ -259,7 +257,7 @@ final class ReindexSelectionTest extends TestCase {
 		});
 
 		$reports = [];
-		$progress = $this->service()->run(runKey: 'run1', actor: 'admin', onProgress: function (array $details) use (&$reports): void {
+		$progress = $this->service()->run(run: new ReindexRun(argument: ['run' => 'run1', 'actor' => 'admin']), onProgress: function (array $details) use (&$reports): void {
 			$reports[] = $details;
 		});
 
@@ -288,7 +286,7 @@ final class ReindexSelectionTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('no longer stored');
-		$this->service()->run(runKey: 'gone', actor: 'admin', onProgress: static function (): void {
+		$this->service()->run(run: new ReindexRun(argument: ['run' => 'gone', 'actor' => 'admin']), onProgress: static function (): void {
 		});
 	}
 
@@ -300,7 +298,7 @@ final class ReindexSelectionTest extends TestCase {
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('no longer exists');
-		$this->service()->run(runKey: 'r', actor: 'gone', onProgress: static function (): void {
+		$this->service()->run(run: new ReindexRun(argument: ['run' => 'r', 'actor' => 'gone']), onProgress: static function (): void {
 		});
 	}
 
@@ -331,5 +329,52 @@ final class ReindexSelectionTest extends TestCase {
 		$this->assertSame(600, $details['processed']);
 		$this->assertCount(ReindexProgress::MAX_LISTED_FAILURES, $details['failures']);
 		$this->assertTrue($details['failuresTruncated']);
+	}
+
+	/**
+	 * A reindex of one Woo request's documents, selected by a filter: the run is queued with the selection's total, then reports its rising count and ends with every object processed.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function testAFilterSelectionOfOneRequestIsQueuedWithItsTotalAndRunsToTheEnd(): void {
+		$uuids = $this->uuids(count: 240);
+		$entities = $this->entities(uuids: $uuids);
+		$this->objects->method('searchObjects')->willReturnCallback(
+			function (array $query, mixed ...$rest) use ($entities): array {
+				$options = current(array_filter($rest, static fn (mixed $argument): bool => $argument instanceof SearchOptions));
+				$this->assertSame(['register' => 3, 'schema' => 7], $query['@self']);
+				if ($options === false || $options->selection->ids === null) {
+					$this->assertSame('2026-118', $query['wooVerzoek']);
+					return $entities;
+				}
+
+				return array_values(array_filter($entities, static fn (ObjectEntity $object): bool => in_array($object->getUuid(), $options->selection->ids, true)));
+			}
+		);
+		$stored = null;
+		$this->config->method('setValueArray')->willReturnCallback(function (string $app, string $key, array $value) use (&$stored): bool {
+			$stored = $value;
+			return true;
+		});
+
+		$queued = $this->service()->start(params: ['register' => 3, 'schema' => 7, 'filters' => ['wooVerzoek' => '2026-118']], actor: 'admin');
+
+		$this->assertSame(240, $queued['total']);
+		$this->assertSame(ReindexSelection::KIND_FILTER, $queued['kind']);
+
+		$this->config->method('getValueArray')->willReturn($stored);
+		$this->users->method('get')->willReturn($this->createMock(IUser::class));
+		$this->objects->method('runAs')->willReturnCallback(static fn (IUser $user, callable $operation): mixed => $operation());
+		$this->files->method('getFileIdsForObjects')->willReturn([]);
+
+		$reports = [];
+		$progress = $this->service()->run(runKey: $queued['run'], actor: 'admin', onProgress: function (array $details) use (&$reports): void {
+			$reports[] = $details;
+		});
+
+		$this->assertSame([0, 100, 200, 240], array_column($reports, 'processed'));
+		$this->assertSame(240, $progress->toArray()['total']);
+		$this->assertSame(240, $progress->toArray()['processed']);
+		$this->assertSame(0, $progress->toArray()['failed']);
 	}
 }

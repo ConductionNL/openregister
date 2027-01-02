@@ -55,7 +55,6 @@ use OCA\OpenRegister\Service\Configuration\ExportHandler as ConfigurationExportH
 use OCA\OpenRegister\Service\Configuration\ImportHandler as ConfigurationImportHandler;
 use OCA\OpenRegister\Service\Configuration\UploadHandler as ConfigurationUploadHandler;
 use OCA\OpenRegister\Service\Oas\OasRequestValidatorInterface;
-use OCA\OpenRegister\Service\Schema\SchemaVersioningService;
 use OCA\OpenRegister\Service\SettingsService;
 use OCA\OpenRegister\Service\Settings\CacheSettingsHandler;
 use OCA\OpenRegister\Service\Settings\ConfigurationSettingsHandler;
@@ -134,7 +133,7 @@ final class ConfigurationServiceFactories {
 		],
 		// Classifies, versions and logs the schema changes an import makes (#4102).
 		'setSchemaVersioning' => [
-			SchemaVersioningService::class,
+			\OCA\OpenRegister\Kernel\Contracts\Core\SchemaEvolutionInterface::class,
 			'SchemaVersioningService',
 		],
 		// Writes the selectielijst categories an app ships (`components.selectionLists`).
@@ -356,11 +355,7 @@ final class ConfigurationServiceFactories {
 		$importHandler->setMagicMapper($container->get(MagicMapperInterface::class));
 		$importHandler->setObjectMapper($container->get(MagicMapperInterface::class));
 
-		self::attachOptionalImportServices(
-			importHandler: $importHandler,
-			container: $container,
-			logger: $run->logger
-		);
+		self::attachOptionalImportServices(importHandler: $importHandler, run: $run);
 
 		return $importHandler;
 	}//end buildImportHandler()
@@ -508,25 +503,20 @@ final class ConfigurationServiceFactories {
 	 * not provision groups.
 	 *
 	 * @param ConfigurationImportHandler $importHandler The handler being built.
-	 * @param ContainerInterface         $container     The container.
-	 * @param LoggerInterface            $logger        Where an absence is noted.
+	 * @param ImportHandlerBuildRun      $run           The build: the container, and the logger where an absence is noted.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/archive/retrofit-b2b-crossrefs-2026-04-28/tasks.md
 	 */
-	private static function attachOptionalImportServices(
-		ConfigurationImportHandler $importHandler,
-		ContainerInterface $container,
-		LoggerInterface $logger
-	): void {
+	private static function attachOptionalImportServices(ConfigurationImportHandler $importHandler, ImportHandlerBuildRun $run): void {
 		foreach (self::OPTIONAL_IMPORT_SERVICES as $setter => $service) {
 			[$id, $label] = $service;
 
 			try {
-				$importHandler->{$setter}($container->get($id));
+				$importHandler->{$setter}($run->container->get($id));
 			} catch (\Throwable $e) {
-				$logger->debug('[Application] ' . $label . ' unavailable for ImportHandler: ' . $e->getMessage());
+				$run->logger->debug('[Application] ' . $label . ' unavailable for ImportHandler: ' . $e->getMessage());
 			}
 		}
 	}//end attachOptionalImportServices()

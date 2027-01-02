@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(EntrySearch::class)]
 #[UsesClass(TimelineEntry::class)]
 #[UsesClass(ObjectEntity::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
 final class TimelineEntriesProviderTest extends TestCase {
 
 	private TimelineEntrySearchService&MockObject $entries;
