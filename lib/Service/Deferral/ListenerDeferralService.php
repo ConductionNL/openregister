@@ -508,14 +508,22 @@ class ListenerDeferralService implements ListenerDeferralInterface {
 		try {
 			return $store->put(entry: $entry);
 		} catch (\Throwable $e) {
-			DeferredEntryLog::asideFailed(
-				logger: $this->queue->logger,
-				about: ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')],
-				error: $e
-			);
+			DeferredEntryLog::asideFailed(logger: $this->queue->logger, about: self::asideSubject(entry: $entry, budget: $budget), error: $e);
 			return null;
 		}
 	}//end putAside()
+
+	/**
+	 * What a failed store-aside is logged about: the job class and the entry's uuid.
+	 *
+	 * @param array<string, mixed> $entry  The entry as it was deferred.
+	 * @param JobArgumentBudget    $budget The job class (for the log) and the room an entry may take in a job.
+	 *
+	 * @return array{jobClass: string, uuid: string} The log subject.
+	 */
+	private static function asideSubject(array $entry, JobArgumentBudget $budget): array {
+		return ['jobClass' => $budget->jobClass, 'uuid' => (string)($entry['uuid'] ?? '')];
+	}//end asideSubject()
 
 	/**
 	 * An entry with its encoded length; an oversized entry whose previous data
