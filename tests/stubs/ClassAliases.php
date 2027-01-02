@@ -136,6 +136,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface MigrationServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\MigrationServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Notification {
 	interface OutboundTransportInterface extends \OCA\OpenRegister\Notifications\Service\Notification\OutboundTransportInterface {
 	}

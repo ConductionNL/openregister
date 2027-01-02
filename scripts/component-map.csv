@@ -5208,7 +5208,6 @@ Service/McpCatalogSummaries.php,,Service,,,,,Configuration
 Service/MdiIconSvg.php,,Service,,,,,Core
 Kernel/Contracts/Core/MdiIconSvgInterface.php,,Kernel,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
-Service/MigrationServiceInterface.php,,Service,,,,,Configuration
 Service/BlobStorageMigrationInterface.php,,Service,,,,,Configuration
 Service/MagicTableMigrationInterface.php,,Service,,,,,Configuration
 Service/StorageMigrationStatusInterface.php,,Service,,,,,Configuration
@@ -7669,3 +7668,4 @@ Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Configuration/MigrationServiceInterface.php,,Kernel,,,,,Configuration
