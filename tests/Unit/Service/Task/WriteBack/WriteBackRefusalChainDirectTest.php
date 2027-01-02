@@ -171,7 +171,7 @@ class WriteBackRefusalChainDirectTest extends TestCase
 
     public function testCascadeAuditContext(): void
     {
-        $origin = new CascadeDeleteOrigin('anna', 'zaak-1', 'zaak');
+        $origin = new CascadeDeleteOrigin('anna', new \OCA\OpenRegister\Service\Object\CascadeRoot('zaak-1', 'zaak'));
 
         $this->assertSame(
             [

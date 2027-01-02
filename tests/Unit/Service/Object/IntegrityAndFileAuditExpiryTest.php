@@ -78,6 +78,7 @@ use OCA\OpenRegister\Db\MagicMapperInterface;
 #[UsesClass(\OCA\OpenRegister\Dto\DeletionAnalysis::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Archival\ArchivalRetentionGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\CascadeDeleteOrigin::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\CascadeRoot::class)]
 #[UsesClass(\OCA\OpenRegister\Service\AuditRetentionResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\DeletionGraph\DeclaredRelation::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AuditTrail\AuditTrailMapperServices::class)]
@@ -262,8 +263,7 @@ class IntegrityAndFileAuditExpiryTest extends TestCase {
 			),
 			origin: new CascadeDeleteOrigin(
 				userId: 'alice',
-				cascadeSource: '22222222-2222-4222-8222-222222222222',
-				triggerSchemaSlug: null,
+				root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: '22222222-2222-4222-8222-222222222222', schemaSlug: null),
 				organisationId: null
 			)
 		);

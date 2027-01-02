@@ -3522,6 +3522,7 @@ Service/Object/CacheHandler.php,1316,Service,Service,Service/Object/CacheHandler
 Service/Object/CacheHandlerInterface.php,24,Service,Service,Service/Object/CacheHandlerInterface.php,0,,Core
 Service/Object/CascadeCreator.php,,Service,,,,,Core
 Service/Object/CascadeDeleteOrigin.php,20,Service,Service,Service/Object/CascadeDeleteOrigin.php,0,,Core
+Service/Object/CascadeRoot.php,,Service,,,,,Core
 Service/Object/CascadeProperty.php,12,Service,Service,Service/Object/CascadeProperty.php,0,,Core
 Service/Object/CascadeTarget.php,19,Service,Service,Service/Object/CascadeTarget.php,0,,Core
 Service/Object/CascadingHandler.php,160,Service,Service,Service/Object/CascadingHandler.php,0,,Core

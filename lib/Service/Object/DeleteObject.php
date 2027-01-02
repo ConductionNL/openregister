@@ -795,8 +795,7 @@ class DeleteObject {
 
 		return new CascadeDeleteOrigin(
 			userId: $userId,
-			cascadeSource: $run->uuid,
-			triggerSchemaSlug: $run->triggerSlug(),
+			root: new CascadeRoot(uuid: $run->uuid, schemaSlug: $run->triggerSlug()),
 			organisationId: $activeOrg,
 			evidenceUntil: $this->recording->attribution->recoveryWindowEnd(schema: $run->table()?->schema)
 		);

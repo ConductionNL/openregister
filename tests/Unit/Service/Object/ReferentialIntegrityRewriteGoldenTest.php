@@ -65,7 +65,7 @@ class ReferentialIntegrityRewriteGoldenTest extends TestCase {
 			$this->seen = ['updated' => [], 'audit' => [], 'warnings' => []];
 			$result = $this->service(data: $data, failure: $failure)->applyDeletionActions(
 				$analysis,
-				new CascadeDeleteOrigin(userId: 'alice', cascadeSource: 'root-uuid', triggerSchemaSlug: 'parent-schema', organisationId: 'org-1')
+				new CascadeDeleteOrigin(userId: 'alice', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'root-uuid', schemaSlug: 'parent-schema'), organisationId: 'org-1')
 			);
 			$actual[$name] = $this->seen + ['result' => $result];
 		}

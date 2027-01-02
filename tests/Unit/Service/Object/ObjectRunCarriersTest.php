@@ -141,7 +141,7 @@ class ObjectRunCarriersTest extends TestCase
 
     public function testABatchCascadeRunCollectsHandledAndDeletedUnderItsOrigin(): void
     {
-        $origin  = new CascadeDeleteOrigin(userId: 'anouk', cascadeSource: 'uuid-1', triggerSchemaSlug: 'zaak');
+        $origin  = new CascadeDeleteOrigin(userId: 'anouk', root: new \OCA\OpenRegister\Service\Object\CascadeRoot(uuid: 'uuid-1', schemaSlug: 'zaak'));
         $targets = [['property' => 'documents']];
         $run     = new BatchCascadeRun(cascadeTargets: $targets, origin: $origin);
 
