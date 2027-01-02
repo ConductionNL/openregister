@@ -1,21 +1,27 @@
 # Priority PRs (Ruben, 28 Dec 2026: the report engine blocks ~220 stories). bin/review-queue.py list offers these first,
 # and WORKER.md ladder step 0 puts them before all other work. One `owner/repo#n` per line, a comment after `#` after it.
 ConductionNL/decidiq#3769  # FIRST: MT blocker part 2 of 3 (stacked on part 1, 887 lines): membership accounts listener + repair, beta.6; base becomes main after part 1 merges (reopened from feature/, was #3763; reviews not carried over)
+ConductionNL/tables#204  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#203  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#187  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#186  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#184  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#183  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#182  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#181  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#180  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#179  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#178  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#177  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#172  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
+ConductionNL/tables#165  # Tables prototype (Ruben 2 Jan: urgent): review into proto/integration
 ConductionNL/openregister#24608  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/openregister#24599  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/integriq#6331  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/filinq#3616  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/thematiq#4787  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/launchpad#5425  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/stackiq#3764  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/integriq#6342  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/launchpad#5427  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/dossiq#11561  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/pipelinq#7206  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/shillinq#5601  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/portaliq#6396  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/portaliq#6386  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/decidiq#3804  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/buildiq#3000  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/keepiq#3324  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
-ConductionNL/humaniq#2321  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
+ConductionNL/humaniq#2326  # snapshot promotion (Ruben 30 Dec): review by its parts with promo-check
 ConductionNL/decidiq#3803  # MT release blocker: MeetingSeriesTab sendSeries uses the shared json helpers so requestTokenOnEveryFetch passes on main (full suite in the release run)
 ConductionNL/openregister#16217  # dependabot (Ruben 30 Dec: Dependabot PRs ride along)
