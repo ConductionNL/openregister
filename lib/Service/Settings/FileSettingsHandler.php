@@ -26,7 +26,6 @@ use Exception;
 use LogicException;
 use OCA\OpenRegister\Kernel\Contracts\AnonymisationMethodsInterface;
 use OCA\OpenRegister\Kernel\Contracts\CapacityPolicy;
-use OCA\OpenRegister\Service\Anonymisation\OfficialsSource;
 use OCA\OpenRegister\Service\Anonymisation\PersonRegisterSource;
 use OCA\OpenRegister\Exception\ConfidenceThresholdOutOfRangeException;
 use OCA\OpenRegister\Exception\PersonRegisterPurposeMissingException;
@@ -35,10 +34,8 @@ use OCA\OpenRegister\Exception\UnknownPatternSetException;
 use OCA\OpenRegister\Exception\UploadPartSizeOutOfRangeException;
 use OCA\OpenRegister\Files\Service\TextExtraction\ExtractionCeiling;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
-use OCA\OpenRegister\Kernel\Contracts\CapacityPolicyReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\FileSettingsReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\Files\FileSettingRulesInterface;
-use OCA\OpenRegister\Kernel\Contracts\Files\RedactionSettingsInterface;
 use OCA\OpenRegister\Kernel\Contracts\UploadSettingsReaderInterface;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -66,9 +63,7 @@ use Throwable;
  */
 class FileSettingsHandler implements
 	FileSettingsReaderInterface,
-	RedactionSettingsInterface,
-	UploadSettingsReaderInterface,
-	CapacityPolicyReaderInterface
+	UploadSettingsReaderInterface
 {
 
 	/**
@@ -539,61 +534,9 @@ class FileSettingsHandler implements
 		return $fileConfig;
 	}//end patchedOverDefaults()
 
-	/**
-	 * The minimum confidence a detection needs, from the organisation's file settings.
-	 *
-	 * Read at request time by every detection path, so a changed setting applies
-	 * to the next detection without a restart.
-	 *
-	 * @return float A number between 0 and 1; the default when none is stored.
-	 *
-	 * @spec openspec/specs/anonymisation-disclosure/spec.md#requirement-the-confidence-threshold-is-an-organisation-setting-req-adi-007
-	 */
-	#[\Override]
-	public function confidenceThreshold(): float {
-		return $this->anonymisationForm()->confidenceThreshold();
-	}//end confidenceThreshold()
 
-	/**
-	 * Whether anonymised output waits for a person's check of every detection.
-	 *
-	 * Off unless an administrator switched it on: only `true` turns it on.
-	 *
-	 * @return bool True when review is required.
-	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
-	 */
-	#[\Override]
-	public function requireReview(): bool {
-		return (($this->anonymisationForm()->storedAnonymisation()[self::REQUIRE_REVIEW_KEY] ?? false) === true);
-	}//end requireReview()
 
-	/**
-	 * Whether the person who checked a document may not also anonymise it.
-	 * Off unless an administrator switched it on: only `true` turns it on.
-	 *
-	 * @return bool True when a colleague must anonymise what someone checked.
-	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md
-	 */
-	#[\Override]
-	public function fourEyes(): bool {
-		return (($this->anonymisationForm()->storedAnonymisation()[self::FOUR_EYES_KEY] ?? false) === true);
-	}//end fourEyes()
 
-	/**
-	 * How long an unredacted original is kept after its redacted copy is
-	 * published: `keep` (the default, nothing is deleted) or an ISO 8601
-	 * duration such as `P90D`.
-	 *
-	 * @return string The retention.
-	 *
-	 * @spec openspec/specs/redaction-output-guarantee/spec.md#requirement-the-unredacted-originals-custody-is-stated-and-its-deletion-scheduled-req-rrs-005
-	 */
-	#[\Override]
-	public function originalRetention(): string {
-		return self::normaliseRetention(value: ($this->anonymisationForm()->storedAnonymisation()[self::ORIGINAL_RETENTION_KEY] ?? null));
-	}//end originalRetention()
 
 	/**
 	 * A retention as stored: an ISO 8601 duration that reads, else `keep`,
@@ -612,65 +555,10 @@ class FileSettingsHandler implements
 		return AnonymisationSettingsNormaliser::normaliseRetention(value: $value);
 	}//end normaliseRetention()
 
-	/**
-	 * The organisation's capacity policy (REQ-DKP-001): the stored one, else the shipped default.
-	 *
-	 * @return CapacityPolicy
-	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
-	 */
-	#[\Override]
-	public function capacityPolicy(): CapacityPolicy {
-		return CapacityPolicy::fromStored(stored: $this->anonymisationForm()->storedAnonymisation()['capacityPolicy'] ?? null);
-	}//end capacityPolicy()
 
-	/**
-	 * Where the register of officials is read from, or null when none is configured (REQ-DKP-001).
-	 *
-	 * @return array<string, mixed>|null
-	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
-	 */
-	#[\Override]
-	public function officialsSource(): ?array {
-		return OfficialsSource::normalise(value: $this->anonymisationForm()->storedAnonymisation()['officialsSource'] ?? null);
-	}//end officialsSource()
 
-	/**
-	 * The persons register a person detection is matched against, or null when none is configured (REQ-DKP-003).
-	 *
-	 * @return array<string, string>|null The source and its purpose.
-	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
-	 */
-	#[\Override]
-	public function personRegister(): ?array {
-		return PersonRegisterSource::personRegister(value: $this->anonymisationForm()->storedAnonymisation()['personRegister'] ?? null);
-	}//end personRegister()
 
-	/**
-	 * The confidence a persons register match adds (REQ-DKP-003), default 0.2.
-	 *
-	 * @return float
-	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
-	 */
-	#[\Override]
-	public function personRegisterBoost(): float {
-		return PersonRegisterSource::boost(value: $this->anonymisationForm()->storedAnonymisation()['personRegisterBoost'] ?? null);
-	}//end personRegisterBoost()
 
-	/**
-	 * The street or place register a person detection is checked against, or null when none is configured (REQ-DKP-003).
-	 *
-	 * @return array<string, string>|null
-	 *
-	 * @spec openspec/specs/person-aware-detection/spec.md
-	 */
-	#[\Override]
-	public function placeRegister(): ?array {
-		return PersonRegisterSource::placeRegister(value: $this->anonymisationForm()->storedAnonymisation()['placeRegister'] ?? null);
-	}//end placeRegister()
 
 	/**
 	 * The stored file settings, as stored.
@@ -697,21 +585,6 @@ class FileSettingsHandler implements
 		return new AnonymisationSettingsForm(rules: $this->rules, stored: $this->storedFileSettings());
 	}//end anonymisationForm()
 
-	/**
-	 * The mask form per entity type, from the organisation's file settings.
-	 *
-	 * Read at anonymisation time, so a saved form applies to the next document.
-	 * A stored value that no longer validates masks nothing: the placeholder is
-	 * the form that reveals least.
-	 *
-	 * @return array<string, array{form: string, n?: int}> Entity type to form; empty when none is set.
-	 *
-	 * @spec openspec/specs/entity-relation-grondslagen/spec.md#requirement-a-detection-may-be-masked-in-part-with-the-form-set-per-entity-type-req-pis-010
-	 */
-	#[\Override]
-	public function maskForms(): array {
-		return $this->anonymisationForm()->maskForms();
-	}//end maskForms()
 
 	/**
 	 * The enabled pattern sets to store: the submitted list validated, else the

@@ -27,6 +27,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Settings;
 
 use OCA\OpenRegister\Files\Service\FileSettingRules;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -49,7 +50,7 @@ final class RequireReviewSettingTest extends TestCase {
 	 *
 	 * @return FileSettingsHandler
 	 */
-	private function handler(string $stored): FileSettingsHandler {
+	private function handler(string $stored): RedactionSettingsReader {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($stored): string {
@@ -57,7 +58,7 @@ final class RequireReviewSettingTest extends TestCase {
 			}
 		);
 
-		return new FileSettingsHandler($appConfig, rules: new FileSettingRules());
+		return new RedactionSettingsReader($appConfig, rules: new FileSettingRules());
 	}//end handler()
 
 	/**

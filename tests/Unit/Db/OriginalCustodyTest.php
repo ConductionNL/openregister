@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Service\FileService;
 use OCA\OpenRegister\Kernel\Contracts\Core\PublicationRefusalInterface;
 use OCA\OpenRegister\Service\Settings\FileSettingsHandler;
+use OCA\OpenRegister\Service\Settings\RedactionSettingsReader;
 use OCA\OpenRegister\Tests\Unit\Service\File\PassThroughDigestsTrait;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
@@ -112,7 +113,7 @@ class OriginalCustodyTest extends TestCase {
 	 *
 	 * @return FileSettingsHandler
 	 */
-	private function settings(?string $retention): FileSettingsHandler {
+	private function settings(?string $retention): RedactionSettingsReader {
 		$anonymisation = [];
 		if ($retention !== null) {
 			$anonymisation['originalRetention'] = $retention;
@@ -123,7 +124,7 @@ class OriginalCustodyTest extends TestCase {
 			static fn (string $app, string $key): string => $key === 'fileManagement' ? (string) json_encode(['anonymisation' => $anonymisation]) : ''
 		);
 
-		return new FileSettingsHandler(appConfig: $config, rules: new FileSettingRules());
+		return new RedactionSettingsReader(appConfig: $config, rules: new FileSettingRules());
 	}//end settings()
 
 	/**
