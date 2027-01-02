@@ -131,17 +131,31 @@ final class CalculationMoment {
 		$timer->setPurpose(FlowTimer::PURPOSE_MOMENT);
 		$timer->setLegalEffect(FlowTimer::LEGAL_NONE);
 		$timer->setState(FlowTimer::STATE_ARMED);
+		$timer->setAnchorAt($armed);
+		$timer->setRunningSince($armed);
+		$timer->setFireAt($this->dueAt);
+
+		return $this->pointTimer(timer: $timer);
+	}//end toTimer()
+
+	/**
+	 * Point a timer row at this moment's object and subject.
+	 *
+	 * @param FlowTimer $timer The row to point.
+	 *
+	 * @return FlowTimer The same row.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	private function pointTimer(FlowTimer $timer): FlowTimer {
 		$timer->setSubjectType('object');
 		$timer->setSubjectUuid($this->objectUuid);
 		$timer->setNodeId($this->subject);
 		$timer->setAppId('openregister');
 		$timer->setMetadata(['registerId' => $this->registerId, 'schemaId' => $this->schemaId]);
-		$timer->setAnchorAt($armed);
-		$timer->setRunningSince($armed);
-		$timer->setFireAt($this->dueAt);
 
 		return $timer;
-	}//end toTimer()
+	}//end pointTimer()
 
 	/**
 	 * Point this moment at a subject of an object.

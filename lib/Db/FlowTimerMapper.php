@@ -143,17 +143,7 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 */
 	#[\Override]
 	public function findDueExpiries(DateTimeInterface $now, int $limit): array {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from($this->getTableName())
-			->where($qb->expr()->eq('state', $qb->createNamedParameter(FlowTimer::STATE_ARMED)))
-			->andWhere($qb->expr()->eq('purpose', $qb->createNamedParameter(FlowTimer::PURPOSE_EXPIRY)))
-			->andWhere($qb->expr()->isNotNull('fire_at'))
-			->andWhere($qb->expr()->lte('fire_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
-			->orderBy('fire_at', 'ASC')
-			->setMaxResults($limit);
-
-		return $this->findEntities(query: $qb);
+		return $this->findDueOfPurpose(purpose: FlowTimer::PURPOSE_EXPIRY, now: $now, limit: $limit);
 	}//end findDueExpiries()
 
 	/**
@@ -365,18 +355,33 @@ class FlowTimerMapper extends QBMapper implements FlowTimerMapperInterface {
 	 */
 	#[\Override]
 	public function findDueMoments(DateTimeInterface $now, int $limit): array {
+		return $this->findDueOfPurpose(purpose: FlowTimer::PURPOSE_MOMENT, now: $now, limit: $limit);
+	}//end findDueMoments()
+
+	/**
+	 * Armed timers of one purpose whose fire time has passed, oldest first, bounded.
+	 *
+	 * @param string            $purpose The timer purpose.
+	 * @param DateTimeInterface $now     The sweep instant.
+	 * @param int               $limit   The batch limit.
+	 *
+	 * @return array<int, FlowTimer> The due timers.
+	 *
+	 * @spec openspec/changes/temporal-values-without-sweep/specs/computed-fields/spec.md
+	 */
+	private function findDueOfPurpose(string $purpose, DateTimeInterface $now, int $limit): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')
 			->from($this->getTableName())
 			->where($qb->expr()->eq('state', $qb->createNamedParameter(FlowTimer::STATE_ARMED)))
-			->andWhere($qb->expr()->eq('purpose', $qb->createNamedParameter(FlowTimer::PURPOSE_MOMENT)))
+			->andWhere($qb->expr()->eq('purpose', $qb->createNamedParameter($purpose)))
 			->andWhere($qb->expr()->isNotNull('fire_at'))
 			->andWhere($qb->expr()->lte('fire_at', $qb->createNamedParameter($now, IQueryBuilder::PARAM_DATETIME_MUTABLE)))
 			->orderBy('fire_at', 'ASC')
 			->setMaxResults($limit);
 
 		return $this->findEntities(query: $qb);
-	}//end findDueMoments()
+	}//end findDueOfPurpose()
 
 	/**
 	 * Every moment of one object, in any state, oldest first.
