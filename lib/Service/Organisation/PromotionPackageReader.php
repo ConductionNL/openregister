@@ -132,6 +132,25 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 		$registerUuids = self::uuidsBySlug(entities: $registers);
 		$schemaUuids   = self::uuidsBySlug(entities: $this->schemas->findAll(filters: $filters, _rbac: false, _multitenancy: false));
 
+		[$exportedRegisters, $exportedSchemas] = $this->exportedDefinitions(registers: $registers);
+
+		return array_merge(
+			self::components(type: PromotionComponent::TYPE_REGISTER, matched: self::withUuids(definitions: $exportedRegisters, uuids: $registerUuids)),
+			self::components(type: PromotionComponent::TYPE_SCHEMA, matched: self::withUuids(definitions: $exportedSchemas, uuids: $schemaUuids))
+		);
+
+	}//end exported()
+
+	/**
+	 * The register and schema definitions the registers' exports carry, keyed by slug.
+	 *
+	 * A definition an earlier register already exported is kept as that register exported it.
+	 *
+	 * @param array<Register> $registers The registers to export.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array<string, mixed>} The register definitions, then the schema definitions.
+	 */
+	private function exportedDefinitions(array $registers): array {
 		$exportedRegisters = [];
 		$exportedSchemas   = [];
 		foreach ($registers as $register) {
@@ -140,12 +159,9 @@ class PromotionPackageReader implements PromotionPackageReaderInterface {
 			$exportedSchemas   += ($components['schemas'] ?? []);
 		}
 
-		return array_merge(
-			self::components(type: PromotionComponent::TYPE_REGISTER, matched: self::withUuids(definitions: $exportedRegisters, uuids: $registerUuids)),
-			self::components(type: PromotionComponent::TYPE_SCHEMA, matched: self::withUuids(definitions: $exportedSchemas, uuids: $schemaUuids))
-		);
+		return [$exportedRegisters, $exportedSchemas];
 
-	}//end exported()
+	}//end exportedDefinitions()
 
 	/**
 	 * One register's export document.

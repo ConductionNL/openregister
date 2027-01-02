@@ -258,18 +258,30 @@ final readonly class ReindexSelection {
 			unset($query[$key]);
 		}
 
-		$self = ($query['@self'] ?? []);
-		if (is_array($self) === false) {
-			$self = [];
-		}
-
-		$self['register'] = $this->registerId;
-		$self['schema'] = $this->schemaId;
-		$query['@self'] = $self;
+		$query['@self'] = $this->scopedSelf(selfFilters: ($query['@self'] ?? []));
 
 		return $query;
 
 	}//end query()
+
+	/**
+	 * The `@self` part of a query, scoped to the selection's register and schema.
+	 *
+	 * @param mixed $selfFilters The `@self` part of the filters; anything but an array counts as empty.
+	 *
+	 * @return array<string, mixed> The `@self` part with the register and schema set.
+	 */
+	private function scopedSelf(mixed $selfFilters): array {
+		if (is_array($selfFilters) === false) {
+			$selfFilters = [];
+		}
+
+		$selfFilters['register'] = $this->registerId;
+		$selfFilters['schema']   = $this->schemaId;
+
+		return $selfFilters;
+
+	}//end scopedSelf()
 
 	/**
 	 * The query that scopes a read of named objects to the selection's register and schema.

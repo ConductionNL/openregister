@@ -115,14 +115,24 @@ class PortalPartyResolver {
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function resolveFromObject(string $objectUuid, string $role): string {
-		if ($this->objects === null) {
-			throw new PortalPartyNotFoundException(
-				message: sprintf("Cannot resolve party role '%s' on case '%s': no object store is available.", $role, $objectUuid)
-			);
-		}
+		return $this->resolve(case: $this->readCase(objectUuid: $objectUuid, role: $role), role: $role);
+	}//end resolveFromObject()
+
+	/**
+	 * Read the case object with this uuid, bypassing RBAC and multitenancy.
+	 *
+	 * @param string $objectUuid The subject case object.
+	 * @param string $role       The party role, for the refusal message.
+	 *
+	 * @return PortalCase The case's data and uuid.
+	 *
+	 * @throws PortalPartyNotFoundException When no object store is available or the case cannot be read.
+	 */
+	private function readCase(string $objectUuid, string $role): PortalCase {
+		$objects = $this->objectStore(objectUuid: $objectUuid, role: $role);
 
 		try {
-			$object = $this->objects->find(identifier: $objectUuid, _rbac: false, _multitenancy: false);
+			$object = $objects->find(identifier: $objectUuid, _rbac: false, _multitenancy: false);
 		} catch (Throwable $failure) {
 			throw new PortalPartyNotFoundException(
 				message: sprintf("Cannot resolve party role '%s': case '%s' could not be read (%s).", $role, $objectUuid, $failure->getMessage()),
@@ -131,8 +141,28 @@ class PortalPartyResolver {
 			);
 		}
 
-		return $this->resolve(case: new PortalCase(data: $object->getObject(), uuid: $objectUuid), role: $role);
-	}//end resolveFromObject()
+		return new PortalCase(data: $object->getObject(), uuid: $objectUuid);
+	}//end readCase()
+
+	/**
+	 * The object store that reads the case.
+	 *
+	 * @param string $objectUuid The subject case object, for the refusal message.
+	 * @param string $role       The party role, for the refusal message.
+	 *
+	 * @return ObjectReaderInterface The object store.
+	 *
+	 * @throws PortalPartyNotFoundException When no object store is available.
+	 */
+	private function objectStore(string $objectUuid, string $role): ObjectReaderInterface {
+		if ($this->objects === null) {
+			throw new PortalPartyNotFoundException(
+				message: sprintf("Cannot resolve party role '%s' on case '%s': no object store is available.", $role, $objectUuid)
+			);
+		}
+
+		return $this->objects;
+	}//end objectStore()
 
 	/**
 	 * Resolve a role against a case's data.
@@ -147,11 +177,7 @@ class PortalPartyResolver {
 	 * @spec openspec/specs/flow-portal-task/spec.md#requirement-the-matched-party-comes-from-the-case-and-is-frozen-at-creation
 	 */
 	public function resolve(PortalCase $case, string $role): string {
-		$role = trim($role);
-		if ($role === '') {
-			$role = self::DEFAULT_ROLE;
-		}
-
+		$role      = $this->roleOrDefault(role: $role);
 		$reference = $this->referenceOf(value: ($case->data[$role] ?? null));
 		if ($reference === '') {
 			$reference = $this->fromPartyLists(case: $case->data, role: $role);
@@ -165,6 +191,22 @@ class PortalPartyResolver {
 
 		return PortalSubject::partyReferenceFor(reference: $reference);
 	}//end resolve()
+
+	/**
+	 * The role, trimmed, or the default role when it is empty.
+	 *
+	 * @param string $role The party role as given.
+	 *
+	 * @return string The role to look up.
+	 */
+	private function roleOrDefault(string $role): string {
+		$role = trim($role);
+		if ($role === '') {
+			return self::DEFAULT_ROLE;
+		}
+
+		return $role;
+	}//end roleOrDefault()
 
 	/**
 	 * Look the role up in the case's party lists.
