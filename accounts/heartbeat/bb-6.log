@@ -126,3 +126,6 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 2027-01-02T07:19:38Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 - 2027-01-02T07:29:55Z bb-6 end ConductionNL/pipelinq#6911 PR pipelinq#7184 (13 methods split); reviews: thematiq#4784 APPROVE; keepiq#3316 and shillinq#5542 unclaimed (required checks pending/red, HOLD)
 - 2027-01-02T07:29:55Z bb-6 run-end 50m reason:other: one refactor story built and PR opened, stopped early for context; pool-body.py missing so bodies hand-written stories:ConductionNL/pipelinq#6911
+2027-01-02T08:18:58Z bb-6 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T08:27:19Z bb-6 end ConductionNL/pipelinq#6920 slice PR #7213 (link controllers read request); review nextcloud-vue#4042 APPROVE
+- 2027-01-02T08:27:19Z bb-6 run-end 40m reason:other: one review and one refactor slice done; slice of #6920 pushed, rest of the story left for next run stories:ConductionNL/pipelinq#6920
