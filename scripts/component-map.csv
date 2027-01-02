@@ -5334,7 +5334,7 @@ Service/TenancyCollaborators.php,,Service,,,,,Core
 Service/TenantDirectory.php,,Service,,,,,Core
 Service/TenantLifecycleServiceInterface.php,,Service,,,,,Core
 Service/TenantEnvironmentInterface.php,,Service,,,,,Core
-Service/TenantStatusInterface.php,,Service,,,,,Core
+Kernel/Contracts/Core/TenantStatusInterface.php,,Service,,,,,Core
 Service/TenantTransitionsInterface.php,,Service,,,,,Core
 Service/TenantLogRedactorInterface.php,,Service,,,,,Core
 Service/TextExtraction/EntityRecognitionBackends.php,,Service,,,,,Files
