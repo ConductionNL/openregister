@@ -2743,3 +2743,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T01:53:17Z rc-8 end ConductionNL/larpinq#1810 conflict resolved (e26c381, both lock tests kept), gates ran locally, FIXED posted; shillinq#5517 red only on gate 53, waits on .github#1454
 - 2027-01-02T01:53:17Z rc-8 run-end 35m reason:other: past 35m with the next step of shillinq#4303 needing a multi-test update, left for the next run with the claim kept stories:ConductionNL/shillinq#4303,ConductionNL/shillinq#5565,ConductionNL/openregister#24430
 2027-01-02T01:56:36Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:no
+2027-01-02T02:11:00Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
