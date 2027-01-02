@@ -125,7 +125,7 @@ abstract class GenericSettingsControllerBase extends Controller {
 			unset($settings['register']);
 		}
 
-		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
+		return $this->withFeatures(settings: $settings);
 	}//end index()
 
 	/**
@@ -152,8 +152,19 @@ abstract class GenericSettingsControllerBase extends Controller {
 			return $this->handleApiException(e: $e, context: 'Failed to update settings');
 		}
 
-		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
+		return $this->withFeatures(settings: $settings);
 	}//end update()
+
+	/**
+	 * The settings response: the settings map with the app's feature toggles merged in.
+	 *
+	 * @param array<string, mixed> $settings The settings map to answer with.
+	 *
+	 * @return JSONResponse The settings and the feature toggles.
+	 */
+	private function withFeatures(array $settings): JSONResponse {
+		return new JSONResponse(array_merge($settings, $this->settingsService->featureSettings()));
+	}//end withFeatures()
 
 	/**
 	 * Import the app's register configuration (with `force` flag).

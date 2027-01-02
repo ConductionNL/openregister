@@ -24,7 +24,7 @@ namespace OCA\OpenRegister\Notifications\Controller\Support;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntrySearchService;
-use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryService;
+use OCA\OpenRegister\Notifications\Service\Timeline\TimelineEntryActions;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 
 /**
@@ -37,7 +37,7 @@ final class TimelineEntriesDomain {
 	 * Bundle the services.
 	 *
 	 * @param ObjectOperationsInterface              $objects Resolves an object through the RBAC boundary.
-	 * @param TimelineEntryService       $entries The record.
+	 * @param TimelineEntryActions       $entries Reading, withdrawing, pinning and closing an entry.
 	 * @param TimelineWriteService       $writer  Writing an entry end to end.
 	 * @param TimelineEntrySearchService $search  Entries searched across objects.
 	 *
@@ -45,7 +45,7 @@ final class TimelineEntriesDomain {
 	 */
 	public function __construct(
 		public readonly ObjectOperationsInterface $objects,
-		public readonly TimelineEntryService $entries,
+		public readonly TimelineEntryActions $entries,
 		public readonly TimelineWriteService $writer,
 		public readonly TimelineEntrySearchService $search,
 	) {

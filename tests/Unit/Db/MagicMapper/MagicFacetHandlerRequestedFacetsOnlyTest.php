@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
@@ -89,7 +90,7 @@ class MagicFacetHandlerRequestedFacetsOnlyTest extends TestCase {
 		);
 		$db->method('getQueryBuilder')->willThrowException(new \RuntimeException('no query builder in this test'));
 
-		return new MagicFacetHandler($db, new NullLogger(), null, $container);
+		return new MagicFacetHandler($db, new NullLogger(), null, new MagicFacetLazyParts(container: $container));
 	}//end handler()
 
 	public function testFacetsArrayRequestsSpecificFacetsOnly(): void {

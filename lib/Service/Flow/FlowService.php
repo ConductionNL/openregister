@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\Flow\FlowViewer;
 use OCA\OpenRegister\Db\Flow\FlowShares;
 use OCA\OpenRegister\Exception\FlowEditRefused;
 use OCA\OpenRegister\Db\Flow;
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Exception\FlowRunRefused;
 use OCA\OpenRegister\Db\FlowRun;
@@ -178,13 +179,15 @@ class FlowService implements FlowServiceInterface {
 	 */
 	private function listSelection(array $filters, string $organisation): FlowSelection {
 		return new FlowSelection(
-			app: $filters['app'] ?? null,
-			applicationSlug: $filters['applicationSlug'] ?? null,
-			organisation: $organisation,
+			columns: new FlowColumns(
+				app: $filters['app'] ?? null,
+				applicationSlug: $filters['applicationSlug'] ?? null,
+				organisation: $organisation,
+				slug: $filters['slug'] ?? null,
+				configuration: $filters['configuration'] ?? null
+			),
 			enabled: $filters['enabled'] ?? null,
-			viewer: $this->runAuthorization()->viewer(),
-			slug: $filters['slug'] ?? null,
-			configuration: $filters['configuration'] ?? null
+			viewer: $this->runAuthorization()->viewer()
 		);
 	}//end listSelection()
 
@@ -206,9 +209,11 @@ class FlowService implements FlowServiceInterface {
 		}
 
 		$selection = new FlowSelection(
-			app: $app,
-			applicationSlug: $applicationSlug,
-			organisation: $organisation,
+			columns: new FlowColumns(
+				app: $app,
+				applicationSlug: $applicationSlug,
+				organisation: $organisation
+			),
 			viewer: $this->runAuthorization()->viewer()
 		);
 		return $this->definitions->mapper->countFlows(selection: $selection);
@@ -327,7 +332,7 @@ class FlowService implements FlowServiceInterface {
 		}
 
 		return $this->definitions->mapper->findAllFlows(
-			selection: new FlowSelection(organisation: $organisation, viewer: $viewer, sharedOnly: true),
+			selection: new FlowSelection(columns: new FlowColumns(organisation: $organisation), viewer: $viewer, sharedOnly: true),
 			query: new ListQuery(limit: $query->limit, offset: ($query->offset ?? 0))
 		);
 	}//end sharedWithCaller()

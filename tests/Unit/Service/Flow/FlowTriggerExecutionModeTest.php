@@ -24,6 +24,7 @@ use RuntimeException;
 use stdClass;
 
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTriggerService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Flow\FlowInlineDeferral::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowInlineRun::class)]
 #[CoversClass(\OCA\OpenRegister\Service\Flow\FlowTrigger::class)]
 #[UsesClass(\OCA\OpenRegister\Db\AfterCommitQueue::class)]

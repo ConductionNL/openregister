@@ -46,64 +46,18 @@ use OCA\OpenRegister\Exception\BulkJobRefusedException;
 class BulkJobService implements BulkJobServiceInterface {
 
 	/**
-	 * The app id every config key is stored under.
-	 *
-	 * @var string
-	 */
-	private const APP_ID = 'openregister';
-
-	/**
-	 * The instance ceiling on the largest selection one job may carry.
-	 *
-	 * @var string
-	 */
-	public const CEILING_KEY = 'bulk_job_max_selection';
-
-	/**
-	 * The default ceiling when the instance names none.
-	 *
-	 * @var int
-	 */
-	public const CEILING_DEFAULT = 1000;
-
-	/**
-	 * The instance ceiling on how much undo data one job may store.
-	 *
-	 * In bytes of encoded prior and applied values across every member. The
-	 * bound is explicit because an unbounded undo buffer is a second copy of
-	 * the register (D-2).
-	 *
-	 * @var string
-	 */
-	public const UNDO_CEILING_KEY = 'bulk_job_max_undo_bytes';
-
-	/**
-	 * The default undo ceiling: one mebibyte.
-	 *
-	 * @var int
-	 */
-	public const UNDO_CEILING_DEFAULT = 1048576;
-
-	/**
-	 * How many members one background batch walks.
-	 *
-	 * @var string
-	 */
-	public const BATCH_SIZE_KEY = 'bulk_job_batch_size';
-
-	/**
-	 * The default batch size.
-	 *
-	 * @var int
-	 */
-	public const BATCH_SIZE_DEFAULT = 25;
-
-	/**
 	 * The rules that need neither the store nor the queue.
 	 *
 	 * @var BulkJobRules
 	 */
 	private readonly BulkJobRules $rules;
+
+	/**
+	 * The ceilings this service's jobs run under.
+	 *
+	 * @var BulkJobLimitsInterface
+	 */
+	private readonly BulkJobLimitsInterface $limits;
 
 
 	/**
@@ -119,92 +73,8 @@ class BulkJobService implements BulkJobServiceInterface {
 		private readonly BulkJobEnvironment $environment,
 	) {
 		$this->rules = new BulkJobRules();
+		$this->limits = new BulkJobLimits(appConfig: $environment->appConfig);
 	}//end __construct()
-
-	/**
-	 * The largest selection one job may carry on this instance.
-	 *
-	 * @return int The ceiling.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	#[\Override]
-	public function getCeiling(): int {
-		$ceiling = $this->environment->appConfig->getValueInt(self::APP_ID, self::CEILING_KEY, self::CEILING_DEFAULT);
-
-		if ($ceiling < 1) {
-			return self::CEILING_DEFAULT;
-		}
-
-		return $ceiling;
-	}//end getCeiling()
-
-	/**
-	 * How many members one background batch walks.
-	 *
-	 * @return int The batch size.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	#[\Override]
-	public function getBatchSize(): int {
-		$size = $this->environment->appConfig->getValueInt(self::APP_ID, self::BATCH_SIZE_KEY, self::BATCH_SIZE_DEFAULT);
-
-		if ($size < 1) {
-			return self::BATCH_SIZE_DEFAULT;
-		}
-
-		return $size;
-	}//end getBatchSize()
-
-	/**
-	 * How much undo data one job may store on this instance, in bytes.
-	 *
-	 * @return int The ceiling.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	#[\Override]
-	public function getUndoCeiling(): int {
-		$ceiling = $this->environment->appConfig->getValueInt(self::APP_ID, self::UNDO_CEILING_KEY, self::UNDO_CEILING_DEFAULT);
-
-		if ($ceiling < 1) {
-			return self::UNDO_CEILING_DEFAULT;
-		}
-
-		return $ceiling;
-	}//end getUndoCeiling()
-
-	/**
-	 * The action a job runs: its id and its parameters.
-	 *
-	 * @param string               $actionId   The action to run.
-	 * @param array<string, mixed> $parameters The action's parameters.
-	 *
-	 * @return BulkJobActionCall The call.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	#[\Override]
-	public function actionCall(string $actionId, array $parameters): BulkJobActionCall {
-		return new BulkJobActionCall(actionId: $actionId, parameters: $parameters);
-	}//end actionCall()
-
-	/**
-	 * The objects a job runs on: the criteria, and the register and schema they live in.
-	 *
-	 * @param array<string, mixed> $criteria   Either `{"ids": [...]}` or `{"query": {...}}`.
-	 * @param int|null             $registerId The register the selection lives in.
-	 * @param int|null             $schemaId   The schema the selection lives in.
-	 *
-	 * @return BulkJobSelection The selection.
-	 *
-	 * @spec openspec/specs/bulk-action-jobs/spec.md
-	 */
-	#[\Override]
-	public function selection(array $criteria, ?int $registerId, ?int $schemaId): BulkJobSelection {
-		return new BulkJobSelection(criteria: $criteria, registerId: $registerId, schemaId: $schemaId);
-	}//end selection()
 
 	/**
 	 * Create a job from what the operator asked for, rehearse it, and write nothing.
@@ -281,7 +151,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 * @throws BulkJobRefusedException When the selection is above the ceiling.
 	 */
 	private function resolveWithinCeiling(BulkJobSelection $selection): ResolvedSelection {
-		$ceiling  = $this->getCeiling();
+		$ceiling  = $this->limits->getCeiling();
 		$resolved = $this->resolve(selection: $selection, ceiling: $ceiling);
 
 		$this->guards()->assertCeiling(count: count($resolved->uuids), ceiling: $ceiling);
@@ -601,7 +471,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 */
 	private function reconcileQuerySelection(BulkJob $job, BulkActionInterface $action): void {
 		$selection = new BulkJobSelection(criteria: ($job->getSelection() ?? []), registerId: $job->getRegisterId(), schemaId: $job->getSchemaId());
-		$current   = $this->actions->resolver->queryUuids(selection: $selection, ceiling: $this->getCeiling());
+		$current   = $this->actions->resolver->queryUuids(selection: $selection, ceiling: $this->limits->getCeiling());
 		$added     = $this->recordDelta(job: $job, current: $current);
 
 		if ($added === []) {
@@ -664,7 +534,7 @@ class BulkJobService implements BulkJobServiceInterface {
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	private function guards(): BulkJobGuards {
-		return new BulkJobGuards(undoCeiling: $this->getUndoCeiling());
+		return new BulkJobGuards(undoCeiling: $this->limits->getUndoCeiling());
 	}//end guards()
 
 }//end class

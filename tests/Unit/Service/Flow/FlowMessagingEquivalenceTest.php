@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Service\Flow;
 
 use OCA\OpenRegister\Notifications\Service\Notification\MessageChannels;
+use OCA\OpenRegister\Notifications\Service\Notification\MessageChannelSettings;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageAudience;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Service\Flow\MessageSend;
@@ -44,6 +45,8 @@ use OCA\OpenRegister\Service\Flow\Oversight\KillSwitchCheck;
 use OCA\OpenRegister\Notifications\Service\Notification\OptOutAuthority;
 use OCA\OpenRegister\Notifications\Service\Notification\AnnotationNotificationDispatcher;
 use OCA\OpenRegister\Notifications\Service\Notification\ChannelSet;
+use OCA\OpenRegister\Notifications\Service\Notification\AudienceAndLedger;
+use OCA\OpenRegister\Notifications\Service\Notification\DeliveryRoute;
 use OCA\OpenRegister\Notifications\Service\Notification\DispatchGates;
 use OCA\OpenRegister\Notifications\Service\Notification\AppIntegrations;
 use OCA\OpenRegister\Notifications\Service\Notification\DeliveryLedger;
@@ -169,37 +172,41 @@ class FlowMessagingEquivalenceTest extends TestCase {
 	 */
 	private function makeDispatcher(): AnnotationNotificationDispatcher {
 		return new AnnotationNotificationDispatcher(
-			channels: new ChannelSet(
-				ncSender: $this->recorder,
-				emailSender: new EmailSender(
-					userManager: $this->userManager,
-					mailer: $this->createMock(IMailer::class),
-					logger: $this->logger
+			route: new DeliveryRoute(
+				channels: new ChannelSet(
+					ncSender: $this->recorder,
+					emailSender: new EmailSender(
+						userManager: $this->userManager,
+						mailer: $this->createMock(IMailer::class),
+						logger: $this->logger
+					),
+					talkSender: new TalkSender(
+						httpClient: $this->createMock(IClientService::class),
+						logger: $this->logger
+					),
+					activityManager: $this->createMock(IActivityManager::class)
 				),
-				talkSender: new TalkSender(
-					httpClient: $this->createMock(IClientService::class),
-					logger: $this->logger
-				),
-				activityManager: $this->createMock(IActivityManager::class)
-			),
-			gates: new DispatchGates(
-				throttle: new DispatchThrottle(),
-				deliveryHold: new DeliveryHold()
+				gates: new DispatchGates(
+					throttle: new DispatchThrottle(),
+					deliveryHold: new DeliveryHold()
+				)
 			),
 			integrations: new AppIntegrations(
 				httpClient: $this->createMock(IClientService::class),
 				serverContainer: $this->createMock(IServerContainer::class)
 			),
-			ledger: new DeliveryLedger(
-				logger: $this->logger
-			),
-			audience: new RuleAudience(
-				schemaMapper: $this->createMock(SchemaMapper::class),
-				recipientResolver: new NotificationRecipientResolver(
-				userManager: $this->userManager,
-				groupManager: $this->groupManager,
-				logger: $this->logger
-			)
+			records: new AudienceAndLedger(
+				ledger: new DeliveryLedger(
+					logger: $this->logger
+				),
+				audience: new RuleAudience(
+					schemaMapper: $this->createMock(SchemaMapper::class),
+					recipientResolver: new NotificationRecipientResolver(
+					userManager: $this->userManager,
+					groupManager: $this->groupManager,
+					logger: $this->logger
+				)
+				)
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(logger: $this->logger)
@@ -231,8 +238,7 @@ class FlowMessagingEquivalenceTest extends TestCase {
 					httpClient: $this->createMock(IClientService::class),
 					logger: $this->logger
 				),
-					channelPolicy: new NotificationChannelPolicy(appConfig: $this->appConfig, logger: $this->logger),
-					templating: new NotificationTemplating(logger: $this->logger)
+					settings: new MessageChannelSettings(channelPolicy: new NotificationChannelPolicy(appConfig: $this->appConfig, logger: $this->logger), templating: new NotificationTemplating(logger: $this->logger))
 				)
 			),
 			recipients: new FlowMessagingRecipients(

@@ -41,6 +41,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobPass;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
+use OCA\OpenRegister\Service\BulkJob\BulkJobLimits;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCA\OpenRegister\Service\BulkJob\BulkSelectionResolver;
 use OCA\OpenRegister\Service\ObjectService;
@@ -121,7 +122,7 @@ final class BulkJobServiceTest extends TestCase {
 	private function service(int $ceiling = 1000): BulkJobService {
 		$this->appConfig->method('getValueInt')->willReturnCallback(
 			static function (string $app, string $key, int $default = 0) use ($ceiling): int {
-				if ($key === BulkJobService::CEILING_KEY) {
+				if ($key === BulkJobLimits::CEILING_KEY) {
 					return $ceiling;
 				}
 

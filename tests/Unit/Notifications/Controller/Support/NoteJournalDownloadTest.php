@@ -33,6 +33,7 @@ use OCA\OpenRegister\Kernel\Contracts\TablePdfRendererInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectNotesQuery;
 use OCA\OpenRegister\Notifications\Controller\Support\NoteJournalDownload;
 use OCA\OpenRegister\Notifications\Controller\Support\NotesControllerServices;
+use OCA\OpenRegister\Notifications\Controller\Support\NotesOptionalServices;
 use OCA\OpenRegister\Notifications\Service\Timeline\TimelineWriteService;
 use OCA\OpenRegister\Notifications\Service\TimelineVisibilityService;
 use OCP\AppFramework\Http\DataDownloadResponse;
@@ -102,7 +103,7 @@ class NoteJournalDownloadTest extends TestCase {
 				objectService: $this->createMock(ObjectOperationsInterface::class),
 				visibility: $this->visibility,
 				timeline: $this->createMock(TimelineWriteService::class),
-				export: $export
+				optional: new NotesOptionalServices(export: $export)
 			)
 		);
 	}

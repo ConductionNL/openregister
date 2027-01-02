@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\BackgroundJob\Support;
 
 use OCA\OpenRegister\Db\BulkJobMapperInterface;
+use OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 
 /**
@@ -36,12 +37,14 @@ final readonly class BulkJobServices {
 	 *
 	 * @param BulkJobMapperInterface  $jobMapper      Bulk job store.
 	 * @param BulkJobServiceInterface $bulkJobService Runs a slice.
+	 * @param BulkJobLimitsInterface  $limits         The batch size a slice walks.
 	 *
 	 * @spec openspec/specs/bulk-action-jobs/spec.md
 	 */
 	public function __construct(
 		public BulkJobMapperInterface $jobMapper,
 		public BulkJobServiceInterface $bulkJobService,
+		public BulkJobLimitsInterface $limits,
 	) {
 	}//end __construct()
 }//end class

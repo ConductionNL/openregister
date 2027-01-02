@@ -38,14 +38,33 @@ final class ImageRegion {
 	public const SOURCE_OCR = 'ocr-text';
 
 	/**
+	 * How sure the finder was, 0..1.
+	 *
+	 * @var float
+	 */
+	public readonly float $confidence;
+
+	/**
+	 * `ocr-text`, or the detector name and version.
+	 *
+	 * @var string
+	 */
+	public readonly string $source;
+
+	/**
+	 * The stored EntityRelation, once stored.
+	 *
+	 * @var int|null
+	 */
+	public readonly ?int $relationId;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param int|null                                      $page       The page, null for a standalone image.
 	 * @param array{x: float, y: float, w: float, h: float} $box        The box, each value 0..1.
 	 * @param string                                        $entityType What the region holds (PERSON, SIGNATURE, ...).
-	 * @param float                                         $confidence How sure the finder was, 0..1.
-	 * @param string                                        $source     `ocr-text`, or the detector name and version.
-	 * @param int|null                                      $relationId The stored EntityRelation, once stored.
+	 * @param RegionFinding                                 $finding    What the finder answered: confidence, source and relation.
 	 *
 	 * @spec openspec/specs/image-anonymisation/spec.md#requirement-images-and-image-content-are-detected-through-one-seam-req-ais-001
 	 */
@@ -53,10 +72,11 @@ final class ImageRegion {
 		public readonly ?int $page,
 		public readonly array $box,
 		public readonly string $entityType,
-		public readonly float $confidence,
-		public readonly string $source,
-		public readonly ?int $relationId = null,
+		RegionFinding $finding,
 	) {
+		$this->confidence = $finding->confidence;
+		$this->source = $finding->source;
+		$this->relationId = $finding->relationId;
 	}//end __construct()
 
 	/**
@@ -83,8 +103,7 @@ final class ImageRegion {
 			page: $page,
 			box: OcrWords::box(value: ($region['box'] ?? null), label: 'region.box'),
 			entityType: $type,
-			confidence: self::confidenceOf(value: ($region['confidence'] ?? null)),
-			source: $source
+			finding: new RegionFinding(confidence: self::confidenceOf(value: ($region['confidence'] ?? null)), source: $source)
 		);
 	}//end fromDetector()
 
@@ -155,9 +174,7 @@ final class ImageRegion {
 			page: $this->page,
 			box: $this->box,
 			entityType: $this->entityType,
-			confidence: $this->confidence,
-			source: $this->source,
-			relationId: $relationId
+			finding: new RegionFinding(confidence: $this->confidence, source: $this->source, relationId: $relationId)
 		);
 	}//end withRelation()
 

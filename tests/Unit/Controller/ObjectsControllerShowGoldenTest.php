@@ -229,8 +229,8 @@ class ObjectsControllerShowGoldenTest extends TestCase {
 				'ambiguous' => throw new MultipleObjectsReturnedException('two'),
 			};
 		});
-		$service->method('renderEntity')->willReturnCallback(function (ObjectEntity $entity, ?RenderSelection $selection, bool $_rbac, bool $_multitenancy) use ($setup): array {
-			$args = [1 => $selection?->extend, 2 => 0, 3 => $selection?->filter, 4 => $selection?->fields, 5 => $selection?->unset, 6 => $_rbac, 7 => $_multitenancy];
+		$service->method('renderEntity')->willReturnCallback(function (ObjectEntity $entity, ?RenderSelection $selection, bool $_rbac, bool $_multitenancy, ?\OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess $access = null) use ($setup): array {
+			$args = [1 => $selection?->extend, 2 => 0, 3 => $selection?->filter, 4 => $selection?->fields, 5 => $selection?->unset, 6 => ($access?->checksRbac() ?? $_rbac), 7 => ($access?->scopesTenancy() ?? $_multitenancy)];
 			$this->calls[] = ['render' => $args];
 			if (($setup['render'] ?? '') === 'denied') {
 				throw new NotAuthorizedException('denied');

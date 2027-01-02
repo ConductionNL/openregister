@@ -46,9 +46,13 @@ final class ComplianceServiceRegistrar {
 	/**
 	 * The interfaces callers type against, bound to their class.
 	 *
-	 * @var array<class-string, class-string>
+	 * @return array<class-string, class-string>
+	 *
+	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
-	public const BINDINGS = ComplianceServiceBindings::BINDINGS;
+	public static function bindings(): array {
+		return ComplianceServiceBindings::bindings();
+	}//end bindings()
 
 	/**
 	 * Register every binding with the app container, the TenantKeyService, then the GDPR services.
@@ -65,7 +69,7 @@ final class ComplianceServiceRegistrar {
 	 * @spec exclude Container wiring; no behaviour of its own.
 	 */
 	public static function register(IRegistrationContext $context): void {
-		ServiceAliases::bind(context: $context, bindings: ComplianceServiceBindings::BINDINGS);
+		ServiceAliases::bind(context: $context, bindings: ComplianceServiceBindings::bindings());
 		self::registerTenantKeyService(context: $context);
 		GdprRegistrar::register(context: $context);
 	}//end register()

@@ -52,6 +52,7 @@ use OCA\OpenRegister\Service\BulkJob\BulkJobExecutorStores;
 use OCA\OpenRegister\Service\BulkJob\BulkJobActionCall;
 use OCA\OpenRegister\Service\BulkJob\BulkJobRequest;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSelection;
+use OCA\OpenRegister\Service\BulkJob\BulkJobLimits;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCA\OpenRegister\Service\BulkJob\BulkSelectionResolver;
 use OCA\OpenRegister\Service\Object\PermissionHandler;
@@ -313,7 +314,7 @@ final class BulkJobPriorValueCaptureTest extends TestCase {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueInt')->willReturnCallback(
 			static function (string $app, string $key, int $default = 0): int {
-				if ($key === BulkJobService::UNDO_CEILING_KEY) {
+				if ($key === BulkJobLimits::UNDO_CEILING_KEY) {
 					return 512;
 				}
 

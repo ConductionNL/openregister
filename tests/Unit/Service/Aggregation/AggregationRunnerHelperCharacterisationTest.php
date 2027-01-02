@@ -42,6 +42,7 @@ use OCA\OpenRegister\Service\Aggregation\AdhocAggregationRun;
 use OCA\OpenRegister\Service\Aggregation\AggregationAccess;
 use OCA\OpenRegister\Service\Aggregation\AggregationCaller;
 use OCA\OpenRegister\Service\Aggregation\AggregationPresentation;
+use OCA\OpenRegister\Service\Aggregation\AggregationReads;
 use OCA\OpenRegister\Service\Aggregation\AggregationRunner;
 use OCA\OpenRegister\Service\Aggregation\AggregationSources;
 use OCA\OpenRegister\Service\Aggregation\JoinedValueLookup;
@@ -87,12 +88,14 @@ class AggregationRunnerHelperCharacterisationTest extends TestCase {
 	private function runner(?DbalObjectSourceProvider $dbal = null): AggregationRunner {
 		$session = $this->createMock(IUserSession::class);
 		return new AggregationRunner(
-			sources: new AggregationSources(
-				catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
-				db: $this->createMock(IDBConnection::class),
-				dbalSourceProvider: $dbal
+			reads: new AggregationReads(
+				sources: new AggregationSources(
+					catalog: new SchemaCatalog(registers: $this->registerMapper, schemas: $this->createMock(SchemaMapper::class), tables: $this->createMock(MagicMapper::class)),
+					db: $this->createMock(IDBConnection::class),
+					dbalSourceProvider: $dbal
+				),
+				cache: $this->createMock(AggregationCache::class)
 			),
-			cache: $this->createMock(AggregationCache::class),
 			access: new AggregationAccess(
 				permissionHandler: $this->createMock(PermissionHandler::class),
 				organizationHandler: $this->createMock(MagicOrganizationHandler::class)

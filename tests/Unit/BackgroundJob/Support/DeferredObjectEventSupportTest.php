@@ -24,6 +24,8 @@ use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventActor;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventLookup;
 use OCA\OpenRegister\BackgroundJob\Support\DeferredObjectEventPlatform;
 use OCA\OpenRegister\Db\MagicMapperInterface;
+use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Event\ObjectDeletedEvent;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\MagicMapper\DeferredEventSnapshots;
 use OCA\OpenRegister\Db\SchemaCatalog;
@@ -71,5 +73,16 @@ class DeferredObjectEventSupportTest extends TestCase {
 
 		$this->assertSame($dispatcher, $platform->eventDispatcher);
 		$this->assertSame($logger, $platform->logger);
+	}
+
+	public function testThePlatformsGateDispatchesOnItsOwnDispatcher(): void {
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$dispatcher->expects($this->once())
+			->method('dispatchTyped')
+			->with($this->isInstanceOf(ObjectDeletedEvent::class));
+
+		$platform = new DeferredObjectEventPlatform($dispatcher, $this->createMock(LoggerInterface::class));
+
+		$platform->gate()->deleted(object: new ObjectEntity());
 	}
 }

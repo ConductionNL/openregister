@@ -64,6 +64,7 @@ use Stringable;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantManageGuard::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantRequest::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantTerms::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantMoments::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\GrantedPrincipal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectGrantRecords::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ObjectScopeResolver::class)]

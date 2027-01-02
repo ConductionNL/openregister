@@ -82,10 +82,10 @@ class AccessLinkViewReaderTest extends TestCase {
 			filters: new AccessLinkReaderFilters(
 				schemas: $schemas,
 				properties: $properties,
-				timeline: $this->createMock(ObjectTimelineInterface::class)
+				timeline: $this->createMock(ObjectTimelineInterface::class),
+				masks: new ExplicitRevealMasks()
 			),
-			logger: new NullLogger(),
-			masks: new ExplicitRevealMasks()
+			logger: new NullLogger()
 		);
 
 		return new AccessLinkViewReader(sources: $sources, projector: $projector, logger: new NullLogger());

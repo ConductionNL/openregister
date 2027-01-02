@@ -34,6 +34,7 @@ use OCA\OpenRegister\Db\MagicMapper\BulkUpsertCommand;
 use OCA\OpenRegister\Formats\UuidFormat;
 use OCA\OpenRegister\Kernel\Contracts\AdministratorCheck;
 use OCA\OpenRegister\Kernel\Contracts\ObjectMigration;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\Core\SchemaTeardownInterface;
 use OCA\OpenRegister\Service\Object\OwnIdProperty;
 use OCA\OpenRegister\Service\Object\PermissionCheckOptions;
@@ -58,17 +59,11 @@ use OCA\OpenRegister\Contract\SaveActor as PublishedSaveActor;
 use OCA\OpenRegister\Contract\SavePolicy as PublishedSavePolicy;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use Adbar\Dot;
-use DateTime;
 use Exception;
-use stdClass;
 use RuntimeException;
-use ReflectionClass;
 use InvalidArgumentException;
-use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Service\FacetableAnalyzer;
 use OCA\OpenRegister\Service\Hinge\LensResolver;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -84,7 +79,6 @@ use OCA\OpenRegister\Service\Object\DraftCaller;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\DeletionOptions;
@@ -98,6 +92,7 @@ use OCA\OpenRegister\Service\Object\ObjectFindRequest;
 use OCA\OpenRegister\Service\Object\ObjectFindScope;
 use OCA\OpenRegister\Service\Object\ReadScope;
 use OCA\OpenRegister\Service\Object\ObjectSaveRun;
+use OCA\OpenRegister\Service\Object\SaveTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Service\Object\SchemaRevalidation;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
@@ -157,7 +152,6 @@ use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\AppFramework\IAppContainer;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
 use Opis\JsonSchema\ValidationResult;
 use Psr\Log\LoggerInterface;
@@ -2669,6 +2663,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *                                                  SYSTEM owner of a new row). See SavePolicy and SaveActor.
      * @param bool                       $_rbac         Whether to apply RBAC checks (default: true)
      * @param bool                       $_multitenancy Whether to apply multitenancy filtering (default: true)
+     * @param ObjectAccess|null          $access        Which access checks apply; when given it is used instead of the two flags
      *
      * @return ObjectEntity The saved and rendered object
      *
@@ -2686,11 +2681,17 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         array | ObjectEntity $object,
         PublishedObjectSaveOptions $options=new ObjectSaveOptions(),
         bool $_rbac=true,
-        bool $_multitenancy=true
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
     ): ObjectEntity {
+        $access ??= ObjectAccess::fromFlags(rbac: $_rbac, multitenancy: $_multitenancy);
         return $this->saveAtTransitionBoundary(
             object: $object,
-            options: $this->saveRunOptions(options: $options, rbac: $_rbac, multitenancy: $_multitenancy)
+            options: $this->saveRunOptions(
+                options: $options,
+                rbac: $access->checksRbac(),
+                multitenancy: $access->scopesTenancy()
+            )
         );
     }//end saveObject()
 
@@ -2885,9 +2886,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         (new WritePhaseProbe())->mark('pc:permissions.check');
 
         $run->options['failIfExists'] = $this->guardWriteTarget(
-            uuid: $run->uuid,
-            failIfExists: $run->options['failIfExists'],
-            stored: $run->stored
+            target: new SaveTarget(uuid: $run->uuid, stored: $run->stored),
+            failIfExists: $run->options['failIfExists']
         );
 
         // A null identifier here is what tells a create from a user-provided UUID.
@@ -3076,9 +3076,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * way down so a concurrent insert of the same uuid loses at the `_uuid`
      * unique constraint with a 409 instead of being applied as an update.
      *
-     * @param string|null $uuid         The uuid being written, or null for a create.
-     * @param bool        $failIfExists Whether the caller asked for an insert-only write.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param SaveTarget $target       The uuid being written (null for a create) and the row the permission check found, if any.
+     * @param bool       $failIfExists Whether the caller asked for an insert-only write.
      *
      * @return bool Whether the write must insert only.
      *
@@ -3086,21 +3085,21 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function guardWriteTarget(?string $uuid, bool $failIfExists, ?ObjectEntity $stored=null): bool
+    private function guardWriteTarget(SaveTarget $target, bool $failIfExists): bool
     {
-        if ($uuid === null) {
+        if ($target->uuid === null) {
             $this->rejectIfViewBacked(operation: 'create');
             return $failIfExists;
         }
 
         $this->rejectIfViewBacked(operation: 'update');
-        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $stored);
+        $this->rejectIfTransferred(uuid: $target->uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $target->stored);
         $appendOnly = $this->appendOnlySchema();
         if ($appendOnly === null) {
             return $failIfExists;
         }
 
-        $this->rejectIfAppendOnlyTargetExists(appendOnly: $appendOnly, uuid: $uuid, stored: $stored);
+        $this->rejectIfAppendOnlyTargetExists(appendOnly: $appendOnly, target: $target);
 
         return true;
     }//end guardWriteTarget()
@@ -3108,17 +3107,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Refuse an update of an object that already exists in an append-only schema.
      *
-     * @param Schema            $appendOnly The append-only schema the write targets
-     * @param string            $uuid       The object being written
-     * @param ObjectEntity|null $stored     The already loaded object, when the caller has it
+     * @param Schema     $appendOnly The append-only schema the write targets
+     * @param SaveTarget $target     The object being written (its uuid is set) and the already loaded object, when the caller has it
      *
      * @return void
      *
      * @throws AppendOnlyException When the target already exists
      */
-    private function rejectIfAppendOnlyTargetExists(Schema $appendOnly, string $uuid, ?ObjectEntity $stored=null): void
+    private function rejectIfAppendOnlyTargetExists(Schema $appendOnly, SaveTarget $target): void
     {
-        if ($this->appendOnlyTargetExists(uuid: $uuid, stored: $stored) === true) {
+        if ($this->appendOnlyTargetExists(uuid: (string) $target->uuid, stored: $target->stored) === true) {
             throw new AppendOnlyException(
                 schemaIdentifier: ($appendOnly->getSlug() ?? (string) $appendOnly->getId()),
                 operation: 'update'
@@ -3336,7 +3334,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $updateUuid = null;
         }
 
-        $this->validateObjectIfRequired(object: $object, uuid: $updateUuid, stored: ($write['stored'] ?? null));
+        $this->validateObjectIfRequired(object: $object, target: new SaveTarget(uuid: $updateUuid, stored: ($write['stored'] ?? null)));
         (new WritePhaseProbe())->mark('validate');
 
         $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null));
@@ -4114,9 +4112,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * it may miss required properties, so `required` is excused, but a wrong
      * type, format or enum value is always refused.
      *
-     * @param array       $object Object data to validate
-     * @param string|null $uuid   The object's uuid on an update, null on a create
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param array      $object Object data to validate
+     * @param SaveTarget $target The object's uuid on an update (null on a create) and the row the permission check found, if any.
      *
      * @return void
      *
@@ -4124,12 +4121,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
      */
-    private function validateObjectIfRequired(array $object, ?string $uuid=null, ?ObjectEntity $stored=null): void
+    private function validateObjectIfRequired(array $object, SaveTarget $target): void
     {
         $schema = $this->schemaToValidateAgainst();
 
         $draftPolicy = new DraftStatusPolicy();
-        $existing    = $this->existingForDraftCheck(object: $object, uuid: $uuid, stored: $stored);
+        $existing    = $this->existingForDraftCheck(object: $object, uuid: $target->uuid, stored: $target->stored);
         $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $existing);
 
         if ($schema->getHardValidation() !== true && $isDraft === false) {
@@ -7501,6 +7498,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param RenderSelection|null $selection     The extend, filter, fields and unset lists; null renders the plain object
      * @param bool                 $_rbac         Whether to apply RBAC checks (default: true)
      * @param bool                 $_multitenancy Whether to apply multitenancy filtering (default: true)
+     * @param ObjectAccess|null    $access        Which access checks apply; when given it is used instead of the two flags
      *
      * @return array Rendered entity data
      *
@@ -7510,14 +7508,20 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @SuppressWarnings(PHPMD.StaticAccess) RenderRequest is a stateless helper over its arguments; there is nothing to inject.
      */
     #[\Override]
-    public function renderEntity(ObjectEntity $entity, ?RenderSelection $selection=null, bool $_rbac=true, bool $_multitenancy=true): array
-    {
+    public function renderEntity(
+        ObjectEntity $entity,
+        ?RenderSelection $selection=null,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
+    ): array {
+        $access    ??= ObjectAccess::fromFlags(rbac: $_rbac, multitenancy: $_multitenancy);
         $selection ??= new RenderSelection(extend: [], filter: [], fields: [], unset: []);
         return $this->read->renderHandler->render(
             entity: $entity,
             request: RenderRequest::page(selection: $selection),
-            _rbac: $_rbac,
-            _multitenancy: $_multitenancy
+            _rbac: $access->checksRbac(),
+            _multitenancy: $access->scopesTenancy()
         )->jsonSerialize();
     }//end renderEntity()
 
@@ -9609,6 +9613,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param array $data          Object data
      * @param bool  $_rbac         Apply RBAC checks
      * @param bool  $_multitenancy Apply multitenancy filtering
+     * @param ObjectAccess|null $access Which access checks apply; when given it is used instead of the two flags
      *
      * @return ObjectEntity Created object entity
      *
@@ -9617,10 +9622,14 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @spec exclude Facade delegating to saveObject(); create behavior owned by object-interactions / object-lifecycle.
      */
     #[\Override]
-    public function createObject(array $data, bool $_rbac=true, bool $_multitenancy=true): ObjectEntity
-    {
+    public function createObject(
+        array $data,
+        bool $_rbac=true,
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
+    ): ObjectEntity {
         // REFACTORED: Removed CrudHandler (was unimplemented stub). Use saveObject() instead.
-        return $this->saveObject(object: $data, _rbac: $_rbac, _multitenancy: $_multitenancy);
+        return $this->saveObject(object: $data, _rbac: $_rbac, _multitenancy: $_multitenancy, access: $access);
     }//end createObject()
 
     /**
@@ -9644,6 +9653,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * @param array  $data          The object's COMPLETE new data. Anything omitted is dropped.
      * @param bool   $_rbac         Apply RBAC checks; passed to the save as saveObject() takes it
      * @param bool   $_multitenancy Apply multitenancy filtering; passed to the save as saveObject() takes it
+     * @param ObjectAccess|null $access Which access checks apply; when given it is used instead of the two flags
      *
      * @return ObjectEntity Replaced object entity
      *
@@ -9659,18 +9669,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         string $objectId,
         array $data,
         bool $_rbac=true,
-        bool $_multitenancy=true
+        bool $_multitenancy=true,
+        ?ObjectAccess $access=null
     ): ObjectEntity {
+        $access ??= ObjectAccess::fromFlags(rbac: $_rbac, multitenancy: $_multitenancy);
+
         // The save is addressed at the stored row's own register and schema, so it
         // neither inherits the service's last context nor turns into a create elsewhere.
-        $stored = $this->objectMapper->find(identifier: $objectId, _rbac: $_rbac, _multitenancy: $_multitenancy);
+        $stored = $this->objectMapper->find(
+            identifier: $objectId,
+            _rbac: $access->checksRbac(),
+            _multitenancy: $access->scopesTenancy()
+        );
 
         $data['id'] = ($stored->getUuid() ?? $objectId);
         return $this->saveObject(
             object: $data,
             options: self::storedRowSaveOptions(stored: $stored),
-            _rbac: $_rbac,
-            _multitenancy: $_multitenancy
+            _rbac: $access->checksRbac(),
+            _multitenancy: $access->scopesTenancy()
         );
     }//end updateObject()
 
