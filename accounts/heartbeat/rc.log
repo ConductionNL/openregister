@@ -2737,3 +2737,12 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T01:50:04Z rc-7 run-end 38m reason:other: remaining queue items are a medium review (openregister#24400) that needs 20 minutes and promotions that need the missing pool-body.py; my account's red shillinq#5517 waits on .github#1454 stories:ConductionNL/thematiq#4652,ConductionNL/dossiq#11337
 2027-01-02T01:18:31Z rc-8 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T01:43:05Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T01:50:46Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T02:16:48Z rc-4 review ConductionNL/nextcloud-vue#4024 HOLD: required checks quality / Quality Report red on head and on development (inherited check:docs/jsdoc/unit failures); unclaimed, nothing posted
+2027-01-02T02:26:19Z rc-4 end ConductionNL/shillinq#5546 review APPROVE posted (head 8b65f188)
+2027-01-02T02:26:19Z rc-4 end ConductionNL/nextcloud-vue#4008 built, PR #4026 open (compare widget flowSource/optionsSource)
+2027-01-02T02:26:19Z rc-4 end ConductionNL/nextcloud-vue#4013 built, PR #4028 open (links page cardsFrom.url, emptyText, notice)
+2027-01-02T02:26:19Z rc-4 end ConductionNL/shillinq#5263 built, PR #5569 open (RoU additions and disposals)
+2027-01-02T02:26:19Z rc-4 end ConductionNL/launchpad#5373 slice PR #5412 open into feature/test-coverage (3 of 10 scenarios; claim released)
+2027-01-02T02:26:19Z rc-4 end nextcloud-vue development red fixed: PR #4030 (two missing Dutch strings behind catalogueCoversSource); other red checks on development are check:docs, check:docs-fresh, check:docs-mdx, check:jsdoc, check:smoke
+- 2027-01-02T02:26:19Z rc-4 run-end 37m reason:other: no more than ~8 minutes left and the next items (openregister#22120 changes row, held stories of rc-2/rc-5) did not fit; review queue's nextcloud-vue PRs are all behind the inherited required red on development, HOLD on #4024 stories:ConductionNL/shillinq#5263,ConductionNL/nextcloud-vue#4008,ConductionNL/nextcloud-vue#4013,ConductionNL/launchpad#5373
