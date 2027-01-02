@@ -215,7 +215,7 @@ class LensResolver {
 			return null;
 		}
 
-		return $this->readReferenced(referenced: $referenced, property: $target->property, _rbac: $_rbac);
+		return $this->readLensValue(referenced: $referenced, property: $target->property, _rbac: $_rbac);
 	}//end resolveOne()
 
 	/**
@@ -227,13 +227,13 @@ class LensResolver {
 	 *
 	 * @return mixed The value, or the withheld marker when the caller may not read the object.
 	 */
-	private function readReferenced(ObjectEntity $referenced, string $property, bool $_rbac): mixed {
+	private function readLensValue(ObjectEntity $referenced, string $property, bool $_rbac): mixed {
 		if ($this->mayRead(referenced: $referenced, _rbac: $_rbac) === false) {
 			return self::WITHHELD;
 		}
 
 		return $this->readPath(data: $referenced->getObject(), path: $property);
-	}//end readReferenced()
+	}//end readLensValue()
 
 	/**
 	 * The referenced object, read once per request, or null when it cannot be read.
