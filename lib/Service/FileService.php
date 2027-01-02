@@ -52,6 +52,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFolderOptions;
 use OCA\OpenRegister\Service\Anonymisation\RedactionReviewGate;
 use Exception;
 use OCA\OpenRegister\Exception\FileActionRefusedException;
@@ -78,7 +79,6 @@ use OCA\OpenRegister\Service\File\FileOverwrite;
 use OCA\OpenRegister\Service\File\FileContentHandlers;
 use OCA\OpenRegister\Service\File\FileFormattingHandler;
 use OCA\OpenRegister\Kernel\Contracts\Core\FolderAccessCheck;
-use OCA\OpenRegister\Service\File\ObjectFolderOptions;
 use OCA\OpenRegister\Service\File\FileListOptions;
 use OCA\OpenRegister\Service\File\FileMetadataChange;
 use OCA\OpenRegister\Service\File\FileLifecycleHandlers;

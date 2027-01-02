@@ -194,7 +194,7 @@ final class ReportInstanceObjectsTest extends TestCase {
 		$runner->method('runAdhocByRef')->willReturnCallback(
 			static function (string $registerRef, string $schemaRef): array {
 				if ($schemaRef === '99') {
-					throw new RuntimeException('Schema 99 not found');
+					throw new RuntimeException('Schema 99 not found', 0, new SchemaNotInRegisterException(schemaSlug: '99', registerId: 1));
 				}
 
 				return ['count' => 6];

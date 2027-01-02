@@ -98,7 +98,8 @@ final class InstancePairAnswer {
 	/**
 	 * Whether the runner reported the register or schema as not found.
 	 *
-	 * The runner raises a plain RuntimeException for it, so the cause and the message tell it apart from other failures.
+	 * The runner wraps it in a RuntimeException, so the cause alone tells it apart: a message that
+	 * merely says "not found" (a database error about a missing table) never counts.
 	 *
 	 * @param Throwable $failure What the runner threw.
 	 *
@@ -110,10 +111,7 @@ final class InstancePairAnswer {
 		}
 
 		$cause = $failure->getPrevious();
-		if (($cause instanceof SchemaNotInRegisterException) === true || ($cause instanceof RegisterNotFoundException) === true) {
-			return true;
-		}
 
-		return preg_match('/\\bnot found\\b/i', $failure->getMessage()) === 1;
+		return ($cause instanceof SchemaNotInRegisterException) === true || ($cause instanceof RegisterNotFoundException) === true;
 	}//end isNotFound()
 }//end class

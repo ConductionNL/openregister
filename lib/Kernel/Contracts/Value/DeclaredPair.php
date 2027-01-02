@@ -22,7 +22,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\OpenRegister\Service;
+namespace OCA\OpenRegister\Kernel\Contracts\Value;
 
 /**
  * The register id and schema id {@see SharedMasterDataService::holdersForResource()} asks about;
