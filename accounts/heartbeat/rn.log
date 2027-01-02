@@ -2274,3 +2274,6 @@ pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=prese
 2027-01-02T12:17:29Z rn-7 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:24:10Z rn-8 start pat-check rn as=reinecluade-conduction expected=reinecluade-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:35:16Z rn-1 start pat-check rn as=reinecluade-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T12:58:16Z rn-1 end ConductionNL/pipelinq#6978 slices SkillSettings (PR 7265) and ServiceDetail (PR 7266)
+- 2027-01-02T13:10:15Z rn-1 end ConductionNL/pipelinq#6978 slice PRs 7265, 7266, 7270 into feature/refactoring
+- 2027-01-02T13:10:15Z rn-1 run-end 35m reason:other: context and time used on three refactoring slices; two reviews released, gate 53 red on head of shillinq PRs (HOLD), Hydra Gates red on shillinq#4939/#4951/#5520 waits on .github#1637 stories:ConductionNL/pipelinq#6978
