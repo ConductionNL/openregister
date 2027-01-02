@@ -150,6 +150,63 @@ of hardcoded PHP:
 }
 ```
 
+### Manifest `references` block: your own Smart Picker entry
+
+Links to your app's pages already render as cards in Text, Talk and Deck:
+OpenRegister reads your `deepLinks` and `detail` pages backwards. To also give
+your app its own entry in the Smart Picker, so a colleague can pick "Dossiq"
+and search only cases, declare `references.picker` in `src/manifest.json`. No
+PHP is needed in your app.
+
+```json
+{
+  "deepLinks": [
+    { "registerSlug": "dossiq", "schemaSlug": "case", "urlTemplate": "/apps/dossiq/cases/{uuid}" },
+    { "registerSlug": "dossiq", "schemaSlug": "decision", "urlTemplate": "/apps/dossiq/decisions/{uuid}" }
+  ],
+  "references": {
+    "picker": { "schemas": ["case"] }
+  }
+}
+```
+
+- `"picker": true` searches every schema your app has an object route for
+  (a `deepLinks` entry or a `detail` page with literal `register` and `schema`).
+- `"picker": { "schemas": [...] }` narrows that to the listed schema slugs. A
+  listed schema your app has no object route for is left out, because each
+  hit links to your app's own route.
+- The entry has the id `openregister-ref-app-<appId>`, your app's name and
+  icon, and searches through the unified search provider
+  `openregister_objects_app_<appId>`: one query over the listed schemas, with
+  the same RBAC and multitenancy as the generic "Register objects" entry, which
+  stays. That provider is hidden from the top-bar search.
+- Any other shape (`"picker": "yes"`, an empty or non-string `schemas` list)
+  gives no picker entry and one debug line in the log; your object links
+  still resolve and the app still boots.
+- OpenRegister reads the declaration from its cached route index, keyed by
+  your app's version and the manifest file, and the list of declaring apps is
+  cached for an hour under the enabled apps and their versions. Bump your app's
+  version after changing the block; without a bump a new or removed entry
+  shows up within the hour.
+
+What the card of a picked object shows is steered by the schema, not the app:
+declare `x-openregister-card` in the schema's `configuration` with a
+`titleProperty`, up to three `summary` properties, an optional `icon` and an
+optional `imageProperty`. For a dossiq case:
+
+```json
+"configuration": {
+  "x-openregister-card": {
+    "titleProperty": "title",
+    "summary": ["caseType", "status", "deadline"]
+  }
+}
+```
+
+Leave out of `summary` any property a reader of a shared chat should not see
+at a glance; the card only shows what the viewer may read, but it shows it in
+every conversation the link is pasted into.
+
 ## Why a disabled OpenRegister does not fatal Nextcloud
 
 Every registration in `Bootstrap` is a `registerService(name, Closure)`. The
