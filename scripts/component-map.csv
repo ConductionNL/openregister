@@ -5210,7 +5210,6 @@ Service/McpCatalogSummaries.php,,Service,,,,,Configuration
 Service/MdiIconSvg.php,,Service,,,,,Core
 Kernel/Contracts/Core/MdiIconSvgInterface.php,,Kernel,,,,,Core
 Service/MigrationPackServiceInterface.php,,Service,,,,,Configuration
-Service/MigrationServiceInterface.php,,Service,,,,,Configuration
 Service/BlobStorageMigrationInterface.php,,Service,,,,,Configuration
 Service/MagicTableMigrationInterface.php,,Service,,,,,Configuration
 Service/StorageMigrationStatusInterface.php,,Service,,,,,Configuration
@@ -5228,7 +5227,6 @@ Service/OperationsConsoleJobs.php,,Service,,,,,Processes
 Service/OperationsConsoleNotifications.php,,Service,,,,,Configuration
 Service/OperationsConsoleRules.php,,Service,,,,,Processes
 Service/OperationsConsoleServiceInterface.php,,Service,,,,,Configuration
-Service/OrganisationUsageServiceInterface.php,,Service,,,,,Core
 Service/PersonLinkChange.php,,Service,,,,,Integrations
 Service/PersonLinkPlacement.php,,Service,,,,,Integrations
 Service/PersonLinkRef.php,,Service,,,,,Kernel
@@ -6651,7 +6649,7 @@ Db/Flow/FlowShares.php,,Db,,,,,Processes
 Db/Flow/FlowViewer.php,,Db,,,,,Processes
 Db/Flow/FlowSelection.php,,Db,,,,,Processes
 Controller/Trait/AnswersResourceWrites.php,,Controller,,,,,Kernel
-Service/Registers/RegisterCacheHandlerInterface.php,,Service,,,,,Kernel
+Kernel/Contracts/Core/RegisterCacheHandlerInterface.php,,Kernel,,,,,Core
 Search/Service/ViewAudience.php,,Search,,,,,Search
 Search/Service/ViewDefinition.php,,Search,,,,,Search
 Search/Service/ViewEdit.php,,Search,,,,,Search
@@ -7673,5 +7671,7 @@ Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
+Kernel/Contracts/Core/OrganisationUsageServiceInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Configuration/MigrationServiceInterface.php,,Kernel,,,,,Configuration
 Kernel/Contracts/Compliance/LogServiceInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Configuration/NotificationServiceInterface.php,,Kernel,,,,,Configuration
