@@ -232,6 +232,7 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **THEN** only objects with geo properties whose coordinates fall within the bounding box (west,south,east,north) MUST be returned
 - **AND** the bounding box parameter MUST accept exactly 4 comma-separated decimal values
 - **AND** invalid bounding boxes (e.g., west > east) MUST return a 422 error
+- @e2e exclude a listing filter with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoFilterApplierTest::testBboxFilterKeepsOnlyMatchingRows (only rows inside the box stay) and Controller\ObjectsControllerGeoRefusalTest::testAMalformedBoundingBoxIsA422 (three numbers, non-numbers and west east of east are refused with a 422)
 
 #### Scenario: REQ-GEO-004 filter objects within radius of a point
 - **GIVEN** 200 `meldingen` objects across a city
@@ -239,6 +240,7 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **THEN** only objects within 500 meters of the specified point MUST be returned
 - **AND** results MUST be sorted by distance from the center point (ascending) unless another sort is specified
 - **AND** each result MUST include a `_geo_distance` metadata field showing the distance in meters
+- @e2e exclude a listing filter with no screen of its own; asserted by phpunit:Search\Service\Geo\GeoSpatialEvaluatorTest::testNearExcludesPointOutsideRadius (a point beyond the radius is left out), Search\Service\Geo\GeoFilterApplierTest::testANearFilterPutsTheNearestFirstWithItsDistance (nearest first, `_geo_distance` in metres) and Controller\ObjectsControllerGeoNearestTest::testANearFilterListsTheNearestFirstWithItsDistance
 
 #### Scenario: Filter objects within a polygon (geometry.within)
 - **GIVEN** a set of objects with point coordinates
@@ -270,6 +272,13 @@ API endpoints MUST support filtering objects by geographic criteria. Spatial que
 - **THEN** only objects within 1000 meters AND with `status=open` MUST be returned
 - **AND** spatial filters MUST compose with all existing filter types (facet, search, date range)
 - @e2e exclude covered by ObjectsControllerGeoListingFilterTest::testTheUnderscoredParametersPhpHandsOverCombine (phpunit): the listing query carries `status` and no `geo` filter, and the spatial post-filter keeps only the open object within the radius; seen red with the geo keys left in the property filters
+
+#### Scenario: A page of a spatial listing is full
+- **GIVEN** 50 objects inside the radius and 50 outside
+- **WHEN** the API receives `GET /api/objects/{register}/{schema}?geo.near=5.12,52.09&geo.radius=1000&_limit=20`
+- **THEN** 20 objects inside the radius MUST be returned and `total` MUST be 50
+- **AND** `pages`, `page`, `limit` and `offset` MUST describe the filtered listing
+- @e2e exclude covered by ObjectsControllerGeoPagingTest::testAPageOfASpatialListingIsFull (phpunit): the search reads every row, the spatial filter narrows them and the page is cut after it; seen red with the page cut before the filter
 
 ### Requirement: REQ-GEO-005 -- Geocoding via PDOK Locatieserver
 The system MUST support forward geocoding (address to coordinates) and reverse geocoding (coordinates to address) using the PDOK Locatieserver API (`https://api.pdok.nl/bzk/locatieserver/search/v3_1/`). This enables users to search for objects by address and automatically enrich objects with coordinates based on Dutch addresses.

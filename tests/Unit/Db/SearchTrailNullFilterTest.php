@@ -89,4 +89,22 @@ final class SearchTrailNullFilterTest extends TestCase {
 		$this->assertCount(1, $where);
 		$this->assertStringContainsString('lt(expires', $where[0]);
 	}//end testABeforeBoundIsALessThanCheck()
+
+	/**
+	 * A `beforeNow` bound compares with the database clock, not with a PHP time string.
+	 *
+	 * @return void
+	 */
+	public function testABeforeNowBoundComparesWithTheDatabaseClock(): void {
+		$this->queuedRows = [[['count' => '1']]];
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('getQueryBuilder')->willReturnCallback(fn () => $this->recordingBuilder());
+		$mapper = new SearchTrailMapper($db, $this->createMock(IRequest::class), $this->createMock(IUserSession::class), new NullLogger());
+
+		$mapper->count(new SearchTrailCriteria(['expires' => ['beforeNow' => true]]));
+
+		$where = array_values(array_filter($this->queryLog, fn (string $line): bool => str_contains($line, 'andWhere(')));
+		$this->assertCount(1, $where);
+		$this->assertStringContainsString('lt(expires, CURRENT_TIMESTAMP', $where[0]);
+	}//end testABeforeNowBoundComparesWithTheDatabaseClock()
 }//end class

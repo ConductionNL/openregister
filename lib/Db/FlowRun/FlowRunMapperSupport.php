@@ -74,6 +74,10 @@ class FlowRunMapperSupport extends FlowRunConditions {
 			throw new InvalidArgumentException('FlowRunMapper persists FlowRun entities only.');
 		}
 
+		if ($entity->isTerminal() === true && $entity->getFinishedAt() === null) {
+			$entity->setFinishedAt(new DateTime());
+		}
+
 		(new FlowRunTerminalPlaceItems())->compact(run: $entity);
 
 		return $this->withSharedValuesOnce(run: (new FlowRunTerminalItems())->persistable(run: $entity), original: $entity);

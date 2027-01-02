@@ -745,6 +745,20 @@ $event->getOrganisation();
 
 ---
 
+### OrganisationSuspendedEvent / OrganisationDeprovisioningEvent
+
+**Event Classes**: `OCA\OpenRegister\Event\OrganisationSuspendedEvent`, `OCA\OpenRegister\Event\OrganisationDeprovisioningEvent`
+
+Dispatched by `PUT /api/organisations/{uuid}/suspend` and `PUT /api/organisations/{uuid}/deprovision`, after the organisation is saved with its new status, so an app can stop work for that tenant.
+
+**PHP Access**:
+
+```php
+$event->getOrganisation(); // The saved organisation (status suspended, or deprovisioning)
+```
+
+---
+
 ## Data Subject Events
 
 ### DataSubjectErasedEvent

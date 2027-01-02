@@ -207,7 +207,8 @@ class TranslationProjectionListener implements IEventListener {
 		}
 
 		try {
-			$schema = $this->schemaMapper->find($schemaRef);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find($schemaRef, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

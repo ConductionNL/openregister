@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
+ * @spec openspec/changes/archive/2027-01-01-flow-child-payload-reference/specs/flow-sub-flow/spec.md#requirement-a-waited-child-that-does-not-read-payload-gets-a-reference-req-fcpr-001
  */
 #[CoversClass(SubFlowPayloadUse::class)]
 class SubFlowPayloadUseTest extends TestCase {
@@ -52,4 +52,19 @@ class SubFlowPayloadUseTest extends TestCase {
 		self::assertTrue($use->reads(flow: ['nodes' => [['config' => ['payload' => ['a' => 1]]]]]));
 		self::assertTrue($use->reads(flow: ['nodes' => [['config' => ['path' => 'context.payload[0]']]]]));
 	}//end testAnyMentionOfPayloadReadsIt()
+
+	/**
+	 * A child that starts its own sub-flow keeps the payload, because a fire-and-forget
+	 * grandchild without a subject is seeded from it.
+	 *
+	 * @return void
+	 */
+	public function testANestedSubFlowStepCountsAsARead(): void {
+		$flow = [
+			'nodes' => [['id' => 'n1', 'type' => 'openregister.sub-flow', 'config' => ['flowId' => 'grandchild', 'wait' => false]]],
+			'edges' => [],
+		];
+
+		self::assertTrue((new SubFlowPayloadUse())->reads(flow: $flow));
+	}//end testANestedSubFlowStepCountsAsARead()
 }//end class

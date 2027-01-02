@@ -39,6 +39,10 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/credential-broker/spec.md
  */
 #[CoversClass(InjectableSecretStore::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialOutbound::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\CredentialSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretRead::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Service\Credential\InjectableSecretWrites::class)]
 class InjectableSecretStoreTest extends TestCase
 {
 	/**
