@@ -307,3 +307,9 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T03:09:52Z rc-5 end ConductionNL/shillinq#5533 slice 1 PR #5573 opened, claim kept
 - 2027-01-02T03:09:52Z rc-5 run-end 41m reason:other: stories built (humaniq#2302 PR #2304, shillinq#5533 slice PR #5573); only review candidate nextcloud-vue#4024 was held for a red required check stories:ConductionNL/humaniq#2302,ConductionNL/shillinq#5533
 2027-01-02T03:57:53Z rc-5 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+- 2027-01-02T03:20:55Z rc-5 end ConductionNL/dossiq#11350 PR #11398 opened (correction: the earlier run-end line was written at 14m by mistake, the run goes on)
+- 2027-01-02T03:27:19Z rc-5 end ConductionNL/launchpad#5373 slice PR #5417 opened
+- 2027-01-02T03:30:31Z rc-5 end ConductionNL/openregister#24453 PR #24455 opened
+- 2027-01-02T03:32:19Z rc-5 end ConductionNL/portaliq#6076 PR opened
+- 2027-01-02T03:57:14Z rc-5 end ConductionNL/nextcloud-vue#4002 branch feature/4002/progress-list-widget merged with a sibling run's fix; PR #4039 is theirs, I pushed the duplicate-import fix
+- 2027-01-02T03:57:14Z rc-5 run-end 61m reason:other: time used; PRs humaniq#2304, shillinq#5573 (slice), dossiq#11398, launchpad#5417 (slice), openregister#24455 (main green), portaliq#6254, nextcloud-vue#4039 (sibling). Held nextcloud-vue#4024 review: required Quality Report red. mijn-portals out of scope; thematiq#4763 lost to algorithm stories:ConductionNL/humaniq#2302,ConductionNL/shillinq#5533,ConductionNL/dossiq#11350,ConductionNL/launchpad#5373,ConductionNL/openregister#24453,ConductionNL/portaliq#6076,ConductionNL/nextcloud-vue#4002
