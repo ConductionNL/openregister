@@ -41,16 +41,33 @@ final class TableStructureSync {
 	public readonly array $requiredNames;
 
 	/**
+	 * Whether the platform is PostgreSQL.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $isPostgres;
+
+	/**
+	 * Whether JSON is stored as checked text, as on MariaDB.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $jsonAsText;
+
+	/**
+	 * Whether order-preserving JSON is stored as checked text, as on MySQL.
+	 *
+	 * @var bool
+	 */
+	public readonly bool $orderedJsonAsText;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string           $tableName     The logical table name.
-	 * @param string           $fullTableName The table name with the configured prefix.
-	 * @param MagicColumnDrift $columns       The live and required columns.
-	 * @param bool             $isPostgres    Whether the platform is PostgreSQL.
-	 * @param bool             $jsonAsText    Whether JSON is stored as checked text, as on MariaDB.
-	 * @param bool             $orderedJsonAsText Whether order-preserving JSON is stored as checked text, as on MySQL.
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Optional: only MariaDB and MySQL differ
+	 * @param string             $tableName     The logical table name.
+	 * @param string             $fullTableName The table name with the configured prefix.
+	 * @param MagicColumnDrift   $columns       The live and required columns.
+	 * @param MagicTablePlatform $platform      The platform the DDL is written for.
 	 *
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
@@ -58,12 +75,13 @@ final class TableStructureSync {
 		public readonly string $tableName,
 		public readonly string $fullTableName,
 		public readonly MagicColumnDrift $columns,
-		public readonly bool $isPostgres,
-		public readonly bool $jsonAsText=false,
-		public readonly bool $orderedJsonAsText=false,
+		MagicTablePlatform $platform,
 	) {
-		$this->tableNameQuoted = (new MagicColumnSql(isPostgres: $isPostgres))->quote(name: $fullTableName);
-		$this->requiredNames = $columns->requiredNames();
+		$this->isPostgres        = $platform->isPostgres;
+		$this->jsonAsText        = $platform->jsonAsText;
+		$this->orderedJsonAsText = $platform->orderedJsonAsText;
+		$this->tableNameQuoted   = (new MagicColumnSql(isPostgres: $platform->isPostgres))->quote(name: $fullTableName);
+		$this->requiredNames     = $columns->requiredNames();
 	}//end __construct()
 
 	/**

@@ -23,6 +23,7 @@ use Doctrine\DBAL\Platforms\MySQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDefaults;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -53,7 +54,7 @@ final class MagicColumnDefaultsParenthesisedTailTest extends TestCase {
 					['saldo' => ['type' => 'integer', 'default' => '(-1)']],
 					['saldo' => ['name' => 'saldo', 'type' => 'integer', 'default' => -1]]
 				),
-				true
+				new MagicTablePlatform(true)
 			)
 		);
 

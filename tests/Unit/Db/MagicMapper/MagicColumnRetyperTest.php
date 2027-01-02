@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnRetyper;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -113,7 +114,7 @@ class MagicColumnRetyperTest extends TestCase {
 			'absent' => ['type' => 'json_ordered'],
 		];
 
-		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), $isPostgres);
+		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform($isPostgres));
 	}//end sync()
 
 	public function testOrderedJsonDoesNothingOutsidePostgres(): void {
@@ -152,7 +153,7 @@ class MagicColumnRetyperTest extends TestCase {
 			'done' => ['type' => 'json_ordered'],
 			'link' => ['type' => 'json'],
 		];
-		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift($current, $required), false, false, true);
+		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift($current, $required), new MagicTablePlatform(false, false, true));
 
 		$retyped = $this->retyper()->orderedJson($sync);
 
@@ -172,7 +173,7 @@ class MagicColumnRetyperTest extends TestCase {
 	 * @spec openspec/specs/objects-crud/spec.md
 	 */
 	public function testAFailedMysqlTextRetypeIsLoggedAndNotReported(): void {
-		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift(['meta' => ['type' => 'json']], ['meta' => ['type' => 'json_ordered']]), false, false, true);
+		$sync = new TableStructureSync('t', 'oc_t', new MagicColumnDrift(['meta' => ['type' => 'json']], ['meta' => ['type' => 'json_ordered']]), new MagicTablePlatform(false, false, true));
 		$db = $this->createMock(IDBConnection::class);
 		$db->method('executeStatement')->willThrowException(new RuntimeException('no'));
 		$logger = $this->createMock(LoggerInterface::class);
@@ -234,7 +235,7 @@ class MagicColumnRetyperTest extends TestCase {
 			'name' => ['type' => 'string'],
 		];
 
-		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), $isPostgres);
+		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform($isPostgres));
 	}//end textSync()
 
 	public function testTextWidensVarcharColumnsOnPostgres(): void {
