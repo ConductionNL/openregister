@@ -2111,3 +2111,34 @@
 2027-01-02T04:15:39Z thematiq feature/refactoring #4760 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-02T05:12:53Z openregister feature/test-coverage #24397 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
 2027-01-02T05:13:08Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T06:19:18Z openregister feature/test-coverage #24397 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T06:19:31Z dossiq feature/performance #11360 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T06:20:05Z portaliq feature/refactoring #6258 held: new red: Frontend Check (check:l10n-js) Frontend Check (check:reuse) Frontend Check (check:schema-l10n) Frontend Check (check:specs) Frontend Check (format) PHPUnit (PHP 8.4, NC stable35, pgsql);
+2027-01-02T06:20:08Z portaliq story portaliq#6260 not linked under epic #5080
+2027-01-02T06:20:09Z portaliq feature/refactoring #6258 red told on portaliq#5080 (story #6260)
+2027-01-02T06:20:24Z thematiq feature/refactoring #4760 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T06:20:27Z thematiq feature/refactoring #4760 red told on thematiq#3740 (story #4763)
+2027-01-02T06:20:55Z buildiq feature/refactoring #2990 held: new red: PHPUnit (PHP 8.4, NC stable35, sqlite);
+2027-01-02T06:20:59Z buildiq feature/refactoring #2990 red told on buildiq#2601 (story #2991)
+2027-01-02T06:27:44Z openregister feature/refactoring CONFLICT merging main in
+2027-01-02T06:27:48Z openregister feature/test-coverage CONFLICT merging main in
+2027-01-02T06:27:52Z dossiq feature/refactoring CONFLICT merging main in
+2027-01-02T06:28:09Z dossiq feature/refactoring opened snapshot PR #11462 (9 of 31 commits, 967 lines)
+2027-01-02T06:28:12Z pipelinq feature/refactoring CONFLICT merging main in
+2027-01-02T06:28:14Z pipelinq feature/test-coverage CONFLICT merging main in
+2027-01-02T06:28:20Z pipelinq feature/test-coverage no snapshot: SPLIT fe7b105a8abbf3bc9cd4cbc669fa14412db7aa68 2250
+2027-01-02T06:28:24Z shillinq feature/test-coverage CONFLICT merging main in
+2027-01-02T06:28:37Z shillinq feature/test-coverage opened snapshot PR #5593 (7 of 84 commits, 908 lines)
+2027-01-02T06:28:40Z integriq feature/test-coverage CONFLICT merging main in
+2027-01-02T06:28:44Z learniq feature/test-coverage CONFLICT merging main in
+2027-01-02T06:28:49Z learniq feature/test-coverage no snapshot: SPLIT ad4a44d9d7e0d55589da77e0211075256d056e6f 2429
+2027-01-02T06:28:59Z humaniq feature/refactoring opened snapshot PR #2314 (4 of 4 commits, 840 lines)
+2027-01-02T06:29:05Z thematiq feature/test-coverage CONFLICT merging main in
+2027-01-02T06:29:12Z filinq feature/test-coverage opened snapshot PR #3614 (2 of 2 commits, 154 lines)
+2027-01-02T06:29:17Z keepiq feature/refactoring CONFLICT merging main in
+2027-01-02T06:29:21Z keepiq feature/refactoring opened snapshot PR #3316 (3 of 3 commits, 549 lines)
+2027-01-02T06:29:28Z opencatalogi feature/test-coverage opened snapshot PR #4253 (2 of 2 commits, 96 lines)
+2027-01-02T06:29:37Z buildiq feature/refactoring opened snapshot PR #2992 (2 of 6 commits, 988 lines)
+2027-01-02T06:29:41Z hermiq feature/test-coverage CONFLICT merging main in
+2027-01-02T06:29:44Z hermiq feature/test-coverage no snapshot: SPLIT 890386d3c7508a64885f3ac01d6f614492853a3e 5039
+2027-01-02T06:29:49Z launchpad feature/test-coverage CONFLICT merging main in
