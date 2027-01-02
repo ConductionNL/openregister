@@ -44,12 +44,14 @@ final class AppRouteIndex {
 	/**
 	 * Constructor.
 	 *
-	 * @param string              $appId  The app the routes belong to.
-	 * @param array<int, AppRoute> $routes The routes, deep links first.
+	 * @param string                    $appId  The app the routes belong to.
+	 * @param array<int, AppRoute>       $routes The routes, deep links first.
+	 * @param AppPickerDeclaration|null  $picker The app's own Smart Picker entry, or null when it asks for none.
 	 */
 	public function __construct(
 		public readonly string $appId,
 		public readonly array $routes,
+		public readonly ?AppPickerDeclaration $picker=null,
 	) {
 	}//end __construct()
 
@@ -137,7 +139,7 @@ final class AppRouteIndex {
 	/**
 	 * The index as a plain array, for the distributed cache.
 	 *
-	 * @return array{appId: string, routes: array<int, array<string, mixed>>}
+	 * @return array{appId: string, routes: array<int, array<string, mixed>>, picker: array<string, mixed>|null}
 	 *
 	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md
 	 */
@@ -145,6 +147,7 @@ final class AppRouteIndex {
 		return [
 			'appId' => $this->appId,
 			'routes' => array_map(static fn (AppRoute $route): array => $route->toArray(), $this->routes),
+			'picker' => $this->picker?->toArray(),
 		];
 	}//end toArray()
 
@@ -162,6 +165,24 @@ final class AppRouteIndex {
 		return new self(
 			appId: (string)$data['appId'],
 			routes: array_map(static fn (array $route): AppRoute => AppRoute::fromArray($route), array_values((array)$data['routes'])),
+			picker: self::pickerFromArray(data: $data['picker'] ?? null),
 		);
+	}//end fromArray()
+
+	/**
+	 * The cached picker declaration, or null when the app asks for none.
+	 *
+	 * @param mixed $data The cached `picker` value.
+	 *
+	 * @return AppPickerDeclaration|null
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) fromArray() is the named constructor of the cached value object.
+	 */
+	private static function pickerFromArray(mixed $data): ?AppPickerDeclaration {
+		if (is_array($data) === false) {
+			return null;
+		}
+
+		return AppPickerDeclaration::fromArray(data: $data);
 	}//end fromArray()
 }//end class
