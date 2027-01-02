@@ -26,8 +26,11 @@ namespace OCA\OpenRegister\Db;
 
 use DateTime;
 use JsonSerializable;
+use OCA\OpenRegister\Db\Organisation\OrganisationDefaultAuthorization;
 use OCA\OpenRegister\Db\Organisation\OrganisationFieldTypes;
 use OCA\OpenRegister\Db\Organisation\OrganisationJson;
+use OCA\OpenRegister\Db\Organisation\OrganisationLinkedItems;
+use OCA\OpenRegister\Db\Organisation\OrganisationQuotaFields;
 use OCA\OpenRegister\Kernel\Contracts\OrganisationInterface;
 use OCP\AppFramework\Db\Entity;
 use Symfony\Component\Uid\Uuid;
@@ -144,38 +147,8 @@ use Symfony\Component\Uid\Uuid;
 class Organisation extends Entity implements JsonSerializable, OrganisationInterface {
 	use IsoTimestampsTrait;
 	use AuthorizationRulesTrait;
-
-	/**
-	 * Resources whose default authorization is a create/read/update/delete block.
-	 *
-	 * @var list<string>
-	 */
-	private const CRUD_RESOURCES = [
-		'register',
-		'schema',
-		'object',
-		'view',
-		'agent',
-		'configuration',
-		'application',
-	];
-
-	/**
-	 * The special rights and who holds each in a new organisation.
-	 *
-	 * `agent_use` and `llm_use` go to every signed-in user until an administrator
-	 * or the owner narrows them, so a new organisation behaves as an upgraded one
-	 * does after Repair\OpenSpecialRightsToEveryone. `grant_manage` decides who
-	 * reads a record, so nobody holds it by default. See
-	 * Service\Rbac\OrganisationSpecialRights.
-	 *
-	 * @var array<string, list<string>>
-	 */
-	private const SPECIAL_RIGHT_DEFAULTS = [
-		'agent_use' => ['*'],
-		'llm_use' => ['*'],
-		'grant_manage' => [],
-	];
+	use OrganisationQuotaFields;
+	use OrganisationLinkedItems;
 
 	/**
 	 * Unique identifier for the organisation
@@ -247,52 +220,6 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 	 * @var boolean|null Whether this organisation is active
 	 */
 	protected ?bool $active = true;
-
-	/**
-	 * Storage quota allocated to this organisation in bytes
-	 * NULL = unlimited storage
-	 *
-	 * @var integer|null Storage quota in bytes
-	 */
-	protected ?int $storageQuota = null;
-
-	/**
-	 * Bandwidth/traffic quota allocated to this organisation in bytes per month
-	 * NULL = unlimited bandwidth
-	 *
-	 * @var integer|null Bandwidth quota in bytes per month
-	 */
-	protected ?int $bandwidthQuota = null;
-
-	/**
-	 * API request quota allocated to this organisation per day
-	 * NULL = unlimited API requests
-	 *
-	 * @var integer|null API request quota per day
-	 */
-	protected ?int $requestQuota = null;
-
-	/**
-	 * How many members the organisation may have; NULL = no limit.
-	 *
-	 * @var integer|null User quota
-	 */
-	protected ?int $userQuota = null;
-
-	/**
-	 * How many live objects the organisation may hold, of the schema
-	 * `objectQuotaSchema` names (every schema when it names none); NULL = no limit.
-	 *
-	 * @var integer|null Object quota
-	 */
-	protected ?int $objectQuota = null;
-
-	/**
-	 * The slug of the schema the object quota counts, such as `case`; NULL counts every schema.
-	 *
-	 * @var string|null Object quota schema slug
-	 */
-	protected ?string $objectQuotaSchema = null;
 
 	/**
 	 * Authorization rules for this organisation
@@ -597,55 +524,6 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 	protected ?array $roles = null;
 
 	/**
-	 * Linked mail app data.
-	 *
-	 * @var array|null
-	 */
-	protected ?array $mail = null;
-
-	/**
-	 * Linked contacts app data.
-	 *
-	 * @var array|null
-	 */
-	protected ?array $contacts = null;
-
-	/**
-	 * Linked notes app data.
-	 *
-	 * @var array|null
-	 */
-	protected ?array $notes = null;
-
-	/**
-	 * Linked todos app data.
-	 *
-	 * @var array|null
-	 */
-	protected ?array $todos = null;
-
-	/**
-	 * Linked calendar app data.
-	 *
-	 * @var array|null
-	 */
-	protected ?array $calendar = null;
-
-	/**
-	 * Linked talk app data.
-	 *
-	 * @var array|null
-	 */
-	protected ?array $talk = null;
-
-	/**
-	 * Linked deck app data.
-	 *
-	 * @var array|null
-	 */
-	protected ?array $deck = null;
-
-	/**
 	 * User count for this organisation (computed property, not stored in database)
 	 *
 	 * @var integer|null Number of users in this organisation
@@ -875,21 +753,7 @@ class Organisation extends Entity implements JsonSerializable, OrganisationInter
 	 * }
 	 */
 	private function getDefaultAuthorization(): array {
-		$authorization = [];
-		foreach (self::CRUD_RESOURCES as $resource) {
-			$authorization[$resource] = [
-				'create' => [],
-				'read' => [],
-				'update' => [],
-				'delete' => [],
-			];
-		}
-
-		foreach (self::SPECIAL_RIGHT_DEFAULTS as $right => $holders) {
-			$authorization[$right] = $holders;
-		}
-
-		return $authorization;
+		return OrganisationDefaultAuthorization::rights();
 	}//end getDefaultAuthorization()
 
 	/**

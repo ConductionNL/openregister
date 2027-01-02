@@ -28,6 +28,7 @@ use OCA\OpenRegister\Files\Service\File\DocumentProcessingPlatform;
 use OCA\OpenRegister\Files\Service\File\DocumentRedactionServices;
 use OCA\OpenRegister\Files\Service\File\OfficeDocumentSanitizer;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
@@ -88,7 +89,7 @@ class DocumentProcessingHandlerFindingsTest extends TestCase {
 	 * A burned region of one relation.
 	 */
 	private static function region(?int $relationId): ImageRegion {
-		return new ImageRegion(page: null, box: [0, 0, 1, 1], entityType: 'PERSON', confidence: 1.0, source: 'test', relationId: $relationId);
+		return new ImageRegion(page: null, box: [0, 0, 1, 1], entityType: 'PERSON', finding: new RegionFinding(confidence: 1.0, source: 'test', relationId: $relationId));
 	}//end region()
 
 	public function testOnlyTheTextFindingsOfBurnedRelationsAreReturned(): void {
