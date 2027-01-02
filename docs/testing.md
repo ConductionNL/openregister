@@ -406,7 +406,7 @@ Unit tests verify individual classes in isolation. All external dependencies are
 **Key patterns:**
 - Real entity instances (not mocks) for Nextcloud Entity subclasses — `__call` magic breaks PHPUnit 10+ mocking
 - Real `ArrayLoader` instances (final class, cannot be mocked)
-- Positional parameters only on PHPUnit API calls (no named args)
+- Named arguments on PHPUnit API calls (`assertSame(expected: ..., actual: ...)`); positional arguments on Entity setters and on a mock's own `method()` and `expects()`, where a name fails at runtime
 - `#[DataProvider]` for parameterized tests
 - Test ALL code paths: if/else branches, try/catch, early returns, null checks
 

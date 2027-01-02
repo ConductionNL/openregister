@@ -164,18 +164,20 @@ class TestableSchema extends Schema {
 
 `Twig\Loader\ArrayLoader` is declared `final` and cannot be mocked. Tests that need a Twig loader SHALL use a real `ArrayLoader` instance.
 
-### Requirement: No named parameters on PHPUnit API calls
+### Requirement: Named arguments on PHPUnit API calls
 
-PHPUnit 10+ marks all API methods with `@no-named-arguments`. Tests SHALL use positional parameters only on all PHPUnit method calls (`expects`, `method`, `willReturn`, `with`, `assertSame`, `assertEquals`, etc.).
+Test code SHALL pass named arguments to PHPUnit API calls (`expects`, `method`, `willReturn`, `with`, `assertSame`, `assertEquals`, etc.), the same form the `RequireNamedParameters` phpcs sniff asks for in `lib/` (decided by Ruben on 27 Dec 2026, ConductionNL/openregister#17625). Positional calls written before this rule stay until their file is changed. Two calls take positional arguments only, because a name there fails at runtime: Entity setters (see "Use real Entity instances, never mock Nextcloud entities"), and a mock object's own `method()` and `expects()`, which PHPUnit 10 declares without a usable parameter name (`$mock->method(constraint: 'x')` throws "Unknown named parameter").
 
 ```php
 // CORRECT
-$mock->expects($this->once())->method('save')->willReturn($entity);
-$this->assertSame('expected', $result);
-
-// WRONG — named parameters
-$mock->expects(constraint: $this->once());
+$mock->method('save')->willReturn(value: $entity);
 $this->assertSame(expected: 'expected', actual: $result);
+
+// WRONG — the mock's own method() reads its argument positionally
+$mock->method(constraint: 'save');
+
+// WRONG — an Entity setter's __call passes ['title' => ...] and the setter reads $args[0]
+$schema->setTitle(title: 'Test');
 ```
 
 ### Requirement: Use Reflection for private methods when necessary
