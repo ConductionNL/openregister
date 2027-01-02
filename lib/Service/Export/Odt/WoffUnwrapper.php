@@ -105,24 +105,39 @@ final class WoffUnwrapper {
 	private static function assembleSfnt(int $flavor, array $entries): ?string {
 		$count = count($entries);
 		[$power, $selector] = self::searchRange(count: $count);
-		$directory = pack('Nnnnn', $flavor, $count, ($power * 16), $selector, (($count * 16) - ($power * 16)));
-		$body = '';
-		$offset = (12 + (16 * $count));
-		foreach ($entries as $entry) {
-			$length = strlen($entry['data']);
-			$directory .= $entry['tag'] . pack('NNN', $entry['checksum'], $offset, $length);
-			$padded = $entry['data'] . str_repeat("\x00", ((4 - ($length % 4)) % 4));
-			$body .= $padded;
-			$offset += strlen($padded);
-		}
-
-		$font = $directory . $body;
+		[$tables, $body]    = self::tablesAndBody(entries: $entries, offset: (12 + (16 * $count)));
+		$header = pack('Nnnnn', $flavor, $count, ($power * 16), $selector, (($count * 16) - ($power * 16)));
+		$font   = $header . $tables . $body;
 		if (strlen($font) > OdtFont::MAX_BYTES) {
 			return null;
 		}
 
 		return $font;
 	}//end assembleSfnt()
+
+	/**
+	 * The table directory entries and the padded table data, the first table starting at $offset.
+	 *
+	 * @param array<int, array{tag: string, checksum: int, data: string}> $entries The tables.
+	 * @param int                                                       $offset  The byte offset of the first table.
+	 *
+	 * @return array{0: string, 1: string} The directory entries and the body.
+	 *
+	 * @spec exclude Extracted from assembleSfnt() to keep the unit small; no behaviour of its own.
+	 */
+	private static function tablesAndBody(array $entries, int $offset): array {
+		$directory = '';
+		$body      = '';
+		foreach ($entries as $entry) {
+			$length     = strlen($entry['data']);
+			$directory .= $entry['tag'] . pack('NNN', $entry['checksum'], $offset, $length);
+			$padded     = $entry['data'] . str_repeat("\x00", ((4 - ($length % 4)) % 4));
+			$body      .= $padded;
+			$offset    += strlen($padded);
+		}
+
+		return [$directory, $body];
+	}//end tablesAndBody()
 
 	/**
 	 * The tables of a WOFF file, each with its tag, checksum and inflated data, or null when one is malformed.

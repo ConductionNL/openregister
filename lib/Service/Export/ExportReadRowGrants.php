@@ -95,17 +95,9 @@ class ExportReadRowGrants {
 	private function undeniedReadEntries(Schema $schema, string $userId): array {
 		try {
 			$authorization = $this->permissionHandler->resolveAuthorization(schema: $schema);
-			$denial        = $this->permissionHandler->enforcedDenialFor(
-				question: (new DenialQuestion(authorization: $authorization, action: ExportRightInterface::FALLBACK_ACTION))->about(principals: [], object: null),
-				userId: $userId,
-				context: ['schemaId' => $schema->getId(), 'path' => 'export']
-			);
+			$denial        = $this->readDenial(authorization: $authorization, schema: $schema, userId: $userId);
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				message: '[ExportRight] Row grant unreadable, refusing the list export',
-				context: ['schema' => $schema->getId(), 'error' => $e->getMessage()]
-			);
-			return [];
+			return $this->unreadableGrant(schema: $schema, error: $e);
 		}
 
 		if ($denial !== null) {
@@ -114,6 +106,43 @@ class ExportReadRowGrants {
 
 		return $this->permissionHandler->getAuthorizedGroups(authorization: $authorization, action: ExportRightInterface::FALLBACK_ACTION);
 	}//end undeniedReadEntries()
+
+	/**
+	 * The enforced deny on `read` that applies to the principal for the list export, if any.
+	 *
+	 * @param array<string, mixed>|null $authorization The schema's resolved authorization rules.
+	 * @param Schema                    $schema        The schema.
+	 * @param string                    $userId        The principal.
+	 *
+	 * @return array<string, mixed>|null The denial, or null when none applies.
+	 *
+	 * @spec exclude Extracted from undeniedReadEntries() to keep the unit small; no behaviour of its own.
+	 */
+	private function readDenial(?array $authorization, Schema $schema, string $userId): ?array {
+		return $this->permissionHandler->enforcedDenialFor(
+			question: (new DenialQuestion(authorization: $authorization, action: ExportRightInterface::FALLBACK_ACTION))->about(principals: [], object: null),
+			userId: $userId,
+			context: ['schemaId' => $schema->getId(), 'path' => 'export']
+		);
+	}//end readDenial()
+
+	/**
+	 * No entries, after logging that the schema's row grant could not be read, so the list export is refused.
+	 *
+	 * @param Schema    $schema The schema.
+	 * @param Throwable $error  Why the rule could not be read.
+	 *
+	 * @return array<int|string, mixed> Always empty.
+	 *
+	 * @spec exclude Extracted from undeniedReadEntries() to keep the unit small; no behaviour of its own.
+	 */
+	private function unreadableGrant(Schema $schema, Throwable $error): array {
+		$this->logger->warning(
+			message: '[ExportRight] Row grant unreadable, refusing the list export',
+			context: ['schema' => $schema->getId(), 'error' => $error->getMessage()]
+		);
+		return [];
+	}//end unreadableGrant()
 
 	/**
 	 * Whether a rule entry is a row grant (a non-empty `match`) about the principal.
