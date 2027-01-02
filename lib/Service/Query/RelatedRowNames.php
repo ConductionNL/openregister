@@ -160,7 +160,8 @@ final class RelatedRowNames {
 		}
 
 		try {
-			return $this->lookups->schemaMapper->find(id: $name);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->lookups->schemaMapper->find(id: $name, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -229,7 +230,8 @@ final class RelatedRowNames {
 		}
 
 		try {
-			return $this->lookups->schemaMapper->find(id: (int)$name);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->lookups->schemaMapper->find(id: (int)$name, _rbac: false);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				message: '[RelatedRowQueryApplier] No schema with that id',

@@ -66,7 +66,8 @@ class RegistryUpdateTargetGuard {
 	 */
 	public function evaluate(RegistrySubscription $row, array $properties): array {
 		try {
-			$schema = $this->schemaMapper->find(id: (string)$row->getSchema());
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find(id: (string)$row->getSchema(), _rbac: false);
 		} catch (Throwable) {
 			// The row's schema no longer resolves (deleted since the
 			// subscription was requested). Refuse rather than apply an

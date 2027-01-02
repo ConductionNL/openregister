@@ -111,7 +111,8 @@ class MdtoMappingResolver {
 	 */
 	private function schemaConfiguration(ObjectEntity $object, string $schemaId): ?array {
 		try {
-			return ($this->lookup->schemaMapper->find($schemaId)->getConfiguration() ?? []);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return ($this->lookup->schemaMapper->find($schemaId, _rbac: false)->getConfiguration() ?? []);
 		} catch (Throwable $e) {
 			$this->lookup->logger->warning(
 				'[MdtoMappingResolver] Could not read the schema of ' . (string)$object->getUuid()

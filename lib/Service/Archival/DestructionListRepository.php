@@ -150,7 +150,11 @@ class DestructionListRepository implements DestructionListRepositoryInterface {
 			return null;
 		}
 
-		return ['register' => $this->mappers->registerMapper->find((int)$registerId), 'schema' => $this->mappers->schemaMapper->find((int)$schemaId)];
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		return [
+			'register' => $this->mappers->registerMapper->find((int)$registerId, _rbac: false),
+			'schema'   => $this->mappers->schemaMapper->find((int)$schemaId, _rbac: false),
+		];
 	}//end configuredScope()
 
 	/**

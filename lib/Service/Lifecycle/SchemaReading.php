@@ -62,7 +62,8 @@ final class SchemaReading {
 	 */
 	public function findQuietly(string $schemaRef, string $logAs): ?Schema {
 		try {
-			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _multitenancy: false, _rbac: false);
 		} catch (\Throwable $e) {
 			if ($logAs !== '') {
 				$this->logger->warning(sprintf('%s could not load schema "%s": %s', $logAs, $schemaRef, $e->getMessage()));

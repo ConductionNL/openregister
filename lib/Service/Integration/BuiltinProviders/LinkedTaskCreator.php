@@ -69,7 +69,8 @@ final class LinkedTaskCreator {
 	public function create(ObjectRef $ref, array $payload): array {
 		// The schema is looked up inside the register first: a slug two apps
 		// share names this register's schema.
-		$register = $this->services->registerMapper->find(id: $ref->register);
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$register = $this->services->registerMapper->find(id: $ref->register, _rbac: false);
 		$table = new RegisterSchema(
 			register: $register,
 			schema: (new SchemaRefInRegister(schemas: $this->services->schemaMapper))->find(schemaRef: $ref->schema, register: $register)

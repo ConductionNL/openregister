@@ -184,7 +184,8 @@ class SchemaRevalidationService implements SchemaRevalidatorInterface {
 	 * @return Schema The validation schema.
 	 */
 	private function validationSchema(SchemaRun $run): Schema {
-		$schema = $this->schemaMapper->find($run->getSchemaId());
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$schema = $this->schemaMapper->find($run->getSchemaId(), _rbac: false);
 		if ($run->getProposedDefinition() === null) {
 			return $schema;
 		}

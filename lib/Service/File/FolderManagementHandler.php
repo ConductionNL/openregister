@@ -624,7 +624,8 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	#[\Override]
 	public function createObjectFolderWithoutUpdate(ObjectEntity $objectEntity, ?IUser $currentUser = null): int {
 		// Ensure register folder exists first.
-		$register = $this->services->records->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$register = $this->services->records->registerMapper->find($objectEntity->getRegister(), _multitenancy: false, _rbac: false);
 		$registerFolder = $this->createRegisterFolderById(register: $register, currentUser: $currentUser);
 
 		// Create object folder within the register folder.
@@ -1122,11 +1123,13 @@ class FolderManagementHandler implements FolderBindingCheckInterface, ManagedFol
 	private function getRegisterFromObjectOrId(ObjectEntity|string $objectEntity, int|string|null $registerId): Register {
 		if ($objectEntity instanceof ObjectEntity === true) {
 			// A missing register throws DoesNotExistException from find().
-			return $this->services->records->registerMapper->find($objectEntity->getRegister(), _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->services->records->registerMapper->find($objectEntity->getRegister(), _multitenancy: false, _rbac: false);
 		}
 
 		if ($registerId !== null) {
-			return $this->services->records->registerMapper->find($registerId, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->services->records->registerMapper->find($registerId, _multitenancy: false, _rbac: false);
 		}
 
 		throw new Exception('Failed to create file because no objectEntity or registerId given');

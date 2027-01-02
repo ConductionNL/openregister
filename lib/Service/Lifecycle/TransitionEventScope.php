@@ -145,9 +145,11 @@ final class TransitionEventScope {
 	 */
 	private function slugOf(string $kind, string $ref): ?string {
 		if ($kind === 'Register') {
-			return $this->registerMapper->find($ref)->getSlug();
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->registerMapper->find($ref, _rbac: false)->getSlug();
 		}
 
-		return $this->schemaMapper->find($ref, _multitenancy: false)->getSlug();
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		return $this->schemaMapper->find($ref, _multitenancy: false, _rbac: false)->getSlug();
 	}//end slugOf()
 }//end class

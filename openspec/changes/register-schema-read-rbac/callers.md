@@ -117,3 +117,7 @@ The grep also misses a flag passed by position: `CalculationOnSaveListener.php:4
 | `lib/Service/Schemas/SchemaCacheHandler.php` | 1 | plumbing (service read inside another operation) |
 | `lib/Service/Serializer/RegisterSerializer.php` | 1 | plumbing (service read inside another operation) |
 | `lib/Service/Settings/ValidationOperationsHandler.php` | 1 | plumbing (service read inside another operation) |
+
+## Part 3
+
+Plumbing and system callers flipped in the third part (`_rbac: false` with a call-site comment): 38 files under `lib/Service`, `lib/Db`, `lib/Files`, `lib/Search` and `lib/Notifications`. Left on the default on purpose, because they return the definition or enforce access through the read: the controllers, the MCP tools, `ObjectService`, `UtilityHandler`, `PermissionReportScope`, `RegisterReferenceLookup`, `RelationCascadeHandler`, `TenantScopedEntityFinder`, `RegisterService`, `RegisterSerializer`, `RegisterPayload`, `SchemaDeletionService`, `SchemaMigrationService`, `SchemaSlugRename`, `SchemaCacheHandler`, `ValidationOperationsHandler` and `AggregationRunner` (its public-branch refusal relies on the read being refused; `AggregationRunnerNativeSqlTest` fails when it is flipped).

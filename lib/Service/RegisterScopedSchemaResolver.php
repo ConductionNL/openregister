@@ -258,7 +258,8 @@ class RegisterScopedSchemaResolver implements RegisterScopedSchemaResolverInterf
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaRef);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _rbac: false);
 		} catch (\Exception) {
 			// Genuinely absent, not merely unlisted — the caller refuses. The
 			// global lookup widens for AMBIGUITY, never for absence.

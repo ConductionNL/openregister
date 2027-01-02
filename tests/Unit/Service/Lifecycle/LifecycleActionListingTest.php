@@ -163,7 +163,7 @@ final class LifecycleActionListingTest extends TestCase {
 
 	public function testTheSchemaIsReadWithoutTheOrganisationFilterAndNotForAnEmptyReference(): void {
 		$schema = self::schema(lifecycle: self::LIFECYCLE);
-		$this->schemas->expects($this->once())->method('find')->with('7', [], true, false)->willReturn($schema);
+		$this->schemas->expects($this->once())->method('find')->with('7', [], false, false)->willReturn($schema);
 		$listing = $this->listing();
 
 		self::assertSame(expected: $schema, actual: $listing->schemaOf(object: $this->subject()));

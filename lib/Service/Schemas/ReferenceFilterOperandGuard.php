@@ -116,7 +116,8 @@ class ReferenceFilterOperandGuard {
 
 		try {
 			// Stays global: a schema body is validated on its own; no register is in the request.
-			$schema = $this->schemaMapper->find(id: $target);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find(id: $target, _rbac: false);
 		} catch (\Throwable $e) {
 			return [];
 		}

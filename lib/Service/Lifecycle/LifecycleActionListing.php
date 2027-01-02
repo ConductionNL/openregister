@@ -247,7 +247,8 @@ final class LifecycleActionListing {
 		}
 
 		try {
-			return $this->schemaMapper->find($schemaRef, _multitenancy: false);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find($schemaRef, _multitenancy: false, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

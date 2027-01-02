@@ -66,7 +66,8 @@ class ErasureSchemaResolver {
 		}
 
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (Throwable) {
 			return null;
 		}

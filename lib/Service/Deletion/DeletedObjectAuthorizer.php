@@ -134,7 +134,8 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 		}
 
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -225,7 +226,8 @@ class DeletedObjectAuthorizer implements DeletedObjectAuthorizerInterface {
 		}
 
 		try {
-			return $this->schemaMapper->find((int)$schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find((int)$schemaId, _rbac: false);
 		} catch (\Throwable $e) {
 			return null;
 		}

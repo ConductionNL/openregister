@@ -126,7 +126,8 @@ final class SchemaMagicTables {
 	 */
 	private function registerOfTable(int $registerId, int $schemaId): ?Register {
 		try {
-			return $this->stores->registerMapper->find(id: $registerId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->stores->registerMapper->find(id: $registerId, _rbac: false);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: '[SchemaDeletionService] Magic table has no register entity',

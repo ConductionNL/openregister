@@ -73,7 +73,8 @@ class RegisterSchemaLookup {
 		}
 
 		try {
-			return $this->registerMapper->find($registerId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->registerMapper->find($registerId, _rbac: false);
 		} catch (Exception $e) {
 			throw new Exception('Register not found: ' . $e->getMessage(), 0, $e);
 		}
@@ -109,7 +110,8 @@ class RegisterSchemaLookup {
 	 */
 	public function fetchSchema(int $schemaId, ?Register $register): Schema {
 		try {
-			$schema = $this->schemaMapper->find($schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find($schemaId, _rbac: false);
 
 			// Verify schema belongs to register if both are provided.
 			if ($register !== null && in_array($schema->getId(), $register->getSchemas()) === false) {

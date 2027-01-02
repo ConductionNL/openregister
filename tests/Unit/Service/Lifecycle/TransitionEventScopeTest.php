@@ -78,7 +78,7 @@ class TransitionEventScopeTest extends TestCase
     {
         $this->contract('yes');
         $this->registers->expects($this->once())->method('find')->with('7')->willReturn($this->register('cases'));
-        $this->schemas->expects($this->once())->method('find')->with('12', [], true, false)->willReturn($this->schema('case'));
+        $this->schemas->expects($this->once())->method('find')->with('12', [], false, false)->willReturn($this->schema('case'));
 
         $ref = $this->scope()->of($this->object());
 

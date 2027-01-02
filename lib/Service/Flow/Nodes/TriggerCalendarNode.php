@@ -318,7 +318,8 @@ class TriggerCalendarNode extends TriggerNodeBase implements TriggerCalendarNode
 	 */
 	private function propertyDefinition(string $schema, string $property): array {
 		try {
-			$properties = (array)$this->schemaMapper->find(id: $schema)->getProperties();
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$properties = (array)$this->schemaMapper->find(id: $schema, _rbac: false)->getProperties();
 		} catch (Throwable $e) {
 			throw new InvalidArgumentException(sprintf('The calendar trigger\'s schema "%s" cannot be found.', $schema));
 		}

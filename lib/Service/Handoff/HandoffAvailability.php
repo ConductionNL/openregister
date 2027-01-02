@@ -66,7 +66,8 @@ final class HandoffAvailability {
 	 *   (Requirement: Handoff REST surface)
 	 */
 	public function of(ObjectEntity $source): array {
-		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$source->getSchema());
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$source->getSchema(), _rbac: false);
 		$parked = $this->parkedByHandoffId(source: $source);
 
 		$availability = [];

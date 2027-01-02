@@ -144,7 +144,7 @@ final class CalculationRematerialiserTableDirectTest extends TestCase {
 
 		$this->assertSame($own, $pair->schema);
 		$this->assertSame([7], $pair->register->getSchemas());
-		$this->assertSame([['cases', true, false]], $this->registerReads);
+		$this->assertSame([['cases', false, false]], $this->registerReads);
 		$this->assertSame([], $this->schemaReads);
 	}//end testTheRegistersOwnSchemaWins()
 
@@ -159,7 +159,7 @@ final class CalculationRematerialiserTableDirectTest extends TestCase {
 		$this->assertSame($global, $this->rematerialiser(schemaIds: [7], scoped: null, global: $global)->table(register: 3, schema: 'case')->schema);
 		$this->assertSame($global, $this->rematerialiser(schemaIds: [7], scoped: new Schema(), global: $global)->table(register: 3, schema: 12)->schema);
 
-		$this->assertSame([[3, true, false], [3, true, false]], $this->registerReads);
+		$this->assertSame([[3, false, false], [3, false, false]], $this->registerReads);
 		$this->assertSame([['case', true, false], [12, true, false]], $this->schemaReads);
 	}//end testTheGlobalReadIsAcrossTenants()
 

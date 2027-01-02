@@ -217,7 +217,8 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 				return [];
 			}
 
-			$schema = $this->objects->schemaMapper->find($object->getSchema());
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->objects->schemaMapper->find($object->getSchema(), _rbac: false);
 			return $this->describedParts(entity: $schema, labels: ['Type', 'Schema Description']);
 		} catch (Exception $e) {
 			$this->logger->debug(
@@ -245,7 +246,8 @@ class ObjectHandler implements TextExtractionHandlerInterface {
 				return [];
 			}
 
-			$register = $this->objects->registerMapper->find($object->getRegister());
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$register = $this->objects->registerMapper->find($object->getRegister(), _rbac: false);
 			return $this->describedParts(entity: $register, labels: ['Register', 'Register Description']);
 		} catch (Exception $e) {
 			$this->logger->debug(

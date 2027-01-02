@@ -60,7 +60,8 @@ final class RecordWithSchemaReader {
 	public function find(string $id): ?array {
 		try {
 			$object = $this->reader->find($id, null, null, false, false, false);
-			return [$object, $this->schemaMapper->find(id: (string)$object->getSchema())];
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return [$object, $this->schemaMapper->find(id: (string)$object->getSchema(), _rbac: false)];
 		} catch (Throwable) {
 			return null;
 		}

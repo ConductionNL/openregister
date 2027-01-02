@@ -561,7 +561,8 @@ class HandoffService implements HandoffServiceInterface {
 	 */
 	private function plan(HandoffRequest $request): HandoffPlan {
 		$source = $this->loadSource(ref: $request->source);
-		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$source->getSchema());
+		// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+		$sourceSchema = $this->objects->schemaMapper->find(id: (string)$source->getSchema(), _rbac: false);
 
 		// The declared entry — `handoff-not-declared` when absent.
 		$entry = $this->declaredHandoff(schema: $sourceSchema, handoffId: $request->handoffId);

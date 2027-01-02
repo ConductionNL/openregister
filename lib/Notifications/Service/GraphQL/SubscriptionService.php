@@ -348,7 +348,8 @@ class SubscriptionService {
 		}
 
 		try {
-			$schema = $this->schemaMapper->find($eventSchemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find($eventSchemaId, _rbac: false);
 			return $this->permissionHandler->hasPermission(ask: new PermissionAsk(schema: $schema, action: 'read'));
 		} catch (\Exception $e) {
 			return false;

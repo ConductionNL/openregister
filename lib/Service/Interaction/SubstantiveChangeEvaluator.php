@@ -461,7 +461,8 @@ class SubstantiveChangeEvaluator implements SubstantiveChangeEvaluatorInterface 
 		}
 
 		try {
-			return $this->schemaMapper->find((string)$schemaId);
+			// Plumbing read: serves another operation, not returned to the reader (register-schema-read-rbac).
+			return $this->schemaMapper->find((string)$schemaId, _rbac: false);
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				sprintf('[SubstantiveChangeEvaluator] schema %s did not resolve: %s', (string)$schemaId, $e->getMessage())
