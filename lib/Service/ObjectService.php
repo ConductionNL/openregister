@@ -146,6 +146,7 @@ use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
 use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCA\OpenRegister\Service\Object\AccessFlags;
+use OCA\OpenRegister\Service\Object\ResolvedDelete;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -3086,7 +3087,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         }
 
         $this->rejectIfViewBacked(operation: 'update');
-        $this->rejectIfTransferred(uuid: $target->uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $target->stored);
+        $this->rejectIfTransferred(uuid: $target->uuid, stored: $target->stored);
         $appendOnly = $this->appendOnlySchema();
         if ($appendOnly === null) {
             return $failIfExists;
@@ -5246,21 +5247,13 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      */
     private function deleteStoredRow(ObjectDeleteRequest $request, bool $permanent): bool
     {
-        $objectToDelete = $this->resolvePermittedDeleteTarget(request: $request);
+        // A draft is removed for good, with its files (ResolvedDelete).
+        $resolved = new ResolvedDelete(row: $this->resolvePermittedDeleteTarget(request: $request), permanent: $permanent);
 
-        // A draft is removed for good, with its files: a tombstone of
-        // unsent input serves nobody, and on an archival schema the
-        // purge would refuse it for ever (decisions 180 and 216).
-        if ($objectToDelete !== null && $objectToDelete->isDraft() === true) {
-            $permanent = true;
-        }
+        $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $resolved->row);
 
-        $this->refuseDeletingSomebodyElsesDraft(request: $request, object: $objectToDelete);
-
-        // Only a scoped delete hands its row on: the handler pairs it with the
-        // register in context, which an unscoped lookup may not have found it in.
         return $this->removal->deleteHandler->deleteObject(
-            request: $this->deletionRequest(request: $request, permanent: $permanent, row: $this->handedRow(request: $request, row: $objectToDelete)),
+            request: $this->deletionRequest(request: $request, resolved: $resolved),
             _rbac: $request->rbac,
             _multitenancy: $request->multitenancy
         );
@@ -5301,13 +5294,15 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * The delete handler's request for a scoped delete in the current register and schema.
      *
-     * @param ObjectDeleteRequest $request   The delete as the caller asked it.
-     * @param bool                $permanent Whether the object is removed for good.
-     * @param ObjectEntity|null $row The row this delete found, handed to the handler so it does not find it again.
+     * Only a scoped delete hands its row on, so the handler does not find it again: the handler pairs
+     * it with the register in context, which an unscoped lookup may not have found it in.
+     *
+     * @param ObjectDeleteRequest $request  The delete as the caller asked it.
+     * @param ResolvedDelete      $resolved The row this delete found and whether it is removed for good.
      *
      * @return DeletionRequest
      */
-    private function deletionRequest(ObjectDeleteRequest $request, bool $permanent, ?ObjectEntity $row=null): DeletionRequest
+    private function deletionRequest(ObjectDeleteRequest $request, ResolvedDelete $resolved): DeletionRequest
     {
         return new DeletionRequest(
             register: $this->currentRegister,
@@ -5315,8 +5310,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             uuid: $request->uuid,
             options: new DeletionOptions(
                 scoped: $request->scoped,
-                preResolved: $row,
-                permanent: $permanent,
+                preResolved: $this->handedRow(request: $request, row: $resolved->row),
+                permanent: $resolved->permanent,
                 actingUserId: $request->actingUserId(),
                 reach: $request->reach
             )
@@ -6122,8 +6117,9 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * Objects with archiefstatus 'overgebracht' are read-only. The authoritative
      * copy resides in the e-Depot and this system copy MUST NOT be modified.
      *
-     * @param string      $uuid   The object UUID to check.
-     * @param AccessFlags $access Whether RBAC and the tenant scope apply to the lookup.
+     * The lookup runs with RBAC and the tenant scope on, as every save does.
+     *
+     * @param string            $uuid   The object UUID to check.
      * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
      *
      * @return void
@@ -6133,11 +6129,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/archive/retrofit-annotate-openregister-2026-04-23/tasks.md
      */
-    private function rejectIfTransferred(string $uuid, AccessFlags $access, ?ObjectEntity $stored=null): void
+    private function rejectIfTransferred(string $uuid, ?ObjectEntity $stored=null): void
     {
         // The row the permission check found is this row: the identifier is unique
         // within the register and schema, deleted or not (openregister#21028).
-        $known = ($this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->transferCandidate(uuid: $uuid, access: $access));
+        $access = new AccessFlags(rbac: true, multitenancy: true);
+        $known  = ($this->storedRowFor(uuid: $uuid, stored: $stored) ?? $this->transferCandidate(uuid: $uuid, access: $access));
         if ($known !== null && $this->isTransferred(object: $known) === true) {
             throw new OcpDoesNotExistException('OBJECT_TRANSFERRED: '.self::TRANSFERRED_MESSAGE);
         }
@@ -6909,8 +6906,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         return $this->describeSearchResult(
             result: $result,
-            query: $query,
-            flags: ['rbac' => $rbac, 'multi' => $multitenancy, 'deleted' => $options->deleted]
+            self: ['query' => $query, 'rbac' => $rbac, 'multi' => $multitenancy, 'deleted' => $options->deleted]
         );
     }//end databaseSearchResult()
 
@@ -6921,18 +6917,18 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * multi-schema search) and defaults it to database only when absent.
      *
      * @param array<string, mixed> $result The backend's paginated result.
-     * @param array<string, mixed> $query  The scoped query that ran.
-     * @param array{rbac: bool, multi: bool, deleted: bool} $flags The RBAC, multitenancy and deleted switches.
+     * @param array{query: array<string, mixed>, rbac: bool, multi: bool, deleted: bool} $self The scoped query
+     *     that ran and the RBAC, multitenancy and deleted switches.
      *
      * @return array<string, mixed> The result with its `@self` block filled in.
      */
-    private function describeSearchResult(array $result, array $query, array $flags): array
+    private function describeSearchResult(array $result, array $self): array
     {
         $result['@self']['source']  = $result['@self']['source'] ?? 'database';
-        $result['@self']['query']   = $query;
-        $result['@self']['rbac']    = $flags['rbac'];
-        $result['@self']['multi']   = $flags['multi'];
-        $result['@self']['deleted'] = $flags['deleted'];
+        $result['@self']['query']   = $self['query'];
+        $result['@self']['rbac']    = $self['rbac'];
+        $result['@self']['multi']   = $self['multi'];
+        $result['@self']['deleted'] = $self['deleted'];
 
         return $result;
     }//end describeSearchResult()

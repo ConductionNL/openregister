@@ -46,6 +46,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 use OCA\OpenRegister\Service\Object\SaveTarget;
+use OCA\OpenRegister\Service\Object\ResolvedDelete;
 
 #[CoversClass(\OCA\OpenRegister\Service\ObjectService::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\ObjectSaveRun::class)]
@@ -58,6 +59,7 @@ use OCA\OpenRegister\Service\Object\SaveTarget;
 #[UsesClass(\OCA\OpenRegister\Service\Object\DeleteRowRules::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Object\PermissionCheckOptions::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
+#[UsesClass(\OCA\OpenRegister\Service\Object\ResolvedDelete::class)]
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Exception\AppendOnlyException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\OpenRegister\Db\Schema\ObjectSourceDeclaration::class)]
@@ -390,7 +392,8 @@ class ObjectServiceSaveFindsOnceTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDeleteHandlerIsHandedTheRow(): void {
-		$deletion = $this->call(method: 'deletionRequest', arguments: [$this->deleteRequest(), false, $this->stored]);
+		$resolved = new ResolvedDelete(row: $this->stored, permanent: false);
+		$deletion = $this->call(method: 'deletionRequest', arguments: [$this->deleteRequest(), $resolved]);
 
 		$this->assertSame(expected: $this->stored, actual: $deletion->options->preResolved);
 
