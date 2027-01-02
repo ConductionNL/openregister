@@ -29,6 +29,7 @@ use OCA\OpenRegister\Service\Flow\FlowNodeCall;
 use OCA\OpenRegister\Service\Flow\FlowStepReport;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowNodePresentation;
 use OCA\OpenRegister\Service\Flow\Nodes\FlowRunActor;
+use OCA\OpenRegister\Service\Flow\Nodes\ObjectReadCheck;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectStepRights;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteNode;
 use OCA\OpenRegister\Service\Flow\Nodes\ObjectNoteWriters;
@@ -218,7 +219,7 @@ final class ObjectNoteNodeTest extends TestCase {
 		});
 
 		return new ObjectNoteNode(
-			new ObjectStepRights($objects, $rights, $this->createMock(ObjectReadRightsInterface::class), $schemas, new ObjectNoteAsRights($objects, $schemas, $permissions)),
+			new ObjectStepRights($objects, $rights, new ObjectReadCheck($this->createMock(ObjectReadRightsInterface::class), $schemas), new ObjectNoteAsRights($objects, $schemas, $permissions)),
 			new FlowRunActor($users, $groups),
 			new ObjectNoteWriters($notes, $this->timeline),
 			new FlowNodePresentation($l10n, $this->createMock(IURLGenerator::class))
@@ -502,8 +503,7 @@ final class ObjectNoteNodeTest extends TestCase {
 		$rights = new ObjectStepRights(
 			$objects,
 			$this->createMock(ObjectUpdateRightsInterface::class),
-			$this->createMock(ObjectReadRightsInterface::class),
-			$schemas,
+			new ObjectReadCheck($this->createMock(ObjectReadRightsInterface::class), $schemas),
 			new ObjectNoteAsRights($objects, $schemas, $permissions)
 		);
 
@@ -514,8 +514,7 @@ final class ObjectNoteNodeTest extends TestCase {
 		$rights = new ObjectStepRights(
 			$this->createMock(ObjectOperationsInterface::class),
 			$this->createMock(ObjectUpdateRightsInterface::class),
-			$this->createMock(ObjectReadRightsInterface::class),
-			$this->createMock(SchemaMapperInterface::class)
+			new ObjectReadCheck($this->createMock(ObjectReadRightsInterface::class), $this->createMock(SchemaMapperInterface::class))
 		);
 
 		$this->assertFalse($rights->mayNoteAs(uuid: 'case-1', actor: $this->user('sync-bot')));

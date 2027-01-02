@@ -39,6 +39,7 @@ class ApprovalRetirementSurfaceTest extends TestCase {
 	 */
 	private const LEGACY_TABLE_READERS = [
 		'lib/Repair/MigrateApprovalChainsToTasks.php',
+		'lib/Repair/Support/ApprovalMigrationVerifier.php',
 		'lib/Command/RollbackApprovalMigrationCommand.php',
 		'lib/Migration/Version1Date20260325000003.php',
 		'lib/Migration/Version1Date20260714010000.php',
@@ -106,6 +107,7 @@ class ApprovalRetirementSurfaceTest extends TestCase {
 	public function testNoListenerRegistrationForARetiredEventSurvives(): void {
 		$application = (string)file_get_contents(self::ROOT . '/lib/AppInfo/Application.php')
 			. (string)file_get_contents(self::ROOT . '/lib/Listener/ListenerRegistrar.php')
+			. (string)file_get_contents(self::ROOT . '/lib/Listener/SaveRuleListenerRegistrar.php')
 			. implode('', array_map('file_get_contents', (array)glob(self::ROOT . '/lib/{,*/}Listener/Registrar/*.php', GLOB_BRACE)));
 
 		self::assertStringNotContainsString('ApprovalStepInitiatedEvent', $application);

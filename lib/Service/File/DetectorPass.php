@@ -298,8 +298,7 @@ final class DetectorPass {
 			page: $page,
 			box: $region->box,
 			entityType: $region->entityType,
-			confidence: $region->confidence,
-			source: $region->source
+			finding: new RegionFinding(confidence: $region->confidence, source: $region->source)
 		);
 	}//end onPage()
 }//end class

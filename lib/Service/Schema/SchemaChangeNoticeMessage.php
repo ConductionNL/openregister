@@ -24,6 +24,8 @@ namespace OCA\OpenRegister\Service\Schema;
 
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
+use DateTime;
+use OCP\Notification\INotification;
 
 /**
  * What every recipient of one breaking change is told: the same object and subject parameters.
@@ -74,4 +76,25 @@ final class SchemaChangeNoticeMessage {
 			'note' => (string)($this->note ?? ''),
 		];
 	}//end parameters()
+
+	/**
+	 * Fill a fresh notification with this message for one recipient.
+	 *
+	 * @param INotification $notification A notification from the notification manager.
+	 * @param string        $uid          The recipient.
+	 * @param string        $subject      The notification subject.
+	 *
+	 * @return INotification The notification, ready to send.
+	 *
+	 * @spec openspec/specs/schema-migration/spec.md#requirement-an-acknowledged-breaking-change-tells-the-people-who-build-on-the-schema
+	 */
+	public function addressedTo(INotification $notification, string $uid, string $subject): INotification {
+		$notification->setApp('openregister')
+			->setUser($uid)
+			->setDateTime(new DateTime())
+			->setObject('schema_changelog', $this->objectId())
+			->setSubject($subject, $this->parameters());
+
+		return $notification;
+	}//end addressedTo()
 }//end class

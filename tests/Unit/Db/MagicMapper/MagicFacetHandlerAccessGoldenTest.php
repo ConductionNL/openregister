@@ -34,6 +34,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Doctrine\DBAL\Platforms\PostgreSQLPlatform;
 use OCA\OpenRegister\Service\PropertyAccessRequest;
 use OCA\OpenRegister\Service\SchemaProperty;
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicReadTable;
 use OCA\OpenRegister\Db\MagicMapper\MagicSearchHandler;
@@ -246,7 +247,7 @@ class MagicFacetHandlerAccessGoldenTest extends TestCase {
 			$search = $this->searchHandler(world: $world);
 		}
 
-		return new MagicFacetHandler($db, new NullLogger(), $search, $container);
+		return new MagicFacetHandler($db, new NullLogger(), $search, new MagicFacetLazyParts(container: $container));
 	}//end handler()
 
 	/**

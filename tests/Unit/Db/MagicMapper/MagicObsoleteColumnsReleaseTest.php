@@ -25,6 +25,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
 use OCA\OpenRegister\Db\MagicMapper\MagicObsoleteColumns;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableColumnReader;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\DB\IPreparedStatement;
 use OCP\IDBConnection;
@@ -94,7 +95,7 @@ class MagicObsoleteColumnsReleaseTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 
 		$current = (new MagicTableColumnReader($db, $logger))->read('t', 't');
-		$sync = new TableStructureSync(tableName: 't', fullTableName: 't', columns: new MagicColumnDrift(current: $current, required: []), isPostgres: $isPostgres);
+		$sync = new TableStructureSync(tableName: 't', fullTableName: 't', columns: new MagicColumnDrift(current: $current, required: []), platform: new MagicTablePlatform(isPostgres: $isPostgres));
 
 		$released = (new MagicObsoleteColumns(new MagicDdlRunner($db, $logger), $logger))->release($sync);
 

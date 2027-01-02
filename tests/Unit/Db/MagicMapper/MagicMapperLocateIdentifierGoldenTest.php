@@ -195,10 +195,10 @@ class MagicMapperLocateIdentifierGoldenTest extends TestCase {
 
 		$mapper = $this->makeMapper(platform: 'postgres', unionRows: 'fail');
 		(new \ReflectionMethod(MagicMapper::class, 'requestMemo'))->invoke($mapper)->liveMagicTables = (['openregister_table_1_2' => ['registerId' => 1, 'schemaId' => 2]]);
-		$index = $this->createMock(\OCA\OpenRegister\Db\ObjectIndexMapper::class);
+		$index = $this->createMock(\OCA\OpenRegister\Db\ObjectIndexLocator::class);
 		$index->method('isReadable')->willReturn(true);
 		$index->method('locate')->willReturn(['openregister_table_1_2']);
-		(new \ReflectionProperty(MagicMapper::class, 'objectIndex'))->setValue($mapper, $index);
+		(new \ReflectionProperty(MagicMapper::class, 'objectIndexLocator'))->setValue($mapper, $index);
 
 		try {
 			$mapper->findAcross(find: new MagicIdentifierFind(identifier: '0b6a1b9e-8d3e-4f7a-9c1d-2e3f4a5b6c7d'));

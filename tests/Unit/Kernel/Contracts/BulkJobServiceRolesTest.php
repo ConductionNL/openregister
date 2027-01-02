@@ -26,7 +26,6 @@ namespace OCA\OpenRegister\Tests\Unit\Kernel\Contracts;
 use OCA\OpenRegister\Service\BulkJob\BulkJobService;
 use OCA\OpenRegister\Service\BulkJob\BulkJobServiceInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobControlInterface;
-use OCA\OpenRegister\Service\BulkJob\BulkJobLimitsInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobProgressInterface;
 use OCA\OpenRegister\Service\BulkJob\BulkJobSetupInterface;
 use PHPUnit\Framework\TestCase;
@@ -38,7 +37,6 @@ use ReflectionClass;
 final class BulkJobServiceRolesTest extends TestCase {
 
 	private const ROLES = [
-		BulkJobLimitsInterface::class,
 		BulkJobSetupInterface::class,
 		BulkJobControlInterface::class,
 		BulkJobProgressInterface::class,
@@ -51,6 +49,7 @@ final class BulkJobServiceRolesTest extends TestCase {
 		}
 
 		$this->assertContains(BulkJobServiceInterface::class, class_implements(BulkJobService::class));
+		$this->assertNotContains('OCA\\OpenRegister\\Service\\BulkJob\\BulkJobLimitsInterface', class_implements(BulkJobService::class));
 	}
 
 	public function testEveryMethodLivesInExactlyOneRole(): void {
@@ -61,8 +60,8 @@ final class BulkJobServiceRolesTest extends TestCase {
 			}
 		}
 
-		$this->assertCount(13, $declared);
+		$this->assertCount(8, $declared);
 		$this->assertSame($declared, array_values(array_unique($declared)));
-		$this->assertCount(13, (new ReflectionClass(BulkJobServiceInterface::class))->getMethods());
+		$this->assertCount(8, (new ReflectionClass(BulkJobServiceInterface::class))->getMethods());
 	}
 }

@@ -161,6 +161,20 @@ class MagicFacetHandler {
 	private ?string $tablePrefix = null;
 
 	/**
+	 * Container for lazy resolution.
+	 *
+	 * @var ContainerInterface|null
+	 */
+	private readonly ?ContainerInterface $container;
+
+	/**
+	 * The mapper's column set of a table, or null to ask the database.
+	 *
+	 * @var (\Closure(string): array<string, bool>)|null
+	 */
+	private readonly ?\Closure $tableColumns;
+
+	/**
 	 * Constructor for MagicFacetHandler
 	 *
 	 * The object name cache, the cache factory and the system config are
@@ -170,21 +184,18 @@ class MagicFacetHandler {
 	 * @param IDBConnection                 $db            Database connection for queries
 	 * @param LoggerInterface               $logger        Logger for debugging and error reporting
 	 * @param MagicFacetQueryInterface|null $searchHandler Search handler for shared query building
-	 * @param ContainerInterface|null       $container     Container for lazy resolution
-	 * @param \Closure|null                 $tableColumns  The mapper's column set of a table (name => true,
-	 *                                                     lower-cased): cached across requests and read from
-	 *                                                     SQLite's own catalogue there. Without it the handler
-	 *                                                     asks information_schema once per table per request.
-	 *
-	 * @psalm-param (\Closure(string): array<string, bool>)|null $tableColumns
+	 * @param MagicFacetLazyParts           $lazy          The container for lazy resolution and the mapper's
+	 *                                                     column set of a table (cached across requests and read
+	 *                                                     from SQLite's own catalogue there).
 	 */
 	public function __construct(
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly ?MagicFacetQueryInterface $searchHandler = null,
-		private readonly ?ContainerInterface $container = null,
-		private readonly ?\Closure $tableColumns = null,
+		MagicFacetLazyParts $lazy = new MagicFacetLazyParts(),
 	) {
+		$this->container    = $lazy->container;
+		$this->tableColumns = $lazy->tableColumns;
 	}//end __construct()
 
 

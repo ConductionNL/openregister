@@ -32,6 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Service;
 
+use OCA\OpenRegister\Kernel\Contracts\Value\AppImport;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
@@ -540,17 +541,35 @@ class AppHostSettingsService implements AppHostSettingsServiceInterface {
 		}
 
 		$configurationService = $this->container->get('OCA\OpenRegister\Kernel\Contracts\Core\AppConfigurationImportInterface');
-		$before = $this->getSettings();
 		$import = RegisterDocumentLoader::importOf(appId: $this->appId, document: $document, force: $force);
+
+		return $this->importRegisterDocument(configurationService: $configurationService, import: $import);
+	}//end importRegisterConfiguration()
+
+	/**
+	 * Run one register import and report its outcome.
+	 *
+	 * Reads the settings before the import, so the audit can count what the
+	 * import overwrote; audits and stamps the config version on a non-empty
+	 * result, and reports an empty result as a non-success. Shared by this
+	 * class's import and the generic service's fail-closed one.
+	 *
+	 * @param object    $configurationService The service that imports the app's configuration (`importApp`).
+	 * @param AppImport $import               The import to run.
+	 *
+	 * @return array{success: bool, message: string, version?: string} The import outcome.
+	 */
+	protected function importRegisterDocument(object $configurationService, AppImport $import): array {
+		$before = $this->getSettings();
 		$result = $configurationService->importApp(import: $import);
 
 		if (empty($result) === false) {
-			$this->auditImport(before: $before, forced: $force);
+			$this->auditImport(before: $before, forced: $import->force);
 			return $this->registerImportSucceeded(result: $result);
 		}
 
 		return $this->registerImportEmpty();
-	}//end importRegisterConfiguration()
+	}//end importRegisterDocument()
 
 	/**
 	 * Log and report that the app ships no register JSON.

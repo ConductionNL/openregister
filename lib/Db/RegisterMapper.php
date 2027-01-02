@@ -86,16 +86,6 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	private const MAX_IN_LIST_SIZE = 1000;
 
 	/**
-	 * Logged at debug level when findMultiple() leaves out an id that does not resolve to one register.
-	 */
-	private const SKIP_UNRESOLVED = '[RegisterMapper] findMultiple skips a register id that does not resolve';
-
-	/**
-	 * Logged as a warning when findMultiple() leaves out an id after a database error.
-	 */
-	private const SKIP_DB_ERROR = '[RegisterMapper] findMultiple skips a register after a database error';
-
-	/**
 	 * Schema mapper instance
 	 *
 	 * Used for finding schemas associated with registers.
@@ -508,56 +498,15 @@ class RegisterMapper extends QBMapper implements RegisterMapperInterface {
 	 * @psalm-return list<\OCA\OpenRegister\Db\Register>
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Flags control security filtering behavior
+	 *
+	 * @spec openspec/specs/register-slug-resolution/spec.md
 	 */
 	#[\Override]
 	public function findMultiple(array $ids, bool $_rbac = true, bool $_multitenancy = true): array {
-		$result = [];
-		foreach ($ids as $id) {
-			$register = $this->findOrSkip(lookup: new RegisterLookup(id: $id, rbac: $_rbac, multitenancy: $_multitenancy));
-			if ($register !== null) {
-				$result[] = $register;
-			}
-		}
+		$batch = new RegisterBatchFinder(logger: $this->logger, find: $this->find(...));
 
-		return $result;
+		return $batch->registers(ids: $ids, rbac: $_rbac, multitenancy: $_multitenancy);
 	}//end findMultiple()
-
-	/**
-	 * Find one register of a batch, or null when it is to be left out of the batch.
-	 *
-	 * Ids that do not resolve to exactly one register are left out (logged at
-	 * debug level); a database error drops that id rather than failing the whole
-	 * batch (logged as a warning).
-	 *
-	 * @param RegisterLookup $lookup The id and filter flags.
-	 *
-	 * @return Register|null The register, or null when it is skipped.
-	 */
-	private function findOrSkip(RegisterLookup $lookup): ?Register {
-		try {
-			return $this->find(id: $lookup->id, _rbac: $lookup->rbac, _multitenancy: $lookup->multitenancy);
-		} catch (\OCP\AppFramework\Db\DoesNotExistException|\OCP\AppFramework\Db\MultipleObjectsReturnedException $e) {
-			// Ids that do not resolve to exactly one register are left out of the result.
-			$this->logger->debug(message: self::SKIP_UNRESOLVED, context: self::skipContext(lookup: $lookup, error: $e));
-		} catch (\OCP\DB\Exception $e) {
-			// A database error drops this id from the result rather than failing the whole batch.
-			$this->logger->warning(message: self::SKIP_DB_ERROR, context: self::skipContext(lookup: $lookup, error: $e));
-		}
-
-		return null;
-	}//end findOrSkip()
-
-	/**
-	 * The log context for an id findMultiple() leaves out.
-	 *
-	 * @param RegisterLookup $lookup The id that was skipped.
-	 * @param \Throwable     $error  Why it was skipped.
-	 *
-	 * @return array{id: int|string, exception: string}
-	 */
-	private static function skipContext(RegisterLookup $lookup, \Throwable $error): array {
-		return ['id' => $lookup->id, 'exception' => $error->getMessage()];
-	}//end skipContext()
 
 	/**
 	 * Find multiple registers by IDs using a single optimized query

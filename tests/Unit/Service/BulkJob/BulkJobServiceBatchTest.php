@@ -152,40 +152,4 @@ final class BulkJobServiceBatchTest extends TestCase {
 			$job->getReport()
 		);
 	}
-
-	/**
-	 * @return array<string, array{string, string, int, int}>
-	 */
-	public static function limits(): array {
-		return [
-			'ceiling configured' => ['getCeiling', BulkJobService::CEILING_KEY, 250, 250],
-			'ceiling zero' => ['getCeiling', BulkJobService::CEILING_KEY, 0, BulkJobService::CEILING_DEFAULT],
-			'batch configured' => ['getBatchSize', BulkJobService::BATCH_SIZE_KEY, 50, 50],
-			'batch negative' => ['getBatchSize', BulkJobService::BATCH_SIZE_KEY, -5, BulkJobService::BATCH_SIZE_DEFAULT],
-			'undo configured' => ['getUndoCeiling', BulkJobService::UNDO_CEILING_KEY, 2048, 2048],
-			'undo zero' => ['getUndoCeiling', BulkJobService::UNDO_CEILING_KEY, 0, BulkJobService::UNDO_CEILING_DEFAULT],
-		];
-	}
-
-	#[DataProvider('limits')]
-	public function testALimitBelowOneFallsBackToItsDefault(string $method, string $key, int $configured, int $expected): void {
-		$this->appConfig->method('getValueInt')->willReturnCallback(
-			static fn (string $app, string $asked, int $default) => ($app === 'openregister' && $asked === $key) ? $configured : $default
-		);
-
-		$this->assertSame($expected, $this->service()->{$method}());
-	}
-
-	public function testSelectionAndActionCallCarryTheirArguments(): void {
-		$service = $this->service();
-
-		$selection = $service->selection(['status' => 'open'], 3, 7);
-		$call = $service->actionCall('openregister:assign', ['to' => 'bob']);
-
-		$this->assertSame(['status' => 'open'], $selection->criteria);
-		$this->assertSame(3, $selection->registerId);
-		$this->assertSame(7, $selection->schemaId);
-		$this->assertSame('openregister:assign', $call->actionId);
-		$this->assertSame(['to' => 'bob'], $call->parameters);
-	}
 }

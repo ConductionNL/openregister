@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 use OCA\OpenRegister\Service\File\FileRegions;
 use OCA\OpenRegister\Service\File\ImageBurner;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\PdfImageBurner;
 use OCA\OpenRegister\Service\File\PdfPageBlanker;
@@ -30,6 +31,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/image-anonymisation/spec.md#requirement-decided-regions-are-burned-into-the-pixels-req-ais-003
  */
 #[CoversClass(PdfImageBurner::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageDocumentCodec::class)]
+#[UsesClass(\OCA\OpenRegister\Service\File\PdfImageReplacement::class)]
 #[UsesClass(ImageBurner::class)]
 #[UsesClass(ImageRegion::class)]
 #[UsesClass(ImageRegionNotBurnableException::class)]
@@ -58,7 +61,7 @@ final class PdfImageBurnerTailW12Test extends TestCase {
 		$metadata = PdfImageFixture::stream('/Type /Metadata /Subtype /XML', '<x:xmpmeta/>');
 		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1, true, ' /Metadata [6 0 R]'), null, [$metadata]);
 
-		$out = self::burner()->burn($source, new FileRegions([new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text')], 'scan.pdf'));
+		$out = self::burner()->burn($source, new FileRegions([new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'))], 'scan.pdf'));
 
 		$image = PdfImageFixture::pageImages($out)['Im1'];
 		$this->assertSame('/DeviceGray', trim((string)$image['ColorSpace']));
@@ -67,7 +70,7 @@ final class PdfImageBurnerTailW12Test extends TestCase {
 
 	public function testABurnedImageThatCannotBeReadBackIsRefusedForItsRegion(): void {
 		$source = PdfImageFixture::onePage(PdfImageFixture::rawImage('/DeviceGray', 1, true), null, []);
-		$region = new ImageRegion(1, ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], 'PERSON', 0.9, 'ocr-text');
+		$region = new ImageRegion(page: 1, box: ['x' => 0.0, 'y' => 0.0, 'w' => 0.25, 'h' => 0.25], entityType: 'PERSON', finding: new RegionFinding(confidence: 0.9, source: 'ocr-text'));
 
 		$images = $this->createMock(ImageBurner::class);
 		$images->expects($this->once())->method('burn')

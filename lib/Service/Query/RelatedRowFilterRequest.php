@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Query;
 
+use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 
 /**
@@ -42,4 +43,17 @@ final readonly class RelatedRowFilterRequest {
 		public ?Schema $schema=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The queried schema in the register the query runs against, the form `_ref` blocks are read against.
+	 *
+	 * @param Register $register The register the query runs against.
+	 *
+	 * @return QueriedSchema The schema and its register.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md
+	 */
+	public function queriedIn(Register $register): QueriedSchema {
+		return new QueriedSchema(schema: $this->schema, register: $register);
+	}//end queriedIn()
 }//end class

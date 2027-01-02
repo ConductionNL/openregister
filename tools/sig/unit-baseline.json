@@ -5774,7 +5774,7 @@
   "lib/Service/Aggregation/AggregationCaller.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "af2ee26a9749"},
   "lib/Service/Aggregation/AggregationPeriod.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 39, "s": [0, 0, 0], "sha": "754396f874cf"},
   "lib/Service/Aggregation/AggregationPresentation.php": {"c": [0, 0, 0], "i": [6, 0, 0], "lang": "php", "loc": 6, "s": [0, 0, 0], "sha": "702829f21f76"},
-  "lib/Service/Aggregation/AggregationRunner.php": {"c": [0, 0, 0], "i": [61, 26, 0], "lang": "php", "loc": 2476, "s": [97, 0, 0], "sha": "06847ff42a93"},
+  "lib/Service/Aggregation/AggregationRunner.php": {"c": [0, 0, 0], "i": [64, 0, 0], "lang": "php", "loc": 2497, "s": [43, 0, 0], "sha": "4b852701cd56"},
   "lib/Service/Aggregation/AggregationRunnerInterface.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 0, "s": [0, 0, 0], "sha": "ce3cfa557e2f"},
   "lib/Service/Aggregation/AggregationSources.php": {"c": [0, 0, 0], "i": [7, 0, 0], "lang": "php", "loc": 13, "s": [0, 0, 0], "sha": "65e4fb414c11"},
   "lib/Service/Aggregation/BooleanFilterValues.php": {"c": [0, 0, 0], "i": [0, 0, 0], "lang": "php", "loc": 51, "s": [0, 0, 0], "sha": "59e35ba6504b"},

@@ -42,7 +42,7 @@ final class NotesControllerFactory {
 				objectService: $objectService,
 				visibility: $visibility,
 				timeline: $timeline,
-				audience: $audience,
+				optional: new \OCA\OpenRegister\Notifications\Controller\Support\NotesOptionalServices(audience: $audience),
 			),
 		];
 	}

@@ -44,6 +44,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -377,7 +378,7 @@ class RelatedRowExistsClauseTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_29_1108',
 				outerAlias: 'o',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'r0',
@@ -513,7 +514,7 @@ class RelatedRowExistsClauseTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'whatever',
 				outerAlias: 'o',
-				storage: 'mongo'
+				layout: new RelatedRowStorage(shape: 'mongo')
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'r0',
@@ -537,7 +538,7 @@ class RelatedRowExistsClauseTest extends TestCase {
 				engine: RelatedRowExistsClause::ENGINE_POSTGRES,
 				table: 'oc_openregister_table_29_1108',
 				outerAlias: 'o',
-				storage: RelatedRowExistsClause::STORAGE_COLUMNS
+				layout: new RelatedRowStorage(shape: RelatedRowExistsClause::STORAGE_COLUMNS)
 			),
 			inner: new RelatedRowInnerRow(
 				alias: 'r0',

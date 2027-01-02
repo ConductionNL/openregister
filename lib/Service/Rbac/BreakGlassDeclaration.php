@@ -73,21 +73,35 @@ final class BreakGlassDeclaration {
 	public const REFUSED_VERBS = ['manage'];
 
 	/**
+	 * Users told when it is taken.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $notifyUsers;
+
+	/**
+	 * Groups whose members are told when it is taken.
+	 *
+	 * @var array<int, string>
+	 */
+	public readonly array $notifyGroups;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param array<int, string> $verbs           The verbs the grant carries.
-	 * @param int                $durationSeconds How long one take lasts.
-	 * @param array<int, string> $notifyUsers     Users told when it is taken.
-	 * @param array<int, string> $notifyGroups    Groups whose members are told when it is taken.
-	 * @param array<int, string> $takerGroups     Who may take it; empty means any signed-in user.
+	 * @param array<int, string>   $verbs           The verbs the grant carries.
+	 * @param int                  $durationSeconds How long one take lasts.
+	 * @param BreakGlassRecipients $recipients      Who is told when it is taken.
+	 * @param array<int, string>   $takerGroups     Who may take it; empty means any signed-in user.
 	 */
 	public function __construct(
 		public readonly array $verbs,
 		public readonly int $durationSeconds,
-		public readonly array $notifyUsers = [],
-		public readonly array $notifyGroups = [],
+		BreakGlassRecipients $recipients = new BreakGlassRecipients(),
 		public readonly array $takerGroups = [],
 	) {
+		$this->notifyUsers  = $recipients->users;
+		$this->notifyGroups = $recipients->groups;
 	}//end __construct()
 
 	/**
@@ -128,8 +142,7 @@ final class BreakGlassDeclaration {
 		return new self(
 			verbs: self::names(value: $block['verbs']),
 			durationSeconds: (int)self::durationSecondsOf(value: $block['maxDuration']),
-			notifyUsers: self::names(value: ($notify['users'] ?? [])),
-			notifyGroups: self::names(value: ($notify['groups'] ?? [])),
+			recipients: new BreakGlassRecipients(users: self::names(value: ($notify['users'] ?? [])), groups: self::names(value: ($notify['groups'] ?? []))),
 			takerGroups: self::names(value: ($block['groups'] ?? []))
 		);
 	}//end fromBlock()

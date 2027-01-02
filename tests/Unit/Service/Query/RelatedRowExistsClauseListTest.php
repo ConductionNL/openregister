@@ -28,8 +28,10 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Query;
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
+use OCA\OpenRegister\Service\Query\RelatedRowLink;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -53,14 +55,13 @@ class RelatedRowExistsClauseListTest extends TestCase {
 			schema: '12',
 			foreignKey: 'betrokkenen',
 			conditions: [['field' => 'woonplaats', 'operator' => 'eq', 'value' => 'Zuiddrecht']],
-			direction: RelatedRowFilter::DIRECTION_FORWARD,
-			throughList: $throughList
+			link: new RelatedRowLink(direction: RelatedRowFilter::DIRECTION_FORWARD, throughList: $throughList)
 		);
 
 		return (new RelatedRowExistsClause())->render(
 			filter: $filter,
 			subquery: new RelatedRowSubquery(
-				target: new RelatedRowSqlTarget(engine: $engine, table: 'oc_person', outerAlias: 't', storage: $storage),
+				target: new RelatedRowSqlTarget(engine: $engine, table: 'oc_person', outerAlias: 't', layout: new RelatedRowStorage(shape: $storage)),
 				inner: new RelatedRowInnerRow(alias: 'rel0', accessPredicate: 'rel0.owner = :me', parameterPrefix: 'rel0')
 			)
 		)['sql'];

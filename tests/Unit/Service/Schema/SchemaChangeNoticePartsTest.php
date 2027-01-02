@@ -23,6 +23,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Schema;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaChangelog;
 use OCA\OpenRegister\Service\Schema\SchemaChangeNoticeMessage;
+use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -62,5 +63,26 @@ final class SchemaChangeNoticePartsTest extends TestCase {
 		$parameters = (new SchemaChangeNoticeMessage(schema: $schema, entry: $entry, note: null))->parameters();
 
 		self::assertSame(['schemaId' => 12, 'schema' => 'melding', 'version' => '', 'note' => ''], $parameters);
+	}
+
+	public function testTheMessageFillsANotificationForOneRecipient(): void {
+		$schema = new Schema();
+		$schema->setId(12);
+		$schema->setTitle('Melding');
+		$entry = new SchemaChangelog();
+		$entry->setId(7);
+		$entry->setVersion('2.0.0');
+		$message = new SchemaChangeNoticeMessage(schema: $schema, entry: $entry, note: 'Use omschrijving');
+
+		$notification = $this->createMock(INotification::class);
+		$notification->expects(self::once())->method('setApp')->with('openregister')->willReturnSelf();
+		$notification->expects(self::once())->method('setUser')->with('alice')->willReturnSelf();
+		$notification->expects(self::once())->method('setDateTime')->willReturnSelf();
+		$notification->expects(self::once())->method('setObject')->with('schema_changelog', '7')->willReturnSelf();
+		$notification->expects(self::once())->method('setSubject')
+			->with('schema_breaking_change', ['schemaId' => 12, 'schema' => 'Melding', 'version' => '2.0.0', 'note' => 'Use omschrijving'])
+			->willReturnSelf();
+
+		self::assertSame($notification, $message->addressedTo(notification: $notification, uid: 'alice', subject: 'schema_breaking_change'));
 	}
 }

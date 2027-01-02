@@ -25,6 +25,7 @@ use OCA\OpenRegister\Service\Query\RelatedRowExistsClause;
 use OCA\OpenRegister\Service\Query\RelatedRowFilter;
 use OCA\OpenRegister\Service\Query\RelatedRowInnerRow;
 use OCA\OpenRegister\Service\Query\RelatedRowSqlTarget;
+use OCA\OpenRegister\Service\Query\RelatedRowStorage;
 use OCA\OpenRegister\Service\Query\RelatedRowSubquery;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -58,7 +59,7 @@ class RelatedRowExistsClauseEngineTest extends TestCase {
 		return (new RelatedRowExistsClause())->render(
 			filter: new RelatedRowFilter('caseProperty', 'case', [['field' => 'value', 'operator' => 'eq', 'value' => 'x']]),
 			subquery: new RelatedRowSubquery(
-				target: new RelatedRowSqlTarget(engine: $engine, table: 'oc_openregister_table_1_2', outerAlias: 'o', storage: $storage),
+				target: new RelatedRowSqlTarget(engine: $engine, table: 'oc_openregister_table_1_2', outerAlias: 'o', layout: new RelatedRowStorage(shape: $storage)),
 				inner: new RelatedRowInnerRow(alias: 'r0', accessPredicate: 'r0._owner = :me', parameterPrefix: 'rel0')
 			)
 		);

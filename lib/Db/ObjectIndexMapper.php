@@ -35,7 +35,6 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Db;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectIndexInvalidatorInterface;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use Psr\Log\LoggerInterface;
@@ -54,39 +53,32 @@ use Throwable;
  */
 class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	/**
-	 * The index table, unprefixed.
+	 * The index table, unprefixed. Kept for callers outside this app; new code reads ObjectIndexNames.
 	 *
 	 * @var string
 	 */
-	public const TABLE = 'openregister_object_index';
+	public const TABLE = ObjectIndexNames::TABLE;
 
 	/**
 	 * App config key: '1' once every magic table is in the index.
 	 *
 	 * @var string
 	 */
-	public const COMPLETE_KEY = 'object_index_complete';
+	public const COMPLETE_KEY = ObjectIndexNames::COMPLETE_KEY;
 
 	/**
 	 * App config key: '0' makes reads ignore the index (operator switch).
 	 *
 	 * @var string
 	 */
-	public const READS_KEY = 'object_index_reads';
+	public const READS_KEY = ObjectIndexNames::READS_KEY;
 
 	/**
 	 * App config key: the last magic table the running backfill finished.
 	 *
 	 * @var string
 	 */
-	public const CURSOR_KEY = 'object_index_backfill_cursor';
-
-	/**
-	 * How many uuids go into one IN list.
-	 *
-	 * @var int
-	 */
-	private const IN_CHUNK = 500;
+	public const CURSOR_KEY = ObjectIndexNames::CURSOR_KEY;
 
 	/**
 	 * Writes the index rows.
@@ -101,6 +93,13 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @var ObjectIndexQueries
 	 */
 	private readonly ObjectIndexQueries $queries;
+
+	/**
+	 * The read side: isReadable(), locate() and locateUuids() delegate to it.
+	 *
+	 * @var ObjectIndexLocator
+	 */
+	private readonly ObjectIndexLocator $locator;
 
 	/**
 	 * Holds the completeness flag and the backfill cursor.
@@ -130,6 +129,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 		$this->logger    = $services->logger;
 		$this->rows    = new ObjectIndexRows(db: $db);
 		$this->queries = new ObjectIndexQueries();
+		$this->locator = new ObjectIndexLocator(db: $db, appConfig: $services->appConfig);
 	}//end __construct()
 
 	/**
@@ -140,11 +140,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @return array{0: int, 1: int}|null The register id and the schema id.
 	 */
 	public static function tableIds(string $tableName): ?array {
-		if (preg_match('/^openregister_table_(\d+)_(\d+)$/', $tableName, $matches) !== 1) {
-			return null;
-		}
-
-		return [(int)$matches[1], (int)$matches[2]];
+		return ObjectIndexNames::tableIds(tableName: $tableName);
 	}//end tableIds()
 
 	/**
@@ -153,12 +149,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @return bool
 	 */
 	public function isReadable(): bool {
-		try {
-			return $this->appConfig->getValueString('openregister', self::COMPLETE_KEY, '0') === '1'
-				&& $this->appConfig->getValueString('openregister', self::READS_KEY, '1') !== '0';
-		} catch (Throwable $e) {
-			return false;
-		}
+		return $this->locator->isReadable();
 	}//end isReadable()
 
 	/**
@@ -425,19 +416,7 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors the scan's uuid-only pass.
 	 */
 	public function locate(ObjectIndexProbe $probe, bool $uuidOnly=false): array {
-		$columns = [['uuid', 'slug'], ['uri']];
-		if ($uuidOnly === true) {
-			$columns = [['uuid']];
-		}
-
-		foreach ($columns as $set) {
-			$tables = $this->locateIn(probe: $probe, columns: $set);
-			if ($tables !== []) {
-				return $tables;
-			}
-		}
-
-		return [];
+		return $this->locator->locate(probe: $probe, uuidOnly: $uuidOnly);
 	}//end locate()
 
 	/**
@@ -456,45 +435,13 @@ class ObjectIndexMapper implements ObjectIndexInvalidatorInterface {
 	 * @spec openspec/changes/object-write-at-instance-floor/tasks.md
 	 */
 	public function locateUuids(array $uuids, bool $includeDeleted, ?int $registerIdScope, ?array $schemaIdScope=null): array {
-		$byTable = [];
-		foreach (array_chunk(array_values(array_unique($uuids)), self::IN_CHUNK) as $chunk) {
-			$qb = $this->db->getQueryBuilder();
-			$qb->select('uuid', 'register_id', 'schema_id')->from(self::TABLE)
-				->where($qb->expr()->in('uuid', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_STR_ARRAY)));
-			$this->queries->live(qb: $qb, includeDeleted: $includeDeleted);
-			$this->queries->register(qb: $qb, registerIdScope: $registerIdScope);
-			$this->queries->schemas(qb: $qb, schemaIdScope: $schemaIdScope);
-			foreach ($this->queries->rows(qb: $qb) as $row) {
-				$byTable[$this->queries->tableOf(row: $row)][] = (string)$row['uuid'];
-			}
-		}
-
-		return $byTable;
+		return $this->locator->locateUuids(
+			uuids: $uuids,
+			includeDeleted: $includeDeleted,
+			registerIdScope: $registerIdScope,
+			schemaIdScope: $schemaIdScope
+		);
 	}//end locateUuids()
-
-	/**
-	 * The magic tables whose index rows match the identifier in one of the columns.
-	 *
-	 * @param ObjectIndexProbe $probe   The identifier, whether a soft-deleted row counts and the register to stay inside.
-	 * @param string[]         $columns The index columns to compare.
-	 *
-	 * @return string[] Unprefixed magic table names.
-	 */
-	private function locateIn(ObjectIndexProbe $probe, array $columns): array {
-		$qb = $this->db->getQueryBuilder();
-		$match = array_map(fn (string $column) => $qb->expr()->eq($column, $qb->createNamedParameter($probe->identifier)), $columns);
-		$qb->select('register_id', 'schema_id')->from(self::TABLE)->where($qb->expr()->orX(...$match));
-		$this->queries->live(qb: $qb, includeDeleted: $probe->includeDeleted);
-		$this->queries->register(qb: $qb, registerIdScope: $probe->registerIdScope);
-		$qb->orderBy('register_id')->addOrderBy('schema_id')->setMaxResults(50);
-
-		$tables = [];
-		foreach ($this->queries->rows(qb: $qb) as $row) {
-			$tables[$this->queries->tableOf(row: $row)] = true;
-		}
-
-		return array_keys($tables);
-	}//end locateIn()
 
 	/**
 	 * Run a maintenance write so that it never fails the object write it follows.
