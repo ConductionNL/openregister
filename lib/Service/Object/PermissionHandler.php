@@ -567,19 +567,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			->about(object: $row, register: null)
 			->check();
 
-		if ($this->resolveCheckAuthorization(check: $check) === false
-			|| $this->deniedByRule(check: $check) === true
-		) {
-			return false;
-		}
-
-		$tenancy = new ReadRuleTenancy();
-		$marked  = array_values(
-			array_filter(
-				(array)($check->authorization['update'] ?? []),
-				static fn (mixed $rule): bool => $tenancy->isMarked(rule: $rule)
-			)
-		);
+		$marked = $this->crossOrganisationUpdateRules(check: $check);
 		if ($marked === []) {
 			return false;
 		}
@@ -588,6 +576,31 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 
 		return $this->grantVerdict(check: $check);
 	}//end updateCrossesOrganisations()
+
+	/**
+	 * The update rules marked `crossOrganisation: true`, or none when the rules do not resolve or a deny removes the verb.
+	 *
+	 * @param PermissionCheck $check The update check of the row.
+	 *
+	 * @return list<mixed> The marked update rules.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function crossOrganisationUpdateRules(PermissionCheck $check): array {
+		if ($this->resolveCheckAuthorization(check: $check) === false
+			|| $this->deniedByRule(check: $check) === true
+		) {
+			return [];
+		}
+
+		$tenancy = new ReadRuleTenancy();
+		return array_values(
+			array_filter(
+				(array)($check->authorization['update'] ?? []),
+				static fn (mixed $rule): bool => $tenancy->isMarked(rule: $rule)
+			)
+		);
+	}//end crossOrganisationUpdateRules()
 
 	/**
 	 * Whether a permission question is answered yes, or RBAC is bypassed for it.
@@ -1014,12 +1027,8 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return $this->undecidableVerdict(check: $check, error: $undecidable);
 		}
 
-		if ($this->deniedByRule(check: $check) === true) {
-			$this->lastRefusalFinal = true;
-			return false;
-		}
-
-		if ($this->postureRefuses(ask: $ask) === true) {
+		// The deny pass first, then the checks no grant can lift: both refusals are final.
+		if ($this->deniedByRule(check: $check) === true || $this->postureRefuses(ask: $ask) === true) {
 			$this->lastRefusalFinal = true;
 			return false;
 		}
@@ -1119,19 +1128,36 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
-		$userId = $this->callerId(userId: $ask->userId);
+		$caller = $this->classificationCaller(ask: $ask);
 
 		return ClassificationReadGate::withLogger(logger: $this->data->logger)->refusal(
 			schema: $ask->schema,
 			object: $ask->object,
-			caller: new ClassificationCaller(
-				userId: $userId,
-				groups: $this->groupsOf(userId: $userId),
-				action: $ask->action,
-				administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId)
-			)
+			caller: $caller
 		) !== null;
 	}//end classificationRefuses()
+
+	/**
+	 * The caller of a question as the classification gate sees it: user, groups, action and administrator.
+	 *
+	 * @param PermissionAsk $ask The question.
+	 *
+	 * @return ClassificationCaller
+	 *
+	 * @spec openspec/specs/classification-clearance/spec.md#requirement-read-above-a-callers-clearance-is-refused-on-both-layers
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdministratorCheck is a stateless helper over its arguments; there is nothing to inject.
+	 */
+	private function classificationCaller(PermissionAsk $ask): ClassificationCaller {
+		$userId = $this->callerId(userId: $ask->userId);
+
+		return new ClassificationCaller(
+			userId: $userId,
+			groups: $this->groupsOf(userId: $userId),
+			action: $ask->action,
+			administrator: AdministratorCheck::isAdministrator(groupManager: $this->caller->groupManager, user: $userId)
+		);
+	}//end classificationCaller()
 
 	/**
 	 * Why a read of this schema's objects needs a second factor this caller lacks, or null.
@@ -1403,6 +1429,20 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
+		$this->logDeniedByRule(check: $check, denial: $denial);
+
+		return true;
+	}//end deniedByRule()
+
+	/**
+	 * Log that an enforced explicit deny removed the verb of a check.
+	 *
+	 * @param PermissionCheck      $check  The check.
+	 * @param array<string, mixed> $denial The denial, with its principal and rule.
+	 *
+	 * @return void
+	 */
+	private function logDeniedByRule(PermissionCheck $check, array $denial): void {
 		$this->data->logger->info(
 			message: '[PermissionHandler] Action denied by an explicit deny rule',
 			context: [
@@ -1415,9 +1455,7 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 				'rule' => $denial['rule'],
 			]
 		);
-
-		return true;
-	}//end deniedByRule()
+	}//end logDeniedByRule()
 
 	/**
 	 * Resolve the caller onto the check; the verdict for an anonymous or unknown caller.
@@ -1514,19 +1552,30 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return false;
 		}
 
-		$granted = $this->hasGroupPermission(
-			request: (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
-				->forGroup(groupId: $principal, userGroup: null)
-				->forUser(userId: null, objectOwner: $check->objectOwner)
-				->onObject(data: $check->objectData, organisation: $check->objectOrganisation)
-		);
-
+		$granted = $this->hasGroupPermission(request: $this->appPrincipalRuleRequest(check: $check, principal: $principal));
 		if ($granted === true) {
 			$this->logAppPrincipalAdmitted(check: $check, principal: $principal);
 		}
 
 		return $granted;
 	}//end appPrincipalGrantsCreate()
+
+	/**
+	 * The group-rule request that asks whether the rules name the acting app's principal for the check's verb.
+	 *
+	 * @param PermissionCheck $check     The check.
+	 * @param string          $principal The acting app's principal, `app:<appId>`.
+	 *
+	 * @return GroupRuleRequest
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function appPrincipalRuleRequest(PermissionCheck $check, string $principal): GroupRuleRequest {
+		return (new GroupRuleRequest(authorization: $check->authorization, action: $check->action))
+			->forGroup(groupId: $principal, userGroup: null)
+			->forUser(userId: null, objectOwner: $check->objectOwner)
+			->onObject(data: $check->objectData, organisation: $check->objectOrganisation);
+	}//end appPrincipalRuleRequest()
 
 	/**
 	 * Record that an app principal acting for an organisation was admitted.
@@ -2010,17 +2059,12 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 	 * @spec openspec/specs/rbac-scopes/spec.md#requirement-emergency-self-granted-access-is-declared-bounded-and-announced-req-gsr-004
 	 */
 	private function breakGlassGrants(PermissionCheck $check): bool {
-		if ($check->object === null || self::hasCaller(check: $check) === false) {
-			return false;
-		}
-
-		// The cheap exit: a schema that declares no emergency access never reads the trail.
-		if (BreakGlassDeclaration::fromSchema(schema: $check->schema)?->grants(verb: $check->action) !== true) {
-			return false;
-		}
-
-		$request = $this->callerRuleRequest(check: $check);
-		if ($this->tokenCeilingRefuses(request: $request) === true) {
+		// The cheap exits: no object, no caller, or a schema that declares no emergency access never reads the trail.
+		if ($check->object === null
+			|| self::hasCaller(check: $check) === false
+			|| BreakGlassDeclaration::fromSchema(schema: $check->schema)?->grants(verb: $check->action) !== true
+			|| $this->tokenCeilingRefuses(request: $this->callerRuleRequest(check: $check)) === true
+		) {
 			return false;
 		}
 
@@ -2773,15 +2817,28 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			return null;
 		}
 
-		$envelope = $object->getMatchEnvelope();
-		foreach ($conditional as $denial) {
+		return $this->firstSelectingDenial(denials: $conditional, envelope: $object->getMatchEnvelope());
+	}//end firstMatchingConditionalDenial()
+
+	/**
+	 * The first of the row-scoped denials whose `match` clause selects the row with this envelope.
+	 *
+	 * @param array<int, array<string, mixed>> $denials  The row-scoped denials, in rule order.
+	 * @param array<string, mixed>             $envelope The row's match envelope.
+	 *
+	 * @return array{rule: mixed, principal: string, action: string, conditional: bool}|null The denial, or null.
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function firstSelectingDenial(array $denials, array $envelope): ?array {
+		foreach ($denials as $denial) {
 			if ($this->conditionalDenialSelects(denial: $denial, envelope: $envelope) === true) {
 				return $denial;
 			}
 		}
 
 		return null;
-	}//end firstMatchingConditionalDenial()
+	}//end firstSelectingDenial()
 
 	/**
 	 * Whether a row-scoped denial carries a `match` clause that selects this row.
@@ -3171,14 +3228,27 @@ class PermissionHandler implements PermissionHandlerInterface, ObjectAccessInter
 			->askedBy(userId: $options->userId, objectOwner: $options->objectOwner)
 			->about(object: $options->object, register: $options->register);
 		if ($this->permits(ask: $ask, _rbac: $_rbac) === false) {
-			$secondFactor = $this->secondFactorRefusal(ask: $ask);
-			if ($secondFactor !== null) {
-				throw new NotAuthorizedException(message: $secondFactor);
-			}
-
-			throw $this->notAuthorized(ask: $ask);
+			throw $this->refusalOf(ask: $ask);
 		}
 	}//end checkPermission()
+
+	/**
+	 * The exception a refused question throws: the missing second factor when that is the reason, else the plain refusal.
+	 *
+	 * @param PermissionAsk $ask The question that was refused.
+	 *
+	 * @return NotAuthorizedException
+	 *
+	 * @spec openspec/specs/rbac-scopes/spec.md
+	 */
+	private function refusalOf(PermissionAsk $ask): NotAuthorizedException {
+		$secondFactor = $this->secondFactorRefusal(ask: $ask);
+		if ($secondFactor !== null) {
+			return new NotAuthorizedException(message: $secondFactor);
+		}
+
+		return $this->notAuthorized(ask: $ask);
+	}//end refusalOf()
 
 	/**
 	 * The refusal of a permission question, naming the session user (or Anonymous), the action and the schema.
