@@ -3888,6 +3888,7 @@ pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=prese
 - 2027-01-02T12:35:00Z bb-7 run-end 46m reason:other: time used; promotions 24608/4787 held by siblings, own shillinq#5570 waits on its reviewer stories:ConductionNL/shillinq#4641
 2027-01-02T12:33:55Z bb-8 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:44:39Z bb-1 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-02T13:05:37Z bb-1 progress reviews posted: dossiq#11561,#11605,#11603,#11570,#11571 (APPROVE), pipelinq#7262,#7258 (APPROVE), integriq#6342 (APPROVE), humaniq#2326 (CHANGES: phpcs docblock tags); launchpad#5427 unclaimed (Hydra Gates red on head: gate-122 maintainability)
 2027-01-02T12:51:31Z bb-2 start pat-check bb as=bobdebouwer-conduction expected=bobdebouwer-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T12:56:19Z bb-2 review-hold ConductionNL/shillinq#5559 Hydra Gates red on head, not red on base; unclaimed
 2027-01-02T12:58:56Z bb-2 end ConductionNL/pipelinq#6930 slice BookingService config keys, PR #7267 into feature/refactoring
