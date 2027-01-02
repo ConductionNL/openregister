@@ -23,6 +23,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\DeliveryHold;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
 use OCA\OpenRegister\Notifications\Service\Notification\EmailSender;
+use OCA\OpenRegister\Notifications\Service\Notification\TalkHost;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating;
@@ -120,7 +121,7 @@ class AnnotationNotificationDispatcherDeliveryWindowTest extends TestCase {
 				talkSender: new TalkSender(
 					httpClient: $this->httpClient,
 					logger: $this->logger,
-					config: $this->serverContainer->get(IConfig::class)
+					host: new TalkHost(config: $this->serverContainer->get(IConfig::class))
 				),
 				activityManager: $this->activityManager
 			),

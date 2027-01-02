@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Notification;
 use DateTime;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkMessage;
+use OCA\OpenRegister\Notifications\Service\Notification\TalkHost;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSendException;
 use OCP\Http\Client\IClientService;
@@ -120,9 +121,8 @@ class TalkSenderPostAsUserGoldenTest extends TestCase {
 		return new TalkSender(
 			httpClient: $this->createMock(IClientService::class),
 			logger: $this->createMock(LoggerInterface::class),
-			config: null,
-			channelPolicy: $policy,
-			serverContainer: $container
+			host: new TalkHost(serverContainer: $container),
+			channelPolicy: $policy
 		);
 	}//end sender()
 

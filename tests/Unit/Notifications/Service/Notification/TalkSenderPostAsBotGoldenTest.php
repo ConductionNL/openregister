@@ -28,6 +28,7 @@ namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationChannelPolicy;
+use OCA\OpenRegister\Notifications\Service\Notification\TalkHost;
 use OCA\OpenRegister\Notifications\Service\Notification\TalkSender;
 use OCP\Http\Client\IClient;
 use OCP\Http\Client\IClientService;
@@ -95,7 +96,7 @@ class TalkSenderPostAsBotGoldenTest extends TestCase {
 		$policy = $this->createMock(NotificationChannelPolicy::class);
 		$policy->method('isChannelEnabled')->willReturn(true);
 
-		$sender = new TalkSender(httpClient: $clients, logger: $this->createMock(LoggerInterface::class), config: $config, channelPolicy: $policy);
+		$sender = new TalkSender(httpClient: $clients, logger: $this->createMock(LoggerInterface::class), host: new TalkHost(config: $config), channelPolicy: $policy);
 
 		$this->assertSame(TalkSender::OUTCOME_DISPATCHED, $sender->postAsBot('tok', 'Hallo'));
 	}

@@ -16,6 +16,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportTarget;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -39,7 +40,7 @@ final class TransparencyJudgeAndFiguresDirectTest extends TestCase {
 	private static function judge(array $row): array {
 		return TransparencyComplianceReport::judge(
 			$row,
-			new TransparencyReportRequest(registerRef: 'woo', schemaRef: '', year: 2026, fields: new TransparencyReportFields(), today: new DateTimeImmutable(self::TODAY))
+			new TransparencyReportRequest(target: new TransparencyReportTarget(registerRef: 'woo', schemaRef: ''), year: 2026, fields: new TransparencyReportFields(), today: new DateTimeImmutable(self::TODAY))
 		);
 	}//end judge()
 
@@ -149,10 +150,10 @@ final class TransparencyJudgeAndFiguresDirectTest extends TestCase {
 			yield self::row(null, null, ['@self' => ['id' => 'c', 'created' => null]]);
 		});
 
-		$set = (new TransparencyComplianceReport($reader))->documents(new TransparencyReportRequest('woo', 'doc', 2025, new TransparencyReportFields(), new DateTimeImmutable(self::TODAY)));
+		$set = (new TransparencyComplianceReport($reader))->documents(new TransparencyReportRequest(new TransparencyReportTarget('woo', 'doc'), 2025, new TransparencyReportFields(), new DateTimeImmutable(self::TODAY)));
 		$this->assertSame('woo', $set['register']);
 		$this->assertSame('31', $set['schema'], 'a schema without slug is named by id');
 		$this->assertSame(['a'], array_column($set['documents'], 'identifier'));
-		$this->assertSame([], (new TransparencyComplianceReport($reader))->documents(new TransparencyReportRequest('woo', 'doc', 2019, new TransparencyReportFields(), new DateTimeImmutable(self::TODAY)))['documents']);
+		$this->assertSame([], (new TransparencyComplianceReport($reader))->documents(new TransparencyReportRequest(new TransparencyReportTarget('woo', 'doc'), 2019, new TransparencyReportFields(), new DateTimeImmutable(self::TODAY)))['documents']);
 	}//end testDocumentsAreOneYearsJudgedRowsWithTheRegisterAndSchemaSlugs()
 }//end class
