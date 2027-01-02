@@ -76,4 +76,15 @@ final class SearchTrailControllerServices {
 	public function auditorGate(): AuditorOrAdminGate {
 		return new AuditorOrAdminGate(userSession: $this->userSession, groupManager: $this->groupManager, auditors: $this->auditorGroup);
 	}//end auditorGate()
+
+	/**
+	 * The gate that admits administrators only.
+	 *
+	 * @return AdministratorOnlyGate The gate.
+	 *
+	 * @spec openspec/specs/zoeken-filteren/spec.md#requirement-view-based-search-composition
+	 */
+	public function adminGate(): AdministratorOnlyGate {
+		return new AdministratorOnlyGate(userSession: $this->userSession, groupManager: $this->groupManager);
+	}//end adminGate()
 }//end class
