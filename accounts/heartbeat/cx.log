@@ -2511,3 +2511,6 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 - 2027-01-02T13:48:29Z cx-7 run-end 37m reason:other: review queue held (openregister#24432 and #24394 HOLD: required phpstan red on head, not red on main; nothing posted, unclaimed); story #23747 already built in #24634 (moved to in-review); story #23778 finished in two PRs stories:ConductionNL/openregister#23747,ConductionNL/openregister#23778
 2027-01-02T13:47:23Z cx-4 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T13:53:25Z cx-6 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T14:22:21Z cx-6 end ConductionNL/openregister#24625 conflict resolved by regenerating class-aliases.php, FIXED posted
+2027-01-02T14:22:21Z cx-6 end ConductionNL/openregister#23794 both classes under the phpmd method limit, pushed 1c0340d5, full suite and PR next run
+- 2027-01-02T14:22:21Z cx-6 run-end 60m reason:other: time used, story continues next run stories:ConductionNL/openregister#24625,ConductionNL/openregister#23794
