@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Merge;
 
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Service\WriteCause;
@@ -87,7 +88,7 @@ final class SavePathReferenceWriter implements ReferenceWriterInterface {
 	 * @throws NotAuthorizedException When the caller may not read or write the object.
 	 */
 	private function relink(ReferenceMove $move): bool {
-		$entity = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $move->objectUuid, _rbac: true, _multitenancy: true));
+		$entity = (new WriteCause())->asLookup(fn () => $this->objects->find(id: $move->objectUuid, access: ObjectAccess::Scoped));
 		if ($entity === null) {
 			return false;
 		}

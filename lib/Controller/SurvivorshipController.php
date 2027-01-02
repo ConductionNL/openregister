@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Service\Survivorship\MasterRecord;
 use OCA\OpenRegister\Service\Survivorship\SourceRecordResolverInterface;
 use OCA\OpenRegister\Service\WriteCause;
@@ -136,7 +137,7 @@ class SurvivorshipController extends Controller {
 	 */
 	public function sources(string $id): JSONResponse {
 		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id, _rbac: true, _multitenancy: true));
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id, access: ObjectAccess::Scoped));
 			if ($object === null) {
 				return $this->objectNotFound();
 			}
@@ -179,7 +180,7 @@ class SurvivorshipController extends Controller {
 		try {
 			// RBAC/tenant scoped read — an unreadable object never reaches the
 			// write path below.
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id, _rbac: true, _multitenancy: true));
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $id, access: ObjectAccess::Scoped));
 			if ($object === null) {
 				return $this->objectNotFound();
 			}

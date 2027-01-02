@@ -35,6 +35,7 @@ use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\SearchResultEntryFormatterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCP\IUser;
 use OCP\Search\IProvider;
 use OCP\Search\ISearchQuery;
@@ -307,7 +308,7 @@ abstract class AbstractSchemaSearchProvider implements IProvider {
 	 */
 	private function find(array $query): ?array {
 		try {
-			return $this->objectService->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
+			return $this->objectService->searchObjectsPaginated(query: $query, access: ObjectAccess::Scoped);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'[AbstractSchemaSearchProvider] Search failed for schema "{schema}", returning empty result: {error}',

@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Formats\UuidFormat;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
 
@@ -369,7 +370,7 @@ class NotificationTemplating implements NotificationTemplatingInterface {
 	 */
 	private function lookUpDisplayName(string $uuid): ?string {
 		try {
-			$related = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true));
+			$related = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, access: ObjectAccess::Scoped));
 			if ($related === null) {
 				return null;
 			}

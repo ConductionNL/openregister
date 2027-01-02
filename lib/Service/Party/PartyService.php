@@ -32,6 +32,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Kernel\Contracts\Core\RegisterSchemaCatalogInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
 
@@ -209,7 +210,7 @@ class PartyService implements TrustedPartyReaderInterface, PartySchemaCatalogueI
 		}
 
 		try {
-			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), _rbac: false, _multitenancy: false);
+			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), access: ObjectAccess::Unscoped);
 		} catch (Throwable) {
 			return null;
 		}

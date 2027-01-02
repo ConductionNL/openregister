@@ -33,6 +33,7 @@ use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Exception\EncryptedFieldFilterException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 
 /**
  * The page search of {@see ODataService::entitySet()}.
@@ -102,7 +103,7 @@ final class ODataPageSearch {
 		);
 
 		try {
-			return $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
+			return $this->objects->searchObjectsPaginated(query: $query, access: ObjectAccess::Scoped);
 		} catch (EncryptedFieldFilterException $e) {
 			throw ODataRefusal::badRequest(message: $e->getMessage());
 		}

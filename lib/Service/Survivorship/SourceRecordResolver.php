@@ -42,6 +42,7 @@ use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\RegisterMapperInterface;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Service\WriteCause;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -455,7 +456,7 @@ class SourceRecordResolver implements SourceRecordResolverInterface {
 	 */
 	private function resolveReference(string $uuid): ?array {
 		try {
-			$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
+			$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, access: ObjectAccess::Scoped));
 		} catch (Throwable) {
 			return null;
 		}

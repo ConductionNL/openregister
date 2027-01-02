@@ -86,7 +86,7 @@ final class JourneyRunStoreTest extends TestCase {
 		$entity = new ObjectEntity();
 		$entity->setObject(self::body('anonymous'));
 		$this->objects->expects($this->once())->method('find')
-			->with('journey-1', $this->callback(static fn ($options): bool => $options->audit === false), false, false)
+			->with('journey-1', $this->callback(static fn ($options): bool => $options->audit === false), true, true, \OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess::Unscoped)
 			->willReturn($entity);
 
 		$journey = $this->store()->resolve(journeyId: 'journey-1', signedIn: false);

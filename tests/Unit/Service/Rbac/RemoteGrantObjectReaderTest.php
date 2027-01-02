@@ -116,7 +116,7 @@ class RemoteGrantObjectReaderTest extends TestCase {
 		$this->shares->method('getShareByToken')->with('tok')->willReturn($this->share(permissions: 17));
 		$object = $this->liveObject();
 		$this->objects->expects($this->once())->method('find')
-			->with(self::UUID, $this->anything(), false, false)
+			->with(self::UUID, $this->anything(), true, true, \OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess::Unscoped)
 			->willReturn($object);
 		$this->projection->expects($this->once())->method('publish')->with($object)
 			->willReturn(['id' => self::UUID, 'title' => 'Nota']);

@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Service\Merge;
 
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\PropertyAuthorization;
 use DateInterval;
 use DateTimeImmutable;
@@ -1445,7 +1446,7 @@ class MergeService implements ObjectMergerInterface {
 	 * @return ObjectEntity|null The object.
 	 */
 	private function findForWrite(string $uuid): ?ObjectEntity {
-		return (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
+		return (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, access: ObjectAccess::Scoped));
 
 	}//end findForWrite()
 
@@ -1637,7 +1638,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function restoreSourceLink(string $sourceUuid, $link): void {
 		try {
-			$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $sourceUuid, _rbac: true, _multitenancy: true));
+			$entity = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $sourceUuid, access: ObjectAccess::Scoped));
 			if ($entity === null) {
 				return;
 			}
@@ -2197,7 +2198,7 @@ class MergeService implements ObjectMergerInterface {
 	 */
 	private function loadReadable(string $uuid): ObjectEntity {
 		try {
-			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, _rbac: true, _multitenancy: true));
+			$object = (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $uuid, access: ObjectAccess::Scoped));
 		} catch (Throwable $e) {
 			throw new RuntimeException(sprintf('Object "%s" is not readable: %s', $uuid, $e->getMessage()));
 		}

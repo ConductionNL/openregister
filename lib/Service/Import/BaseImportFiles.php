@@ -24,6 +24,7 @@ namespace OCA\OpenRegister\Service\Import;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectFileWriterInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\UploadMalwareCheckInterface;
 use OCA\OpenRegister\Kernel\Contracts\UrlFileFetchInterface;
 use RuntimeException;
@@ -215,7 +216,7 @@ class BaseImportFiles {
 	private function scanAndWrite(string $uuid, array $upload): void {
 		$scanner = $this->scanner();
 		$verdict = $scanner->scanBytes(fileName: $upload['name'], bytes: $upload['bytes']);
-		$object  = $this->objects->findSilent(id: $uuid, _rbac: false, _multitenancy: false);
+		$object  = $this->objects->findSilent(id: $uuid, access: ObjectAccess::Unscoped);
 		$stored  = $this->files->writeObjectFile(object: $object, fileName: $upload['name'], content: $upload['bytes']);
 		$scanner->record(fileId: (int) $stored->getId(), verdict: $verdict);
 	}//end scanAndWrite()

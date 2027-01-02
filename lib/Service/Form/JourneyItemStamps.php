@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Form;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use Throwable;
 
@@ -103,7 +104,7 @@ final class JourneyItemStamps {
 	 */
 	private function exists(string $uuid): bool {
 		try {
-			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(audit: false), _rbac: false, _multitenancy: false) !== null;
+			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(audit: false), access: ObjectAccess::Unscoped) !== null;
 		} catch (Throwable) {
 			return false;
 		}

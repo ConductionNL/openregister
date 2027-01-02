@@ -39,6 +39,7 @@ use OCA\OpenRegister\Db\Schema;
 use OCA\OpenRegister\Db\SchemaMapperInterface;
 use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Service\Schemas\SchemaRefInRegister;
 
 /**
@@ -166,7 +167,7 @@ class ReportRowReader {
 			schema: $scope['schema']->getId()
 		);
 
-		return $this->objects->searchObjectsPaginated(query: $query, _rbac: true, _multitenancy: true);
+		return $this->objects->searchObjectsPaginated(query: $query, access: ObjectAccess::Scoped);
 	}//end page()
 
 	/**

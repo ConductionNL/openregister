@@ -26,6 +26,7 @@ use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkReaderInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCP\Constants;
 use OCP\Share\IManager;
@@ -197,7 +198,7 @@ class RemoteGrantObjectReader {
 		// and a remote principal has no session or organisation here to judge.
 		$object = null;
 		try {
-			$object = $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), _rbac: false, _multitenancy: false);
+			$object = $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), access: ObjectAccess::Unscoped);
 		} catch (Throwable) {
 			// Gone or unreadable: the same null as every other refusal.
 		}

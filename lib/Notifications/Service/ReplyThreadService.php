@@ -29,6 +29,7 @@ namespace OCA\OpenRegister\Notifications\Service;
 use OCA\OpenRegister\Contract\ReplyThreadResolutionInterface;
 use OCA\OpenRegister\Db\EmailLink\EmailLinkMessageIdsInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Notifications\Service\Notification\ReplyThreadResolver;
 use Throwable;
@@ -146,7 +147,7 @@ class ReplyThreadService implements ReplyThreadResolutionInterface {
 	 */
 	private function mayRead(string $uuid): bool {
 		try {
-			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), _rbac: true, _multitenancy: true) !== null;
+			return $this->objects->find(id: $uuid, options: new ObjectFindOptions(render: false, audit: false), access: ObjectAccess::Scoped) !== null;
 		} catch (Throwable) {
 			return false;
 		}

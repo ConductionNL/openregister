@@ -31,6 +31,7 @@ use Closure;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
+use OCA\OpenRegister\Kernel\Contracts\Objects\ObjectAccess;
 use OCA\OpenRegister\Notifications\Db\DuplicateDispatchException;
 use OCA\OpenRegister\Notifications\Db\NotificationDispatchLogMapper;
 use OCA\OpenRegister\Notifications\Db\HistoryDelivery;
@@ -293,7 +294,7 @@ class AnnotationNotificationDispatcher implements NotificationRuleDispatcherInte
 			return null;
 		}
 
-		return fn (string $lookup): ?ObjectEntity => (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $lookup, _rbac: true));
+		return fn (string $lookup): ?ObjectEntity => (new WriteCause())->asLookup(fn () => $this->objectService->find(id: $lookup, access: ObjectAccess::Scoped));
 	}//end objectReader()
 
 	/**
