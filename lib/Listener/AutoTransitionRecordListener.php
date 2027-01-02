@@ -143,7 +143,8 @@ class AutoTransitionRecordListener implements IEventListener {
 		}
 
 		try {
-			$schema = $this->schemaMapper->find($schemaRef, _multitenancy: false);
+			// System read: the definition serves this step's own work (register-schema-read-rbac).
+			$schema = $this->schemaMapper->find($schemaRef, _rbac: false, _multitenancy: false);
 		} catch (Throwable $e) {
 			return false;
 		}
