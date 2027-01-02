@@ -76,6 +76,24 @@ class IntegrationLinkTableMigrationsTest extends TestCase {
 	private array $duplicates = [];
 
 	/**
+	 * The step, its table, the create columns and indexes and the unique index.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: string, 2: list<string>, 3: list<string>, 4: string}>
+	 */
+	public static function stepsOnCreate(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 5), self::steps());
+	}//end stepsOnCreate()
+
+	/**
+	 * The step, its table and the columns and indexes it creates.
+	 *
+	 * @return array<string, array{0: class-string<SimpleMigrationStep>, 1: string, 2: list<string>, 3: list<string>}>
+	 */
+	public static function stepsUpToIndexes(): array {
+		return array_map(static fn (array $step): array => array_slice($step, 0, 4), self::steps());
+	}//end stepsUpToIndexes()
+
+	/**
 	 * Per step: class, table, columns on create (in order), indexes on create, the unique index,
 	 * columns an older table may lack (in order), indexes an older table may lack.
 	 *
@@ -226,7 +244,7 @@ class IntegrationLinkTableMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepsOnCreate')]
 	public function testAFreshInstallCreatesTheWholeTable(string $class, string $table, array $columns, array $indexes, string $unique): void {
 		$schema = $this->runStep($class);
 
@@ -290,7 +308,7 @@ class IntegrationLinkTableMigrationsTest extends TestCase {
 	 *
 	 * @spec openspec/specs/nextcloud-entity-relations/spec.md
 	 */
-	#[DataProvider('steps')]
+	#[DataProvider('stepsUpToIndexes')]
 	public function testACurrentTableIsLeftAlone(string $class, string $table, array $columns, array $indexes): void {
 		$this->tables[$table] = ['columns' => $columns, 'indexes' => $indexes, 'unique' => [], 'primary' => ['id']];
 

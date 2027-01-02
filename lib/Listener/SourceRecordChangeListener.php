@@ -489,7 +489,8 @@ class SourceRecordChangeListener implements IEventListener {
 		$schema = null;
 		if ($ref !== '') {
 			try {
-				$schema = $this->services->schemaMapper->find($ref, _multitenancy: false);
+				// System read: the definition serves this step's own work (register-schema-read-rbac).
+				$schema = $this->services->schemaMapper->find($ref, _rbac: false, _multitenancy: false);
 			} catch (Throwable) {
 				$schema = null;
 			}

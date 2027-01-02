@@ -416,7 +416,7 @@ class SurvivorshipRecomputeListener implements IEventListener {
 		try {
 			return match ($ref) {
 				'' => null,
-				default => $this->schemaMapper->find($ref, _multitenancy: false),
+				default => $this->schemaMapper->find($ref, _rbac: false, _multitenancy: false),
 			};
 		} catch (Throwable) {
 			return null;
