@@ -141,6 +141,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicSequentialOrder;
 use OCA\OpenRegister\Db\MagicMapper\MagicStatisticsHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableCache;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableHandler;
+use OCA\OpenRegister\Db\MagicMapper\MagicTableHandlerOptions;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableSql;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableIndexRun;
@@ -1028,9 +1029,11 @@ class MagicMapper extends AbstractObjectMapper implements
 			sql: $this->tableSql(),
 			appConfig: $this->appConfig,
 			magicMapper: $this,
-			metadataColumns: $this->slots()->metadataColumnHealer,
-			catalogue: $this->catalogue(),
-			buildLocks: fn (): ?IMemcache => $this->buildLocks()
+			options: new MagicTableHandlerOptions(
+				metadataColumns: $this->slots()->metadataColumnHealer,
+				catalogue: $this->catalogue(),
+				buildLocks: fn (): ?IMemcache => $this->buildLocks()
+			)
 		);
 	}//end initializeTableHandler()
 
