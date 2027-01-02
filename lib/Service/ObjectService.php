@@ -4693,13 +4693,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
 
         if ($failure instanceof OcpDoesNotExistException) {
             // No stored object yet: let SaveObject handle the creation.
-            $this->logger->debug(
-                message: '[ObjectService] Folder binding not re-validated, object not loadable',
-                context: [
-                    'uuid' => $uuid,
-                    'exception' => $failure->getMessage(),
-                ]
-            );
+            $this->logFolderBindingSkipped(failure: $failure, uuid: $uuid);
             return;
         }
 
@@ -4710,6 +4704,25 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         );
         throw new FolderAccessDeniedException(attemptedFolderId: '', previous: $failure);
     }//end handleFolderBindingFailure()
+
+    /**
+     * Log that the folder binding was not re-checked because the object cannot be loaded yet.
+     *
+     * @param OcpDoesNotExistException $failure Why the object could not be loaded.
+     * @param string                   $uuid    The object identifier.
+     *
+     * @return void
+     */
+    private function logFolderBindingSkipped(OcpDoesNotExistException $failure, string $uuid): void
+    {
+        $this->logger->debug(
+            message: '[ObjectService] Folder binding not re-validated, object not loadable',
+            context: [
+                'uuid' => $uuid,
+                'exception' => $failure->getMessage(),
+            ]
+        );
+    }//end logFolderBindingSkipped()
 
     /**
      * Look up a stored object and check its folder binding, when it has one.
@@ -5289,6 +5302,21 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             throw new NotAuthorizedException(message: 'You may not delete this object.');
         }
 
+        $this->checkDeletePermission(request: $request, row: $row);
+
+        (new WritePhaseProbe())->stamp('del.permitted');
+    }//end assertMayDeleteRow()
+
+    /**
+     * Ask the permission handler whether the acting user may delete this row.
+     *
+     * @param ObjectDeleteRequest $request The delete request; its acting user and RBAC flag apply.
+     * @param ObjectEntity        $row     The stored row.
+     *
+     * @return void
+     */
+    private function checkDeletePermission(ObjectDeleteRequest $request, ObjectEntity $row): void
+    {
         $this->permissionHandler->checkPermission(
             schema: $this->currentSchema,
             action: 'delete',
@@ -5299,9 +5327,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             ),
             _rbac: $request->rbac
         );
-
-        (new WritePhaseProbe())->stamp('del.permitted');
-    }//end assertMayDeleteRow()
+    }//end checkDeletePermission()
 
     /**
      * Find the row to delete and settle the scope from it.
