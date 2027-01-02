@@ -1,4 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T02:55:25Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T03:54:04Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
 ConductionNL/openregister#22684	1c2a901620431cad83201c71395b713fcb723e6a	-	2026-12-30	feature/test-coverage<-feature/17037/cov-object-read-options	test(object-read): ObjectReadOptions reads the render options and the caller's s	review
-ConductionNL/design-system#1685	9870ba27be9d2ecbd377d144d3b4e755ecce0d3c	-	2027-01-02	main<-feature/1662/op-runtime-role-colours	refactor(screens): the hours calendar's role colours follow the token set	review
-ConductionNL/design-system#1686	70f40c924332c3e6ce5b192a38300237719939d7	-	2027-01-02	main<-feature/1662/op-agile-slice-1	refactor(screens): the agile work-type and label colours follow the token set	review
+ConductionNL/filinq#3608	547cb1ecb08a342c7163975a42f5bc64434c8b69	-	2027-01-02	feature/test-coverage<-feature/3572/spec-drift	docs(spec): settle the five scenarios where spec and code disagree	review
+ConductionNL/launchpad#5417	c260d5f20d1f4b4bbe8a7aa32cf21a2e9e8f1f1b	-	2027-01-02	feature/test-coverage<-feature/5373/cov-demo-data-showcases	test(demo): four demo-data-showcases scenarios say where they are proven	review
