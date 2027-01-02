@@ -2766,3 +2766,6 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 - 2027-01-02T02:47:34Z rc-7 note: kept working after the run-end line until about 02:49Z (decidiq#3264 template shape recorded on the story); no further pushes
 2027-01-02T02:50:33Z rc-4 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T03:10:46Z rc-7 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T03:42:07Z rc-7 end ConductionNL/buildiq#2972 fixed store page main search (mainSearch false, nc-vue dev.98), gate-69 ratchet (Forms is a dashboard widget), Forms category filter; CHANGES for three stale gallery e2e specs
+2027-01-02T03:42:07Z rc-7 end ConductionNL/openregister#20975 measured: old resolver decoded, old codec stored raw, so repair is needed; progress comment, claim kept
+- 2027-01-02T03:42:07Z rc-7 run-end 37m reason:other: next step (repair step in openregister) does not fit the minutes left, progress comment posted stories:ConductionNL/buildiq#2972,ConductionNL/openregister#20975
