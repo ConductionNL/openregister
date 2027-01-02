@@ -2536,3 +2536,5 @@ pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PA
 2027-01-02T14:25:32Z cx-4 end ConductionNL/openregister#23796 PR #24670 into feature/refactoring (ErrorMessageTranslationMiddleware, DashboardService split)
 2027-01-02T14:25:32Z cx-4 end ConductionNL/openregister#23799 PR #24671 into feature/refactoring (GitHubArchiveExtractor, ListenerDeferralService split)
 - 2027-01-02T14:25:32Z cx-4 run-end 40m reason:other: queue left only medium/large reviews (openregister#24654 253 lines, #21752, #20382) that need more than the 5 minutes left; 3 stories built to PR this run stories:ConductionNL/openregister#23791,ConductionNL/openregister#23796,ConductionNL/openregister#23799
+2027-01-02T14:26:21Z cx-1 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T14:40:43Z cx-3 start pat-check cx as=codyx-conduction expected=codyx-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes

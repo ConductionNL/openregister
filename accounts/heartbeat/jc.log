@@ -3092,4 +3092,7 @@ pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present
 2027-01-02T14:07:58Z jc-7 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T14:14:57Z jc-8 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
 2027-01-02T14:25:37Z jc-1 start pat-check jc as=juanclaude-conduction verdict=NO-GRAPHQL config skill:yes reviewskill:yes
+2027-01-02T14:37:19Z jc-1 end ConductionNL/portaliq#6467,#6472 ConductionNL/pipelinq#7289,#7291 approved; openregister#24655 HOLD (Hydra Gates red on head, unclaimed); openregister#24661 unclaimed after auto mode refused the facts/render call (I had marked gates as ran without running them)
+2027-01-02T14:37:19Z jc-1 run-end 15m reason:other: auto mode refused one review-render call (not retried); 4 reviews posted
 2027-01-02T14:34:41Z jc-2 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present graphql=blocked write=WRITE config skill:yes reviewskill:yes
+2027-01-02T14:42:24Z jc-3 start pat-check jc as=juanclaude-conduction expected=juanclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:yes
