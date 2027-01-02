@@ -92,6 +92,7 @@ use OCA\OpenRegister\Service\Object\ObjectFindRequest;
 use OCA\OpenRegister\Service\Object\ObjectFindScope;
 use OCA\OpenRegister\Service\Object\ReadScope;
 use OCA\OpenRegister\Service\Object\ObjectSaveRun;
+use OCA\OpenRegister\Service\Object\SaveTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Service\Object\SchemaRevalidation;
 use OCA\OpenRegister\Kernel\Contracts\Value\BulkBatchDefaults;
@@ -2878,9 +2879,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
         (new WritePhaseProbe())->mark('pc:permissions.check');
 
         $run->options['failIfExists'] = $this->guardWriteTarget(
-            uuid: $run->uuid,
-            failIfExists: $run->options['failIfExists'],
-            stored: $run->stored
+            target: new SaveTarget(uuid: $run->uuid, stored: $run->stored),
+            failIfExists: $run->options['failIfExists']
         );
 
         // A null identifier here is what tells a create from a user-provided UUID.
@@ -3069,9 +3069,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * way down so a concurrent insert of the same uuid loses at the `_uuid`
      * unique constraint with a 409 instead of being applied as an update.
      *
-     * @param string|null $uuid         The uuid being written, or null for a create.
-     * @param bool        $failIfExists Whether the caller asked for an insert-only write.
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param SaveTarget $target       The uuid being written (null for a create) and the row the permission check found, if any.
+     * @param bool       $failIfExists Whether the caller asked for an insert-only write.
      *
      * @return bool Whether the write must insert only.
      *
@@ -3079,21 +3078,21 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/object-lifecycle/spec.md
      */
-    private function guardWriteTarget(?string $uuid, bool $failIfExists, ?ObjectEntity $stored=null): bool
+    private function guardWriteTarget(SaveTarget $target, bool $failIfExists): bool
     {
-        if ($uuid === null) {
+        if ($target->uuid === null) {
             $this->rejectIfViewBacked(operation: 'create');
             return $failIfExists;
         }
 
         $this->rejectIfViewBacked(operation: 'update');
-        $this->rejectIfTransferred(uuid: $uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $stored);
+        $this->rejectIfTransferred(uuid: $target->uuid, access: new AccessFlags(rbac: true, multitenancy: true), stored: $target->stored);
         $appendOnly = $this->appendOnlySchema();
         if ($appendOnly === null) {
             return $failIfExists;
         }
 
-        $this->rejectIfAppendOnlyTargetExists(appendOnly: $appendOnly, uuid: $uuid, stored: $stored);
+        $this->rejectIfAppendOnlyTargetExists(appendOnly: $appendOnly, target: $target);
 
         return true;
     }//end guardWriteTarget()
@@ -3101,17 +3100,16 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
     /**
      * Refuse an update of an object that already exists in an append-only schema.
      *
-     * @param Schema            $appendOnly The append-only schema the write targets
-     * @param string            $uuid       The object being written
-     * @param ObjectEntity|null $stored     The already loaded object, when the caller has it
+     * @param Schema     $appendOnly The append-only schema the write targets
+     * @param SaveTarget $target     The object being written (its uuid is set) and the already loaded object, when the caller has it
      *
      * @return void
      *
      * @throws AppendOnlyException When the target already exists
      */
-    private function rejectIfAppendOnlyTargetExists(Schema $appendOnly, string $uuid, ?ObjectEntity $stored=null): void
+    private function rejectIfAppendOnlyTargetExists(Schema $appendOnly, SaveTarget $target): void
     {
-        if ($this->appendOnlyTargetExists(uuid: $uuid, stored: $stored) === true) {
+        if ($this->appendOnlyTargetExists(uuid: (string) $target->uuid, stored: $target->stored) === true) {
             throw new AppendOnlyException(
                 schemaIdentifier: ($appendOnly->getSlug() ?? (string) $appendOnly->getId()),
                 operation: 'update'
@@ -3329,7 +3327,7 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             $updateUuid = null;
         }
 
-        $this->validateObjectIfRequired(object: $object, uuid: $updateUuid, stored: ($write['stored'] ?? null));
+        $this->validateObjectIfRequired(object: $object, target: new SaveTarget(uuid: $updateUuid, stored: ($write['stored'] ?? null)));
         (new WritePhaseProbe())->mark('validate');
 
         $this->enforceReadOnlyOnUpdate(object: $object, uuid: $write['uuid'], stored: ($write['stored'] ?? null));
@@ -4107,9 +4105,8 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      * it may miss required properties, so `required` is excused, but a wrong
      * type, format or enum value is always refused.
      *
-     * @param array       $object Object data to validate
-     * @param string|null $uuid   The object's uuid on an update, null on a create
-     * @param ObjectEntity|null $stored The row the permission check of this save found, if any.
+     * @param array      $object Object data to validate
+     * @param SaveTarget $target The object's uuid on an update (null on a create) and the row the permission check found, if any.
      *
      * @return void
      *
@@ -4117,12 +4114,12 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
      *
      * @spec openspec/specs/form-destination/spec.md#requirement-an-object-must-be-able-to-carry-the-explicit-lifecycle-status-draft
      */
-    private function validateObjectIfRequired(array $object, ?string $uuid=null, ?ObjectEntity $stored=null): void
+    private function validateObjectIfRequired(array $object, SaveTarget $target): void
     {
         $schema = $this->schemaToValidateAgainst();
 
         $draftPolicy = new DraftStatusPolicy();
-        $existing    = $this->existingForDraftCheck(object: $object, uuid: $uuid, stored: $stored);
+        $existing    = $this->existingForDraftCheck(object: $object, uuid: $target->uuid, stored: $target->stored);
         $isDraft     = $draftPolicy->isDraftWrite(object: $object, existing: $existing);
 
         if ($schema->getHardValidation() !== true && $isDraft === false) {

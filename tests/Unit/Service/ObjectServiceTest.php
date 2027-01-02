@@ -92,6 +92,7 @@ use OCA\OpenRegister\Tests\Unit\Service\Object\Support\SaveObjectArgs;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Tests\Unit\Service\Object\Support\ObjectServiceFactory;
+use OCA\OpenRegister\Service\Object\SaveTarget;
 
 /**
  * Comprehensive unit tests for ObjectService.
@@ -2386,7 +2387,7 @@ class ObjectServiceTest extends TestCase {
 		// validateHandler should not be called.
 		$this->validateHandler->expects($this->never())->method('validateObject');
 
-		$this->invokePrivate('validateObjectIfRequired', [['name' => 'Test']]);
+		$this->invokePrivate('validateObjectIfRequired', [['name' => 'Test'], new SaveTarget()]);
 	}
 
 	/**
@@ -2406,7 +2407,7 @@ class ObjectServiceTest extends TestCase {
 			->willReturn($validResult);
 
 		// Should not throw.
-		$this->invokePrivate('validateObjectIfRequired', [['name' => 'Test']]);
+		$this->invokePrivate('validateObjectIfRequired', [['name' => 'Test'], new SaveTarget()]);
 	}
 
 	/**
@@ -2427,7 +2428,7 @@ class ObjectServiceTest extends TestCase {
 
 		$this->expectException(\OCA\OpenRegister\Exception\ValidationException::class);
 
-		$this->invokePrivate('validateObjectIfRequired', [[]]);
+		$this->invokePrivate('validateObjectIfRequired', [[], new SaveTarget()]);
 	}
 
 	// ── 55e. getFacetableFields delegation ───────────────────────────────

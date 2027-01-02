@@ -2020,6 +2020,7 @@ Service/Configuration/RegisterSchemaLinks.php,144,Service,Configuration,Configur
 Service/Configuration/RegisterScopedSchemaIds.php,224,Service,Configuration,Configuration/Service/Configuration/RegisterScopedSchemaIds.php,0,,Configuration
 Service/FieldEncryptionKeyRing.php,,Service,,,,,Core
 Service/Object/ExpiredDraftLister.php,267,Service,Service,Service/Object/ExpiredDraftLister.php,0,,Core
+Service/Object/SaveTarget.php,,Service,,,,,Core
 Service/Object/FacetBucketSum.php,113,Service,Service,Service/Object/FacetBucketSum.php,0,,Core
 Service/Object/ObjectActivityAudit.php,,Service,,,,,Core
 Service/Object/DeferredFileAccess.php,,Service,,,,,Core
