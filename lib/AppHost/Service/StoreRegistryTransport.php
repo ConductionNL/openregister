@@ -269,7 +269,7 @@ final class StoreRegistryTransport {
 	public function fetchRemote(StoreDescriptor $descriptor, array $params): array {
 		$response = $this->send(descriptor: $descriptor, call: new RegistryCall(method: 'GET', options: ['query' => $params]));
 		if ($response === null) {
-			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
+			return ['outcome' => StoreOutcome::UNREACHABLE, 'results' => []];
 		}
 
 		$status = $response->getStatusCode();
@@ -277,7 +277,7 @@ final class StoreRegistryTransport {
 			$this->logger->warning(
 				'AppHost store (' . $descriptor->appId . '): registry returned HTTP ' . $status
 			);
-			return ['outcome' => GenericStoreService::OUTCOME_UNREACHABLE, 'results' => []];
+			return ['outcome' => StoreOutcome::UNREACHABLE, 'results' => []];
 		}
 
 		return $this->decodeBody(descriptor: $descriptor, body: (string)$response->getBody());
@@ -301,10 +301,10 @@ final class StoreRegistryTransport {
 			$this->logger->warning(
 				'AppHost store (' . $descriptor->appId . '): registry returned an unparseable body'
 			);
-			return ['outcome' => GenericStoreService::OUTCOME_INVALID, 'results' => []];
+			return ['outcome' => StoreOutcome::INVALID, 'results' => []];
 		}
 
-		return ['outcome' => GenericStoreService::OUTCOME_OK, 'results' => self::resultsOf(decoded: $decoded)];
+		return ['outcome' => StoreOutcome::OK, 'results' => self::resultsOf(decoded: $decoded)];
 	}//end decodeBody()
 
 	/**

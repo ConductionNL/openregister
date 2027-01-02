@@ -47,7 +47,7 @@ use OCA\OpenRegister\AppHost\Controller\Support\GenericStoreControllerServices;
 use OCA\OpenRegister\AppHost\Controller\Support\ResolvedStoreItem;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchFallback;
 use OCA\OpenRegister\AppHost\Controller\Support\StoreSearchKinds;
-use OCA\OpenRegister\AppHost\Service\GenericStoreService;
+use OCA\OpenRegister\AppHost\Service\StoreOutcome;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
 use OCA\OpenRegister\AppHost\Service\StoreListing;
 use OCA\OpenRegister\AppHost\Service\StoreSearch;
@@ -140,7 +140,7 @@ class GenericStoreController extends Controller {
 			// The app aliased the route but declared no `store` block. Report
 			// not_configured rather than 404: the page then renders its
 			// (empty) built-in list instead of reading as a broken endpoint.
-			return (new StoreSearchFallback())->answer(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED, store: null);
+			return (new StoreSearchFallback())->answer(outcome: StoreOutcome::NOT_CONFIGURED, store: null);
 		}
 
 		return $this->searchOrFallback(store: $store);
@@ -163,7 +163,7 @@ class GenericStoreController extends Controller {
 				message: sprintf('[AppHost\\Store] search failed for %s: %s', $this->appName, $e->getMessage()),
 				context: ['file' => __FILE__, 'line' => __LINE__]
 			);
-			return (new StoreSearchFallback())->answer(outcome: GenericStoreService::OUTCOME_UNREACHABLE, store: $store);
+			return (new StoreSearchFallback())->answer(outcome: StoreOutcome::UNREACHABLE, store: $store);
 		}
 
 		return $this->searchAnswer(store: $store, result: $result);
@@ -559,7 +559,7 @@ class GenericStoreController extends Controller {
 	 */
 	private function publishAs(StoreManifest $store, IUser $user): JSONResponse {
 		if ($store->enabled === false) {
-			return self::publishAnswer(outcome: GenericStoreService::OUTCOME_NOT_CONFIGURED, status: Http::STATUS_OK);
+			return self::publishAnswer(outcome: StoreOutcome::NOT_CONFIGURED, status: Http::STATUS_OK);
 		}
 
 		$descriptor = $this->descriptor(store: $store);
@@ -569,7 +569,7 @@ class GenericStoreController extends Controller {
 
 		$item = $this->request->getParam('item');
 		if (is_array($item) === false) {
-			return self::publishAnswer(outcome: GenericStoreService::OUTCOME_NOT_PUBLISHABLE, status: Http::STATUS_BAD_REQUEST);
+			return self::publishAnswer(outcome: StoreOutcome::NOT_PUBLISHABLE, status: Http::STATUS_BAD_REQUEST);
 		}
 
 		$published = $this->services->sources->storeService->publish(descriptor: $descriptor, payload: $item);

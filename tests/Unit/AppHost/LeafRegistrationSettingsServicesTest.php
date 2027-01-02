@@ -26,12 +26,18 @@ class LeafRegistrationSettingsServicesTest extends TestCase {
 			[
 				'OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsService',
 				'OCA\\PetStoreFixture\\Service\\SettingsService',
+				'OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsServiceInterface',
 			],
 			$context->services
 		);
 		$this->assertSame(
 			$context->factories['OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsService'],
 			$context->factories['OCA\\PetStoreFixture\\Service\\SettingsService']
+		);
+		$this->assertSame(
+			$context->factories['OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsService'],
+			$context->factories['OCA\\OpenRegister\\AppHost\\Service\\AppHostSettingsServiceInterface'],
+			'The generic controllers type against the contract, so it resolves to the same app-scoped service'
 		);
 		$this->assertNotContains('OCA\\PetStoreFixture\\Service\\ActionAuthService', $context->services);
 	}//end testOnlyTheSettingsServiceIsRegisteredUnderBothNames()

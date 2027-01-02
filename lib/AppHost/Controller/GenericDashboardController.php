@@ -32,7 +32,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\AppHost\Controller;
 
-use OCA\OpenRegister\AppHost\Service\AppHostSettingsService;
+use OCA\OpenRegister\AppHost\Service\AppHostSettingsServiceInterface;
 use OCA\OpenRegister\AppHost\Service\PublicPageResolver;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -68,14 +68,14 @@ class GenericDashboardController extends Controller {
 	 * @param IRequest $request HTTP request.
 	 * @param PublicPageResolver|null $publicPages Decides which paths open without a session.
 	 * @param IInitialState|null $initialState The leaf app's initial state, for the public flag and the feature toggles.
-	 * @param AppHostSettingsService|null $settings The leaf app's settings plane, for its merged feature toggles.
+	 * @param AppHostSettingsServiceInterface|null $settings The leaf app's settings plane, for its merged feature toggles.
 	 */
 	public function __construct(
 		string $appName,
 		IRequest $request,
 		private readonly ?PublicPageResolver $publicPages = null,
 		private readonly ?IInitialState $initialState = null,
-		private readonly ?AppHostSettingsService $settings = null,
+		private readonly ?AppHostSettingsServiceInterface $settings = null,
 	) {
 		parent::__construct(appName: $appName, request: $request);
 	}//end __construct()

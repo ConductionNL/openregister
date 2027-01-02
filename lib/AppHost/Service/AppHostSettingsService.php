@@ -50,7 +50,7 @@ use Throwable;
  *
  * @spec openspec/specs/apphost-boilerplate/spec.md
  */
-class AppHostSettingsService {
+class AppHostSettingsService implements AppHostSettingsServiceInterface {
 	/**
 	 * Default configuration keys managed for an AppHost leaf app.
 	 *
