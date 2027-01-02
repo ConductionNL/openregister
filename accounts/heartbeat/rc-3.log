@@ -941,3 +941,4 @@ pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=prese
 2027-01-02T13:13:54Z rc-3 end ConductionNL/pipelinq#6977 one clone pair slice (ticket backfill batch walk), PR pipelinq#7271 into feature/refactoring, Refs
 2027-01-02T13:13:54Z rc-3 end ConductionNL/portaliq#6426 closed: Hydra Gates already green on the promotion head
 - 2027-01-02T13:13:54Z rc-3 run-end 38m reason:other: review queue blocked (required checks pending or red, review script does not recognise feature/promote snapshot heads) and the time was used on stories; reviews posted: openregister#24608, integriq#6342; PRs fixed: humaniq#2323, shillinq#5582 stories:ConductionNL/opencatalogi#4225,ConductionNL/pipelinq#6977,ConductionNL/portaliq#6426
+2027-01-02T14:43:33Z rc-3 start pat-check rc as=Rubenclaude-conduction expected=Rubenclaude-conduction pat=present source=PAT type=fine-grained graphql=blocked write=WRITE verdict=NO-GRAPHQL config skill:yes reviewskill:no
