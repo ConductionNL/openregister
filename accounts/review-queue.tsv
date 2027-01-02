@@ -1,2 +1,4 @@
-# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T00:53:27Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
-ConductionNL/opencatalogi#4242	08eae2733b3a3c5144b37b915bfa9290952850fc	-	2027-01-02	feature/test-coverage<-feature/4222/cov-woo-transparency	test(woo): three woo-transparency scenarios name the tests that cover them	review
+# Unreviewed PRs whose checks are green, and (kind conflict) PRs that conflict with their base, at 2027-01-02T01:24:40Z: ref, head, author worker, created, base<-head, title, kind. Rewritten by review-queue.py refresh.
+ConductionNL/filinq#3598	2ce9f8293c120573a7e972d2a1d757cc50c1b552	-	2027-01-02	feature/test-coverage<-feature/3524/cov-inbound-scan-words	docs(spec): a scan found by its words names the test of its text layer (slice of	review
+ConductionNL/filinq#3599	d97bc1029fc260400418ae77823dffa00d6e6978	-	2027-01-02	feature/test-coverage<-feature/3524/cov-grondslag-proposal	test(intake): one inbound scenario names its unit tests (slice of #3524)	review
+ConductionNL/launchpad#5406	4b974312222a65745f9a1502741d8abcc7465e58	-	2027-01-02	feature/test-coverage<-feature/5376/cov-case-without-deadline	test(demo-data-showcases): a case without a deadline names its seed test (slice 	review
