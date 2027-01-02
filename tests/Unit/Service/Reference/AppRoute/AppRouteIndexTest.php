@@ -226,4 +226,23 @@ final class AppRouteIndexTest extends TestCase {
 
 		self::assertSame([], AppRouteIndex::fromManifest(appId: 'x', manifest: $manifest)->routes);
 	}//end testMalformedManifestYieldsNoRoutes()
+
+	/**
+	 * A static page declared after a detail page is not shadowed by the detail page's identifier.
+	 *
+	 * @return void
+	 */
+	public function testAStaticPageWinsOverALaterDeclaredDetailPage(): void {
+		$manifest = [
+			'pages' => [
+				['id' => 'Case', 'type' => 'detail', 'route' => '/cases/:id', 'config' => ['register' => 'x', 'schema' => 'case']],
+				['id' => 'NewCase', 'type' => 'custom', 'route' => '/cases/new'],
+			],
+		];
+		$index    = AppRouteIndex::fromManifest(appId: 'x', manifest: $manifest);
+
+		self::assertSame('NewCase', $index->match('/apps/x/cases/new')?->route->pageId);
+		self::assertFalse((bool)$index->match('/apps/x/cases/new')?->isObject());
+		self::assertSame('7', $index->match('/apps/x/cases/7')?->identifier);
+	}//end testAStaticPageWinsOverALaterDeclaredDetailPage()
 }//end class
