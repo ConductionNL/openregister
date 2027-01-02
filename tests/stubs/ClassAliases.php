@@ -81,6 +81,11 @@ namespace OCA\OpenRegister\Service {
 	}
 }
 
+namespace OCA\OpenRegister\Service {
+	interface BookmarkLinkServiceInterface extends \OCA\OpenRegister\Kernel\Contracts\Integrations\BookmarkLinkServiceInterface {
+	}
+}
+
 namespace OCA\OpenRegister\Service\Configuration {
 	interface DescriptorConfigIdsInterface extends \OCA\OpenRegister\Kernel\Contracts\Configuration\DescriptorConfigIdsInterface {
 	}

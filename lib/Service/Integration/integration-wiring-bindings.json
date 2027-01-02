@@ -42,7 +42,7 @@
     "OCA\\OpenRegister\\Kernel\\Contracts\\RequestMetricsInterface": "OCA\\OpenRegister\\Service\\Observability\\RequestMetricsRecorder",
     "OCA\\OpenRegister\\Service\\AnalyticsLinkServiceInterface": "OCA\\OpenRegister\\Service\\AnalyticsLinkService",
     "OCA\\OpenRegister\\Service\\ShareLinkServiceInterface": "OCA\\OpenRegister\\Service\\ShareLinkService",
-    "OCA\\OpenRegister\\Service\\BookmarkLinkServiceInterface": "OCA\\OpenRegister\\Service\\BookmarkLinkService",
+    "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\BookmarkLinkServiceInterface": "OCA\\OpenRegister\\Service\\BookmarkLinkService",
     "OCA\\OpenRegister\\Service\\CalendarLinkServiceInterface": "OCA\\OpenRegister\\Service\\CalendarLinkService",
     "OCA\\OpenRegister\\Kernel\\Contracts\\Integrations\\ObjectCalendarEventLinksInterface": "OCA\\OpenRegister\\Service\\CalendarLinkService",
     "OCA\\OpenRegister\\Service\\CollectiveLinkServiceInterface": "OCA\\OpenRegister\\Service\\CollectiveLinkService",

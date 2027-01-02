@@ -5104,7 +5104,6 @@ Service/AuthorizationChange.php,,Service,,,,,Kernel
 Service/AvgComplianceServiceInterface.php,,Service,,,,,Compliance
 Service/AvgRetentionErasureRun.php,,Service,,,,,Compliance
 Service/AvgRetentionPassInterface.php,,Service,,,,,Compliance
-Service/BookmarkLinkServiceInterface.php,,Service,,,,,Integrations
 Service/BookmarkSearch.php,,Service,,,,,Integrations
 Service/BookmarkRows.php,,Service,,,,,Integrations
 Service/BookmarkPeerMappers.php,,Service,,,,,Integrations
@@ -7669,6 +7668,7 @@ Service/WebhookDeliveryGuards.php,,Service,,,,,Integrations
 Service/Flow/Nodes/SubFlowPayloadUse.php,,Service,,,,,Processes
 Service/Object/RouteUrls.php,,Service,,,,,Core
 Kernel/Contracts/Core/RouteUrlsInterface.php,,Kernel,,,,,Core
+Kernel/Contracts/Integrations/BookmarkLinkServiceInterface.php,,Kernel,,,,,Integrations
 Kernel/Contracts/Compliance/AuditRetentionResolverInterface.php,,Kernel,,,,,Compliance
 Kernel/Contracts/Core/SchemaApplicationMigratorInterface.php,,Kernel,,,,,Core
 Kernel/Contracts/DecisionTableValidatorInterface.php,,Kernel,,,,,Kernel
