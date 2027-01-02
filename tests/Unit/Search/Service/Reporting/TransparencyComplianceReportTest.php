@@ -26,6 +26,7 @@ use OCA\OpenRegister\Search\Service\Reporting\ReportRowReader;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyComplianceReport;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportFields;
 use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportRequest;
+use OCA\OpenRegister\Search\Service\Reporting\TransparencyReportTarget;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -79,7 +80,7 @@ final class TransparencyComplianceReportTest extends TestCase {
 
 	public function testComplianceCountsEachVerdictPerCategoryAndInTotal(): void {
 		$result = $this->report()->compliance(
-			request: new TransparencyReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new TransparencyReportFields(), today: $this->today)
+			request: new TransparencyReportRequest(target: new TransparencyReportTarget(registerRef: 'woo-publicaties', schemaRef: ''), year: 2025, fields: new TransparencyReportFields(), today: $this->today)
 		);
 
 		$byCategory = array_column($result['categories'], null, 'category');
@@ -106,7 +107,7 @@ final class TransparencyComplianceReportTest extends TestCase {
 
 	public function testTheAnnualReportListsEveryTooiCategoryTheTrendAndTheDocuments(): void {
 		$content = $this->report()->annualContent(
-			request: new TransparencyReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new TransparencyReportFields(), today: $this->today)
+			request: new TransparencyReportRequest(target: new TransparencyReportTarget(registerRef: 'woo-publicaties', schemaRef: ''), year: 2025, fields: new TransparencyReportFields(), today: $this->today)
 		);
 
 		$this->assertSame('Woo-jaarrapportage 2025', $content->dashboard['titel']);
@@ -128,7 +129,7 @@ final class TransparencyComplianceReportTest extends TestCase {
 
 	public function testThePublicationPackageCarriesEveryDocumentWithAPublicationDate(): void {
 		$package = $this->report()->publicationPackage(
-			request: new TransparencyReportRequest(registerRef: 'woo-publicaties', schemaRef: '', year: 2025, fields: new TransparencyReportFields(), today: $this->today),
+			request: new TransparencyReportRequest(target: new TransparencyReportTarget(registerRef: 'woo-publicaties', schemaRef: ''), year: 2025, fields: new TransparencyReportFields(), today: $this->today),
 			reference: static fn (string $register, string $schema, string $id): string => "https://nc.example/$register/$schema/$id"
 		);
 

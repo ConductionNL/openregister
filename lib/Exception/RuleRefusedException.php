@@ -34,24 +34,39 @@ use Throwable;
  */
 abstract class RuleRefusedException extends Exception {
 	/**
+	 * The HTTP status the caller should answer with.
+	 *
+	 * @var integer
+	 */
+	private readonly int $statusCode;
+
+	/**
+	 * Anything else the caller needs to act.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private readonly array $context;
+
+	/**
 	 * Build a refusal.
 	 *
-	 * @param string               $rule       Machine-readable rule id.
-	 * @param string               $reason     The sentence a person reads.
-	 * @param int                  $statusCode The HTTP status the caller should answer with.
-	 * @param array<string, mixed> $context    Anything else the caller needs to act.
-	 * @param Throwable|null       $previous   Previous exception.
+	 * @param string             $rule     Machine-readable rule id.
+	 * @param string             $reason   The sentence a person reads.
+	 * @param RefusalAnswer|null $answer   The HTTP status and context; 403 without context when omitted.
+	 * @param Throwable|null     $previous Previous exception.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly string $rule,
 		string $reason,
-		private readonly int $statusCode = 403,
-		private readonly array $context = [],
+		?RefusalAnswer $answer = null,
 		?Throwable $previous = null,
 	) {
-		parent::__construct(message: $reason, code: $statusCode, previous: $previous);
+		$answer           = ($answer ?? new RefusalAnswer());
+		$this->statusCode = $answer->statusCode;
+		$this->context    = $answer->context;
+		parent::__construct(message: $reason, code: $answer->statusCode, previous: $previous);
 	}//end __construct()
 
 	/**

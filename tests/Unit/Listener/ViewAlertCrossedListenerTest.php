@@ -78,6 +78,7 @@ use Psr\Log\AbstractLogger;
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\ViewShareResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Service\View\ViewAlert::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\UnsubscribeHeaders::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ObjectEntity::class)]
 #[UsesClass(\OCA\OpenRegister\Event\ObjectUpdatingEvent::class)]

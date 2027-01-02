@@ -176,7 +176,7 @@ class NotificationRecipientResolver implements NotificationRecipientResolverInte
 		$kind = $this->entryKind(entry: $entry);
 		return match ($kind) {
 			'groups' => $this->groups->expandGroups(gids: (array)($entry['groups'] ?? []), kind: 'groups'),
-			'role' => $this->resolveRoleEntry(roleName: (string)($entry['role'] ?? ''), roleGroups: $source->roleGroups),
+			'role' => $this->resolveRoleEntry(roleName: (string)($entry['role'] ?? ''), roleGroups: $source->scope->roleGroups),
 			'referrers' => $this->resolveReferrersEntry(entry: $entry, source: $source),
 			default => ['uids' => $this->resolveUidEntry(entry: $entry, source: $source), 'unresolved' => []],
 		};

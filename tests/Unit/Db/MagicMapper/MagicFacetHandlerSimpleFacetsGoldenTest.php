@@ -25,6 +25,7 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 
+use OCA\OpenRegister\Db\MagicMapper\MagicFacetLazyParts;
 use OCA\OpenRegister\Db\MagicMapper\MagicFacetHandler;
 use OCA\OpenRegister\Db\MagicMapper\MagicTableTarget;
 use OCA\OpenRegister\Db\Register;
@@ -177,7 +178,7 @@ class MagicFacetHandlerSimpleFacetsGoldenTest extends TestCase {
 			);
 		}
 
-		return new MagicFacetHandler($db, $logger, null, $container);
+		return new MagicFacetHandler($db, $logger, null, new MagicFacetLazyParts(container: $container));
 	}//end handler()
 
 	/**

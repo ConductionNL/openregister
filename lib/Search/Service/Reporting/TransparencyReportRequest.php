@@ -31,22 +31,36 @@ use DateTimeImmutable;
  */
 final class TransparencyReportRequest {
 	/**
+	 * The register's slug or id.
+	 *
+	 * @var string
+	 */
+	public readonly string $registerRef;
+
+	/**
+	 * The schema's slug or id; empty when the register has one schema.
+	 *
+	 * @var string
+	 */
+	public readonly string $schemaRef;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                   $registerRef The register's slug or id.
-	 * @param string                   $schemaRef   The schema's slug or id; empty when the register has one schema.
-	 * @param int                      $year        The year.
-	 * @param TransparencyReportFields $fields      The field names.
-	 * @param DateTimeImmutable        $today       Today, for "published" and "overdue"; now when not given.
+	 * @param TransparencyReportTarget $target The register and schema.
+	 * @param int                      $year   The year.
+	 * @param TransparencyReportFields $fields The field names.
+	 * @param DateTimeImmutable        $today  Today, for "published" and "overdue"; now when not given.
 	 *
 	 * @spec openspec/specs/rapportage-bi-export/spec.md#requirement-the-system-must-support-woo-transparency-reporting
 	 */
 	public function __construct(
-		public readonly string $registerRef,
-		public readonly string $schemaRef,
+		TransparencyReportTarget $target,
 		public readonly int $year,
 		public readonly TransparencyReportFields $fields,
 		public readonly DateTimeImmutable $today=new DateTimeImmutable('now'),
 	) {
+		$this->registerRef = $target->registerRef;
+		$this->schemaRef   = $target->schemaRef;
 	}//end __construct()
 }//end class

@@ -66,7 +66,7 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function excel(Register $register): DataDownloadResponse {
-		$spreadsheet = $this->services->transfer->get()->exportService->exportToExcel(
+		$spreadsheet = $this->services->exchange->transfer->get()->exportService->exportToExcel(
 			request: new ObjectExportRequest(register: $register, currentUser: $this->services->session->userSession->getUser()),
 		);
 		$filename    = $this->stamped(stem: $register->getSlug() ?? 'register', extension: 'xlsx');
@@ -84,7 +84,7 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function csv(Register $register, Schema $schema): DataDownloadResponse {
-		$csv = $this->services->transfer->get()->exportService->exportToCsv(
+		$csv = $this->services->exchange->transfer->get()->exportService->exportToCsv(
 			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->services->session->userSession->getUser()),
 		);
 		$stem = $this->schemaStem(register: $register, schema: $schema);
@@ -126,7 +126,7 @@ final class RegisterDownloads {
 	 * @throws OfficeServerRequiredException When no office server renders the PDF.
 	 */
 	private function pdfOf(Register $register, Schema $schema): string {
-		return $this->services->transfer->get()->exportService->exportToPdf(
+		return $this->services->exchange->transfer->get()->exportService->exportToPdf(
 			request: new ObjectExportRequest(
 				register: $register,
 				schema: $schema,
@@ -148,7 +148,7 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function configuration(Register $register, bool $includeObjects): DataDownloadResponse {
-		$exportData  = $this->services->integrations->bundles->exportRegister(
+		$exportData  = $this->services->exchange->integrations->bundles->exportRegister(
 			register: $register,
 			includeObjects: $includeObjects
 		);
@@ -172,7 +172,7 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function templateCsv(Register $register, Schema $schema): DataDownloadResponse {
-		$content = $this->services->transfer->get()->exportService->buildTemplateCsv(
+		$content = $this->services->exchange->transfer->get()->exportService->buildTemplateCsv(
 			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->services->session->userSession->getUser()),
 		);
 		return new DataDownloadResponse($content, $this->templateName(schema: $schema) . '.csv', 'text/csv');
@@ -189,7 +189,7 @@ final class RegisterDownloads {
 	 * @spec openspec/specs/export-pdf-format/spec.md
 	 */
 	public function templateXlsx(Register $register, Schema $schema): DataDownloadResponse {
-		$spreadsheet = $this->services->transfer->get()->exportService->buildTemplateSpreadsheet(
+		$spreadsheet = $this->services->exchange->transfer->get()->exportService->buildTemplateSpreadsheet(
 			request: new ObjectExportRequest(register: $register, schema: $schema, currentUser: $this->services->session->userSession->getUser()),
 		);
 		$content     = $this->xlsxBytes(spreadsheet: $spreadsheet);

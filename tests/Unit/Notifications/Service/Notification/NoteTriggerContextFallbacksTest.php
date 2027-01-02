@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Notifications\Service\Notification;
 
 use OCA\OpenRegister\Kernel\Contracts\AccessLinkNamesInterface;
+use OCA\OpenRegister\Notifications\Service\Notification\NoteAuthorNames;
 use OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext;
 use OCP\Comments\ICommentsManager;
 use OCP\IGroupManager;
@@ -34,6 +35,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext::class)]
+#[CoversClass(\OCA\OpenRegister\Notifications\Service\Notification\NoteAuthorNames::class)]
 final class NoteTriggerContextFallbacksTest extends TestCase {
 
 	public function testWithoutANoteIdTheRecipientsStandAndNoNoteIsRead(): void {
@@ -71,7 +73,7 @@ final class NoteTriggerContextFallbacksTest extends TestCase {
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('info')->with('[NoteTriggerContext] link author not found: no such link');
 
-		$enriched = (new NoteTriggerContext(logger: $logger, links: $links))
+		$enriched = (new NoteTriggerContext(logger: $logger, authors: new NoteAuthorNames(logger: $logger, links: $links)))
 			->enrich(['actorType' => 'openregister_links', 'actorId' => 'link-7']);
 
 		$this->assertSame('link-7', $enriched['note.author']);
@@ -88,7 +90,7 @@ final class NoteTriggerContextFallbacksTest extends TestCase {
 		$links = $this->createMock(AccessLinkNamesInterface::class);
 		$links->expects($this->never())->method('linkName');
 
-		$enriched = (new NoteTriggerContext(logger: new NullLogger(), links: $links))->enrich(['actorType' => 'guests', 'actorId' => 'g-1']);
+		$enriched = (new NoteTriggerContext(logger: new NullLogger(), authors: new NoteAuthorNames(logger: new NullLogger(), links: $links)))->enrich(['actorType' => 'guests', 'actorId' => 'g-1']);
 
 		$this->assertSame('g-1', $enriched['note.author']);
 	}//end testAnotherActorTypeIsNamedByItsIdWithoutALookup()

@@ -33,9 +33,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Service\Rbac;
 
 use OCA\OpenRegister\Exception\TokenRateLimitExceededException;
-use OCP\Authentication\Token\IProvider as ITokenProvider;
 use OCP\ICacheFactory;
-use OCP\ISession;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\PersonalTokenGrantBinderInterface;
 
@@ -51,20 +49,18 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 *
 	 * @var string
 	 */
-	public const SESSION_KEY = 'app_password';
+	public const SESSION_KEY = PersonalTokenSession::SESSION_KEY;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param ISession                $session       The current session.
-	 * @param ITokenProvider          $tokenProvider Resolves an app password to its token.
+	 * @param PersonalTokenSession    $tokenSession  The session's app password and the token behind it.
 	 * @param PersonalTokenGrantStore $store         The personal grants.
 	 * @param TokenGrantSource        $source        The grant in force for this request.
 	 * @param ICacheFactory           $cacheFactory  Holds the rate-limit counters.
 	 */
 	public function __construct(
-		private readonly ISession $session,
-		private readonly ITokenProvider $tokenProvider,
+		private readonly PersonalTokenSession $tokenSession,
 		private readonly PersonalTokenGrantStore $store,
 		private readonly TokenGrantSource $source,
 		private readonly ICacheFactory $cacheFactory,
@@ -79,7 +75,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 * @spec openspec/specs/auth-system/spec.md
 	 */
 	public function isTokenRequest(): bool {
-		return $this->sessionPassword() !== null;
+		return $this->tokenSession->password() !== null;
 	}//end isTokenRequest()
 
 	/**
@@ -95,16 +91,7 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 */
 	#[\Override]
 	public function bind(int $now): ?TokenGrant {
-		if ($this->source->isBound() === true) {
-			return null;
-		}
-
-		$password = $this->sessionPassword();
-		if ($password === null) {
-			return null;
-		}
-
-		$grant = $this->grantForPassword(password: $password);
+		$grant = $this->grantToBind();
 		if ($grant === null) {
 			return null;
 		}
@@ -114,6 +101,24 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 
 		return $grant;
 	}//end bind()
+
+	/**
+	 * The grant of the calling token, when none is bound yet and the session was opened with a token that has one.
+	 *
+	 * @return TokenGrant|null The grant, or null when there is nothing to bind.
+	 */
+	private function grantToBind(): ?TokenGrant {
+		if ($this->source->isBound() === true) {
+			return null;
+		}
+
+		$password = $this->tokenSession->password();
+		if ($password === null) {
+			return null;
+		}
+
+		return $this->grantForPassword(password: $password);
+	}//end grantToBind()
 
 	/**
 	 * Count this call against the grant's rate limit and refuse it when over.
@@ -159,30 +164,11 @@ class PersonalTokenGrantBinder implements PersonalTokenGrantBinderInterface {
 	 */
 	private function grantForPassword(string $password): ?TokenGrant {
 		try {
-			$token = $this->tokenProvider->getToken($password);
+			$token = $this->tokenSession->tokenOf(password: $password);
 		} catch (Throwable $unresolvable) {
 			return StoredTokenGrant::read(stored: false, tokenId: PersonalTokenActor::idOf(tokenId: 'unresolved'));
 		}
 
 		return $this->store->grantFor(uid: $token->getUID(), tokenId: (string) $token->getId());
 	}//end grantForPassword()
-
-	/**
-	 * The app password the session holds.
-	 *
-	 * @return string|null The password, or null when there is none.
-	 */
-	private function sessionPassword(): ?string {
-		try {
-			$password = $this->session->get(self::SESSION_KEY);
-		} catch (Throwable $sessionUnavailable) {
-			return null;
-		}
-
-		if (is_string($password) === false || $password === '') {
-			return null;
-		}
-
-		return $password;
-	}//end sessionPassword()
 }//end class

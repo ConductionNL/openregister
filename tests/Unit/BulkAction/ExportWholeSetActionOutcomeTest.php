@@ -40,6 +40,7 @@ use RuntimeException;
 use OCA\OpenRegister\Service\Export\ExportCompletion;
 use OCA\OpenRegister\Service\Export\ExportRefusal;
 use OCA\OpenRegister\Service\Export\ExportScope;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ExportWholeSetActionOutcomeTest extends TestCase {
 
@@ -155,7 +156,7 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 		$this->profiles->method('find')->willReturn($this->profile());
 		$this->schemas->method('find')->willThrowException(new RuntimeException('no table'));
 		$this->rights->expects(self::once())->method('refusalForUid')->with(null, 'eigenaar-1')
-			->willReturn(new ExportRefusedException('schema-unresolvable', 'An unreadable rule refuses.', 403));
+			->willReturn(new ExportRefusedException('schema-unresolvable', 'An unreadable rule refuses.', new RefusalAnswer(statusCode: 403)));
 
 		$result = $this->action()->apply(step: new BulkStep(object: $this->object(), parameters: ['profileId' => 42], commit: true, actor: $this->actor()));
 
@@ -176,7 +177,7 @@ final class ExportWholeSetActionOutcomeTest extends TestCase {
 
 	public function testARefusalIsAuditedWithEveryFieldAndWritesNothing(): void {
 		$this->profiles->method('find')->willReturn($this->profile());
-		$this->rights->method('refusalForUid')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
+		$this->rights->method('refusalForUid')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', new RefusalAnswer(statusCode: 403)));
 		$this->recorder->expects(self::once())->method('recordRefusal')
 			->with(
 				new ExportRefusal(profile: 'Datawarehouse', rule: 'export-right-missing', reason: 'no export for you'),

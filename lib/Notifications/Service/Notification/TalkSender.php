@@ -50,22 +50,35 @@ class TalkSender implements TalkSenderInterface {
 	public const OUTCOME_FAILED = 'failed';
 
 	/**
+	 * Config service for the local OCS base URL; null means loopback.
+	 *
+	 * @var IConfig|null
+	 */
+	private readonly ?IConfig $config;
+
+	/**
+	 * Container used to reach the Talk app for the attributed path.
+	 *
+	 * @var IServerContainer|null
+	 */
+	private readonly ?IServerContainer $serverContainer;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IClientService $httpClient HTTP client for the bot post.
 	 * @param LoggerInterface $logger Logger for post diagnostics.
-	 * @param IConfig|null $config Config service for the local OCS base URL.
+	 * @param TalkHost|null $host The config and server container the post goes through; null means neither.
 	 * @param NotificationChannelPolicy|null $channelPolicy The subsystem's per-channel kill switches; null means enabled.
-	 * @param IServerContainer|null $serverContainer Container used to reach the Talk app for the attributed path.
 	 */
 	public function __construct(
 		private readonly IClientService $httpClient,
 		private readonly LoggerInterface $logger,
-		private readonly ?IConfig $config = null,
+		?TalkHost $host = null,
 		private readonly ?NotificationChannelPolicy $channelPolicy = null,
-		private readonly ?IServerContainer $serverContainer = null,
 	) {
-
+		$this->config          = $host?->config;
+		$this->serverContainer = $host?->serverContainer;
 	}//end __construct()
 
 	/**

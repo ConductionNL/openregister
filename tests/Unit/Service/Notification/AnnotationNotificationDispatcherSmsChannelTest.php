@@ -145,7 +145,7 @@ class AnnotationNotificationDispatcherSmsChannelTest extends TestCase {
 		$schema->setId(9);
 		$schema->setSlug('meldingen');
 		$spec = ['channels' => $channels, 'source' => 'cmcom-sms', 'phoneField' => 'phone'];
-		$firing = new RuleFiring('r', $spec, $entity, $schema, [], 'created');
+		$firing = new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('r', $spec, $schema, 'created'), $entity, []);
 		$firing->channels = $channels;
 
 		return $firing;

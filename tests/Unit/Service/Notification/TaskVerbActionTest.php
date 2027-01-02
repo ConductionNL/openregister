@@ -176,7 +176,7 @@ class TaskVerbActionTest extends TestCase {
 				templating: new NotificationTemplating(
 					logger: new NullLogger()
 				),
-				urlGenerator: $urls
+				links: new \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources(urlGenerator: $urls)
 			)
 		);
 

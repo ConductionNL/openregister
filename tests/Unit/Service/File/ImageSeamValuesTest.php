@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\File\AnonymiqRegionDetector;
 use OCA\OpenRegister\Service\File\IImageRegionDetector;
 use OCA\OpenRegister\Service\File\ImageDetection;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use OCA\OpenRegister\Service\File\ImageRegionDetectorRegistry;
 use OCA\OpenRegister\Service\File\ImageRegionNotBurnableException;
 use OCA\OpenRegister\Service\File\OcrWords;
@@ -140,7 +141,7 @@ final class ImageSeamValuesTest extends TestCase {
 	}//end testTheRegistryHoldsAnonymiqAndReplacesByName()
 
 	public function testTheBurnRefusalNamesTheFileAndTheRegion(): void {
-		$region = new ImageRegion(2, ['x' => 0.5, 'y' => 0.25, 'w' => 0.1, 'h' => 0.1], 'FACE', 0.9, 'x 1');
+		$region = new ImageRegion(page: 2, box: ['x' => 0.5, 'y' => 0.25, 'w' => 0.1, 'h' => 0.1], entityType: 'FACE', finding: new RegionFinding(confidence: 0.9, source: 'x 1'));
 
 		$this->assertSame(
 			'scan.tif could not be redacted (region FACE on page 2 at x=0.5000 y=0.2500 w=0.1000 h=0.1000): bad. No anonymised copy was written.',

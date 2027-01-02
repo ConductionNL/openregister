@@ -43,6 +43,7 @@ use ReflectionMethod;
 #[CoversClass(\OCA\OpenRegister\Controller\AccessLinkController::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkControllerServices::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkDomain::class)]
+#[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPublishing::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\AccessLinkPlatform::class)]
 #[UsesClass(\OCA\OpenRegister\Controller\Support\ObjectShareLinkThrottle::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]

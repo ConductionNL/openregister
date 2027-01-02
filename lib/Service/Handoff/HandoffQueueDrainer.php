@@ -38,14 +38,28 @@ use OCP\IUser;
  *   (Scenario: No provider installed, queue mode)
  */
 final class HandoffQueueDrainer {
+
+	/**
+	 * The audit row writer for the dequeue.
+	 *
+	 * @var HandoffAuditWriter
+	 */
+	private readonly HandoffAuditWriter $auditWriter;
+
+	/**
+	 * The handoff execution a parked entry replays.
+	 *
+	 * @var HandoffExecutionInterface
+	 */
+	private readonly HandoffExecutionInterface $handoffs;
+
 	/**
 	 * Constructor.
 	 *
-	 * @param HandoffProviders $providers The provider schemas and the semantic type resolver.
-	 * @param HandoffLedger $ledger The queue mapper and the logger.
+	 * @param HandoffProviders  $providers  The provider schemas and the semantic type resolver.
+	 * @param HandoffLedger     $ledger     The queue mapper and the logger.
 	 * @param HandoffRequesters $requesters The user lookup, the user session and notifications.
-	 * @param HandoffAuditWriter $auditWriter The audit row writer for the dequeue.
-	 * @param HandoffExecutionInterface $handoffs The handoff execution a parked entry replays.
+	 * @param HandoffReplay     $replay     The handoff execution a parked entry replays and the audit writer for the dequeue.
 	 *
 	 * @return void
 	 */
@@ -53,9 +67,10 @@ final class HandoffQueueDrainer {
 		private readonly HandoffProviders $providers,
 		private readonly HandoffLedger $ledger,
 		private readonly HandoffRequesters $requesters,
-		private readonly HandoffAuditWriter $auditWriter,
-		private readonly HandoffExecutionInterface $handoffs,
+		HandoffReplay $replay,
 	) {
+		$this->auditWriter = $replay->auditWriter;
+		$this->handoffs    = $replay->handoffs;
 	}//end __construct()
 
 	/**

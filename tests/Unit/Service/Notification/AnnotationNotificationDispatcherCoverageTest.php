@@ -97,7 +97,7 @@ class AnnotationNotificationDispatcherCoverageTest extends TestCase {
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(logger: new NullLogger()),
-				objectService: $objects
+				links: new \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources(objectService: $objects)
 			)
 		);
 	}
@@ -129,7 +129,7 @@ class AnnotationNotificationDispatcherCoverageTest extends TestCase {
 		$schema = new Schema();
 		$schema->setSlug('case');
 
-		return new RuleFiring('rule-1', [], $object, $schema, [], 'object_updated');
+		return new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', [], $schema, 'object_updated'), $object, []);
 	}
 
 	public function testTheRelationReaderFindsTheObjectWithRbacOn(): void {

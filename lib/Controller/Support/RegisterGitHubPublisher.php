@@ -123,8 +123,8 @@ final class RegisterGitHubPublisher {
 	 * @return array<string, mixed> The commit GitHub reports.
 	 */
 	private function pushOas(Register $register, array $target): array {
-		$oasData = $this->services->integrations->oasService->createOas((string) $register->getId());
-		$result  = $this->services->integrations->githubService->publishConfiguration(
+		$oasData = $this->services->exchange->integrations->oasService->createOas((string) $register->getId());
+		$result  = $this->services->exchange->integrations->githubService->publishConfiguration(
 			location: self::targetFile(target: $target),
 			write: new GitHubFileWrite(
 				content: json_encode($oasData, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
@@ -201,7 +201,7 @@ final class RegisterGitHubPublisher {
 	 */
 	private function fileSha(array $target): ?string {
 		try {
-			$client = $this->services->integrations->githubService;
+			$client = $this->services->exchange->integrations->githubService;
 			return $client->getFileSha(location: self::targetFile(target: $target));
 		} catch (Exception $e) {
 			$this->services->session->logger->debug(
@@ -232,7 +232,7 @@ final class RegisterGitHubPublisher {
 	 */
 	private function defaultBranch(array $target): ?string {
 		try {
-			$repoInfo = $this->services->integrations->githubService->getRepositoryInfo(owner: $target['owner'], repo: $target['repo']);
+			$repoInfo = $this->services->exchange->integrations->githubService->getRepositoryInfo(owner: $target['owner'], repo: $target['repo']);
 			return $repoInfo['default_branch'] ?? 'main';
 		} catch (Exception $e) {
 			$this->services->session->logger->warning(

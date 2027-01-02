@@ -75,6 +75,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 use OCA\OpenRegister\Service\Gdpr\SubjectMatch;
 use OCA\OpenRegister\Service\Deletion\RecordDestructionCommand;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ErasureGoldenTest extends TestCase {
 	private const SUBJECT = 'jan@example.org';
@@ -562,7 +563,11 @@ final class ErasureGoldenTest extends TestCase {
 					return null;
 				}
 
-				return new DestructionRefusedException(rule: 'legal-hold', reason: 'Held.', statusCode: 423);
+				return new DestructionRefusedException(
+					rule: 'legal-hold',
+					reason: 'Held.',
+					answer: new RefusalAnswer(statusCode: 423)
+				);
 			}
 		);
 

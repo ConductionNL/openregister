@@ -56,9 +56,16 @@ use OCP\AppFramework\Db\DoesNotExistException;
 class SchemaNotInRegisterException extends DoesNotExistException {
 
 	/**
+	 * Same-slug schemas elsewhere and the register's schema count.
+	 *
+	 * @var SchemaSlugCounts
+	 */
+	private readonly SchemaSlugCounts $counts;
+
+	/**
 	 * Constructor.
 	 *
-	 * `$registerSchemaCount` is a COUNT and not a "list is empty" boolean on
+	 * `$counts->registerSchemaCount` is a COUNT and not a "list is empty" boolean on
 	 * purpose. A flag argument only tells the message which sentence to print;
 	 * the number also tells the operator how far off the register is — "carries
 	 * no schemas at all" and "carries 14 schemas, none of them this slug" are
@@ -68,8 +75,7 @@ class SchemaNotInRegisterException extends DoesNotExistException {
 	 * @param string      $schemaSlug          The slug that did not resolve.
 	 * @param int|null    $registerId          The named register's id, when known.
 	 * @param string|null $registerSlug        The named register's slug, when known.
-	 * @param int         $candidatesElsewhere Count of same-slug schemas outside the register.
-	 * @param int         $registerSchemaCount How many schemas the named register carries.
+	 * @param SchemaSlugCounts|null $counts   Same-slug schemas elsewhere and the register's schema count; none when omitted.
 	 *
 	 * @return void
 	 *
@@ -87,9 +93,9 @@ class SchemaNotInRegisterException extends DoesNotExistException {
 		private readonly string $schemaSlug,
 		private readonly ?int $registerId=null,
 		private readonly ?string $registerSlug=null,
-		private readonly int $candidatesElsewhere=0,
-		private readonly int $registerSchemaCount=0,
+		?SchemaSlugCounts $counts=null,
 	) {
+		$this->counts = ($counts ?? new SchemaSlugCounts());
 		parent::__construct(msg: $this->composeMessage());
 	}//end __construct()
 
@@ -105,7 +111,7 @@ class SchemaNotInRegisterException extends DoesNotExistException {
 	private function composeMessage(): string {
 		$register = $this->describeRegister();
 
-		if ($this->registerSchemaCount === 0) {
+		if ($this->counts->registerSchemaCount === 0) {
 			return $this->emptyRegisterMessage(register: $register);
 		}
 
@@ -144,7 +150,7 @@ class SchemaNotInRegisterException extends DoesNotExistException {
 			. 'Run `occ openregister:registers:relink-schemas` to inspect and repair the linkage.',
 			$this->schemaSlug,
 			$register,
-			$this->candidatesElsewhere
+			$this->counts->candidatesElsewhere
 		);
 	}//end emptyRegisterMessage()
 
@@ -163,8 +169,8 @@ class SchemaNotInRegisterException extends DoesNotExistException {
 			. '`occ openregister:registers:relink-schemas` to inspect and repair it.',
 			$this->schemaSlug,
 			$register,
-			$this->registerSchemaCount,
-			$this->candidatesElsewhere
+			$this->counts->registerSchemaCount,
+			$this->counts->candidatesElsewhere
 		);
 	}//end missingSlugMessage()
 
@@ -209,7 +215,7 @@ class SchemaNotInRegisterException extends DoesNotExistException {
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
 	public function getCandidatesElsewhere(): int {
-		return $this->candidatesElsewhere;
+		return $this->counts->candidatesElsewhere;
 	}//end getCandidatesElsewhere()
 
 	/**
@@ -223,6 +229,6 @@ class SchemaNotInRegisterException extends DoesNotExistException {
 	 * @spec openspec/specs/register-scoped-slug-resolution/spec.md
 	 */
 	public function getRegisterSchemaCount(): int {
-		return $this->registerSchemaCount;
+		return $this->counts->registerSchemaCount;
 	}//end getRegisterSchemaCount()
 }//end class

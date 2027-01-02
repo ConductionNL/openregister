@@ -49,18 +49,16 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Db\Schema::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\CoalesceBucket::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(\OCA\OpenRegister\Db\MagicMapper\StatisticsScope::class)]
 #[UsesClass(\OCA\OpenRegister\Kernel\Contracts\ListQuery::class)]
 final class ThrottleDraftAndLookupServicesTest extends TestCase {
 
 	private function firing(): RuleFiring {
 		$firing = new RuleFiring(
-			ruleId: 'rule-1',
-			spec: [],
+			rule: new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule(ruleId: 'rule-1', spec: [], schema: new Schema(), subjectKey: 'subject'),
 			object: new ObjectEntity(),
-			schema: new Schema(),
-			context: [],
-			subjectKey: 'subject'
+			context: []
 		);
 		$firing->rateLimit = ['perHour' => 3];
 		$firing->coalesce  = ['window' => 60];

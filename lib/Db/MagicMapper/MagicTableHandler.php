@@ -59,23 +59,43 @@ use Psr\Log\LoggerInterface;
 class MagicTableHandler implements MagicTableHandlerInterface {
 
 	/**
+	 * Adds missing metadata columns on first use of a table.
+	 *
+	 * @var MagicMetadataColumnHealer|null
+	 */
+	private readonly ?MagicMetadataColumnHealer $metadataColumns;
+
+	/**
+	 * Keeps the "columns verified" answer across requests.
+	 *
+	 * @var MagicCatalogueCache|null
+	 */
+	private readonly ?MagicCatalogueCache $catalogue;
+
+	/**
+	 * Gives the shared memory cache the build lock lives in, or null for the database lock.
+	 *
+	 * @var Closure|null
+	 */
+	private readonly ?Closure $buildLocks;
+
+	/**
 	 * Constructor for MagicTableHandler
 	 *
 	 * @param MagicTableSql                  $sql             The connection, the table prefix and the logger
 	 * @param IAppConfig                     $appConfig       App configuration for feature flags
 	 * @param MagicMapperInterface           $magicMapper     Parent MagicMapper for callback access to helpers
-	 * @param MagicMetadataColumnHealer|null $metadataColumns Adds missing metadata columns on first use of a table
-	 * @param MagicCatalogueCache|null       $catalogue       Keeps the "columns verified" answer across requests
-	 * @param Closure|null                   $buildLocks      Gives the shared memory cache the build lock lives in, or null for the database lock
+	 * @param MagicTableHandlerOptions       $options         The metadata column healer, the catalogue cache and the build lock source
 	 */
 	public function __construct(
 		private readonly MagicTableSql $sql,
 		private readonly IAppConfig $appConfig,
 		private readonly MagicMapperInterface $magicMapper,
-		private readonly ?MagicMetadataColumnHealer $metadataColumns = null,
-		private readonly ?MagicCatalogueCache $catalogue = null,
-		private readonly ?Closure $buildLocks = null,
+		MagicTableHandlerOptions $options = new MagicTableHandlerOptions(),
 	) {
+		$this->metadataColumns = $options->metadataColumns;
+		$this->catalogue       = $options->catalogue;
+		$this->buildLocks      = $options->buildLocks;
 	}//end __construct()
 
 

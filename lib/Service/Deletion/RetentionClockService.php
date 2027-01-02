@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Core\RetainingActivityResolverInterface;
 use OCA\OpenRegister\Kernel\Contracts\Core\RetentionClockRefusalInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Reads the AVG clock and the Archiefwet clock, and reports their
@@ -187,8 +188,7 @@ class RetentionClockService implements RetentionClockRefusalInterface {
 			return new DestructionRefusedException(
 				rule: 'retention-clocks-disagree',
 				reason: $clocks['conflict']['message'],
-				statusCode: 409,
-				context: ['clocks' => $clocks]
+				answer: new RefusalAnswer(statusCode: 409, context: ['clocks' => $clocks])
 			);
 		}
 
@@ -221,8 +221,7 @@ class RetentionClockService implements RetentionClockRefusalInterface {
 			rule: 'legal-hold',
 			reason: 'This object is under an active legal hold, which outranks both the AVG clock and the '
 				. 'Archiefwet clock. Nothing is destroyed while the hold stands.',
-			statusCode: 409,
-			context: ['clocks' => $clocks]
+			answer: new RefusalAnswer(statusCode: 409, context: ['clocks' => $clocks])
 		);
 	}//end holdRefusal()
 

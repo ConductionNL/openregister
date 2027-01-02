@@ -46,6 +46,7 @@ use OCP\IUser;
 use OCP\Lock\LockedException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 final class ExportSelectionActionTest extends TestCase {
 	private ExportProfileWriter&MockObject $writer;
@@ -149,7 +150,7 @@ final class ExportSelectionActionTest extends TestCase {
 
 	public function testARowTheActorMayNotExportIsRefused(): void {
 		$this->rights->method('refusalForUid')->willReturn(
-			new ExportRefusedException('export-right-missing', 'no export for you', 403)
+			new ExportRefusedException('export-right-missing', 'no export for you', new RefusalAnswer(statusCode: 403))
 		);
 		$this->writer->expects(self::never())->method('csvLineFor');
 

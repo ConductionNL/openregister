@@ -25,6 +25,7 @@ namespace OCA\OpenRegister\Tests\Unit\Db\MagicMapper;
 use Doctrine\DBAL\Platforms\MySQLPlatform;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnAdder;
 use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -94,7 +95,7 @@ class MagicColumnAdderTest extends TestCase {
 	 * @return TableStructureSync
 	 */
 	private function sync(array $current, array $required, bool $isPostgres = false): TableStructureSync {
-		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), $isPostgres);
+		return new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform($isPostgres));
 	}//end sync()
 
 	public function testNothingMissingRunsNoStatement(): void {
@@ -162,8 +163,7 @@ class MagicColumnAdderTest extends TestCase {
 			'openregister_table_1_2',
 			'oc_openregister_table_1_2',
 			new MagicColumnDrift([], ['tags' => ['type' => 'json'], 'roles' => ['type' => 'json_ordered', 'nullable' => false, 'default' => '{}']]),
-			false,
-			true
+			new MagicTablePlatform(false, true)
 		);
 
 		$this->adder()->addMissing($sync);

@@ -22,9 +22,6 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Kernel\Contracts\ObjectOperationsInterface;
-use OCA\OpenRegister\Kernel\Contracts\Core\AppDeepLinksInterface;
-use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 
 /**
@@ -40,16 +37,12 @@ final readonly class MessageRendering {
 	 * Constructor.
 	 *
 	 * @param NotificationTemplating     $templating The shared placeholder evaluator.
-	 * @param ?IURLGenerator             $urlGenerator URL generator for action-target deeplinks.
-	 * @param ?ObjectOperationsInterface $objectService Object resolver for relation-target deeplinks (RBAC).
-	 * @param ?AppDeepLinksInterface $deepLinkRegistry Canonical per-app deeplink resolver.
+	 * @param ActionLinkSources          $links      What an action's deeplink is built from; none by default.
 	 * @param ?IFactory                  $l10n The l10n factory for the catalogue fallback of templates.
 	 */
 	public function __construct(
 		public NotificationTemplating $templating,
-		public ?IURLGenerator $urlGenerator = null,
-		public ?ObjectOperationsInterface $objectService = null,
-		public ?AppDeepLinksInterface $deepLinkRegistry = null,
+		public ActionLinkSources $links = new ActionLinkSources(),
 		public ?IFactory $l10n = null,
 	) {
 	}//end __construct()

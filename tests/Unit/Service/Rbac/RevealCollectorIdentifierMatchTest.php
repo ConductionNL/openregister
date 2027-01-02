@@ -15,6 +15,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\Rbac;
 
 // phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- PHPUnit positional assertions.
 
+use OCA\OpenRegister\Service\Rbac\IdentifierMatchCaller;
 use OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal;
 use OCA\OpenRegister\Service\Rbac\RevealCollector;
 use OCA\OpenRegister\Service\Rbac\RevealScope;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\OpenRegister\Service\Rbac\RevealCollector::class)]
+#[UsesClass(IdentifierMatchCaller::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\IdentifierMatchReveal::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Rbac\RevealScope::class)]
 #[UsesClass(\OCA\OpenRegister\AppInfo\ClassAliasMap::class)]
@@ -36,7 +38,7 @@ final class RevealCollectorIdentifierMatchTest extends TestCase {
 	public function testAMatchIsOneRowNamingTheLookup(): void {
 		$collector = new RevealCollector();
 		$collector->recordIdentifierMatch(
-			new IdentifierMatchReveal('anna', 'pipelinq', 'bsn', 'burgerservicenummer', ['u-1', 'u-2']),
+			new IdentifierMatchReveal(new IdentifierMatchCaller('anna', 'pipelinq'), 'bsn', 'burgerservicenummer', ['u-1', 'u-2']),
 			new RevealScope(schemaId: 4, registerId: 2)
 		);
 
@@ -63,7 +65,7 @@ final class RevealCollectorIdentifierMatchTest extends TestCase {
 	 */
 	public function testALookupWithoutAMatchIsStillRecorded(): void {
 		$collector = new RevealCollector();
-		$collector->recordIdentifierMatch(new IdentifierMatchReveal('anna', 'pipelinq', 'kvk', 'kvkNummer'));
+		$collector->recordIdentifierMatch(new IdentifierMatchReveal(new IdentifierMatchCaller('anna', 'pipelinq'), 'kvk', 'kvkNummer'));
 
 		$rows = $collector->take();
 		$this->assertCount(1, $rows);
@@ -80,9 +82,9 @@ final class RevealCollectorIdentifierMatchTest extends TestCase {
 	 */
 	public function testARepeatIsASecondRow(): void {
 		$collector = new RevealCollector();
-		$match     = new IdentifierMatchReveal('anna', 'pipelinq', 'bsn', 'burgerservicenummer', ['u-1']);
+		$match     = new IdentifierMatchReveal(new IdentifierMatchCaller('anna', 'pipelinq'), 'bsn', 'burgerservicenummer', ['u-1']);
 		$collector->recordIdentifierMatch($match);
-		$collector->recordIdentifierMatch(new IdentifierMatchReveal('bram', 'dossiq', 'bsn', 'burgerservicenummer', ['u-3']));
+		$collector->recordIdentifierMatch(new IdentifierMatchReveal(new IdentifierMatchCaller('bram', 'dossiq'), 'bsn', 'burgerservicenummer', ['u-3']));
 		$collector->recordIdentifierMatch($match);
 
 		$this->assertSame(3, $collector->count());

@@ -14,6 +14,7 @@ namespace OCA\OpenRegister\Tests\Unit\Service\File;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Service\File\ImageRegion;
+use OCA\OpenRegister\Service\File\RegionFinding;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -100,7 +101,7 @@ class ImageRegionTest extends TestCase {
 	}
 
 	public function testStoringARegionKeepsEverythingButTheRelation(): void {
-		$region = new ImageRegion(null, self::BOX, 'PERSON', 0.9, ImageRegion::SOURCE_OCR);
+		$region = new ImageRegion(null, self::BOX, 'PERSON', new RegionFinding(0.9, ImageRegion::SOURCE_OCR));
 
 		$stored = $region->withRelation(42);
 

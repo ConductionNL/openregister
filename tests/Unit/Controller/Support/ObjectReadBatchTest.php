@@ -15,6 +15,7 @@ use OCA\OpenRegister\Controller\Support\ObjectReadControllers;
 use OCA\OpenRegister\Controller\Support\ObjectReadList;
 use OCA\OpenRegister\Controller\Support\ObjectReadRateLimit;
 use OCA\OpenRegister\Controller\Support\ObjectReadResult;
+use OCA\OpenRegister\Controller\Support\ObjectReadRun;
 use OCA\OpenRegister\Controller\Support\ObjectReadRequest;
 use OCA\OpenRegister\Middleware\Support\MiddlewareReplay;
 use OCA\OpenRegister\Middleware\PortalPropertyMiddleware;
@@ -101,30 +102,32 @@ final class ObjectReadBatchTest extends TestCase {
 
 		return new ObjectReadBatch(
 			request: $request,
-			controllers: new ObjectReadControllers(
-				container: $container,
-				controllerFor: fn (ObjectReadRequest $read): Controller => new class('openregister', $read) extends Controller {
-					public function readParams(): array {
-						return $this->request->getParams();
-					}
-				},
-				index: function (Controller $controller, string $register, string $schema): Response {
-					$this->answered[] = [$register, $schema, $controller->readParams()];
-					if ($this->throw !== null) {
-						throw $this->throw;
-					}
-					if ($this->error !== null) {
-						throw $this->error;
-					}
-					if (isset($this->responseFor[$schema]) === true) {
-						return $this->responseFor[$schema];
-					}
-					return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
-				}
-			),
 			rateLimit: new ObjectReadRateLimit(limiter: $limiter ?? $this->createMock(ILimiter::class), user: $user),
-			replay: new MiddlewareReplay(container: $container),
-			results: new ObjectReadResult(logger: $logger ?? $this->createMock(LoggerInterface::class))
+			runner: new ObjectReadRun(
+				controllers: new ObjectReadControllers(
+					container: $container,
+					controllerFor: fn (ObjectReadRequest $read): Controller => new class('openregister', $read) extends Controller {
+						public function readParams(): array {
+							return $this->request->getParams();
+						}
+					},
+					index: function (Controller $controller, string $register, string $schema): Response {
+						$this->answered[] = [$register, $schema, $controller->readParams()];
+						if ($this->throw !== null) {
+							throw $this->throw;
+						}
+						if ($this->error !== null) {
+							throw $this->error;
+						}
+						if (isset($this->responseFor[$schema]) === true) {
+							return $this->responseFor[$schema];
+						}
+						return $this->response ?? new JSONResponse(['results' => [$register . '/' . $schema], 'query' => $this->answered[array_key_last($this->answered)][2]]);
+					}
+				),
+				replay: new MiddlewareReplay(container: $container),
+				results: new ObjectReadResult(logger: $logger ?? $this->createMock(LoggerInterface::class))
+			)
 		);
 
 	}

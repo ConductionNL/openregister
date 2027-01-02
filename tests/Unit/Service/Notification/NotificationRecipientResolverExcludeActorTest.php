@@ -39,7 +39,7 @@ class NotificationRecipientResolverExcludeActorTest extends TestCase {
 	 * @return RecipientSource
 	 */
 	private static function source(?string $actor): RecipientSource {
-		return new RecipientSource(data: ['assignee' => 'anna'], object: null, context: [], roleGroups: [], actorUid: $actor);
+		return new RecipientSource(data: ['assignee' => 'anna'], object: null, context: [], scope: new \OCA\OpenRegister\Notifications\Service\Notification\RecipientScope(actorUid: $actor));
 	}
 
 	/**

@@ -165,22 +165,36 @@ class ValidationOperationsHandler {
 	 */
 	private function tallyObject(array &$validationResults, $object): void {
 		try {
-			$validationResult = $this->validateAgainstSchema(object: $object);
-
-			if ($validationResult->isValid() === true) {
-				$validationResults['valid_objects']++;
-			}
-
-			if ($validationResult->isValid() !== true) {
-				$entry = $this->errorEntry(object: $object, errors: $validationResult->error());
-				$this->recordInvalid(validationResults: $validationResults, errorEntry: $entry);
-			}
+			$this->tallyValidated(validationResults: $validationResults, object: $object);
 		} catch (Exception $e) {
 			$this->logger->warning('[ValidationOperationsHandler] Validating an object threw', ['exception' => $e]);
 			$entry = $this->errorEntry(object: $object, errors: ['Validation failed: ' . $e->getMessage()]);
 			$this->recordInvalid(validationResults: $validationResults, errorEntry: $entry);
 		}//end try
 	}//end tallyObject()
+
+	/**
+	 * Validate one object and count it as valid or record it as invalid.
+	 *
+	 * @param array $validationResults The report being built (by reference)
+	 * @param mixed $object            The object entity to validate
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When validating the object throws.
+	 */
+	private function tallyValidated(array &$validationResults, $object): void {
+		$validationResult = $this->validateAgainstSchema(object: $object);
+
+		if ($validationResult->isValid() === true) {
+			$validationResults['valid_objects']++;
+		}
+
+		if ($validationResult->isValid() !== true) {
+			$entry = $this->errorEntry(object: $object, errors: $validationResult->error());
+			$this->recordInvalid(validationResults: $validationResults, errorEntry: $entry);
+		}
+	}//end tallyValidated()
 
 	/**
 	 * Validate an object against its own schema.

@@ -58,17 +58,11 @@ use OCA\OpenRegister\Contract\SaveActor as PublishedSaveActor;
 use OCA\OpenRegister\Contract\SavePolicy as PublishedSavePolicy;
 use OCA\OpenRegister\Contract\UnlockRequest as PublishedUnlockRequest;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use Adbar\Dot;
-use DateTime;
 use Exception;
-use stdClass;
 use RuntimeException;
-use ReflectionClass;
 use InvalidArgumentException;
-use JsonSerializable;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Db\MagicMapperInterface;
-use OCA\OpenRegister\Service\FacetableAnalyzer;
 use OCA\OpenRegister\Service\Hinge\LensResolver;
 use OCA\OpenRegister\Db\Register;
 use OCA\OpenRegister\Db\RegisterSchema;
@@ -84,7 +78,6 @@ use OCA\OpenRegister\Service\Object\DraftCaller;
 use OCA\OpenRegister\Service\Object\DraftCallerRule;
 use OCA\OpenRegister\Service\Object\DraftStatusPolicy;
 use OCA\OpenRegister\Service\Object\CacheHandlerInterface;
-use OCA\OpenRegister\Service\Schemas\SchemaCacheHandler;
 use OCA\OpenRegister\Service\Object\DeleteObject;
 use OCA\OpenRegister\Service\Object\DeleteRowRules;
 use OCA\OpenRegister\Service\Object\DeletionOptions;
@@ -149,6 +142,7 @@ use OCA\OpenRegister\Exception\ValidationException;
 use OCA\OpenRegister\Exception\WriteRuleRefusedException;
 use OCA\OpenRegister\Exception\CustomValidationException;
 use OCA\OpenRegister\Exception\SchemaNotInRegisterException;
+use OCA\OpenRegister\Exception\SchemaSlugCounts;
 use OCA\OpenRegister\Service\Object\AccessFlags;
 use OCP\AppFramework\Db\DoesNotExistException as OcpDoesNotExistException;
 use OCP\IUser;
@@ -156,7 +150,6 @@ use OCP\IUserSession;
 use OCA\OpenRegister\Service\Object\SaveAccessRequest;
 use OCA\OpenRegister\Service\SharedMasterDataService;
 use OCP\AppFramework\IAppContainer;
-use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCA\OpenRegister\Service\Object\SearchTrailRecorder;
 use Opis\JsonSchema\ValidationResult;
 use Psr\Log\LoggerInterface;
@@ -6567,8 +6560,10 @@ class ObjectService implements ObjectOperationsInterface, ObjectServiceInterface
             schemaSlug: $slug,
             registerId: $register->getId(),
             registerSlug: $register->getSlug(),
-            candidatesElsewhere: $this->schemaMapper->countBySlug(slug: $slug),
-            registerSchemaCount: count($schemaIds)
+            counts: new SchemaSlugCounts(
+                candidatesElsewhere: $this->schemaMapper->countBySlug(slug: $slug),
+                registerSchemaCount: count($schemaIds)
+            )
         );
     }//end schemaWithinRegister()
 

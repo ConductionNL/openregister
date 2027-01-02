@@ -29,6 +29,8 @@ use OCA\OpenRegister\Db\ImportPreviewRow;
 use OCA\OpenRegister\Db\ImportPreviewRowMapperInterface;
 use OCA\OpenRegister\Service\ConfigurationTransferInterface;
 use OCA\OpenRegister\Service\Import\BaseImportPass;
+use OCA\OpenRegister\Service\Import\BaseImportWriteMode;
+use OCA\OpenRegister\Service\Import\BaseImportTarget;
 use OCA\OpenRegister\Service\Import\BaseImportPlanner;
 use OCA\OpenRegister\Service\Import\BaseImportRun;
 use OCA\OpenRegister\Service\Import\BaseImportRunServices;
@@ -51,6 +53,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\OpenRegister\Db\ImportPreview::class)]
 #[UsesClass(\OCA\OpenRegister\Db\ImportPreviewRow::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPass::class)]
+#[UsesClass(BaseImportTarget::class)]
+#[UsesClass(BaseImportWriteMode::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportPlanner::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportRunServices::class)]
 #[UsesClass(\OCA\OpenRegister\Service\Import\BaseImportWriters::class)]
@@ -117,10 +121,8 @@ final class BaseTableImporterTest extends TestCase {
 		return new BaseImportPass(
 			set: new BaseSet(name: 'crm', source: 'baserow', tables: [new BaseTable(name: 'klanten', columns: [], rows: ['r1' => [], 'r2' => []])]),
 			proposal: [],
-			registerId: 3,
-			schemaIds: ['klanten' => 10],
-			policy: 'upsert',
-			user: null
+			target: new BaseImportTarget(registerId: 3, schemaIds: ['klanten' => 10]),
+			mode: new BaseImportWriteMode(policy: 'upsert', user: null)
 		);
 	}
 

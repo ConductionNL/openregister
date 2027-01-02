@@ -35,6 +35,7 @@ use Exception;
 use OCA\OpenRegister\Files\Db\FileMapper;
 use OCA\OpenRegister\Db\MagicMapper;
 use OCA\OpenRegister\Db\ObjectEntity;
+use OCA\OpenRegister\Service\File\FilePublishingBasics;
 use OCA\OpenRegister\Service\File\FilePublishingHandler;
 use OCA\OpenRegister\Files\Service\File\FileRestrictionGuard;
 use OCA\OpenRegister\Service\FileService;
@@ -170,10 +171,12 @@ class FilePublishingHandlerZipGoldenTest extends TestCase {
 		$container->method('get')->willReturn($restrictions);
 
 		$handler = new FilePublishingHandler(
-			objectEntityMapper: $mapper,
-			fileMapper: $this->createMock(FileMapper::class),
-			logger: $logger,
-			container: $container,
+			basics: new FilePublishingBasics(
+				objectEntityMapper: $mapper,
+				fileMapper: $this->createMock(FileMapper::class),
+				logger: $logger,
+				container: $container
+			),
 			publishedDigests: $this->passThroughDigests()
 		);
 		$handler->setFileService($fileService);

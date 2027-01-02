@@ -73,8 +73,10 @@ class PersonRegisterMatcher {
 			register: PersonRegisterSource::label(source: $personRegister),
 			purpose: $personRegister['purpose'],
 			boost: $persons->boost,
-			personNames: $this->normalisedNames(source: $personRegister),
-			placeNames: $this->normalisedNames(source: $placeRegister)
+			names: new PersonRegisterNames(
+				persons: $this->normalisedNames(source: $personRegister),
+				places: $this->normalisedNames(source: $placeRegister)
+			)
 		);
 	}//end run()
 

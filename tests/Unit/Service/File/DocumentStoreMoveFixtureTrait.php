@@ -27,6 +27,7 @@ use OCA\OpenRegister\Service\File\DocumentStoreMove;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveContent;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveGuard;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveOptions;
+use OCA\OpenRegister\Service\File\DocumentShareTagAccess;
 use OCA\OpenRegister\Service\File\DocumentStoreMovePlatform;
 use OCA\OpenRegister\Service\File\DocumentStoreMoveRecords;
 use OCA\OpenRegister\Service\File\DocumentStoreObjects;
@@ -162,8 +163,7 @@ trait DocumentStoreMoveFixtureTrait {
 				rootFolder: $rootFolder,
 				appConfig: $appConfig,
 				db: $this->db,
-				shares: $this->shareManager,
-				tags: $this->tags,
+				sharing: new DocumentShareTagAccess(shares: $this->shareManager, tags: $this->tags),
 			),
 		);
 	}//end move()

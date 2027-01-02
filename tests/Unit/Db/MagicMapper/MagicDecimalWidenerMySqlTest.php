@@ -26,6 +26,7 @@ use OCA\OpenRegister\Db\MagicMapper\MagicColumnDrift;
 use OCA\OpenRegister\Db\MagicMapper\MagicDdlRunner;
 use OCA\OpenRegister\Db\MagicMapper\MagicDecimalWidener;
 use OCA\OpenRegister\Db\MagicMapper\MagicNumberColumnSizes;
+use OCA\OpenRegister\Db\MagicMapper\MagicTablePlatform;
 use OCA\OpenRegister\Db\MagicMapper\TableStructureSync;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -94,7 +95,7 @@ class MagicDecimalWidenerMySqlTest extends TestCase {
 			'amount' => ['type' => 'decimal', 'precision' => 20, 'scale' => 6],
 			'rate' => ['type' => 'decimal', 'precision' => 20, 'scale' => 6],
 		];
-		$sync = new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), false);
+		$sync = new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform(false));
 
 		$this->assertSame(['amount', 'rate'], $this->widener()->widen($sync));
 		$this->assertSame(
@@ -121,7 +122,7 @@ class MagicDecimalWidenerMySqlTest extends TestCase {
 			'duration_ms' => ['name' => 'duration_ms', 'type' => 'integer'],
 			'counted' => ['name' => 'counted', 'type' => 'bigint'],
 		];
-		$sync = new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), true);
+		$sync = new TableStructureSync('openregister_table_1_2', 'oc_openregister_table_1_2', new MagicColumnDrift($current, $required), new MagicTablePlatform(true));
 
 		$this->assertSame(['started_at_us'], $this->widener()->widen($sync));
 		$this->assertSame(['ALTER TABLE "oc_openregister_table_1_2" ALTER COLUMN "started_at_us" TYPE BIGINT'], $this->statements);

@@ -38,7 +38,7 @@ use PHPUnit\Framework\TestCase;
  */
 class OutboundTransportRunTest extends TestCase {
 	private function firing(): RuleFiring {
-		return new RuleFiring('rule-1', [], new ObjectEntity(), new Schema(), [], 'object_created');
+		return new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', [], new Schema(), 'object_created'), new ObjectEntity(), []);
 	}
 
 	public function testATransportKeepsItsHandlerAndConfig(): void {

@@ -52,9 +52,9 @@ final class ObjectReadRun {
 	 * @spec openspec/specs/objects-crud/spec.md#requirement-a-batched-read-answers-what-its-get-answers
 	 */
 	public function __construct(
-		private readonly ObjectReadControllers $controllers,
-		private readonly ControllerMiddlewareReplayInterface $replay,
-		private readonly ObjectReadResult $results,
+		public readonly ObjectReadControllers $controllers,
+		public readonly ControllerMiddlewareReplayInterface $replay,
+		public readonly ObjectReadResult $results,
 	) {
 	}//end __construct()
 

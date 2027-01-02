@@ -62,8 +62,10 @@ final class FileTextControllerFactory {
 					textExtractor: $textExtractor,
 					fileService: $fileService,
 					manualEntityService: $manualEntityService,
-					profiles: $profiles,
-					scopes: new \OCA\OpenRegister\Files\Controller\Support\FileAccessScopes(read: $fileReadScope),
+					options: new \OCA\OpenRegister\Files\Controller\Support\FileTextOptions(
+						profiles: $profiles,
+						scopes: new \OCA\OpenRegister\Files\Controller\Support\FileAccessScopes(read: $fileReadScope),
+					),
 				),
 				platform: new \OCA\OpenRegister\Files\Controller\Support\FileTextPlatform(
 					rootFolder: $rootFolder,

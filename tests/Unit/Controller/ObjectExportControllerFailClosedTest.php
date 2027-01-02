@@ -50,6 +50,7 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Service\Export\ExportCompletion;
+use OCA\OpenRegister\Exception\RefusalAnswer;
 
 /**
  * Fail-closed rights and fail-open bookkeeping of ObjectExportController::export().
@@ -376,7 +377,7 @@ class ObjectExportControllerFailClosedTest extends TestCase {
 		$this->resolvable();
 		$this->asking('csv');
 		$right = $this->createMock(ExportRightServiceInterface::class);
-		$right->method('refusalForFilteredList')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', 403));
+		$right->method('refusalForFilteredList')->willReturn(new ExportRefusedException('export-right-missing', 'no export for you', new RefusalAnswer(statusCode: 403)));
 		$this->containerWith([ExportRightServiceInterface::class => $right]);
 		$this->exportService->expects($this->never())->method('exportToCsv');
 

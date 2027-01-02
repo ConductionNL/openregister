@@ -28,6 +28,7 @@ use OCA\OpenRegister\Files\Service\TextExtraction\EntityRecognitionStores;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\JurisdictionPatternSets;
 use OCA\OpenRegister\Files\Service\TextExtraction\PatternSet\NlPatternSet;
 use OCA\OpenRegister\Service\Anonymisation\AnonymisationBackendService;
+use OCA\OpenRegister\Service\Anonymisation\BackendDisclosure;
 use OCA\OpenRegister\Service\Anonymisation\BackendInfo;
 use OCA\OpenRegister\Service\Anonymisation\BackendState;
 use OCA\OpenRegister\Service\Anonymisation\DetectorEvaluation;
@@ -134,7 +135,7 @@ final class EvaluateDetectorCommandTest extends TestCase {
 				recognitionEnabled: true,
 				activeMethod: 'regex',
 				effectiveMethod: 'regex',
-				backends: ['regex' => new BackendInfo(name: 'regex', configured: true, probe: $probe, detector: $record)]
+				backends: ['regex' => new BackendInfo(name: 'regex', configured: true, probe: $probe, disclosure: new BackendDisclosure(detector: $record))]
 			)
 		);
 		$time = $this->createMock(ITimeFactory::class);

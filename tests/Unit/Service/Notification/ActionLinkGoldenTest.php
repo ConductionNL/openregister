@@ -73,6 +73,7 @@ use RuntimeException;
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DispatchThrottle::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\EmailSender::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\MessageRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver::class)]
 #[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\NotificationTemplating::class)]
@@ -334,9 +335,7 @@ final class ActionLinkGoldenTest extends TestCase {
 			),
 			rendering: new MessageRendering(
 				templating: new NotificationTemplating(logger: $logger),
-				urlGenerator: $wired === true ? $this->urlGenerator() : null,
-				objectService: $wired === true ? $this->objectService() : null,
-				deepLinkRegistry: $wired === true ? $this->registry() : null
+				links: new \OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources(urlGenerator: $wired === true ? $this->urlGenerator() : null, objectService: $wired === true ? $this->objectService() : null, deepLinkRegistry: $wired === true ? $this->registry() : null)
 			)
 		);
 	}//end makeDispatcher()

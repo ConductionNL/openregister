@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\OpenRegister\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Files\Controller\FileSidebarController;
+use OCA\OpenRegister\Files\Controller\Support\FileSidebarCaller;
 use OCA\OpenRegister\Files\Controller\Support\FileSidebarControllerServices;
 use OCA\OpenRegister\Files\Db\MailHeader;
 use OCA\OpenRegister\Files\Db\MailHeaderMapper;
@@ -106,8 +107,7 @@ class MailThreadEndpointTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			services: new FileSidebarControllerServices(
 				fileSidebarService: $this->createMock(FileSidebarService::class),
-				rootFolder: $root,
-				userSession: $session,
+				caller: new FileSidebarCaller(rootFolder: $root, userSession: $session),
 				logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 				mailThreads: $threads ? new MailThreadService(headers: $rows, rootFolder: $root) : null
 			)

@@ -47,10 +47,7 @@ final class ShippedConstraints {
 			new ClassConstraint(),
 			new DatatypeConstraint(),
 			new NodeKindConstraint(),
-			new ValueRangeConstraint(parameter: 'minExclusive'),
-			new ValueRangeConstraint(parameter: 'minInclusive'),
-			new ValueRangeConstraint(parameter: 'maxExclusive'),
-			new ValueRangeConstraint(parameter: 'maxInclusive'),
+			...self::valueRanges(),
 			new MinLengthConstraint(),
 			new MaxLengthConstraint(),
 			new PatternConstraint(),
@@ -58,4 +55,16 @@ final class ShippedConstraints {
 			new UniqueLangConstraint(),
 		];
 	}//end all()
+
+	/**
+	 * The four value-range components, in the order minExclusive, minInclusive, maxExclusive, maxInclusive.
+	 *
+	 * @return array<int, ValueRangeConstraint>
+	 */
+	private static function valueRanges(): array {
+		return array_map(
+			static fn (string $parameter): ValueRangeConstraint => new ValueRangeConstraint(parameter: $parameter),
+			['minExclusive', 'minInclusive', 'maxExclusive', 'maxInclusive']
+		);
+	}//end valueRanges()
 }//end class

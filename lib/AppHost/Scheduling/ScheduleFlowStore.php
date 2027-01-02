@@ -32,6 +32,7 @@ use DateTime;
 use OCA\OpenRegister\Db\Flow;
 use OCA\OpenRegister\Db\FlowMapperInterface;
 use OCA\OpenRegister\Db\FlowVersion;
+use OCA\OpenRegister\Db\Flow\FlowColumns;
 use OCA\OpenRegister\Db\Flow\FlowSelection;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Service\Flow\FlowServiceInterface;
@@ -78,7 +79,7 @@ class ScheduleFlowStore implements ScheduleFlowStoreInterface {
 	public function ofApplication(string $application): array {
 		$flows = [];
 		$found = $this->mapper->findAllFlows(
-			selection: new FlowSelection(app: Flow::APP_MANIFEST_SCHEDULE, applicationSlug: $application),
+			selection: new FlowSelection(columns: new FlowColumns(app: Flow::APP_MANIFEST_SCHEDULE, applicationSlug: $application)),
 			query: new ListQuery(limit: self::PAGE)
 		);
 		foreach ($found as $flow) {
@@ -101,7 +102,7 @@ class ScheduleFlowStore implements ScheduleFlowStoreInterface {
 	 */
 	#[\Override]
 	public function hasFlowsNamedFor(string $slug): bool {
-		$selection = new FlowSelection(app: Flow::APP_MANIFEST_SCHEDULE);
+		$selection = new FlowSelection(columns: new FlowColumns(app: Flow::APP_MANIFEST_SCHEDULE));
 		foreach ($this->mapper->findAllFlows(selection: $selection, query: new ListQuery(limit: self::PAGE)) as $flow) {
 			if (str_starts_with((string)$flow->getName(), $slug . ': ') === true) {
 				return true;

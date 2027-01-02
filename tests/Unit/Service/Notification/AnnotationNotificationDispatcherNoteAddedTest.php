@@ -35,6 +35,7 @@ use OCA\OpenRegister\Notifications\Service\Notification\MessageRendering;
 use OCA\OpenRegister\Notifications\Service\Notification\MessageTarget;
 use OCA\OpenRegister\Notifications\Service\Notification\NcNotificationSender;
 use OCA\OpenRegister\Notifications\Service\Notification\NcWebPushQueue;
+use OCA\OpenRegister\Notifications\Service\Notification\NoteAuthorNames;
 use OCA\OpenRegister\Notifications\Service\Notification\NoteTriggerContext;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRecipientResolver;
 use OCA\OpenRegister\Notifications\Service\Notification\NotificationRunTally;
@@ -71,6 +72,7 @@ use Psr\Log\NullLogger;
 
 #[CoversClass(AnnotationNotificationDispatcher::class)]
 #[UsesClass(NoteTriggerContext::class)]
+#[UsesClass(NoteAuthorNames::class)]
 #[UsesClass(ReadableRecipients::class)]
 #[UsesClass(ReadTarget::class)]
 #[UsesClass(NotificationTriggerMatcher::class)]
@@ -87,12 +89,16 @@ use Psr\Log\NullLogger;
 #[UsesClass(DeliveryLedger::class)]
 #[UsesClass(RuleAudience::class)]
 #[UsesClass(MessageRendering::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\ActionLinkSources::class)]
 #[UsesClass(RuleFiring::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule::class)]
 #[UsesClass(RuleMessageRenderer::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\LocalisedTemplating::class)]
 #[UsesClass(MessageTarget::class)]
 #[UsesClass(NotificationRunTally::class)]
 #[UsesClass(RecipientDelivery::class)]
 #[UsesClass(RecipientSource::class)]
+#[UsesClass(\OCA\OpenRegister\Notifications\Service\Notification\RecipientScope::class)]
 #[UsesClass(RuleReachRecorder::class)]
 #[UsesClass(ObjectEntity::class)]
 #[UsesClass(Schema::class)]
@@ -215,7 +221,7 @@ class AnnotationNotificationDispatcherNoteAddedTest extends TestCase {
 						logger: new NullLogger(),
 						serverContainer: $this->createMock(IServerContainer::class)
 					),
-					noteReach: new NoteReach(notes: new NoteTriggerContext(logger: new NullLogger(), comments: $comments, users: $users), readable: $readable)
+					noteReach: new NoteReach(notes: new NoteTriggerContext(logger: new NullLogger(), comments: $comments, authors: new NoteAuthorNames(logger: new NullLogger(), users: $users)), readable: $readable)
 				)
 			),
 			rendering: new MessageRendering(templating: new NotificationTemplating(logger: new NullLogger()))

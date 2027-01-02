@@ -22,10 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Notifications\Service\Notification;
 
-use OCA\OpenRegister\Kernel\Contracts\AccessLinkNamesInterface;
 use OCP\Comments\ICommentsManager;
 use OCP\IGroupManager;
-use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -54,29 +52,27 @@ class NoteTriggerContext {
 	 *
 	 * @var string
 	 */
-	private const USER_ACTOR = 'users';
+	public const USER_ACTOR = 'users';
 
 	/**
 	 * The actor type of an access-link author.
 	 *
 	 * @var string
 	 */
-	private const LINK_ACTOR = 'openregister_links';
+	public const LINK_ACTOR = 'openregister_links';
 
 	/**
 	 * Constructor.
 	 *
 	 * @param LoggerInterface       $logger   Records a note that could not be read.
 	 * @param ICommentsManager|null $comments Where the note is stored.
-	 * @param IUserManager|null     $users    The display name of a user author.
-	 * @param AccessLinkNamesInterface|null $links    The label of a link author.
+	 * @param NoteAuthorNames|null  $authors  The name of a user or link author; null leaves the actor id.
 	 * @param IGroupManager|null    $groups   Membership of the groups a note is for.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
 		private readonly ?ICommentsManager $comments = null,
-		private readonly ?IUserManager $users = null,
-		private readonly ?AccessLinkNamesInterface $links = null,
+		private readonly ?NoteAuthorNames $authors = null,
 		private readonly ?IGroupManager $groups = null,
 	) {
 	}//end __construct()
@@ -177,10 +173,8 @@ class NoteTriggerContext {
 	 * @spec openspec/specs/notificatie-engine/spec.md#requirement-a-rule-can-fire-when-a-note-is-added
 	 */
 	public function enrich(array $context): array {
-		$context['note.author']  = $this->author(
-			type: (string)($context['actorType'] ?? ''),
-			id: (string)($context['actorId'] ?? '')
-		);
+		$actorId = (string)($context['actorId'] ?? '');
+		$context['note.author']  = ($this->authors?->nameOf(type: (string)($context['actorType'] ?? ''), id: $actorId) ?? $actorId);
 		$context['note.excerpt'] = self::excerpt(message: $this->message(noteId: (string)($context['noteId'] ?? '')));
 
 		return $context;
@@ -221,47 +215,6 @@ class NoteTriggerContext {
 
 		return rtrim(mb_substr($plain, 0, (self::EXCERPT_LENGTH - 1))).'…';
 	}//end excerpt()
-
-	/**
-	 * The author's name: a user's display name, a link's label, else the actor id.
-	 *
-	 * @param string $type The actor type.
-	 * @param string $id   The actor id.
-	 *
-	 * @return string
-	 */
-	private function author(string $type, string $id): string {
-		if ($type === self::USER_ACTOR) {
-			$name = $this->users?->getDisplayName($id);
-			if (is_string($name) === true && $name !== '') {
-				return $name;
-			}
-
-			return $id;
-		}
-
-		if ($type === self::LINK_ACTOR) {
-			return ($this->linkName(principal: $id) ?? $id);
-		}
-
-		return $id;
-	}//end author()
-
-	/**
-	 * The label of the link a principal id names, or null when it cannot be found.
-	 *
-	 * @param string $principal The link principal id (`link:<uuid>`).
-	 *
-	 * @return string|null
-	 */
-	private function linkName(string $principal): ?string {
-		try {
-			return $this->links?->linkName(principal: $principal);
-		} catch (Throwable $e) {
-			$this->logger->info(sprintf('[NoteTriggerContext] link author not found: %s', $e->getMessage()));
-			return null;
-		}
-	}//end linkName()
 
 	/**
 	 * The stored text of the note, or an empty string.

@@ -144,7 +144,7 @@ class AnnotationNotificationDispatcherUrlAndScopeTest extends TestCase {
 		$object = new ObjectEntity();
 		$object->setObject($data);
 
-		return new RuleFiring('rule-1', [], $object, new Schema(), [], 'object_created');
+		return new RuleFiring(new \OCA\OpenRegister\Notifications\Service\Notification\DeclaredRule('rule-1', [], new Schema(), 'object_created'), $object, []);
 	}
 
 	/**

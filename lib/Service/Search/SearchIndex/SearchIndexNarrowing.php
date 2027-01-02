@@ -78,13 +78,26 @@ class SearchIndexNarrowing implements SearchSchemaNarrowingInterface {
 			return $schemaIds;
 		}
 
+		return self::keptSchemas(schemaIds: $schemaIds, covered: $covered, candidates: $candidates);
+	}//end narrow()
+
+	/**
+	 * The schemas kept after narrowing: every uncovered schema, and the covered ones that may hold a hit.
+	 *
+	 * @param array<int, int>        $schemaIds  The searchable schema ids, in their given order.
+	 * @param array<int|string, int> $covered    The schemas the index covers in full, as a lookup.
+	 * @param array<int, int>        $candidates The covered schemas that may hold a hit, as a lookup.
+	 *
+	 * @return array<int, int>
+	 */
+	private static function keptSchemas(array $schemaIds, array $covered, array $candidates): array {
 		return array_values(
 			array_filter(
 				$schemaIds,
 				static fn (int $id): bool => isset($covered[$id]) === false || isset($candidates[$id]) === true
 			)
 		);
-	}//end narrow()
+	}//end keptSchemas()
 
 	/**
 	 * The covered schemas the index says can hold a hit, as a lookup; null when the index cannot narrow.

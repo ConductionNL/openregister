@@ -37,6 +37,7 @@ use OCA\OpenRegister\Service\Form\JourneyRunLookup;
 use OCA\OpenRegister\Service\Form\JourneyStepInput;
 use OCA\OpenRegister\Service\IdentifierSchemeCarryOver;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationRequest;
+use OCA\OpenRegister\Service\IdentifierSchemeProperty;
 use OCA\OpenRegister\Service\IdentifierSchemeMigrationStores;
 use OCA\OpenRegister\Service\Integration\McpPost;
 use OCA\OpenRegister\Service\Object\DraftPromotionWrites;
@@ -107,13 +108,13 @@ class RunCarriersFifthDirectTest extends TestCase
 
     public function testAnIdentifierSchemeMigrationRequestKeepsItsSchemePropertyAndStarter(): void
     {
-        $request = new IdentifierSchemeMigrationRequest(3, 9, 'zaaknummer', 'Z-{n}', 'alice');
+        $request = new IdentifierSchemeMigrationRequest(new IdentifierSchemeProperty(3, 9, 'zaaknummer'), 'Z-{n}', 'alice');
 
         self::assertSame(
             [3, 9, 'zaaknummer', 'Z-{n}', 'alice'],
             [$request->registerId, $request->schemaId, $request->property, $request->previousFormat, $request->startedBy]
         );
-        self::assertNull((new IdentifierSchemeMigrationRequest(3, 9, 'zaaknummer', 'Z-{n}'))->startedBy);
+        self::assertNull((new IdentifierSchemeMigrationRequest(new IdentifierSchemeProperty(3, 9, 'zaaknummer'), 'Z-{n}'))->startedBy);
     }
 
     public function testTheIdentifierSchemeCollaboratorBundlesHandOutTheirServices(): void
