@@ -42,16 +42,13 @@ declare(strict_types=1);
 
 namespace OCA\OpenRegister\Controller;
 
-use DateTime;
 use OCA\OpenRegister\Controller\Support\TaskCompletionCommand;
 use OCA\OpenRegister\Controller\Support\TaskControllerServices;
 use OCA\OpenRegister\Kernel\Contracts\ListQuery;
 use OCA\OpenRegister\Controller\Support\TaskInboxRequest;
+use OCA\OpenRegister\Controller\Support\TaskSessionCaller;
 use OCA\OpenRegister\Controller\Support\TaskRefusals;
 use OCA\OpenRegister\Controller\Support\TaskInboxQueryReader;
-use OCA\OpenRegister\Db\TaskInboxAudience;
-use OCA\OpenRegister\Db\TaskInboxCriteria;
-use OCA\OpenRegister\Db\TaskInboxDueWindow;
 use OCA\OpenRegister\Exception\ActionParameterTypeException;
 use OCA\OpenRegister\Kernel\Contracts\AppIdentity;
 use OCA\OpenRegister\Kernel\Contracts\TaskInterface;
@@ -63,7 +60,6 @@ use OCA\OpenRegister\Service\Task\TaskFormCompletionInterface;
 use OCA\OpenRegister\Service\Task\TaskFormResolverInterface;
 use OCA\OpenRegister\Service\Task\TaskInboxPage;
 use OCA\OpenRegister\Service\Task\TaskInboxServiceInterface;
-use OCA\OpenRegister\Service\Task\TaskTemporalProjection;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
@@ -71,9 +67,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Throwable;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskActorRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\TaskDelegation;
@@ -134,20 +128,6 @@ class TaskController extends Controller {
 	private readonly TaskAuthorizationServiceInterface $authorization;
 
 	/**
-	 * The one overdue derivation.
-	 *
-	 * @var TaskTemporalProjection
-	 */
-	private readonly TaskTemporalProjection $temporal;
-
-	/**
-	 * Names the acting identity.
-	 *
-	 * @var IUserSession
-	 */
-	private readonly IUserSession $userSession;
-
-	/**
 	 * Resolves the form a task presents, per read.
 	 *
 	 * @var TaskFormResolverInterface
@@ -162,18 +142,18 @@ class TaskController extends Controller {
 	private readonly TaskFormCompletionInterface $completion;
 
 	/**
-	 * Resolves the caller's groups
-	 *
-	 * @var ?IGroupManager
-	 */
-	private readonly ?IGroupManager $groupManager;
-
-	/**
 	 * The translation of a failed verb to its HTTP refusal.
 	 *
 	 * @var TaskRefusals
 	 */
 	private readonly TaskRefusals $refusals;
+
+	/**
+	 * The acting identity and the inbox audience and criteria built from it.
+	 *
+	 * @var TaskSessionCaller
+	 */
+	private readonly TaskSessionCaller $caller;
 
 	/**
 	 * Constructor.
@@ -189,12 +169,14 @@ class TaskController extends Controller {
 		$this->tasks = $services->work->tasks;
 		$this->inbox = $services->work->inbox;
 		$this->authorization = $services->work->authorization;
-		$this->temporal = $services->work->temporal;
-		$this->userSession = $services->platform->userSession;
 		$this->forms = $services->completion->forms;
 		$this->completion = $services->completion->completion;
 		$this->refusals = new TaskRefusals(logger: $services->platform->logger);
-		$this->groupManager = $services->platform->groupManager;
+		$this->caller = new TaskSessionCaller(
+			userSession: $services->platform->userSession,
+			groupManager: $services->platform->groupManager,
+			temporal: $services->work->temporal
+		);
 
 	}//end __construct()
 
@@ -292,12 +274,12 @@ class TaskController extends Controller {
 	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
 	 */
 	private function inboxPage(string $scope, ListQuery $query): JSONResponse {
-		$uid = $this->uid();
+		$uid = $this->caller->uid();
 		if ($uid === null) {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$criteria = $this->inboxCriteria(audience: $this->audienceOf(uid: $uid, scope: $scope), query: $query);
+		$criteria = $this->caller->criteriaFor(audience: $this->caller->audienceOf(uid: $uid, scope: $scope), query: $query);
 		if (is_string($criteria) === true) {
 			return new JSONResponse(['error' => $criteria], Http::STATUS_BAD_REQUEST);
 		}
@@ -310,47 +292,6 @@ class TaskController extends Controller {
 
 		return new JSONResponse($this->inbox->inbox(criteria: $criteria, page: $page));
 	}//end inboxPage()
-
-	/**
-	 * The inbox criteria of a caller's query, or why there are none.
-	 *
-	 * One builder for the inbox page and for counts(), so a count is the
-	 * inbox's `total` for the same query by construction.
-	 *
-	 * @param TaskInboxAudience $audience Who asks: the session user, their groups, admin or not, and the scope.
-	 * @param ListQuery         $query    The page, filters and sort.
-	 *
-	 * @return TaskInboxCriteria|string The criteria, or the message for an unparseable due instant.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function inboxCriteria(TaskInboxAudience $audience, ListQuery $query): TaskInboxCriteria|string {
-		// The derived-overdue filter takes its clock instant from the one
-		// derivation class, so filter and projection cannot disagree.
-		$overdueAt = $this->overdueAt(overdue: $query->filters['overdue']);
-		$window = TaskInboxQueryReader::dueWindow(dueAfter: $query->filters['dueAfter'], dueBefore: $query->filters['dueBefore']);
-		if ($window['error'] !== null) {
-			return (string)$window['error'];
-		}
-
-		$due = new TaskInboxDueWindow(overdueAt: $overdueAt, dueAfter: $window['after'], dueBefore: $window['before']);
-
-		return new TaskInboxCriteria(audience: $audience, selection: TaskInboxQueryReader::selection(query: $query, due: $due));
-	}//end inboxCriteria()
-
-	/**
-	 * Who asks the inbox: the session user with their groups and admin standing, in a scope.
-	 *
-	 * @param string $uid   The session user.
-	 * @param string $scope The audience scope.
-	 *
-	 * @return TaskInboxAudience The audience.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function audienceOf(string $uid, string $scope): TaskInboxAudience {
-		return new TaskInboxAudience(uid: $uid, groupIds: $this->groupIds(uid: $uid), isAdmin: $this->isAdmin(uid: $uid), scope: $scope);
-	}//end audienceOf()
 
 	/**
 	 * Several inbox totals in one request: `POST /api/flow-tasks/counts`.
@@ -380,7 +321,7 @@ class TaskController extends Controller {
 			return self::malformedCounts();
 		}
 
-		$uid = $this->uid();
+		$uid = $this->caller->uid();
 		if ($uid === null) {
 			return new JSONResponse(['error' => 'No session'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -461,30 +402,13 @@ class TaskController extends Controller {
 			return ['count' => null, 'error' => $e->getMessage()];
 		}
 
-		$criteria = $this->inboxCriteria(audience: $this->audienceOf(uid: $uid, scope: $request->scope), query: $request->query);
+		$criteria = $this->caller->criteriaFor(audience: $this->caller->audienceOf(uid: $uid, scope: $request->scope), query: $request->query);
 		if (is_string($criteria) === true) {
 			return ['count' => null, 'error' => $criteria];
 		}
 
 		return ['count' => $this->inbox->count(criteria: $criteria)];
 	}//end inboxCount()
-
-	/**
-	 * The clock instant of the derived-overdue filter, when `overdue` is true.
-	 *
-	 * @param string|null $overdue The parameter.
-	 *
-	 * @return DateTime|null The instant, or null for no overdue filter.
-	 *
-	 * @spec openspec/specs/flow-tasks/spec.md#requirement-the-inbox-answers-what-is-waiting-for-me-in-one-query
-	 */
-	private function overdueAt(?string $overdue): ?DateTime {
-		if (TaskInboxQueryReader::isTrue(value: $overdue) === false) {
-			return null;
-		}
-
-		return $this->temporal->now();
-	}//end overdueAt()
 
 	/**
 	 * One task, visibility-checked, with the form it presents.
@@ -511,7 +435,7 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No such task'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($this->authorization->mayRead(task: $task, uid: $this->uid()) === false) {
+		if ($this->authorization->mayRead(task: $task, uid: $this->caller->uid()) === false) {
 			// Not 403: a caller with no relationship to the task learns
 			// nothing, not even that the uuid exists.
 			return new JSONResponse(['error' => 'No such task'], Http::STATUS_NOT_FOUND);
@@ -529,7 +453,7 @@ class TaskController extends Controller {
 	 */
 	private function taskBody(TaskInterface $task): array {
 		return array_merge(
-			$this->inbox->enrich(task: $task, caller: $this->uid()),
+			$this->inbox->enrich(task: $task, caller: $this->caller->uid()),
 			$this->forms->describe(task: $task)
 		);
 	}//end taskBody()
@@ -552,7 +476,7 @@ class TaskController extends Controller {
 			return new JSONResponse(['error' => 'No such task'], Http::STATUS_NOT_FOUND);
 		}
 
-		if ($this->authorization->mayRead(task: $task, uid: $this->uid()) === false) {
+		if ($this->authorization->mayRead(task: $task, uid: $this->caller->uid()) === false) {
 			// Not 403: a caller with no relationship to the task learns
 			// nothing, not even that the uuid exists.
 			return new JSONResponse(['error' => 'No such task'], Http::STATUS_NOT_FOUND);
@@ -578,7 +502,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function create(): JSONResponse {
 		$response = $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->create(data: $this->body(), actor: $this->uid())
+			verb: fn (): TaskInterface => $this->tasks->create(data: $this->body(), actor: $this->caller->uid())
 		);
 		if ($response->getStatus() === Http::STATUS_OK) {
 			// Only the happy path answers 200; a created task is a 201.
@@ -600,7 +524,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function offer(string $uuid): JSONResponse {
 		return $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->offer(ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()), pool: $this->body()),
+			verb: fn (): TaskInterface => $this->tasks->offer(ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()), pool: $this->body()),
 			uuid: $uuid
 		);
 	}//end offer()
@@ -617,7 +541,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function claim(string $uuid): JSONResponse {
 		return $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->claim(uuid: $uuid, actor: $this->uid()),
+			verb: fn (): TaskInterface => $this->tasks->claim(uuid: $uuid, actor: $this->caller->uid()),
 			uuid: $uuid
 		);
 	}//end claim()
@@ -634,7 +558,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function unclaim(string $uuid): JSONResponse {
 		return $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->unclaim(uuid: $uuid, actor: $this->uid()),
+			verb: fn (): TaskInterface => $this->tasks->unclaim(uuid: $uuid, actor: $this->caller->uid()),
 			uuid: $uuid
 		);
 	}//end unclaim()
@@ -652,7 +576,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function assign(string $uuid, string $assignee = ''): JSONResponse {
 		return $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->assign(ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()), assignee: $assignee),
+			verb: fn (): TaskInterface => $this->tasks->assign(ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()), assignee: $assignee),
 			uuid: $uuid
 		);
 	}//end assign()
@@ -670,7 +594,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function reassign(string $uuid, string $assignee = ''): JSONResponse {
 		return $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->reassign(ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()), assignee: $assignee),
+			verb: fn (): TaskInterface => $this->tasks->reassign(ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()), assignee: $assignee),
 			uuid: $uuid
 		);
 	}//end reassign()
@@ -690,7 +614,7 @@ class TaskController extends Controller {
 	public function delegate(string $uuid, string $delegate = '', string $mandate = ''): JSONResponse {
 		return $this->respondWith(
 			verb: fn (): TaskInterface => $this->tasks->delegate(
-				ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()),
+				ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()),
 				delegation: new TaskDelegation(delegate: $delegate, mandate: $mandate),
 			),
 			uuid: $uuid
@@ -712,7 +636,7 @@ class TaskController extends Controller {
 	public function resolve(string $uuid, ?string $resultText = null, ?string $comment = null): JSONResponse {
 		return $this->respondWith(
 			verb: fn (): TaskInterface => $this->tasks->resolve(
-				ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()),
+				ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()),
 				resolution: new TaskResolution(resultText: $resultText, comment: $comment),
 			),
 			uuid: $uuid
@@ -770,7 +694,7 @@ class TaskController extends Controller {
 		return $this->respondWith(
 			verb: fn (): TaskInterface => $this->completion->complete(
 				request: new FormCompletionRequest(uuid: $command->uuid, answer: $command->answer, data: ($data ?? [])),
-				actor: $this->uid()
+				actor: $this->caller->uid()
 			),
 			uuid: $command->uuid
 		);
@@ -789,7 +713,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function cancel(string $uuid, ?string $reason = null): JSONResponse {
 		return $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->cancel(ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()), reason: $reason),
+			verb: fn (): TaskInterface => $this->tasks->cancel(ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()), reason: $reason),
 			uuid: $uuid
 		);
 	}//end cancel()
@@ -810,7 +734,7 @@ class TaskController extends Controller {
 	#[NoAdminRequired]
 	public function edit(string $uuid): JSONResponse {
 		return $this->respondWith(
-			verb: fn (): TaskInterface => $this->tasks->edit(ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()), changes: $this->body()),
+			verb: fn (): TaskInterface => $this->tasks->edit(ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()), changes: $this->body()),
 			uuid: $uuid
 		);
 	}//end edit()
@@ -833,7 +757,7 @@ class TaskController extends Controller {
 
 		return $this->respondWith(
 			verb: fn (): TaskInterface => $this->tasks->checkChecklistItem(
-				ref: new TaskActorRef(uuid: $uuid, actor: $this->uid()),
+				ref: new TaskActorRef(uuid: $uuid, actor: $this->caller->uid()),
 				tick: new ChecklistTick(itemId: $itemId, checked: $value),
 			),
 			uuid: $uuid
@@ -880,64 +804,11 @@ class TaskController extends Controller {
 	 */
 	private function mayReadUuid(string $uuid): bool {
 		try {
-			return $this->authorization->mayRead(task: $this->tasks->get(uuid: $uuid), uid: $this->uid());
+			return $this->authorization->mayRead(task: $this->tasks->get(uuid: $uuid), uid: $this->caller->uid());
 		} catch (Throwable) {
 			return false;
 		}
 	}//end mayReadUuid()
-
-	/**
-	 * The acting identity, or null without a session.
-	 *
-	 * @return string|null The uid.
-	 */
-	private function uid(): ?string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return null;
-		}
-
-		return $user->getUID();
-	}//end uid()
-
-	/**
-	 * The caller's group ids — empty without a backend, which scopes.
-	 *
-	 * @param string $uid The caller.
-	 *
-	 * @return array<int, string> The group ids.
-	 */
-	private function groupIds(string $uid): array {
-		$user = $this->userSession->getUser();
-		if ($this->groupManager === null || $user === null || $user->getUID() !== $uid) {
-			return [];
-		}
-
-		try {
-			return $this->groupManager->getUserGroupIds($user);
-		} catch (Throwable) {
-			return [];
-		}
-	}//end groupIds()
-
-	/**
-	 * Whether the caller is an administrator — false without a backend.
-	 *
-	 * @param string $uid The caller.
-	 *
-	 * @return boolean True only when the backend affirms it.
-	 */
-	private function isAdmin(string $uid): bool {
-		if ($this->groupManager === null) {
-			return false;
-		}
-
-		try {
-			return $this->groupManager->isAdmin($uid);
-		} catch (Throwable) {
-			return false;
-		}
-	}//end isAdmin()
 
 	/**
 	 * The request body, the way the framework already parsed it.
